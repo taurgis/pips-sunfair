@@ -138,7 +138,8 @@ export function createLand(painter) {
       blocks.add(pictureOf(painter, grows), grows.x, 0, grows.y, 0, howOf(grows, calm), paintOf(grows.tile, open));
     }
     for (const wonder of world.wonders) {
-      blocks.add(painter.id(wonder.kind), wonder.x, 0, wonder.y);
+      // The mountain has no baked shadow, and may not throw its own picture over as a small thing does.
+      blocks.add(painter.id(wonder.kind), wonder.x, 0, wonder.y, 0, wonder.kind === 'mountain' ? 8 : 0);
       if (areaOpen(world.area[Math.floor(wonder.y) * 64 + Math.floor(wonder.x)])) {
         glow.push(wonder.x, 1, wonder.y, wonder.kind === 'lighthouse' ? 7 : 4, 0.8);
       }

@@ -1,4 +1,7 @@
-/** @file The mountain, a wonder of the island. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
+/**
+ * @file The mountain, a wonder of the island. Taken from the first pixel park (docs/reference/park/bake/), without its
+ * baked shadow: that took 0.9 MB of the 8 of the common set, for a shadow that lies under the clouds.
+ */
 import { ball, cone, group, mesh, rod } from '../../kit/index.js';
 
 const big = (c, r, colour, extra = {}) => ball(c, r, colour, { seg: [18, 12], ...extra });
@@ -44,6 +47,5 @@ export default {
   ride: { big: 6 },
   set: 'common',
   sketch: true,
-  casts: true,
   frames: { e: make },
 };
