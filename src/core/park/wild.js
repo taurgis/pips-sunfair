@@ -28,8 +28,8 @@ export function standingWild(world, park) {
     if (!THINGS[thing.kind]) continue;
     for (const tile of thingTiles(thing.kind, thing.tile)) cover(tile, thing.opens);
     if (thing.front !== undefined) busy.add(thing.front);
-    /* Two sit on a bench: nothing reaches over it either. */
-    if (thing.kind === 'bench') busy.add(thing.tile);
+    /* Two sit on a bench and Pip stands at a bin: nothing reaches over them either. */
+    if (thing.kind === 'bench' || thing.kind === 'bin') busy.add(thing.tile);
   }
   // In a `DayInput` a path is a triple for each stretch, in a state a map with the earlier stretches beside.
   const paths = Array.isArray(park.paths) ? park.paths
