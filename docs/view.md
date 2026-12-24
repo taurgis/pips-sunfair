@@ -39,6 +39,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 | Giants | turned | heads on the lawn need free room for side 0 only (`makeRoom`); the elephant asleep has no shape |
 | Fireworks, rainbow, dust, glitter of the sea | screen maths of side 0 | through `painter.seen` |
 | Sound to the left and right | side 0 | the same |
+| What is left out because it is off the screen (`render/gl/live-cull.js`, made after the prototype; `live.prepare` is told where shadows fall) | not in it | its projection and the fall of shadows turn along, else parts and shadows go missing at the edges |
 | Finger on a tall thing | works | the left edge is worked out for side 0 (`park/hit.js`) |
 | Photos in the album | the picture is right | a photo leads back to its moment and should lead back to its side |
 | Diving into a ride | starts from side 0 | starts from the side that is seen |
