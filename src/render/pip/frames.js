@@ -1,6 +1,6 @@
 /**
- * @file Which pictures show Pip at one moment: his own, and that of his flag, which is drawn at the same spot. The names
- * are those of art/models/pip.js. Nothing here reads a clock: the time is given.
+ * @file Which picture shows Pip at one moment, and where the pole of his flag starts on him. The names are those of
+ * art/models/pip.js. Nothing here reads a clock: the time is given.
  */
 /** The way that a `Whereabouts.turn` looks to: +x, +y, -x, -y. */
 const quarterOf = (turn) => Math.round(turn * 4) & 3;
@@ -14,8 +14,17 @@ export const SPOT = Object.freeze({ x: 30.75, y: 58.25 });
 const GATE = 58;
 /** Before this tick the park is not open yet: he waves to the child from the gate now and then. */
 const OPENS = 2;
-/** The pictures of each posture, for one way. Waving looks at the child, whatever the way. */
-export const COUNTS = Object.freeze({ walk: STEPS, sit: 1, blink: 1, point: 1, wave: 5, bin: 5 });
+/** The pictures of each posture, for one way. Waving looks at the child, whatever the way. `half`, `low`: walking low. */
+export const COUNTS = Object.freeze({ walk: STEPS, sit: 1, blink: 1, point: 1, wave: 5, bin: 5, half: 6, low: STEPS });
+/** How tall he is in each, ears and all, in tiles (art/models/pip.js; a test measures it). */
+export const TALL = Object.freeze({ walk: 1.29, sit: 1.42, blink: 1.42, point: 1.41, wave: 1.45, bin: 1.44, half: 1.19, low: 1.07 });
+/** Where the pole of his flag starts in each: so far ahead of where the day has him, and so high. */
+const SEATED = Object.freeze([0.01, 0.36]);
+export const PIVOT = Object.freeze({
+  walk: [-0.05, 0.53], half: [-0.09, 0.46], low: [-0.12, 0.39], sit: SEATED, blink: SEATED, point: SEATED, wave: SEATED, bin: [0.02, 0.52],
+});
+/** Room that he leaves between his ears and a rail. */
+const ROOM = 0.03;
 
 /** Before the park opens: so long a wave, so often, in seconds. */
 const WAVE = 2.4;
@@ -35,14 +44,24 @@ const BIN = [0, 0.3, 0.38, 0.65, 0.73];
 
 /** @typedef {{ kind: keyof typeof COUNTS, way: number, n: number }} Pose */
 
+/** The name of his picture for one pose. @param {keyof typeof COUNTS} kind @param {number} way @param {number} n */
+export function nameOf(kind, way, n) {
+  if (kind === 'wave') return `wave.${n}`;
+  return COUNTS[kind] > 1 ? `${kind}.${way}.${n}` : `${kind}.${way}`;
+}
+
+/** The step of his walk after so many tiles, of `count` pictures to a round. */
+const stepOf = (far, count) => Math.round((far / STRIDE) * count) % count;
+
 /**
- * The names of his picture and of the flag's for one pose.
- * @param {keyof typeof COUNTS} kind @param {number} way @param {number} n @returns {[string, string]}
+ * Under a rail he walks low, or stands so: he neither sits nor rears there. `near`: the lowest underside of a rail that
+ * is over him now or nearly, `wide`: that he comes to or left a moment longer ago; without a rail both are far up.
  */
-export function namesOf(kind, way, n) {
-  if (kind === 'wave') return [`wave.${n}`, 'flag.wave'];
-  const on = { walk: 'up', bin: 'rear' }[kind] ?? 'sit';
-  return [COUNTS[kind] > 1 ? `${kind}.${way}.${n}` : `${kind}.${way}`, `flag.${on}.${way}`];
+function duck(at, near, wide, out) {
+  const deep = near < TALL.walk + ROOM ? 'low' : wide < TALL.walk + ROOM && 'half';
+  if (!deep && near >= TALL[out.kind] + ROOM) return;
+  out.kind = deep || 'walk';
+  out.n = stepOf(at.far, COUNTS[out.kind]);
 }
 
 /** The way from (x, y) that looks most to the place. */
@@ -55,8 +74,9 @@ function towards(x, y, place) {
 
 /**
  * @param {{ x: number, y: number, turn: number, doing: string, far: number }} at where he is
- * @param {{ t: number, seconds: number, calm: boolean, moving: boolean, ghost: { x: number, y: number }|null }} now
- * `t`: the moment of the day; `seconds`: of the screen. `ghost`: what is being put down, at which he points
+ * @param {{ t: number, seconds: number, calm: boolean, moving: boolean, ghost: { x: number, y: number }|null,
+ * near?: number, wide?: number }} now `t`: the moment of the day; `seconds`: of the screen. `ghost`: what is being put
+ * down, at which he points. `near`, `wide`: the rails over him (under.js)
  * @param {Pose} out filled and given back
  */
 export function pose(at, now, out) {
@@ -66,7 +86,7 @@ export function pose(at, now, out) {
   // Held up on the way he stops in the middle of a step, as a fox does.
   if (moving || (at.doing === 'walk' && !ghost)) {
     out.kind = 'walk';
-    out.n = Math.round((at.far / STRIDE) * STEPS) % STEPS;
+    out.n = stepOf(at.far, STEPS);
   } else if (at.doing === 'bin') {
     out.kind = 'bin';
     while (out.n < BIN.length - 1 && (t % ROUND) / ROUND >= BIN[out.n + 1]) out.n += 1;
@@ -82,5 +102,6 @@ export function pose(at, now, out) {
     // With his back to the child nobody sees him blink, and there is no picture of it.
     out.kind = out.way < 2 && seconds % BLINKS < BLINK ? 'blink' : 'sit';
   }
+  duck(at, now.near ?? Infinity, now.wide ?? Infinity, out);
   return out;
 }

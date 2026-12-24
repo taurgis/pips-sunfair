@@ -117,6 +117,27 @@ export function walking(k) {
   return s;
 }
 
+/** Curled low behind him, for slipping under something: below the rail and no longer behind him than when held up. */
+const TAIL_LOW = [[0, 0.012, -0.044], [0, 0.028, -0.084], [0, 0.048, -0.116], [0, 0.072, -0.138], [0, 0.1, -0.148], [0, 0.13, -0.146]];
+
+/**
+ * Walking low, as a fox slips under a fence: legs bent, head down between his shoulders and drawn in, ears flat back
+ * and tail low. `deep` 0 is his walk, 1 as low as he goes.
+ * @returns {Sheet}
+ */
+export function crouching(k, deep) {
+  const s = walking(k);
+  for (const key of ['p', 'm', 'c']) s[`${key}y`] -= 0.13 * deep;
+  s.ny -= 0.085 * deep;
+  s.nz -= 0.012 * deep;
+  s.hy -= 0.13 * deep;
+  s.hz -= 0.03 * deep;
+  Object.assign(s, { ear: 0.95 * deep, knee: s.knee + 0.35 * deep, elbow: s.elbow + 0.4 * deep });
+  const up = [0, 1, 2, 3, 4, 5].map((i) => [s[`t${i}x`], s[`t${i}y`], s[`t${i}z`]]);
+  tail(s, up.map(([x, y, z], i) => [x, y + (TAIL_LOW[i][1] - y) * deep, z + (TAIL_LOW[i][2] - z) * deep]));
+  return s;
+}
+
 /** Sitting with the right paw up beside his head, waving: `swing` from -1 (in) to 1 (out). @returns {Sheet} */
 export function waving(swing) {
   const s = sitting();

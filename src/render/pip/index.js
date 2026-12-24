@@ -1,15 +1,20 @@
 /**
- * @file What `pip` puts in the picture: Pip where the day plan has him, and the small flag by which he is found from far.
+ * @file What `pip` puts in the picture: Pip where the day plan has him, and the flag by which he is found from far.
+ * Under the rails of a coaster he walks low and tips the flag (under.js, flag.js).
  */
 import { TICKS_PER_SECOND } from '../../shared/clock.js';
 import { TILE_H, TILE_W } from '../../shared/iso.js';
-import { COUNTS, FAR, SPOT, namesOf, pose } from './frames.js';
+import { createFlag } from './flag.js';
+import { COUNTS, FAR, PIVOT, SPOT, nameOf, pose } from './frames.js';
+import { createUnder } from './under.js';
 
 /**
  * Bits of `how`: his flag throws no shadow. Neither of the two is ever drawn in the shade: the painter looks for it at one
  * point behind the feet, his own shadow reaches that far at some hours, and all of him went dark.
  */
 const NO_SHADOW = 8;
+/** A rail lower than this would meet the large flag of far away. */
+const TALL_FLAG = 3.75;
 /** Looking this far ahead, in ticks, tells whether he moves. */
 const AHEAD = 0.2;
 
@@ -23,10 +28,13 @@ export function createPip(painter) {
   const at = /** @type {Whereabouts} */ ({});
   const soon = /** @type {Whereabouts} */ ({});
   const still = rest();
-  const now = { t: 0, seconds: 0, calm: false, moving: false, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
+  const now = { t: 0, seconds: 0, calm: false, moving: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), near: 0, wide: 0 };
+  const under = createUnder();
+  const over = /** @type {import('./under.js').Over} */ ({});
+  const flag = createFlag();
   const out = /** @type {import('./frames.js').Pose} */ ({ kind: 'sit', way: 0, n: 0 });
-  /** The numbers of his pictures and the flag's, by posture, way and step; made once his set is there. */
-  let table = /** @type {Record<string, [number, number][]>|null} */ (null);
+  /** The numbers of his pictures, by posture, way and step; made once his set is there. */
+  let table = /** @type {Record<string, number[]>|null} */ (null);
   let large = 0;
 
   /** How far the picture is zoomed out: from how long a tile along x is on the screen. */
@@ -36,15 +44,33 @@ export function createPip(painter) {
     return Math.hypot(bx - ax, by - ay) / Math.hypot(TILE_W / 2, TILE_H / 2);
   }
 
+  /** His low walks, once somebody drew a coaster: their numbers by way and step, when they have come. */
+  let ducked = /** @type {Record<string, number[]>|null} */ (null);
+  let asked = false;
+
+  function lower() {
+    if (ducked) return ducked;
+    if (!painter.has('pip-low')) {
+      // It may be tried again, at the next rail.
+      if (!asked) painter.load('pip-low').catch(() => { asked = false; });
+      asked = true;
+      return null;
+    }
+    ducked = {};
+    for (const kind of /** @type {const} */ (['half', 'low'])) {
+      ducked[kind] = Array.from({ length: 4 * COUNTS[kind] }, (_, i) => (
+        painter.id('pip-low', nameOf(kind, Math.floor(i / COUNTS[kind]), i % COUNTS[kind]))));
+    }
+    return ducked;
+  }
+
   function look() {
     if (table || !painter.has('pip')) return table;
     table = {};
     large = painter.id('pip', 'flag.far');
     for (const [kind, count] of /** @type {[keyof typeof COUNTS, number][]} */ (Object.entries(COUNTS))) {
-      table[kind] = Array.from({ length: 4 * count }, (_, i) => {
-        const [body, flag] = namesOf(kind, Math.floor(i / count), i % count);
-        return [painter.id('pip', body), painter.id('pip', flag)];
-      });
+      if (kind === 'half' || kind === 'low') continue;
+      table[kind] = Array.from({ length: 4 * count }, (_, i) => painter.id('pip', nameOf(kind, Math.floor(i / count), i % count)));
     }
     return table;
   }
@@ -65,10 +91,22 @@ export function createPip(painter) {
       now.calm = manner.calm;
       now.ghost = manner.ghost ?? null;
       now.moving = Boolean(ahead) && (Math.abs(soon.x - here.x) > 0.004 || Math.abs(soon.y - here.y) > 0.004);
+      under.over(plan, t, over);
+      // His low walks come when the first coaster stands, so that they are there before he reaches it.
+      const lows = over.any ? lower() : null;
+      now.near = over.near;
+      now.wide = over.wide;
       pose(here, now, out);
-      const [body, flag] = ids[out.kind][out.way * COUNTS[out.kind] + out.n];
-      painter.put(body, here.x, 0, here.y, 0, 0, 0);
-      painter.put(zoomAt(here.x, here.y) < FAR ? large : flag, here.x, 0, here.y, 0, NO_SHADOW, 0);
+      let chosen = out.kind === 'half' || out.kind === 'low' ? lows : ids;
+      if (!chosen) {
+        // Not there yet: he keeps his walk for that moment.
+        out.n = Math.floor((out.n * COUNTS.walk) / COUNTS[out.kind]);
+        out.kind = 'walk';
+        chosen = ids;
+      }
+      painter.put(chosen[out.kind][out.way * COUNTS[out.kind] + out.n], here.x, 0, here.y, 0, 0, 0);
+      if (over.high >= TALL_FLAG && zoomAt(here.x, here.y) < FAR) painter.put(large, here.x, 0, here.y, 0, NO_SHADOW, 0);
+      else painter.live?.(here.x, here.y, NO_SHADOW, 0, flag.set(out.way, PIVOT[out.kind], over.top), 3);
     },
     changed() {},
     dispose() {},

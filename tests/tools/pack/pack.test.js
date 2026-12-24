@@ -103,7 +103,8 @@ test('the shapes of a set lie in one file, each where the sheet says', () => {
 const SHARES = {
   common: { share: 3.5 },
   land: { share: 4.5 },
-  pip: { share: 2 },
+  pip: { share: 1.45 },
+  'pip-low': { share: 1.05 },
   visitors: { share: 7.5 },
   meadow: { share: 4 },
   garden: { share: 5, now: 5.1 },

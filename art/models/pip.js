@@ -7,7 +7,7 @@ import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
 import { createFigure } from './pip/fox/figure.js';
 import { SIZE } from './pip/fox/shape.js';
 import {
-  binning, pointing, sitting, standing, STEPS, UNIT, walking, waving,
+  binning, crouching, pointing, sitting, STEPS, UNIT, walking, waving,
 } from './pip/poses.js';
 
 /** A figure unit in tiles. */
@@ -25,6 +25,15 @@ const WAVES = 5;
  */
 const FORWARD = 0.18;
 
+/**
+ * Under a coaster he walks low, with half way as a step between, shown only for a moment on the way down and up. So
+ * many pictures in a round of each, and how far ahead they are drawn: drawn in, he takes less room ahead.
+ */
+export const DUCK = Object.freeze({
+  half: { deep: 0.3, steps: 6, far: 0.14 },
+  low: { deep: 0.6, steps: 12, far: 0.11 },
+});
+
 /** Moves a figure that far ahead, for the way that it looks. */
 function forward(object, yaw, far) {
   object.position.x += Math.sin(yaw) * far;
@@ -35,26 +44,36 @@ const FACE = {
   pitch: 0, yaw: 0, roll: 0, twist: 0, breathe: 0, earLx: 0, earLz: 0, earRx: 0, earRz: 0, gazeX: 0, gazeY: 0, lids: 0, mouth: 0, scarfX: 0, scarfZ: 0,
 };
 
-/** The top of his flag above the ground, in tiles: over his own ears and over everybody else. */
-const FLAG_TOP = 2.2;
+/** Each half of the pole of his flag, in tiles. It slides into itself, so that the flag can go under a rail. */
+export const POLE = 0.95;
+const CLOTH_COLOUR = '#19b8d0';
+const POLE_COLOUR = '#fff8ea';
 /** Of the flag that stands there far out: its top, and how much larger its cloth is. */
 const FAR_TOP = 3.6;
 const FAR_CLOTH = 1.9;
 
-/**
- * The flag by which he is found from far: a pole `long` tiles, its pennant turned `yaw` to him and `large` times the
- * small one, in the colour of his scarf, which nothing else on the land has.
- */
-function flag(long, yaw, large = 1) {
-  const pennant = mesh([cone(0.28 * large, 0.72 * large, '#19b8d0', [0, 0, 0], 4)]);
-  pennant.rotation.x = -Math.PI / 2;
-  pennant.scale.set(0.16, 1, 1);
-  pennant.position.z = -0.37 * large;
-  const cloth = group(pennant);
-  cloth.position.y = long - 0.3 * large;
+/** The pennant in the colour of his scarf, which nothing else on the land has: streaming to +z from the pole. */
+function pennant(large) {
+  const cloth = mesh([cone(0.28 * large, 0.72 * large, CLOTH_COLOUR, [0, 0, 0], 4)]);
+  cloth.rotation.x = Math.PI / 2;
+  cloth.scale.set(0.16, 1, 1);
+  cloth.position.z = 0.37 * large;
+  return cloth;
+}
+
+/** A piece of the pole `long` tiles, upright from the floor, `large` times as thick as the small one; `knob` on top. */
+function pole(long, large = 1, knob = true) {
+  const made = [cyl(0.036 * large, 0.036 * large, long, POLE_COLOUR, [0, long / 2, 0], 8)];
+  if (knob) made.push(ball([0, long, 0], [0.11 * large, 0.11 * large, 0.11 * large], '#ffd23e'));
+  return mesh(made);
+}
+
+/** The large flag that stands there far out: its pennant turned `yaw`, broad side to the child. */
+function farFlag(yaw) {
+  const cloth = group(pennant(FAR_CLOTH));
+  cloth.position.y = FAR_TOP - 0.3 * FAR_CLOTH;
   cloth.rotation.y = yaw;
-  const [thick, knob] = [0.036 * large, 0.11 * large];
-  return group(mesh([cyl(thick, thick, long, '#fff8ea', [0, long / 2, 0], 8), ball([0, long, 0], [knob, knob, knob], '#ffd23e')]), cloth);
+  return group(pole(FAR_TOP, FAR_CLOTH), cloth);
 }
 
 /** The paper that he takes to the bin, in his mouth. */
@@ -78,28 +97,6 @@ function posed(sheet, turn, { face = {}, carries = false, far = FORWARD } = {}) 
   fox.group.rotation.y = turn * Math.PI * 2;
   forward(fox.group, fox.group.rotation.y, far);
   return group(fox.group);
-}
-
-/**
- * His flag alone, upright from where his back is in this sheet. A picture of its own, drawn at the same spot as his:
- * each pixel knows how far to the front it is, so head and ears stay before the pole, and every posture is smaller.
- */
-function flagOn(sheet, turn) {
-  const fox = createFigure();
-  fox.apply(sheet, FACE);
-  fox.group.scale.setScalar(SCALE * sheet.size);
-  const yaw = turn * Math.PI * 2;
-  fox.group.rotation.y = yaw;
-  forward(fox.group, yaw, FORWARD);
-  fox.group.updateMatrixWorld(true);
-  const back = fox.bones.mid.getWorldPosition(new THREE.Vector3());
-  // The pennant shows its broad side to the child and streams to the side that he is not walking to.
-  const broad = Math.sin(yaw) > Math.cos(yaw) + 1e-6 ? (3 * Math.PI) / 4 : -Math.PI / 4;
-  const made = flag(FLAG_TOP - back.y, broad - yaw);
-  made.position.copy(back);
-  made.rotation.order = 'YXZ';
-  made.rotation.set(-0.12, yaw, 0);
-  return group(made);
 }
 
 /** Which bone moves which part of Pip in the car. His tail lies under him there, so it is left out. */
@@ -159,20 +156,21 @@ WAYS.forEach((turn, d) => {
   frames[`point.${d}`] = () => posed(pointing(), turn);
   for (let f = 0; f < STEPS; f++) frames[`walk.${d}.${f}`] = () => posed(walking(f / STEPS), turn);
   for (let n = 0; n < 5; n++) frames[`bin.${d}.${n}`] = () => posed(binning(n), turn, { carries: n < 3 });
-  for (const [on, sheet] of [['up', standing], ['sit', sitting], ['rear', () => binning(0)]]) {
-    frames[`flag.${on}.${d}`] = () => flagOn(sheet(), turn);
-  }
 });
 // He waves to who comes in, and looks at the child while he does. The paw goes out and back through these.
 for (let n = 0; n < WAVES; n++) frames[`wave.${n}`] = () => posed(waving((n / (WAVES - 1)) * 2 - 1), FRONT);
-frames['flag.wave'] = () => flagOn(sitting(), FRONT);
-// Far out he is too small to find: there one large flag stands where he is, broad side to the child.
-frames['flag.far'] = () => {
-  const made = flag(FAR_TOP, -Math.PI / 4, FAR_CLOTH);
-  return group(made);
-};
+// Far out he is too small to find: there one large flag stands where he is. His own flag is drawn live, from its shapes.
+frames['flag.far'] = () => farFlag((3 * Math.PI) / 4);
 
-export default {
+/** His low walks are a set of their own: only a park with a coaster needs them. */
+const low = {};
+WAYS.forEach((turn, d) => {
+  for (const [name, { deep, steps, far }] of Object.entries(DUCK)) {
+    for (let f = 0; f < steps; f++) low[`${name}.${d}.${f}`] = () => posed(crouching(f / steps, deep), turn, { far });
+  }
+});
+
+export default [{
   name: 'pip',
   // He sits beside the child, who sees him from close by: keep his eyes, muzzle and ears round.
   ride: { big: 3, keep: 4000 },
@@ -180,5 +178,16 @@ export default {
   outline: false,
   frames,
   // For the ride: Pip in the park, and Pip in the car beside the child.
-  shapes: { idle: () => posed(sitting(), 0, { far: 0 }), friend },
-};
+  shapes: {
+    idle: () => posed(sitting(), 0, { far: 0 }),
+    friend,
+    'pole-low': () => group(pole(POLE, 1, false)),
+    'pole-high': () => group(pole(POLE)),
+    cloth: () => group(pennant(1)),
+  },
+}, {
+  name: 'pip-low',
+  set: 'pip-low',
+  outline: false,
+  frames: low,
+}];
