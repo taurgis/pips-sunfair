@@ -12,7 +12,7 @@ import { faultsOf } from './check.js';
 import { BAND, band, following } from './follow.js';
 import { heightsFor } from './heights.js';
 import { clamp, nearest } from './maths.js';
-import { bareAt, shifted } from './mend.js';
+import { bareAt, opened, shifted, tightAt } from './mend.js';
 import { liftLength } from './profile.js';
 import { makeShores } from './shape.js';
 import { cleanStroke, grow, lengthOf } from './stroke.js';
@@ -27,7 +27,7 @@ export { pointAt, trainAt } from './ride.js';
 export { longSpans, supportsOf } from './supports.js';
 export { makeField } from './field.js';
 
-const MENDS = 4; // how often a round is moved off a path before it is given up
+const MENDS = 6; // how often a round is mended before it is given up
 const FOLLOWS = 4; // how many rounds of the line's shape are built before a plain round is taken
 const FULL = 50; // tiles: a line shorter than this is made this long
 const TRIES = 60; // how many plain rounds are built before there is no room
@@ -101,22 +101,31 @@ function built(ways, station, top, field, pulls) {
  * @param {(top: number) => number[][]|null} way
  */
 function mended(way, station, top, field) {
-  const settled = way(top);
+  let settled = way(top);
   let bare = [];
+  const rounded = [];
   for (let k = 0; settled && k <= MENDS; k++) {
     const samples = sampled(shifted(settled, bare), top, field, []);
     const track = passing(samples, station, field);
     if (track) {
+      // a pulled hill is mended the same way
       const again = (other, pulls) => {
         const changed = way(other);
-        return changed && built([shifted(changed, bare)], station, other, field, pulls);
+        return changed && built([shifted(rounded.reduce(opened, changed), bare)], station, other, field, pulls);
       };
       return { track, again };
     }
     const { xs, ys, hs } = samples;
-    // supports can only be asked of a track that has its heights
-    const off = hs ? bareAt(fromLine(xs, ys, hs), field) : [];
-    if (!off.length) break;
+    // supports and bends can only be asked of a track that has its heights
+    if (!hs) break;
+    const drawn = fromLine(xs, ys, hs);
+    const tight = tightAt(drawn);
+    const off = tight.length ? [] : bareAt(drawn, field);
+    if (!tight.length && !off.length) break;
+    if (tight.length) {
+      settled = opened(settled, tight);
+      rounded.push(tight);
+    }
     bare = [...bare, ...off];
   }
   return null;
