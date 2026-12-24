@@ -52,6 +52,7 @@ async function drawPark() {
   give();
   const ride = apart(day, await picture(500));
   const night = await picture(1200);
+  const calls = painter.stats.calls;
   painter.lose();
   await new Promise((done) => document.getElementById('scene').addEventListener('webglcontextrestored', done, { once: true }));
   await Promise.all(sets.map((set) => painter.load(set)));
@@ -59,7 +60,7 @@ async function drawPark() {
   const pixels = day.length / 4;
   const part = (one) => apart(...one) / pixels;
   return {
-    models: models.length, ride: ride / pixels, things: part([bare, day]), evening: part([day, night]), lost: part([night, again]),
+    models: models.length, calls, ride: ride / pixels, things: part([bare, day]), evening: part([day, night]), lost: part([night, again]),
   };
 }
 
@@ -81,6 +82,7 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
       const got = await page.evaluate(drawPark);
       assert.deepEqual(problems, []);
       assert.ok(got.models >= 20, `only ${got.models} models`);
+      assert.ok(got.calls <= 45, `${got.calls} drawings for a standing park`);
       assert.ok(got.things > 0.02, `the things are not seen: ${got.things}`);
       assert.ok(got.ride > 0.005, `what moves live is not seen: ${got.ride}`);
       assert.ok(got.evening > 0.5, `the evening looks like noon: ${got.evening}`);
