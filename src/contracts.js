@@ -214,7 +214,8 @@
  * What somebody does, one after the other without a gap. `look`: stands and watches a ride. `sit`: on a bench.
  * Later ideas add their own.
  */
-/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'} LegKind */
+/** `bin` and `wave` are Pip's alone. */
+/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'} LegKind */
 /** The one reason for a walk. It is the picture above somebody's head, so it is always true. */
 /** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'home'} Why */
 
@@ -247,6 +248,7 @@
  * @typedef {{
  *   readonly input: DayInput, readonly count: number, visitor(n: number): Visitor, readonly friends: Friend[],
  *   where(n: number, t: number, out: Whereabouts): Whereabouts|null, friendAt(n: number, t: number, out: Whereabouts): Whereabouts|null,
+ *   pip?(t: number, out: Whereabouts): Whereabouts|null,
  *   rounds(ride: number): Round[], troubles: Trouble[], balloons(most: number): Balloon[], litter: { tick: Tick, x: number, y: number, gone?: Tick }[],
  *   score(): Score, stands?(id: number): [Tick, Tick], lies?(tile: Tile): [Tick, Tick],
  * }} DayPlan
