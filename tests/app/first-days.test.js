@@ -298,7 +298,8 @@ test('on the eighth day Pip asks for a round for the little train, says what hel
     await run(3);
   };
   await draw([2, 2], 6, 5);
-  assert.ok(said.includes('coach.refuse.train-room'), said.join());
+  // Where another line would fit, Pip speaks of that one (app/rails.js); else of what is in the way.
+  assert.ok(said.includes('coach.refuse.train-offer'), said.join());
   await draw([32, 45], 6, 5);
   await run(8);
   assert.equal(said.filter((key) => key === 'coach.toot').length, 1, said.join());

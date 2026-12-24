@@ -31,7 +31,7 @@ export const ART = Object.freeze({
   paper: 'bin', letters: 'sunrise', warm: 'need-hot', rain: 'need-wet', toilet: 'need-toilet', guest: 'friend', theme: 'gift',
   pause: 'rides', dream: 'heart', train: 'track', toot: 'smile',
   'refuse.no-room': 'room', 'refuse.clouds': 'cloud', 'refuse.sea': 'sea', 'refuse.no-friend': 'bench', 'refuse.cart-empty': 'cart',
-  'refuse.train-room': 'room',
+  'refuse.train-room': 'room', 'refuse.train-offer': 'track',
 });
 
 /** A chest with its lid up and the ends of rails in it. */

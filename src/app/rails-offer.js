@@ -8,10 +8,14 @@ import { t } from '../i18n/index.js';
 /** @typedef {import('./game.js').Desk} Desk */
 
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
-/** The button stays clear of the edges of the screen, of the sun's arc above, the column at the right and the strip. */
-const EDGE = { left: 12, right: 88, top: 132, bottom: 230 };
+/** The button stays clear of the edges, the sun's arc above, the column at the right, and Pip's words and the strip. */
+const EDGE = { left: 12, right: 88, top: 132, bottom: 340 };
 /** How far the button stands above the rails, in pixels. */
 const ABOVE = 40;
+/** Pictures between two looks for the best place: the view still glides while the offer comes. */
+const AGAIN = 20;
+/** Half the height of the button. */
+const HALF = 28;
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -39,24 +43,43 @@ function button() {
  *   `light`: shows these rails as the ghost, or none; `see`: brings all of them into view
  */
 export function createOffer(desk, { steps, light, lay, see }) {
-  /** @type {{ line: [number, number][], rails: any, node: any }|null} */
+  /** @type {{ line: [number, number][], rails: any, node: any, near: [number, number], k: number, age: number }|null} */
   let shown = null;
   let waiting = false;
   let frame = 0;
 
-  /** Over the highest point of the ghost, wherever the view goes. */
+  /** Where the button would stand by point `k` of the offered line, inside the clear part of the screen. */
+  function beside(k, half) {
+    const [x, y] = desk.painter.toScreen(shown.rails.line.x[k], shown.rails.line.y[k]);
+    const left = clamp(x, EDGE.left + half, window.innerWidth - EDGE.right - half);
+    const top = clamp(y - ABOVE, EDGE.top, Math.max(EDGE.top, window.innerHeight - EDGE.bottom));
+    return { left, top, off: Math.hypot(left - x, top - (y - ABOVE)) };
+  }
+
+  /** No giant behind the button: nobody so large and dear is covered. */
+  const clear = ({ left, top }, half) => [[0, 0], [-half, -HALF], [half, -HALF], [-half, HALF], [half, HALF]]
+    .every(([dx, dy]) => desk.view.hit(left + dx, top + dy).kind !== 'giant');
+
+  /** The point of the offered line whose button is nearest to where the child drew, and covers no giant. */
+  function choose(half) {
+    const [cx, cy] = desk.painter.toScreen(...shown.near);
+    const spots = [];
+    for (let k = 0; k <= shown.rails.line.n; k += 4) {
+      const spot = beside(k, half);
+      // One that stands away from its line counts for less than one that stands by it.
+      spots.push({ k, spot, score: Math.hypot(spot.left - cx, spot.top - cy) + 3 * spot.off });
+    }
+    spots.sort((a, b) => a.score - b.score);
+    return (spots.find(({ spot }) => clear(spot, half)) ?? spots[0]).k;
+  }
+
+  /** By the offered line, wherever the view goes. */
   function follow() {
     frame = 0;
     if (!shown) return;
-    const { line } = shown.rails;
-    let best = desk.painter.toScreen(line.x[0], line.y[0]);
-    for (let k = 1; k <= line.n; k++) {
-      const spot = desk.painter.toScreen(line.x[k], line.y[k]);
-      if (spot[1] < best[1]) best = spot;
-    }
     const half = (shown.node.offsetWidth || 190) / 2;
-    const left = clamp(best[0], EDGE.left + half, window.innerWidth - EDGE.right - half);
-    const top = clamp(best[1] - ABOVE, EDGE.top, window.innerHeight - EDGE.bottom);
+    if (shown.age++ % AGAIN === 0) shown.k = choose(half);
+    const { left, top } = beside(shown.k, half);
     shown.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -50%)`;
     frame = window.requestAnimationFrame(follow);
   }
@@ -81,19 +104,27 @@ export function createOffer(desk, { steps, light, lay, see }) {
 
   return {
     drop,
-    /** Works out the rails of this line and offers them, if they can be. @param {[number, number][]} line */
-    make(line) {
+    /**
+     * Works out the rails of this line and offers them, if they can be.
+     * @param {[number, number][]} line @param {[number, number]} near where the child drew, in tiles
+     * @param {(offered: boolean) => void} told
+     */
+    make(line, near, told) {
       waiting = true;
       steps.want({ do: 'train', line }, (answer) => {
         if (!waiting) return;
         waiting = false;
-        if (!answer.ok || !answer.train) return;
+        if (!answer.ok || !answer.train) {
+          told(false);
+          return;
+        }
         const node = button();
         node.addEventListener('click', take);
         desk.ui.root?.append?.(node);
-        shown = { line, rails: readTrain(answer.train, desk.park.state.paths), node };
+        shown = { line, rails: readTrain(answer.train, desk.park.state.paths), node, near, k: 0, age: 0 };
         light(answer.train);
         see(shown.rails);
+        told(true);
         follow();
       });
     },

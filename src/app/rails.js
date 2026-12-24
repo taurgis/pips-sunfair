@@ -38,6 +38,12 @@ function platformMiddle({ platform }) {
   return [sum((tile) => tile % N), sum((tile) => Math.floor(tile / N))];
 }
 
+/** The middle of the spots of a line. @param {[number, number][]} spots @returns {[number, number]} */
+const middleOf = (spots) => [
+  spots.reduce((sum, [x]) => sum + x, 0) / spots.length,
+  spots.reduce((sum, [, y]) => sum + y, 0) / spots.length,
+];
+
 function bellButton(n) {
   const node = document.createElement('button');
   node.setAttribute('class', 'rail-bell');
@@ -141,8 +147,13 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark, clos
     show();
     steps.finish(what, (answer) => {
       clear();
+      if (answer.ok === false && answer.instead) {
+        resume();
+        // Pip speaks of what is offered; only when nothing can be, of what was in the way.
+        offer.make(answer.instead, middleOf(line), (shown) => desk.say('refused', shown ? 'train-offer' : answer.why));
+        return;
+      }
       put(what);
-      if (answer.ok === false && answer.instead) offer.make(answer.instead);
     }, roughly);
   }
 

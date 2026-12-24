@@ -189,7 +189,7 @@ test('a line without room offers one that fits, and a tap on the offer lays just
   draw(TIGHT);
   wait();
   assert.equal(trains().length, 0);
-  assert.deepEqual(site.said.map((said) => said.line), ['no-room']);
+  assert.deepEqual(site.said.map((said) => said.line), ['train-offer'], 'Pip speaks of the offer, not of the wall');
   const ghost = site.ghost?.train;
   assert.ok(ghost, 'the other rails lie there');
   const button = browser.find('rail-offer');
