@@ -100,6 +100,10 @@ export function createArc(callbacks) {
   let held = false;
   let marks = [];
   let marksKey = '';
+  /** The list of the last call, and what the slider was last told: each is written only when it changes. */
+  let given = null;
+  let slid = -1;
+  let spoken = '';
   let shownMarks = [];
   let sunSize = 40;
   let markSize = 24;
@@ -120,8 +124,16 @@ export function createArc(callbacks) {
     orb.style.transform = `translate(${x}px, ${y}px)`;
     const hour = String(hourOf(tick));
     if (hourNode.textContent !== hour) hourNode.textContent = hour;
-    range.value = String(tick);
-    range.setAttribute('aria-valuetext', t('play.hour', { hour }));
+    // The slider goes in whole ticks: between two, writing it would change nothing.
+    const whole = Math.round(tick);
+    if (whole !== slid) {
+      slid = whole;
+      range.value = String(whole);
+    }
+    if (hour !== spoken) {
+      spoken = hour;
+      range.setAttribute('aria-valuetext', t('play.hour', { hour }));
+    }
     spread();
   }
 
@@ -227,6 +239,8 @@ export function createArc(callbacks) {
     label() {
       range.setAttribute('aria-label', t('play.sun'));
       rain.label();
+      // Another language: the hour is said again.
+      spoken = '';
       place(tick);
     },
     /**
@@ -240,6 +254,8 @@ export function createArc(callbacks) {
       wet = Boolean(shower);
       if (!width || turned) layout();
       if (!dragging && !keyed) place(value);
+      if (list === given) return;
+      given = list;
       const key = list.map((mark) => `${mark.tick}${mark.need}`).join();
       if (key === marksKey) return;
       marksKey = key;

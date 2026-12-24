@@ -215,6 +215,9 @@ export function createGame({
   })), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
+  /** What hangs on the arc, made again only when another one has come. */
+  const onArc = { plan: /** @type {Desk['plan']|undefined} */ (undefined), seen: -1, list: /** @type {{ tick: number, need: string }[]} */ ([]) };
+
   /** The arc with its marks, only when something on it changed. It is asked each frame, so nothing is made unless it did. */
   function drawSun() {
     const tick = clampTick(desk.t);
@@ -225,7 +228,10 @@ export function createGame({
     const words = t('play.sun');
     if (tick === shownSun.tick && seen === shownSun.seen && words === shownSun.words && desk.plan === shownSun.plan) return;
     Object.assign(shownSun, { tick, seen, words, plan: desk.plan });
-    desk.ui.sun(tick, troubles.slice(0, seen).map((trouble) => ({ tick: trouble.tick, need: trouble.need })), isEvening(tick), air.shower);
+    if (onArc.plan !== desk.plan || onArc.seen !== seen) {
+      Object.assign(onArc, { plan: desk.plan, seen, list: troubles.slice(0, seen).map((trouble) => ({ tick: trouble.tick, need: trouble.need })) });
+    }
+    desk.ui.sun(tick, onArc.list, isEvening(tick), air.shower);
   }
 
   /** The balloons of the plan, gathered once for each plan and size of screen: gathering them goes through every trouble. */

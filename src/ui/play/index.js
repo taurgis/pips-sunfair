@@ -127,7 +127,8 @@ export function createPlayUi(parent, callbacks) {
     root,
     sun(tick, marks, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
-      if (root.clientWidth && !column) settle();
+      // Once it is set, the page is not asked for its size again: that would make it lay itself out in every frame.
+      if (!column && root.clientWidth) settle();
       root.classList.toggle('play--night', night);
       arc.update(tick, marks, night, shower);
     },

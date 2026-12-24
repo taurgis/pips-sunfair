@@ -86,7 +86,7 @@ export function createLive({ gl, programs, source }) {
     poses = room(poses, (ride.from + ride.count) * POSE * 4);
     for (let i = 0; i < ride.count; i++) {
       const part = parts[ride.from + i];
-      part.shape = shapes.find(part.model, part.frame);
+      part.shape ??= shapes.find(part.model, part.frame);
       const at = (ride.from + i) * POSE * 4;
       poseOf(poses, at, part);
       if (!part.shape) continue;

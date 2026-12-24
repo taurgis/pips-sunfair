@@ -28,8 +28,12 @@ export function createLiveList() {
       seen.push(-1);
       if (!given.live) continue;
       const part = (parts[partCount] ??= newPart());
-      part.model = given.model;
-      part.frame = given.frame;
+      // The shape is looked for again only when this place holds another one than in the last frame.
+      if (part.model !== given.model || part.frame !== given.frame) {
+        part.model = given.model;
+        part.frame = given.frame;
+        part.shape = null;
+      }
       part.x = given.x;
       part.y = given.y;
       part.height = given.height;

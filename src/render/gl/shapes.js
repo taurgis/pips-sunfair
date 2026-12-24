@@ -49,8 +49,6 @@ export function createShapes(gl, source) {
   /** model → the file of its set and where in it its shapes lie; and each such file, brought once */
   const within = new Map();
   const whole = new Map();
-  /** shape → for each size where it lies, once drawn */
-  const placed = new Map();
   const points = createStrip(gl, {
     width: POINTS_WIDE, rows: 16, format: gl.RGBA32UI, layout: gl.RGBA_INTEGER, type: gl.UNSIGNED_INT, numbers: 4, bytes: 16,
   });
@@ -82,7 +80,9 @@ export function createShapes(gl, source) {
   function request(model) {
     let file = files.get(model);
     if (file) return file.promise;
-    file = { promise: null, head: null, data: null };
+    // `found`: each shape under its name, once asked. A frame asks by names that shows have just put together, and
+    // a `Map` answers those much faster than the object of the file.
+    file = { promise: null, head: null, data: null, found: new Map() };
     files.set(model, file);
     file.promise = bytesOf(model)
       .then((bytes) => bytes && Object.assign(file, readShape(bytes)))
@@ -101,10 +101,11 @@ export function createShapes(gl, source) {
     find(model, name) {
       const file = files.get(model);
       if (!file) request(model);
-      const about = file?.head?.shapes[name] ?? null;
+      let entry = file?.found.get(name);
+      if (entry) return entry;
+      const about = file?.head?.shapes[name];
       if (!about) return null;
-      let entry = placed.get(about);
-      if (!entry) placed.set(about, (entry = { centre: about.centre, radius: about.radius, lods: about.lods, data: file.data, sizes: [] }));
+      file.found.set(name, (entry = { centre: about.centre, radius: about.radius, lods: about.lods, data: file.data, sizes: [] }));
       return entry;
     },
     /** Where a hat goes on a shape, or null while its file is on its way. @param {string} model @param {string} name */
