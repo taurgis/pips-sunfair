@@ -45,7 +45,7 @@ when she stands.
 ## Seen in the running park
 
 Chromium with graphics in software, 1024x768. On the free island, where the garden is open from the start: the line outside
-her fence, the riders in the basket, the trunk and the water, the slide and the walk under her chin. On the island of the
+her fence (also with 0.39 from one to the next, 33 places in her yard), the riders in the basket, the trunk and the water, the slide and the walk under her chin. On the island of the
 game, from a saved park with enough hearts: the cloud that blows away in the evening, her waking the next morning and the
 ride that then stands. That showed three faults, all mended and held by tests: she stood with her eyes shut while the
 morning stood still (tick 0 fell in a blink), she was gone for a frame when the waking ended (and there twice in its first),
@@ -55,9 +55,6 @@ and she woke again on going from an island where she sleeps to one where the gar
 
 - **BD, U1 or FI:** choose the hour of a giant's trick, so that `deeds` of the day is filled
   (`{ kind: 'elephant', x, y, at }`).
-- **Whoever wires the new distance in a line into rides (DY):** it does not apply at rides yet. `shared/catalog/yard.js` still
-  has `GAP = 34` and `ROW = 30`, while at the stalls who waits stands 0.39 back. Her line follows from `yard()`: at 39 her
-  yard would hold 33 places, more than a round and a half.
 - **BD:** `tests/core/park/random.test.js` allows 8 ms for can and ask. Here it takes 7.4 to 8.5, with and without this
   package, so it fails now and then on a developer's machine.
 
