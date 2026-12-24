@@ -122,7 +122,8 @@ test('nobody who walks, sits or slides goes through her', () => {
     for (let n = 0; n < 14; n++) {
       if (!visible(n, t)) continue;
       const [x, y, height] = elephant.rider(n, full, t);
-      const inside = her.find((p) => Math.hypot(p[0] - x, p[2] - y) < 0.15 && p[1] > height + 0.05 && p[1] < height + 0.75);
+      /* An animal is up to 0.38 deep. */
+      const inside = her.find((p) => Math.hypot(p[0] - x, p[2] - y) < 0.19 && p[1] > height + 0.05 && p[1] < height + 0.75);
       assert.equal(inside, undefined, `${n} at ${[x, y, height].map((v) => v.toFixed(2))} goes through her at tick ${t}`);
     }
   }

@@ -16,7 +16,8 @@ so that fourteen visitors have time to climb the stairs and to walk from the sli
   feet never leave the ground. `docs/rides/elephant.md` says what is now different from the first drawing.
 - **Film of waking, and in calm motion.** 60 pictures a second, large and at the size of the park, made with the rasteriser
   of the bake tool. A second film, at 30, was made with the painter of the game (GL, in Chromium with graphics in software):
-  the basket landing, then a whole round with fourteen who climb, ride and slide. Both were shown in the conversation.
+  the basket landing, then a whole round with fourteen of all six kinds who climb, ride and slide. All were shown in the
+  conversation.
 - **Asleep at most 1.5 MB, awake 8** (since made 1 and 2). `node tools/pack/run.mjs`: the sleeping set takes 0.8 MB of
   pictures and 0.44 MB of live shapes, the awake set 1.6 MB of pictures; `tests/tools/pack` holds the limits. Her shapes are
   in the sleeping set, so both states share them. The sheet of the sketch took about 16.
@@ -36,8 +37,10 @@ slide stay clear of her while she sways.
 
 ## Not checked
 
-No real phone or iPad, no WebKit. She has not been seen waking or carrying in the running park: the films of the painter come
-from a page of their own, which draws the visitors as the park does but is not the park. No day there opens the garden yet.
+No real phone or iPad, no WebKit. In the running park she was looked at on the free island, where the garden is open from
+the start (Chromium, graphics in software, 1024x768): the line outside her fence, the riders in the basket, the trunk and
+the water, the slide and the walk under her chin. She has not been seen waking there, which needs an evening that opens the
+garden. The films of the painter come from a page of their own, which draws the riders as the park does but is not the park.
 Her sounds were not heard. `npm run clip` does not measure anything yet, so who passes whom is measured only by the test of
 her ride, not against the rest of a park. From the fixed view her head and ears hide some of the front seats.
 
