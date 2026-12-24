@@ -1,2 +1,2 @@
-/** @file The name of this kind. Package T2 owns it from its first push. */
-export default { nl: 'Boom', en: 'Tree' };
+/** @file The name of this kind. */
+export default { nl: 'Appelboom', en: 'Apple tree' };

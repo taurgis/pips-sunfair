@@ -1,23 +1,37 @@
-/** @file A bush with flowers. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
-import { ball, mesh, nub } from '../../kit/index.js';
+/** @file A round bush of small leaves: with red berries, with white blossom, or with the park's own blossom colour. */
+import { mesh, role } from '../../kit/index.js';
+import { TAU, dot, jitter, leafAt, puff, seeded, sprigs } from './leaf.js';
 
-const big = (c, r, colour, extra = {}) => ball(c, r, colour, { seg: [18, 12], ...extra });
-
-const make = () =>
-  mesh([
-    big([0, 0.25, 0], [0.42, 0.32, 0.36], '#6cc35a'),
-    big([0.3, 0.2, 0.1], [0.26, 0.22, 0.24], '#7acb66'),
-    big([-0.28, 0.18, 0.12], [0.26, 0.2, 0.24], '#5fb552'),
-    ...[
-      [0.1, 0.5, 0.2],
-      [-0.2, 0.4, 0.28],
-      [0.35, 0.36, 0.26],
-    ].map((p) => nub(p, [0.06, 0.06, 0.06], '#ff9dbb')),
+function make(seed, fruit) {
+  const rnd = seeded(seed);
+  const turn = rnd() * TAU;
+  const clumps = [
+    [[jitter(rnd, 0.04), 0.3, jitter(rnd, 0.04)], 0.26],
+    ...Array.from({ length: 4 }, (_, i) => {
+      const a = turn + (i / 4) * TAU + jitter(rnd, 0.3);
+      return [[Math.sin(a) * 0.24, 0.15 + rnd() * 0.05, Math.cos(a) * 0.24], 0.17 + rnd() * 0.03];
+    }),
+  ];
+  return mesh([
+    ...clumps.flatMap(([c, r]) => [
+      puff(c, [r, r * 0.9, r], leafAt(c[1], 0.17, 0.27)),
+      ...sprigs(c, [r, r * 0.9, r], 14, 0.055, rnd, (h) => leafAt(h, 0.2, 0.38)),
+    ]),
+    ...Array.from({ length: 11 }, (_, i) => {
+      const a = -0.8 + (i % 6) * 0.6 + jitter(rnd, 0.3);
+      const up = 0.22 + ((i * 4) % 11) * 0.027;
+      const far = 0.4 - Math.max(0, up - 0.3) * 0.8;
+      return dot([Math.sin(a) * far, up, Math.cos(a) * far], [0.04, 0.04, 0.04], fruit);
+    }),
   ]);
+}
 
 export default {
   name: 'bush',
   set: 'common',
-  sketch: true,
-  frames: { e: make },
+  frames: {
+    e: () => make(2, '#ff5a4a'),
+    e1: () => make(7, '#fff8ea'),
+    e2: () => make(12, role('bloom')),
+  },
 };

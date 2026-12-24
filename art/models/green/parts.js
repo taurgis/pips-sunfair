@@ -1,28 +1,7 @@
-/** @file What the trees, flowers and rocks of the first pixel park share. */
-import { ball, cone, cyl, nub, rod } from '../../kit/index.js';
+/** @file What the pines and rocks of the first pixel park share. */
+import { ball, cone, cyl } from '../../kit/index.js';
 
-const TAU = Math.PI * 2;
 const big = (c, r, colour) => ball(c, r, colour, { seg: [18, 12] });
-
-export const flower = (c, tall, r = 0.2, heart = '#8a5a34') => [
-  rod(
-    [
-      [0, 0, 0],
-      [0.03, tall * 0.5, 0],
-      [0, tall, 0],
-    ],
-    0.035,
-    '#4d9a3f',
-    6,
-  ),
-  ...Array.from({ length: 10 }, (_, i) => {
-    const a = (i / 10) * TAU;
-    return ball([Math.sin(a) * r, tall + Math.cos(a) * r, 0.03], [r * 0.34, r * 0.55, 0.04], c, { seg: [8, 6], rot: [0, 0, -a] });
-  }),
-  nub([0, tall, 0.07], [r * 0.6, r * 0.6, 0.07], heart),
-  nub([0.14, tall * 0.45, 0.02], [0.15, 0.04, 0.08], '#6cc35a'),
-  nub([-0.14, tall * 0.3, 0.02], [0.15, 0.04, 0.08], '#6cc35a'),
-];
 
 export const pine = (snow) => [
   cyl(0.09, 0.13, 0.5, '#8a5a34', [0, 0.25, 0], 8),

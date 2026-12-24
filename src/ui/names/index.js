@@ -2,74 +2,116 @@
  * @file The name of every ride, thing and animal, as messages `names.<kind>`. One line for each kind.
  */
 import { registerMessages } from '../../i18n/index.js';
+import bandstand from './bandstand.js';
 import bench from './bench.js';
 import bin from './bin.js';
+import birdhouse from './birdhouse.js';
+import bunch from './bunch.js';
 import bush from './bush.js';
 import carousel from './carousel.js';
 import caterpillarTrain from './caterpillar-train.js';
 import chips from './chips.js';
 import coaster from './coaster.js';
+import daisies from './daisies.js';
 import drinks from './drinks.js';
 import duck from './duck.js';
 import elephant from './elephant.js';
 import fence from './fence.js';
 import flag from './flag.js';
+import foxglove from './foxglove.js';
 import giraffeSlide from './giraffe-slide.js';
+import hedge from './hedge.js';
 import hedgehog from './hedgehog.js';
+import hydrangea from './hydrangea.js';
 import icecream from './icecream.js';
 import lamp from './lamp.js';
+import lantern from './lantern.js';
+import lavender from './lavender.js';
+import lights from './lights.js';
 import mole from './mole.js';
 import mouse from './mouse.js';
 import parasol from './parasol.js';
 import penguin from './penguin.js';
+import pennants from './pennants.js';
 import pink from './pink.js';
+import pinwheel from './pinwheel.js';
+import planter from './planter.js';
+import pond from './pond.js';
 import rabbit from './rabbit.js';
 import rock from './rock.js';
+import rose from './rose.js';
 import shelter from './shelter.js';
 import shroom from './shroom.js';
+import signpost from './signpost.js';
+import spout from './spout.js';
+import spruce from './spruce.js';
+import stonepine from './stonepine.js';
 import sun from './sun.js';
 import sunflowerWheel from './sunflower-wheel.js';
 import swanPond from './swan-pond.js';
 import teacups from './teacups.js';
 import toilet from './toilet.js';
+import topiary from './topiary.js';
 import tree from './tree.js';
 import tree2 from './tree2.js';
 import tulip from './tulip.js';
+import willow from './willow.js';
 
 const NAMES = {
+  bandstand,
   bench,
   bin,
+  birdhouse,
+  bunch,
   bush,
   carousel,
   'caterpillar-train': caterpillarTrain,
   chips,
   coaster,
+  daisies,
   drinks,
   duck,
   elephant,
   fence,
   flag,
+  foxglove,
   'giraffe-slide': giraffeSlide,
+  hedge,
   hedgehog,
+  hydrangea,
   icecream,
   lamp,
+  lantern,
+  lavender,
+  lights,
   mole,
   mouse,
   parasol,
   penguin,
+  pennants,
   pink,
+  pinwheel,
+  planter,
+  pond,
   rabbit,
   rock,
+  rose,
   shelter,
   shroom,
+  signpost,
+  spout,
+  spruce,
+  stonepine,
   sun,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
   teacups,
   toilet,
+  topiary,
   tree,
   tree2,
   tulip,
+  willow,
 };
 
 registerMessages('names', Object.fromEntries(['nl', 'en']
