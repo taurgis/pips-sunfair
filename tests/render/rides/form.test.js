@@ -1,7 +1,9 @@
 /** The form of a ride: soft starting and stopping, the moving part of a round, and the walk on and off. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleOf, directionFrame, GET_OFF, GET_ON, lotOf, movingOf, onRing, rideShow, soft, speedOf, spinFrame, walk } from '../../../src/render/rides/form.js';
+import {
+  angleOf, directionFrame, GET_OFF, GET_ON, livePart, lotOf, movingOf, onRing, partList, place, rideShow, soft, speedOf, spinFrame, walk,
+} from '../../../src/render/rides/form.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 
 const spec = RIDES.carousel;
@@ -104,4 +106,18 @@ test('a ride may bring its own way to a seat, which the way out walks backwards'
   near(leaving[0], lotOf(spec).exit[0]);
   near(leaving[3], 0.75);
   assert.deepEqual(asked, [['in', 3], ['out', 3]]);
+});
+
+test('a live part is not put as a picture, and a seat that leans tells how', () => {
+  const list = partList(2);
+  livePart(list[0], 'boat', 0.5, 0, 0.2, 0.25, 0.1);
+  place(list[1], 'booth-friend', 'd0', 1, 1, 0, 0);
+  assert.deepEqual([list[0].live, list[0].pitch, list[0].roll, list[0].frame, list[1].live], [true, 0.1, 0, 'e', false]);
+  const show = rideShow({ kind: 'x', speed: () => 1, parts: () => list, seat: () => [0, 0, 1, 0, 0.05, 0.02], way: { spec, ring: 1.2, floor: 0.2 } });
+  const put = [];
+  show.extras(0, (id) => put.push(id), { x: 0, y: 0, how: 0, paint: 0, round: 0, calm: false, id: (model) => model }, 0);
+  assert.deepEqual(put, ['booth-friend']);
+  assert.deepEqual(show.carry(0, 0.5, 0).slice(4), [0, 0.05, 0.02]);
+  const round = { from: 0, to: 80, seats: Int16Array.from([0, 1, 2, 3, 4, 5, 6, 7]) };
+  assert.deepEqual(show.rider(0, round, 2).slice(4), [1, 0, 0]);
 });

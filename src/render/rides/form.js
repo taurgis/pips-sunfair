@@ -26,6 +26,8 @@ export const angleOf = (x, y) => turn01(Math.atan2(x, y) / TAU);
 /** The place on a circle round the middle. */
 export const onRing = (a, r) => [Math.sin(a * TAU) * r, Math.cos(a * TAU) * r];
 
+/* Pictures of a turning part, from before moving parts were drawn from their shapes (`livePart`). To go when no
+   ride uses them. */
 const DIRECTIONS = Array.from({ length: 16 }, (_, i) => `d${i}`);
 /** The picture of a part that is turned `turn` round, out of the 16 of `directions()` in art/kit. */
 export const directionFrame = (turn) => DIRECTIONS[Math.round(turn01(turn) * 16) % 16];
@@ -145,9 +147,13 @@ export function lotOf(spec) {
 }
 
 /** A list of `n` parts that is filled again at every moment. */
-export const partList = (n) => Array.from({ length: n }, () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0 }));
+export const partList = (n) =>
+  Array.from({ length: n }, () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, live: false }));
 
-/** @param {RidePart} part */
+/**
+ * A part that is a picture: it keeps one look at one place, such as the friend in the booth.
+ * @param {RidePart} part
+ */
 export function place(part, model, frame, x, y, height, turn) {
   part.model = model;
   part.frame = frame;
@@ -155,6 +161,22 @@ export function place(part, model, frame, x, y, height, turn) {
   part.y = y;
   part.height = height;
   part.turn = turn;
+  part.pitch = 0;
+  part.roll = 0;
+  part.live = false;
+  return part;
+}
+
+/**
+ * A part that moves, drawn from its shape at exactly this place and turn (`Painter.live` and the ride along).
+ * `roll` and `pitch` are 0 to 1 round, as in `RidePart`; `shape`: the name of the shape in the model.
+ * @param {RidePart} part
+ */
+export function livePart(part, model, x, y, height, turn, pitch = 0, roll = 0, shape = 'e') {
+  place(part, model, shape, x, y, height, turn);
+  part.pitch = pitch;
+  part.roll = roll;
+  part.live = true;
   return part;
 }
 
@@ -183,14 +205,14 @@ export function friendPart(part, lot, k, calm) {
  *   parts(k: number, round: number, calm: boolean, t: number): RidePart[],
  *   seat(seat: number, k: number, round: number, calm: boolean, t: number): number[],
  *   way: { spec: RideSpec, ring?: number, floor?: number, avoid?: number, path?: WayTo },
- * }} own `seat`: where its seat is, x, y, height, turn; a new list or one that it uses again. `way`: `walk` with
+ * }} own `seat`: where its seat is, x, y, height, turn, and for a seat that leans its pitch and roll; a new list or one that it uses again. `way`: `walk` with
  * `ring`, `floor` and `avoid`, or `path` instead
  * @returns {RideShow}
  */
 export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
   const lot = lotOf(way.spec);
   const ways = { in: { ...way, gate: lot.door }, out: { ...way, gate: lot.exit } };
-  const out = [0, 0, 0, 0, 0];
+  const out = [0, 0, 0, 0, 0, 0, 0];
   const made = { in: [], out: [] };
   /** The walk of a seat, made again only when the seat came to another place. */
   function walkOf(side, n, at) {
@@ -205,6 +227,8 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
     const at = seat(n, k, round, calm, t);
     for (let i = 0; i < 4; i++) out[i] = at[i];
     out[4] = 0;
+    out[5] = at[4] ?? 0;
+    out[6] = at[5] ?? 0;
     return out;
   }
   function time(round, t) {
@@ -220,6 +244,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
     parts,
     extras(k, put, ride, t) {
       for (const part of parts(k, ride.round, ride.calm, t)) {
+        if (part.live) continue; // drawn from its shape, by `Painter.live`
         put(ride.id(part.model, part.frame), ride.x + part.x, part.height, ride.y + part.y, 0, ride.how, ride.paint);
       }
     },
@@ -237,6 +262,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
         if (u >= 1) return carry(n, 0, t, nth, calm);
         path.at(u, out);
         out[4] = 1;
+        out[5] = out[6] = 0;
         return out;
       }
       if (t <= end) return carry(n, time(round, t), t, nth, calm);
@@ -247,6 +273,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
       path.at(1 - u, out);
       out[3] = turn01(out[3] + 0.5);
       out[4] = 1;
+      out[5] = out[6] = 0;
       return out;
     },
   };

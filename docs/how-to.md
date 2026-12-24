@@ -73,10 +73,10 @@ A picture has no colours of its own: red is the number of a colour, green how it
 ## How to make a ride
 A ride is a set of files with its name ([`architecture.md`](architecture.md) section 2). Start with its sheet in [`rides/`](rides/README.md) and the drawing in it. The form that all rides share is in two files: `src/render/rides/form.js` (numbers: movement, places, walking on and off) and `art/models/rides/form.js` (what stands round a ride: `step`, `around` for the fence and its two gates, `booth`, and the friend in it).
 
-**Still and moving.** What stands still is the model with the ride's name. What keeps its shape while it moves is a model of its own: a car, a horse or a boat in 16 directions (`directions()`), a roof or a floor that turns in a few pictures of one repeat (`turns()`). A seat unit (horse, chariot, swan) knows nothing of the movement that carries it: the ride places it on a mounting point, so that a later ride can put it on another one.
+**Still and moving.** What stands still is the model with the ride's name, a picture. Everything that turns, swings or travels is drawn live from its shape: a model of its own with `live: true`, no `frames` and its `shapes`, and `livePart()` gives it its place, its exact turn, and pitch and roll at every moment (`RidePart` in the contract). Only what keeps one look at one place is a picture among the parts (`place()`), such as the friend in the booth. A seat unit (horse, chariot, swan) knows nothing of the movement that carries it: the ride places it on a mounting point, so that a later ride can put it on another one.
 
 **Movement** is `render/rides/<kind>.js`, made with `rideShow()`:
-- `parts(k, round, calm, t)` says which model and picture stands where, with its height and how far it is turned. The park draws the picture; the ride along turns the shape by the same number.
+- `parts(k, round, calm, t)` says which model stands where, with its height and how it is turned. The park and the ride along draw the same parts.
 - `seat(n, k, round, calm, t)` says where a seat is and where its rider looks. `rideShow` makes `carry` from it, and `rider`: the walk from the entrance to the seat and from the seat to the exit. That walk goes round a ring (`way: { spec, ring, floor, avoid }`); a ride where people walk otherwise gives `way.path(side, seat, n)`.
 - `k` runs from 0 to 1 while the ride moves. `soft(k, up, down)` starts and stops it softly, `speedOf` gives the speed for sound.
 - It stops where it can be boarded. Ending in the same place every round is the simplest way.
