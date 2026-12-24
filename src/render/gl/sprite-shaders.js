@@ -5,7 +5,7 @@
 import { CORNER, CUT, PAGES, PLACE, TABLE, pageReader } from './glsl.js';
 
 /** Bits of `how` (contracts/picture.js, `How`), and two that the painter adds itself. */
-export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64 };
+export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128 };
 
 const INPUT = `layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;`;
 const NOWHERE = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;';
@@ -15,13 +15,20 @@ const FIND = `
   vec4 r, a; cutAt(uRect, int(aId.x) * 6 + uLv * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
   if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }`;
 
-const STANDING = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect, uShade; uniform int uLv, uGroup;
+/** What sways leans over by so much of its height at most, in the wind; rows below its foot stay. */
+const SWAY = 0.028;
+
+const STANDING = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect, uShade; uniform int uLv, uGroup; uniform float uTime;
 out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int vRow; flat out float vNear; flat out float vShade;
 void main(){ ${FIND}
   vec2 c = corner(); vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
   vPage = page; vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
   vShade = (vHow & ${HOW.shaded}) != 0
     ? 1.0 - texelFetch(uShade, ivec2(clamp(vec2(foot.x, uCam.w - 1.0 - foot.y - 7.0 * uScale), vec2(0.0), uCam.zw - 1.0)), 0).r : 1.0;
+  if ((vHow & ${HOW.sways}) != 0) {
+    float wind = sin(uTime * 1.7 + aPos.x * 0.7 + aPos.z * 0.5) * 0.7 + sin(uTime * 2.9 + aPos.x * 1.9) * 0.3;
+    p.x += wind * ${SWAY} * max(0.0, a.y - c.y * r.w);
+  }
   gl_Position = clip(p, 0.0); }`;
 
 const PAINTED = `uniform sampler2D uPalette; uniform float uNight;
