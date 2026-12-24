@@ -14,7 +14,10 @@ const PARKS = 200;
 function thrown(seed) {
   const park = createPark({ ...richState(), day: 9, kind: ['plain', 'warm', 'rain'][seed % 3] });
   const pick = chance(seed);
-  for (let i = 0; i < 25; i++) park.ask(randomAsk(park, pick), 0);
+  for (let i = 0; i < 25; i++) {
+    const what = randomAsk(park, pick);
+    if (what.do !== 'track') park.ask(what, 0); // what a coaster takes is for its own tests
+  }
   return { park, plan: planDay(park.dayInput()).result() };
 }
 
