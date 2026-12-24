@@ -1,6 +1,7 @@
 /**
  * @file The sun in three steps on every direction that a picture can hold, made new for each frame: so a pixel only looks up
  * its light. Row 0 is in the sun, row 1 in the shadow. Each value is half of the light, so that up to double fits in a byte.
+ * The alpha of row 0 is how much the direction looks up, for snow.
  */
 import { DIRECTIONS } from '../../shared/palette.js';
 
@@ -21,7 +22,7 @@ export function fillLight(into, light) {
       into[code * 4 + k] = Math.min(255, Math.round((sky[k] * fromSky + sun[k] * step) * 127.5));
       into[(CODES + code) * 4 + k] = Math.min(255, Math.round(sky[k] * fromSky * 127.5));
     }
-    into[code * 4 + 3] = 255;
+    into[code * 4 + 3] = Math.round(Math.max(0, y) * 255);
     into[(CODES + code) * 4 + 3] = 255;
   }
 }

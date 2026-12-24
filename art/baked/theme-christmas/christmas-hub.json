@@ -1,0 +1,11 @@
+{
+  "name": "christmas-hub",
+  "set": "theme-christmas",
+  "source": "f8ef3dcb766a4093",
+  "frames": {
+    "e": [{"x":0,"y":0,"w":22,"h":20,"ax":11,"ay":10},{"x":22,"y":0,"w":12,"h":11,"ax":6,"ay":6},{"x":34,"y":0,"w":6,"h":4,"ax":3,"ay":2}]
+  },
+  "outline": [],
+  "tall": 0.22,
+  "triangles": 420
+}

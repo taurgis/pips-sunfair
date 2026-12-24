@@ -5,6 +5,7 @@
  */
 import { N } from '../../shared/iso.js';
 import { GROUNDS } from '../../shared/catalog/index.js';
+import { THEME_ROW } from '../../shared/themes/index.js';
 import { FULL, TABLE } from './glsl.js';
 import { LAND_NAMES } from './land-colours.js';
 
@@ -89,6 +90,8 @@ void main(){
   }
   else if (p > 0.40) {
     if (p < 0.47) c = g == ${G.snow} ? c_snowEdge : c_edge;
+    else if (row >= ${THEME_ROW} && row < ${THEME_ROW + 40} && p < 0.47 + 0.13 * smoothstep(0.34, 0.7, noise(iso / 11.0 + 5.0)))
+      c = c_meadow; // a path of a dressed park: snow drifts over its edges
     else {
       vec2 v = iso / vec2(15.0, 15.0); vec2 vi = floor(v), vf = v - vi; float d1 = 9.0, d2 = 9.0; float id = 0.0;
       for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {

@@ -107,6 +107,12 @@ export function createShapes(gl, source) {
       if (!entry) placed.set(about, (entry = { centre: about.centre, radius: about.radius, lods: about.lods, data: file.data, sizes: [] }));
       return entry;
     },
+    /** Where a hat goes on a shape, or null while its file is on its way. @param {string} model @param {string} name */
+    head(model, name) {
+      const file = files.get(model);
+      if (!file) request(model);
+      return file?.head?.shapes[name]?.head ?? null;
+    },
     /** Where size `lod` of a shape lies: `from` its first block and how many `blocks`, and the texel of its `points`. */
     size(entry, lod) {
       let size = entry.sizes[lod];

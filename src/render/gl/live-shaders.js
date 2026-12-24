@@ -5,7 +5,7 @@
  * flat on the ground, away from the sun.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
-import { CORNER, FULL, PLACE, TABLE } from './glsl.js';
+import { CORNER, FULL, PLACE, SNOW, TABLE } from './glsl.js';
 import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
 
@@ -89,6 +89,7 @@ int numberOf(float v){ return int(v * 255.0 + 0.5); }
 vec4 about(float part){ int k = (vFirst + numberOf(part) - 1) * ${POSE} + 4;
   return texelFetch(uPose, ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH}), 0); }
 vec4 lineAt(int number){ return texelFetch(uInk, ivec2(number, 0), 0); }
+${SNOW}
 void main(){
   ivec2 q = ivec2(floor(vUv)); vec4 c = at(q); bool inked = false;
   if (uStep > 0.0) {
@@ -108,7 +109,9 @@ void main(){
   if (c.a == 0.0 || ((vHow & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;
   gl_FragDepth = 1.0 - (vNear + (c.b - 0.5) * 16.0 + 8.0) / 150.0;
   int row = int(about(c.a).x + 0.5);
-  vec3 colour = texelFetch(uPalette, ivec2(numberOf(c.r), row), 0).rgb; int code = numberOf(c.g);
+  vec4 wears = texelFetch(uPalette, ivec2(numberOf(c.r), row), 0); int code = numberOf(c.g);
+  /* Without grain: what moves would otherwise sparkle. */
+  vec3 colour = inked ? wears.rgb : snowed(wears.rgb, wears.a, code, 0.5);
   if ((vHow & ${HOW.plain}) != 0) { o = vec4(colour, 1.0); return; }
   if (code == 0 && !inked) {
     o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }

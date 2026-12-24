@@ -170,6 +170,8 @@ export function createPainter(canvas, options = {}) {
       layers.put(id, x, height, y, front, how, paint);
     },
     live: (x, y, how, paint, parts, count) => live.add(x, y, how, paint, parts, count),
+    facts: (model) => sheets.facts(model),
+    headOf: (model, shape) => live.headOf(model, shape),
     lines: (name, triangles) => lines.set(name, triangles),
     turn: (name, middle, axis, angle) => lines.turn(name, middle, axis, angle),
     colours: (row, colours) => rows.set(row, colours),

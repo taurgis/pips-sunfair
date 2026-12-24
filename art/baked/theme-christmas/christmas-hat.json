@@ -1,0 +1,11 @@
+{
+  "name": "christmas-hat",
+  "set": "theme-christmas",
+  "source": "8b5c79945525027a",
+  "frames": {
+    "e": [{"x":0,"y":0,"w":8,"h":9,"ax":4,"ay":6},{"x":8,"y":0,"w":6,"h":5,"ax":3,"ay":3},{"x":14,"y":0,"w":2,"h":1,"ax":1,"ay":1}]
+  },
+  "outline": [],
+  "tall": 0.12,
+  "triangles": 528
+}

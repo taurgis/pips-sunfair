@@ -9,6 +9,7 @@ import { registerPwa } from './platform/pwa.js';
 import { getLocale } from './i18n/index.js';
 import { createPainter } from './render/gl/index.js';
 import { createParkView } from './render/park/index.js';
+import { createThemes } from './render/themes/index.js';
 import { createDayMaker } from './worker/index.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
@@ -41,8 +42,10 @@ function boot() {
   });
   // For the speaker button beside Pip's words, which also works when reading aloud is off.
   const asked = createReader({ getLocale, isEnabled: () => true, isMuted: () => state.save.muted });
-  const painter = createPainter(canvas);
-  const view = createParkView(painter, { sound: (name) => audio.sfx(name) });
+  // Themes stand between the park and the painter: they dress what it draws (docs/themes.md).
+  const themes = createThemes(createPainter(canvas));
+  const painter = themes.painter;
+  const view = themes.view(createParkView(painter, { sound: (name) => audio.sfx(name) }));
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
   let leavePark = () => {};

@@ -102,7 +102,7 @@ export function createSky(painter) {
       if (!calm) glints(specks, glinting, weather.wet, weather.rain, seconds);
       if (shower) rainbow(specks, rainbowAt(shower[1], t), seen);
       hearts(specks, t, seconds, rides, toCloud, calm);
-      fireworks(specks, t, seen, calm);
+      fireworks(specks, t, seen, calm, /** @type {any} */ (painter.feast));
     },
     /**
      * The weather for the light (`lightAt`) at tick t: how grey the sky is and how wet the ground.

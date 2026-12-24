@@ -21,7 +21,7 @@ Three layers, so that a new ride gets every theme without extra work.
 | Hung | 13 to 15 small pieces per theme, on the fixed points | One small sheet per theme, one list to draw |
 | New | One great piece in place of the fountain, a hat or lantern, something that falls, colours of the fireworks and lamps | In the same sheet, the rest is numbers |
 
-**The pieces** are the same in every theme: `cord`, one to three lights, `hang` (what hangs from each hook), `top`, `hub` (heart of a wheel, middle of the gate), `post`, `foot0`, `foot1`, `lamp`, `hat`, `pip`, `giant`, `wonder`. Whoever makes a theme fills in this list and the rows.
+**The pieces** are the same in every theme: `cord`, one to three lights, `hang` (what hangs from each hook), `top`, `hub` (heart of a wheel, middle of the gate), `post`, `foot0`, `foot1`, `lamp`, `rim` (round a flower bed), `hat`, `pip`, `giant`, `wonder`. Whoever makes a theme fills in this list and the rows.
 
 **The points** of a ride are `rim`, `top`, `front`, `post`, `foot`, `head`.
 - A ride with a roof: a string round the rim, something on top, two things on the ground.
@@ -30,7 +30,7 @@ Three layers, so that a new ride gets every theme without extra work.
 - A tree: lights in a spiral on the side we see, or three lanterns.
 - Everything on the ground stands inside the outline of the thing itself, so nobody's way changes.
 
-**Snow has no pictures.** The shader makes everything white that faces up. On roofs with stripes only the flat parts, because half-covered stripes look like stains (tried).
+**Snow has no pictures.** The shader makes what grows white where it faces up. What is built has snow only along the top of its outline, so that stripes stay whole and a floor under a roof stays as it is. Snow drifts over the edges of the paths.
 
 **Light.** Only when the whole park wears the theme, the light gets a breath of colour (at most 14%). The sun stays the sun of the game.
 
@@ -94,9 +94,9 @@ Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 
 | List of those pieces (24 bytes each) | 0.19 MB | 0.14 MB | 0.15 MB |
 
 - Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 49 to 52, of which 3 for the halo. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
-- Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad.
+- Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad; the game dresses one block of the island a frame, and a whole area or park goes over from the middle of the screen in under a second (calm: at once).
 - The game loads only the themes that are in the park. Allow **at most three at once**, next to paint: 2.4 MB. A fourth: the least used goes plain for the eye, not in the save. Or simply allow all and measure first; five is about 4 MB.
-- Colour rows: four per theme on the sketch, plus one for land. Ten themes is 50 of the 256.
+- Colour rows: in the game four per theme from row 200: two for what is built, one for what grows, one for the land and the pieces.
 - The pieces are drawn only where the camera looks if the list is cut in blocks like the land. The sketch does not do that yet (it draws all 7,837). Do this in the game: a pad of 2014 does not need the back of the island.
 
 ## 6. Riding along in 3D

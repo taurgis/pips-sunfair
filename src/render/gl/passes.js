@@ -274,6 +274,9 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform2f(u.uSize, t.world.width, t.world.height);
       gl.uniform1f(u.uSoft, Math.min(1, 1 / (out.enlarge * size.ratio)));
       gl.uniform1f(u.uRain, rain);
+      const fall = extra?.fall;
+      gl.uniform4f(u.uFall, fall?.[0] ?? 0, fall?.[1] ?? 0, fall?.[2] ?? 0, fall?.[3] ?? 0);
+      gl.uniform2f(u.uOrg, out.left, out.top);
       full();
     }
 

@@ -367,6 +367,7 @@ export function createLive({ gl, programs, source }) {
      * A set was loaded: notes where its shapes lie and brings those of its live models before they are drawn.
      * @param {string[]} models @param {Parameters<ReturnType<typeof createShapes>['register']>[0]} where
      */
+    headOf: (model, name) => shapes.head(model, name),
     load(models, where) {
       shapes.register(where);
       return Promise.all(models.map((model) => shapes.request(model)));

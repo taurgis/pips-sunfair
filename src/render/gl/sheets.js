@@ -273,6 +273,11 @@ export function createSheets(gl, jobs, source) {
       const info = models.get(model);
       return info?.frames.get(frame ?? info.first) ?? 0;
     },
+    /** What the bake wrote of a model of a loaded set, or null. @param {string} name */
+    facts(name) {
+      const info = models.get(name);
+      return (info && sets.get(info.set)?.sheet?.models[name]) ?? null;
+    },
     /** What the picture with this number belongs to. */
     of: (id) => owners[id] ?? null,
     reach: (id) => reaches[id] ?? reaches[0],

@@ -31,6 +31,16 @@ uniform sampler2D uLight;
 vec3 lit(vec3 c, int code, float shade){ vec3 open = texelFetch(uLight, ivec2(code, 0), 0).rgb;
   return c * 2.0 * mix(texelFetch(uLight, ivec2(code, 1), 0).rgb, open, shade); }`;
 
+/**
+ * Snow on a row of colours (the alpha of the row, rows.js): kind 2, what grows, has it on whatever looks up enough,
+ * ragged by `grain`. Kind 1, what is built, has it only along the top of its outline (sprite-shaders.js), so that a
+ * floor under a roof stays as it is.
+ */
+export const SNOW = `
+vec3 snowed(vec3 c, float kind, int code, float grain){ if (int(kind * 255.0 + 0.5) != 2 || code == 0) return c;
+  float up = texelFetch(uLight, ivec2(code, 0), 0).a;
+  return up > 0.5 + 0.38 * grain ? vec3(0.95, 0.97, 1.0) : c; }`;
+
 /** Reads a pixel of page `i`. A sampler may only be picked by a fixed number, so it is found by halving. */
 export function pageReader(name, count = PAGES) {
   const pick = (from, to) => {

@@ -63,7 +63,14 @@ void main(){ vec2 p = gl_FragCoord.xy / vec2(textureSize(uPic, 0)); vec3 s = tex
 const SHOW = `out vec2 vP; void main(){ vP = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
   gl_Position = vec4(vP * 2.0 - 1.0, 0.0, 1.0); }`;
 const showColour = `uniform sampler2D uWorld, uGlow, uHalo; uniform vec4 uWin; uniform vec2 uSize;
-uniform float uSoft, uNight, uRain, uTime; uniform vec3 uSky, uSun; in vec2 vP; out vec4 o;
+uniform float uSoft, uNight, uRain, uTime; uniform vec3 uSky, uSun; uniform vec4 uFall; uniform vec2 uOrg; in vec2 vP; out vec4 o;
+float chance(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+/* One flake at most in each cell, size pixels wide, that falls and sways; 1 where this pixel is one. */
+float flake(vec2 p, float cell, float speed, float size){
+  vec2 g = p; g.y -= uTime * speed; g.x += sin(uTime * 0.7 + floor(g.y / cell) * 1.9) * 2.5;
+  vec2 id = floor(g / cell); if (chance(id) > uFall.a) return 0.0;
+  vec2 d = floor(g - id * cell) - floor(vec2(chance(id + 1.3), chance(id + 2.7)) * (cell - size));
+  return d.x >= 0.0 && d.x < size && d.y >= 0.0 && d.y < size ? 1.0 : 0.0; }
 void main(){ vec2 t = vec2(uWin.x + vP.x * uWin.z, uWin.y + (1.0 - vP.y) * uWin.w); vec2 q = floor(t) + 0.5; vec2 f = t - q;
   vec2 uv = q + clamp((abs(f) - 0.5 + uSoft * 0.5) / uSoft, 0.0, 0.5) * sign(f); uv.y = uSize.y - uv.y;
   vec4 c = texture(uWorld, uv / uSize); vec3 r = c.rgb;
@@ -77,6 +84,8 @@ void main(){ vec2 t = vec2(uWin.x + vP.x * uWin.z, uWin.y + (1.0 - vP.y) * uWin.
   if (uRain > 0.0) { vec2 p = floor(t); float col = floor((p.x + p.y * 0.25) / 7.0); float h = fract(sin(col * 91.7) * 4375.5);
     float y = fract(p.y / 90.0 - uTime * (0.8 + h * 0.3) + h * 7.0);
     if (y > 0.90 && mod(floor(p.x + p.y * 0.25), 7.0) < 1.0 && h > 0.35) r = mix(r, vec3(0.78, 0.90, 1.0), 0.55 * uRain); }
+  if (uFall.a > 0.0) { vec2 p = floor(t) + uOrg; float f = max(flake(p, 29.0, 9.0, 1.0) * 0.8, flake(p + 37.0, 47.0, 17.0, 2.0));
+    r = mix(r, uFall.rgb * (1.0 - 0.3 * uNight), f * 0.92); }
   o = vec4(r, 1.0); }`;
 
 export const EFFECT_PROGRAMS = {
