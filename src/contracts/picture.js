@@ -23,13 +23,14 @@
  *   way they sit. `outline`: points at the height of a visitor, for the test that nobody walks into it.
  *   `hang`: where a theme can hang or put something, on the part that stands still. See `Hang`.
  *   `head`: for a body, for each frame, where a hat goes: x, y, height, turn.
+ *   `live`: it moves on a ride, so it has a shape and no pictures (`frames` is empty). See `Painter.live`.
  *   `lantern`: its lamps are lit from inside, a little warmer in the middle.
  *   `source`: a number made from the shapes and colours, so that a test finds a picture that is out of date.
  * @typedef {{
  *   name: string, set: string, source: string, frames: Record<string, [Cut, Cut, Cut]>, floor?: [Cut, Cut, Cut], casts?: Cut[],
  *   seats?: Record<string, [number, number, number, number, SitName][]>, lamps?: [number, number, number, number][],
  *   outline: [number, number][], tall: number, triangles?: number, hang?: Hang, head?: Record<string, [number, number, number, number]>,
- *   lantern?: true,
+ *   lantern?: true, live?: true,
  * }} BakedModel
  */
 /**
@@ -101,7 +102,9 @@
  * palette, 0 to 255. `lose`: takes the graphics context away and gives it back, to try that. `map`: the land, and for each
  * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
  * chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis, without sending
- * them again. `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls.
+ * them again. `live`: what moves on one ride, riders too, drawn from the shapes of its parts into the same pixels as the pictures.
+ * Given anew each frame, as `put`; `paint` is for the parts that do not have their own.
+ * `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -112,6 +115,7 @@
  *   frame(camera: Camera, light: Light, seconds: number,
  *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
+ *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string> }): void,
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
@@ -132,8 +136,13 @@
 /**
  * One part of a ride that moves by itself, at one moment: which model and picture, where it stands from the middle of
  * the ride (tiles, height above the ground) and how far it is turned, 0 to 1 round (0 looks to +y, a quarter to +x).
- * The park draws `frame`; the ride along in 3D turns the shape of the model by `turn`.
- * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number }} RidePart
+ * A part with `live` is drawn from its shape, in the park through `Painter.live` and in the ride along; `frame` is then the name of
+ * the shape. The others are pictures: the park draws `frame`. `pitch` and `roll` are also 0 to 1 round, and are done before `turn`,
+ * about the point on which the model stands: first `roll` about the way it looks (seen from its front, against the clock: a wheel, a
+ * boat that swings), then `pitch` (its nose goes down: a car on a slope). `paint`: a row of its own; a rider has 0, the ride's
+ * paint does not colour visitors.
+ * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number }} RidePart
  */
 /**
  * How one kind of ride looks at a moment (render/rides/<kind>.js, made with render/rides/form.js). It follows from the
@@ -143,7 +152,8 @@
  * so read them before the next call. `extras`: puts those parts. It is called between rounds too.
  * `carry`: where somebody in a seat is: x, y (tiles from the middle), height, turn, and 0. `rider`: the same for the
  * rider of a seat at any tick of their round, on the way from the door too and to the exit, with 1 for the last
- * number while they walk. Both use the list again. `loud`: how much it can be heard. The last argument of `frame`
+ * number while they walk. A seat that leans adds its pitch and its roll as a sixth and seventh number. Both use the list again.
+ * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
  * @typedef {{
  *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
