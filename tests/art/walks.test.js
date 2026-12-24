@@ -6,6 +6,11 @@ import { Vector3 } from 'three';
 import { armOf, figure, legOf } from '../../art/models/animals/form.js';
 import { GESTURES } from '../../art/models/animals/gestures.js';
 import { duck } from '../../art/models/animals/duck.js';
+import { hedgehog } from '../../art/models/animals/hedgehog.js';
+import { mole } from '../../art/models/animals/mole.js';
+import { mouse } from '../../art/models/animals/mouse.js';
+import { penguin } from '../../art/models/animals/penguin.js';
+import { sit, slide } from '../../art/models/animals/poses.js';
 import { rabbit } from '../../art/models/animals/rabbit.js';
 import { pictureAt, posture, POSTURES, WALK } from '../../src/render/crowd/looks.js';
 import { ANIMALS } from '../../src/shared/animals.js';
@@ -124,6 +129,23 @@ test('thrown arms and spread wings stand clear of the head, high and to both sid
         assert.ok(out >= animal.face.r[0] + 0.04, `${animal.name} cheer ${n}: the arm does not stand out (${out.toFixed(3)})`);
       }
     }
+  }
+});
+
+test('down a slide all six lie back with their legs ahead, on the leaf and not through it', () => {
+  for (const animal of [rabbit, duck, hedgehog, penguin, mouse, mole]) {
+    const pose = slide(animal);
+    for (const i of [0, 1]) {
+      const leg = legOf(animal, pose, i);
+      assert.ok(long(leg.ankle, leg.wanted) < 1e-6, `${animal.name}: leg ${i} is ${long(leg.ankle, leg.wanted).toFixed(3)} short`);
+      assert.ok(leg.ankle[2] - leg.hip[2] > 0.12, `${animal.name}: leg ${i} does not lie ahead`);
+    }
+    const lowest = (p) => Math.min(...takeApart(figure(animal, p, 'cap')).position.filter((_, k) => k % 3 === 1));
+    // lying back presses hardly further into the leaf than sitting on a bench presses into the bench
+    assert.ok(lowest(pose) >= lowest(sit(animal)) - 0.012, `${animal.name}: ${lowest(pose).toFixed(3)} through the leaf`);
+    const { position } = takeApart(figure(animal, pose, 'cap'));
+    const wide = position.reduce((most, v, k) => (k % 3 === 0 && position[k + 1] < 0.08 ? Math.max(most, Math.abs(v)) : most), 0);
+    assert.ok(wide <= 0.176, `${animal.name}: ${wide.toFixed(3)} from the middle`);
   }
 });
 

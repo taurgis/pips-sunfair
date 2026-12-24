@@ -140,10 +140,10 @@ export function pictureAt(animal, look, where, t, n, { moving, calm = false }) {
 
 /**
  * The shape of a rider, for what is drawn live (`RidePart.frame`): the same names for all six kinds, with the paint of
- * `paintOf`. `hold`: paws on a wheel or a bar; `up`: arms up.
+ * `paintOf`. `slide`: lying back with the legs ahead; `hold`: paws on a wheel or a bar; `up`: arms up.
  * @param {Animal} animal @param {number} look @param {SitName|'hold'|'up'} way
  */
 export function seatShape(animal, look, way) {
-  if (way === 'slide' || way === 'none') return `${look}.sit`;
+  if (way === 'none') return `${look}.sit`;
   return `${look}.${way}`;
 }

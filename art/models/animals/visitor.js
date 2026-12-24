@@ -5,7 +5,7 @@
 import { POSTURES, SEATED, WALK } from '../../../src/render/crowd/looks.js';
 import { LOOKS, shaped, stance, turned } from './form.js';
 import { GESTURES } from './gestures.js';
-import { armsUp, hold, sit, straddle } from './poses.js';
+import { armsUp, hold, sit, slide, straddle } from './poses.js';
 
 /** The four ways along the paths, by the name in a frame: +x, +z, -x, -z, as turns from +z. */
 const WAYS = [0.25, 0, 0.75, 0.5];
@@ -33,10 +33,10 @@ export function visitor(animal) {
     for (const [way, count] of Object.entries(SEATED)) {
       for (let n = 0; n < count; n++) frames[`${l}.${way}.${n}`] = () => turned(animal, seated[way](animal), look, n / count);
     }
-    for (const [way, pose] of Object.entries({ stand: stance, sit, straddle, hold, up: armsUp })) {
+    for (const [way, pose] of Object.entries({ stand: stance, sit, straddle, slide, hold, up: armsUp })) {
       shapes[`${l}.${way}`] = () => shaped(animal, pose(animal), look);
     }
   });
-  // six kinds with nine shapes each are loaded for a ride: each a little coarser than a thing
+  // six kinds with eighteen shapes each are loaded for a ride: each a little coarser than a thing
   return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.75 } };
 }

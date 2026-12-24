@@ -62,3 +62,28 @@ export function straddle(animal) {
   pose.tail.up = 0.5;
   return pose;
 }
+
+/** How far ahead of the hips the ankles lie on a slide, and how far the body leans back. */
+const SLIDING = Object.freeze({ reach: 0.135, lean: 0.32 });
+
+/**
+ * Down a slide, on a leaf or a mat: leaning back with the legs stretched out and the toes up. Paws reach out in front,
+ * ears and wings are blown back.
+ */
+export function slide(animal) {
+  const pose = stance();
+  const { hip, leg } = animal;
+  pose.y = animal.seated.hip - hip.y;
+  ankles(animal, pose, [hip.x + 0.006, leg.sole + 0.012, hip.z + SLIDING.reach], [0.2, 1, 0.1 * leg.bend]);
+  pose.feet.point = [-0.6, -0.6];
+  pose.lean = -SLIDING.lean;
+  pose.head.nod = SLIDING.lean * 0.7;
+  // a bird's joint bends to the back: its arms are wings, which the wind takes along
+  const wings = leg.bend < 0;
+  pose.arms.forward = wings ? [-0.8, -0.8] : [1.15, 1.15];
+  pose.arms.out = wings ? [0.75, 0.75] : [0.35, 0.35];
+  pose.ears.back = [0.75, 0.75];
+  pose.ears.apart = 0.12;
+  pose.tail.up = 0.5;
+  return pose;
+}
