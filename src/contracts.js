@@ -109,6 +109,36 @@
  * @typedef {{ points: number[], round: Tick, low: Tile[], pieces?: string[] }} TrackData
  */
 
+/** The corner of a coaster's lot of 4 by 3, and the way its station drives, along x. */
+/** @typedef {{ x: number, y: number, dir: 1|-1 }} Station */
+/**
+ * A coaster with everything that follows from its saved points (core/coaster/, `readTrack`). The samples go round
+ * once from the start of the station, `step` tiles apart: `x`, `y`, the height `h`, the `speed` there, and `bank`,
+ * the lean as its tangent. `time`: seconds from leaving to each sample. `hills`: the top of the lift first.
+ * `room`: for each tile under or beside the rails, the lowest they come there.
+ * @typedef {{
+ *   data: TrackData, station: Station, n: number, step: number, length: number,
+ *   x: Float64Array, y: Float64Array, h: Float64Array, top: number,
+ *   lift: { from: number, to: number }, brakes: { from: number, to: number },
+ *   speed: Float64Array, stalls: boolean, time: Float64Array, seconds: number, bank: number[] | Float64Array,
+ *   hills: { s: number, x: number, y: number, height: number }[], room: Map<Tile, number>,
+ * }} Track
+ */
+/**
+ * What an island looks like to somebody who draws a track (core/coaster/ makes it from a `Park`). `solid`:
+ * boxes by their middle and half sizes, with how high they reach. `walk`: a tile where nobody can put a post and
+ * the rails stay above heads. `lot`: a station may come with its corner here; `fits`: also with these low tiles.
+ * `wild`: what grows and makes way when the rails come through it.
+ * @typedef {{
+ *   solid: { x: number, y: number, w: number, h: number, top: number }[],
+ *   walk(tx: number, ty: number): boolean, open(tx: number, ty: number): boolean, lot(tx: number, ty: number): boolean,
+ *   fits?(tx: number, ty: number, low: Tile[]): boolean,
+ *   wild?: { x: number, y: number, tile: Tile, reach: number, top: number }[],
+ * }} TrackSite
+ */
+/** The answer of `trackOf`: the whole numbers to save, the station, and the track that follows from them. */
+/** @typedef {(TrackData & { ok: true, station: Station, track: Track }) | { ok: false, why: 'too-short'|'no-room' }} Tracked */
+
 /**
  * @typedef {{
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
