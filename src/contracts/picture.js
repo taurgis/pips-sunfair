@@ -9,8 +9,8 @@
 
 /**
  * One picture of a model, at one of three sizes: 64, 32 or 16 pixels for a tile. `x`, `y`, `w`, `h` in the strip
- * of its model; `ax`, `ay`: the pixel that stands on the ground in the middle.
- * @typedef {{ x: number, y: number, w: number, h: number, ax: number, ay: number }} Cut
+ * of its model; `ax`, `ay`: the pixel that stands on the ground in the middle. `page`: only in a sheet (`SetSheet`).
+ * @typedef {{ x: number, y: number, w: number, h: number, ax: number, ay: number, page?: number }} Cut
  */
 /**
  * art/baked/<set>/<name>.json, beside `<name>.png` and, when it is seen from a ride, `<name>.shape.bin`.
@@ -40,6 +40,13 @@
  * @typedef {{ rim?: Point[][], top?: Point[], post?: Point[], front?: Point[], foot?: Point[] }} Hang
  */
 /** @typedef {[number, number, number, number]} Point */
+/**
+ * What tools/pack makes of a set, public/sheets/<set>.json: every cut says where it lies now, and on which page. `casts` lie
+ * on the pages of `shades` (one channel, 255 is shadow), all other cuts on those of `pages` (three channels). Pictures touch
+ * each other, so read them pixel by pixel (`texelFetch`). public/sheets/index.json lists the sets, their models and their bytes.
+ * @typedef {{ set: string, pages: SheetPage[], shades: SheetPage[], models: Record<string, BakedModel> }} SetSheet
+ */
+/** @typedef {{ file: string, w: number, h: number }} SheetPage */
 /**
  * What may change colour uses a number of the palette with a role, the same in every model (shared/palette.js). Another row
  * of the palette then gives other colours: paint, or a theme. A role is a short run of numbers: the colour, lighter, darker, and
