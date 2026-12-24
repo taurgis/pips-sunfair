@@ -46,7 +46,7 @@ export function createCoach(desk) {
   let day = 0;
   let tab = null;
   /** @type {Set<string>} */
-  const said = new Set();
+  let said = new Set();
   /** @type {Set<string>} */
   const offered = new Set();
   /** How often each step of a lesson was shown today. @type {Map<string, number>} */
@@ -59,11 +59,15 @@ export function createCoach(desk) {
   let open = 0;
   let count = 0;
   let ran = false;
+  /** The sun was dragged and has not gone on since. */
+  let dragged = false;
   let early = false;
   /** The picture of the line in the bubble. @type {Node|null} */
   let art = null;
   /** @type {Set<string>} */
   const wiggled = new Set();
+  /** What was said on each day of each island: going home and coming back does not say it again. @type {Map<string, Set<string>>} */
+  const heard = new Map();
 
   const saved = () => desk.state().save.islands[desk.island?.n]?.help ?? {};
   const learnt = (name) => saved()[name] === DONE;
@@ -108,19 +112,30 @@ export function createCoach(desk) {
     if (next.hand) hand.show(next.hand);
   }
 
-  const story = createStory(desk, { learnt, mark, tell, speak, hand, glad, ring });
+  const story = createStory(desk, {
+    learnt, mark, tell, speak, hand, glad, ring,
+    walking: () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width),
+  });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, idle: () => idle, tapped: () => story.tapped,
     busy: () => story.running, started: (id) => offered.has(id),
   });
 
-  /** Everything of today is forgotten. */
+  /** What was said in the park that is on the screen. */
+  function recall() {
+    const key = `${desk.island.n} ${desk.island.free} ${desk.park.state.day}`;
+    said = heard.get(key) ?? new Set();
+    heard.set(key, said);
+  }
+
+  /** What was going on is forgotten. */
   function forget() {
-    for (const set of [said, offered, shows, wiggled]) set.clear();
+    for (const set of [offered, shows, wiggled]) set.clear();
     queue.length = 0;
     lesson = null;
     lessonKey = '';
     ran = false;
+    dragged = false;
     idle = 0;
     story.reset();
     hand.hide();
@@ -130,6 +145,7 @@ export function createCoach(desk) {
   /** A new day, or another park. */
   function newDay() {
     forget();
+    recall();
     day = desk.park.state.day;
     count = rides(desk).length;
     morning();
@@ -155,7 +171,7 @@ export function createCoach(desk) {
       }
     }
     count = now.length;
-    if (desk.sun.dragging) mark('sun');
+    if (desk.sun.dragging || dragged) mark('sun');
     if (now.some((ride) => ride.kind === 'coaster')) mark('track');
     if (now.some((ride) => RIDES[ride.kind]?.once)) mark('gift');
     const kind = state.kind === 'warm' ? 'tree' : 'parasol';
@@ -172,6 +188,14 @@ export function createCoach(desk) {
 
   /** The sun runs by itself once there is something to see, and after the stall stands. */
   function run() {
+    // Dragged on day one, by who may not know the button yet: a little later it goes on by itself.
+    if (desk.sun.dragging) {
+      dragged = true;
+      idle = 0;
+    } else if (dragged && day === 1 && idle >= AT_LEAST) {
+      dragged = false;
+      ran = false;
+    }
     if (ran || !desk.plan || !rides(desk).length || desk.building.chosen || isEvening(desk.t)) return;
     if (story.waiting) return;
     ran = true;
@@ -237,6 +261,7 @@ export function createCoach(desk) {
     const target = /** @type {any} */ (event?.target);
     if (!active || !target) return;
     if (target.closest?.('[data-key="along"]')) mark('along');
+    if (target.closest?.('[data-key="sun"]')) dragged = true;
     // The child looks somewhere else: the view stays where it is put.
     if (target.id === 'scene') {
       // A finger that puts something down is not looking elsewhere.
@@ -333,12 +358,13 @@ export function createCoach(desk) {
       if (!active) hush();
       else if (day === 1 && !count) {
         desk.building.tab('rides');
-        speak('welcome');
-      } else if (count) speak('pause');
+        if (!said.has('welcome')) speak('welcome');
+      } else if (count && !said.has('pause')) speak('pause');
       else hush();
     },
-    /** The park goes: nothing of it is left. */
+    /** Another park is put on the screen. */
     reset() {
+      recall();
       active = false;
       tab = null;
       day = 0;

@@ -28,9 +28,10 @@ const ASKS = 8;
  *   hand: ReturnType<typeof import('../ui/play/coach-hand.js').createHand>,
  *   glad: ReturnType<typeof import('../ui/play/coach-glad.js').createGlad>,
  *   ring: ReturnType<typeof import('../ui/play/coach-glad.js').createRing>,
- * }} pip
+ *   walking(): boolean,
+ * }} pip `walking`: the child walks along with an animal
  */
-export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring }) {
+export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, walking }) {
   const first = createFirstBalloon(desk);
   const gaze = createGaze(desk, ring);
   let tapped = false;
@@ -113,7 +114,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring 
       gaze.mark(null);
       gaze.back();
     }
-    if (first.shown && !seen && !fed && !desk.building.chosen && !desk.sun.dragging) asks();
+    // Who walks along with somebody is not pulled away: the balloon waits at the edge.
+    if (first.shown && !seen && !fed && !desk.building.chosen && !desk.sun.dragging && !walking()) asks();
     gaze.step(dt);
   }
 

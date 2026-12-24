@@ -19,8 +19,8 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | --- | --- | --- | --- |
 | 0 | The sun comes up over the sea. Ten animals and Pip at the gate, looking at you. Three rides on the cart below; the carousel wiggles | Taps the carousel, then the grass. A hand shows it once | The sun stands still until the first ride is there |
 | 1 | Hammering, a cloud of dust, and there it is. A path grows to the road, the animals walk to it | Watches them get on. Puts down the other two | |
-| 3 | **One balloon** with an ice cream, above a rabbit with hanging ears | Taps it. The sun turns back to when the rabbit got hungry | Hunger is the only need on day one, and it comes at about 10:30 at the earliest. The first balloon waits until all three rides stand, or a minute has gone by |
-| 4 | Pip points at the ice cream stall, and at the place | Puts it down. **The same rabbit** eats an ice cream and springs on | The picture stays with that rabbit until it has its ice cream |
+| 3 | **One balloon** with an ice cream, above a rabbit with hanging ears | Taps it. The sun turns back to when the rabbit got hungry | Hunger is the only need on day one, and it comes at about 10:30 at the earliest. The first balloon waits until all three rides stand, or a minute has gone by. The view comes close to the rabbit, with a ring round it |
+| 4 | Pip points at the ice cream stall, and at the place | Puts it down. **The same rabbit** eats an ice cream and springs on | The ring stays on that rabbit, and the view comes close again as it gets its ice cream |
 | 6 | Nothing that must be done. The park runs | Taps an animal and walks along, takes a photo, plants flowers | Pip suggests one of these, once |
 | 9 | The sun sinks, the lamps go on, fireworks | Drags the sun to noon and back | A hand shows it once, when the child has not touched the sun yet |
 | 10 | Hearts drift to a cloud. It gets thinner, and a large grey ear sticks out | Waves the animals goodbye. **Stops, or begins day two.** Both buttons are equally friendly | |
@@ -89,6 +89,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 - After 20 seconds without a touch, while something new has not been done yet: Pip looks at it, and the hand comes once more.
 - After a second time without it: nothing more today. Pip never asks a third time.
 - **Never by itself:** putting something down for the child, or turning the sun.
+- On day one the sun runs on by itself a moment after a child has dragged it: it may not know the button yet.
 - A child that puts a stall down without the balloon has understood it. The lines for that moment are skipped.
 
 ## 6. The child test

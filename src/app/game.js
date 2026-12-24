@@ -142,6 +142,7 @@ export function createGame({
     onSun: (at, phase) => desk.sun.drag(at, phase),
     onRun: (on) => desk.sun.run(on),
     onBalloon: (balloon) => {
+      follow.follow(null);
       help.balloon(balloon);
       coach.tapped(balloon);
     },
