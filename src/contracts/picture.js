@@ -66,8 +66,10 @@
 /** @typedef {[number, number, number, number]} Point */
 /**
  * What tools/pack makes of a set, public/sheets/<set>.json: every cut says where it lies now, and on which page. `casts` lie
- * on the pages of `shades` (one channel, 255 is shadow), all other cuts on those of `pages` (three channels). Pictures touch
- * each other, so read them pixel by pixel (`texelFetch`). public/sheets/index.json lists the sets, their models and their bytes.
+ * on the pages of `shades`, all other cuts on those of `pages` (three channels). A shadow is one bit a pixel, 1 is shadow:
+ * pixel x of a row is bit `x & 7` of byte `x >> 3` (red, green and blue are the same), so the file of a page of
+ * `shades` is `w / 8` wide while `w` and the cuts count pixels. Pictures touch each other, so read them pixel by pixel
+ * (`texelFetch`). public/sheets/index.json lists the sets, their models and their bytes.
  *   `shapes`: every `.shape.bin` of the set in one file, one after the other; `at` says for each model where its own begins
  * and how long it is, both whole fours of bytes. A `live` model is in `models` and `shapes` only.
  * @typedef {{
