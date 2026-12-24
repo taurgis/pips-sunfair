@@ -15,6 +15,7 @@ import { createBank, INSTRUMENT_OF, isHard } from './bank.js';
 import { hashSeed, mulberry32, midiToFrequency } from './theory.js';
 import { VOICES, VOICE_OF } from './park.js';
 import { BARS_PER_PHRASE } from './lines.js';
+import { createShowTune } from './show-tune.js';
 
 /** A song has many layers, and built notes, which cost little, ring on under each other. */
 const VOICE_CAP = 24;
@@ -66,6 +67,8 @@ export class MusicEngine {
     this.songCount = 0;
     this.retired = [];
     this.bar = null;
+    /** The tune of a ride's own show, beside the song (show-tune.js). */
+    this.show = createShowTune(this);
     // How loud each voice of a park theme is now, and where it is going.
     this.voices = Object.fromEntries(VOICES.map((name) => [name, { now: 1, to: 1 }]));
   }
@@ -195,9 +198,10 @@ export class MusicEngine {
     // Writing the four bars of a park theme takes a slow device a moment, so it is done on a step of its own, a bar ahead.
     const bar = Math.floor(songStep / stepsPerBar(theme));
     if (theme.parts && stepInBar === 1 && bar % BARS_PER_PHRASE === BARS_PER_PHRASE - 1) composeBar(theme, song.seed, bar + 1, song.planCache);
+    const stepSeconds = stepSecondsFor(theme.bpm);
+    this.show.step(time + stepSeconds);
     const events = this.bar.byStep[stepInBar];
     if (!events.length) return;
-    const stepSeconds = stepSecondsFor(theme.bpm);
     const swing = stepInBar % 4 === 2 ? theme.swing * stepSeconds : 0;
     for (let i = 0; i < events.length; i++) this._play(events[i], time + swing, stepSeconds);
   }
@@ -224,7 +228,7 @@ export class MusicEngine {
    * One built note of `dur` seconds: a blown or damped one is let go then, a
    * struck one rings on. Returns false when the instrument is not built yet.
    */
-  _sample({ voice, layer, side }, midi, start, dur, vel, cents, priority) {
+  _sample({ voice, layer, side }, midi, start, dur, vel, cents, priority, out) {
     const instrument = INSTRUMENT_OF[voice];
     const note = this.bank.get(instrument, midi || 60, isHard(instrument, layer));
     if (!note) return false;
@@ -258,10 +262,28 @@ export class MusicEngine {
       if (release && start + dur < end) gain.gain.setTargetAtTime(0, start + dur, release / 2.5);
     }
     source.connect(gain);
-    gain.connect(this._seat(instrument, (side ?? (midi || this.song.sides++) % 2) ? 1 : -1));
+    gain.connect(out ?? this._seat(instrument, (side ?? (midi || this.song.sides++) % 2) ? 1 : -1));
     source.start(start);
     source.stop(end);
     return true;
+  }
+
+  /** A way beside the song to the music's volume, for a show's tune: `out` is how loud it is, `live` for notes not built yet. */
+  aside() {
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.graph.musicIn || this.graph.music);
+    const live = this.ctx.createGain();
+    live.gain.value = LIVE_TRIM;
+    live.connect(out);
+    return { out, live };
+  }
+
+  /** One note of that tune at `at`, built or, until then, live. */
+  note({ out, live }, { voice, layer, midi, dur, vel }, at) {
+    if (this._sample({ voice, layer, side: 0 }, midi, at, dur, vel, 0, true, out)) return;
+    if (!this.budget.acquire(at, at + soundingLength(voice, dur), true)) return;
+    playVoice(this.ctx, voice, live, midiToFrequency(midi), at, dur, vel, { detune: 0, bright: 1 });
   }
 
   _play(event, at, stepSeconds) {

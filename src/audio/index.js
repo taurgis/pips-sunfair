@@ -105,7 +105,7 @@ export function createAudio(env = {}) {
   const theme = () => THEMES[engine?.themeId ?? door.theme(scene)];
   const moving = () => { movingUntil = now() + STILL_AFTER_MS; };
   /** The theme of the place and the voices of the rides (music/park-door.js). */
-  const tune = () => { engine?.setTheme(door.theme(scene)); engine?.setVoices(door.levels()); };
+  const tune = () => { engine?.setTheme(door.theme(scene)); engine?.setVoices(door.levels()); engine?.show.hear(door.show(scene)); };
 
   /** Wake the context. On iOS only a call from a gesture is sure to work. */
   function wake() {

@@ -25,7 +25,7 @@ const midiOf = (name) => {
 };
 
 /** The written bars as notes `[step from the start, midi, length in steps]`. */
-function notesOf(bars, stepsPerBar) {
+export function notesOf(bars, stepsPerBar) {
   const written = bars.flatMap((bar, i) => bar.split(' ').map((token) => {
     const [step, name] = token.split(':');
     return [i * stepsPerBar + Number(step), name === '-' ? null : midiOf(name)];

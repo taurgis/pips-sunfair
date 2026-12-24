@@ -3,12 +3,13 @@
  * `p5` for the inner ring, `q0` to `q5` for the outer one, `d0` to `d2` and `e0` to `e2` for the narrow feet at the
  * door; with `h` behind them as they are half open and `o` wide open.
  * Pink outside and warm inside, in bands along the petal, with a dark rim where it lies over the next, so that the
- * folds of the twisted bud show, as those of a real moonflower do. `render/rides/moonflower-petals.js` says which way
+ * folds of the twisted bud show, as those of a real moonflower do. With `v` at the end of its name a piece has the
+ * middle band of its outside lit: the vein up which the light climbs in the shut bud. `render/rides/moonflower-petals.js` says which way
  * each point faces, so that the shade follows the bands.
  */
 import * as THREE from 'three';
 import { glowing, group, mesh, paintFlat } from '../../kit/index.js';
-import { BENDS, BENT, PIECES, pieceLength, pieceNormal, piecePoint } from '../../../src/render/rides/moonflower-petals.js';
+import { BENDS, BENT, PIECES, VEIN, pieceLength, pieceNormal, piecePoint } from '../../../src/render/rides/moonflower-petals.js';
 
 /**
  * The colours of a petal: across it from the edge that lies on top, in soft bands, deep at the edges and pale in the
@@ -46,7 +47,11 @@ function turned([x, y, z], up, by) {
   return [x, up + c * (y - up) - s * z, s * (y - up) + c * z];
 }
 
-function piece(k, ring, narrow, bend) {
+/** The band in the middle of the outside, and its colour when the light has climbed to it. */
+const MIDDLE = 3;
+const LIT = '#ffe27a';
+
+function piece(k, ring, narrow, bend, vein) {
   const faces = [];
   const length = pieceLength(k, ring);
   const normal = (i, t) => pieceNormal(k, ring, narrow, t, ACROSS[i], bend);
@@ -67,7 +72,8 @@ function piece(k, ring, narrow, bend) {
       const deep = front > 0 ? 0 : 0.018;
       const [a, b, c, d] = [foot(i, deep), foot(i + 1, deep), end(i, deep), end(i + 1, deep)];
       const band = (front > 0 ? OUTSIDE : INSIDE)[i];
-      const colour = k <= band.lit ? glowing(band.colour) : band.colour;
+      const plain = k <= band.lit ? glowing(band.colour) : band.colour;
+      const colour = vein && front > 0 && i === MIDDLE ? glowing(LIT) : plain;
       faces.push(face([a, b, d], colour, front), face([a, d, c], colour, front));
     }
   }
@@ -78,7 +84,10 @@ const shapes = {};
 for (let k = 0; k < PIECES; k++) {
   for (const [letter, ring, narrow] of [['p', 0, false], ['q', 1, false], ['d', 0, true], ['e', 1, true]]) {
     if (narrow && k >= PIECES / 2) continue;
-    for (const { end, bend } of BENDS) shapes[`${letter}${k}${end}`] = () => piece(k, ring, narrow, bend);
+    for (const { end, bend } of BENDS) {
+      shapes[`${letter}${k}${end}`] = () => piece(k, ring, narrow, bend, false);
+      shapes[`${letter}${k}${end}${VEIN}`] = () => piece(k, ring, narrow, bend, true);
+    }
   }
 }
 

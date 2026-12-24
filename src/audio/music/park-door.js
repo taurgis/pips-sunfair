@@ -4,6 +4,7 @@
 
 import { themeForScene } from './themes.js';
 import { VOICES } from './park.js';
+import { showOf, underShow } from './show-tune.js';
 import { musicVoiceOf } from '../voices/index.js';
 
 /** The scene of the play screen; the start screen says 'menu'. */
@@ -17,6 +18,8 @@ export const DRAGGED = 0.35;
 export function createParkDoor(win) {
   let heard = [];
   let place = {};
+  /** The show with a tune of its own that is heard now (show-tune.js). */
+  let show = null;
   const fingers = new Set();
   const down = (event) => {
     if (event?.isPrimary) fingers.clear(); // an end that was never told does not stay for ever
@@ -32,20 +35,24 @@ export function createParkDoor(win) {
     hear(voices = [], where = {}) {
       heard = voices;
       place = where;
+      show = showOf(voices, where, show);
     },
+    /** The show whose own tune is to be played on this scene, if any. */
+    show: (scene) => (scene === PARK ? show : null),
     theme(scene) {
       if (scene !== PARK) return themeForScene(scene);
       if (place.evening) return 'evening';
       return THEME_OF_AREA[place.area] ?? 'meadow';
     },
-    /** The ground is always there; each other voice is as loud as its nearest ride that turns is near. */
+    /** The ground is always there; each other voice is as loud as its nearest ride that turns is near. A show's tune comes over them. */
     levels() {
       const levels = Object.fromEntries(VOICES.map((name) => [name, name === 'ground' ? 1 : 0]));
       for (const { kind, near, playing } of heard) {
         const name = musicVoiceOf(kind);
         if (playing) levels[name] = Math.max(levels[name], Math.min(1, Number(near) || 0));
       }
-      if (place.dragged) for (const name of VOICES) levels[name] *= DRAGGED;
+      const under = underShow(show) * (place.dragged ? DRAGGED : 1);
+      for (const name of VOICES) levels[name] *= under;
       return levels;
     },
     /** Whether the building of notes has to wait. */

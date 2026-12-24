@@ -17,7 +17,7 @@ day. There is a test that the show is over before the day is.
 - **14,500 close by, 6,000 at normal zoom, 800 far out, without riders.** 10,400, 5,340 and 3,320. **Far out is not
   met:** forty curved pieces of petals do not go into 800. Accepted by the coordinator; the limits far out are looked at
   again for all rides together, after the measurement on the old iPad.
-- **At most 0.5 MB of pictures:** 0.28 MB, and 0.42 MB of shapes.
+- **At most 0.5 MB of pictures:** 0.28 MB, and 0.55 MB of shapes (a quarter of them the petals with a lit vein).
 - **No hole in the bud:** `tests/render/rides/moonflower-fit.test.js`, nothing to see into it but the way in.
 - **No petal through a petal, a visitor or the edge of the lot, at 60 moments a second of a whole round:** the same
   test, on the baked shapes, with all 18 riders, for a round of the evening, one as the dark comes and one by day. The
@@ -41,9 +41,9 @@ day. There is a test that the show is over before the day is.
 | Two ways to stay inside the lot | The bowl, chosen from pictures; the two petals in front lie lower |
 | Above the tallest ears | Yes, measured |
 | 18 seats on six leaves, lot 8 x 8, yard for 27 | Yes: ten places from the door to the right, seventeen back along the front, 0.39 apart. The way out is far to the left |
-| 0 to 3 s: faces to the middle, music box | Faces yes. No tune of her own |
+| 0 to 3 s: faces to the middle, music box | Yes: her waltz begins with the music box alone |
 | 3 to 8.5 s: petals close, dark | Yes |
-| 5.5 to 12 s: light climbs the veins, fireflies wake | Fireflies yes. No light climbs: the petals shine as a whole, with a warm heart |
+| 5.5 to 12 s: light climbs the veins, fireflies wake | Yes: the middle of each petal lights from the heart upward, petal after petal, and stays lit until she comes to rest |
 | 11.5 to 19 s: petals open one after another, benches turn outward | Yes; the benches turn from 16 to 22 s |
 | 14 to 21 s: the disc rises 0.95 | From 16 to 23 s, when nothing has to get past anybody |
 | 20 to 43 s: the lean travels round | Yes, not when calm |
@@ -58,7 +58,7 @@ day. There is a test that the show is over before the day is.
 | Close by: the moth asleep, the pot and stamens, fireflies only when open | Yes; the first fireflies wake in the bud, as the table of the round says |
 | The line sees the bud glow | Yes: the flower and the lantern buds light the first who wait |
 | A visitor points at the sleeping moth | No: there is no pointing posture |
-| The evening waltz | No: a rustle, a low glide, firefly ticks, the flutter of the moth |
+| The evening waltz: music box, low note, strings, flute, silence | Yes, 47 s of her own; long soft chords and soft piano stand for the strings. The park's tune steps back to a tenth under it |
 | One on an island, a gift | One. The gift is SC |
 | The photo shows the moth; the wish "see the moth" | No: the album and wishes are not this package |
 | Nothing that frightens | Yes |
@@ -78,7 +78,13 @@ day. There is a test that the show is over before the day is.
 ## Differences from the plan
 
 - The fireflies are small live shapes, not `sparks`: nothing passes sparks of a ride to the painter yet.
-- Her light is the paint of a lamp that is always lit and `glows`; no colours that follow the tick. So it cannot jump.
+- Her light is the paint of a lamp that is always lit and `glows`; no colours that follow the tick. The light in the
+  veins is a second shape of every piece of petal, lit paint in its middle, and comes on piece by piece.
+- By day the petals toward the child lie further open than the sheet's one half, so that those who ride are seen.
+- The waltz is written as the park's tunes are and played by the game's instruments, on the music's volume, in step
+  with the seconds of the show (`audio/music/show-tune.js`, `moonflower-waltz.js`). It needs no notes of its own built.
+  It stops while the sun is dragged or stands. About -24 LUFS over the show, its loudest part -21.4 (rendered offline
+  at the default volumes, nothing else near).
 - The moth sleeps on the cup, not under the bridge.
 
 ## Not checked
@@ -92,6 +98,11 @@ the game, since riding along is not built. `npm run e2e` was not run here: GitHu
 - **A0** (`tools/quick.mjs`): two lines in `LONG` for the flower's two long tests, which run a part there now.
 - **R1** (`art/models/rides/form.js`): `gate` is exported now, so that the flower's bridge end has the same gate. Nothing
   else changed.
+- **MU** (made): `app/around.js` tells how many seconds a show with a tune is in; `audio/music/park-door.js` hands it
+  on and turns the park's tune down; `engine.js` has a way beside the song for it (`aside`, `note`); `tunes.js` exports
+  `notesOf`.
+- **A2** (made): one line of `audio/index.js` hands the show to the engine.
+- **The contract** (made, in a commit of its own): `RideShow.tune` and `show` on what `Audio.around` is told.
 - **AR:** no far shape coarser than the one that is baked, so a ride of many curved pieces cannot reach 800.
 - **PK:** `parts` of a ride cannot give `sparks`.
 - **DY:** `npm run days` is still a stub. The test of the yards lets a last row stand 0.42 above the edge of a lot, but

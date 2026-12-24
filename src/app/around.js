@@ -2,6 +2,7 @@
  * @file What is heard where the child looks (MU): how near each ride, stall and giant is and whether it turns,
  * which area's tune plays, how many animals and how much sea are near, and whether the sun is being dragged.
  */
+import { SHOWS } from '../render/rides/index.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
 import { createRailVoices } from './rails-noises.js';
@@ -69,11 +70,12 @@ export function createAround({ audio, park, plan, now = () => performance.now() 
     countedAt = -Infinity;
   }
 
-  function turns(ride, t) {
-    if (!known || !there(ride, t)) return false;
+  /** The round of a ride that runs now, if it turns. */
+  function roundAt(ride, t) {
+    if (!known || !there(ride, t)) return undefined;
     let list = rounds.get(ride.id);
     if (!list) rounds.set(ride.id, list = known.rounds(ride.id));
-    return list.some((round) => round.from <= t && t < round.to);
+    return list.find((round) => round.from <= t && t < round.to);
   }
 
   /** How near and on which side the nearest of these places is. */
@@ -92,11 +94,14 @@ export function createAround({ audio, park, plan, now = () => performance.now() 
   function voicesAt(camera, t) {
     const { state, world } = park();
     const voices = [];
-    const add = (kind, spots, on) => {
+    const add = (kind, spots, on, show) => {
       const { near, side } = hear(camera, spots);
-      if (near > 0) voices.push({ kind, near, side, playing: on });
+      if (near > 0) voices.push({ kind, near, side, playing: on, ...(show >= 0 && { show }) });
     };
-    for (const ride of state.rides) add(ride.kind, spotsOf(ride), turns(ride, t));
+    for (const ride of state.rides) {
+      const round = roundAt(ride, t);
+      add(ride.kind, spotsOf(ride), Boolean(round), round && SHOWS[ride.kind]?.tune?.(round, t));
+    }
     for (const voice of railVoices(park(), known, t)) add(voice.kind, voice.spots, voice.on);
     for (const thing of state.things) {
       const spec = THINGS[thing.kind];

@@ -4,7 +4,7 @@
  * lifts her heart and leans while the lean travels round, and the hawkmoth comes. By day she is half open and takes
  * one calm turn.
  */
-import { PETALS, outer } from './moonflower-petals.js';
+import { PETALS, inFront, outer } from './moonflower-petals.js';
 import { soft } from './form.js';
 
 const TAU = Math.PI * 2;
@@ -23,6 +23,10 @@ const S = (a, b, x) => {
   return u * u * (3 - 2 * u);
 };
 const mix = (a, b, f) => a + (b - a) * f;
+
+/** By day the petals toward the child lie further open than the rest, so that those who ride are seen over them. */
+const FRONT = 0.26;
+const FRONTS = Object.freeze([...Array(PETALS).keys()].map((i) => FRONT * inFront(i)));
 
 /** How open she is when nothing happens at tick `t`: she opens wider as it gets dark. */
 const restAt = (t) => mix(REST.day, REST.eve, S(1000, 1060, t));
@@ -50,15 +54,16 @@ const CLOSES = 3.2;
 /**
  * @typedef {{
  *   open: number[], twist: number, door: number, rise: number, tilt: number, lean: number, spin: number,
- *   leaves: number, bridge: number, bars: number, flies: number, moth: ReturnType<typeof moth>, asleep: boolean, u: number,
- * }} Flower `open`: each petal; `twist`: how open as a whole, which turns the bud; `door`: how open the two beside the
- * bridge; `spin`: of the turntable; `leaves`: how far each leaf has turned beside facing the middle; `bridge`: 0 down,
- * 1 folded up; `bars`: 0 away, 1 in front of those who sit; angles in radians
+ *   leaves: number, bridge: number, bars: number, flies: number, veins: number, moth: ReturnType<typeof moth>, asleep: boolean, u: number,
+ * }} Flower `open`: each petal; `veins`: the second of the show up to which light has climbed them, or -1; `twist`: how open
+ * as a whole, which turns the bud; `door`: how open the two beside the bridge; `spin`: of the turntable; `leaves`: how far
+ * each leaf has turned beside facing the middle; `bridge`: 0 down, 1 folded up; `bars`: 0 away, 1 in front of those who
+ * sit; angles in radians
  */
 
 const state = {
   open: Array(PETALS).fill(0), twist: 0, door: 0, rise: 0, tilt: 0, lean: 0, spin: 0, leaves: 0, bridge: 0, bars: 0,
-  flies: 0, moth: null, asleep: false, u: -1,
+  flies: 0, veins: -1, moth: null, asleep: false, u: -1,
 };
 
 /**
@@ -69,10 +74,10 @@ const state = {
 export function flowerAt(u, t, eve, calm) {
   const o = /** @type {Flower} */ (state);
   const rest = eve ? mix(restAt(t), REST.eve, S(0, 3, u)) : restAt(t);
-  Object.assign(o, { rise: 0, tilt: 0, lean: 0, spin: 0, leaves: 0, bridge: 0, bars: 0, flies: 0, moth: null, u });
+  Object.assign(o, { rise: 0, tilt: 0, lean: 0, spin: 0, leaves: 0, bridge: 0, bars: 0, flies: 0, veins: -1, moth: null, u });
   o.asleep = !eve;
-  o.open.fill(rest);
-  o.twist = o.door = rest;
+  restOpen(o, rest);
+  o.twist = rest;
   if (u < 0) return o;
   o.bars = S(0.2, 1.4, u) * (1 - S(47.4, 48.6, u));
   if (eve) evening(o, u, rest, calm);
@@ -80,13 +85,29 @@ export function flowerAt(u, t, eve, calm) {
   return o;
 }
 
+/** Each petal as it rests, `more` further: by day those in front lie lower, in the dark they are all as wide. */
+function restOpen(o, rest, more = 0) {
+  const day = 1 - (rest - REST.day) / (REST.eve - REST.day);
+  for (let i = 0; i < PETALS; i++) o.open[i] = rest + more + FRONTS[i] * day;
+  o.door = Math.min(o.open[0], o.open[PETALS - 1]);
+}
+
+/**
+ * When the light has reached piece `p` of petal `i`: from the heart to the top while the bud is shut, not all petals at
+ * quite the same moment, and it goes out from the top down as she comes to rest.
+ */
+export const veinLit = (i, p, u) => u >= 5.5 + p + 0.11 * ((i * 7) % PETALS) && u < 47.5 - (p + 0.11 * ((i * 3) % PETALS)) * 0.6;
+
 /** @param {Flower} o */
 function evening(o, u, rest, calm) {
+  restOpen(o, rest);
   for (let i = 0; i < PETALS; i++) {
-    const shut = rest * (1 - S(3 + CLOSING[i], 3 + CLOSES + CLOSING[i], u));
+    const own = o.open[i];
+    const shut = own * (1 - S(3 + CLOSING[i], 3 + CLOSES + CLOSING[i], u));
     const again = S(11.5 + OPENING[i], 11.5 + OPENS + OPENING[i], u);
-    o.open[i] = u < 11 ? shut : mix(again, rest, S(43, 48, u));
+    o.open[i] = u < 11 ? shut : mix(again, own, S(43, 48, u));
   }
+  o.veins = u;
   o.twist = u < 11 ? rest * (1 - S(3, 3 + CLOSES + LAST, u)) : mix(S(11.5, 11.5 + OPENS + LAST, u), rest, S(43, 48, u));
   o.door = Math.min(o.open[0], o.open[PETALS - 1]);
   // The leaf swings up against the bud when the petals are shut, so that none of them has to get past it, and comes
@@ -105,8 +126,8 @@ function evening(o, u, rest, calm) {
 /** @param {Flower} o */
 function day(o, u, rest, calm) {
   const show = S(2, 8, u) * (1 - S(41, 47, u));
-  o.open.fill(rest + (0.1 + 0.02 * Math.sin(u * 0.8)) * show);
-  o.twist = o.door = o.open[0];
+  restOpen(o, rest, (0.1 + 0.02 * Math.sin(u * 0.8)) * show);
+  o.twist = rest + (0.1 + 0.02 * Math.sin(u * 0.8)) * show;
   o.rise = 0.12 * S(3, 8, u) * (1 - S(41, 46, u));
   o.spin = soft((u - 1) / 46, 0.09, 0.09) * TAU * (calm ? 0.5 : 1.5);
   o.tilt = calm ? 0 : 0.025 * S(8, 12, u) * (1 - S(39, 43, u));

@@ -2,7 +2,7 @@
  * @file The Moonflower (docs/rides/moonflower.md) as a `RideShow`: what moves is put together here from the flower of
  * this moment (moonflower-time.js). The cup, the fence and the big leaves are one still picture.
  */
-import { flowerAt, EVENING, SHOW } from './moonflower-time.js';
+import { flowerAt, veinLit, EVENING, SHOW } from './moonflower-time.js';
 import { PETALS, PIECES, bearing, heading, petalPose, pieceShape } from './moonflower-petals.js';
 import { BRIDGE, LEAF, fenceOf } from './moonflower-stage.js';
 import { TONGUE_SHAPES, tongueName } from './moonflower-tongue.js';
@@ -67,7 +67,8 @@ function partsAt(k, round, calm, t) {
     const first = n;
     for (let p = 0; p < PIECES; p++) {
       const q = pose[p];
-      const part = add('moonflower-petal', q.x, q.y, q.height, q.turn, q.pitch, 0, pieceShape(i, p, o.open[i]));
+      const vein = o.veins >= 0 && veinLit(i, p, o.veins);
+      const part = add('moonflower-petal', q.x, q.y, q.height, q.turn, q.pitch, 0, pieceShape(i, p, o.open[i], vein));
       part.on = 0;
       part.joins = p ? first : undefined;
     }
@@ -171,6 +172,14 @@ const moonflower = {
   time(round, t) {
     const [start, end] = movesOf(round);
     return Math.max(0, Math.min(1, (t - start) / (end - start)));
+  },
+  /* The seconds into the show of an evening, for her waltz (audio/music/show-tune.js). */
+  tune(round, t) {
+    if (round.from < EVENING) return -1;
+    const was = began;
+    const [start, end] = movesOf(round);
+    began = was;
+    return t > start && t < end ? ((t - start) / (end - start)) * SHOW : -1;
   },
   rider(n, round, t, nth = 0, calm = false) {
     const [start, end] = movesOf(round);

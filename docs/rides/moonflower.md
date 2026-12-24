@@ -46,7 +46,7 @@ A round that begins from tick 960 on (half past five) is one of the evening: its
 - One and a half turns by day, two and a half in the evening. By day a seat goes 0.46 tile a second at most, about as fast as a visitor walks; in the evening, while the disc rises and the benches turn, up to 0.95, twice that.
 - The lean is the surprise of the real machine. Six degrees is plenty from a seat.
 - Every wing beat, petal and place on the disc follows from the tick, so the sun can go back through it.
-- **By day** she is half open and keeps her bud shut: a calm turn in a room of petals, with the moth asleep on her cup, beside the bridge. A child that looks closely knows already that something is going to happen.
+- **By day** she is half open and keeps her bud shut: a calm turn in a room of petals, those toward you lying lower so that you see who rides, with the moth asleep on her cup, beside the bridge. A child that looks closely knows already that something is going to happen.
 - **Calm version** (`moon(u, start, t, true)` in the sketch): no lean, less than half the turns. The bud and its light stay.
 - **Way out:** the round cross stays on the screen all the time, at least 52 px. One tap, or Escape, and within a second the child is back above the park, at the same moment of the day. Nothing is lost and nothing is asked.
 
@@ -70,7 +70,7 @@ The line stands along the petals and sees the bud glow before it is their turn. 
 The bud is the most beautiful place of the ride: deep purple above you, warm pink below, veins of light that climb and beat with the music, fireflies between the faces. Then the sky comes in through a crack, and the fireflies go out first. The moth passes closely over your head.
 
 ## Sound
-The evening tune of the park itself (a waltz): music box alone, held low note in the bud, strings that swell as the petals open, a flute when the moth comes, almost silence while she drinks. A listener elsewhere hears the evening music of the park change a little.
+A short, soft waltz of her own, written as the park's tunes are: music box alone, held low note in the bud, long chords as the petals open, a flute when the moth comes, almost silence while she drinks. The park's tune steps back under it; a listener farther off hears it softly or not at all.
 
 ## How it plays
 - One on an island. A gift: it lies beside the cart on the first morning after the clouds over the flower garden have blown away, from day 4 on, and costs no place on the cart ([onboarding.md](../onboarding.md)). The child chooses the spot.

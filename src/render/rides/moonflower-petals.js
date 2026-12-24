@@ -58,7 +58,7 @@ export const bearing = (i) => ((i + 0.5) / PETALS) * Math.PI * 2;
  * How much petal `i` lies as those in front, 0 to 1. An inner petal never more than the two outer ones beside it, so
  * that it stays inside them.
  */
-function inFront(i) {
+export function inFront(i) {
   const own = (n) => smooth(-0.35, 0.65, Math.cos(bearing((n + PETALS) % PETALS) - EYE));
   return outer(i) ? own(i) : Math.min(own(i - 1), own(i + 1));
 }
@@ -172,13 +172,15 @@ export const BENDS = Object.freeze([
   Object.freeze({ end: 'o', bend: 1, from: 0.67 }),
 ]);
 
+/** At the end of the name of a shape: the vein along the middle of its outside is lit. */
+export const VEIN = 'v';
 /**
  * The shape of piece `k` of petal `i`: `p` inner and `q` outer ring, `d` and `e` the narrow ones of the door, and
  * behind that the end of its bend.
  */
-export const pieceShape = (i, k, open = 0) => {
+export const pieceShape = (i, k, open = 0, vein = false) => {
   const kind = door(i) && k < PIECES / 2 ? (outer(i) ? 'e' : 'd') : outer(i) ? 'q' : 'p';
-  return `${kind}${k}${BENDS[open > BENDS[2].from ? 2 : open > BENDS[1].from ? 1 : 0].end}`;
+  return `${kind}${k}${BENDS[open > BENDS[2].from ? 2 : open > BENDS[1].from ? 1 : 0].end}${vein ? VEIN : ''}`;
 };
 
 /** How long piece `k` of a petal of `ring` is. */
