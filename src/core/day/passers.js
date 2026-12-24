@@ -97,7 +97,9 @@ function builtAt(park, t) {
   for (const ride of park.rides) {
     const spec = RIDES[ride.kind];
     if (!spec || !there(ride)) continue;
-    for (let v = 0; v < spec.h; v++) for (let u = 0; u < spec.w; u++) taken.add((ride.y + v) * N + ride.x + u);
+    /* A ride that looks east or west lies with its width and height changed round. */
+    const [wide, deep] = (ride.face ?? 0) % 2 ? [spec.h, spec.w] : [spec.w, spec.h];
+    for (let v = 0; v < deep; v++) for (let u = 0; u < wide; u++) taken.add((ride.y + v) * N + ride.x + u);
     // Under the rails of a coaster there are posts.
     if (ride.track?.points) for (const tile of readTrack(ride.track.points).room.keys()) taken.add(tile);
   }

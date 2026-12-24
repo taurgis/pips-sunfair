@@ -7,7 +7,7 @@ import { N } from '../../shared/iso.js';
 import { TAU, createPartList, ease, onBody } from './place.js';
 import { catOf } from './when.js';
 
-/** Where she lies on each roof, from the middle of its tile, the way she looks, and how high the roof is there. */
+/** Where she lies on each roof of a stall that looks south: from the middle of its tile, the way she looks, and how high. */
 const BED = {
   toilet: { x: 0.08, y: -0.2, heading: 0.25, high: () => 1.675 },
   /* On the slope of the round canopy, along it, on the side that the child sees; its cone turns above her. */
@@ -115,11 +115,13 @@ export function createCat(painter) {
       const lie = BED[stall.kind];
       const x = (stall.tile % N) + 0.5;
       const y = Math.floor(stall.tile / N) + 0.5;
-      const spot = { dx: lie.x, dy: lie.y };
-      at.x = x + lie.x;
-      at.y = y + lie.y;
+      /* A stall that looks east is drawn mirrored: x and y change places. */
+      const turned = stall.face === 1;
+      const spot = turned ? { dx: lie.y, dy: lie.x } : { dx: lie.x, dy: lie.y };
+      at.x = x + spot.dx;
+      at.y = y + spot.dy;
       parts.start(at.x, at.y);
-      cat(spot, lie.heading, lie.high, seconds, calm);
+      cat(spot, turned ? 0.25 - lie.heading : lie.heading, lie.high, seconds, calm);
       bed = [at.x, at.y, lie.high(lie.x, lie.y)];
       painter.live?.(parts.x, parts.y, how, 0, parts.list, parts.count);
       return true;
