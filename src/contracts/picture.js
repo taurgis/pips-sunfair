@@ -43,9 +43,12 @@
  *   (parts 1 and 2 are the feet) and `<hat>.sit`, and `<hat>.straddle` for those that have it. car: `open` (the child's
  *   own) and `0` to `2`. pip: `idle` and `friend` (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried:
  *   as its frames. Flat drawings have none.
+ *   `head` of a body's shape: where a hat goes, as in `BakedModel`.
  * @typedef {{
  *   name: string,
- *   shapes: Record<string, { centre: [number, number, number], radius: number, lods: [number, number, number, number][] }>,
+ *   shapes: Record<string, {
+ *     centre: [number, number, number], radius: number, lods: [number, number, number, number][], head?: [number, number, number, number],
+ *   }>,
  * }} ShapeHead
  */
 /**
@@ -140,8 +143,10 @@
  * A part with `live` is drawn from its shape, in the park through `Painter.live` and in the ride along; `frame` is then the name of
  * the shape. The others are pictures: the park draws `frame`. `pitch` and `roll` are also 0 to 1 round, and are done before `turn`,
  * about the point on which the model stands: first `roll` about the way it looks (seen from its front, against the clock: a wheel, a
- * boat that swings), then `pitch` (its nose goes down: a car on a slope). `paint`: a row of its own; a rider has 0, the ride's
- * paint does not colour visitors. `on`: the place in the list of the part that it sits on, so that both move by the same whole pixels.
+ * boat that swings), then `pitch` (its nose goes down: a car on a slope). `paint`: a row of its own instead of
+ * that of the ride. **A rider always brings it,** the row that the same visitor has on foot (`paintOf` in render/crowd/looks.js): who gets
+ * on keeps the colours of cap and scarf. So does what a rider wears for a theme, a part of its own at the `head` of the shape. `on`: the place in
+ * the list of the part that it sits on, so that both move by the same whole pixels.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
  *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number }} RidePart
  */
