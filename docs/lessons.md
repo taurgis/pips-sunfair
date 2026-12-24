@@ -56,6 +56,7 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 
 | Lesson | Packages |
 | --- | --- |
+| **Nothing is put down into anything, also not up in the air.** A ride fitted under a coaster's rail that went through its roof, because placing only knew of the low rails, and stalls and new trees were counted lower than their models. One list of heights (`core/coaster/tall.js`), held against the baked models by a test, for laying a track and for putting things down | CO, BD, CR, T1, T2, TH2, rides |
 | **Something put down at one o'clock may not change what happened at noon.** In the sketch it did for half of the visitors. In order of time, and a test that proves it for every rule | DY, BH, WE, EL, GU |
 | **A yard for every ride, and a line in it with places.** Without one, visitors stood inside things in 18 of 100 looks | BD, DY, rides |
 | Booking a seat on deciding lets others push in. The first in the line gets on first | DY |

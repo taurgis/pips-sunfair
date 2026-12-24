@@ -113,6 +113,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       const [w, h] = sizeOf(kind);
       showGhost(kind, Math.round(tx - w / 2), Math.round(ty - h / 2), answer.ok);
     }
+    if (answer.ok === false && answer.where) marks.over(answer.where, (u, v, high) => desk.painter.toScreen(u, v, high));
     const lot = answer.ok ? answer.lot : undefined;
     lit = { ask: what, ...(lot ? { middle: /** @type {[number, number]} */ ([lot.x + lot.w / 2, lot.y + lot.h / 2]) } : {}) };
   }

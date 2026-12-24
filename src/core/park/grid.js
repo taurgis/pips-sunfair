@@ -3,6 +3,7 @@ import { AREAS, RIDES, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
+import { railsOver } from './room.js';
 import { beside, block, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
 
 /** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
@@ -44,7 +45,12 @@ export function gridOf(state, world, lifted) {
     return open[world.area[tile]] ? null : /** @type {const} */ ('clouds');
   };
   const bare = (tile) => !closed(tile) && !FIXED[tile] && !used[tile] && !world.road[tile];
+  const over = railsOver(state, lifted);
   return {
+    /** May something `top` high stand on this tile, under the rails of a coaster? */
+    clears: over.clears,
+    /** Where the lowest rail over or beside a tile is: x, y, height, or null. */
+    railAt: over.at,
     path,
     /** Where a path may cross rails: 1 when they run along x there, 2 along y. */
     rail,

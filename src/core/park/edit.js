@@ -1,13 +1,16 @@
 /** @file Changing what stands there: moving, taking away, paths, paint and themes, and opening an area. */
 import { AREAS, RIDES, THINGS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { tallOf } from '../coaster/tall.js';
 import { N, TILES, inIsland, xyOf } from '../../shared/iso.js';
 import { openArea } from './areas.js';
 import { no } from './build.js';
 import { balance } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
-import { rideAt, rideNear, thingNear, whyNot } from './place.js';
+import { builtOn, hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
+import { railsOver } from './room.js';
 import { areaOf, beside, liveRides, liveThings, nextId, rideTiles } from './stays.js';
+import { standingWild } from './wild.js';
 import { clearsTrains } from './train.js';
 import { wayTo } from './ways.js';
 
@@ -31,8 +34,23 @@ function shift(track, dx, dy) {
   };
 }
 
+/**
+ * A coaster in a new place, as far as its rails are concerned: nothing that stands there reaches into them, and they
+ * keep clear of the rails of another. What grows there makes way, its tile counting as low. Null when it cannot be.
+ */
+function laidAt(state, world, ride, track) {
+  const over = railsOver({ ...state, rides: [{ ...ride, track }] });
+  const clear = (kind, tiles) => tiles.every((tile) => over.clears(tile, tallOf(kind)));
+  const fits = liveRides(state).every((other) => other.id === ride.id || (clear(other.kind, builtOn(other.kind, other.x, other.y))
+    && (!other.track || over.apart(other))))
+    && liveThings(state).every((thing) => clear(thing.kind, [thing.tile]));
+  if (!fits) return null;
+  const felled = standingWild(world, state).filter((grows) => !clear(grows.kind, [grows.tile])).map((grows) => grows.tile);
+  return felled.length ? { ...track, low: [...new Set([...track.low, ...felled])].sort((a, b) => a - b) } : track;
+}
+
 /** The nearest place for a coaster as a whole: its track moves along with its station. */
-function coasterNear(state, grid, net, ride, px, py) {
+function coasterNear(state, world, grid, net, ride, px, py) {
   const { w, h } = RIDES[ride.kind];
   const offsets = [];
   for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) offsets.push([a, b]);
@@ -41,9 +59,10 @@ function coasterNear(state, grid, net, ride, px, py) {
     const [x, y] = [Math.round(px - w / 2) + a, Math.round(py - h / 2) + b];
     const [dx, dy] = [x - ride.x, y - ride.y];
     const inside = ride.track.low.every((tile) => inIsland((tile % N) + dx, Math.floor(tile / N) + dy));
-    const track = inside ? shift(ride.track, dx, dy) : null;
+    const moved = inside ? shift(ride.track, dx, dy) : null;
+    const track = moved && clearsTrains(state, moved) ? laidAt(state, world, ride, moved) : null;
     const found = track && rideAt(grid, net, ride.kind, x, y, track.low);
-    if (found && clearsTrains(state, track)) return { ...found, track };
+    if (found) return { ...found, track };
   }
   return null;
 }
@@ -58,8 +77,8 @@ export function move({ draft, world }, { id, x, y }, at) {
   const net = grid.network();
   let place;
   if (!isRide) place = thingNear(grid, net, stay.kind, x, y);
-  else place = stay.track ? coasterNear(draft, grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
-  if (!place) return no(whyNot(grid, stay.kind, x, y));
+  else place = stay.track ? coasterNear(draft, world, grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
+  if (!place) return { ...no(whyNot(grid, stay.kind, x, y)), ...hindering(grid, stay.kind, x, y) };
   const { ways, ...where } = place;
   const size = RIDES[stay.kind] ?? { w: 1, h: THINGS[stay.kind].friend ? 2 : 1 };
   const corner = isRide ? [where.x, where.y] : xyOf(where.tile);

@@ -5,7 +5,7 @@ import { trackOf } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
-import { rideAt, rideNear, thingNear, whyNot } from './place.js';
+import { hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { liveRides, nextId } from './stays.js';
 
 /** @typedef {import('../../contracts.js').Answer} Answer */
@@ -43,7 +43,7 @@ export function ride({ draft, world }, { kind, x, y }, at) {
   if (refused) return refused;
   const grid = gridOf(draft, world);
   const found = rideNear(grid, grid.network(), kind, x, y);
-  return found ? addRide(draft, at, kind, found) : no(whyNot(grid, kind, x, y));
+  return found ? addRide(draft, at, kind, found) : { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
 }
 
 /** The stall whose friend moves to the new one, when the bench is empty. */
@@ -57,7 +57,7 @@ export function thing({ draft, world }, { kind, x, y, from }, at) {
   if (borrowed && !lender(draft, from)) return no('no-friend');
   const grid = gridOf(draft, world);
   const found = thingNear(grid, grid.network(), kind, x, y);
-  if (!found) return no(whyNot(grid, kind, x, y));
+  if (!found) return { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
   if (borrowed) setShut(draft, lender(draft, from), true, at);
   const { ways, ...where } = found;
   const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day };

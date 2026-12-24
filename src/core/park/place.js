@@ -1,6 +1,7 @@
 /** @file The nearest place where something fits, and the path tiles that it needs there. A finger never has to aim. */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
+import { deepOf, tallOf } from '../coaster/tall.js';
 import { beside, block, rideTiles } from './stays.js';
 import { wayTo } from './ways.js';
 
@@ -12,6 +13,9 @@ const OFFSETS = [];
 for (let b = -REACH; b <= REACH; b++) for (let a = -REACH; a <= REACH; a++) OFFSETS.push([a, b]);
 OFFSETS.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]));
 
+/** The tiles of a ride's lot that are built on: all but its yard. */
+export const builtOn = (kind, x, y) => block(x, y, RIDES[kind].w, deepOf(kind));
+
 /**
  * A ride with its lot at exactly this corner. `low` are the tiles under a low track, which has to be free grass too.
  * @returns {{ x: number, y: number, gate: number, out: number, ways: number[] }|null}
@@ -20,6 +24,8 @@ export function rideAt(grid, net, kind, x, y, low = []) {
   const { lot, row, gate, out } = rideTiles(kind, x, y);
   // The row is a path along the ride, and a gate is never on rails.
   if (y + RIDES[kind].h >= N || !lot.every(grid.free) || !row.every((tile) => grid.walk(tile) && !grid.rail[tile])) return null;
+  // Nothing is put down into a track that goes over it; the yard in front is as low as a path.
+  if (!builtOn(kind, x, y).every((tile) => grid.clears(tile, tallOf(kind)))) return null;
   const inside = new Set(lot);
   if (!low.every((tile) => inside.has(tile) || grid.free(tile))) return null;
   const barred = new Set([...lot, ...low]);
@@ -45,9 +51,9 @@ export function rideNear(grid, net, kind, px, py) {
 }
 
 /** A stall on this tile, facing south: free tiles for it and for who stands there, and a path beside the latter. */
-function stallAt(grid, net, tile) {
+function stallAt(grid, net, kind, tile) {
   const front = tile + N;
-  if (!grid.free(tile) || !grid.free(front)) return null;
+  if (!grid.free(tile) || !grid.free(front) || !grid.clears(tile, tallOf(kind))) return null;
   const around = beside(front).filter((next) => next !== tile && !grid.rail[next]);
   const joined = around.find((next) => net[next]);
   if (joined !== undefined) return { tile, front, gate: joined, ways: [] };
@@ -57,7 +63,7 @@ function stallAt(grid, net, tile) {
 
 /** One tile: beside a path, or anywhere on grass. */
 function smallAt(grid, net, kind, tile) {
-  if (!grid.free(tile)) return null;
+  if (!grid.free(tile) || !grid.clears(tile, tallOf(kind))) return null;
   if (THINGS[kind].on !== 'beside') return { tile, ways: [] };
   const gate = beside(tile).find((next) => net[next]);
   return gate === undefined ? null : { tile, gate, ways: [] };
@@ -78,10 +84,24 @@ function nearest(px, py, deep) {
 export function thingNear(grid, net, kind, px, py) {
   const stall = Boolean(THINGS[kind].friend);
   for (const tile of nearest(px, py, stall ? 2 : 1)) {
-    const found = stall ? stallAt(grid, net, tile) : smallAt(grid, net, kind, tile);
+    const found = stall ? stallAt(grid, net, kind, tile) : smallAt(grid, net, kind, tile);
     if (found) return found;
   }
   return null;
+}
+
+/**
+ * The rail that goes too low over what the finger wants to put down here, to show what is in the way.
+ * @returns {{ where?: [number, number, number] }}
+ */
+export function hindering(grid, kind, px, py) {
+  const spec = RIDES[kind];
+  const tiles = spec
+    ? builtOn(kind, Math.round(px - spec.w / 2), Math.round(py - spec.h / 2)).filter((tile) => tile >= 0)
+    : [grid.under(px, py)].filter((tile) => tile >= 0);
+  const low = tiles.find((tile) => !grid.clears(tile, tallOf(kind)));
+  const where = low === undefined ? null : grid.railAt(low);
+  return where ? { where } : {};
 }
 
 /**

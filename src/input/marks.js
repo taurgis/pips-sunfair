@@ -52,6 +52,8 @@ export function createMarks(parent) {
   let cursor = null;
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
   let lot = null;
+  /** @type {{ node: Element, at: () => [number, number][] }|null} */
+  let over = null;
   /** @type {{ node: HTMLElement, at: () => [number, number] }|null} */
   let bin = null;
   let frame = 0;
@@ -61,13 +63,14 @@ export function createMarks(parent) {
     frame = 0;
     if (cursor) cursor.node.firstElementChild?.setAttribute('points', joined(cursor.at()));
     if (lot) outline(lot.node, lot.at());
+    if (over) outline(over.node, over.at());
     if (bin) {
       const [x, y] = bin.at();
       const left = clamp(x, EDGE.side, window.innerWidth - EDGE.side);
       const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
       bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
     }
-    if (cursor || lot || bin) frame = window.requestAnimationFrame(follow);
+    if (cursor || lot || over || bin) frame = window.requestAnimationFrame(follow);
   }
 
   function add(node) {
@@ -76,6 +79,19 @@ export function createMarks(parent) {
 
   function start() {
     if (!frame) follow();
+  }
+
+  /** An edge round four corners on the screen: whole where it fits, broken and crossed where not. */
+  function edge(at, fits) {
+    if (!at || !parent()?.prepend) return null;
+    const node = shape('svg', fits ? 'mark-lot' : 'mark-lot mark-lot--full');
+    node.setAttribute('aria-hidden', 'true');
+    for (const name of ['mark-lot-under', 'mark-lot-edge']) {
+      node.append(shape('polygon', name));
+      if (!fits) node.append(shape('path', name));
+    }
+    parent().prepend(node);
+    return { node, at };
   }
 
   return {
@@ -87,17 +103,23 @@ export function createMarks(parent) {
      */
     lot(at, fits = true) {
       lot?.node.remove();
-      lot = null;
-      if (!at || !parent()?.prepend) return;
-      const node = shape('svg', fits ? 'mark-lot' : 'mark-lot mark-lot--full');
-      node.setAttribute('aria-hidden', 'true');
-      for (const name of ['mark-lot-under', 'mark-lot-edge']) {
-        node.append(shape('polygon', name));
-        if (!fits) node.append(shape('path', name));
-      }
-      lot = { node, at };
-      parent().prepend(node);
-      start();
+      over?.node.remove();
+      over = null;
+      lot = edge(at, fits);
+      if (lot) start();
+    },
+    /**
+     * What is in the way up there, such as a low rail: a tile's worth of it is crossed where it hangs, until the next
+     * `lot`. @param {[number, number, number?]|undefined} where x, y and height, in tiles
+     * @param {(x: number, y: number, height: number) => [number, number]} toScreen
+     */
+    over(where, toScreen) {
+      over?.node.remove();
+      over = null;
+      if (where?.[2] === undefined) return;
+      const [x, y, high] = where;
+      over = edge(() => [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => toScreen(x + a, y + b, high)), false);
+      if (over) start();
     },
     /** The keyboard stands on this tile, given by its corners on the screen. @param {() => [number, number][]} [at] */
     cursor(at) {

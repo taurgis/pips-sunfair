@@ -13,28 +13,19 @@ import { tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { BELOW, SIDE, STATION_HIGH } from './rules.js';
 import { unpack } from './curve.js';
+import { deepOf, tallOf } from './tall.js';
 
-/** How high things are, in tiles; what is not named is low. The rides say it themselves (`tall`). */
-const THING_HIGH = {
-  icecream: 1.5, drinks: 1.5, chips: 1.5, parasol: 1.4, lamp: 1.3, flag: 1.8, tree: 1.8, tree2: 2.4, pink: 1.8,
-  shelter: 1.2, toilet: 1.5, sun: 0.7,
-};
-const WILD_HIGH = { tree: 1.8, tree2: 2.4, pink: 1.8, pine: 2.2, snowpine: 2.2, palm: 2.4, parasol: 1.4, cactus: 1.2, snowman: 1, castle: 0.8 };
 const WIDE = { tree: 0.13, tree2: 0.13, pink: 0.13, pine: 0.72, snowpine: 0.72, palm: 0.18, parasol: 0.57, snowman: 0.33 };
 const WONDER_HIGH = { gate: 3, fountain: 1.6, lighthouse: 5, bigtree: 6, arch: 3.5, mountain: 12 };
-const LOW_THING = 0.6;
 const PIPS_HEAD = 1.2; // where Pip lives: no post and no low rail, a high piece may go over
-const RIDE_HIGH = 2.5;
 const GIANT_HIGH = 5;
 
 const box = (x0, y0, x1, y1, top) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (x1 - x0) / 2, h: (y1 - y0) / 2, top });
 
 /** The structure of a ride: its lot without the yard in front. */
 function rideSolid(ride) {
-  const spec = RIDES[ride.kind];
-  const deep = Math.min(spec.h, Math.floor(spec.front + 0.1) + (spec.kind === 'coaster' ? 1 : 0));
-  const top = spec.kind === 'coaster' ? STATION_HIGH : spec.tall ?? (spec.giant ? GIANT_HIGH : RIDE_HIGH);
-  return box(ride.x, ride.y, ride.x + spec.w, ride.y + deep, top);
+  const top = ride.kind === 'coaster' ? STATION_HIGH : tallOf(ride.kind);
+  return box(ride.x, ride.y, ride.x + RIDES[ride.kind].w, ride.y + deepOf(ride.kind), top);
 }
 
 /** The rails of another coaster: nothing passes under them, and whatever goes over keeps the distance. */
@@ -57,7 +48,7 @@ function solidsOf(state, world) {
     if (!THINGS[thing.kind]) continue;
     const [x, y] = xyOf(thing.tile);
     const half = THINGS[thing.kind].friend ? 0.5 : 0.25;
-    solid.push(box(x + 0.5 - half, y + 0.5 - half, x + 0.5 + half, y + 0.5 + half, THING_HIGH[thing.kind] ?? LOW_THING));
+    solid.push(box(x + 0.5 - half, y + 0.5 - half, x + 0.5 + half, y + 0.5 + half, tallOf(thing.kind)));
   }
   // Over the rails of a train and its platforms a coaster goes high, and no post stands on them.
   for (const tile of liveTrains(state).flatMap((train) => Object.values(tilesOf(train)).flat())) {
@@ -89,7 +80,7 @@ export function siteOf({ state, world }) {
   const wild = standingWild(world, state).map((grows) => ({
     x: grows.x, y: grows.y, tile: grows.tile,
     reach: (WIDE[grows.kind] ?? 0.53) + SIDE,
-    top: WILD_HIGH[grows.kind] ?? LOW_THING,
+    top: tallOf(grows.kind),
   }));
   return {
     solid: solidsOf(state, world),
