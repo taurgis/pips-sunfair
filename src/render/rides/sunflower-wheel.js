@@ -101,7 +101,13 @@ export function tilt(a, k, calm) {
 }
 
 /** The pivot of the gondola at angle `a`: x and height. */
-export const pivot = (a) => [-R * Math.sin(a * TAU), AXLE - R * Math.cos(a * TAU)];
+export const pivot = (a) => pivotInto([0, 0], a);
+function pivotInto(out, a) {
+  out[0] = -R * Math.sin(a * TAU);
+  out[1] = AXLE - R * Math.cos(a * TAU);
+  return out;
+}
+const hung = [0, 0];
 
 /** Which gondola (its colour) stands at position `p` when round `round` begins. */
 export const gondolaAt = (p, round, calm) => (((p - Math.round(round * (calm ? CALM_TURNS : TURNS) * GONDOLAS)) % GONDOLAS) + GONDOLAS) % GONDOLAS;
@@ -127,8 +133,8 @@ const at = [0, 0, 0, 0, 0, 0];
 function seat(n, k, round, calm) {
   const a = angleOfSeat(n, k, round, calm);
   const lean = tilt(a, k, calm);
-  const [px, ph] = pivot(a);
-  const [dx, dh, dy, turn] = SEATS[n % 2];
+  const { 0: px, 1: ph } = pivotInto(hung, a);
+  const { 0: dx, 1: dh, 2: dy, 3: turn } = SEATS[n % 2];
   const cos = Math.cos(lean * TAU);
   const sin = Math.sin(lean * TAU);
   at[0] = px + dx * cos - dh * sin;
@@ -212,6 +218,9 @@ const FIRST_GONDOLA = 2;
 const FIRST_DOOR = FIRST_GONDOLA + GONDOLAS;
 const FRIEND = FIRST_DOOR + GONDOLAS * 2;
 const out = partList(FRIEND + 1);
+/** Worked out once: where the two doors hang, and the name of the shape of each door. */
+const HINGES = [hinge(1), hinge(-1)];
+const DOOR_SHAPES = Object.fromEntries(COLOURS.map((colour) => [colour, [`${colour}r`, `${colour}l`]]));
 
 function parts(k, round, calm) {
   const wheel = turned(k, round, calm) % 1;
@@ -221,7 +230,7 @@ function parts(k, round, calm) {
   for (let p = 0; p < GONDOLAS; p++) {
     const a = p / GONDOLAS + turned(k, 0, calm);
     const lean = tilt(a, k, calm);
-    const [x, height] = pivot(a);
+    const { 0: x, 1: height } = pivotInto(hung, a);
     const colour = COLOURS[gondolaAt(p, round, calm) % 3];
     livePart(out[FIRST_GONDOLA + p], 'sunflower-wheel-gondola', x, Y, height, 0, 0, turn01(lean), colour);
     const open = door(a, k) * SWUNG;
@@ -229,11 +238,11 @@ function parts(k, round, calm) {
     const sin = Math.sin(lean * TAU);
     for (let d = 0; d < 2; d++) {
       const side = d ? -1 : 1;
-      const [hx, hy] = hinge(side);
+      const { 0: hx, 1: hy } = HINGES[d];
       // The hinge hangs with the gondola: a door's own point is on it, at the floor.
       const part = out[FIRST_DOOR + p * 2 + d];
       livePart(part, 'sunflower-wheel-door', x + hx * cos + DROP * sin, Y + hy, height + hx * sin - DROP * cos,
-        turn01((side * open) / TAU), 0, turn01(lean), `${colour}${d ? 'l' : 'r'}`);
+        turn01((side * open) / TAU), 0, turn01(lean), DOOR_SHAPES[colour][d]);
       part.on = FIRST_GONDOLA + p;
     }
   }

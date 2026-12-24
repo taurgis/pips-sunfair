@@ -5,7 +5,7 @@
  *
  * Turns are 0 to 1 round. An angle of 0 looks to +y, a quarter to +x, and counts up anticlockwise seen from above.
  */
-import { friendPart, livePart, lotOf, onRing, partList, rideShow, soft, speedOf, turn01 } from './form.js';
+import { friendPart, livePart, lotOf, onRing, onRingInto, partList, rideShow, soft, speedOf, turn01 } from './form.js';
 import teacups from '../../shared/catalog/rides/teacups.js';
 
 const lot = lotOf(teacups);
@@ -86,15 +86,21 @@ function spun(c, k, round, calm) {
 }
 
 /**
- * Cup `c` at `k` of round `round`: the middle [x, y] and which way its door looks.
- * @returns {[number, number, number]}
+ * Cup `c` at `k` of round `round`: the middle [x, y] and which way its door looks, into `into` or a new list.
+ * @returns {number[]}
  */
-export function cupAt(c, k, round, calm = false) {
+export function cupAt(c, k, round, calm = false, into = [0, 0, 0]) {
   const from = placeOf(c, round);
   const floor = floorTurn(Math.max(0, k), calm);
-  const [x, y] = onRing(POSITIONS[from] + floor, CUPS.out);
-  return [x, y, turn01(DOORS[from] + floor - spun(c, k, round, calm))];
+  onRingInto(into, POSITIONS[from] + floor, CUPS.out);
+  into[2] = turn01(DOORS[from] + floor - spun(c, k, round, calm));
+  return into;
 }
+
+/* Used again and again: these are asked for in every frame. */
+const cup = [0, 0, 0];
+const beside = [0, 0];
+const sat = [0, 0, 0, 0, 0];
 
 /** How far a rider leans out of the middle of their cup, at the fastest, in turns. */
 const LEAN = 0.008;
@@ -121,11 +127,16 @@ const slotOfSeat = (n) => Math.floor(n / 3);
 /** Where rider `n` sits at `k`: x, y, height, turn, pitch. They face the wheel, a little past it. */
 function seatAt(n, k, round, calm) {
   const c = cupOfSeat(n);
-  const [x, y, door] = cupAt(c, k, round, calm);
-  const a = door + SEAT[slotOfSeat(n)];
-  const [dx, dy] = onRing(a, CUPS.seat);
+  cupAt(c, k, round, calm, cup);
+  const a = cup[2] + SEAT[slotOfSeat(n)];
+  onRingInto(beside, a, CUPS.seat);
+  sat[0] = cup[0] + beside[0];
+  sat[1] = cup[1] + beside[1];
+  sat[2] = CUPS.sill;
+  sat[3] = turn01(a + 0.5 + CUPS.askew);
   /* Leaning out is the nose coming up, so that the back goes out. */
-  return [x + dx, y + dy, CUPS.sill, turn01(a + 0.5 + CUPS.askew), turn01(-leanAt(c, k, round, calm))];
+  sat[4] = turn01(-leanAt(c, k, round, calm));
+  return sat;
 }
 
 /* ------------------------------------------------------------------ the way on and off */
@@ -218,6 +229,9 @@ export function doorAt(k) {
 }
 
 const list = partList(3 + 3 + 3);
+/** The names of the shapes, one for each cup. */
+const CUP_SHAPES = ['c0', 'c1', 'c2'];
+const DOOR_SHAPES = ['d0', 'd1', 'd2'];
 
 /**
  * The floor and its pattern, the three cups and their doors, the lid of the pot and the friend in the booth. Between
@@ -229,10 +243,10 @@ function parts(k, round, calm) {
   /* The pattern has a mark for each cup: a third of a turn for every round that was. */
   livePart(list[0], 'teacups-floor', 0, 0, 0, turn01(placeOf(0, round) / 3 + floorTurn(Math.max(0, k), calm)));
   for (let c = 0; c < 3; c++) {
-    const [x, y, door] = cupAt(c, k, round, calm);
-    livePart(list[1 + c], 'teacups-cup', x, y, 0, door, 0, 0, `c${c}`);
+    const { 0: x, 1: y, 2: door } = cupAt(c, k, round, calm, cup);
+    livePart(list[1 + c], 'teacups-cup', x, y, 0, door, 0, 0, CUP_SHAPES[c]);
     /* The door slides round the outside of the cup. */
-    livePart(list[4 + c], 'teacups-door', x, y, 0, turn01(door + open * CUPS.door * 0.98), 0, 0, `d${c}`);
+    livePart(list[4 + c], 'teacups-door', x, y, 0, turn01(door + open * CUPS.door * 0.98), 0, 0, DOOR_SHAPES[c]);
     list[4 + c].on = 1 + c; // it moves by the same whole pixels as its cup
   }
   /* The lid nods while the ride goes. */

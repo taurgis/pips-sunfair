@@ -17,6 +17,8 @@ const TAU = Math.PI * 2;
  */
 export const GET_ON = 10;
 export const GET_OFF = 10;
+/** Walks of one seat that are kept. */
+const KEPT = 6;
 /** Tiles a tick that somebody walks on a ride. */
 export const WALK = 0.5;
 
@@ -25,6 +27,12 @@ export const turn01 = (a) => ((a % 1) + 1) % 1;
 export const angleOf = (x, y) => turn01(Math.atan2(x, y) / TAU);
 /** The place on a circle round the middle. */
 export const onRing = (a, r) => [Math.sin(a * TAU) * r, Math.cos(a * TAU) * r];
+/** The same into `out`: for what is asked in every frame, which makes no new list. */
+export function onRingInto(out, a, r) {
+  out[0] = Math.sin(a * TAU) * r;
+  out[1] = Math.cos(a * TAU) * r;
+  return out;
+}
 
 /* Pictures of a turning part, from before moving parts were drawn from their shapes (`livePart`). To go when no
    ride uses them. */
@@ -66,10 +74,18 @@ export function speedOf(k, up, down) {
 
 /** The ticks between which a ride moves, in one round of the day plan. */
 export function movingOf(round) {
+  return [startOf(round), endOf(round)];
+}
+
+/** The first of the two: when everybody who came is in their seat. */
+export function startOf(round) {
   let riders = 0;
   for (let i = 0; i < round.seats.length; i++) riders += round.seats[i] >= 0 ? 1 : 0;
-  return [round.from + 2 * riders + GET_ON, round.to - GET_OFF];
+  return round.from + 2 * riders + GET_ON;
 }
+
+/** The second: when it stands still again. */
+export const endOf = (round) => round.to - GET_OFF;
 
 /* ------------------------------------------------------------------ getting on and off */
 
@@ -216,13 +232,17 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, on, way }) {
   const ways = { in: { ...way, gate: lot.door }, out: { ...way, gate: lot.exit } };
   const out = [0, 0, 0, 0, 0, 0, 0];
   const made = { in: [], out: [] };
-  /** The walk of a seat, made again only when the seat came to another place. */
+  /**
+   * The walk of a seat, made only for a place that is new: the last few places are kept, because two rides of one kind
+   * are often at two places of their round.
+   */
   function walkOf(side, n, at) {
-    const old = made[side][n];
-    if (old && old.x === at[0] && old.y === at[1]) return old.path;
+    const kept = (made[side][n] ??= []);
+    for (let i = 0; i < kept.length; i++) if (kept[i].x === at[0] && kept[i].y === at[1]) return kept[i].path;
     const to = at.slice(0, 4);
     const path = way.path ? way.path(side, to, n) : walk(/** @type {Parameters<typeof walk>[0]} */ (ways[side]), to);
-    made[side][n] = { x: at[0], y: at[1], path };
+    if (kept.length >= KEPT) kept.pop();
+    kept.unshift({ x: at[0], y: at[1], path });
     return path;
   }
   function carry(n, k, t, round = 0, calm = false) {
@@ -234,7 +254,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, on, way }) {
     return out;
   }
   function time(round, t) {
-    const [start, end] = movingOf(round);
+    const start = startOf(round), end = endOf(round);
     return Math.max(0, Math.min(1, (t - start) / (end - start)));
   }
   return {
@@ -257,7 +277,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, on, way }) {
      * They come to the door two ticks after each other (core/day), and leave the exit one tick after each other.
      */
     rider(n, round, t, nth = 0, calm = false) {
-      const [start, end] = movingOf(round);
+      const start = startOf(round), end = endOf(round);
       if (t < start) {
         const at = seat(n, 0, nth, calm, t);
         const path = walkOf('in', n, at);

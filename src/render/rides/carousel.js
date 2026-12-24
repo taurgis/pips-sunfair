@@ -5,7 +5,7 @@
  */
 import RIDE from '../../shared/catalog/rides/carousel.js';
 import { BESIDE, STRADDLE } from '../../shared/seats.js';
-import { WALK, angleOf, friendPart, livePart, lotOf, movingOf, onRing, partList, rideShow, soft, speedOf, turn01, walk } from './form.js';
+import { WALK, angleOf, endOf, friendPart, livePart, lotOf, onRing, onRingInto, partList, rideShow, soft, speedOf, turn01, walk } from './form.js';
 
 export const CAROUSEL = Object.freeze({
   /** The floor that turns: its radius and how high it lies; the step round it, the roof. */
@@ -68,6 +68,8 @@ export function bobOf(i, angle, calm) {
 }
 
 const at = [0, 0, 0, 0];
+const middle = [0, 0];
+const beside = [0, 0];
 
 /**
  * Seat `n`: 0 to 5 on the horses (`PLACE_OF`), 6 and 7 in the chariot, 6 nearer the middle. x, y, height, turn.
@@ -79,9 +81,9 @@ function seatAt(n, k, _round, calm) {
   const place = horse ? PLACE_OF[n] : 0;
   const round = placeAt(place, angle);
   const heading = turn01(round + 0.25);
-  const [x, y] = onRing(round, horse ? CAROUSEL.ring : CAROUSEL.chariotRing);
+  const { 0: x, 1: y } = onRingInto(middle, round, horse ? CAROUSEL.ring : CAROUSEL.chariotRing);
   // In the chariot side by side; on a horse behind the pole.
-  const [ax, ay] = horse ? onRing(heading, -STRADDLE.reach) : onRing(round, (n === HORSES ? -0.5 : 0.5) * BESIDE);
+  const { 0: ax, 1: ay } = horse ? onRingInto(beside, heading, -STRADDLE.reach) : onRingInto(beside, round, (n === HORSES ? -0.5 : 0.5) * BESIDE);
   at[0] = x + ax;
   at[1] = y + ay;
   at[2] = CAROUSEL.deck + (horse ? CAROUSEL.saddle + bobOf(place, angle, calm) : CAROUSEL.bench);
@@ -98,13 +100,13 @@ function parts(k, _round, calm) {
   livePart(list[p++], 'carousel-top', 0, 0, 0, angle);
   for (let i = 1; i <= HORSES; i++) {
     const round = placeAt(i, angle);
-    const [x, y] = onRing(round, CAROUSEL.ring);
+    const { 0: x, 1: y } = onRingInto(middle, round, CAROUSEL.ring);
     livePart(list[p++], 'carousel-pole', x, y, CAROUSEL.deck, round);
     const horse = i % 2 ? 'carousel-horse' : 'carousel-horse-cream';
     livePart(list[p++], horse, x, y, CAROUSEL.deck + bobOf(i, angle, calm), turn01(round + 0.25));
   }
   const round = placeAt(0, angle);
-  const [x, y] = onRing(round, CAROUSEL.chariotRing);
+  const { 0: x, 1: y } = onRingInto(middle, round, CAROUSEL.chariotRing);
   livePart(list[p++], 'carousel-chariot', x, y, CAROUSEL.deck, turn01(round + 0.25));
   friendPart(list[p], LOT, k, calm);
   return list;
@@ -144,7 +146,7 @@ const out = [0, 0, 0, 0, 0];
 const rider = show.rider;
 
 show.rider = (n, round, t, nth = 0, calm = false) => {
-  const end = movingOf(round)[1];
+  const end = endOf(round);
   if (n !== OUTER || t <= end + 0.5) return rider(n, round, t, nth, calm);
   const { seat, wait, path, back, length } = LEAVE;
   const [sx, sy, sh] = seat;

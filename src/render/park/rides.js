@@ -3,7 +3,7 @@
  * themselves, and where each rider is, from the door to the seat and back. All from the plan and the exact time.
  */
 import { RIDES } from '../../shared/catalog/index.js';
-import { movingOf } from '../rides/form.js';
+import { endOf, startOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
 import { createFeet } from './feet.js';
 import { sketchShow } from './show.js';
@@ -194,7 +194,7 @@ export function createRideDrawing(painter, models) {
           const round = stand.rounds[i];
           if (look.time) k = look.time(round, t);
           else {
-            const [start, end] = movingOf(round);
+            const start = startOf(round), end = endOf(round);
             k = Math.max(0, Math.min(1, (t - start) / (end - start)));
           }
         }

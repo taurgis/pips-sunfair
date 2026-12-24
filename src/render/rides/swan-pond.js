@@ -7,7 +7,7 @@
  * over anybody. Getting out, the one in the near seat hops out first and waits a step behind, and then the other
  * hops over the empty seat and walks ahead.
  */
-import { GET_OFF, GET_ON, WALK, friendPart, livePart, lotOf, movingOf, partList, rideShow, soft, speedOf, turn01 } from './form.js';
+import { GET_OFF, GET_ON, WALK, endOf, friendPart, livePart, lotOf, partList, rideShow, soft, speedOf, startOf, turn01 } from './form.js';
 import { BANK_LENGTH, LAP, RESTS, SEAT, bankAt, bankNear, headingAt, heightAt, roundedByDoor, wayAt } from './swan-pond-ground.js';
 import spec from '../../shared/catalog/rides/swan-pond.js';
 
@@ -253,7 +253,7 @@ const riderOut = [0, 0, 0, 0, 0, 0, 0];
 
 /** Where the rider of seat `n` is at tick `t`: x, y, height, turn, 1 while on their feet, then pitch and roll. */
 function rider(n, round, t, nth = 0, calm = false) {
-  const [start, end] = movingOf(round);
+  const start = startOf(round), end = endOf(round);
   const k = t <= start ? 0 : t >= end ? 1 : (t - start) / (end - start);
   const sat = seat(n, k, nth, calm, t);
   const up = t < start ? gettingOn(n, t, round, sat) : t > end ? gettingOff(n, t, round, sat) : null;

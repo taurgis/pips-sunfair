@@ -3,7 +3,7 @@
  * show gives, so that a step follows the ground at whatever pace a ride walks them, and who waits stands.
  */
 
-import { movingOf } from '../rides/form.js';
+import { endOf } from '../rides/form.js';
 
 /** @typedef {import('../../contracts/picture.js').RideShow} RideShow */
 
@@ -31,7 +31,7 @@ export function createFeet() {
     const key = (nth * 64 + seat) * 4 + (off ? 2 : 0) + (calm ? 1 : 0);
     let walk = walks.get(key);
     if (walk) return walk;
-    const base = off ? movingOf(round)[1] : round.from - EARLY;
+    const base = off ? endOf(round) : round.from - EARLY;
     const at = rider(look, seat, round, base, nth, calm);
     walk = { base, sum: new Float32Array(Math.ceil((round.to + LATE - base) / STEP) + 1), upto: 0, x: at[0], y: at[1], height: at[2], on: at[4] };
     walks.set(key, walk);
@@ -58,7 +58,7 @@ export function createFeet() {
 
   /** Whether the way at `t` is measured by itself from the end of the ride. */
   function off(look, seat, round, t, nth, calm) {
-    const end = movingOf(round)[1];
+    const end = endOf(round);
     if (t < end) return false;
     const key = (nth * 64 + seat) * 2 + (calm ? 1 : 0);
     let on = through.get(key);
