@@ -140,9 +140,9 @@
  * the shape. The others are pictures: the park draws `frame`. `pitch` and `roll` are also 0 to 1 round, and are done before `turn`,
  * about the point on which the model stands: first `roll` about the way it looks (seen from its front, against the clock: a wheel, a
  * boat that swings), then `pitch` (its nose goes down: a car on a slope). `paint`: a row of its own; a rider has 0, the ride's
- * paint does not colour visitors.
+ * paint does not colour visitors. `on`: the place in the list of the part that it sits on, so that both move by the same whole pixels.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
- *   pitch?: number, roll?: number, live?: boolean, paint?: number }} RidePart
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number }} RidePart
  */
 /**
  * How one kind of ride looks at a moment (render/rides/<kind>.js, made with render/rides/form.js). It follows from the
