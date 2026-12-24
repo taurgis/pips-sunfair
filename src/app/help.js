@@ -72,7 +72,7 @@ export function createHelp(desk) {
     desk.building.tab(null);
     // A balloon hangs there only once somebody has missed something.
     if (balloon.first > desk.t) desk.sun.turn(balloon.first);
-    desk.camera.centre(balloon.x, balloon.y);
+    desk.camera.show(balloon.x, balloon.y);
     desk.say('balloon');
     clearTimeout(later);
     // The balloons move with the next picture, so the hand waits for that.
@@ -86,7 +86,7 @@ export function createHelp(desk) {
   /** The second step: what helps, in the strip, and where it would come, lit in the park. */
   function point({ ask, lot }) {
     const stall = Boolean(THINGS[ask.kind].friend);
-    desk.camera.centre(lot.x + 0.5, lot.y + 0.5);
+    desk.camera.show(lot.x + 0.5, lot.y + 0.5);
     desk.building.tab(stall ? 'stalls' : 'green');
     desk.view.ghost({ kind: ask.kind, x: lot.x, y: lot.y, fits: true });
     const how = { point: `item-${ask.kind}` };
@@ -112,7 +112,7 @@ export function createHelp(desk) {
       desk.say('nice');
       return;
     }
-    desk.camera.centre(now.lot.x + 0.5, now.lot.y + 0.5);
+    desk.camera.show(now.lot.x + 0.5, now.lot.y + 0.5);
     if (!now.moves) {
       desk.building.ask(now.ask);
       return;
@@ -133,7 +133,7 @@ export function createHelp(desk) {
     /** A tap on a balloon: the sun goes back to just before it, so there is time to help. */
     balloon(balloon) {
       desk.audio.sfx('balloonTap');
-      desk.camera.centre(balloon.x, balloon.y);
+      desk.camera.show(balloon.x, balloon.y);
       desk.sun.turn(clampTick(balloon.lead));
     },
     /** A tap on Pip, the next step. Without anything to help with he names something nice. */

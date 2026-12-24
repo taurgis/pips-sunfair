@@ -52,7 +52,7 @@ export function createGaze(desk, ring) {
     // Only when it has moved: while the sun stands, a child can push the park.
     const at = middle?.();
     const where = at ? `${at.x.toFixed(2)} ${at.y.toFixed(2)}` : last;
-    if (at && where !== last) desk.camera.centre(at.x, at.y);
+    if (at && where !== last) desk.camera.show(at.x, at.y);
     last = where;
     if (!close && !middle && value.zoom === home) home = null;
   }

@@ -123,7 +123,7 @@ for (const size of SIZES) {
   test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 300_000 }, async () => {
     await play(size, async ({ page, standing, until, tab, at, touch }) => {
       const spot = at(0.24, 0.52);
-      const line = [at(0.14, 0.5), at(0.4, 0.68)];
+      const line = [at(0.2, 0.44), at(0.42, 0.6)];
       const round = [at(0.1, 0.5), at(0.25, 0.4), at(0.45, 0.5), at(0.3, 0.64), at(0.12, 0.54)];
       const keys = async (...names) => {
         for (const key of names) await page.keyboard.press(key);

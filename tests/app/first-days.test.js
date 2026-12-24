@@ -46,6 +46,11 @@ async function child() {
       park.game.update(0.5);
       look();
     }
+    // In the evening the card comes a moment later, when the view is at the lit park.
+    for (let i = 0; i < 4 && park.game.peek().t >= DAY_TICKS; i++) {
+      park.game.update(0.5);
+      look();
+    }
     await settle();
   }
 
@@ -242,7 +247,7 @@ test('after the ice cream the view goes to a ride in use, and a finger ends that
   };
   await kid.play(900, () => kid.said('coach.stall') > 0);
   // Out from the counter first, then in again at a ride.
-  const home = 0.5;
+  const home = 0.7;
   await kid.play(60, () => camera().zoom < home + 0.05);
   await kid.play(30, () => camera().zoom > home + 0.3);
   assert.ok(camera().zoom > home + 0.3 , 'close to a ride');

@@ -70,6 +70,8 @@ test('dragging the sun to the end brings the evening, and a letter the next morn
   park.hooks.ui.onSun(300, 'start');
   park.hooks.ui.onSun(DAY_TICKS, 'move');
   park.hooks.ui.onSun(DAY_TICKS, 'end');
+  // The view glides to the lit park first.
+  park.run(2);
 
   const card = park.last('ui', 'evening')[0];
   assert.equal(card.visitors, 25, 'eight, and seventeen for the one ride');

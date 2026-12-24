@@ -58,7 +58,7 @@ async function firstDay(page) {
   await page.tap('[data-key="play"]');
   await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 60_000 });
   let rides = 0;
-  for (const [kind, x, y] of [['carousel', 28, 40], ['teacups', 36, 40], ['caterpillar-train', 28, 47]]) {
+  for (const [kind, x, y] of [['carousel', 30, 44], ['teacups', 36, 46], ['caterpillar-train', 30, 50]]) {
     if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count())) await page.tap('[data-key="tab-rides"]');
     await page.tap(`[data-key="item-${kind}"]`);
     const [sx, sy] = await page.evaluate(([tx, ty]) => window['__peek']().screenOf(tx, ty), [x, y]);

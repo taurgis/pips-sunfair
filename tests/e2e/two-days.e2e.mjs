@@ -124,11 +124,11 @@ for (const { name, port, launch, missing } of BROWSERS) {
 
       // Day one, all of it out of what the first visit kept.
       await again(page);
-      await ride(page, 'carousel', 28, 40);
+      await ride(page, 'carousel', 30, 44);
       await sunTo(page, 0.4);
       const noon = (await peek(page)).t;
       assert.ok(noon > 200 && noon < 900, `the sun is dragged, not at ${noon}`);
-      await ride(page, 'teacups', 36, 40);
+      await ride(page, 'teacups', 36, 46);
 
       // Closed at once after putting something down, in the middle of the day.
       await again(page);
@@ -138,7 +138,7 @@ for (const { name, port, launch, missing } of BROWSERS) {
 
       await toNextMorning(page);
       // Day two.
-      await ride(page, 'caterpillar-train', 28, 46);
+      await ride(page, 'caterpillar-train', 30, 50);
       await sunTo(page, 0.6);
       // Home: the start screen shows the park as it was left.
       await page.tap('[data-key="home"]');

@@ -1,28 +1,93 @@
-/** @file The evening: the card with how it went, and the letter for tomorrow. */
+/**
+ * @file The evening: the view glides to the child's own rides, lit now, then comes the card with how it went, which
+ * lies under them, and the letter for tomorrow.
+ */
 import { packPark } from '../core/park/index.js';
+import { RIDES } from '../shared/catalog/index.js';
 import { clampTick } from '../shared/clock.js';
 import { LETTERS_FROM } from '../shared/first-days.js';
+import { HEIGHT_PX, fromPixel, toPixel } from '../shared/iso.js';
+import { framed, openLand } from './framing.js';
+import { isCalm } from '../ui/base/calm.js';
+
+/** So many seconds the view has before the card comes: gliding, and in calm motion only fading in. */
+const GLIDE = 1.6;
+const FADE = 0.4;
+/** The part of the screen's height that is free between Pip's words and the card, and how far above the middle it lies. */
+const FREE = 0.45;
+const LIFT = 0.09;
+/** No further away than this; a little closer than by day, on a phone and on a tablet. */
+const FARTHEST = 0.4;
+const CLOSEST = () => (window.innerWidth < 700 ? 0.85 : 1.3);
 
 /** @typedef {import('./game.js').Desk} Desk */
 
 /**
  * @param {Desk} desk
  * @param {{ dayDone(): 'limit'|'break'|null, onLimit(): void, onCard?(): void }} hooks a day is never stopped halfway.
- *   `onCard`: the card is about to show, and nothing else may lie over it
+ *   `onCard`: the card is on its way, and nothing else may lie over it or take the view
  */
 export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
   /** @type {import('../contracts.js').EveningCard|null} */
   let card = null;
 
-  function hide() {
+  /** Seconds until the card comes; none while it is there, or no evening. */
+  let wait = 0;
+  /** Where the child looked before the evening took the view. @type {{ x: number, y: number, zoom: number }|null} */
+  let before = null;
+
+  /** The rides in the free part of the screen, with as much open land round them as that leaves. */
+  function look() {
+    const rides = desk.park.state.rides.filter((ride) => RIDES[ride.kind]);
+    if (!rides.length) return;
+    const across = [];
+    const down = [];
+    for (const { kind, x, y } of rides) {
+      const { w, h, tall } = RIDES[kind];
+      for (const [u, v] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
+        const [px, py] = toPixel(u, v);
+        across.push(px);
+        down.push(py, py - tall * HEIGHT_PX);
+      }
+    }
+    const [left, right, top, foot] = [Math.min(...across), Math.max(...across), Math.min(...down), Math.max(...down)];
+    const { innerWidth: width, innerHeight: height } = window;
+    const zoom = Math.max(FARTHEST, Math.min(CLOSEST(), (0.85 * width) / (right - left), (FREE * height) / (foot - top)));
+    const view = { width: width / zoom, height: height / zoom };
+    // As far as the rides stay inside the free part, the view moves away from sea and clouds.
+    const room = (share, size, of) => Math.max(0, (share - size / of) / 2);
+    const [dx, dy] = [room(0.9, right - left, view.width), room(FREE, foot - top, view.height)];
+    const middle = fromPixel((left + right) / 2, (top + foot) / 2 + LIFT * view.height);
+    const at = framed(middle, view, openLand(() => desk.park), { x: [-dx, dx], y: [-dy, dy] });
+    desk.camera.to(...at, zoom);
+  }
+
+  /** @param {boolean} [back] the child's view comes back */
+  function hide(back = false) {
+    wait = 0;
+    if (back && before) desk.camera.to(before.x, before.y, before.zoom);
+    before = null;
     if (!card) return;
     card = null;
     desk.ui.evening(null);
   }
 
+  function present() {
+    wait = 0;
+    desk.ui.evening(card);
+    desk.say(card.letters.length > 1 ? 'letters' : 'evening');
+    desk.audio.sfx('evening');
+    if (card.hearts) desk.audio.sfx('heart', { count: card.hearts });
+  }
+
   return {
+    /** From the moment the evening is reached, also while the view is still on its way. */
     get showing() { return Boolean(card); },
     hide,
+    /** @param {number} dt seconds */
+    step(dt) {
+      if (wait > 0 && (wait -= dt) <= 0) present();
+    },
     reach() {
       if (!desk.plan) return;
       // On the first day the sun stands still until the first ride is there.
@@ -34,6 +99,7 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       const score = desk.plan.score();
       const result = desk.park.evening(score);
       desk.keep();
+      const there = Boolean(card) && wait <= 0;
       const { state, world } = desk.park;
       const next = world.areas.find((area) => area.hearts > state.hearts);
       card = {
@@ -46,22 +112,23 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       };
       desk.hush();
       onCard();
-      desk.ui.evening(card);
-      desk.say(card.letters.length > 1 ? 'letters' : 'evening');
-      desk.audio.sfx('evening');
-      if (result.hearts) desk.audio.sfx('heart', { count: result.hearts });
+      before ??= { ...desk.camera.value };
+      look();
+      // The card that is there already only takes the new numbers.
+      if (there || !rides.length) present();
+      else wait = isCalm() ? FADE : GLIDE;
     },
     /** @param {import('../contracts.js').DayKind} kind */
     letter(kind) {
       // What the park of the game falls back on. A morning on the free island leaves it alone.
-      const before = desk.island.free ? {} : { yesterday: packPark(desk.park.state) };
+      const last = desk.island.free ? {} : { yesterday: packPark(desk.park.state) };
       desk.park.morning(kind);
       desk.audio.sfx('letter');
       desk.audio.sfx('morning');
-      hide();
+      hide(true);
       desk.sun.restart();
       desk.view.changed();
-      desk.keep(before);
+      desk.keep(last);
       desk.building.close();
       desk.replan();
       const rest = dayDone();

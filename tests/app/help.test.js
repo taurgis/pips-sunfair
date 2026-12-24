@@ -25,7 +25,7 @@ function thrown(seed) {
 function deskOf({ park, plan }) {
   const desk = {
     park, plan, t: 1200, seen: 1200, lines: [], ghost: null, offer: null, put: [],
-    camera: { centre() {} },
+    camera: { centre() {}, show() {} },
     sun: {
       turn(t) {
         desk.t = t;

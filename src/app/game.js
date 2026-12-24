@@ -18,6 +18,7 @@ import { createCoach } from './coach.js';
 import { createDressing } from './dressing.js';
 import { createEvening } from './evening.js';
 import { createFlight } from './flight.js';
+import { openLand } from './framing.js';
 import { createFollow } from './follow.js';
 import { createGuests } from './guests.js';
 import { guard, report } from './guard.js';
@@ -88,7 +89,7 @@ export function createGame({
   let asked = 0;
 
   const islands = createIslands(state);
-  const camera = createFlight(createCamera(), {
+  const camera = createFlight(createCamera(openLand(() => desk.park)), {
     calm: isCalm,
     // A soft change instead of a flight.
     fade: () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400),
@@ -97,7 +98,7 @@ export function createGame({
   const heard = { audio, park: () => desk.park, plan: () => desk.plan };
   const around = createAround(heard);
   desk.camera = camera;
-  desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide() });
+  desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide(true) });
   desk.building = createBuilding(desk);
   const dressing = createDressing(desk);
   const coach = createCoach(desk);
@@ -303,7 +304,7 @@ export function createGame({
     isOpen = true;
     desk.island = island;
     desk.ui.root.hidden = false;
-    camera.home(window.innerWidth);
+    camera.home(window.innerWidth, window.innerHeight);
     const shown = load(park(), looking ? 0 : visit.sun(island));
     desk.fingers.setEnabled(true);
     audio.scene('park');
@@ -366,6 +367,7 @@ export function createGame({
       desk.sun.step(dt);
       visit.step(dt);
       follow.step();
+      evening.step(dt);
       camera.step(dt);
       noises.step();
       coach.step(dt);

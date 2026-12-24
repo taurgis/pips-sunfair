@@ -55,6 +55,7 @@ test('a day that was left in the evening shows its card again, and counts no hea
   assert.equal(hearts.t, DAY_TICKS);
   park.game.close();
   await park.open();
+  park.run(2);
 
   assert.equal(park.game.peek().t, DAY_TICKS);
   assert.equal(park.last('ui', 'evening')[0].visitors, 25);
@@ -114,5 +115,6 @@ test('who is walking along when the day ends lets go, so that nothing lies over 
   park.hooks.ui.onSun(DAY_TICKS, 'start');
   park.hooks.ui.onSun(DAY_TICKS, 'end');
   assert.equal(park.last('ui', 'guest')[0], null);
+  park.run(2);
   assert.ok(park.last('ui', 'evening')[0]);
 });
