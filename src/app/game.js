@@ -102,7 +102,11 @@ export function createGame({
   const dressing = createDressing(desk);
   const coach = createCoach(desk);
   const help = createHelp(desk);
-  const evening = createEvening(desk, { dayDone: () => playTime.dayDone(), onLimit: () => onHome() });
+  const evening = createEvening(desk, {
+    dayDone: () => playTime.dayDone(), onLimit: () => onHome(),
+    // Who is walking along when the day ends lets go: their card would lie over the letters.
+    onCard: () => follow.follow(null),
+  });
   const follow = createFollow(desk);
   const along = createAlongRide(desk);
   const photos = createPhotos(desk);
