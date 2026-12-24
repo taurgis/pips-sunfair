@@ -14,3 +14,6 @@ button.quiet { background: transparent; color: #173f45; border: 2px solid #173f4
 button[hidden] { display: none; }
 #result { margin: 12px 0 0; padding: 12px; background: #fff; border-radius: 12px; white-space: pre-wrap; word-break: break-word;
   font: 17px/1.5 ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text; }
+/* The game's text is long: small enough to be seen at once. */
+body.game #result { font-size: 11px; line-height: 1.35; padding: 8px; }
+body.game #intro { margin: 0 0 8px; }

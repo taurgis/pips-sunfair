@@ -14,10 +14,11 @@ import { formatSection } from './format.js';
 import { rideSection } from './ride.js';
 import { musicSection } from './music.js';
 import { memorySection } from './memory.js';
+import { fullSection, newDaySection, quietSection, startSection, tap } from './game.js';
 
 const RUN = {
   device, day: daySection, park: parkSection, steps: stepsSection, turning: turningSection, format: formatSection, ride: rideSection,
-  music: musicSection, memory: memorySection,
+  music: musicSection, memory: memorySection, start: startSection, quiet: quietSection, full: fullSection, newday: newDaySection,
 };
 /** `?kort` runs through everything in a few pictures: for the test, not for measuring. */
 const short = new URLSearchParams(location.search).has('kort');
@@ -119,7 +120,8 @@ document.addEventListener('visibilitychange', () => {
 async function start() {
   document.documentElement.lang = lang;
   $('title').textContent = t('title');
-  $('intro').textContent = t(sections.length > 2 ? 'intro' : 'introOne');
+  $('intro').textContent = t(only === 'game' ? 'introGame' : sections.length > 2 ? 'intro' : 'introOne');
+  document.body.classList.toggle('game', only === 'game');
   $('copy').textContent = t('copy');
   $('again').textContent = t('again');
   state = (await readKept()) ?? fresh(__BUILD__, sections);
@@ -127,7 +129,11 @@ async function start() {
   const closed = recover(state);
   if (closed) await keep(state);
   show(finished(state) ? t('done') : closed ? t('closed') : '');
-  $('go').addEventListener('click', measure);
+  $('go').addEventListener('click', () => {
+    // The game starts its music in the first tap, and only a tap may start sound.
+    if (only === 'game' && !running && !state.done.start) tap();
+    measure();
+  });
   $('copy').addEventListener('click', copy);
   $('again').addEventListener('click', async () => {
     await forget();

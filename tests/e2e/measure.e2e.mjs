@@ -68,3 +68,49 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
     }
   });
 }
+
+for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
+  const missing = name === 'webkit' && !process.env.CI;
+  test(`the game round runs on a phone in ${name}, also when closed halfway`, { timeout: 600_000, skip: missing && 'WebKit is only on GitHub' }, async () => {
+    const server = await preview({ preview: { port: 4180, strictPort: false } });
+    const browser = await browserType.launch(options);
+    try {
+      const context = await browser.newContext({ viewport: SIZES.webkit });
+      const url = new URL('measure/?kort&only=game', server.resolvedUrls.local[0]).href;
+      const problems = [];
+      const open = async (address) => {
+        const page = await context.newPage();
+        page.on('pageerror', (error) => problems.push(error.message));
+        page.on('request', (request) => {
+          if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) problems.push(request.url());
+        });
+        await page.goto(address);
+        await page.waitForSelector('#go:not([hidden])');
+        return page;
+      };
+
+      // Closed while the quiet park is measured: the page goes on with the full island, which it then makes anew.
+      const first = await open(url);
+      await first.click('#go');
+      await first.waitForFunction(() => /\(3 /.test(document.getElementById('status').textContent), null, { timeout: 120_000 });
+      await first.evaluate(() => window.addEventListener('visibilitychange', (event) => event.stopImmediatePropagation(), true));
+      const address = first.url();
+      await first.close();
+      const page = await open(name === 'webkit' ? address : url);
+      assert.match(await page.textContent('#result'), /first tap: music started[\s\S]*PAGE CLOSED while measuring "quiet"/);
+      await page.click('#go');
+      await page.waitForFunction(() => document.getElementById('result').textContent.endsWith('END'), null, { timeout: 420_000 });
+
+      const text = await page.textContent('#result');
+      console.log(text);
+      assert.doesNotMatch(text, /ERROR|did not fit|none was drawn/);
+      for (const part of [/after Play: first picture after/, /full: 420 visitors, \d+ rides, \d+ other things, 2 trains, \d+ MB/,
+        /coaster under a finger: \d/, /train under a finger: \d/, /live drawing, normal: [1-9]\d* things in view/, /live drawing, far: [1-9]/,
+        /far \(zoom 0\.2/, /sun dragged: \d/, /visitors: in the worker \d/, /on the page: \d/]) assert.match(text, part);
+      assert.deepEqual(problems, []);
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  });
+}

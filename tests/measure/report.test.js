@@ -1,7 +1,7 @@
 /** What is kept of a measurement, also when the page was closed halfway. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chosen, finished, fresh, recover, SECTIONS, textOf } from '../../measure/report.js';
+import { chosen, finished, fresh, GAME, recover, SECTIONS, textOf } from '../../measure/report.js';
 import { newer } from '../../measure/keep.js';
 import { language, translator } from '../../measure/messages.js';
 
@@ -61,4 +61,10 @@ test('one section can be measured alone, and an older measurement goes on with w
   const alone = fresh('x', chosen('turning'));
   alone.done = { device: ['a'], turning: ['b'] };
   assert.ok(finished(alone) && textOf(alone).endsWith('[turning]\nb\n\nEND'));
+});
+
+test('?only=game measures the game itself, and every part of it has a name in both languages', () => {
+  assert.deepEqual(chosen('game'), GAME);
+  assert.ok(!GAME.some((name) => name !== 'device' && SECTIONS.includes(name)), 'no section of the sketch is in it');
+  for (const lang of ['nl', 'en']) for (const name of GAME) assert.notEqual(translator(lang)(name), name, `${name} in ${lang}`);
 });

@@ -1,8 +1,13 @@
 /** The state of one measurement and the text that is made of it. No DOM. */
 export const SECTIONS = ['device', 'day', 'park', 'steps', 'turning', 'format', 'ride', 'music', 'memory'];
+/** The second round, the game itself (game.js): `?only=game`. */
+export const GAME = ['device', 'start', 'quiet', 'full', 'newday'];
 
-/** `?only=turning` in the address measures the device and that section alone. */
-export const chosen = (only) => (SECTIONS.includes(only) ? [...new Set(['device', only])] : SECTIONS);
+/** `?only=turning` in the address measures the device and that section alone, `?only=game` the game. */
+export function chosen(only) {
+  if (only === 'game') return GAME;
+  return SECTIONS.includes(only) ? [...new Set(['device', only])] : SECTIONS;
+}
 
 export const fresh = (build, sections = SECTIONS) => ({ seq: 0, build, sections, done: {}, partial: {}, running: null, hidden: false });
 const sectionsOf = (state) => state.sections ?? SECTIONS;
