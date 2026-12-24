@@ -8,6 +8,9 @@ import { goalOf } from './fields.js';
 import { yardOf } from './yard.js';
 import { begin, key, stepsAlong } from './trail.js';
 
+/** Ticks of a ride with a track that its train does not move. */
+const DOORS = 11;
+
 /**
  * @param {any} sim
  * @param {import('../../contracts.js').Ride} ride
@@ -15,6 +18,8 @@ import { begin, key, stepsAlong } from './trail.js';
  */
 export function createRide(sim, ride, spec, index) {
   const yard = yardOf(spec, ride);
+  /* A ride with a track takes as long as its train is under way, and the doors; every other has its own time. */
+  const length = ride.track ? ride.track.round + DOORS : spec.round;
   const run = {
     ride, spec, yard, index,
     id: ride.id,
@@ -24,7 +29,9 @@ export function createRide(sim, ride, spec, index) {
     mid: [ride.x + spec.cx, ride.y + spec.cy],
     /* The last stretch goes from the strip straight up to the last place. */
     line: createLine(yard.places, yard.door, yard.enter[2][1] - yard.places[yard.places.length - 1][1] < 0.385 ? 2 : 1),
-    cycle: spec.round + 2 * spec.seats + 4,
+    /* From when the last one is on until the first gets off, and from one start to the next. */
+    length,
+    cycle: length + 2 * spec.seats + 4,
     exitFree: 0,
     rounds: [],
     /** The ride that stood on this ground before; this one is there only when that ground is empty. */
@@ -44,7 +51,7 @@ function round(sim, run, t) {
   sim.push(t + run.cycle, ROUNDS, run.index, (next) => round(sim, run, next));
   const riders = run.line.board(t, run.spec.seats);
   if (!riders.length) return;
-  const end = t + 2 * riders.length + run.spec.round;
+  const end = t + 2 * riders.length + run.length;
   const seats = new Int16Array(run.spec.seats).fill(-1);
   const nth = run.rounds.push({ from: t, to: end, seats }) - 1;
   for (const { leg, seat, at } of riders) {

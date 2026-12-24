@@ -38,7 +38,8 @@ function rides(sim, t, from) {
   for (const run of sim.rides) {
     if (!visible(run, t)) continue;
     const far = sim.fields(run.goal, t)[from];
-    const wait = run.cycle * Math.floor(run.line.count / run.spec.seats) + (run.cycle >> 1);
+    /* The round that is under way counts half, but never so much that an empty line of a long ride is too long. */
+    const wait = run.cycle * Math.floor(run.line.count / run.spec.seats) + Math.min(run.cycle >> 1, LONG);
     if (far < FAR && run.line.count < run.line.length) list.push({ run, far, wait });
   }
   return list;

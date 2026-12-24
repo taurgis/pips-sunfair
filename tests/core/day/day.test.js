@@ -97,3 +97,16 @@ test('on the first day one stall keeps most of them happy, and a rabbit has soon
     assert.ok(one.score().happy >= 0.8 * one.count, `${one.score().happy} of ${one.count} happy`);
   }
 });
+
+test('a ride with a track takes as long as its train is under way, and the doors', () => {
+  const input = makePark({ rides: 6, things: {}, day: 8 });
+  const coaster = input.rides.find((ride) => ride.kind === 'coaster');
+  assert.ok(coaster, 'a coaster in the park');
+  /* A very long one: it is still ridden. */
+  coaster.track = { points: [], round: 280, low: [] };
+  const day = planDay(input).result();
+  const legs = [];
+  for (let n = 0; n < day.count; n++) legs.push(...day.visitor(n).legs.filter((leg) => leg.kind === 'ride' && leg.at === coaster.id));
+  assert.ok(legs.length > 0);
+  for (const leg of legs) assert.ok(leg.to - leg.from >= 291, `${leg.to - leg.from} ticks`);
+});
