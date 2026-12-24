@@ -35,7 +35,7 @@ One unit is one tile, about 1.2 m. `y` is up and the model stands on 0. It looks
 | `shapes` | Name to a function, as `frames`: what the ride sees. Without it, one shape of what stands still. See below |
 | `ride: { big, keep }` | How fine that shape is: `big` times the triangles of a small thing (rides 6, giants 9), and `keep` at least |
 
-A part that keeps its shape while it moves (a car, a boat, a gondola) is **a model of its own** in 16 directions (`directions(make)`), and the still picture is made without it.
+A part that moves on a ride (a car, a boat, a gondola, a roof that turns) is **a model of its own** with `live: true`: it has a shape and no pictures, and the still picture is made without it ([architecture.md](architecture.md) section 4, "What moves on a ride").
 
 ## Shapes and colours
 Everything comes from `art/kit/index.js`: `box`, `cyl`, `cone`, `ball`, `nub`, `donut`, `striped`, `tube`, `rod`, joined by `mesh`, placed with `group` and `at`. The ink lines come by themselves. `floor(object)` marks a flat part that others stand on; it is drawn before everybody.
@@ -78,6 +78,9 @@ A ride is a set of files with its name ([`architecture.md`](architecture.md) sec
 **Movement** is `render/rides/<kind>.js`, made with `rideShow()`:
 - `parts(k, round, calm, t)` says which model stands where, with its height and how it is turned. The park and the ride along draw the same parts.
 - `seat(n, k, round, calm, t)` says where a seat is and where its rider looks. `rideShow` makes `carry` from it, and `rider`: the walk from the entrance to the seat and from the seat to the exit. That walk goes round a ring (`way: { spec, ring, floor, avoid }`); a ride where people walk otherwise gives `way.path(side, seat, n)`.
+- **Smooth:** every number follows from `k` without steps: never round a turn or a place, the painter does that. At normal zoom and full speed no point moves more than 2 pixels between two pictures, and there are at least 20 different ones a second.
+- **Who sits on what:** the ride says for each seat which part carries it (`on`), so that rider and horse move by the same whole pixels. Riders come with their own `paint`; the ride never colours them.
+- **Triangles:** the ride with all its riders at most 4,500 in the middle size, 9,000 in the finest, 600 in the coarsest. A rider is about 300 in the middle size.
 - `k` runs from 0 to 1 while the ride moves. `soft(k, up, down)` starts and stops it softly, `speedOf` gives the speed for sound.
 - It stops where it can be boarded. Ending in the same place every round is the simplest way.
 - `calm` is the calm version: slower, and without bobbing or swinging.

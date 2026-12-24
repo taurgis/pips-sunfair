@@ -42,7 +42,7 @@
 - Bow turns first, stern follows. Bobs 0.02 tile in 2.5 s, leans 2 degrees outwards in a bend, each boat in its own time.
 - A wake: two lines in a V behind each boat, rings where it turns.
 - The neck of a real swan stands still while the body moves. So no nodding: at most a slow look aside.
-- Repeat: a lap. Bake the pond once and a boat in 16 directions, and move it. Ripples and wake are small pictures of their own.
+- Repeat: a lap. The pond is a picture, a boat is a live part. Ripples and wake are small pictures of their own.
 
 ## Seats
 Two side by side, facing forward, behind the neck, sunk in to the waist. Feet go round on the pedals. On and off from the stage, at the side, one at a time.

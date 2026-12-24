@@ -43,7 +43,7 @@ From front to back: support, ring, gondola, ring, support. **The flower sits on 
 - About 1½ turns. Seen from the front it turns clockwise: over the top to the right.
 - A gondola stays upright, and lags a little on starting and stopping: 6 degrees, dying out in two swings.
 - **Boarding:** in the six seconds between two rounds the wheel moves one gondola on, three times. If that is too much for the rules, visitors may appear in their seats behind the platform.
-- Shortest repeat: a sixth of a turn. Bake the wheel in 12 pictures for a sixth. A gondola never turns, so one picture for each colour is enough. That saves most of the pictures.
+- Shortest repeat: a sixth of a turn. The stand is a picture. Live parts: the wheel (one shape, turned by `roll`) and a gondola, which hangs straight and swings a little.
 
 ## Seats
 Two facing each other, looking along the wheel. From the front you see them from the side, and a little turned to us so the faces show. On and off at the bottom, at the front, over the platform.

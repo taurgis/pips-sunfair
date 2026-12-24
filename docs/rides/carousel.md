@@ -42,7 +42,7 @@ Six horses and one chariot with two seats. The chariot is the place for whoever 
 - Together 1¾ turns. Four ups and downs in a turn, so 3.5 s each, 0.12 tile up and down. No source found for the real number.
 - **Neighbours are never high together:** each next one is half a cycle later. The chariot stays on the floor.
 - Bobbing is tied to turning, so it starts and stops with it.
-- Shortest repeat: a quarter turn with eight equal places. With a chariot in the ring it is a whole turn, so bake floor, roof and middle (repeat: one coloured strip) and move horses and chariot apart, in 16 directions.
+- Shortest repeat: a quarter turn with eight equal places. With a chariot in the ring it is a whole turn, so nothing is baked but step, fence and booth. Floor with roof and middle, a horse and a chariot are live parts.
 
 ## Seats
 Astride, facing the way it turns, front paws on the pole. The pole is just in front of the rider. In the chariot side by side, also facing forward. It is a low sledge with high curled sides. On and off from the outside, over one step.

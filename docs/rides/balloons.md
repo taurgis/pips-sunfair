@@ -33,7 +33,7 @@ A proposal for the calm ride of the red rocks: hot-air balloons above a desert.
 
 - Up in 4 s, stay 2 s, down in 4 s. The next basket begins 2 s later. So there are always some high and some low.
 - Basket stays level. The balloon lags: it leans back 4 degrees when starting and sways after stopping.
-- Repeat: 12 s, a turn. Bake arm and hub in 16 directions, a balloon with basket in 8 (it is nearly round), and move those.
+- Repeat: 12 s, a turn. Live parts: hub with arms, a balloon with basket.
 - **Suggested numbers:** `wild` 0. Closed in hard wind if the game ever has any.
 
 ## Seats

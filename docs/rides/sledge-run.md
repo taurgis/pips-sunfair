@@ -38,7 +38,7 @@ A proposal for the first ride of the snowy mountain: the sledge from the plan. Y
 - **Everybody rides in their own way.** Shy visitors brake before each bend, brave ones do not. The speed is a number of the visitor, and the one behind never comes closer than 1.5 tiles.
 - Leans into the bend with the track, at most 15 degrees. Riders lean along.
 - Snow dust behind the sled at speed.
-- Repeat: none. Bake the hill with track once in two layers, a sled in 16 directions and three slopes.
+- Repeat: none. The hill with track is a picture in two layers, a sled is a live part.
 - **Suggested numbers:** `wild` 1 for whoever brakes. An idea: shy visitors dare this one, because they hold the brake themselves.
 - When riding along, the child could hold a finger on the brake. That would be the only ride you steer.
 

@@ -28,7 +28,7 @@
 - The head leads: it looks into a bend first, 1 s ahead. In a bend the inner legs take shorter steps. Smallest bend: radius 4 tiles.
 - She stops for whoever crosses, blinks, and goes on. Nobody walks under her.
 - The drawn way: straighten it like the coaster line, and refuse only water and steep edges.
-- Repeat: 4.8 s. Bake her in 16 directions with 8 pictures of walking, in two layers: shell with deck, and legs. **That is the heaviest one of all,** so load it only with the red rocks.
+- Repeat: 4.8 s. Live parts: shell with deck, head, four legs that step. As pictures (16 directions, 8 of walking) she would be the heaviest one of all.
 
 ## Seats
 Sitting sideways on two benches, back to back, eight on each side, a bar in front. On and off only at the stop.

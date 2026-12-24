@@ -50,7 +50,7 @@ Station 4 x 3 with the yard, unchanged. Train of **six short cars with two seats
 ## Movement (about 36 s, ours)
 Leaves in 2 s at walking pace. Lift 1.1 tiles a second, all at one speed. Slow over the top: the first car hangs over the edge before the rest follows. Then free, at most 5 tiles a second. Brakes in 2 s, then rolls in.
 - All cars move at **one speed**, that of the middle of the train, each at its own place on the track.
-- Bake a car in 16 directions and **five slopes** (-36, -18, 0, 18, 36 degrees) instead of three, so it follows the rail. In the live 3D ride it follows exactly.
+- A car is a live part with its exact turn, slope and lean, in the park as in the ride, so its wheels stand on the rail everywhere.
 
 ## Seats
 Two side by side, facing forward, low in the car with a bar on the lap. Arms up over the top. On from one side of the station, off at the other.

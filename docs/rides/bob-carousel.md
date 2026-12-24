@@ -38,7 +38,7 @@ No free photo of this type was found among the ones we could look at. The page o
 - Leans outward with the speed, up to 15 degrees, with the formula of the [chair swing](chair-swing.md).
 - **Whoever sits inside is pushed against the one outside.** That is the joke of this ride. Draw them close, cheek to cheek, at full speed.
 - Halfway a bell rings and everybody calls. Backwards: later, as a surprise.
-- Repeat: a third of a turn if two colours take turns, a whole turn with the three of the drawing. Bake a bob in 24 directions, slope and lean belong to the place, and move it.
+- Repeat: a third of a turn if two colours take turns, a whole turn with the three of the drawing. Live parts: the ring and a bob; slope and lean belong to the place.
 - **Suggested numbers:** `wild` 2.
 
 ## Seats

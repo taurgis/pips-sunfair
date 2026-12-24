@@ -42,7 +42,7 @@ A proposal for the third ride of the beach. The giraffe slide is dry and short. 
 - One after the other, 2.2 s apart. The next one goes when the one before is past the first bend.
 - In the bend the ring climbs the outer edge, 0.06 tile. It turns a little by itself, so a visitor may arrive backwards.
 - At the end: a splash of 0.4 s, then rings in the water.
-- Repeat: none needed. Castle and slide are one picture in three layers (behind, castle, before). Visitors in rings are loose figures in 16 directions. The water is a pattern that runs down the slide, 8 pictures.
+- Repeat: none needed. Castle and slide are one picture in three layers (behind, castle, before). Visitors in rings are live parts. The water is a pattern that runs down the slide, 8 pictures.
 - **Suggested numbers:** `wild` 1, open in the rain and extra loved on a hot day, because you get wet. Ducks, frogs and penguins go twice.
 
 ## Seats

@@ -42,7 +42,7 @@ How to read a sheet:
 A tile is about 1.2 m and a visitor about 0.75 tile high. A round is given in seconds of a day that runs by itself: one tick is 0.6 s.
 
 ## Draw what moves apart
-A train, a boat, a gondola and a coaster car keep their shape while they travel. Bake the car once in 16 directions and move it over a still picture of the track. Baking whole rounds costs far more pictures and still looks jerky: a lap of 10 seconds in 18 pictures is under two pictures a second. Each sheet says what is baked and what is moved.
+What stands still is a picture. **Everything that turns, swings or travels is a live part:** a model of its own that the park draws from its shape, with its exact turn and lean, sixty times a second ([architecture.md](../architecture.md) section 4, "What moves on a ride"). The owner found the rides of the first pixel park jerky: whole rounds in 12 to 18 pictures are 3 pictures a second. Each sheet says what is a picture and what is live; "Repeat" says after how long everything looks the same again.
 
 ## What to repair first
 1. Sunflower wheel: gondolas hang on nothing and pass through the front leg.

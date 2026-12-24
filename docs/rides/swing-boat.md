@@ -37,7 +37,7 @@
 - One swing there and back takes **4.5 s**. That is what a boat on a 5 m arm really does. Our own arm of 1.8 tiles would do it in 3 s, which looks nervous.
 - Fast in the middle, still for a moment at the top. Height follows a sine, never a straight line.
 - Riders lean the other way a little later than the boat. Ears and scarves lag half a second.
-- Shortest repeat: one swing, and half of it is the mirror of the other. Bake boat with riders in 9 angles from 0 to 40 degrees, and mirror them. The frame is one still picture in two layers, before and behind the boat.
+- Shortest repeat: one swing, and half of it is the mirror of the other. The frame is one still picture, the boat a live part that leans by `roll`. Who is in front follows from the depth of each pixel.
 
 ## Seats
 Two side by side in five rows. Three rows face the bow, two rows face the stern. Bar over the lap. On and off in the middle, over a step 0.3 high at the front, when the boat hangs still.

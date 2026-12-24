@@ -44,7 +44,7 @@ No photo of a powered caterpillar train was found. These come nearest:
 - Three laps, counterclockwise. One low hump of 0.2 tile, so the back goes up and down.
 - **It crawls like a caterpillar:** a small wave runs from the tail to the head, 0.05 tile high, once in 2 s. In a real caterpillar the steps also run [in waves from back to front](https://now.tufts.edu/2010/07/22/unique-means-animal-locomotion-reported-first-time).
 - Wagons turn one after the other in the bend, each in its own direction.
-- Repeat: a whole lap. So bake the track once and the head and a wagon in 16 directions, and move them. The wave is a small shift up and down.
+- Repeat: a whole lap. So the track is a picture, and the head and a wagon are live parts. The wave is a small shift up and down.
 
 ## Seats
 Two side by side, facing forward, sunk into the wagon to the waist, with a bar. On and off at the side of the station, never on the inside.

@@ -44,7 +44,7 @@ Three cups on one floor is exactly one small floor of the big ride.
 - **The floor and everything on it turns together.** The spin of a cup comes on top of that.
 - Each cup has its own speed (5, 6 and 7 s), because in a real one the riders decide.
 - The pot in the middle stands still and nods, or turns along slowly.
-- Shortest repeat: floor a third of a turn, cup one whole turn. Bake the floor in 12 pictures for a third, and a cup in 16. Move the cups apart.
+- Shortest repeat: floor a third of a turn, cup one whole turn. Live parts: the floor and a cup.
 
 ## Seats
 Three on the round bench, backs to the edge, facing the wheel in the middle, paws on the wheel. They lean outwards when it goes fast. On and off through the opening in the cup, not over the edge.

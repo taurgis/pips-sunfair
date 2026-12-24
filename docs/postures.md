@@ -18,7 +18,7 @@ What V1, V2, T1 and R1 make, and when it is shown. It comes from the study of ho
 | **Cheer** | arms up | Stepping off a ride, and in the evening |
 | **Hot** | 2, front, tongue or wings out | Too warm |
 | **Shake** | 2, front | Shaking off the rain |
-| **In a ride** | astride, side by side, with a bar, arms up | From the `seats` of the ride |
+| **In a ride** | no pictures: a shape for astride, side by side, with a bar, arms up; drawn live | From the `seats` of the ride |
 
 Umbrella, ice cream, cup, chips and paper are things that are carried. They are drawn over the animal (T1).
 

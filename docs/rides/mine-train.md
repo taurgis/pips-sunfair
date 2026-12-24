@@ -39,7 +39,7 @@ A proposal for the first ride of the red rocks: the mine car from the plan. A **
 - Clockwise seen from above: station, left bend, up over the trestle, into the rock, down and out beside the station.
 - Each cart follows its own piece of track and shakes a little, 1 degree, 4 times a second, only on the trestle.
 - In the tunnel a lamp swings and crystals glow. From outside you see light in two cracks move along with the train.
-- Repeat: one round. Bake track and rock once in two layers, a cart in 16 directions and three slopes.
+- Repeat: one round. Track and rock are pictures in two layers, a cart is a live part.
 - **Suggested numbers:** `wild` 2, dry in the rain for half of the ride.
 
 ## Seats

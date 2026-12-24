@@ -67,7 +67,8 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | A solved park stays solved. What makes a child come back is other days, wishes, its own taste, its own coaster | GU, WE, D2 |
 | Seats that are drawn full while nobody rides, or empty while the animal you follow rides: draw the real ones | R1, rides, PK |
 | **A ride seen from the slanted side hides its faults.** In the car a child sees the back, the inside and below | rides, T1, RA |
-| Whole rounds as pictures jerk and cost most of the memory. Bake what moves apart | rides, AR |
+| Whole rounds as pictures jerk and cost most of the memory. Even apart, in 16 directions, a roof that turns in place still ticks. What moves on a ride is drawn live from its shape ([research/smooth.md](research/smooth.md)) | rides, AR, GL, CR, EL |
+| Judge movement as a film at 60 pictures a second, or as one line of pixels over time. A still says nothing about it | rides, GL, PK, EL |
 | A browser may round a sine differently. Then a photo leads to another day | DY, CO |
 | Many small things near by are cheap in the park and dear in the ride: 130 drawings in the middle. Join them for each block of land | RA, T2 |
 

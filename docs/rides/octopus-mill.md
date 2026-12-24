@@ -37,7 +37,7 @@
 - Each arm goes up and down **once in 5 s**, and its neighbour an eighth of that later. So a wave runs round. Two tubs next to each other never differ by more than 0.4 tile.
 - A tub turns by itself, at most half a turn in 5 s, to the outside when it speeds up and back when it slows down.
 - The octopus: **head and arms turn together,** because the arms grow from the head. It blinks, and its head sways 3 degrees with the wave.
-- Repeat: a whole turn of 10 s, because of the face. Bake the head with arms in 16 directions, and move the tubs apart.
+- Repeat: a whole turn of 10 s, because of the face. Live parts: head, an arm, a tub.
 
 ## Seats
 One or two in a tub, on a round bench, looking to the middle of the tub. A bar in front. On and off at the front, over one step.

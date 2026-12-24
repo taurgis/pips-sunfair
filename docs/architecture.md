@@ -100,14 +100,28 @@ One source for the park and for the ride: `art/models/<...>.js`, made with Three
 
 1. **The view.** Straight lines, no vanishing point, 30 degrees from above, from the south. A tile is 64 pixels wide and 32 high. Three sizes: 64, 32 and 16 pixels a tile. 4 by 4 samples a pixel, then one flat colour and an ink line of one pixel.
 2. **One picture, three channels, no alpha** (`BakedModel` in the contract). Red is the number of a colour, green how it takes light, blue how far to the front it is; the green codes are a lamp, an ink line and 254 directions (`shared/palette.js`). The sketch had two pictures with four channels. This holds the same in half the memory and half the download, and paint is only another row of the palette. Measured on the pictures of the sketch: 80.8 to 40.4 MB, and 5.8 to 3.7 MB of files ([research/pictures.md](research/pictures.md)).
-3. **What moves is baked apart from what stands still.** A train, a boat, a gondola and a coaster car keep their shape: baked once in 16 directions, and moved over a still picture. Whole rounds as pictures cost more and move in jerks. The models taken over from the sketch still have whole rounds; the package of each ride bakes its parts apart.
-4. **Rides are baked empty,** with a point and a direction for every seat. The real visitors from the line are drawn there. So the animal that a child follows really sits in the swan.
+3. **What stands still is a picture; what moves on a ride is drawn live** from its shape, in the same pixels. See "What moves on a ride" below. The models taken over from the sketch still have whole rounds; the package of each ride replaces them.
+4. **Rides are empty,** with a point and a direction for every seat. The real visitors from the line are drawn there. So the animal that a child follows really sits in the swan.
 5. **Shadows** of small things are made by leaning the picture over; large things have 13 baked ones, one for each place of the sun.
 6. **The ride's shapes:** the same models, simplified, with the same numbers of colours, in `<name>.shape.bin`. Three sizes each; all of the sketch's together are 2.3 MB.
 7. **`source`** in the JSON is a number made from the shapes. `npm run bake -- --check` finds a picture that is out of date, and CI runs it.
 8. **Its own files for each model.** Sheets are packed when building (`tools/pack/`, `SetSheet` in the contract), one for each set, so two packages never touch the same picture. The sets: `common` (paths, stalls, green, Pip), `visitors`, `meadow`, `garden`, `coaster`, one for each giant asleep and one awake, later one for each area.
 
 The bake has a small rasteriser of its own in Node (`tools/bake/`): flat colours, straight view, triangles only, the same pixels on every machine. All models of the sketch take 41 MB of picture memory, where the sketch took 80.8, and look the same side by side ([research/pictures.md](research/pictures.md)).
+
+### What moves on a ride
+
+The owner played the sketch and found that rides jump. Pictures can never be smooth for something that turns in one place, so everything on a ride that turns, swings or travels is **drawn live from its shape** (`.shape.bin`), riders too ([research/smooth.md](research/smooth.md); working shaders in [`reference/live/`](reference/live/README.md)).
+
+- **How.** All parts of all rides in view go in one drawing into a small picture of their own, 2 by 2 samples for a pixel, with the same three numbers as a baked picture. Then to one pixel, and then into the park as one picture for each ride, with its ink line. So paint, light, night, themes and who stands before whom need nothing new. Side by side, still and at normal zoom, it cannot be told from a baked picture. `Painter.live` and `RidePart` in the contract.
+- **The rule, for everything that moves by itself,** at normal zoom (32 pixels a tile) and full speed: **no point moves more than 2 pixels from one picture to the next, and there are at least 20 different pictures a second.** Slower than 20 pixels a second: a new picture for each pixel. Faster than 60 (the coaster): a new place in every picture. Live parts keep it by themselves, as long as `parts()` has no steps in it: no rounded turns, no `Math.floor` of the time. What stays a picture (a friend who waves, a walk, a breathing giant) keeps it with enough pictures, or moves less. A step of a walk is measured at the body, not at the feet.
+- **Whole pixels.** The painter rounds the place of a small part on the screen, and `on` tells which part somebody sits on, so that both move together. What turns in place is not rounded.
+- **Colours.** The paint of the ride is for its own parts. A rider always brings the row that the same visitor has on foot, and a hat for a feast is a part of its own.
+- **From picture to live and back.** A visitor walks to the seat as a picture, as everywhere, and becomes a part of the ride in the frame in which they land on the seat, because the posture changes then anyway. Same place, same turn, same row, same size. The test: the same standing figure, once baked and once live, is drawn over each other; its outline differs by at most one pixel.
+- **Triangles** of a running ride with all its riders: 4,500 at normal zoom, 9,000 close by, 600 far out; 45,000 in view. The middle size of a horse is about 200, of a visitor 300: with fewer, legs, ears and paws go.
+- **Shadow.** The still part has its baked ones. Live parts lie flat in the shadow step, at their coarsest size, so a boat's shadow swings along.
+- **Coaster cars** are live too, with their slope and lean. The giants may be: what turns or bends apart (a head, an ear, the pieces of a trunk) as live parts over a still body, and the rule above holds for them.
+- **A small moving thing that is not on a ride** (a flag, a flower in the wind, a moth) may use the same way when it needs more than 8 pictures.
 
 ### Room for themes
 
@@ -144,6 +158,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 | The land | Drawn once for each block into a picture, and again only when the light changes a step |
 | The shadows | At half size, and renewed ten times a second |
 | Depth for each pixel | Depth for each picture, with things cut in two where somebody walks behind them. The last resort: it touches the models |
+| Live rides | Their small picture stays valid until it is drawn anew, so first every other picture (30 a second is still smooth); then the coarser size of the shapes; then the rides nearest to the middle of the screen at full pace and all others ten times a second; then riders of far rides at their coarsest size. Never back to baked rounds: nothing is baked for that, and none is needed |
 | The ride | 384 by 288 pixels, half the triangles, shadows renewed once a second |
 | Memory | The largest size only for what is in view; fewer frames for giants |
 
@@ -201,11 +216,12 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Drawings in the park | 80 | 53 to 72 |
 | Picture memory, everything counted | **100 MB**, 70 on a phone | 112 MB, later 89, and the ride 18 |
 | A new day | 0.5 s, no frame over 50 ms | 0.41 s, slowest 71 ms |
+| Triangles of live rides in view | 45,000, and 4 drawings of the 80 | none, all pictures |
 | Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 |
 | Drawings riding along, with shadows | 60 | 42 to 106, at most 196 |
 | First download | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
 
-How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, themes 3 (at most three at once, 1 each), the pictures that are drawn into 25, the ride 10 (instead of an area). That is 80, and leaves room for the next areas. Each package counts what it adds; `tests/tools/pack` adds it all up and refuses more than its share. A new set adds a line there. In the first count of the new format all this took about 27 MB of its 52. If room is needed, the pictures of a giant waking up can be a set of their own, loaded only for that moment.
+How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, themes 3 (at most three at once, 1 each), the pictures that are drawn into 25 (of which 7 for live rides: 1024 by 1024 samples with depth, 512 by 512 pixels), the shapes of live parts and riders 4, the ride 10 (instead of an area). That is 84, and leaves room for the next areas. Each package counts what it adds; `tests/tools/pack` adds it all up and refuses more than its share. A new set adds a line there. In the first count of the new format all this took about 27 MB of its 52. If room is needed, the pictures of a giant waking up can be a set of their own, loaded only for that moment.
 
 **No step blocks for more than 50 ms.** Loading a set goes in pieces of at most 1024 by 512 pixels a frame. Shader programs are made behind the start screen.
 

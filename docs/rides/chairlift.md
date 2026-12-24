@@ -35,7 +35,7 @@ A proposal for the calm ride of the mountain. It could do more than a ride: it g
 - No chair needs to wait: one or two visitors every 2.8 s. So the queue moves on all the time.
 - A chair swings 3 degrees after sitting down, and rattles for a moment when it passes the wheels of a pylon.
 - Round the big wheel the chair swings outward, 8 degrees.
-- Repeat: 1.4 tiles, so 2.8 s for the cable with empty chairs. Bake a chair in 4 directions (up, down, two in the bend) and move it.
+- Repeat: 1.4 tiles, so 2.8 s for the cable with empty chairs. A chair is a live part.
 - **Suggested numbers:** `wild` 0. Visitors look round from up there: whoever rides it sees what else there is, and may add a wish. That would be its own trick.
 
 ## Seats

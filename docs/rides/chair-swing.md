@@ -41,7 +41,7 @@ A proposal for the wild ride of the red rocks. Seen from far it is the most grac
 - **The angle follows from the speed:** tan(angle) = v² / (r x g). On the big one of 16 m, 10 turns a minute give about 40 degrees. A small one like ours would only reach 10. We draw **35 degrees at 8.5 turns a minute**, as if it were the big one, and let the angle follow the speed with that formula. So never out before it turns, never back before it slows.
 - Chairs also trail behind their hook, 7 degrees at full speed, more while speeding up.
 - Two chairs never swing against each other: all have the same angle.
-- Repeat: a twelfth of a turn. Bake the crown in 6 pictures for that, and a chair with rider in 16 directions and 4 angles.
+- Repeat: a twelfth of a turn. Live parts: the crown, and a chair with its chains that leans outwards with the speed.
 - **Suggested numbers:** `wild` 2.
 
 ## Seats

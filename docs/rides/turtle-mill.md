@@ -31,7 +31,7 @@
 - **She seems to walk round:** legs step slowly on the ring, one at a time, order left hind, left front, right hind, right front. The ring turns exactly as fast as her feet push, so no foot slides.
 - The shell rocks 2 degrees with each step. The head goes a little up and down, looks at somebody, closes its eyes.
 - The big leaf above stands still. Only its edge moves in the wind.
-- Repeat: a whole turn, because of the head. Bake her in 32 directions with riders, 2 pictures a second. Slow enough for that.
+- Repeat: a whole turn, because of the head. Live parts: she with her deck, and her head.
 
 ## Seats
 On the round bench with the back to the post, looking out, legs hanging over the shell. One gold bar round everybody, with a gate at the back. On and off over a small stair of three steps, beside the head.
