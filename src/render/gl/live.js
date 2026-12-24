@@ -124,7 +124,8 @@ export function createLive({ gl, programs, source }) {
     for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
       if (!reach(ride, out.scale)) continue;
-      warm(ride, out.scale);
+      // What is not a ride has no lamps of its own (the secrets).
+      if (!(ride.how & HOW.unlit)) warm(ride, out.scale);
       const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
       const originY = Math.floor((ride.x + ride.y) * 16 * out.scale + 0.5);
       const x0 = Math.floor(box[0]) - 2, y0 = Math.floor(box[1]) - 2;

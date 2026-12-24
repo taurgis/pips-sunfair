@@ -48,6 +48,8 @@ export function readPlan(data) {
     input,
     count,
     friends,
+    passers: data.passers.length,
+    passerAt: (n, t, out) => (n >= 0 && n < data.passers.length ? where(count + friends.length + 1 + n, t, out) : null),
     visitor(n) {
       const row = n * BODY;
       return /** @type {any} */ ({

@@ -10,6 +10,7 @@ import { lasting, tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
 import { createPip } from '../pip/index.js';
+import { createSecrets } from '../secrets/index.js';
 import { createSky, lightAt } from '../sky/index.js';
 import { LAYING, createTrack } from '../track/index.js';
 import { TRAIN_MODELS, createTrains } from '../trains/index.js';
@@ -89,6 +90,8 @@ export function createParkView(painter, { sound } = {}) {
   const inView = createInView();
   const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
   const hit = createHit(painter, seen, trains);
+  const secrets = createSecrets(painter, seen);
+  extras.push(secrets);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
   const camera = { x: 32, y: 40, zoom: 0.5 };
   // What the sky is given each frame: the same two objects, filled anew.
@@ -288,7 +291,7 @@ export function createParkView(painter, { sound } = {}) {
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
-      more.sparks = dust.specks(seconds, calm, own.sparks);
+      more.sparks = dust.specks(seconds, calm, secrets.sparks(own.sparks));
       more.glows = both(own.glows, track.glows(trains.glows(rides.glows()), t));
       const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
@@ -303,7 +306,10 @@ export function createParkView(painter, { sound } = {}) {
       track.ghost(what && 'coaster' in what ? what.coaster : null);
       aside();
     },
-    hit,
+    hit(sx, sy) {
+      secrets.poke(sx, sy);
+      return hit(sx, sy);
+    },
     lap(id) {
       const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
       return ride ? rides.lap(ride, calmNow ? 0 : LAYING) : trains.lap(id);

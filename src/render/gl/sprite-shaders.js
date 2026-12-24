@@ -5,7 +5,7 @@
 import { CORNER, CUT, PAGES, PLACE, SNOW, TABLE, pageReader } from './glsl.js';
 
 /** Bits of `how` (contracts/picture.js, `How`), and two that the painter adds itself. */
-export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128 };
+export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128, unlit: 256 };
 
 const INPUT = `layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;`;
 const NOWHERE = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;';

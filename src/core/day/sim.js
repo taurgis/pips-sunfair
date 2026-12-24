@@ -22,6 +22,7 @@ import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.
 import { keepOff, reroute, turnAway } from './changes.js';
 import { createPip, pipCell } from './pip.js';
 import { createTrains } from './trains.js';
+import { createPassers } from './passers.js';
 import { tilesOf } from '../train/way.js';
 import { decide, detour, think, turn } from './visit.js';
 import { createCalls } from './calls.js';
@@ -110,6 +111,7 @@ export function* buildSim(input) {
 
   yield;
   createTrains(sim, stays);
+  createPassers(sim);
   for (const [tile, until] of ground.removals()) sim.push(until, CHANGES, stays.length + tile, (t) => reroute(sim, tile, t));
 
   createCalls(sim);

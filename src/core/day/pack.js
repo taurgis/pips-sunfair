@@ -120,8 +120,8 @@ function putBody(store, n, who) {
 
 /** Gives a packer: `step(most)` packs that many bodies and is true when all are in; then `result`. */
 export function createPacker(sim) {
-  /* Visitors, then friends, then Pip. */
-  const bodies = sim.visitors.concat(sim.friends, sim.pip);
+  /* Visitors, then friends, then Pip, then who passes by (passers.js). */
+  const bodies = sim.visitors.concat(sim.friends, sim.pip, sim.passers);
   let store = null;
   let n = 0;
   return {
@@ -141,6 +141,7 @@ export function createPacker(sim) {
         count: sim.visitors.length,
         friends: sim.friends.map((friend) => friend.at),
         books: sim.visitors.map((v) => v.book),
+        passers: sim.passers.map((passer) => passer.at),
         rain: sim.rain,
         ...reallyThere(sim),
         ...(sim.trains.length ? { trains: sim.trains.flatMap((run) => (run.day ? [[run.id, run.day]] : [])) } : {}),

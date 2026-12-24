@@ -47,6 +47,10 @@ function bodiesAt(plan, there, t, out, list, later) {
   plan.friends.forEach((friend, n) => {
     if (plan.friendAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + n, at: friend.at });
   });
+  /* The ducklings that cross a path walk in the day like everybody (core/day/passers.js). */
+  for (let n = 0; n < (plan.passers ?? 0); n++) {
+    if (plan.passerAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + plan.friends.length + 1 + n, at: -1 });
+  }
   /* Pip is the last. He sees to the bins, so he may stand on a bin's tile. */
   if (plan.pip?.(t, out)) list.push({ x: out.x, y: out.y, n: plan.count + plan.friends.length, at: 'bins' });
   return list;
@@ -118,7 +122,7 @@ export function measure(plan, first = 0, last = DAY) {
   const later = /** @type {any} */ ({});
   const { boxes, rounds } = obstacles(plan);
   const head = new Int32Array(ROOM * ROOM).fill(-1);
-  const next = new Int32Array(plan.count + plan.friends.length + 1);
+  const next = new Int32Array(plan.count + plan.friends.length + 1 + (plan.passers ?? 0));
   const used = [];
   const list = [];
   const was = new Map();
@@ -218,6 +222,10 @@ export function changedBefore(then, now, until, examples = []) {
     }
     for (let n = 0; n < friends; n++) {
       if (differ(then.friendAt(n, t, a), now.friendAt(n, t, b), t)) count++;
+    }
+    for (let n = 0; n < Math.max(then.passers ?? 0, now.passers ?? 0); n++) {
+      /* At the tick of the change the ducklings may be gone already: it may have been put down on them. */
+      if (t < until && differ(then.passerAt?.(n, t, a), now.passerAt?.(n, t, b), t)) count++;
     }
     if (differ(then.pip?.(t, a), now.pip?.(t, b), t)) {
       count++;

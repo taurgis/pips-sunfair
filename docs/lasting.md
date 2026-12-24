@@ -13,14 +13,20 @@ How the game stays good after the first weeks. Good means: a child likes to come
 6. The rules of the day still count for whatever is added: nothing before a change moves, nobody goes through anybody.
 
 ## 1. Small secrets (version 1, package SE)
-Things a child finds by accident. Pip says nothing about them, there is no list and no sound that calls. With the sun a child can go back and look again. Six to begin with, in meadow and garden. Three are chosen:
-- An owl comes to sit in an old tree in the evening. Old: `since` is some park days ago.
-- Ducklings cross the path in a row, when there is a bench near the pond.
-- Fireflies come where few lamps stand.
+Things a child finds by accident. Pip says nothing about them, there is no list and no sound that calls. With the sun a child can go back and look again. Six, in meadow and garden:
 
-The other three are for the builder to propose; think of a rainbow over the pond after a shower, a butterfly on a bed of three kinds of flowers, a cat asleep on a roof.
+| Secret | What the park needs | From park day |
+| --- | --- | --- |
+| Fireflies, in the evening | three green things close together, no lamp or lit stall near | 3 |
+| A duck and her four young cross a path in a row | a bench near a pond; without a path to cross they go their round on the grass | 4 |
+| A cat asleep on a roof, that stretches and yawns | an ice cream cart or a toilet hut that has stood three days | 6 |
+| An owl in an old tree at dusk, that turns her head after whoever passes | a tree that has stood four days | 8 |
+| A peacock that raises his train and turns to show it | three kinds of flowers close together, and free grass beside them | 10 |
+| A squirrel that jumps onto the train and rides a round | rails with a stop, and a tree close to it | 12 |
 
-**Who walks on a path is in the day.** The ducklings reserve their places like everybody, else they would go through visitors. What stays off the paths is only drawn, from the park and the tick.
+While the park is young (before day 20) each comes only every third day, each on its own turn, so that two new ones seldom come on the same day; later they are there every day. `node tools/secrets/run.mjs` builds a hundred parks over thirty days and prints when each could first happen.
+
+**Who walks on a path is in the day.** The ducklings reserve their places like everybody, else they would go through visitors. When something is put down right where they are, they are gone at that tick and look for a new home. What stays off the paths is only drawn, from the park and the tick.
 
 ## 2. Coming back softly (version 1, package D2)
 After a pause of a week or more Pip shows the last photo, or else the park as it was, and says in one line what the two of you were doing. The hands that show the gestures come back once, each when it is needed. Never "where were you", never what was missed, never how long it was. A tap puts it away.
