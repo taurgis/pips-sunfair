@@ -40,6 +40,8 @@ Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops
 - higher, and along the whole lift: an A-frame across the track every 1.5 tiles, with a cross tie halfway and a slanting rod to the next one
 - a column ends in a short arm to the spine, never in the air beside the track. In a bend it stands slightly to the outside
 - a small foot of stone on the ground. No post on a path, in a yard or where another part of the track passes below. Then the neighbours take over, at most 3 tiles apart
+- where a low stretch crosses a path, a low A-frame stands astride it
+- over a path or a road that is wider than that, the posts may be up to 5.5 tiles apart, on a heavier spine, as a bridge: the roads of the park are 3 wide, and crossing one at a slant is 5
 
 ## Size
 Station 4 x 3 with the yard, unchanged. Train of **six short cars with two seats: 12** (as `cap` is now, but drawn with three cars and six seats). Short cars follow a bend better. Car 0.55 long, 0.62 from car to car, so the train is 3.7 tiles and fits the station.

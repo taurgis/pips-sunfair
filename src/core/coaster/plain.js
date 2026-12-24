@@ -1,0 +1,146 @@
+/**
+ * @file Plain rounds, for when steering after the line finds no way: station and lift, a bend, a straight back
+ * and a bend home. Every place on the island is looked at, and the round most like the line is tried first, so
+ * a coaster comes wherever one can stand at all.
+ */
+import { length, nearest, sin, cos, PI } from './maths.js';
+import { liftAt, liftLength } from './profile.js';
+import { stationStart } from './station.js';
+import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION, STEP, TOP_MIN } from './rules.js';
+
+/** What is looked at: a quick look first, and every place with many more sizes only when that finds nothing. */
+export const COARSE = { widths: [0, 2, 5], extras: [0, 3, 8], stride: 2 }; // widths beyond the two bends, extras beyond the lift
+export const FINE = { widths: [0, 1, 2, 3.5, 5, 7], extras: [0, 1.5, 3, 5, 8, 12], stride: 1 };
+
+/** A quarter of a circle round (cu, cv), from angle `a` and `turn` on, without its start. */
+function quarter(out, cu, cv, r, a, turn) {
+  const count = Math.ceil(r * PI / 2 / STEP);
+  for (let i = 1; i <= count; i++) {
+    const at = a + turn * i / count;
+    out.push([cu + r * cos(at), cv + r * sin(at)]);
+  }
+}
+
+/** A straight from the last place to (u, v), without its start. */
+function straight(out, u, v) {
+  const [u0, v0] = out[out.length - 1];
+  const count = Math.ceil(length(u - u0, v - v0) / STEP);
+  for (let i = 1; i <= count; i++) out.push([u0 + (u - u0) * i / count, v0 + (v - v0) * i / count]);
+}
+
+/**
+ * The way from the end of the lift straight round to the start of the brakes, in places along the station (u)
+ * and across it (v).
+ */
+function local(ahead, to, wide, r) {
+  const out = [[ahead, 0]];
+  straight(out, to, 0);
+  quarter(out, to, r, r, -PI / 2, PI / 2);
+  straight(out, to + r, wide - r);
+  quarter(out, to, wide - r, r, 0, PI / 2);
+  straight(out, -1, wide);
+  quarter(out, -1, wide - r, r, PI / 2, PI / 2);
+  straight(out, -1 - r, r);
+  quarter(out, -1, r, r, PI, PI / 2);
+  return out;
+}
+
+/** A quick look before the heights are worked out: low enough near the end to come down, and posts within reach. */
+function mayFit(way, field, top) {
+  let span = 0;
+  for (let i = 0; i < way.length; i += 3) {
+    const [x, y] = way[i];
+    const [u, v] = way[Math.min(way.length - 1, i + 3)];
+    const left = (way.length - 1 - i) * STEP + 1 - LEVEL_IN;
+    const high = Math.max(RAIL, Math.min(top - 0.55, RAIL + DROP * 0.8 * Math.max(0, left)));
+    if (!field.open(x, y) || field.floor(x, y) > high) return false;
+    span = field.bare(x, y, (u - x) * 1.33, (v - y) * 1.33) ? span + 0.75 : 0;
+    if (span > BRIDGE) return false;
+  }
+  return true;
+}
+
+/** True when the level run-in, the station and the lift have room. */
+function straightFits(station, field, top) {
+  const from = stationStart(station);
+  for (let s = -LEVEL_IN; s <= STATION; s += 0.5) if (!field.clear(from.x + station.dir * s, from.y, RAIL)) return false;
+  const end = STATION + liftLength(top) + 0.75;
+  for (let s = STATION; s <= end; s += 0.5) if (!field.clear(from.x + station.dir * s, from.y, liftAt(s, top) - 0.1)) return false;
+  return true;
+}
+
+/** The bend radius that suits a lift of this height. */
+const radiusFor = (top) => (top > HIGH - 0.05 ? BEND_HIGH : BEND_LOW);
+
+/**
+ * One plain round as places on the island, from the end of the lift straight to the start of the brakes.
+ * @param {{ x: number, y: number, dir: number }} station
+ * @param {{ side: number, more: number, extra: number }} shape to which side, how much wider and how much longer
+ */
+export function roundFor(station, top, { side, more, extra }) {
+  const from = stationStart(station);
+  const ahead = STATION + liftLength(top) + 0.75;
+  const r = radiusFor(top);
+  return local(ahead, ahead + extra, 2 * r + more, r).map(([u, v]) => [from.x + station.dir * u, from.y + side * v]);
+}
+
+/** The rounds from one station that have room. */
+function around(station, field, box, out, look) {
+  const { dir, top } = station;
+  const from = stationStart(station);
+  const ahead = STATION + liftLength(top) + 0.75;
+  const r = radiusFor(top);
+  for (const side of [1, -1]) {
+    for (const more of look.widths) {
+      for (const extra of look.extras) {
+        const wide = 2 * r + more;
+        const to = ahead + extra;
+        const far = length(from.x + dir * (to - 1) / 2 - box.x, from.y + side * wide / 2 - box.y);
+        const unlike = Math.abs(to + 2 * r + 1 - box.w) + Math.abs(wide - box.h);
+        const shape = { side, more, extra };
+        const way = roundFor(station, top, shape);
+        if (mayFit(way, field, top)) out.push({ station, shape, way, score: far + unlike * 0.35 });
+      }
+    }
+  }
+}
+
+/** The middle of a line and how far it reaches. */
+function boxOf(line) {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of line) {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  }
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+}
+
+/**
+ * The plain rounds that have room anywhere on the island, the most like the line first. `way` goes from the end
+ * of the lift straight to the start of the brakes.
+ * @param {number[][]} line
+ */
+export function plainRounds(line, field, wanted, look = COARSE) {
+  const box = boxOf(line);
+  const found = [];
+  const x0 = nearest(box.x) % look.stride;
+  const y0 = nearest(box.y) % look.stride;
+  for (let y = y0; y < SIZE; y += look.stride) {
+    for (let x = x0; x < SIZE; x += look.stride) {
+      for (const dir of [1, -1]) {
+        const lot = { x, y, dir };
+        if (!field.open(x, y + 1) || !field.open(x + STATION - 1, y + 1)) continue;
+        field.setHome(lot);
+        const top = straightFits(lot, field, wanted) ? wanted : TOP_MIN;
+        if (top === TOP_MIN && !straightFits(lot, field, top)) continue;
+        around({ ...lot, top }, field, box, found, look);
+      }
+    }
+  }
+  return found.sort((a, b) => a.score - b.score);
+}
