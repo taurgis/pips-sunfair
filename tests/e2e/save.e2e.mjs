@@ -67,6 +67,9 @@ for (const { name, port, launch, missing } of browsers) {
       };
 
       const first = await open();
+      // On the first day the camera comes in the afternoon: the sun there by the keys.
+      await first.focus('.play-range');
+      for (let i = 0; i < 7; i++) await first.keyboard.press('PageUp');
       await first.tap('[data-key="photo"]');
       const sizes = await stored(first);
       assert.equal(sizes.length, 1, 'the picture is in the database');

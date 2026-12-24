@@ -27,7 +27,7 @@ test('a ride is put down, the sun dragged, the evening reached and the next morn
 
     await page.tap('[data-key="play"]');
     await page.waitForFunction(() => window['__peek']().ready);
-    await page.tap('[data-key="tab-rides"]');
+    // On the first morning the rides lie open already.
     await page.tap('[data-key="item-carousel"]');
     const [x, y] = await page.evaluate(() => window['__peek']().screenOf(28, 40));
     await page.touchscreen.tap(x, y);
@@ -47,7 +47,8 @@ test('a ride is put down, the sun dragged, the evening reached and the next morn
     await page.waitForSelector('.play-evening:not([hidden])');
     assert.equal((await peek()).t, 1200);
     await page.tap('[data-key="letter-plain"]');
-    await page.waitForFunction(() => window['__peek']().t === 0);
+    // The new morning, and the sun runs by itself from there.
+    await page.waitForFunction(() => window['__peek']().t < 100);
     assert.equal((await peek()).rides, 1, 'what was put down is still there the next morning');
     assert.deepEqual(problems, []);
   } finally {

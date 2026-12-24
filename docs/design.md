@@ -43,7 +43,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 4. A balloon turns the sun to a little before the first animal of its group missed something, so there is time to help it.
 5. Something that is taken away is gone from that tick on. Whoever was on their way to it chooses again from where they stand. A ride first lets its round end.
 
-**The kinds of days** are chosen in the evening, from three letters, from day 5 on: ordinary, warm, rain. Later also a school trip, daredevils, shy mice and hungry bears. On the first four days the weather is ordinary.
+**The kinds of days** are chosen in the evening, from three letters, from the evening of day 5 on: ordinary, warm, rain. Later also a school trip, daredevils, shy mice and hungry bears. On the first five days the weather is ordinary.
 
 **In the evening** (tick 1200) a card shows how it went, with the letters for tomorrow. The child can still turn the sun back and help; hearts that come out of that are added. No question to go on playing. The evening is a good moment to stop.
 

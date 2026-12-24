@@ -1,0 +1,170 @@
+/** The first days (docs/onboarding.md): what belongs to which day, and program children on day one. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { needsOn } from '../../src/core/day/needs.js';
+import { buttonsOn, itemsOn, NEEDS_FROM } from '../../src/shared/first-days.js';
+import { DAY_TICKS } from '../../src/shared/clock.js';
+import { openGame, settle } from './fake-game.js';
+
+/** A steady row of numbers, so that every run builds the same parks. */
+const numbers = (seed) => {
+  let value = seed;
+  return (below) => {
+    value = (value * 48_271) % 2_147_483_647;
+    return value % below;
+  };
+};
+
+/**
+ * A child on day one, with what it saw: every line with the tick at which it came, and every animal that had a
+ * balloon. `lose` forgets the calls now and then, so that fifty days stay small.
+ */
+async function child() {
+  const park = openGame();
+  const lines = [];
+  const balloons = new Set();
+  let most = 0;
+  let shown = null;
+  const look = () => {
+    for (const [name, line] of park.calls.ui) {
+      if (name === 'say' && line) lines.push({ key: line.key, t: park.game.peek().t });
+      if (name === 'balloons') shown = line;
+      if (name === 'balloons') {
+        most = Math.max(most, line.length);
+        for (const one of line) balloons.add(one.balloon.visitors[0]);
+      }
+    }
+    park.calls.ui.length = 0;
+  };
+  await park.open(1);
+  look();
+
+  /** Frames of half a second, until `done` or the evening. */
+  async function play(seconds, done = () => false) {
+    for (let i = 0; i < seconds * 2 && !done() && park.game.peek().t < DAY_TICKS; i++) {
+      park.game.update(0.5);
+      look();
+    }
+    await settle();
+  }
+
+  async function ride(n, x, y) {
+    park.hooks.ui.onTab('rides');
+    const [, items] = park.calls.ui.findLast((call) => call[0] === 'strip').slice(1);
+    park.hooks.ui.onItem(items[n % items.length].kind);
+    park.hooks.fingers.onPlace(x, y);
+    await settle();
+    look();
+  }
+
+  async function threeRides(random) {
+    for (let n = 0; n < 3; n++) {
+      for (let attempt = 0; attempt < 40 && park.game.peek().rides === n; attempt++) {
+        await ride(n, 18 + random(28), 36 + random(22));
+      }
+      await play(3 + random(20));
+    }
+  }
+
+  return {
+    park, lines, balloons, play, ride, threeRides, look,
+    get most() { return most; },
+    get hanging() { return shown ?? []; },
+    said: (key) => lines.filter((line) => line.key === key).length,
+    order: () => lines.map((line) => line.key).filter((key) => key.startsWith('coach.') && !key.startsWith('coach.refuse')),
+  };
+}
+
+test('the needs of each day are those of the rules of the day', () => {
+  for (let day = 1; day <= 9; day++) {
+    const mine = Object.keys(NEEDS_FROM).filter((need) => NEEDS_FROM[need] <= day);
+    assert.deepEqual(mine.sort(), [...needsOn(day, 'home')].sort(), `day ${day}`);
+  }
+});
+
+test('the strip and the buttons hold what belongs to the day, and the free island everything', () => {
+  const items = ['icecream', 'chips', 'drinks', 'bin', 'parasol', 'toilet', 'tree'].map((kind) => ({ kind }));
+  const kinds = (day, island) => itemsOn(items, day, island).map((item) => item.kind);
+  assert.deepEqual(kinds(1), ['icecream', 'tree']);
+  assert.deepEqual(kinds(3), ['icecream', 'chips', 'drinks', 'tree']);
+  assert.equal(kinds(6).length, items.length);
+  assert.equal(kinds(1, 'free').length, items.length);
+
+  const all = ['help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'along', 'feast'];
+  const now = (day, more = {}) => buttonsOn(all, { day, island: 'home', t: 0, stall: false, ...more });
+  assert.deepEqual(now(1), ['help']);
+  assert.deepEqual(now(1, { stall: true }), ['help', 'photo', 'tab-green']);
+  assert.deepEqual(now(1, { t: 700 }), ['help', 'photo', 'tab-green']);
+  assert.deepEqual(now(2), ['help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'along']);
+  assert.ok(now(7).includes('feast'));
+  assert.ok(now(1, { island: 'free' }).includes('feast'));
+});
+
+test('a child that never touches the balloon sees one, hears nothing twice and reaches the evening', async () => {
+  const kid = await child();
+  await kid.threeRides(numbers(3));
+  await kid.play(900);
+
+  assert.equal(kid.park.game.peek().t, DAY_TICKS);
+  assert.equal(kid.balloons.size, 1);
+  assert.equal(kid.most, 1);
+  for (const key of kid.order()) assert.equal(kid.said(key), 1, key);
+  assert.deepEqual(kid.order().slice(0, 3), ['coach.welcome', 'coach.coming', 'coach.all']);
+  assert.equal(kid.said('coach.balloon'), 1);
+  assert.equal(kid.said('coach.hungry'), 0, 'not before the balloon is tapped');
+  assert.equal(kid.said('coach.stall'), 0);
+  assert.equal(kid.said('coach.evening'), 1);
+});
+
+test('a child that taps the balloon and puts the ice cream there: the same animal eats, then the balloon goes', async () => {
+  const kid = await child();
+  await kid.threeRides(numbers(11));
+  await kid.play(900, () => kid.hanging.length === 1);
+  const [{ balloon }] = kid.hanging;
+  kid.park.hooks.ui.onBalloon(balloon);
+  await kid.play(5);
+  assert.equal(kid.park.game.peek().t, balloon.lead, 'the sun waits for the child');
+  assert.equal(kid.said('coach.hungry'), 1);
+
+  kid.park.hooks.ui.onTab('stalls');
+  kid.park.hooks.ui.onItem('icecream');
+  const ghost = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1])[1];
+  kid.park.hooks.fingers.onPlace(ghost.x + 0.5, ghost.y + 0.5);
+  await settle();
+  assert.equal(kid.park.game.peek().things, 1);
+
+  await kid.play(900, () => kid.said('coach.stall') > 0 && kid.hanging.length === 0);
+  assert.equal(kid.said('coach.stall'), 1);
+  assert.equal(kid.hanging.length, 0);
+  await kid.play(900);
+  assert.equal(kid.park.game.peek().t, DAY_TICKS);
+  assert.equal(kid.balloons.size, 1);
+  for (const key of kid.order()) assert.equal(kid.said(key), 1, key);
+  const order = kid.order();
+  assert.ok(order.indexOf('coach.balloon') < order.indexOf('coach.hungry') && order.indexOf('coach.hungry') < order.indexOf('coach.stall'));
+});
+
+test('a child that drags the sun at once is back in the morning, then plays the day as any other', async () => {
+  const kid = await child();
+  kid.park.hooks.ui.onSun(DAY_TICKS, 'end');
+  await kid.play(1);
+  assert.equal(kid.park.game.peek().t, 0);
+  assert.equal(kid.park.last('ui', 'evening')?.[0] ?? null, null);
+
+  await kid.threeRides(numbers(5));
+  await kid.play(900);
+  assert.equal(kid.park.game.peek().t, DAY_TICKS);
+  assert.equal(kid.balloons.size, 1);
+});
+
+test('on day one exactly one balloon comes, in fifty different first parks', { timeout: 600_000 }, async () => {
+  const random = numbers(7);
+  const wrong = [];
+  for (let k = 0; k < 50; k++) {
+    const kid = await child();
+    await kid.threeRides(random);
+    await kid.play(900);
+    if (kid.balloons.size !== 1 || kid.most !== 1) wrong.push([k, kid.balloons.size, kid.most]);
+  }
+  assert.deepEqual(wrong, []);
+});

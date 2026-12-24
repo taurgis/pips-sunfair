@@ -1,10 +1,9 @@
 /** @file The evening: the card with how it went, and the letter for tomorrow. */
 import { packPark } from '../core/park/index.js';
 import { clampTick } from '../shared/clock.js';
+import { LETTERS_FROM } from '../shared/first-days.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-/** From this day on the child chooses the weather of tomorrow. */
-const LETTERS_FROM = 5;
 
 /**
  * @param {Desk} desk
@@ -25,6 +24,12 @@ export function createEvening(desk, { dayDone, onLimit }) {
     hide,
     reach() {
       if (!desk.plan) return;
+      // On the first day the sun stands still until the first ride is there.
+      const { day, island, rides } = desk.park.state;
+      if (day === 1 && island === 'home' && !rides.length) {
+        desk.sun.turn(0);
+        return;
+      }
       const score = desk.plan.score();
       const result = desk.park.evening(score);
       desk.keep();
@@ -36,10 +41,11 @@ export function createEvening(desk, { dayDone, onLimit }) {
         hearts: result.hearts,
         next: next ? { area: next.name, left: next.hearts - state.hearts } : null,
         opens: result.opens,
-        letters: state.day + 1 >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
+        letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
       };
       desk.hush();
       desk.ui.evening(card);
+      desk.say(card.letters.length > 1 ? 'letters' : 'evening');
       desk.audio.sfx('evening');
       if (result.hearts) desk.audio.sfx('heart', { count: result.hearts });
     },
@@ -63,6 +69,7 @@ export function createEvening(desk, { dayDone, onLimit }) {
       const what = { do: /** @type {const} */ ('open'), area: /** @type {import('../contracts.js').AreaName} */ (area) };
       if (desk.park.ask(what, clampTick(desk.t)).ok === false) return;
       desk.view.blow(area);
+      desk.say('wake');
       desk.audio.sfx('cloud');
       desk.keep();
     },

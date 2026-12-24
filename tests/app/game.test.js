@@ -13,7 +13,7 @@ test('opening an island shows its park, works out the day and lets Pip say hello
   assert.equal(park.last('view', 'setPark')[0].state.island, 'home');
   assert.equal(park.questions.length, 1);
   assert.equal(park.game.peek().ready, true);
-  assert.equal(park.last('ui', 'say')[0].key, 'play.say.welcome');
+  assert.equal(park.last('ui', 'say')[0].key, 'coach.welcome');
   assert.deepEqual(park.last('audio', 'scene'), ['park']);
   assert.deepEqual(park.last('fingers', 'setEnabled'), [true]);
   assert.equal(park.state.save.last, 1, 'the island is the last one played');
@@ -97,6 +97,8 @@ test('when play time is up, the park closes after the day, never in the middle o
 test('the sun runs by itself and stops in the evening', async () => {
   const park = openGame();
   await park.open();
+  // On the first day the sun stands still until a ride is there.
+  await park.putRide();
   park.hooks.ui.onRun(true);
   park.run(10);
   const early = park.game.peek().t;
@@ -113,7 +115,8 @@ test('a tap on a balloon turns the sun back to before it', async () => {
   await park.open();
   await park.putRide();
   park.hooks.ui.onSun(900, 'end');
-  park.run(0.1);
+  // With one ride, the first balloon of the first day waits a minute.
+  park.run(61);
   const [first] = park.last('ui', 'balloons')[0];
   assert.ok(first, 'somebody is hungry without a stall');
   park.hooks.ui.onBalloon(first.balloon);
@@ -130,7 +133,7 @@ test('help takes three taps: the balloon, where to look, and then Pip does it', 
   const said = () => park.last('ui', 'say')[0].key;
 
   park.hooks.ui.onHelp();
-  assert.equal(said(), 'play.say.balloon');
+  assert.equal(said(), 'coach.balloon');
   park.hooks.ui.onHelp();
   assert.equal(said(), 'play.say.point');
   assert.equal(park.last('ui', 'strip')[0], 'stalls');

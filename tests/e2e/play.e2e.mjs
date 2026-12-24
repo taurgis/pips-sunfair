@@ -37,6 +37,8 @@ test('the park stays in view, the buttons are large and the keys do everything',
 
     // The keyboard: open the rides, take one, close the strip again.
     await page.focus('[data-key="tab-rides"]');
+    // On the first morning the rides lie open already: shut them first.
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-key="item-carousel"]');
     const open = await page.evaluate(measure);

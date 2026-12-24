@@ -119,8 +119,8 @@ export function createGame({
     desk.buttons();
   };
   desk.buttons = () => desk.ui.buttons([
-    // Planting and paths are there from the start; the coaster comes with the first days (package ON).
-    'help', 'photo', 'tab-green', 'tab-path', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
+    // What of this is there on which day, the coach knows.
+    'help', 'photo', 'tab-green', 'tab-path', 'tab-track', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
     ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
   desk.replan = (later) => {
@@ -136,14 +136,19 @@ export function createGame({
     }, report);
   };
 
-  desk.ui = screens.createPlayUi(root, {
+  desk.ui = coach.dress(screens.createPlayUi(root, {
     onSun: (at, phase) => desk.sun.drag(at, phase),
     onRun: (on) => desk.sun.run(on),
-    onBalloon: (balloon) => help.balloon(balloon),
+    onBalloon: (balloon) => {
+      help.balloon(balloon);
+      coach.tapped(balloon);
+    },
     onTab: (tab) => desk.building.tab(tab),
     onItem: (kind) => desk.building.item(kind),
     onUndo: () => desk.building.undo(),
-    onHelp: () => help.tap(),
+    onHelp: () => {
+      if (!coach.help()) help.tap();
+    },
     onLetter: (kind) => evening.letter(kind),
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
@@ -153,7 +158,7 @@ export function createGame({
     onRead: (line) => onReadAsked(t(line.key, line.vars)),
     onHome,
     onSettings,
-  });
+  }));
   desk.ui.root.hidden = true;
   const mark = createPipMark(desk);
   desk.album = screens.createAlbum(root, {
@@ -207,7 +212,7 @@ export function createGame({
   function drawBalloons() {
     const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen) || desk.sun.dragging;
     const list = quiet || !desk.plan ? [] : desk.plan.balloons(mostBalloons()).filter((balloon) => balloon.first <= desk.t);
-    desk.ui.balloons(list.map((balloon) => {
+    desk.ui.balloons(coach.balloons(list, quiet).map((balloon) => {
       const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
       const inside = [
         Math.max(EDGE.side, Math.min(window.innerWidth - EDGE.side, x)),
@@ -225,6 +230,7 @@ export function createGame({
     evening.hide();
     follow.follow(null);
     help.reset();
+    coach.reset();
     desk.sun.restart();
     desk.building.close();
     return view.setPark(park).then(() => {
@@ -251,8 +257,7 @@ export function createGame({
       looking = false;
       enter({ n, free }, () => islands.load(n, free));
       desk.keep();
-      if (!desk.park.state.rides.length) desk.say('welcome');
-      else desk.hush();
+      coach.open();
     },
     /**
      * A park to look at, of which nothing is saved. @param {import('../contracts.js').Park} park
@@ -281,7 +286,9 @@ export function createGame({
     },
     /** Another tab, a restore or a reset changed the save: show what it holds now. */
     reload() {
-      if (isOpen && !looking) load(islands.load(desk.island.n, desk.island.free));
+      if (!isOpen || looking) return;
+      load(islands.load(desk.island.n, desk.island.free));
+      coach.open({ quiet: true });
     },
     /** On every frame of the screen. @param {number} dt seconds */
     update(dt) {

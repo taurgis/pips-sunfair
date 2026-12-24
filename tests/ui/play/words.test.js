@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { setLocale, t } from '../../../src/i18n/index.js';
 import { ANIMALS } from '../../../src/shared/animals.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
-import { coachLine } from '../../../src/ui/play/coach.js';
+import coachWords from '../../../src/ui/play/coach-words.js';
+import { ART, coachLine } from '../../../src/ui/play/coach.js';
 import messages from '../../../src/ui/play/messages.js';
 import { PICTURES } from '../../../src/ui/play/pictures/index.js';
 import { PICTURE_OF } from '../../../src/ui/play/say.js';
@@ -49,14 +50,16 @@ test('every line Pip can say has its words and its drawing', () => {
     ...['welcome', 'balloon', 'point', 'nice', 'rest'].map((event) => coachLine(event)),
     ...REFUSALS.map((why) => coachLine('refused', why)),
     { key: 'play.say.watching' },
+    ...keysOf(coachWords.nl).map((name) => ({ key: `coach.${name}` })),
   ];
   for (const { key } of lines) {
     assert.ok(hasMessage(key), `words for ${key}`);
-    assert.ok(PICTURE_OF[key], `a drawing for ${key}`);
+    assert.ok(PICTURE_OF[key] ?? ART[key.replace('coach.', '')], `a drawing for ${key}`);
   }
 });
 
 test('Dutch and English have the same lines', () => {
   assert.deepEqual(keysOf(messages.en).sort(), keysOf(messages.nl).sort());
+  assert.deepEqual(keysOf(coachWords.en).sort(), keysOf(coachWords.nl).sort());
   setLocale('nl');
 });
