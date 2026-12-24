@@ -1,0 +1,3 @@
+import fs from 'node:fs'; import { page } from '../park/tools/serve.mjs';
+const { pg, close } = await page(`index.html?pw=512&ph=384`, { w: 1200, h: 800 });
+const u = await pg.evaluate(() => { const rows = [90 - 36, 90 - 2, 250 - 50]; const N = 300; const c = document.createElement('canvas'); c.width = 480; c.height = N * rows.length; const x = c.getContext('2d'); const im = x.createImageData(480, N * rows.length); for (let i = 0; i < N; i++) { draw(2 + i / 60); const p = pixels(); rows.forEach((r, k) => { const o = (383 - r) * 512 * 4; im.data.set(p.subarray(o + 40, o + 40 + 1920), ((k * N) + i) * 1920); }); } x.putImageData(im, 0, 0); return c.toDataURL(); }); fs.writeFileSync('out/slice.png', Buffer.from(u.split(',')[1], 'base64')); await close();

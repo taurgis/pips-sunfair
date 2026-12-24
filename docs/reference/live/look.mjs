@@ -1,0 +1,2 @@
+// node look.mjs ['z=3&t=3']: one picture in out/. Query: lv 1 or 0 (32 or 64 pixels a tile), ss samples along a pixel, nosnap, nopart, ridepic, list (panes: way, ride, x, y).
+import fs from 'node:fs'; import { page } from '../park/tools/serve.mjs'; fs.mkdirSync('out', { recursive: true }); const { pg, close } = await page('index.html?' + (process.argv[2] ?? 'z=3&t=3'), { w: 1536, h: 1152 }); await pg.screenshot({ path: 'out/look.png' }); console.log(await pg.evaluate(() => ({ ...stat, error: gl.getError() }))); await close();
