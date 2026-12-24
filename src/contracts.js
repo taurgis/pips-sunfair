@@ -82,8 +82,8 @@
  * Everything a child puts down has the ticks from and to which it is there today: `opens` (0 for what stood
  * there this morning) and `until`. Who decides something at tick t knows only what is there at t. That is
  * why nothing before a change ever moves (docs/architecture.md section 3).
- * `paint`: the row of colours that it wears (shared/palette.js). `theme`: how it is dressed up; without it as the park
- * is, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
+ * `paint`: the row of colours that it wears (shared/palette.js). `theme`: how it is dressed up; without it as its area
+ * is, or else the park, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
  * `since`: the number of the day on which it was put down. Nothing uses it yet, but it cannot be found out afterwards.
  */
 /** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number }} Stay */
@@ -110,7 +110,7 @@
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: Map<Tile, { opens: Tick, until?: Tick }>,
  *   hearts: number, counted: number, cart: number, known: RideKind[], kind: DayKind, wishes: Record<string, number>,
- *   crowd?: Crowd, theme?: ThemeName, kept?: string[],
+ *   crowd?: Crowd, theme?: ThemeName, themes?: Partial<Record<AreaName, ThemeName>>, kept?: string[],
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
  * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
@@ -118,7 +118,11 @@
  * rainy day comes back in the rain. `kept`: parts of a saved park that this version does not know, to save again unchanged.
  */
 
-/** What a finger can ask for. `at` is the tick the sun shows. `theme` without an id is for the whole park; null takes it off. */
+/**
+ * What a finger can ask for. `at` is the tick the sun shows. `theme`: for one thing (`id`), one area, or without both for the
+ * whole park; null takes it off. The largest wins last: for an area or the park it also takes away every choice of a theme
+ * under it, and one undo brings all of them back.
+ */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number } |
@@ -128,7 +132,7 @@
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
- *   { do: 'theme', theme: ThemeName|null, id?: number } |
+ *   { do: 'theme', theme: ThemeName|null, id?: number, area?: AreaName } |
  *   { do: 'open', area: AreaName }
  * )} Ask
  */

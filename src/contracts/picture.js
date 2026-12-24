@@ -63,7 +63,7 @@
  * WebGL2 without a library (render/gl/). It knows pictures and places, nothing of parks.
  * What stands still is given once for each block of 16 by 16 tiles, and is drawn only when that block is in view. What moves is given
  * anew each frame through `put`. An item of `still` is the same seven numbers as `put`, paint included. `paint`: a row of the
- * palette, 0 to 255. `map`: the land, with the row that its grass, ground and paths take their colours from. `load` brings the sheets of a
+ * palette, 0 to 255. `map`: the land, and for each tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a
  * set to the graphics chip and `drop` takes them away.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
@@ -71,7 +71,7 @@
  *   id(model: string, frame?: string): number,
  *   still(block: number, items: Float32Array, count: number): void,
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
- *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: number): void,
+ *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
  *   frame(camera: Camera, light: Light, seconds: number, extra?: { brush?: number[], rain?: number }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
