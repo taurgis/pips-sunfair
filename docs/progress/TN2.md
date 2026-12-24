@@ -1,7 +1,7 @@
 # TN2 The train on the screen
 
-Status: done, but for three lines that are not wholly met: triangles from far, the longest step on a slowed processor,
-and everything that needs a real iPad.
+Status: done, but for two lines that are not wholly met: the longest step on a slowed processor, and everything that
+needs a real iPad.
 
 A red kettle with a face, a mouse who drives and three baskets with striped roofs, on rails that lie where the finger
 went. Everything that moves is drawn live from its shape (`render/trains/`); the rails, platforms and crossings are one
@@ -12,8 +12,11 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
 - **Sheet, 3: the preview within 100 ms on the measuring iPad.** Not measured on an iPad. The work goes in slices of
   4 ms a picture, and the rails without their stops lie there as soon as the planner gives them.
 - **Sheet, 6: at most 4,500 triangles at normal zoom, 9,000 close by, 600 from far, 1 MB of pictures.** With twelve
-  riders 4,494 and 8,310 (tested). **From far it is 4,494, not 600:** there is no simpler shape for far out. Pictures:
-  under 0.5 MB.
+  riders 4,494 and 8,310, and from far 576, counted in the blocks of 32 that are drawn (tested). Pictures: under
+  0.5 MB. Far out is the smallest drawn size: one plain shape for the kettle and for each basket, two blocks for a
+  rider, no wheels, rods, lid, driver or faces (`art/models/train/far.js`, `RidePart.far`). The same shapes cast the
+  shadow at every size. Looked at beside the near shapes, at the same moment: far out the train is the same spot of
+  colours, and the shadow at the usual zoom is a little squarer. No riders showed in those pictures.
 - **Sheet, 7: a row of pictures of one bend and of one stop.** A bend: every basket on the rails. A stop: looked at in
   the game, on a film with a visitor who gets on, rides and gets off; who goes first is the day's (TN1).
 - **Sheet, 8: without colour.** Looked at in grey: the arms of a crossing up and down, the stop sign, the platform, the
@@ -35,7 +38,9 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
 
 - While a finger draws, its line is white with a dark edge, and the rails under it are solid with a light edge.
 - A line that does not fit shows the one that does, the view steps back until all of it is in sight, and a button
-  says "like this it fits". Looked at in the browser at tablet and phone size.
+  says "like this it fits"; Pip then says "that doesn't fit, but this does" instead of naming what is in the way. The
+  button stands by the offered line, near where the child drew, and never on a giant. Both texts are in all sixteen
+  languages. Looked at in the browser at tablet and phone size.
 - A train that was just laid is shown off: the strip closes, the view steps back until the whole railway is in it, the
   kettle whistles and the train does a lap of honour, also while the sun stands still (`render/trains/lap.js`,
   `app/rails-honour.js`). The day knows nothing of the lap. It stops short of a crossing where somebody stands.
@@ -73,16 +78,19 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
 - `app/building.js`, `app/building-find.js`: the train in the gesture, and the strip that closes (FI).
 - `ui/names/index.js`, `app/around.js`, `audio/noises/index.js`, `audio/voices/index.js`: a line or three each (MU
   agreed to `around.js` through the coordinator).
-- `contracts/picture.js`: a live part may carry points for a theme, and `ParkView.lap`.
+- `contracts/picture.js`: a live part may carry points for a theme and name what stands in for it far out, and
+  `ParkView.lap`.
+- `render/gl/live.js`, `live-list.js`: a part that names a stand-in is drawn and casts its shadow with that one (GL).
+- `ui/play/coach-words.js`, `coach.js`: the sentence for an offered line (ON). TR adds the other sentences.
+- `docs/architecture.md`: the line about shadows.
 - `render/themes/worn.js`: it hangs lights on those points (TH1).
 - `tests/app/fake-game.js`: the screen of the fake game takes a child, so that Pip's sign can come when the view steps far
   back (A0).
 
 ## Wishes
 
-- **RS:** the button to ride along beside the bells.
+- **RS:** the button to ride along beside the bells. Riding along draws the parts as they are and leaves `far` alone.
 - **U1:** the tab says "Coaster" and holds the train too.
-- **D1 or PC:** a simpler train for far out, if the iPad asks for it.
 
 ## For the other Pip games
 

@@ -82,7 +82,7 @@ The sketch works out one visitor after the other for the whole day, so it needs 
 - Steam stays where it came out and rises.
 - Calm version: the lid lies still, half the puffs, lamps do not blink, and riding along starts without a dive.
 - Train, barriers and steam are live shapes. The rails lie still and are given to the painter once: at most 64 triangles a tile, and 2 MB for all rails of an island. Straight rails are long pieces, a bend is cut every three eighths of a tile, and sleepers show only their top. Who rides along sees the finer rails, with sides, because they are near.
-- Close by the train has its full shape. At the usual zoom it has a simple one with the same sizes and colours, which nobody can tell apart in the picture. Far out wheels, rods and lid are one with the kettle.
+- Close by and at the usual zoom the kettle and the baskets are the same; the riders are simpler at the usual zoom. Far out the kettle and each basket are one plain shape and a rider is two blocks of their colours: no wheels, rods, driver or faces, and the lid is one with the kettle. These plain shapes also cast the train's shadow at every size.
 
 ## Seats
 Two side by side on two benches in each basket, facing forward, sunk to the waist: legs that nobody sees need no triangles. On and off through the door in the middle, with a small hop.
@@ -123,7 +123,7 @@ Tunnels, slopes, switches, a second train on one line, choosing a colour, luggag
 | Pictures in memory | none (allowed: 1 MB) |
 | Triangles close by | kettle 2,270, basket 606: 4,088. That leaves 409 for each of twelve riders |
 | At the usual zoom | kettle 738, basket 300: 1,638. That leaves 238 for each rider, enough when what is under the rim of the basket is left out |
-| Far out | kettle 130, basket 38: 244. That leaves 29 for each rider |
+| Far out | kettle 92, basket 32: 188. A rider 20, which the painter draws as 32: 576 in all with twelve |
 | Rails | 32 triangles a tile on average, 86 in the busiest one; before about 250. A stop has 324 of its own |
 
 Not measured: a real iPad, a train that comes or goes in the middle of a day, sound, a child.

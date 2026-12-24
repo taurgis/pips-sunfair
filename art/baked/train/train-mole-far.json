@@ -1,0 +1,12 @@
+{
+  "name": "train-mole-far",
+  "set": "train",
+  "source": "ef941ee76c4a839e",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.35,
+  "live": true,
+  "triangles": 20
+}

@@ -1,0 +1,12 @@
+{
+  "name": "train-rabbit-far",
+  "set": "train",
+  "source": "dcd9cfa16c24982d",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.53,
+  "live": true,
+  "triangles": 20
+}

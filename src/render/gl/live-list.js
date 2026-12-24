@@ -4,7 +4,18 @@
 /** A ride has at most so many parts that move: a pixel of the small picture says which in one byte. */
 export const PARTS = 254;
 
-const newPart = () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, paint: 0, on: -1, joins: -1, shape: null });
+const newPart = () => ({
+  model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, paint: 0, on: -1, joins: -1, far: undefined, shape: null, farShape: null,
+});
+
+/** Looks for the shapes of a part that are not here yet. */
+export function findShapes(part, shapes) {
+  part.shape ??= shapes.find(part.model, part.frame);
+  if (part.far) part.farShape ??= shapes.find(part.far, part.frame);
+}
+
+/** What stands in for a part far out and casts its shadow (`RidePart.far`): itself, another shape, or nothing. */
+export const standIn = (part) => (part.far === undefined ? part.shape : part.far ? (part.farShape ?? part.shape) : null);
 
 export function createLiveList() {
   const rides = [];
@@ -28,11 +39,12 @@ export function createLiveList() {
       seen.push(-1);
       if (!given.live) continue;
       const part = (parts[partCount] ??= newPart());
-      // The shape is looked for again only when this place holds another one than in the last frame.
-      if (part.model !== given.model || part.frame !== given.frame) {
+      // The shapes are looked for again only when this place holds another one than in the last frame.
+      if (part.model !== given.model || part.frame !== given.frame || part.far !== given.far) {
         part.model = given.model;
         part.frame = given.frame;
-        part.shape = null;
+        part.far = given.far;
+        part.shape = part.farShape = null;
       }
       part.x = given.x;
       part.y = given.y;

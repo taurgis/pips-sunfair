@@ -8,7 +8,7 @@ import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
 import { createLiveBuffers } from './live-buffers.js';
-import { createLiveList, PARTS } from './live-list.js';
+import { createLiveList, findShapes, PARTS, standIn } from './live-list.js';
 import { codePixels, poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
@@ -85,7 +85,7 @@ export function createLive({ gl, programs, source }) {
     poses = room(poses, (ride.from + ride.count) * POSE * 4);
     for (let i = 0; i < ride.count; i++) {
       const part = parts[ride.from + i];
-      part.shape ??= shapes.find(part.model, part.frame);
+      findShapes(part, shapes);
       const at = (ride.from + i) * POSE * 4;
       poseOf(poses, at, part);
       if (!part.shape) continue;
@@ -208,13 +208,13 @@ export function createLive({ gl, programs, source }) {
         packed[at + 18] = ride.y;
         packed[at + 19] = piece(ride, i);
         if (!part.shape) continue;
-        // Each size of picture has its size of shape; how many triangles that is, is the model's to keep (tools/bake/shapes.mjs).
-        const size = shapes.size(part.shape, level);
-        blocks = room(blocks, (block + size.blocks) * 3);
-        block = instance(blocks, block, size, pose);
-        // A shadow needs only the coarsest.
-        if (ride.how & HOW.noShadow) continue;
-        const flatSize = shapes.size(part.shape, 2);
+        // Each size of picture has its size of shape (tools/bake/shapes.mjs). A shadow needs only the coarsest.
+        const cast = standIn(part), seen = level === 2 ? cast : part.shape;
+        const size = seen && shapes.size(seen, level);
+        if (size) blocks = room(blocks, (block + size.blocks) * 3);
+        if (size) block = instance(blocks, block, size, pose);
+        if (!cast || ride.how & HOW.noShadow) continue;
+        const flatSize = shapes.size(cast, 2);
         flat = room(flat, (shadow + flatSize.blocks) * 3);
         shadow = instance(flat, shadow, flatSize, pose);
       }

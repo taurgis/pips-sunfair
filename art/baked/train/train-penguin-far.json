@@ -1,0 +1,12 @@
+{
+  "name": "train-penguin-far",
+  "set": "train",
+  "source": "4c980556b962a3dc",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.44,
+  "live": true,
+  "triangles": 20
+}

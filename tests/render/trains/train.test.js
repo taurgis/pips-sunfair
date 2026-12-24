@@ -211,6 +211,17 @@ test('a train with twelve riders keeps within its triangles', () => {
   }
 });
 
+test('far out a train with twelve riders is at most 600 triangles, in the blocks that are drawn', () => {
+  const { parts } = partsAt(RAILWAYS[0], 1);
+  /** The painter draws whole blocks of 32 (src/render/gl/shapes.js). */
+  const drawn = (model, frame) => Math.ceil(trianglesOf(bakedShape(models.get(model), frame, 2)) / 32) * 32;
+  // everything says what stands in for it far out, or that it is not seen there
+  assert.ok(parts.every((part) => part.far !== undefined));
+  const train = parts.filter((part) => part.far).reduce((sum, part) => sum + drawn(part.far, part.frame), 0);
+  const riders = Math.max(...ANIMALS.flatMap((animal) => ['0', '1', '2'].map((look) => drawn(`train-${animal}-far`, look))));
+  assert.ok(train + 12 * riders <= 600, `${train} and twelve riders of ${riders}`);
+});
+
 test('the rails of a tile take at most 64 triangles, and lie in less than 2 MB', () => {
   for (const { name, rails } of RAILWAYS) {
     const ground = new Uint8Array(4096).fill(1);

@@ -1,6 +1,9 @@
 /**
  * @file The live parts of one train at one moment, for `Painter.live`: the kettle with its lid, driver, wheels and
  * rods, and three baskets on wheels of their own. The same list and objects are used in every frame.
+ *
+ * Far out a train is one plain shape for the kettle and one for each basket, and a block for each rider: wheels, rods,
+ * lid and driver are left out (`RidePart.far`, art/models/train/far.js).
  */
 import { BENCH, passes } from '../../core/train/index.js';
 import { TRAIN, HANG } from './numbers.js';
@@ -14,7 +17,8 @@ export const WHISTLE = 2.4;
 export const TRAIN_MODELS = Object.freeze([
   'train-kettle', 'train-lid', 'train-driver', 'train-basket', 'train-axle', 'train-axle-big', 'train-rod',
   'train-post', 'train-arm', 'train-puff', 'train-stop',
-  ...['duck', 'hedgehog', 'mole', 'mouse', 'penguin', 'rabbit'].map((animal) => `train-${animal}`),
+  ...['duck', 'hedgehog', 'mole', 'mouse', 'penguin', 'rabbit'].flatMap((animal) => [`train-${animal}`, `train-${animal}-far`]),
+  'train-kettle-far', 'train-basket-far',
 ]);
 const BASKETS = ['c0', 'c1', 'c2'];
 
@@ -42,6 +46,7 @@ export function createPartList() {
       part.turn = turn;
       part.pitch = 0;
       part.roll = 0;
+      part.far = undefined;
       part.paint = undefined;
       part.on = undefined;
       part.joins = undefined;
@@ -64,6 +69,7 @@ function axles(parts, line, far, unit, n, on) {
     onLine(line, unit.s + list[i], AT);
     const part = parts.add(big ? 'train-axle-big' : 'train-axle', 'e', AT.x, AT.y, RAIL + (big ? W.big : W.small), turnOf(AT.dx, AT.dy));
     part.pitch = rolled(far, big ? W.big : W.small);
+    part.far = '';
     part.on = on;
     part.joins = on;
   }
@@ -78,6 +84,7 @@ function rods(parts, unit, far, on) {
     const angle = (whole + (side > 0 ? 0 : 0.25)) * TAU;
     place(unit, side * (TRAIN.gauge + 0.05), (front + back) / 2 + Math.sin(angle) * W.pin, PIN);
     const part = parts.add('train-rod', 'e', PIN.x, PIN.y, RAIL + W.big + Math.cos(angle) * W.pin, turn);
+    part.far = '';
     part.on = on;
     part.joins = on;
   }
@@ -94,6 +101,7 @@ function lid(parts, unit, turn, seconds, soon, calm, on) {
   const bob = calm ? 0 : Math.max(0, Math.sin(seconds * 9)) * 0.014 + hop;
   const part = parts.add('train-lid', 'e', PIN.x, PIN.y, RAIL + high + bob, turn);
   if (!calm) part.roll = Math.sin(seconds * 7) * (soon >= 0 ? 0.03 : 0.012);
+  part.far = '';
   part.on = on;
   part.joins = on;
 }
@@ -109,13 +117,17 @@ export function addTrain(parts, rails, at, seconds, soon, calm, units) {
     const turn = turnOf(UNIT.dx, UNIT.dy);
     const on = parts.count;
     units[n] = on;
-    parts.add(n ? 'train-basket' : 'train-kettle', n ? BASKETS[n - 1] : 'e', UNIT.x, UNIT.y, RAIL, turn).hang = n ? HANG.basket : HANG.engine;
+    const unit = parts.add(n ? 'train-basket' : 'train-kettle', n ? BASKETS[n - 1] : 'e', UNIT.x, UNIT.y, RAIL, turn);
+    unit.hang = n ? HANG.basket : HANG.engine;
+    unit.far = n ? 'train-basket-far' : 'train-kettle-far';
     axles(parts, line, at.far, UNIT, n, on);
     if (n) continue;
     rods(parts, UNIT, at.far, on);
     lid(parts, UNIT, turn, seconds, soon, calm, on);
     place(UNIT, 0, TRAIN.driver[0], PIN);
-    parts.add('train-driver', 'e', PIN.x, PIN.y, RAIL + TRAIN.driver[1], turn).on = on;
+    const driver = parts.add('train-driver', 'e', PIN.x, PIN.y, RAIL + TRAIN.driver[1], turn);
+    driver.far = '';
+    driver.on = on;
   }
 }
 

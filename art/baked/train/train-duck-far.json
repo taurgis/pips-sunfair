@@ -1,0 +1,12 @@
+{
+  "name": "train-duck-far",
+  "set": "train",
+  "source": "de83b979b87f8c4f",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.4,
+  "live": true,
+  "triangles": 20
+}

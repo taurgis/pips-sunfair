@@ -206,6 +206,7 @@ export function createTrains(painter) {
       if (answer[6]) {
         const part = entry.cars.add(`train-${who.model}`, who.sit[0], seat[0], seat[1], seat[2], seat[3]);
         part.paint = who.paint;
+        part.far = `train-${who.model}-far`;
         part.on = entry.units[seat[4]];
       }
       return answer;
