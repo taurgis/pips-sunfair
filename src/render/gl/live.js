@@ -80,7 +80,7 @@ export function createLive({ gl, programs, source }) {
 
   /** Puts into `box` where the parts of a ride reach, from its middle, in pixels as drawn; false while no shape is here. */
   function reach(ride, scale) {
-    box.set([Infinity, Infinity, -Infinity, -Infinity]);
+    box.fill(Infinity, 0, 2).fill(-Infinity, 2);
     let any = false;
     poses = room(poses, (ride.from + ride.count) * POSE * 4);
     for (let i = 0; i < ride.count; i++) {
@@ -90,7 +90,7 @@ export function createLive({ gl, programs, source }) {
       poseOf(poses, at, part);
       if (!part.shape) continue;
       any = true;
-      const [a, b, c] = part.shape.centre;
+      const { 0: a, 1: b, 2: c } = part.shape.centre; // not as a list: that makes something each time
       const x = poses[at] * a + poses[at + 1] * b + poses[at + 2] * c + poses[at + 3];
       const h = poses[at + 4] * a + poses[at + 5] * b + poses[at + 6] * c + poses[at + 7];
       const z = poses[at + 8] * a + poses[at + 9] * b + poses[at + 10] * c + poses[at + 11];
@@ -144,7 +144,7 @@ export function createLive({ gl, programs, source }) {
     }
     let x = 0, y = 0, row = 0, fit = 0;
     for (const cell of placed) {
-      if (x + cell.w > width) [x, y, row] = [0, y + row, 0];
+      if (x + cell.w > width) { y += row; x = row = 0; }
       if (y + cell.h > HIGHEST) break;
       cell.x = x;
       cell.y = y;

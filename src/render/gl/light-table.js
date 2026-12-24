@@ -12,7 +12,7 @@ export function fillLight(into, light) {
   const { sky, sun, dir } = light;
   for (let code = 0; code < CODES; code++) {
     // 0 is a lamp and 1 an ink line: both are lit as something that faces up.
-    const [x, y, z] = DIRECTIONS[code < 2 ? 0 : code - 2];
+    const { 0: x, 1: y, 2: z } = DIRECTIONS[code < 2 ? 0 : code - 2]; // not as a list: that makes something each time
     // A face that looks a little down is lit as if it looks as much up: the light from the ground, as the owner's sketch had it.
     const up = Math.abs(y);
     const facing = x * dir[0] + up * dir[1] + z * dir[2];

@@ -11,11 +11,24 @@ import { LAND_COLOURS, LAND_NAMES } from './land-colours.js';
 
 export const ROWS = 256;
 
-const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** Each colour as one number, worked out once. */
+const numbers = new Map();
+function numberOf(hex) {
+  let n = numbers.get(hex);
+  if (n === undefined) numbers.set(hex, (n = parseInt(hex.slice(1), 16)));
+  return n;
+}
 
 /** @param {string[]} colours `#rrggbb` @param {Uint8Array} into @param {number} row @param {number} width of a row */
 function writeRow(into, row, width, colours, alpha = 255) {
-  colours.forEach((hex, i) => into.set([...channels(hex), alpha], (row * width + i) * 4));
+  for (let i = 0; i < colours.length; i++) {
+    const n = numberOf(colours[i]);
+    const at = (row * width + i) * 4;
+    into[at] = n >> 16;
+    into[at + 1] = (n >> 8) & 255;
+    into[at + 2] = n & 255;
+    into[at + 3] = alpha;
+  }
 }
 
 /** @param {WebGL2RenderingContext} gl */

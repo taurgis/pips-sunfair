@@ -65,6 +65,21 @@ export function createShapes(gl, source) {
   }
 
   /**
+   * One size of one shape into the two pictures. A function of its own: what `pointsOf` waits for is then only made when
+   * a size is brought, not each time `size` is asked.
+   */
+  function bring(entry, lod) {
+    const [pointsAt, count, cornersAt, used] = entry.lods[lod];
+    const blocks = Math.ceil(used / 3 / BLOCK);
+    return {
+      points: points.add(count, () => pointsOf(entry.data, pointsAt, count)),
+      from: corners.add(blocks * BLOCK * 3, () => cornersOf(entry.data, cornersAt, used)) / (BLOCK * 3),
+      blocks,
+      triangles: used / 3,
+    };
+  }
+
+  /**
    * Where the shapes of the models of a loaded set lie (`SetSheet.shapes`). A model that was not found before is tried again.
    * @param {{ file: string, at: Record<string, [number, number]> }} [shapes]
    */
@@ -115,20 +130,7 @@ export function createShapes(gl, source) {
       return file?.head?.shapes[name]?.head ?? null;
     },
     /** Where size `lod` of a shape lies: `from` its first block and how many `blocks`, and the texel of its `points`. */
-    size(entry, lod) {
-      let size = entry.sizes[lod];
-      if (!size) {
-        const [pointsAt, count, cornersAt, used] = entry.lods[lod];
-        const blocks = Math.ceil(used / 3 / BLOCK);
-        size = entry.sizes[lod] = {
-          points: points.add(count, () => pointsOf(entry.data, pointsAt, count)),
-          from: corners.add(blocks * BLOCK * 3, () => cornersOf(entry.data, cornersAt, used)) / (BLOCK * 3),
-          blocks,
-          triangles: used / 3,
-        };
-      }
-      return size;
-    },
+    size: (entry, lod) => (entry.sizes[lod] ??= bring(entry, lod)),
     /** The two pictures, to bind. */
     get textures() {
       return { points: points.texture, corners: corners.texture };

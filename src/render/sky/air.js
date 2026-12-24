@@ -23,7 +23,7 @@ export function shimmer(specks, paths, t, seconds) {
   const every = Math.max(1, paths.length / SPOTS);
   for (let i = 0; i < paths.length; i += every) {
     const k = i | 0;
-    const [x, y] = paths[k];
+    const { 0: x, 1: y } = paths[k];
     const turn = seconds * 0.3 + rnd(k, 1, 71);
     const p = turn - Math.floor(turn);
     const lap = Math.floor(turn) % 53;
@@ -39,7 +39,7 @@ export function shimmer(specks, paths, t, seconds) {
 }
 
 /**
- * @param {Specks} specks @param {[number, number][]} puddles middles of the puddles on paths
+ * @param {Specks} specks @param {number[][]} puddles middles of the puddles on paths
  * @param {number} wet 0 to 1 @param {number} rain @param {number} seconds
  */
 export function glints(specks, puddles, wet, rain, seconds) {

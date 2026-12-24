@@ -33,7 +33,8 @@ function pathsOf(input) {
   for (const [tile, from, to] of input.paths) if (open(tile)) paths.push([tile, from, to]);
   return paths.map(([tile, from, to]) => {
     const [x, y] = xyOf(tile);
-    return { x, y, from, to, puddle: puddleTile(x, y) };
+    // The corner and the middle, made once: the lists below are filled with these again and again.
+    return { from, to, corner: /** @type {[number, number]} */ ([x, y]), water: puddleTile(x, y) ? [x + 0.5, y + 0.5] : null };
   });
 }
 
@@ -57,7 +58,10 @@ export function createSky(painter) {
   const forLight = { rain: 0, wet: 0 };
   const dry = weatherAt(null, 0);
   const shimmering = /** @type {[number, number][]} */ ([]);
-  const glinting = /** @type {[number, number][]} */ ([]);
+  const glinting = /** @type {number[][]} */ ([]);
+  /** The ticks between which the two lists hold. */
+  let since = 0;
+  let until = 0;
 
   /** @param {DayPlan} next */
   function take(next) {
@@ -65,20 +69,28 @@ export function createSky(painter) {
     const { input } = next;
     shower = showerOf(input);
     paths = pathsOf(input);
+    since = until = 0;
     rides = input.rides.filter((ride) => RIDES[ride.kind])
       .map((ride) => [ride.x + RIDES[ride.kind].cx, ride.y + RIDES[ride.kind].cy]);
     toCloud = input.island === 'free' ? null : cloudToOpen(input.open);
     awnings.take(input);
   }
 
-  /** The middles of the path tiles that are there at tick t: all for the warm air, those with water to glint. */
+  /** The path tiles that are there at tick t: all for the warm air, those with water to glint. Found anew when a path comes or goes. */
   function lying(t) {
+    if (t >= since && t < until) return;
+    since = -Infinity;
+    until = Infinity;
     shimmering.length = 0;
     glinting.length = 0;
-    for (const path of paths) {
-      if (t < path.from || t >= path.to) continue;
-      shimmering.push([path.x, path.y]);
-      if (path.puddle) glinting.push([path.x + 0.5, path.y + 0.5]);
+    for (const { from, to, corner, water } of paths) {
+      for (const edge of [from, to]) {
+        if (edge <= t) since = Math.max(since, edge);
+        else until = Math.min(until, edge);
+      }
+      if (t < from || t >= to) continue;
+      shimmering.push(corner);
+      if (water) glinting.push(water);
     }
   }
 
