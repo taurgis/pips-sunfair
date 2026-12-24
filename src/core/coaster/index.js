@@ -29,7 +29,7 @@ const TRIES = 60; // how many plain rounds are built before there is no room
 const SHORT = 20; // a stroke shorter than this many tiles is not followed
 
 /** The height of the lift that suits a line of this length. */
-const topFor = (line) => clamp(1.6 + lengthOf(line, true) / 15, TOP_MIN, TOP_MAX);
+const topFor = (line) => clamp(2.6 + lengthOf(line, true) / 20, 4, TOP_MAX);
 
 /** True when the brakes have their straight behind the station. */
 function roomBehind(station, field, straightIn) {
@@ -161,10 +161,11 @@ function answer(track, site) {
 /** When nothing follows the line: the plain round most like it that passes, wherever on the island that is. */
 function anywhere(line, field, high) {
   const wanted = nearest(topFor(line) * 4) / 4;
-  for (const look of [COARSE, FINE]) {
+  // first with a hill worth riding; where that finds no room, with the lowest
+  for (const [hill, look] of [wanted, TOP_MIN].flatMap((top) => [COARSE, FINE].map((look) => /** @type {const} */ ([top, look])))) {
     let tries = 0;
     field.setHome(null);
-    for (const { station, shape, way } of plainRounds(line, field, wanted, look)) {
+    for (const { station, shape, way } of plainRounds(line, field, hill, look)) {
       if (tries >= TRIES) break;
       field.setHome(station);
       if (!field.site.lot(station.x, station.y)) continue;
