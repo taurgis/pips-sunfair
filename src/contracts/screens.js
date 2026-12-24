@@ -75,6 +75,61 @@
  * }} Reader
  */
 
+/* ------------------------------------------------------- the screens around the park */
+
+/** The device's own way to install the game (`platform/install.js`). */
+/** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
+/**
+ * What `ui/settings/` asks of `app/`. `getSave` is read on every redraw, `onChange` applies and
+ * stores a patch at once. `onImport` answers 'ok', 'invalid' or 'storage_failed'. `privacyPage`
+ * is the address of the privacy page, absent or '' while there is none: then no link is shown.
+ * @typedef {{
+ *   getSave(): Record<string, any>, onChange(patch: Record<string, any>): void, onReset(): void,
+ *   onExport(): string, onImport(text: string): 'ok'|'invalid'|'storage_failed', storageWorks(): boolean,
+ *   hasVoice(): boolean, onVoices(listener: () => void): void, onSfx(name: string): void,
+ *   installWay(): InstallWay, offlineReady(): boolean, onInstall(): void, onInstallChange(listener: () => void): void,
+ *   crashAvailable(): boolean, privacyPage?(): string, onExtraTime(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void, onClose(): void,
+ * }} SettingsCallbacks
+ */
+/** Made by `ui/settings/`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`. */
+/** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
+/** What `ui/prompts/` asks of `app/`. */
+/**
+ * @typedef {{
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onReadAloud(text: string): void, canReadAloud(): boolean, privacyPage?(): string,
+ * }} PromptCallbacks
+ */
+/**
+ * Made by `ui/prompts/`: what lies over the start screen. `tired`: today's time is up; `onMoreTime` leads to
+ * the sum. `added`: more time was given. `askGrownUp` runs `onPass` only after the right answer.
+ * @typedef {{
+ *   askGrownUp(onPass: () => void): void, tired(actions: { onMoreTime(): void }): void,
+ *   added(actions: { onPlay(): void }): void, crash(answers?: { onGrownups(): void, onNo(): void }): void,
+ * }} Prompts
+ */
+
+/* ------------------------------------------------------- start screen and album */
+
+/** `islands`: which of the three holds a park. `onPlay`: the island that was tapped, and whether its free island. */
+/**
+ * @typedef {{
+ *   getState(): { islands: boolean[], last: number, muted: boolean, soundChosen: boolean, updateReady: boolean },
+ *   onPlay(island: number, free: boolean): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
+ *   onUpdate(): void, onSfx(name: string): void, onLayer(kind: string, onBack: () => void): () => void,
+ * }} HomeCallbacks
+ */
+/** Made by `ui/home/`: `createHome(root, callbacks)`. */
+/** @typedef {{ open(): void, close(): void, refresh(): void }} HomeUi */
+/** Made by `ui/album/`: `createAlbum(root, callbacks)`. `picture`: a data URL, '' while there is none. */
+/**
+ * @typedef {{
+ *   onShow(id: string): void, onRemove(id: string): void, onLayer(kind: string, onBack: () => void): () => void, onClose(): void,
+ * }} AlbumCallbacks
+ */
+/** @typedef {{ open(photos: { id: string, day: number, t: Tick, picture: string }[]): void, close(): void }} AlbumUi */
+
 /* ------------------------------------------------------------------------ the save */
 
 /** A photo leads back to the moment: the day, and the park as it was then. Its picture lies in IndexedDB. */

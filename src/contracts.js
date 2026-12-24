@@ -240,5 +240,21 @@
 /** @typedef {import('./contracts/screens.js').Reader} Reader */
 /** @typedef {import('./contracts/screens.js').Save} Save */
 /** @typedef {import('./contracts/screens.js').Snapshot} Snapshot */
+/** @typedef {import('./contracts/screens.js').InstallWay} InstallWay */
+/** @typedef {import('./contracts/screens.js').SettingsCallbacks} SettingsCallbacks */
+/** @typedef {import('./contracts/screens.js').Screen} Screen */
+/** @typedef {import('./contracts/screens.js').PromptCallbacks} PromptCallbacks */
+/** @typedef {import('./contracts/screens.js').Prompts} Prompts */
+/** @typedef {import('./contracts/screens.js').HomeCallbacks} HomeCallbacks */
+/** @typedef {import('./contracts/screens.js').HomeUi} HomeUi */
+/** @typedef {import('./contracts/screens.js').AlbumCallbacks} AlbumCallbacks */
+/** @typedef {import('./contracts/screens.js').AlbumUi} AlbumUi */
+/** @typedef {import('./contracts/screens.js').PlayCallbacks} PlayCallbacks */
+/** @typedef {import('./contracts/screens.js').FingerCallbacks} FingerCallbacks */
+/** @typedef {import('./contracts/screens.js').EveningCard} EveningCard */
+/** @typedef {import('./contracts/screens.js').StripItem} StripItem */
+/** @typedef {import('./contracts/screens.js').Tab} Tab */
+/** @typedef {import('./contracts/screens.js').Line} Line */
+/** @typedef {import('./contracts/screens.js').IslandSave} IslandSave */
 
 export {};
