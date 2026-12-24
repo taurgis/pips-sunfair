@@ -7,9 +7,13 @@ import { readShape } from '../../../tools/bake/shapes.mjs';
 import { shelves } from '../../../tools/pack/shelves.mjs';
 import { bakedSets, bytesOf, sheetsOf } from '../../../tools/pack/sheets.mjs';
 import { root } from '../../helpers/files.mjs';
+import { partOnly } from '../../helpers/part.mjs';
 
 const MB = 1048576;
-const sets = bakedSets(join(root, 'art/baked'));
+const all = bakedSets(join(root, 'art/baked'));
+// Packing every set takes ten seconds: `npm run quick` packs these only, and verify all.
+const SOME = ['common', 'meadow', 'garden', 'pip', 'coaster', 'elephant-asleep'];
+const sets = partOnly(import.meta.url) ? new Map([...all].filter(([set]) => SOME.includes(set))) : all;
 const sheets = new Map([...sets].map(([set, baked]) => [set, sheetsOf(set, baked)]));
 const size = (set) => bytesOf(sheets.get(set)?.sheet ?? { pages: [], shades: [] }) / MB;
 

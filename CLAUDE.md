@@ -42,7 +42,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 
 ## Pushing to `develop`
 Several packages push at the same time, and nobody waits in a queue. Work in your own clone:
-1. Commit only files your package owns. Name them in `git add`; do not use `git add -A`. The hook runs `npm run quick`: lint, types, dead code and the tests of what you changed, in about a minute.
+1. Commit only files your package owns. Name them in `git add`; do not use `git add -A`. The hook runs `npm run quick`: lint, types, dead code and the tests of what you changed, in about a minute. Of a test file that takes over ten seconds it runs only a part, unless what that file measures changed (`LONG` in `tools/quick.mjs`; a new one goes in there). `npm run verify` and GitHub run all of it.
 2. Before the push that finishes something: `npm run verify`, once.
 3. `git fetch origin develop && git rebase origin/develop`, then `npm run quick`. Not everything again: GitHub does that.
 4. `git push origin HEAD:develop`. If it is rejected, someone was first: only step 3 again.

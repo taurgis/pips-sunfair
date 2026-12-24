@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { createPark, packPark, readPark } from '../../../src/core/park/index.js';
 import { giveGift } from '../../../src/core/park/gifts.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
+import { partOnly } from '../../helpers/part.mjs';
 import { chance, newState, randomAsk, richState } from './parks.js';
 
-const PARKS = 50;
+/** `npm run quick` takes fewer parks: half of them new, half rich, as in all of them. */
+const PARKS = partOnly(import.meta.url) ? 8 : 50;
 const DAYS = 20;
 const ASKS = 10;
 const GIFT = 'teacups';
@@ -126,5 +128,5 @@ test(`${PARKS * DAYS} days with asks, undos and saving: never two of a gift, the
       assert.ok(park.state.cart >= cart && park.state.cart <= Math.max(cart, Math.min(cart + 2, room)), `${where()}: the morning's cart`);
     }
   }
-  assert.ok(put > 200 && taken > 100 && moved > 30, `${put} put down, ${taken} taken away, ${moved} moved`);
+  assert.ok(put > 4 * PARKS && taken > 2 * PARKS && moved > 0.6 * PARKS, `${put} put down, ${taken} taken away, ${moved} moved`);
 });

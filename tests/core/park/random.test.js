@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import { createPark, packPark, readPark } from '../../../src/core/park/index.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
+import { partOnly } from '../../helpers/part.mjs';
 import { chance, lowTrackState, newState, randomAsk, richState, sketchPark } from './parks.js';
 
 const PARKS = 100;
 const STEPS = 100;
+const PART = partOnly(import.meta.url);
+/** The parks, by number. `npm run quick` takes three of each kind of start: new, rich, free, low track, sketch. */
+const NUMBERS = PART ? [0, 1, 2, 3, 4, 7, 8, 9, 12, 17, 18, 19, 27, 28, 29] : Array.from({ length: PARKS }, (_, n) => n);
+/** And of the parks for the sun: the first five have each of the three kinds. */
+const SUNS = PART ? 5 : 30;
 
 /** Every stretch of the day on every tile: nothing may be in two things at once, and no low track over a path. */
 function overlap({ state, world }) {
@@ -56,12 +62,12 @@ function benchHolds(park) {
   return park.state.island !== 'home' || busy <= all;
 }
 
-test(`${PARKS * STEPS} asks and undos on ${PARKS} parks`, () => {
+test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () => {
   let asks = 0;
   let done = 0;
   let undone = 0;
   let spent = 0;
-  for (let n = 0; n < PARKS; n++) {
+  for (const n of NUMBERS) {
     const pick = chance(n);
     let start = n % 4 === 0 ? newState() : richState();
     if (n % 10 === 9) start = newState('free');
@@ -104,13 +110,14 @@ test(`${PARKS * STEPS} asks and undos on ${PARKS} parks`, () => {
     assert.equal(packPark(readPark(text)), text, `park ${n}: comes back the same`);
     assert.deepEqual(createPark(readPark(text)).dayInput(), park.dayInput(), `park ${n}: and gives the same day`);
   }
-  assert.ok(done > 2500 && undone > 500, `${done} done, ${undone} undone`);
-  // can and ask together, processor time. Only here: GitHub's machines are slower and busier.
-  if (!process.env.CI) assert.ok(spent / 1000 / asks < 8, `${spent / 1000 / asks} ms for can and ask`);
+  assert.ok(done > 25 * NUMBERS.length && undone > 5 * NUMBERS.length, `${done} done, ${undone} undone`);
+  // can and ask together, processor time. Not on GitHub, whose machines are slower and busier, and not over a part
+  // of the parks: their few asks come to 6 ms where all of them come to 4.5.
+  if (!process.env.CI && !PART) assert.ok(spent / 1000 / asks < 8, `${spent / 1000 / asks} ms for can and ask`);
 });
 
 test('the sun let go anywhere keeps the park whole', () => {
-  for (let n = 0; n < 30; n++) {
+  for (let n = 0; n < SUNS; n++) {
     const pick = chance(1000 + n);
     const park = createPark([richState(), sketchPark().state, lowTrackState()][n % 3]);
     for (let step = 0; step < 80; step++) {

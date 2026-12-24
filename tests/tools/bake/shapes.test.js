@@ -6,6 +6,7 @@ import { bake } from '../../../tools/bake/one.mjs';
 import { limitsOf, readShape } from '../../../tools/bake/shapes.mjs';
 import { simplify } from '../../../tools/bake/simplify.mjs';
 import { folder } from '../../../tools/bake/write.mjs';
+import { partOnly } from '../../helpers/part.mjs';
 
 const models = await loadModels();
 
@@ -56,11 +57,12 @@ test('every shape has three sizes within the limits of its model, with good poin
 });
 
 test('the shapes in the repository are what a bake makes now, and the parts have their numbers', () => {
-  for (const name of ['rabbit', 'pip', 'bench']) {
-    const model = models.get(name);
-    assert.ok(bake(model).shape.equals(readFileSync(`${folder(model)}/${name}.shape.bin`)), name);
+  const committed = (name) => readFileSync(`${folder(models.get(name))}/${name}.shape.bin`);
+  // The rabbit alone takes ten seconds: `npm run quick` leaves its bake to verify and reads the committed file.
+  for (const name of partOnly(import.meta.url) ? ['pip', 'bench'] : ['rabbit', 'pip', 'bench']) {
+    assert.ok(bake(models.get(name)).shape.equals(committed(name)), name);
   }
-  const { head, data } = readShape(bake(models.get('rabbit')).shape);
+  const { head, data } = readShape(committed('rabbit'));
   const [from, count] = head.shapes['0.stand'].lods[0];
   const parts = new Set(Array.from({ length: count }, (_, i) => data.readUInt8(from + i * 12 + 6)));
   assert.deepEqual([...parts].sort(), [0, 1, 2]);

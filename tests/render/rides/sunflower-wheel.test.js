@@ -9,12 +9,18 @@ import { INK } from '../../../art/kit/index.js';
 import { takeApart } from '../../../tools/bake/triangles.mjs';
 import { RIDES } from '../../../src/shared/catalog/rides/index.js';
 import { GET_OFF, GET_ON, lotOf } from '../../../src/render/rides/form.js';
+import { partOnly } from '../../helpers/part.mjs';
 import { cut, models, moved, rolled, solid, triangles } from './sunflower-wheel-shapes.js';
 
 const spec = RIDES['sunflower-wheel'];
 const TAU = Math.PI * 2;
 const ANIMALS = ['rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
 const KINDS = ANIMALS.flatMap((animal) => [0, 1, 2].map((hat) => ({ animal, hat })));
+const PART = partOnly(import.meta.url);
+/** Who is tried side by side. `npm run quick` takes every animal once, with one of the hats. */
+const PAIRS = PART ? KINDS.filter((_, i) => i % 3 === Math.floor(i / 3) % 3) : KINDS;
+/** Ticks from one look at whoever walks to the next. */
+const LOOK = PART ? 2.5 : 0.5;
 /** The deck and the grass are walked on: a shape lifted by this much may not cut anything. */
 const LIFT = 0.012;
 
@@ -129,10 +135,10 @@ test('every visitor sits in the gondola without cutting it, its doors, its roof 
       assert.equal(cut(sitter(kind, s, [dx, dh, dy]), around), null, `${kind.animal} hat ${kind.hat} on seat ${s}`);
     }
   }
-  for (const first of KINDS) {
+  for (const first of PAIRS) {
     const [dx, dh, dy] = SEATS[0];
     const one = solid(sitter(first, 0, [dx, dh, dy]));
-    for (const second of KINDS) {
+    for (const second of PAIRS) {
       const [ex, eh, ey] = SEATS[1];
       assert.equal(cut(sitter(second, 1, [ex, eh, ey]), one), null, `${first.animal} and ${second.animal}`);
     }
@@ -228,8 +234,8 @@ test('whoever walks to a seat or away from it passes through nothing', () => {
   const start = 2 * spec.seats + GET_ON;
   const end = round.to - GET_OFF;
   const times = [];
-  for (let t = 1; t <= start; t += 0.5) times.push(t);
-  for (let t = end; t <= round.to + spec.seats; t += 0.5) times.push(t);
+  for (let t = 1; t <= start; t += LOOK) times.push(t);
+  for (let t = end; t <= round.to + spec.seats; t += LOOK) times.push(t);
   for (const t of times) {
     const walkers = [];
     const sitting = [];

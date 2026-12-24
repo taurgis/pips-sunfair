@@ -12,10 +12,13 @@ import { createGiants } from '../../../src/render/giants/index.js';
 import { SLIDE, TOWER, elephant, movesOf } from '../../../src/render/rides/elephant.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import RIDE from '../../../src/shared/catalog/rides/elephant.js';
+import { partOnly } from '../../helpers/part.mjs';
 
 const TAU = Math.PI * 2;
 /** Pixels of a tile at normal zoom. */
 const ZOOM = 32;
+/** Ticks from one look at the stairs and the slide to the next: `npm run quick` looks less often. */
+const LOOK = partOnly(import.meta.url) ? 2.5 : 0.5;
 const points = new Map();
 /** Some points of the skin of a piece, in its own measures. */
 function skin(shape) {
@@ -133,7 +136,7 @@ test('nobody who walks, sits or slides goes through her', () => {
 test('the stairs and the slide stand clear of her, also while she sways', () => {
   const lines = [SLIDE, [[TOWER.x, TOWER.foot, 0], [TOWER.x, TOWER.top, TOWER.floor]]].flatMap((line) => line.slice(1).flatMap((to, i) =>
     Array.from({ length: 12 }, (_, j) => to.map((v, k) => line[i][k] + (v - line[i][k]) * (j / 11)))));
-  for (let t = 0; t <= full.to; t += 0.5) {
+  for (let t = 0; t <= full.to; t += LOOK) {
     const near = herAt(t).find(([px, ph, py]) => lines.some(([x, y, h]) => Math.hypot(px - x, py - y) < 0.29 && Math.abs(ph - h) < 0.2));
     assert.equal(near, undefined, `she is at ${near?.map((v) => v.toFixed(2))} at tick ${t}`);
   }

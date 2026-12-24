@@ -12,8 +12,11 @@ import { addTrain, createPartList, crossingTimes, seatOf } from '../../../src/re
 import { gatesOf, layRails } from '../../../src/render/trains/track.js';
 import { createTris } from '../../../src/render/trains/tris.js';
 import { RAIL } from '../../../src/render/trains/way.js';
+import { partOnly } from '../../helpers/part.mjs';
 
 const models = await loadModels();
+/** `npm run quick` looks at fewer places of the loop, and at one look of each rider against the basket. */
+const PART = partOnly(import.meta.url);
 const ANIMALS = ['rabbit', 'duck', 'hedgehog', 'mouse', 'mole', 'penguin'];
 const RAILWAYS = Object.entries(SAMPLES).map(([name, sample]) => {
   const rails = readTrain(sample.train, new Set(sample.paths));
@@ -86,7 +89,7 @@ const shapeAt = (part, size) => put(bakedShape(models.get(part.model), part.fram
 
 test('the units never touch each other, also in the tightest bend', () => {
   for (const railway of RAILWAYS) {
-    for (const t of ticks.filter((_, i) => i % 4 === 0)) {
+    for (const t of ticks.filter((_, i) => i % (PART ? 16 : 4) === 0)) {
       const { parts, units } = partsAt(railway, t);
       // Above the couplings, which reach the unit before on purpose.
       const bodies = units.map((i) => surfaceOf(shapeAt(parts[i], 1)).filter((_, k, all) => all[k - (k % 3) + 1] > RAIL + 0.24));
@@ -128,7 +131,7 @@ test('twelve riders touch neither each other nor their basket', () => {
   });
   for (const [x, z] of seats) {
     for (const looks of bodies) {
-      for (const points of looks) {
+      for (const points of PART ? looks.slice(0, 1) : looks) {
         const placed = shifted(points, x, TRAIN.basket.bench, z).filter((_, i, all) => all[i - (i % 3) + 1] > TRAIN.basket.bench + 0.03);
         assert.ok(gap(placed, basket) > 0.008, `somebody at ${x.toFixed(2)}, ${z.toFixed(2)} is in the basket`);
       }

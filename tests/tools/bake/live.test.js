@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ball, group, look, mesh, nub, rod } from '../../../art/kit/index.js';
 import { loadModels } from '../../../tools/bake/models.mjs';
 import { bake, sourceOf } from '../../../tools/bake/one.mjs';
 import { readShape } from '../../../tools/bake/shapes.mjs';
-import { endsOf } from '../../../tools/bake/write.mjs';
+import { endsOf, folder } from '../../../tools/bake/write.mjs';
 import { sheetsOf } from '../../../tools/pack/sheets.mjs';
+import { partOnly } from '../../helpers/part.mjs';
 
 /** A small horse on a pole, as a ride would move it. */
 const horse = () =>
@@ -72,7 +74,9 @@ test('eyes are still there at every size', () => {
 });
 
 test('a body says where its hat goes, and keeps enough triangles for its ears and paws', async () => {
-  const { head } = readShape(bake((await loadModels()).get('rabbit')).shape);
+  const rabbit = (await loadModels()).get('rabbit');
+  // Baking it takes ten seconds: `npm run quick` reads the committed file, which shapes.test.js holds equal to a bake.
+  const { head } = readShape(partOnly(import.meta.url) ? readFileSync(`${folder(rabbit)}/rabbit.shape.bin`) : bake(rabbit).shape);
   for (const [key, shape] of Object.entries(head.shapes)) {
     assert.equal(shape.head.length, 4, key);
     assert.ok(shape.lods[1][3] / 3 >= 290, `${key}: ${shape.lods[1][3] / 3}`);

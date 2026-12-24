@@ -7,8 +7,11 @@ import { HEIGHT_PX } from '../../../src/shared/iso.js';
 import { STRADDLE } from '../../../src/shared/seats.js';
 import { cubes, gap, gapToPole, into, surfaceOf } from '../../../tools/ride-sheet/measure.mjs';
 import { put, shapeOf, shapesOf } from '../../../tools/ride-sheet/scene.mjs';
+import { partOnly } from '../../helpers/part.mjs';
 
 const ride = await shapesOf('carousel');
+/** Ticks from one look at whoever walks to the next: `npm run quick` looks less often. */
+const LOOK = partOnly(import.meta.url) ? 2.5 : 0.5;
 const HORSES = 6;
 /** The radius of the brass pole with its twist, and of the drum in the middle. */
 const POLE = STRADDLE.pole * 0.75 + 0.008;
@@ -107,7 +110,7 @@ test('the horses stay off the floor, and neighbours are never high together', ()
 });
 
 /**
- * Every half tick of getting on and off: who walks touches nobody and nothing. The one exception is the chariot for
+ * Every half tick of getting on and off (`LOOK`): who walks touches nobody and nothing. The one exception is the chariot for
  * its own two, close to their seat: they step over its low side to get in.
  */
 function walking(from, to) {
@@ -116,7 +119,7 @@ function walking(from, to) {
   const fixed = cubes(without.concat(surfaceOf(partAt(mounts.find((p) => /chariot/.test(p.model))))));
   const open = cubes(without);
   const chariot = [6, 7].map((n) => ride.show.carry(n, ride.show.time(ride.round, from), from).slice(0, 2));
-  for (let t = from; t <= to; t += 0.5) {
+  for (let t = from; t <= to; t += LOOK) {
     const bodies = Array.from({ length: 8 }, (_, n) => ride.body(n, t)).map((b) => b && { ...b, points: surfaceOf(b.figure) });
     bodies.forEach((one, n) => {
       if (!one?.walking) return;
