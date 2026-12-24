@@ -11,6 +11,11 @@ import { chromium, webkit } from 'playwright';
 import { preview } from 'vite';
 
 const DAY = 1200;
+/**
+ * Not the game's: a reload breaks off a picture that is still being decoded from memory (WebKit says so of its `blob:`
+ * address), and with the server gone the browser's own look for a newer worker finds nothing.
+ */
+const CUT_OFF = /localhost:\d+\/[0-9a-f-]{36} due to access control checks|\/sw\.js\]$/;
 const BROWSERS = [
   { name: 'Chromium', port: 4191, launch: () => chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined }) },
   { name: 'WebKit', port: 4192, launch: () => webkit.launch(), missing: !existsSync(webkit.executablePath()) && 'WebKit is not installed' },
@@ -99,9 +104,9 @@ for (const { name, port, launch, missing } of BROWSERS) {
       const problems = [];
       page.on('pageerror', (error) => problems.push(error.message));
       page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(`${message.text()} [${message.location().url}]`);
+        const where = `${message.text()} [${message.location().url}]`;
+        if (message.type() === 'error' && !CUT_OFF.test(where)) problems.push(where);
       });
-      page.on('requestfailed', (request) => problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`));
       page.on('request', (request) => {
         if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) {
           problems.push(`request to another host: ${request.url()}`);

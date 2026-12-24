@@ -7,9 +7,10 @@ import { LETTERS_FROM } from '../shared/first-days.js';
 
 /**
  * @param {Desk} desk
- * @param {{ dayDone(): 'limit'|'break'|null, onLimit(): void }} hooks a day is never stopped halfway
+ * @param {{ dayDone(): 'limit'|'break'|null, onLimit(): void, onCard?(): void }} hooks a day is never stopped halfway.
+ *   `onCard`: the card is about to show, and nothing else may lie over it
  */
-export function createEvening(desk, { dayDone, onLimit }) {
+export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
   /** @type {import('../contracts.js').EveningCard|null} */
   let card = null;
 
@@ -44,6 +45,7 @@ export function createEvening(desk, { dayDone, onLimit }) {
         letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
       };
       desk.hush();
+      onCard();
       desk.ui.evening(card);
       desk.say(card.letters.length > 1 ? 'letters' : 'evening');
       desk.audio.sfx('evening');

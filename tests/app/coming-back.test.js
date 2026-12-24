@@ -104,3 +104,15 @@ test('the picture of a park is there at once for the start screen, and goes with
   assert.equal(await pictures.of(1), null);
   assert.equal(new Set(PARK_PICTURES).size, 3);
 });
+
+test('who is walking along when the day ends lets go, so that nothing lies over the letters', async () => {
+  const park = openGame();
+  await park.open();
+  await rideAt(park, 0);
+  park.hooks.ui.onFollow(3);
+  assert.ok(park.last('ui', 'buttons')[0].includes('follow'));
+  park.hooks.ui.onSun(DAY_TICKS, 'start');
+  park.hooks.ui.onSun(DAY_TICKS, 'end');
+  assert.equal(park.last('ui', 'guest')[0], null);
+  assert.ok(park.last('ui', 'evening')[0]);
+});
