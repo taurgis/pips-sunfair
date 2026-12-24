@@ -9,6 +9,8 @@ Status: done, except that no track of a real finger was recorded (sections 2 and
 - A tap picks up. A long press brings a bin; a second tap takes away. A long press that goes on into a drag carries.
 - A finger that slides onto a button or off the park puts nothing down. What was picked up stays in the hand.
 - Flowers, trees and other things without end stay chosen for the next one. A ride or stall does not.
+- What is about to be put down shows whole, picked out, with a light and dark edge round the tiles it will take.
+  Where it does not fit it shows half, and the edge is broken and crossed: told apart by shape, in grey too.
 - With the keyboard a marker walks over the tiles: Enter puts down or picks up, Delete asks to throw away, Escape lets go.
 - While a finger builds, the sun stands still.
 
@@ -55,6 +57,9 @@ Nothing was copied from another repository.
   cannot yet build green, paths or coasters.
 - **PK** (`app/game.js`): FI changed the finger calls there, with the coordinator's yes, only passing on to
   `building.js`. `peek().rides` and `.things` also count what was taken away today.
+- **PK** (`render/park/rides.js`, `index.js`): FI changed how the preview is drawn, with the coordinator's yes. The
+  still picture of a ride holds nothing that turns, so a carousel about to be put down was only its floor and pole.
+  `rides.hold` now draws it like one that stands there.
 - **PK** (`render/park/hit.js`): a ride or thing that was taken away today is still hit. Building passes over it.
 - **CR:** a stroke in the coaster tab already asks `{ do: 'track' }`. Pulling a hill (`high`) has no gesture yet.
 - **ON:** painting and themes have no gesture here either. A word from Pip at the first thing picked up may help.

@@ -68,8 +68,16 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     desk.fingers.mode(chosen || held || doomed ? 'place' : drawing() ? 'draw' : 'look');
   }
 
+  /** The picture of what comes, and the edge of the tiles that it takes. */
   function showGhost(kind, x, y, fits) {
     desk.view.ghost({ kind, x, y, fits });
+    const [w, h] = sizeOf(kind);
+    marks.lot(() => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([u, v]) => desk.painter.toScreen(u, v)), fits);
+  }
+
+  function dark() {
+    desk.view.ghost(null);
+    marks.lot();
   }
 
   /** What is picked up, lit where it stands. */
@@ -136,7 +144,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     lit = null;
     keyboard.forget();
     marks.bin();
-    desk.view.ghost(null);
+    dark();
     setMode();
     resume();
   }
@@ -159,13 +167,13 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     const what = lit.ask;
     if (!ask(what)) {
       // It stays in the hand, so that another place can be tried.
-      desk.view.ghost(null);
+      dark();
       lit = null;
       lightHeld();
       offerFriend(what);
       return;
     }
-    desk.view.ghost(null);
+    dark();
     lit = null;
     // Flowers, trees and the like are without end: they stay in the hand for the next one.
     if (moving) drop();
@@ -264,7 +272,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       desk.view.ghost({ line: /** @type {[number, number][]} */ (line) });
       return;
     }
-    desk.view.ghost(null);
+    dark();
     if (!path) ask({ do: 'track', line: /** @type {[number, number][]} */ (line) });
     else if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
     resume();
@@ -360,7 +368,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     key: (name) => keyboard.key(name),
     /** The view was pushed, a second finger landed or a finger slid away: nothing stays lit under it. */
     cancel() {
-      desk.view.ghost(null);
+      dark();
       lit = null;
       keyboard.hide();
       keyboard.forget();

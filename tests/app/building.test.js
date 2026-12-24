@@ -257,3 +257,16 @@ test('while the sun runs, between two ticks, what is put down and taken away can
   site.building.undo();
   assert.ok(readBack());
 });
+
+test('the tiles that would be taken are edged while the place is lit, and only then', () => {
+  const site = openSite();
+  site.building.tab('rides');
+  site.building.item('carousel');
+  const finger = site.glass.finger(1).down(...site.screen(24, 46));
+  const { at, fits } = site.marks.shown.lot;
+  const { x, y } = site.ghost;
+  assert.equal(fits, site.ghost.fits);
+  assert.deepEqual(at(), [[x, y], [x + 3, y], [x + 3, y + 4], [x, y + 4]].map(([u, v]) => site.screen(u, v)));
+  finger.up();
+  assert.equal(site.marks.shown.lot, null);
+});

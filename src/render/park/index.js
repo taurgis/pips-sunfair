@@ -24,6 +24,7 @@ const ALWAYS = ['booth-friend', 'balloons', 'carried', 'pip', 'rabbit', 'hedgeho
 /** Bits of `how`: a ghost. */
 const GHOST = 16;
 const PICKED = 2;
+const NO_SHADOW = 8;
 /** The bit of `how` for what moves a little in the wind, and the versions of a thing (`BakedModel.frames`). */
 const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
@@ -136,11 +137,11 @@ export function createParkView(painter, { sound } = {}) {
 
   function drawGhost() {
     if (!ghost || 'line' in ghost) return;
-    const ride = RIDES[ghost.kind];
+    // Where it fits it is there for sure: whole, picked out and without a shadow. Where not, half away.
+    const how = ghost.fits ? PICKED | NO_SHADOW : GHOST;
+    if (rides.hold(ghost.kind, ghost.x, ghost.y, how, calmNow)) return;
     const id = painter.id(ghost.kind, 'e');
-    if (!id) return;
-    const how = GHOST | (ghost.fits ? PICKED : 0);
-    painter.put(id, ghost.x + (ride?.cx ?? 0.5), 0, ghost.y + (ride?.cy ?? 0.5), 0.5, how, 0);
+    if (id) painter.put(id, ghost.x + 0.5, 0, ghost.y + 0.5, 0.5, how, 0);
   }
 
   let together = new Float32Array(0);

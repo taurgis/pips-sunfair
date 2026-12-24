@@ -40,7 +40,8 @@ export function openSite() {
     said: /** @type {{ line: any, options: any }[]} */ ([]),
     sun: { running: false, run(on) { this.running = on; } },
     marks: {
-      shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null) },
+      shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null), lot: /** @type {any} */ (null) },
+      lot(at, fits) { this.shown.lot = at ? { at, fits } : null; },
       cursor(at) { this.shown.cursor = at ?? null; },
       bin(what) { this.shown.bin = what ?? null; },
       dispose() {},

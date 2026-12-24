@@ -9,7 +9,8 @@
 /* The marker shows where the keyboard stands; a ring round the whole screen says nothing. */
 #scene:focus { outline: none; }
 
-.mark-cursor {
+.mark-cursor,
+.mark-lot {
   position: fixed;
   left: 0;
   top: 0;
@@ -17,6 +18,37 @@
   height: 100%;
   pointer-events: none;
   overflow: visible;
+}
+
+/* A light edge on a dark one, so that it shows on grass and on paving, by day and by lamp light. */
+.mark-lot polygon,
+.mark-lot path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mark-lot-under {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+
+.mark-lot-edge {
+  stroke: var(--paper);
+  stroke-width: 4;
+}
+
+.mark-lot polygon.mark-lot-edge {
+  fill: rgb(255 251 241 / 30%);
+}
+
+/* Where it does not fit the shape says so too: broken, crossed and not filled. */
+.mark-lot--full polygon {
+  stroke-dasharray: 12 14;
+}
+
+.mark-lot--full polygon.mark-lot-edge {
+  fill: none;
 }
 
 .mark-cursor polygon {

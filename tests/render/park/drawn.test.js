@@ -160,3 +160,18 @@ test('putting something down moves nobody at that moment', () => {
   // Everybody who was there is where they were.
   for (const [x, y] of before) assert.ok(after.some(([u, v]) => Math.hypot(u - x, v - y) < 0.3), `somebody left [${x}, ${y}]`);
 });
+
+test('a ride that is about to be put down is drawn whole, with what turns', () => {
+  const draws = fakePainter();
+  const held = createRideDrawing(/** @type {any} */ (draws), /** @type {any} */ ({ of: (name) => MODELS.get(name) }));
+  // A coaster is a line that the child draws, not one thing to put down.
+  for (const kind of Object.keys(RIDES).filter((name) => MODELS.has(name))) {
+    draws.clear();
+    assert.equal(held.hold(kind, 10, 20, 2, false), true, kind);
+    assert.ok(draws.puts.length, `${kind} shows nothing`);
+    assert.ok(draws.puts.every((put) => put.how === 2), kind);
+    const turns = SHOWS[kind]?.parts(-1, -1, false, 0).filter((part) => part.live).length ?? 0;
+    assert.equal(draws.puts.filter((put) => put.live).length, turns, `${kind} without what turns`);
+  }
+  assert.equal(held.hold('pine', 10, 20, 2, false), false, 'what is no ride is left to the park view');
+});

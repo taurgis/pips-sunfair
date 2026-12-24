@@ -138,8 +138,27 @@ export function createRideDrawing(painter, models) {
     part.joins = undefined;
   }
 
+  /** The ride that is about to be put down, gathered like one that stands there. */
+  const held = { x: 0, y: 0, how: 0, paint: 0, list: [], count: 0, map: [] };
+
   return {
     show,
+    /**
+     * Puts a ride that is about to be put down, whole and at rest: what turns is not in its still picture.
+     * @param {string} kind @param {number} x @param {number} y its first tile
+     * @returns {boolean} false for a kind that is no ride
+     */
+    hold(kind, x, y, how, calm) {
+      const spec = RIDES[kind];
+      const look = spec && showOf(kind);
+      if (!look) return false;
+      Object.assign(held, { x: x + spec.cx, y: y + spec.cy, how, count: 0 });
+      const frame = look.frame(-1, -1, calm, 0);
+      if (frame) painter.put(painter.id(kind, frame), held.x, 0, held.y, 0.5, how, 0);
+      if (look.parts) gather(held, look.parts(-1, -1, calm, 0));
+      if (held.count) painter.live?.(held.x, held.y, how, 0, held.list, held.count);
+      return true;
+    },
     /**
      * Puts every ride that stands there at tick t.
      * @param {number} t @param {boolean} calm @param {number} [picked] id of the chosen one

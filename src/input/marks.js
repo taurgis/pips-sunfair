@@ -1,6 +1,6 @@
 /**
- * @file What fingers and keys need to see on top of the park: the marker of the keyboard, and the bin that asks
- * for the second tap. Both stay on their place in the park while the view moves.
+ * @file What fingers and keys need to see on top of the park: the tiles that a place will take, the marker of the
+ * keyboard, and the bin that asks for the second tap. All stay on their place in the park while the view moves.
  */
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -21,12 +21,37 @@ function drawing(path) {
   return svg;
 }
 
+const joined = (points) => points.map((point) => point.join(',')).join(' ');
+
+/** A point on the way from one to the other. */
+const between = ([x1, y1], [x2, y2], k) => [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k];
+
+/** The edge twice, dark under light, and the cross of a place where it does not fit. */
+function outline(node, [a, b, c, d]) {
+  // A slanting cross along the tiles: from corner to corner it would be an upright plus, like arrows to push with.
+  const [ab, bc, cd, da] = [between(a, b, 0.5), between(b, c, 0.5), between(c, d, 0.5), between(d, a, 0.5)];
+  const cross = [[ab, cd], [bc, da]].map(([from, to]) => `M${between(from, to, 0.22)}L${between(from, to, 0.78)}`).join('');
+  for (const part of node.children) {
+    if (part.tagName === 'path') part.setAttribute('d', cross);
+    else part.setAttribute('points', joined([a, b, c, d]));
+  }
+}
+
+/** A part of a mark: a shape with a class. */
+function shape(tag, name) {
+  const node = document.createElementNS(SVG, tag);
+  node.setAttribute('class', name);
+  return node;
+}
+
 /**
  * @param {() => HTMLElement|null|undefined} parent where the marks go: the play screen
  */
 export function createMarks(parent) {
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
   let cursor = null;
+  /** @type {{ node: Element, at: () => [number, number][] }|null} */
+  let lot = null;
   /** @type {{ node: HTMLElement, at: () => [number, number] }|null} */
   let bin = null;
   let frame = 0;
@@ -34,14 +59,15 @@ export function createMarks(parent) {
   /** Every frame while something shows: the view may be pushed or may follow somebody. */
   function follow() {
     frame = 0;
-    if (cursor) cursor.node.firstElementChild?.setAttribute('points', cursor.at().map((point) => point.join(',')).join(' '));
+    if (cursor) cursor.node.firstElementChild?.setAttribute('points', joined(cursor.at()));
+    if (lot) outline(lot.node, lot.at());
     if (bin) {
       const [x, y] = bin.at();
       const left = clamp(x, EDGE.side, window.innerWidth - EDGE.side);
       const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
       bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
     }
-    if (cursor || bin) frame = window.requestAnimationFrame(follow);
+    if (cursor || lot || bin) frame = window.requestAnimationFrame(follow);
   }
 
   function add(node) {
@@ -53,6 +79,26 @@ export function createMarks(parent) {
   }
 
   return {
+    /**
+     * The edge of the tiles that a ride or thing would take: whole where it fits, broken and crossed where not.
+     * Behind the buttons of the screen.
+     * @param {() => [number, number][]} [at] the four corners on the screen
+     * @param {boolean} [fits]
+     */
+    lot(at, fits = true) {
+      lot?.node.remove();
+      lot = null;
+      if (!at || !parent()?.prepend) return;
+      const node = shape('svg', fits ? 'mark-lot' : 'mark-lot mark-lot--full');
+      node.setAttribute('aria-hidden', 'true');
+      for (const name of ['mark-lot-under', 'mark-lot-edge']) {
+        node.append(shape('polygon', name));
+        if (!fits) node.append(shape('path', name));
+      }
+      lot = { node, at };
+      parent().prepend(node);
+      start();
+    },
     /** The keyboard stands on this tile, given by its corners on the screen. @param {() => [number, number][]} [at] */
     cursor(at) {
       cursor?.node.remove();
@@ -87,6 +133,7 @@ export function createMarks(parent) {
       start();
     },
     dispose() {
+      this.lot();
       this.cursor();
       this.bin();
       if (frame) window.cancelAnimationFrame(frame);
