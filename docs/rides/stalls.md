@@ -7,8 +7,15 @@ A stall has the same job as a ride: from far away you see what it is, from close
 - [Vending cart with canopy](https://www.webstaurantstore.com/cambro-kvc856c519-camkiosk-green-customizable-vending-cart-with-6-pan-wells-and-canopy/214KVC856CGN.html): bins in the worktop, a roof on posts. **For ice cream.**
 - Bins: at most [9 m apart, says a well-known story](https://trash-cans.com/blogs/news/disney-s-never-ending-battle-against-trash) told by a maker of bins, so not research.
 
+## Seen on photos
+- [A counter](https://flic.kr/p/8zhXCA): at the waist of a grown-up. Things hang along the edge of the roof, with lamps between them. The sign is as high as the opening.
+- [Lemons on the roof](https://flic.kr/p/aohADS): a bowl of giant lemons says it all without a word. So our big thing on the roof is what real ones do.
+- [Popcorn on a bicycle cart](https://flic.kr/p/kwK8FY) and [on two wheels](https://flic.kr/p/dYbrqH): one big umbrella, glass box, wheels as high as the counter.
+- [Round stall](https://flic.kr/p/cYBMu3): a scalloped awning all round and a low counter.
+- [Pictures of the food](https://flic.kr/p/rBfYSV): large pictures beside the window. That helps a child who cannot read.
+
 ## For every stall
-- **The counter is lower than the eyes of the smallest visitor:** at most 0.32 tile, with a step in front where it must be higher. Now it is 0.6.
+- **The counter is lower than the eyes of the smallest visitor:** at most 0.32 tile, which is lower than in reality, with a step in front where it must be higher. Now it is 0.6.
 - Four posts under the roof, or a back wall. The roof sticks out over whoever is waiting.
 - A friend of Pip behind the counter, seen to the waist. Closed: shutter down and lamp out, so also readable without colour.
 - The food itself lies on the counter. A door and crates at the back.
@@ -17,9 +24,12 @@ A stall has the same job as a ride: from far away you see what it is, from close
 | Stall | Outline | On the roof | What moves |
 |---|---|---|---|
 | Ice cream | cart with two big wheels, round striped canopy | cone with three scoops, leaning | the friend scoops, the cone turns slowly |
-| Drinks | round kiosk like a barrel or a lemon | cup with a straw, and a lemon slice | bubbles, a tap that drips |
+| Drinks | round kiosk like half a lemon | cup with a straw, and a lemon slice | bubbles, a tap that drips |
 | Chips | square cabin with a pointed roof and chimney | bag of chips | a puff of steam |
 | Toilet | small house with a pitched roof, **two doors**, basin at the side | none, a clear sign beside the door | door opens and closes, a lamp when taken |
+
+## Our drawing
+![Front and side with measurements in tiles](drawings/stalls.svg)
 
 ## Movement
 Handing over takes 2 s: the friend turns, bends, holds out, the visitor takes. Shutter up in the morning and down in the evening.

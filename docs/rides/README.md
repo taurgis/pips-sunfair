@@ -6,6 +6,8 @@ Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [
 How to read a sheet:
 - A number with a link was read on that page, most of them through a summary of the page. **Ours** marks a choice or an estimate of ours. Where no source was found, the sheet says so.
 - "Faults now" is about the models of the first pixel park, looked at from the front, side, back and the slanted view. Worst first.
+- "Seen on photos" lists the photos we looked at, all with a free licence (CC BY), and what only a photo shows. No photo was found of a basket on an elephant or a powered caterpillar train.
+- "Our drawing" is our own design with the main measurements. Where text and drawing differ, the drawing leads.
 - Photos are linked, never copied. We take the type of a ride, never the design, name or figure of one park or maker.
 
 ## Rules for every ride

@@ -6,8 +6,16 @@
 - [Zamperla Tea Cup 12](https://zamperla.com/product/tea-cup12): 14.5 m floor with four small floors of three cups. The floor turns 6.5 times a minute, the cups up to 16.
 - [Photos of the type](https://coasterpedia.net/wiki/Tea_Cup_(Zamperla_product)).
 
+## Seen on photos
+- [Pot on a pedestal](https://flic.kr/p/qMevTS): the pot stands high above the cups and has rows of lamps on it. [Another with railing and lamp posts](https://flic.kr/p/8BCsyt).
+- [Small travelling one](https://flic.kr/p/fLURYQ): cups on arms over a still ring, a parasol over each cup, the wheel at the height of the rim.
+- [The way in](https://flic.kr/p/n6Crr): a U-shaped opening in the cup, with a small door.
+- [Hands on the wheel](https://flic.kr/p/3bJrw8): the wheel is a flat plate as wide as a dinner plate. Everybody holds it.
+- Proportions: a cup is about 0.7 as high as wide and stands on a small foot. **The saucer turns with the cup** and is 1.25 to 1.5 times as wide; ours is 1.15, or three do not fit. The rim comes to the chest, so heads and shoulders show.
+- Colours: every cup its own colour with a white rim, white saucers.
+
 ## How a real one is built
-- **One big round floor turns.** In it are smaller floors, and the cups stand on those. Every cup is on its own bearing.
+- **One big round floor turns.** In it are smaller floors, and the cups stand on those. Every cup is on its own bearing. Small travelling ones have no full floor: the cups ride on arms over a ring that stands still. We keep the floor, because it shows better what turns.
 - In the middle of each cup is a fixed wheel. Riders pull on it and so turn their own cup.
 - The cup is a round bench with a door opening. The handle is only decoration.
 - The floor lies in a fixed ring at the same height, so you step straight on.
@@ -15,12 +23,16 @@
 ## Size
 | | Real, small | Ours |
 |---|---|---|
-| Across | 7.5 m | 2.7 tiles, 3.2 m |
-| Height | 3 m | 1.2 tiles, the pot 1.4 |
+| Across | 7.5 m | 3 tiles with the ring, the turning floor 2.76 |
+| Cup | | 1 tile across, 0.64 high, the middle 0.8 from the axle. Saucer 1.15 |
+| Height | 3 m | 1.9 tiles with the pot |
 | Seats | 24 | 9: three cups of three (as `cap` is now) |
 | Lot | | 3 x 4 with the yard, unchanged |
 
 Three cups on one floor is exactly one small floor of the big ride.
+
+## Our drawing
+![Front and side with measurements in tiles](drawings/teacups.svg)
 
 ## Movement in one round (24 s, ours)
 | Seconds | What |
@@ -40,7 +52,7 @@ Three on the round bench, backs to the edge, facing the wheel in the middle, paw
 ## Recognisable from far
 1. Wide cups with a big round handle, each in its own colour.
 2. Three heads in every cup, facing each other.
-3. The teapot in the middle, twice as high as a cup.
+3. The teapot on a stand in the middle, above the cups.
 4. The round floor with a pattern that shows it is turning.
 
 ## Only from close by
@@ -49,7 +61,7 @@ Three on the round bench, backs to the edge, facing the wheel in the middle, paw
 3. The narrow gap between turning floor and fixed ring.
 
 ## Evening and sound
-Lamps along the fixed ring and inside the rim of the cups. Tinkling of spoons, faster with the speed.
+Lamps along the fixed ring and a row round the pot. Tinkling of spoons, faster with the speed.
 
 ## Left out
 Small floors inside the big one, and a roof.

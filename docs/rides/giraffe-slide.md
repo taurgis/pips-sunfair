@@ -5,6 +5,13 @@
 - [A travelling lighthouse slide](https://thefunexperts.co.uk/lighthouse-helter-skelter): takes 10 by 12.8 m of ground.
 - [A 3 m playground spiral](https://www.playlsi.com/en/commercial-playground-equipment/playground-components/10-tower-whooshwinder-slide): 450 degrees round a pole, with a hood at the start. **The size.**
 
+## Seen on photos
+- [Whole tower](https://flic.kr/p/mEvB7) and [another](https://flic.kr/p/aetUQ4): the slide goes down gently, 20 to 25 degrees by eye. So 27 is already on the steep side for us.
+- [The slide from below](https://flic.kr/p/8eo3qi): it rests on curved brackets that come out of the tower, one every few steps. Its sides are planks, knee high.
+- [The foot of the tower](https://flic.kr/p/xVjnBY): the stairs begin on another side than the slide ends. There is a painted sign over the door and a keeper with a pile of mats.
+- [A wide one](https://flic.kr/p/cMHjrq): the end lies on a mat with a soft cushion behind it.
+- [By night](https://flic.kr/p/vU6ume): one row of lamps along the outer edge of the slide and rows up the tower. The curl of light is the whole picture.
+
 ## How a real one is built
 - Three parts, always: **a way up, a platform with a railing, a slide.** Up and down never cross.
 - [Rules for playground slides](https://www.dunriteplaygrounds.com/store2/Slide-Specifications): at most 30 degrees on average and 50 anywhere, sides of at least 10 cm, a level platform as wide as the slide, a nearly flat end that stops 18 to 38 cm above the ground.
@@ -14,11 +21,16 @@
 | | Real | Ours |
 |---|---|---|
 | Platform | 3 m | 1.7 tiles, 2 m, on the back of the giraffe |
-| Slide | 450 degrees | half a turn round the front legs, 3.2 tiles long, 0.45 wide, 27 degrees |
+| Slide | 450 degrees | half a turn round the front legs, 2.36 tiles across in all. 3.0 long on the ground, from 1.7 down to 0.2: 27 degrees. 0.45 wide, open on top |
+| Flat end | | 0.45 long, 0.2 above the ground, on a cushion |
+| Stairs | | 0.42 wide, 45 degrees |
 | Giraffe | | 3.6 tiles high, unchanged |
 | Lot | | 3 x 4 with the yard, unchanged |
 
-The way: stairs behind the tail, platform on the back like a saddle with a railing, slide from the shoulder round the front, end at the yard.
+The way: the stairs start at the yard and cross behind the tail. On the back lies a saddle, 1.35 tiles long with a railing. The slide starts at the flank away from the yard, goes round the front and ends at the yard.
+
+## Our drawing
+![Front and side with measurements in tiles](drawings/giraffe-slide.svg)
 
 ## Movement in one round (14 s, six visitors, ours)
 | Seconds for each visitor | What |
@@ -42,7 +54,7 @@ Points along stairs and slide with a direction. On the stairs standing, facing u
 4. Dark patches on yellow.
 
 ## Only from close by
-1. Raised edges of the slide, and its shine in the middle.
+1. Raised edges of the slide, as high as a sitting visitor's knee, and its shine in the middle.
 2. Steps with a handrail behind the tail.
 3. Mane along the neck, long lashes. The patches lie flat in the coat and have pale lines between them.
 

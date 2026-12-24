@@ -8,6 +8,13 @@ There are two kinds of caterpillar ride. The well-known one is a small **coaster
 - [Zamperla Convoy](https://zamperla.com/product/convoy): cars that each have a motor and follow a track, one adult and one child side by side. Lights and trumpets on every car.
 - For the look: [Pinfari Big Apple](https://coasterpedia.net/wiki/Big_Apple_(Pinfari_product)): 138 m of track, 3.5 m high, six cars with two rows of two. [Photos of the type](https://coasterpedia.net/wiki/Category:Roller_coasters_with_a_Wacky_Worm_layout).
 
+## Seen on photos
+No photo of a powered caterpillar train was found. These come nearest:
+- [Dragon train for children](https://flic.kr/p/6n5sVe) and [another one](https://flic.kr/p/68DqzZ): two side by side, the side of the car up to the waist. The backs of the seats are shaped as fins, so the animal goes on over the whole train. **We do that with a round back like a ring of the caterpillar.**
+- [First car with a face](https://flic.kr/p/e9LAgh): lamps as eyes.
+- [Miniature railway](https://flic.kr/p/ftZgEG): gravel under the sleepers, a low wooden fence with a gate, a flat platform.
+- [Track through a garden](https://flic.kr/p/bJrFx): rocks, a pond, a small wooden bridge and a little house. So the middle is worth looking at.
+
 ## How a real one is built
 - Two rails at one constant distance on sleepers, usually on a low frame or gravel. The motor sits in the front car or in every car.
 - Low open tubs, joined by a bar with a cover. Wheels are half hidden behind a skirt.
@@ -17,10 +24,15 @@ There are two kinds of caterpillar ride. The well-known one is a small **coaster
 ## Size
 | | Real | Ours |
 |---|---|---|
-| Track | made to order | oval of about 4 by 2 tiles, about 10 tiles of track |
-| Height | 1.8 m | head 1 tile, wagons 0.55 tile |
+| Track | made to order | oval of 4 by 2 tiles, 9.7 tiles of track |
+| Height | 1.8 m | head 1.05 tiles, 1.3 with feelers. Wagons 0.45, the back of the seat 0.7 |
+| Length | | 4.75 tiles for head and four wagons, 0.86 from wagon to wagon |
+| Rails | | 0.2 apart, everywhere |
 | Seats | 20 | 8: head and four wagons with two seats (as `cap` is now) |
 | Lot | | 5 x 4 with the yard, unchanged |
+
+## Our drawing
+![Front and side with measurements in tiles](drawings/caterpillar-train.svg)
 
 ## Movement in one round (34 s, ours)
 | Seconds | What |
@@ -49,7 +61,7 @@ Two side by side, facing forward, sunk into the wagon to the waist, with a bar. 
 3. Bite marks in the leaves, one of them still in its mouth.
 
 ## Evening and sound
-The tips of the feelers and a lamp on every wagon. A soft rattle and a small bell on leaving.
+The tips of the feelers, the eyes, and a lamp on every wagon. A soft rattle and a small bell on leaving.
 
 ## Left out
 Chain lift, drops and figure of eight. No big apple and no apple tunnel: that belongs to the well-known coaster.

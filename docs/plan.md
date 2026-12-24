@@ -94,7 +94,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 **Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, CR, PK, RA, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
-**Every ride package** (R1 to R6, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md), mends every point under "Faults now", and its report holds a picture of ours beside the points of the sheet. The picture stays out of the repository.
+**Every ride package** (R1 to R6, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
 ## 2. Foundation (wave 1 and 2)
 
@@ -282,7 +282,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Goal.** One ride completely, and the way in which every other one is made.
 **Needs.** AR's first push. **Files.** `src/render/rides/{form,carousel}.js`, `art/models/rides/{form,carousel}.js`, its pictures, facts, name and noise; `tools/ride-sheet.mjs`.
 **Read.** [rides/README.md](rides/README.md) and [rides/carousel.md](rides/carousel.md), research/movement.md.
-**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the points of the sheet beside it. Then the carousel, by its sheet.
+**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the drawing and points of the sheet beside it. Then the carousel, by its sheet.
 **Done when.** The page of the tool, with a yes or a reason at **every** point of the sheet, and all faults mended. Eight seats, eight visitors, sitting astride with a paw on the pole; rider and pole do not cut each other, measured on the shapes. Movement in both the park and the ride from the same numbers. At most 2.5 MB. `docs/how-to.md` has a page on making a ride.
 
 ### R2 to R6 The other rides

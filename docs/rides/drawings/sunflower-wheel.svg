@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1159 589" width="1159" height="589" font-family="Verdana, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest"><rect width="100%" height="100%" fill="#fffdf7"/><text x="22" y="34" font-size="22" font-weight="700" fill="#2b2a33">Sunflower wheel</text><text x="22" y="55" font-size="13" fill="#5b6b7a">Our own design. Red: measurements in tiles (a tile is 1.2 m). A visitor is 0.75 tile high.</text><rect x="82.8" y="501.4" width="423.2" height="9" fill="#cfe3b4"/>
+<polyline points="82.8,501.4 506.0,501.4" fill="none" stroke="#2b2a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82.8" y="558.4" font-size="15" text-anchor="start" fill="#2b2a33" font-weight="700">Front</text>
+<polygon points="202.4,501.4 202.4,473.8 386.4,473.8 386.4,501.4" fill="#d9a978" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<rect x="386.4" y="483.0" width="15.6" height="18.4" rx="0.0" fill="#d9a978" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<rect x="402.0" y="492.2" width="15.6" height="9.2" rx="0.0" fill="#d9a978" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<g>
+<circle cx="294.4" cy="248.4" r="147.2" fill="none" stroke="#2b2a33" stroke-width="11"/>
+<circle cx="294.4" cy="248.4" r="147.2" fill="none" stroke="#5fa84c" stroke-width="7"/>
+<polyline points="294.4,193.2 294.4,101.2" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,193.2 294.4,101.2" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.0,200.6 368.0,120.9" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.0,200.6 368.0,120.9" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="342.2,220.8 421.9,174.8" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="342.2,220.8 421.9,174.8" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="349.6,248.4 441.6,248.4" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="349.6,248.4 441.6,248.4" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="342.2,276.0 421.9,322.0" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="342.2,276.0 421.9,322.0" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.0,296.2 368.0,375.9" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.0,296.2 368.0,375.9" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,303.6 294.4,395.6" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,303.6 294.4,395.6" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266.8,296.2 220.8,375.9" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266.8,296.2 220.8,375.9" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.6,276.0 166.9,322.0" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.6,276.0 166.9,322.0" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="239.2,248.4 147.2,248.4" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="239.2,248.4 147.2,248.4" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.6,220.8 166.9,174.8" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.6,220.8 166.9,174.8" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266.8,200.6 220.8,120.9" fill="none" stroke="#2b2a33" stroke-width="5.76" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266.8,200.6 220.8,120.9" fill="none" stroke="#5fa84c" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="294.4" cy="165.6" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1"/>
+<ellipse cx="326.1" cy="171.9" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(22.5 326.1 171.9)"/>
+<ellipse cx="352.9" cy="189.9" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(45.0 352.9 189.9)"/>
+<ellipse cx="370.9" cy="216.7" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(67.5 370.9 216.7)"/>
+<ellipse cx="377.2" cy="248.4" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(90.0 377.2 248.4)"/>
+<ellipse cx="370.9" cy="280.1" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(112.5 370.9 280.1)"/>
+<ellipse cx="352.9" cy="306.9" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(135.0 352.9 306.9)"/>
+<ellipse cx="326.1" cy="324.9" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(157.5 326.1 324.9)"/>
+<ellipse cx="294.4" cy="331.2" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(180.0 294.4 331.2)"/>
+<ellipse cx="262.7" cy="324.9" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(202.5 262.7 324.9)"/>
+<ellipse cx="235.9" cy="306.9" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(225.0 235.9 306.9)"/>
+<ellipse cx="217.9" cy="280.1" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(247.49999999999997 217.9 280.1)"/>
+<ellipse cx="211.6" cy="248.4" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(270.0 211.6 248.4)"/>
+<ellipse cx="217.9" cy="216.7" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(292.5 217.9 216.7)"/>
+<ellipse cx="235.9" cy="189.9" rx="15.6" ry="38.6" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(315.0 235.9 189.9)"/>
+<ellipse cx="262.7" cy="171.9" rx="15.6" ry="38.6" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.4" opacity="1" transform="rotate(337.5 262.7 171.9)"/>
+<ellipse cx="294.4" cy="248.4" rx="50.6" ry="50.6" fill="#8a5a34" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<polyline points="294.4,101.2 294.4,170.2" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="276.0" cy="154.0" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="277.7,164.1 292.9,163.3 294.6,175.1" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="277.7,164.1 292.9,163.3 294.6,175.1" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="270.1" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="281.9" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="276.0" cy="133.7" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="281.9" cy="132.3" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="287.4" cy="135.5" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="312.8" cy="154.0" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="311.1,164.1 295.9,163.3 294.2,175.1" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="311.1,164.1 295.9,163.3 294.2,175.1" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="306.9" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="318.7" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="312.8" cy="133.7" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="306.9" cy="132.3" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="301.4" cy="135.5" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="259.4,147.2 266.8,179.4 322.0,179.4 329.4,147.2" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="259.4,147.2 329.4,147.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="259.4,144.4 329.4,144.4" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="255.8,114.1 294.4,96.6 333.0,114.1 323.4,118.7 313.7,114.1 304.1,118.7 294.4,114.1 284.7,118.7 275.1,114.1 265.4,118.7" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="421.9,174.8 421.9,243.8" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="403.5" cy="227.6" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="405.2,237.7 420.4,236.9 422.1,248.7" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="405.2,237.7 420.4,236.9 422.1,248.7" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="397.6" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="409.4" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="403.5" cy="207.3" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="409.4" cy="205.9" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="414.9" cy="209.1" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="440.3" cy="227.6" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="438.6,237.7 423.4,236.9 421.7,248.7" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="438.6,237.7 423.4,236.9 421.7,248.7" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="434.4" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="446.2" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="440.3" cy="207.3" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="434.4" cy="205.9" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="428.9" cy="209.1" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="386.9,220.8 394.3,253.0 449.5,253.0 456.8,220.8" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="386.9,220.8 456.8,220.8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="386.9,218.0 456.8,218.0" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="383.2,187.7 421.9,170.2 460.5,187.7 450.9,192.3 441.2,187.7 431.5,192.3 421.9,187.7 412.2,192.3 402.6,187.7 392.9,192.3" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="421.9,322.0 421.9,391.0" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="403.5" cy="374.8" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="405.2,384.9 420.4,384.1 422.1,395.9" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="405.2,384.9 420.4,384.1 422.1,395.9" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="397.6" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="409.4" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="403.5" cy="354.5" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="409.4" cy="353.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="414.9" cy="356.3" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="440.3" cy="374.8" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="438.6,384.9 423.4,384.1 421.7,395.9" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="438.6,384.9 423.4,384.1 421.7,395.9" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="434.4" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="446.2" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="440.3" cy="354.5" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="434.4" cy="353.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="428.9" cy="356.3" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="386.9,368.0 394.3,400.2 449.5,400.2 456.8,368.0" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="386.9,368.0 456.8,368.0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="386.9,365.2 456.8,365.2" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="383.2,334.9 421.9,317.4 460.5,334.9 450.9,339.5 441.2,334.9 431.5,339.5 421.9,334.9 412.2,339.5 402.6,334.9 392.9,339.5" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="294.4,395.6 294.4,464.6" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="276.0" cy="448.4" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="277.7,458.5 292.9,457.7 294.6,469.5" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="277.7,458.5 292.9,457.7 294.6,469.5" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="270.1" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="281.9" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="276.0" cy="428.1" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="281.9" cy="426.7" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="287.4" cy="429.9" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="312.8" cy="448.4" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="311.1,458.5 295.9,457.7 294.2,469.5" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="311.1,458.5 295.9,457.7 294.2,469.5" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="306.9" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="318.7" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="312.8" cy="428.1" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="306.9" cy="426.7" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="301.4" cy="429.9" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="259.4,441.6 266.8,473.8 322.0,473.8 329.4,441.6" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="259.4,441.6 329.4,441.6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="259.4,438.8 329.4,438.8" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="255.8,408.5 294.4,391.0 333.0,408.5 323.4,413.1 313.7,408.5 304.1,413.1 294.4,408.5 284.7,413.1 275.1,408.5 265.4,413.1" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="166.9,322.0 166.9,391.0" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="148.5" cy="374.8" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="150.2,384.9 165.4,384.1 167.1,395.9" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150.2,384.9 165.4,384.1 167.1,395.9" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="142.6" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="154.4" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="148.5" cy="354.5" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="154.4" cy="353.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="159.9" cy="356.3" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="185.3" cy="374.8" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="183.6,384.9 168.4,384.1 166.7,395.9" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="183.6,384.9 168.4,384.1 166.7,395.9" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="179.4" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="191.2" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="185.3" cy="354.5" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="179.4" cy="353.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="173.9" cy="356.3" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="132.0,368.0 139.3,400.2 194.5,400.2 201.9,368.0" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="132.0,368.0 201.9,368.0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.0,365.2 201.9,365.2" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="128.3,334.9 166.9,317.4 205.6,334.9 195.9,339.5 186.2,334.9 176.6,339.5 166.9,334.9 157.3,339.5 147.6,334.9 137.9,339.5" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="166.9,174.8 166.9,243.8" fill="none" stroke="#2b2a33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="148.5" cy="227.6" rx="8.9" ry="14.4" fill="#c9b6ee" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="150.2,237.7 165.4,236.9 167.1,248.7" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="150.2,237.7 165.4,236.9 167.1,248.7" fill="none" stroke="#c9b6ee" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="142.6" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="154.4" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="148.5" cy="207.3" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="154.4" cy="205.9" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="159.9" cy="209.1" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="185.3" cy="227.6" rx="8.9" ry="14.4" fill="#9fd6a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<polyline points="183.6,237.7 168.4,236.9 166.7,248.7" fill="none" stroke="#2b2a33" stroke-width="7.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="183.6,237.7 168.4,236.9 166.7,248.7" fill="none" stroke="#9fd6a0" stroke-width="4.6552" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="179.4" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="191.2" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="185.3" cy="207.3" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="179.4" cy="205.9" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="173.9" cy="209.1" rx="1.2" ry="1.0" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="132.0,220.8 139.3,253.0 194.5,253.0 201.9,220.8" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="132.0,220.8 201.9,220.8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.0,218.0 201.9,218.0" fill="none" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="128.3,187.7 166.9,170.2 205.6,187.7 195.9,192.3 186.2,187.7 176.6,192.3 166.9,187.7 157.3,192.3 147.6,187.7 137.9,192.3" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="294.4,248.4 368.0,120.9" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 368.0,120.9" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 441.6,248.4" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 441.6,248.4" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 368.0,375.9" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 368.0,375.9" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 220.8,375.9" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 220.8,375.9" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 147.2,248.4" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 147.2,248.4" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 220.8,120.9" fill="none" stroke="#2b2a33" stroke-width="5.300000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.4,248.4 220.8,120.9" fill="none" stroke="#5fa84c" stroke-width="2.3000000000000003" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="294.4" cy="248.4" rx="12.0" ry="12.0" fill="#ffd23e" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<polyline points="188.6,501.4 287.0,250.2" fill="none" stroke="#2b2a33" stroke-width="14.04" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="188.6,501.4 287.0,250.2" fill="none" stroke="#6cc35a" stroke-width="11.04" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400.2,501.4 301.8,250.2" fill="none" stroke="#2b2a33" stroke-width="14.04" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400.2,501.4 301.8,250.2" fill="none" stroke="#6cc35a" stroke-width="11.04" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<polyline points="41.4,501.4 41.4,96.6" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="35.0,501.4 47.8,501.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="35.0,96.6 47.8,96.6" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="33.1" y="303.6" font-size="13" text-anchor="end" fill="#c0392b" font-weight="700">4.4</text>
+<polyline points="188.6,512.4 400.2,512.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="188.6,506.0 188.6,518.9" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400.2,506.0 400.2,518.9" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="294.4" y="531.8" font-size="13" text-anchor="middle" fill="#c0392b" font-weight="700">2.3</text>
+<polyline points="501.4,501.4 501.4,248.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.0,501.4 507.8,501.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.0,248.4 507.8,248.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="509.7" y="379.5" font-size="13" text-anchor="start" fill="#c0392b" font-weight="700">2.75</text>
+<polyline points="501.4,248.4 501.4,101.2" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.0,248.4 507.8,248.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.0,101.2 507.8,101.2" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="509.7" y="179.4" font-size="13" text-anchor="start" fill="#c0392b" font-weight="700">1.6</text>
+<rect x="680.8" y="501.4" width="276.0" height="9" fill="#cfe3b4"/>
+<polyline points="680.8,501.4 956.8,501.4" fill="none" stroke="#2b2a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="680.8" y="558.4" font-size="15" text-anchor="start" fill="#2b2a33" font-weight="700">Side</text>
+<rect x="766.4" y="473.8" width="142.6" height="27.6" rx="0.0" fill="#d9a978" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<polyline points="744.3,501.4 749.8,243.8" fill="none" stroke="#2b2a33" stroke-width="12.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="744.3,501.4 749.8,243.8" fill="none" stroke="#6cc35a" stroke-width="9.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="865.7,501.4 860.2,243.8" fill="none" stroke="#2b2a33" stroke-width="12.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="865.7,501.4 860.2,243.8" fill="none" stroke="#6cc35a" stroke-width="9.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="738.8,248.4 871.2,248.4" fill="none" stroke="#2b2a33" stroke-width="12.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="738.8,248.4 871.2,248.4" fill="none" stroke="#ffd23e" stroke-width="9.200000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="765.4" y="101.2" width="5.5" height="294.4" rx="0.0" fill="#5fa84c" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<rect x="839.0" y="101.2" width="5.5" height="294.4" rx="0.0" fill="#5fa84c" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<rect x="756.2" y="127.0" width="6.4" height="242.9" rx="0.0" fill="#ffb52e" stroke="#2b2a33" stroke-width="1.6" opacity="1"/>
+<polyline points="766.4,101.2 843.6,101.2" fill="none" stroke="#2b2a33" stroke-width="6.220000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="766.4,101.2 843.6,101.2" fill="none" stroke="#cfd6da" stroke-width="3.22" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="805.0" cy="154.0" rx="8.9" ry="14.4" fill="#8fb7e8" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="799.1" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="810.9" cy="121.0" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="805.0" cy="133.7" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="801.2" cy="132.7" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="808.8" cy="132.7" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="774.6,147.2 780.2,179.4 829.8,179.4 835.4,147.2" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polygon points="772.8,114.1 805.0,103.0 837.2,114.1" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="766.4,395.6 843.6,395.6" fill="none" stroke="#2b2a33" stroke-width="6.220000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="766.4,395.6 843.6,395.6" fill="none" stroke="#cfd6da" stroke-width="3.22" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="805.0" cy="448.4" rx="8.9" ry="14.4" fill="#8fb7e8" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="799.1" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="810.9" cy="415.4" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="805.0" cy="428.1" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="801.2" cy="427.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="808.8" cy="427.1" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="774.6,441.6 780.2,473.8 829.8,473.8 835.4,441.6" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polygon points="772.8,408.5 805.0,397.4 837.2,408.5" fill="#ff8f7d" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="766.4,174.8 843.6,174.8" fill="none" stroke="#2b2a33" stroke-width="6.220000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="766.4,174.8 843.6,174.8" fill="none" stroke="#cfd6da" stroke-width="3.22" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="805.0" cy="227.6" rx="8.9" ry="14.4" fill="#8fb7e8" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="799.1" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="810.9" cy="194.6" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="805.0" cy="207.3" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="801.2" cy="206.3" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="808.8" cy="206.3" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="774.6,220.8 780.2,253.0 829.8,253.0 835.4,220.8" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polygon points="772.8,187.7 805.0,176.6 837.2,187.7" fill="#5fc4ee" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polyline points="766.4,322.0 843.6,322.0" fill="none" stroke="#2b2a33" stroke-width="6.220000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="766.4,322.0 843.6,322.0" fill="none" stroke="#cfd6da" stroke-width="3.22" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="805.0" cy="374.8" rx="8.9" ry="14.4" fill="#8fb7e8" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="799.1" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="810.9" cy="341.8" rx="2.7" ry="8.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="805.0" cy="354.5" rx="11.4" ry="10.6" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="801.2" cy="353.5" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="808.8" cy="353.5" rx="1.2" ry="1.5" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polygon points="774.6,368.0 780.2,400.2 829.8,400.2 835.4,368.0" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<polygon points="772.8,334.9 805.0,323.8 837.2,334.9" fill="#ffe08a" stroke="#2b2a33" stroke-width="1.6" stroke-linejoin="round" opacity="1"/>
+<ellipse cx="890.6" cy="471.0" rx="4.6" ry="2.8" fill="#fff" stroke="#2b2a33" stroke-width="1.1" opacity="1"/>
+<ellipse cx="899.8" cy="471.0" rx="4.6" ry="2.8" fill="#fff" stroke="#2b2a33" stroke-width="1.1" opacity="1"/>
+<ellipse cx="895.2" cy="453.6" rx="11.0" ry="17.5" fill="#8fb7e8" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="888.7" cy="414.0" rx="2.9" ry="9.2" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="901.6" cy="414.0" rx="2.9" ry="9.2" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.2" opacity="1"/>
+<ellipse cx="895.2" cy="427.8" rx="12.4" ry="11.5" fill="#f4c9a0" stroke="#2b2a33" stroke-width="1.3" opacity="1"/>
+<ellipse cx="888.7" cy="426.4" rx="1.3" ry="1.7" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<ellipse cx="882.7" cy="429.6" rx="1.3" ry="1.1" fill="#2b2a33" stroke="#2b2a33" stroke-width="0" opacity="1"/>
+<polyline points="774.6,512.4 835.4,512.4" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="774.6,506.0 774.6,518.9" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="835.4,506.0 835.4,518.9" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="805.0" y="531.8" font-size="13" text-anchor="middle" fill="#c0392b" font-weight="700">0.66</text>
+<polyline points="740.6,73.6 869.4,73.6" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="740.6,67.2 740.6,80.0" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="869.4,67.2 869.4,80.0" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="805.0" y="68.1" font-size="13" text-anchor="middle" fill="#c0392b" font-weight="700">1.4</text>
+<polyline points="843.6,101.2 906.2,101.2" fill="none" stroke="#5b6b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="843.6" cy="101.2" r="2.6" fill="#5b6b7a"/>
+<text x="910.8" y="105.3" font-size="12.5" text-anchor="start" fill="#33414d">rod: the gondola hangs from it</text>
+<polyline points="759.0,156.4 906.2,161.0" fill="none" stroke="#5b6b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="759.0" cy="156.4" r="2.6" fill="#5b6b7a"/>
+<text x="910.8" y="165.1" font-size="12.5" text-anchor="start" fill="#33414d">flower on the back ring</text>
+<polyline points="869.4,248.4 906.2,220.8" fill="none" stroke="#5b6b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="869.4" cy="248.4" r="2.6" fill="#5b6b7a"/>
+<text x="910.8" y="224.9" font-size="12.5" text-anchor="start" fill="#33414d">axle rests on both legs</text>
+<polyline points="841.8,326.6 906.2,299.0" fill="none" stroke="#5b6b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="841.8" cy="326.6" r="2.6" fill="#5b6b7a"/>
+<text x="910.8" y="303.1" font-size="12.5" text-anchor="start" fill="#33414d">second ring: the rod ends in both</text>
+<polyline points="901.6,473.8 933.8,450.8" fill="none" stroke="#5b6b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="901.6" cy="473.8" r="2.6" fill="#5b6b7a"/>
+<text x="938.4" y="454.9" font-size="12.5" text-anchor="start" fill="#33414d">platform 0.3 high,</text>
+<text x="938.4" y="472.0" font-size="12.5" text-anchor="start" fill="#33414d">steps at the right</text><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozOWY3ZDZjOC01ZDUxLTRmMmUtOWNmNi05ODNmOWU0MDQ2ZmMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOn4FGOOKQ4inJWAK9te5aEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2MmEwOWFlMS0wYzRlLTRkYjQtOGQ3OS05N2U2YTIxNmJmNjBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNos7tHPZHn68ugJL5a1ATZewAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgghu71oB35W5kVcP2gLdn+xXzT03/QLiHGFpS9wMCuv/SkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDBhiZXJHxgx6Ce95cPFXkkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPxI5GnNEzxfbE1dzBAxb8R/t6Urxoax+2rN30/neTw3ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZieZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM5ZjdkNmM4LTVkNTEtNGYyZS05Y2Y2LTk4M2Y5ZTQwNDZmYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmEwOTJhZjJmLWRhZGItNDBhOS04NDRjLTQ4NzgzMDY5NjE2MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCG7vWgHflbmRVw/aAt2f7FfNPTf9AuIcYWlL3AwK6/9KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggp2cKGEVo2mMGecFowPqhQuHLHTYl7HeIO5T4y++kbhSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggii4yCB6lb/KhD3983HdBW11fdBrQpL6efVP0xosf3Xx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEELqTnsflJj37zjJUeUEph7fnTV4RCZWlGgNzKA9B0LHwCN/Q3euWPO/PWbTR93tsLXw6heky86WErt1ml/lZk=</c2pa:manifest></metadata></svg>

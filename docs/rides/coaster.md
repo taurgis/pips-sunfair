@@ -5,8 +5,16 @@
 - [Zamperla Family Coaster](https://coasterpedia.net/wiki/Family_Coaster_(Zamperla_product)): from 80 m long and 4.4 m high on 24 by 8 m, 12 riders, about 27 km/h. **For the smallest lines.**
 - [Fabbri Junior Coaster](https://www.fabbrigroup.com/roller-coasters/junior-coaster-2): 288 m, 13 m high, up to 50 km/h, on 36 by 18 m. **For the largest lines.**
 
+## Seen on photos
+- [The lift](https://flic.kr/p/8dRK1G) and [from further away](https://flic.kr/p/8dRHGj): a walkway of steps with a railing runs beside the whole lift. It tells everybody "this is the climb". Give ours one on the outside.
+- [Spine and ties](https://flic.kr/p/4jTgKK): the ties come up in a V from the spine to the rails.
+- [Posts with slanting rods](https://flic.kr/p/ak1bjz): single posts, held by thin slanting rods.
+- [A car](https://flic.kr/p/bAcFSH) and [one with two rows](https://flic.kr/p/6ey6Bz): rounded nose, bar, headrests. The boxes with the wheels stick out beside the rail. Head and shoulders are above the side of the car.
+- [A station](https://flic.kr/p/ajZkek): the track lies in a pit, so the floor of the car is level with the platform.
+- Colours: the rail in **one** bright colour, supports in white or a second colour. Flags on top of the lift.
+
 ## How a real one is built
-- Two steel tubes on ties, with often a third thicker tube, the spine, below. The distance between the rails is always the same.
+- Two steel tubes on ties, with often a third thicker tube, the spine, below. The distance between the rails is always the same. Ours: 0.3 tile, with a car 0.62 wide.
 - Cars have [wheels on, beside and under the rail](https://en.wikipedia.org/wiki/Roller_coaster), so they cannot come off.
 - A [chain or tyres](https://science.howstuffworks.com/engineering/structural/roller-coaster.htm/printable) pull the train up. Hooks that stop it from rolling back make the clacking sound. After that it only rolls, so **every next hill is lower**.
 - Before the station the brakes: fins between the rails on a level stretch.
@@ -36,6 +44,9 @@ Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops
 ## Size
 Station 4 x 3 with the yard, unchanged. Train of **six short cars with two seats: 12** (as `cap` is now, but drawn with three cars and six seats). Short cars follow a bend better. Car 0.55 long, 0.62 from car to car, so the train is 3.7 tiles and fits the station.
 
+## Our drawing
+![Front and side with measurements in tiles](drawings/coaster.svg)
+
 ## Movement (about 36 s, ours)
 Leaves in 2 s at walking pace. Lift 1.1 tiles a second, all at one speed. Slow over the top: the first car hangs over the edge before the rest follows. Then free, at most 5 tiles a second. Brakes in 2 s, then rolls in.
 - All cars move at **one speed**, that of the middle of the train, each at its own place on the track.
@@ -45,7 +56,7 @@ Leaves in 2 s at walking pace. Lift 1.1 tiles a second, all at one speed. Slow o
 Two side by side, facing forward, low in the car with a bar on the lap. Arms up over the top. On from one side of the station, off at the other.
 
 ## The station
-- Track in the middle, **a platform on both sides** at the height of the car floor. Three steps up from the yard.
+- Track in the middle, **a platform on both sides** at the height of the car floor: 0.42 tile. Between them 0.84 for the train, 1.96 in all. Two or three steps up from the yard.
 - A gate in front of every row, open only when the train stands still. Roof over train and platforms, open at both ends, at least 1.3 tiles above the rail.
 - Booth at the front end, with a view along the train.
 
