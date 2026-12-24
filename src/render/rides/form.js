@@ -204,12 +204,14 @@ export function friendPart(part, lot, k, calm) {
  *   kind: string, still?: string, speed(k: number): number,
  *   parts(k: number, round: number, calm: boolean, t: number): RidePart[],
  *   seat(seat: number, k: number, round: number, calm: boolean, t: number): number[],
+ *   on?(seat: number): number,
  *   way: { spec: RideSpec, ring?: number, floor?: number, avoid?: number, path?: WayTo },
- * }} own `seat`: where its seat is, x, y, height, turn, and for a seat that leans its pitch and roll; a new list or one that it uses again. `way`: `walk` with
+ * }} own `seat`: where its seat is, x, y, height, turn, and for a seat that leans its pitch and roll; a new list or one that it uses again.
+ * `on`: which of `parts` carries the seat, by its place in the list. `way`: `walk` with
  * `ring`, `floor` and `avoid`, or `path` instead
  * @returns {RideShow}
  */
-export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
+export function rideShow({ kind, still = 'e', speed, parts, seat, on, way }) {
   const lot = lotOf(way.spec);
   const ways = { in: { ...way, gate: lot.door }, out: { ...way, gate: lot.exit } };
   const out = [0, 0, 0, 0, 0, 0, 0];
@@ -242,6 +244,7 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
     loud: (k) => (k < 0 ? 0 : speed(k)),
     time,
     parts,
+    ...(on && { on }),
     extras(k, put, ride, t) {
       for (const part of parts(k, ride.round, ride.calm, t)) {
         if (part.live) continue; // drawn from its shape, by `Painter.live`

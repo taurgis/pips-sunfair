@@ -121,3 +121,9 @@ test('a live part is not put as a picture, and a seat that leans tells how', () 
   const round = { from: 0, to: 80, seats: Int16Array.from([0, 1, 2, 3, 4, 5, 6, 7]) };
   assert.deepEqual(show.rider(0, round, 2).slice(4), [1, 0, 0]);
 });
+
+test('a ride that says which part carries a seat passes it on', () => {
+  const own = { kind: 'x', speed: () => 1, parts: () => [], seat: () => [0, 0, 0, 0], way: { spec, ring: 1.2, floor: 0.2 } };
+  assert.equal(rideShow({ ...own, on: (n) => n + 2 }).on(3), 5);
+  assert.equal(rideShow(own).on, undefined);
+});
