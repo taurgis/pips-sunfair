@@ -46,7 +46,7 @@ Several packages push at the same time, and nobody waits in a queue. Work in you
 2. Before the push that finishes something: `npm run verify`, once.
 3. `git fetch origin develop && git rebase origin/develop`, then `npm run quick`. Not everything again: GitHub does that.
 4. `git push origin HEAD:develop`. If it is rejected, someone was first: only step 3 again.
-5. Look at the checks on GitHub afterwards (a push that changes only documents starts none). Nothing is published unless all are green. If your commit turned `develop` red, mend it or `git revert` it before anything else. If someone else's did, do not repair their files; tell it in your report and go on.
+5. Look at the checks on GitHub afterwards (a push that changes only documents starts none). One run goes at a time, and of those that wait only the newest stays: look at the first run that contains your commit, an older one shows as cancelled. Do not wait in your turn for it. Nothing is published unless all are green. If your commit turned `develop` red, mend it or `git revert` it before anything else. If someone else's did, do not repair their files; tell it in your report and go on.
 
 - **Never `--no-verify`,** also not when a check fails on something that is not yours: then say so in your report and let the owner of that file mend it. A test that fails because the machine is busy is a fault of that test; its owner counts processor time instead.
 - Push in small steps that each leave the game working. Half-finished work stays in your clone.

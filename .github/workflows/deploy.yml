@@ -10,8 +10,13 @@ on:
 permissions:
   contents: read
 
+# One run at a time for a branch. The run that goes goes on to its end, and of those that wait only the newest stays:
+# its result covers the pushes before it. With a run for every push, many threads filled GitHub's queue.
+concurrency:
+  group: checks-and-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  # No concurrency group here: every push gets its own result.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -95,8 +100,8 @@ jobs:
       deployments: read
       pages: write
       id-token: write
-    # One publish at a time, and none is dropped: with `queue: max` a run that
-    # arrives late cannot cancel a newer one that is waiting or publishing.
+    # One publish at a time. The group of the whole workflow already sees to that
+    # for develop; this one keeps it true should a second workflow ever publish.
     concurrency:
       group: pages
       queue: max
@@ -104,8 +109,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # Pushes follow each other fast and their runs do not finish in order. A
-      # run that comes in after a newer one has published publishes nothing.
+      # An older run can be started again after a newer one has published. Such a
+      # run publishes nothing.
       # (GitHub still records it as a deployment; the newer one stays live.)
       - name: Is a newer version already live?
         id: newer
