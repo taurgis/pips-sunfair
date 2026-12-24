@@ -27,7 +27,7 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 | Train | 14 adults and more | 5.1 tiles, three baskets, twelve seats |
 | Bend | 23 m | 45 degrees a tile at most, so about 1.2 tiles. Tighter than a real one: the park is small |
 | Speed | 3.1 m a second | 1.4 tiles a tick: 2.8 m a second |
-| Stop | | 6 straight tiles of rail, a platform of 4 by 1 beside it |
+| Stop | | 6 straight tiles of rail, a platform of 4 by 1 beside the first four: the baskets stand along it, the kettle in front of it |
 
 ## Our drawing
 ![The train from the side and from ahead, a stop and a crossing from above, in tiles](drawings/park-train.svg)
@@ -39,20 +39,32 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 - Straight over a path: a crossing. Along the beach over at most 3 tiles of sea: a low wooden bridge. Under the coaster where its rail is 1.95 tiles high or more. Round rides, stalls and stations.
 - No rails into the clouds. When an area opens, the child draws a piece into it from rail to rail.
 - **Changing:** a new stroke from rail to rail replaces that piece. Tap the train: every stop has a bell to pull along the rails, and there are buttons to take it all away and to ride along. Undo works for all.
+- **Worked out in small steps** (`designing` in the sketch): each picture gives it 4 ms. When the finger is further by then, the answer still comes, so there is always a ghost to see, and then the newest line is taken. After letting go the last line is finished in the same steps, and then just that is laid. The park as it was at the start is kept aside, so nothing that changes meanwhile gets into the answer.
 - The planner that follows a drawn line and the ghost are the same gesture as for the coaster and the path. A child learns it once.
 
 ## In the game
 - **On day 8,** a day without anything else that is new; on the free island from the start. It stands with the coaster among the rails, takes no place on the cart and brings no friends. **At most three trains** on an island. A park saved before there were trains opens as it was.
 - **A train takes nothing from a child that has none:** no visitor wishes for it, misses it or hangs a balloon for it. Riding on it counts as a ride.
-- **What was, stays.** A new train is there at once and waits at its first stop, bell ringing, until nobody who was already on the way comes over its crossings. A train that is taken away takes nobody new, drives on until everybody has got off, and then its rails go. So does the old one when a piece is changed, unless nobody has ridden on it yet: then it is changed at once. What is in the way of the new rails waits, as it does for rides.
+- **What was, stays.** A new train is there at once and waits at its first stop, bell ringing, until nobody who was already on the way comes over its crossings. The moment it leaves is known as soon as it is laid: one tick after the last place that somebody already has on a crossing, and the 5 ticks that its barriers close ahead. Then all its crossings are reserved for the whole day. Who would come over a crossing only after 60 ticks looks for another way from where they are (`reroute` of the day), so that nobody waits long for the train; who has no other way walks on, and it leaves later.
+- **A train that is taken away** takes nobody new, drives on until everybody has got off, and then its rails go. Only places that belong to the train itself come free. Who still waits on a platform gets a way back over the path first, and only then the platform goes. The old train does the same when a piece is changed, unless nobody has ridden on it yet: then it is changed at once. What is in the way of the new rails waits, as it does for rides.
 - **What comes later fits round the rails.** A path may cross straight rails and makes a crossing by itself. A path that is taken away takes its crossing along. Rides, stalls and trees do not come on rails or platforms, and the way that grows to a new ride crosses them straight or goes round. A coaster passes 1.95 tiles or more above them, and its posts stand beside them.
 - A stop whose path is taken away stays, and nobody gets on or off there until a path leads to it again.
 
 ## Nobody walks through the train
 - The timetable is known before the first visitor walks. The tiles of a crossing are taken from 5 ticks before the train to 1.6 ticks after it, as if somebody stood there. So nobody plans a step on them, and nobody stands on the rails when the arms come down.
 - Four posts with striped arms and a blinking lamp. They close 3.6 ticks before the train, when the crossing is empty.
-- On the platform there are three lanes: getting off at 0.2 tile from the edge, waiting at 0.52, coming in at 0.8. First everybody off, then on.
+- On the platform there are three lanes: getting off at 0.2 tile from the edge, waiting at 0.52, coming in at 0.8.
 - A gate of a ride, a stall or a stop is never on a crossing.
+
+## On and off, without anybody in one place
+A visitor always has a place where they may stand: on the path a quarter tile that is theirs, on the platform a place in the row, in the train a seat. They only leave it when the way to the next one is free.
+1. **Two quarters at the gate.** The path tile at the end of a platform is entered from the quarter at the back and left by the quarter at the edge. Who steps between path and platform holds that quarter one tick longer: before stepping on it, and after stepping off it.
+2. **Nobody walks to a stop in vain.** The way there, the seat and the moment of stepping in are found together, or not at all.
+3. **Getting off goes the other way round:** first the way on over the path from the gate, then the walk along the edge that ends there at that tick, then the moment to stand up. Until then they stay seated. When the train must go and the path is still full, they wait in the row, at the place of their own seat, until it is free, at the latest when the next train comes.
+4. **One door for each basket, in its middle,** 0.24 tile clear all round. A step from the row to the door takes 1 tick, from the door to the seat 0.8. One by one, and who gets on goes as late as possible, so first most get off.
+5. **A seat is never left and taken at the same stop.** So nobody trades places in a door, and who really cannot get off always keeps the seat to the next stop. That is no disaster but another piece of the ride.
+
+The sketch works out one visitor after the other for the whole day, so it needs all these checks between two bodies. **In the game, where the day goes in order of time, it can be simpler:** at each stop all who get off are known at once, so let them go in the order of who is nearest the gate, one each tick, and let those who get on follow. The places and the five rules stay the same.
 
 ## What it does for a visitor
 - **A calm ride with a view,** for the shy ones above all: on at one stop, almost a whole round, off at the stop before it.
@@ -65,10 +77,11 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 - The lid dances a little, as on a kettle that boils. Before a crossing it hops and the kettle whistles: a big puff.
 - Steam stays where it came out and rises.
 - Calm version: the lid lies still, half the puffs, lamps do not blink, and riding along starts without a dive.
-- Train, barriers and steam are live shapes. The rails lie still and are given to the painter once: at most 64 triangles a tile, and 2 MB for all rails of an island.
+- Train, barriers and steam are live shapes. The rails lie still and are given to the painter once: at most 64 triangles a tile, and 2 MB for all rails of an island. Straight rails are long pieces, a bend is cut every three eighths of a tile, and sleepers show only their top. Who rides along sees the finer rails, with sides, because they are near.
+- Close by the train has its full shape. At the usual zoom it has a simple one with the same sizes and colours, which nobody can tell apart in the picture. Far out wheels, rods and lid are one with the kettle.
 
 ## Seats
-Two side by side on two benches in each basket, facing forward, sunk to the waist. On and off with a hop at the side of the platform.
+Two side by side on two benches in each basket, facing forward, sunk to the waist: legs that nobody sees need no triangles. On and off through the door in the middle, with a small hop.
 
 ## Riding along
 In the front basket on the back bench, with Pip on the bench ahead, who points at what comes by. The view looks half sideways to the inside of the park, as you do in a real park train; a finger turns it. Straight ahead only shows the back of the kettle.
@@ -90,25 +103,32 @@ Lamps as eyes that light the rails, one lamp under each roof, two on each platfo
 Tunnels, slopes, switches, a second train on one line, choosing a colour, luggage. A shed for the night may be a nice small thing later.
 
 ## Measured in the sketch
-Three faults of the sketch are still being mended there: the gate, the time of the rails, the triangles.
 | What | Outcome |
 |---|---|
-| Visitors or train through each other on paths and crossings | 0 times in 25 parks, looked at four times a tick. Smallest gap 0.03 tile |
-| The train against who stands or walks on a platform | 0 times in 9 parks. Smallest gap 0.19 tile |
-| Visitors against each other at the gate of a platform | **Still wrong:** the step from the gate lane to the path is not reserved, so two may stand in one place for a moment |
+| Visitors or train through each other on paths and crossings | 0 times in 26 parks, looked at four times a tick. Smallest gap 0.04 tile |
+| The train against who stands or walks on a platform | 0 times in 10 parks. Smallest gap 0.19 tile |
+| Visitors against each other on a platform, at its gate and in the doors | 0 times in 10 parks with 819 trips, looked at twice a tick. The nearest two middles come is 0.22 tile (on the path 0.25) |
+| Getting off | Everybody. 44 times somebody stayed seated one stop more |
 | A stroke gives a railway | 214 of 240 in random parks. Best in a quiet park (all 80), worst in a full one (29 of 40) |
-| Working out the rails | 65 to 145 ms on average, 490 at worst, on a fast machine. **Too slow for an old iPad while the finger moves** |
-| Working out the day | 8 to 26 ms more; 171 in all in the full park |
-| Rides on the train | 0.4 to 0.7 for each visitor in a small park, 0.1 in the full one |
-| Used to get somewhere | 0.02 to 0.06 times for each visitor. Steps walked: the same within 2 in 100 |
+| Working out the rails | 65 ms on average, half of them under 30, 370 at worst, on a fast machine; before 65 to 145 and 490. The same 240 answers as in one go. 999 of 1,000 steps take under 2.1 ms |
+| The same at six times slower, while a finger draws | half of the pictures lose 5 ms to it, 95 of 100 at most 12. A few lose up to 46: those that show a new ghost. Putting the rails down for good, with the new day, holds one picture up for 0.1 s. After letting go the rails lie there in 2 s |
+| Working out the day | 25 to 70 ms more, 60 in the full park (127 in all). Most of it is looking whether two bodies on a platform come near each other |
+| Rides on the train | 0.3 to 0.8 for each visitor in a small park, 0.1 in the full one |
+| Used to get somewhere | 0.003 to 0.025 times for each visitor. Steps walked: the same within 6 in 100 |
+| Visitors who miss nothing | with a train within 3 in 100 of without: sometimes more, sometimes fewer |
 | Pictures in memory | none (allowed: 1 MB) |
-| Triangles | engine 3,000, basket 780, so 5,350 for the train without riders. The limit is 4,500 with riders |
+| Triangles close by | kettle 2,270, basket 606: 4,088. That leaves 409 for each of twelve riders |
+| At the usual zoom | kettle 738, basket 300: 1,638. That leaves 238 for each rider, enough when what is under the rim of the basket is left out |
+| Far out | kettle 130, basket 38: 244. That leaves 29 for each rider |
+| Rails | 32 triangles a tile on average, 86 in the busiest one; before about 250. A stop has 324 of its own |
+
+Not measured: a real iPad, a train that comes or goes in the middle of a day, sound, a child.
 
 ## Done when
-1. `npm run clip` holds with a train in every park: crossings, platforms **and the gate of a platform**, which takes its place on the path before the visitor gets off.
+1. `npm run clip` holds with a train in every park: crossings, platforms **and the gate of a platform**, which takes its place on the path before the visitor gets off. Nobody is left in the train at the end of the day.
 2. `npm run days`: a train never makes a day worse for anybody, and nothing before the tick of laying it changes.
 3. The preview comes within 100 ms on the measuring iPad, in slices that never hold a picture up.
-4. A train that is laid, changed or taken away at any tick moves nobody at or before that tick, and leaves its first stop at most 60 ticks later.
+4. A train that is laid, changed or taken away at any tick moves nobody at or before that tick, and leaves its first stop at most 60 ticks later, unless somebody on the way has no other road. Nobody disappears from a platform that is taken away.
 5. Nine of ten strokes of a program child give a railway in a park of up to 16 rides. When it does not fit, the words say where.
 6. The train with twelve riders is at most 4,500 triangles at normal zoom, 9,000 close by, 600 from far, and at most 1 MB of pictures.
 7. A row of pictures of one bend: every basket on the rails. One of a stop: off first, then on.

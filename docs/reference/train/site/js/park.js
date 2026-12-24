@@ -1,7 +1,7 @@
 // The child's park: what stands where. Placing always works out: the nearest free spot is found, and a path grows by itself to the road.
 import { N, RIDES, at, mid } from './big-rules.js';
 import { AREAS, GATES, GIANTS, WONDERS, land, road, wild, zone } from './world.js';
-import { design, mended, pinOf, rails, timetable } from './train-line.js';
+import { designing, mended, pinOf, rails, timetable } from './train-line.js';
 import { createTrain } from './train-day.js';
 const NB = [[0, 1], [1, 0], [-1, 0], [0, -1]]; const YARD = new Set(['food', 'drink', 'wc']);
 /** How wide the wild things are at the height of a visitor. Made by tools/masks.mjs. */
@@ -45,7 +45,9 @@ export function createPark() {
   // ---- the little train ----
   p.trains = [];
   /** Lays rails from a line drawn with a finger. Gives the train, or { no } with the reason. */
-  p.planTrain = (pts, old = null, pins = null) => { if (!old) return design(p, pts, null, pins); const own = Uint8Array.from(p.own); for (const h of old.stops) for (const i of h.way) if (!p.rides.some((r) => r.gate === i || r.out === i) && !p.things.some((t) => t.gate === i)) p.own[i] = 0; p.retrack(); const d = design(p, pts, old, pins ?? old.stops.map(pinOf)); p.own.set(own); p.retrack(); return d; };
+  /** The same in small steps, for while the finger still draws. It looks at the park as it is now, so the park may change meanwhile. */
+  p.planningTrain = (pts, old = null, pins = null) => { const own = Uint8Array.from(p.own); if (old) { for (const h of old.stops) for (const i of h.way) if (!p.rides.some((r) => r.gate === i || r.out === i) && !p.things.some((t) => t.gate === i)) p.own[i] = 0; p.retrack(); } const free = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) free[i] = p.free(i % N, (i / N) | 0) ? 1 : 0; const yard = p.yards(); const view = { path: Uint8Array.from(p.path), used: p.used.slice(), rail: p.rail?.slice(), open: p.open.slice(), rides: [...p.rides], things: [...p.things], trains: [...p.trains], free: (x, y) => inside(x, y) && free[at(x, y)] === 1, yards: () => yard }; if (old) { p.own.set(own); p.retrack(); } return designing(view, pts, old, pins ?? old?.stops.map(pinOf) ?? null); };
+  p.planTrain = (pts, old = null, pins = null) => { const it = p.planningTrain(pts, old, pins); let d; while (!(d = it.step())); return d; };
   /** The train that this line changes, and the whole line as it will be. */
   p.mends = (pts) => { for (const q of p.trains) { const line = mended(q, pts); if (line) return { q, line }; } return null; };
   p.layTrain = (pts, old = null, pins = null) => { const d = p.planTrain(pts, old, pins); return d.plan ? p.keepTrain(d, old) : d; };
