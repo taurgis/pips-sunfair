@@ -7,9 +7,9 @@ The rides of the sketch are whole rounds in 12 to 18 pictures. The carousel show
 
 The first plan, parts baked in 16 directions and moved over a still picture, mends the horses. Not the roof and the wheel: they turn in one place, so between two pictures they stand still.
 
-![The same line of pixels across the roof, one row for each picture, five seconds from top to bottom](smooth.png)
+![The same line of pixels across the roof, one row for each picture, three seconds from top to bottom](smooth.png)
 
-*One line of pixels across the roof, a row for each of 300 pictures. From the left: the sketch, 16 directions with 12 pictures of the roof, 40 pictures of the roof, live. Steps are jumps; slanted lines are movement.*
+*One line of pixels across the roof, a row for each of 180 pictures. From the left: the sketch, 16 directions with 12 pictures of the roof, 40 pictures of the roof, live. Steps are jumps; slanted lines are movement.*
 
 ## Two ways
 
