@@ -30,7 +30,7 @@ const newPart = () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, p
  * @param {Object} given
  * @param {WebGL2RenderingContext} given.gl
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} given.programs
- * @param {{ shape(model: string): Promise<ArrayBuffer|null> }} given.source
+ * @param {Parameters<typeof createShapes>[1]} given.source
  */
 export function createLive({ gl, programs, source }) {
   const codes = codePixels();
@@ -327,8 +327,14 @@ export function createLive({ gl, programs, source }) {
       rideCount = 0;
       partCount = 0;
     },
-    /** Brings the shapes of the models before they are drawn. @param {string[]} models */
-    load: (models) => Promise.all(models.map((model) => shapes.request(model))),
+    /**
+     * A set was loaded: notes where its shapes lie and brings those of its live models before they are drawn.
+     * @param {string[]} models @param {Parameters<ReturnType<typeof createShapes>['register']>[0]} where
+     */
+    load(models, where) {
+      shapes.register(where);
+      return Promise.all(models.map((model) => shapes.request(model)));
+    },
     get bytes() {
       if (!made) return 0;
       return shapes.bytes + (made.big?.bytes ?? 0) + (made.small?.bytes ?? 0) + made.poseRows * POSE_WIDTH * 16 + 4096 + 1024;

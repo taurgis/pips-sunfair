@@ -159,7 +159,7 @@ export function createPainter(canvas, options = {}) {
 
   return {
     gl,
-    load: (set) => compiled.then(() => sheets.load(set)).then(() => live.load(sheets.moving(set))).then(() => {}),
+    load: (set) => compiled.then(() => sheets.load(set)).then(() => live.load(sheets.moving(set), sheets.shapes(set))).then(() => {}),
     drop: (set) => sheets.drop(set),
     has: (set) => sheets.has(set),
     id: (model, frame) => sheets.id(model, frame),

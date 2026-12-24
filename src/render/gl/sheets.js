@@ -72,7 +72,11 @@ export function webSource(base) {
     },
     /** The shapes of a model that moves live, or null when it has none. @param {string} model @returns {Promise<ArrayBuffer|null>} */
     async shape(model) {
-      const answer = await fetch(`${base}${model}.shape.bin`);
+      return this.file(`${model}.shape.bin`);
+    },
+    /** Any file beside the sheets, as bytes. @param {string} name @returns {Promise<ArrayBuffer|null>} */
+    async file(name) {
+      const answer = await fetch(`${base}${name}`);
       return answer.ok ? answer.arrayBuffer() : null;
     },
   };
@@ -265,6 +269,8 @@ export function createSheets(gl, jobs, source) {
     has: (set) => Boolean(sets.get(set)?.ready),
     /** The models of a loaded set that move live: they have shapes instead of pictures. @param {string} set */
     moving: (set) => Object.entries(sets.get(set)?.sheet?.models ?? {}).filter(([, model]) => model.live).map(([name]) => name),
+    /** Where the shapes of a loaded set lie, when it has them in one file. @param {string} set */
+    shapes: (set) => sets.get(set)?.sheet?.shapes,
     /** The number of a picture, or 0 for one that no loaded set ever had. @param {string} model @param {string} [frame] */
     id(model, frame) {
       const info = models.get(model);

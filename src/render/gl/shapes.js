@@ -1,7 +1,7 @@
 /**
  * @file The shapes of what moves live, on the graphics chip (`ShapeHead` in contracts/picture.js). A shape is brought when
- * it is first asked for, each of its sizes when it is first drawn: its triangles in blocks of 32, every corner written out,
- * so that one instanced drawing holds every part of every ride.
+ * it is first asked for, from the one file of its set once that set was loaded; each of its sizes when it is first drawn:
+ * its triangles in blocks of 32, every corner written out, so that one instanced drawing holds every part of every ride.
  */
 import { createTexture } from './device.js';
 
@@ -36,11 +36,14 @@ export function readShape(bytes) {
 
 /**
  * @param {WebGL2RenderingContext} gl
- * @param {{ shape(model: string): Promise<ArrayBuffer|null> }} source
+ * @param {{ shape(model: string): Promise<ArrayBuffer|null>, file(name: string): Promise<ArrayBuffer|null> }} source
  */
 export function createShapes(gl, source) {
   /** model → { promise, head, data } */
   const files = new Map();
+  /** model → the file of its set and where in it its shapes lie; and each such file, brought once */
+  const within = new Map();
+  const whole = new Map();
   /** shape → for each size where it lies, once drawn */
   const placed = new Map();
   let store = new Int16Array(64 * WIDTH * 4);
@@ -54,13 +57,33 @@ export function createShapes(gl, source) {
     if (used) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDTH, used, gl.RGBA_INTEGER, gl.SHORT, store);
   }
 
-  /** Brings the file of a model; a model without one is not asked again. */
+  async function bytesOf(model) {
+    const found = within.get(model);
+    if (!found) return source.shape(model);
+    if (!whole.has(found.file)) whole.set(found.file, source.file(found.file));
+    const bytes = await whole.get(found.file);
+    return bytes && bytes.slice(found.at, found.at + found.length);
+  }
+
+  /**
+   * Where the shapes of the models of a loaded set lie (`SetSheet.shapes`). A model that was not found before is tried again.
+   * @param {{ file: string, at: Record<string, [number, number]> }} [shapes]
+   */
+  function register(shapes) {
+    for (const [model, [at, length]] of Object.entries(shapes?.at ?? {})) {
+      within.set(model, { file: shapes.file, at, length });
+      const known = files.get(model);
+      if (known && !known.head) files.delete(model);
+    }
+  }
+
+  /** Brings the shapes of a model; a model without any is not asked again. */
   function request(model) {
     let file = files.get(model);
     if (file) return file.promise;
     file = { promise: null, head: null, data: null };
     files.set(model, file);
-    file.promise = source.shape(model)
+    file.promise = bytesOf(model)
       .then((bytes) => bytes && Object.assign(file, readShape(bytes)))
       .catch((error) => console.warn(`no shape of ${model}`, error))
       .then(() => {});
@@ -93,6 +116,7 @@ export function createShapes(gl, source) {
   make();
 
   return {
+    register,
     request,
     /**
      * A shape that is here, or null while its file is on its way. `centre`, `radius` and its three `sizes`.
