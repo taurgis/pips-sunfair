@@ -15,10 +15,16 @@
  *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean): void,
  *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
  *   strip(tab: Tab|null, items: StripItem[], chosen: string|null): void, bench(free: number, all: number): void,
- *   say(line: Line|null, options?: { point?: string, stay?: boolean }): void, buttons(shown: string[]): void, running(on: boolean): void,
+ *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
+ *   buttons(shown: string[]): void, running(on: boolean): void,
  *   evening(card: EveningCard|null): void,
  *   guest(card: { n: number, name?: string, book: string[], done: number, now: Line }|null): void, dispose(): void,
  * }} PlayUi
+ */
+/**
+ * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
+ * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'photo', 'album', 'along', and for the
+ * tabs that come later 'tab-green', 'tab-path' and 'tab-track'.
  */
 /** `next`: the area under the thinnest cloud, and how many hearts are left. `opens`: the one that opens tonight. */
 /**
@@ -35,7 +41,9 @@
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onUndo(): void, onHelp(): void, onLetter(kind: DayKind): void, onOpen(area: string): void,
  *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onAlbum(): void, onHome(): void, onSettings(): void,
+ *   onRead?(line: Line): void,
  * }} PlayCallbacks
+ * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
  */
 
 /**
