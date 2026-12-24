@@ -157,8 +157,9 @@ export function createCrowd(painter, sky) {
      * of their ride: x, y, height, turn, walking, whether astride, whether the ride draws them, at 9 the ground covered and
      * at 10 whether they get on
      * @param {boolean} rain @param {boolean} calm
+     * @param {{ foot(x: number, y: number): boolean }} [inView] says who could be seen; without it everybody is drawn
      */
-    put(t, rider, rain, calm) {
+    put(t, rider, rain, calm, inView) {
       const all = frames.all;
       if (!all || !plan) return;
       const things = carried();
@@ -167,6 +168,8 @@ export function createCrowd(painter, sky) {
         if (!plan.where(n, t, now)) continue;
         const set = all[kind[n]];
         const riding = now.doing === 'ride' || now.doing === 'train';
+        // Who rides goes with the ride (`rider`), and a train is elsewhere than the plan says.
+        if (!riding && inView && !inView.foot(now.x, now.y)) continue;
         if (riding) {
           // Who is followed stays a picture, which can stand out.
           const at = rider(now, t, n === followed ? null : who[n]);

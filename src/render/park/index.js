@@ -19,6 +19,7 @@ import { createHit } from './hit.js';
 import { createModels } from './models.js';
 import { createRideDrawing, lasting } from './rides.js';
 import { createStalls } from './stalls.js';
+import { createInView } from './view.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../../contracts.js').Park} Park */
@@ -73,6 +74,7 @@ export function createParkView(painter, { sound } = {}) {
   const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
   const blocks = createBlocks(painter);
   const dust = createDust();
+  const inView = createInView();
   const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
   const hit = createHit(painter, seen, trains);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
@@ -215,6 +217,7 @@ export function createParkView(painter, { sound } = {}) {
       if (!park) return;
       fit();
       Object.assign(camera, next);
+      inView.aim(camera, size);
       seen.t = t;
       seconds = time;
       calmNow = calm;
@@ -223,7 +226,7 @@ export function createParkView(painter, { sound } = {}) {
       manner.calm = calm;
       manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
-      rides.put(t, calm, undefined, giants.waking());
+      rides.put(t, calm, undefined, giants.waking(), inView);
       if (plan) trains.put(plan, t, seconds, calm);
       seenNow.x = camera.x;
       seenNow.y = camera.y;
@@ -231,11 +234,11 @@ export function createParkView(painter, { sound } = {}) {
       seenNow.width = size.width;
       seenNow.height = size.height;
       sky.frame(plan, t, seconds, calm, seenNow);
-      crowd.put(t, rider, sky.raining, calm);
+      crowd.put(t, rider, sky.raining, calm, inView);
       sky.finish(land.lamps());
       rides.flush();
       trains.flush();
-      stalls.put(t, seconds, calm, sky.raining);
+      stalls.put(t, seconds, calm, sky.raining, inView);
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();

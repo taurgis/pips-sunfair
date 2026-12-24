@@ -89,6 +89,8 @@ export function createRideDrawing(painter, models) {
         feet: createFeet(),
         // What `painter.live` gets: the live parts and riders, `count` of them, and where each part of the show went.
         list: [], count: 0, map: [],
+        // Far outside the screen: what moves on it is not worked out.
+        unseen: false,
       });
     }
     standing = [...stands.values()];
@@ -174,8 +176,9 @@ export function createRideDrawing(painter, models) {
      * Puts every ride that stands there at tick t.
      * @param {number} t @param {boolean} calm @param {number} [picked] id of the chosen one
      * @param {string|null} [away] a kind that is drawn elsewhere now, such as a giant who is getting up
+     * @param {import('./view.js').InView} [inView] without it everything is drawn
      */
-    put(t, calm, picked, away) {
+    put(t, calm, picked, away, inView) {
       count = 0;
       for (let n = 0; n < standing.length; n++) {
         const stand = standing[n];
@@ -197,6 +200,8 @@ export function createRideDrawing(painter, models) {
         }
         const frame = look.frame(k, i, calm, t);
         if (frame) painter.put(painter.id(ride.kind, frame), stand.x, 0, stand.y, 0, stand.how, stand.paint);
+        stand.unseen = Boolean(look.parts && inView && !inView.ride(stand.x, stand.y));
+        if (stand.unseen) continue;
         if (look.parts) {
           // The fifth: how many of the seats are taken in this round, for what a ride shows under or about them.
           gather(stand, look.parts(k, i, calm, t, i < 0 ? undefined : stand.riders[i]));
@@ -228,7 +233,7 @@ export function createRideDrawing(painter, models) {
     rider(where, t, calm, who) {
       const stand = stands.get(where.ride);
       const round = stand?.rounds[where.round];
-      if (!round) return null;
+      if (!round || stand.unseen) return null;
       const look = showOf(stand.ride.kind);
       if (!look?.rider) return null;
       const seat = look.rider(where.seat, round, t, where.round, calm);

@@ -152,6 +152,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 
 - Light: the sun in three steps on 256 directions, from a small table that is made new for each frame.
 - The island is 16 blocks of 16 by 16 tiles. A block out of view is not drawn.
+- Nothing is worked out for what cannot be seen (`render/park/view.js`): far outside the screen a ride keeps only its still picture, and somebody on foot and a stall are left out. The margins are wide enough for height, shadows and evening light, so the picture is the same, pixel for pixel.
 - `common`, `land`, `pip` and `visitors` are always there. Any other set is loaded the first time something of it stands in the park, and stays: all of them together fit (section 8).
 - When the graphics context is lost, everything is loaded again and the day goes on.
 

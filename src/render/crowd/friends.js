@@ -172,7 +172,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     }
   }
 
-  function drawStall(painter, stall, t, seconds, calm) {
+  function drawStall(painter, stall, t, seconds, calm, inView) {
     const { thing, x, y } = stall;
     const kind = thing.kind;
     const paint = paintOf(thing);
@@ -182,6 +182,8 @@ export function createStallShow(plan, paintOf = () => 0) {
     const down = shutterAt(stall, t, home);
     const open = down === 0;
     const serve = home && open ? stall.list.find((s) => t >= s.start && t < s.to) : undefined;
+    // Nobody sees it, but what is sold there is still heard.
+    if (inView && !inView.foot(x, y) && !(at && inView.foot(at.where.x, at.where.y))) return serve;
 
     // how far the gate is open follows from how near the friend is to the counter's middle
     const near = at && !home && Math.abs(at.where.x - x) < 0.2 ? at.where.y - y : 0;
@@ -270,20 +272,23 @@ export function createStallShow(plan, paintOf = () => 0) {
   return {
     /**
      * Everything of the stalls that stand at tick `t`, over their frame `e`. `seconds`: for what turns and rises.
-     * `sfx`: what is heard (audio/sounds/stalls.js).
+     * `sfx`: what is heard (audio/sounds/stalls.js). `inView`: says what could be seen; the rest is not drawn.
      */
-    draw(painter, t, { seconds = 0, calm = false, sfx = /** @type {((name: string) => void)|null} */ (null) } = {}) {
+    draw(painter, t, {
+      seconds = 0, calm = false, sfx = /** @type {((name: string) => void)|null} */ (null),
+      inView = /** @type {{ foot(x: number, y: number): boolean }|null} */ (null),
+    } = {}) {
       for (const stall of stalls) {
         // What stands till the end of the day is still there at its last tick.
       if (t < stall.from || (t >= stall.to && stall.to < T)) continue;
-        const serve = drawStall(painter, stall, t, seconds, calm);
+        const serve = drawStall(painter, stall, t, seconds, calm, inView);
         if (sfx) listen(stall, serve, t, sfx);
       }
       // a friend whose stall has gone walks home
       for (const stall of stalls) {
         if (!stall.friend || stall.to >= T || t < stall.to) continue;
         const at = friendAt(stall, t);
-        if (at) drawFriend(painter, stall, at, undefined, t, calm);
+        if (at && (!inView || inView.foot(at.where.x, at.where.y))) drawFriend(painter, stall, at, undefined, t, calm);
       }
     },
   };
