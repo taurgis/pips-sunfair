@@ -121,12 +121,13 @@ export function createRideDrawing(painter, models) {
 
   /**
    * A rider who sits on a ride with its own show is drawn from their shape, with the parts of the ride.
-   * @param {{ model: string, sit: string, straddle: string, paint: number }} who
+   * `who` has the name of their shape for every way of sitting.
+   * @param {{ model: string, sit: string, straddle: string, slide?: string, hold?: string, up?: string, paint: number }} who
    */
   function seated(stand, look, seat, who) {
     const part = next(stand);
     part.model = who.model;
-    part.frame = at[5] ? who.straddle : who.sit;
+    part.frame = (look.sits && who[look.sits]) || (at[5] ? who.straddle : who.sit);
     part.x = at[0];
     part.y = at[1];
     part.height = at[2];
@@ -187,8 +188,7 @@ export function createRideDrawing(painter, models) {
         if (frame) painter.put(painter.id(ride.kind, frame), stand.x, 0, stand.y, 0, stand.how, stand.paint);
         if (look.parts) {
           // The fifth: how many of the seats are taken in this round, for what a ride shows under or about them.
-          const parts = /** @type {(...given: any[]) => any[]} */ (look.parts);
-          gather(stand, parts(k, i, calm, t, i < 0 ? undefined : stand.riders[i]));
+          gather(stand, look.parts(k, i, calm, t, i < 0 ? undefined : stand.riders[i]));
         }
         // The painter lights every ride that has live parts by itself; one of still pictures only would stay dark.
         if (!stand.count) pool(ride, spec);

@@ -67,7 +67,7 @@ function onRide(who, t) {
     seated: null,
     is(put) {
       const [x, y] = [put.x - mx, put.y - my];
-      if (/sit|straddle/.test(put.frame)) {
+      if (/\.(sit|straddle|slide|hold|up)\b/.test(put.frame)) {
         // Beside the baked seat when two share one picture of a seat.
         return seats.some((seat) => Math.hypot(seat[0] - x, seat[1] - y) < 0.2 && Math.abs(seat[2] - put.height) < 1e-6);
       }
@@ -99,7 +99,7 @@ test('a thousand moments: everybody is drawn at their place, and riders are in a
     for (const who of wanted.filter((one) => one.doing === 'ride')) {
       const should = onRide(who, t);
       const put = take(should.is, `rider ${who.n} is where their ride has them`);
-      if (should.seated === null ? /sit|straddle/.test(put.frame) : should.seated) seated++;
+      if (should.seated === null ? /\.(sit|straddle|slide|hold|up)\b/.test(put.frame) : should.seated) seated++;
       // Who sits on a ride with its own show is drawn from their shape, with the ride.
       if (should.seated !== null) assert.equal(Boolean(put.live), should.seated, `rider ${who.n} at ${t}`);
       if (put.live) live++;
@@ -136,11 +136,11 @@ test('the steps follow the ground, not the clock', () => {
   assert.ok(steps > 100, `${steps} walkers were looked at`);
 });
 
-test('a hop or a waddle stays close to the plan, and there is none in calm motion', () => {
+test('what a walker adds to their place is small, and there is none of it in calm motion', () => {
   for (const t of MOMENTS.filter((_, i) => i % 25 === 0)) {
     const calm = drawn(t, true).map((put) => [put.x, put.y, put.height]);
     drawn(t, false).forEach((put, i) => {
-      if (/sit|straddle/.test(put.frame)) return;
+      if (/\.(sit|straddle|slide|hold|up)\b/.test(put.frame)) return;
       assert.ok(Math.hypot(put.x - calm[i][0], put.y - calm[i][1]) <= 0.03, `no further than 0.03 tile aside at ${t}`);
       assert.ok(put.height - calm[i][2] <= 0.1, `no higher than a hop at ${t}`);
     });

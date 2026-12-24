@@ -5,7 +5,7 @@
 import { ANIMALS } from '../../shared/animals.js';
 import { HANDED } from './friends.js';
 import { HATS, createFrames, fromModel, quarterOf, stepOf } from './frames.js';
-import { paintOf, pictureAt } from './looks.js';
+import { paintOf, pictureAt, seatShape } from './looks.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../../contracts.js').Whereabouts} Whereabouts */
@@ -13,8 +13,6 @@ import { paintOf, pictureAt } from './looks.js';
 /** Bits of `how`. */
 const SHADED = 1;
 const PICKED = 2;
-/** Tiles of one step of a walker without pictures of walking. */
-const WADDLE = 0.16;
 const SHEER_ABOVE = 4 | 8;
 const HELD = 1 | 8;
 /** Ticks that an ice cream, a bag of chips or something to drink lasts. */
@@ -31,9 +29,8 @@ const TOLD = 70;
 const BENCH = 0.075;
 /** Where who bought holds it, from where they stand: where the friend's paws left it (friends.js). */
 const BOUGHT = Object.freeze({ aside: 0.15, up: 0.085, ahead: -0.03 });
-/** The shapes of somebody in a seat, for each look. */
-const SIT = Object.freeze(['0.sit', '1.sit', '2.sit']);
-const STRADDLE = Object.freeze(['0.straddle', '1.straddle', '2.straddle']);
+/** The ways of sitting that a ride can ask for (`RideShow.sits`), and riding astride. */
+const WAYS_OF_SITTING = Object.freeze(/** @type {const} */ (['sit', 'straddle', 'slide', 'hold', 'up']));
 
 /** @param {import('../../contracts.js').Painter} painter */
 export function createCrowd(painter) {
@@ -56,7 +53,6 @@ export function createCrowd(painter) {
   const now = /** @type {Whereabouts} */ ({});
   const soon = /** @type {Whereabouts} */ ({});
   const bubbles = {};
-  const gait = [0, 0, 0];
   const place = { x: 0, y: 0, height: 0, id: 0 };
   let followed = -1;
   let held = null;
@@ -82,7 +78,8 @@ export function createCrowd(painter) {
       kind[n] = Math.max(0, ANIMALS.indexOf(visitor.animal)) * HATS + (visitor.look % HATS);
       umbrella[n] = visitor.umbrella ? 1 : 0;
       row[n] = paintOf(visitor.animal, visitor.look % HATS, n);
-      who[n] = { model: visitor.animal, sit: SIT[visitor.look % HATS], straddle: STRADDLE[visitor.look % HATS], paint: row[n] };
+      who[n] = { model: visitor.animal, paint: row[n] };
+      for (const way of WAYS_OF_SITTING) who[n][way] = seatShape(visitor.animal, visitor.look % HATS, way);
       let had = 0;
       for (const leg of visitor.legs) {
         if (leg.kind !== 'stall' || !sells.has(leg.at) || had >= 2) continue;
@@ -114,19 +111,6 @@ export function createCrowd(painter) {
       umbrellas: [painter.id('carried', 'brolr'), painter.id('carried', 'brolb')],
     };
     return held;
-  }
-
-  /**
-   * A walker without walking pictures yet waddles, in step with the ground, so that nobody slides like a statue.
-   * Writes what it adds to the place into `gait`: x, height, y.
-   */
-  function gaitOf(turn, far, calm) {
-    gait[0] = gait[1] = gait[2] = 0;
-    if (calm) return;
-    const sway = Math.sin((far / WADDLE) * Math.PI);
-    // Over to the left and the right of the way it goes.
-    gait[quarterOf(turn) & 1 ? 0 : 2] = 0.022 * sway;
-    gait[1] = 0.018 * Math.abs(sway);
   }
 
   /** How the posture is asked for; one object, filled for each. */
@@ -186,12 +170,6 @@ export function createCrowd(painter) {
           place.x = now.x;
           place.y = now.y;
           place.height = now.doing === 'sit' && !moving ? BENCH : 0;
-          if (moving && !set.walk) {
-            gaitOf(now.turn, now.far, calm);
-            place.x += gait[0];
-            place.height += gait[1];
-            place.y += gait[2];
-          }
         }
         const { x, y, height, id } = place;
         if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
