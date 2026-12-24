@@ -38,7 +38,8 @@
  */
 /** @typedef {'rides'|'stalls'|'green'|'path'|'track'} Tab */
 /** `left`: how many there are; without it there is no end to them. `picture`: a data URL made from the baked model. */
-/** @typedef {{ kind: string, name: string, picture: string, left?: number, ready: boolean }} StripItem */
+/** `gift`: one of a kind that costs nothing on the cart (`RideSpec.once`); it stands in front, with a bow. */
+/** @typedef {{ kind: string, name: string, picture: string, left?: number, gift?: true, ready: boolean }} StripItem */
 /**
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
