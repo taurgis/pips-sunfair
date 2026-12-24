@@ -152,7 +152,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Build.**
 1. **First push: the land** of all six areas as data, with room for every giant by the lot in its [sheet](rides/README.md) (the goat 5 by 5, not 4 by 4 as in the sketch), with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
 2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
-3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing, an area and the park, saved and undone like paint; an ask for an area or the park clears the choices under it, and one undo brings them all back; with a name it does not know written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
+3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing, an area and the park, saved and undone like paint; an ask for an area or the park clears the choices under it, and one undo brings them all back. A name it does not know is written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
 5. Cart, bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
 6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense. A part or kind that this version does not know is skipped in the park and written back when saving (`kept`), so an older version never throws away something newer.
@@ -221,7 +221,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Build.**
 1. **First push: the painter of the contract** with sets, still blocks, moving things, shadows, lamps, light for each moment, enlarging. It draws the full park of the sketch, standing still.
 2. Three sizes and three qualities. Loading in pieces, dropping, a graphics context that is lost. Every program made behind the start screen.
-3. Rows of paint, 256 at most, for what moves, what stands still and the land (`map` with a row for each tile). Picking out, holes for what stands in the way, the wet look.
+3. Rows of paint, 256 at most, for what moves, what stands still and the land (`map` with a row for each tile). Picking out, holes for what stands in the way, the wet look. **Little lamps glow:** in the evening every bulb on a string, a ride or the coaster has a small warm halo and lights what is near it, and a lantern is lit from inside. In the sketch they stay flat dots.
 4. What the iPad asks for, down the ladder, in that order.
 **Done when.** **The same park at the same moment, at six moments of the day and three zooms, beside the picture of the sketch:** a mean difference of at most 4 of 255, and what differs has been looked at. Everything together under 75 MB with all sets of the sketch. At most 45 drawings for a standing park in the slowest view, and our own work under 1 ms at six times slower. No step of loading over 16 ms on the build machine. In WebKit as well as Chromium.
 
@@ -313,7 +313,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### WE Weather and evening
 **Goal.** Weather and evening on the screen. What they do to visitors is in DY.
 **Needs.** The first pushes of GL and PK. **Files.** `src/render/sky/` except `light.js`, which is GL's.
-**Build.** Warm air; a shower that can be seen coming on the arc and over the sea; umbrellas, puddles that ducks and penguins like; wet that is darker and shinier; lamps one after the other; a small fireworks; hearts that drift.
+**Build.** Warm air; a shower that can be seen coming on the arc and over the sea; umbrellas, puddles that ducks and penguins like; wet that is darker and shinier; lamps one after the other; a small fireworks, whose sparks fly out, fall and fade (in the sketch it is a ring of loose squares), and which follows from the tick, so that the sun can go back through it; hearts that drift.
 **Done when.** What a child sees of rain, shade and puddles is where the plan has it, with a test. Inside GL's and PK's budgets on a rainy evening, the heaviest moment. In calm motion too. No flash: nothing gets brighter by more than 20% within a third of a second over a quarter of the picture. A film from morning to night.
 
 ### BH How guests and staff behave
