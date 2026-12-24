@@ -24,7 +24,7 @@ export default {
     move: 'Verhuis een vriendje',
     book: 'Boekje: {done} van {total} gedaan',
     need: {
-      hungry: 'Honger', thirsty: 'Dorst', toilet: 'Plassen', paper: 'Papiertje', hot: 'Te warm', wet: 'Nat', waiting: 'Lang wachten', afraid: 'Bang',
+      hungry: 'Honger', thirsty: 'Dorst', toilet: 'Plassen', paper: 'Rommel', hot: 'Te warm', wet: 'Nat', waiting: 'Lang wachten', afraid: 'Bang',
     },
     visitor: 'Een bezoeker',
     dressed: '{animal} {wears}',
@@ -82,7 +82,7 @@ export default {
     move: 'Move a friend',
     book: 'Book: {done} of {total} done',
     need: {
-      hungry: 'Hungry', thirsty: 'Thirsty', toilet: 'Toilet', paper: 'Paper', hot: 'Too hot', wet: 'Wet', waiting: 'Long wait', afraid: 'Afraid',
+      hungry: 'Hungry', thirsty: 'Thirsty', toilet: 'Toilet', paper: 'Litter', hot: 'Too hot', wet: 'Wet', waiting: 'Long wait', afraid: 'Afraid',
     },
     visitor: 'A visitor',
     dressed: '{animal} {wears}',
