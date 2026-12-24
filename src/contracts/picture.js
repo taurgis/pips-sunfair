@@ -98,7 +98,7 @@
  * Bits of `how`: in the shade, picked out, without light, throws no shadow, half away (every other pixel), and moving a little
  * in the wind, the more the higher above the ground (for a thing with `sways`).
  */
-/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, sways: 128 }} How */
+/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, sways: 128, unlit: 256 }} How */
 
 /**
  * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle
