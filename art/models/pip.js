@@ -1,72 +1,173 @@
-/** @file Pip as in the first pixel park: standing around, jumping and pointing. From docs/reference/park/bake/. */
+/**
+ * @file Pip in his park: the fox on four legs of Pip's Burrow, in every posture that he has here, and his shapes for the
+ * ride. The names of the frames are read by src/render/pip/frames.js. A way `d` is +x, +z, -x, -z.
+ */
 import * as THREE from 'three';
-import { group, head } from '../kit/index.js';
-import { PIP_DETAIL } from './pip/geo.js';
-import { createPip } from './pip/Pip.js';
-import { BONES, pipGeometry, SIZE } from './pip/pipModel.js';
+import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
+import { createFigure } from './pip/fox/figure.js';
+import { SIZE } from './pip/fox/shape.js';
+import {
+  binning, building, pointing, sitting, standing, STEPS, UNIT, walking, waving,
+} from './pip/poses.js';
 
-/** How tall he is in the park, in tiles. */
-const HEIGHT = 1.35;
+/** A figure unit in tiles. */
+const SCALE = UNIT / SIZE;
+const WAYS = [0.25, 0, 0.75, 0.5];
+/** Turned to the child, who looks from between +x and +z. */
+const FRONT = 0.125;
+/** In the car his head is as large as that of the figure of all Pip games in a tile of 0.7. */
+const CAR = 0.7 / 0.85 / SIZE;
+const WAVES = 5;
 
-/** Pip some moments into a pose: each step further is 0.09 s later. */
-function posed(pose, step) {
-  const pip = createPip({ preset: 'high', sketch: true, chin: -0.1, seed: 7 });
-  pip.setPose(pose);
-  for (let i = 0; i < 6 + step; i++) pip.update(0.09);
-  pip.bones.head.add(head(0, 0.5, 0));
-  const body = pip.group;
-  body.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(body);
-  body.scale.setScalar(HEIGHT / (box.max.y - box.min.y));
-  body.rotation.y = 0.5;
-  return group(body);
+/**
+ * His pictures are drawn so far ahead of where the day has him, in tiles. His rump reaches further back than his chest
+ * reaches forward at the height of the others (his nose is over their heads): so he takes as much room before as behind.
+ */
+const FORWARD = 0.18;
+
+/** Moves a figure that far ahead, for the way that it looks. */
+function forward(object, yaw, far) {
+  object.position.x += Math.sin(yaw) * far;
+  object.position.z += Math.cos(yaw) * far;
+}
+
+const FACE = {
+  pitch: 0, yaw: 0, roll: 0, twist: 0, breathe: 0, earLx: 0, earLz: 0, earRx: 0, earRz: 0, gazeX: 0, gazeY: 0, lids: 0, mouth: 0, scarfX: 0, scarfZ: 0,
+};
+
+/** The top of his flag above the ground, in tiles: over his own ears and over everybody else. */
+const FLAG_TOP = 1.95;
+
+/** The small flag, by which he is found from far: a pole `long` tiles, its pennant turned `yaw` to him. */
+function flag(long, yaw) {
+  const pennant = mesh([cone(0.2, 0.52, '#ff5a4a', [0, 0, 0], 4)]);
+  pennant.rotation.x = -Math.PI / 2;
+  pennant.scale.set(0.16, 1, 1);
+  pennant.position.z = -0.27;
+  const cloth = group(pennant);
+  cloth.position.y = long - 0.2;
+  cloth.rotation.y = yaw;
+  return group(mesh([cyl(0.036, 0.036, long, '#fff8ea', [0, long / 2, 0], 8), ball([0, long, 0], [0.045, 0.045, 0.045], '#ffd23e')]), cloth);
+}
+
+/** The paper that he takes to the bin, in his mouth. */
+function paper() {
+  const made = mesh([ball([0, 0, 0], [0.11, 0.095, 0.095], '#ffffff')]);
+  made.position.set(0, -0.15, 0.41);
+  return made;
+}
+
+/**
+ * One moment of him, turned to `turn`.
+ * @param {import('./pip/poses.js').Sheet} sheet
+ * @param {{ face?: Partial<typeof FACE>, carries?: boolean }} [more]
+ */
+function posed(sheet, turn, { face = {}, carries = false, far = FORWARD } = {}) {
+  const fox = createFigure();
+  fox.apply(sheet, { ...FACE, ...face });
+  if (carries) fox.bones.head.add(paper());
+  fox.bones.head.add(head(0, 0.26, 0));
+  fox.group.scale.setScalar(SCALE * sheet.size);
+  fox.group.rotation.y = turn * Math.PI * 2;
+  forward(fox.group, fox.group.rotation.y, far);
+  return group(fox.group);
+}
+
+/**
+ * His flag alone, upright from where his back is in this sheet. A picture of its own, drawn at the same spot as his:
+ * each pixel knows how far to the front it is, so head and ears stay before the pole, and every posture is smaller.
+ */
+function flagOn(sheet, turn) {
+  const fox = createFigure();
+  fox.apply(sheet, FACE);
+  fox.group.scale.setScalar(SCALE * sheet.size);
+  const yaw = turn * Math.PI * 2;
+  fox.group.rotation.y = yaw;
+  forward(fox.group, yaw, FORWARD);
+  fox.group.updateMatrixWorld(true);
+  const back = fox.bones.mid.getWorldPosition(new THREE.Vector3());
+  // The pennant shows its broad side to the child and streams to the side that he is not walking to.
+  const broad = Math.sin(yaw) > Math.cos(yaw) + 1e-6 ? (3 * Math.PI) / 4 : -Math.PI / 4;
+  const made = flag(FLAG_TOP - back.y, broad - yaw);
+  made.position.copy(back);
+  made.rotation.order = 'YXZ';
+  made.rotation.set(-0.12, yaw, 0);
+  return group(made);
 }
 
 /** Which bone moves which part of Pip in the car. His tail lies under him there, so it is left out. */
-const PARTS = { head: 1, gaze: 1, earL: 2, earR: 3, armL: 4, foreL: 4, pawL: 4, armR: 5, foreR: 5, pawR: 5, mouth: 6, lids: 7 };
+const PARTS = {
+  head: 1, gaze: 1, earL: 2, earR: 3, upperL: 4, foreL: 4, handL: 4, pawL: 4, upperR: 5, foreR: 5, handR: 5, pawR: 5, mouth: 6, lids: 7,
+};
 
 /** Pip beside the child in the car: sitting, in eight stiff parts that the ride moves. His lids (7) show only when he blinks. */
 function friend() {
-  const g = pipGeometry(PIP_DETAIL.high).toNonIndexed();
-  const { skinIndex, skinWeight } = g.attributes;
+  const fox = createFigure();
+  fox.apply(sitting(), { ...FACE, lids: 1, mouth: 1 });
+  fox.group.updateMatrixWorld(true);
+  const { geometry } = fox.skin;
+  const count = geometry.attributes.position.count;
+  const places = new Float32Array(count * 3);
+  const spot = new THREE.Vector3();
+  for (let i = 0; i < count; i++) fox.skin.getVertexPosition(i, spot).multiplyScalar(CAR).toArray(places, i * 3);
+  const bent = new THREE.BufferGeometry();
+  bent.setAttribute('position', new THREE.BufferAttribute(places, 3));
+  bent.setIndex(geometry.index);
+  bent.computeVertexNormals();
+  const { skinIndex, skinWeight, color } = geometry.attributes;
+  const { bones } = fox.skin.skeleton;
   const boneOf = (i) => {
     let most = 0;
     for (let j = 1; j < 4; j++) if (skinWeight.getComponent(i, j) > skinWeight.getComponent(i, most)) most = j;
-    return BONES[skinIndex.getComponent(i, most)].name;
+    return bones[skinIndex.getComponent(i, most)].name;
   };
   const corners = Array.from({ length: 8 }, () => []);
-  for (let i = 0; i < g.attributes.position.count; i += 3) {
-    const bones = [0, 1, 2].map((k) => boneOf(i + k));
-    if (!bones.some((name) => name.startsWith('tail'))) corners[Math.max(...bones.map((name) => PARTS[name] ?? 0))].push(i, i + 1, i + 2);
+  for (let i = 0; i < geometry.index.count; i += 3) {
+    const three = [0, 1, 2].map((k) => geometry.index.getX(i + k));
+    const names = three.map(boneOf);
+    if (!names.some((name) => name.startsWith('tail'))) corners[Math.max(...names.map((name) => PARTS[name] ?? 0))].push(...three);
   }
   return group(
     ...corners.map((keep, part) => {
       const piece = new THREE.BufferGeometry();
-      for (const name of ['position', 'normal', 'color']) {
-        const from = g.attributes[name];
+      for (const [name, from] of [['position', bent.attributes.position], ['normal', bent.attributes.normal], ['color', color]]) {
         const values = new Float32Array(keep.length * 3);
         keep.forEach((i, at) => {
-          for (let k = 0; k < 3; k++) values[at * 3 + k] = from.getComponent(i, k) * (name === 'position' ? 0.7 / SIZE : 1);
+          for (let k = 0; k < 3; k++) values[at * 3 + k] = from.getComponent(i, k);
         });
         piece.setAttribute(name, new THREE.BufferAttribute(values, 3));
       }
-      const mesh = new THREE.Mesh(piece, new THREE.MeshBasicMaterial({ vertexColors: true }));
-      mesh.userData.part = part;
-      return mesh;
+      const made = new THREE.Mesh(piece, new THREE.MeshBasicMaterial({ vertexColors: true }));
+      made.userData.part = part;
+      return made;
     }),
   );
 }
 
-const moves = (pose, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${pose}${i}`, () => posed(pose, i)]));
+const frames = {};
+WAYS.forEach((turn, d) => {
+  frames[`sit.${d}`] = () => posed(sitting(), turn);
+  // With his back to the child his eyes are not seen.
+  if (d < 2) frames[`blink.${d}`] = () => posed(sitting(), turn, { face: { lids: 1 } });
+  frames[`point.${d}`] = () => posed(pointing(), turn);
+  for (let f = 0; f < STEPS; f++) frames[`walk.${d}.${f}`] = () => posed(walking(f / STEPS), turn);
+  for (let n = 0; n < 2; n++) frames[`build.${d}.${n}`] = () => posed(building(n), turn);
+  for (let n = 0; n < 5; n++) frames[`bin.${d}.${n}`] = () => posed(binning(n), turn, { carries: n < 3 });
+  for (const [on, sheet] of [['up', standing], ['sit', sitting], ['rear', () => building(0)]]) {
+    frames[`flag.${on}.${d}`] = () => flagOn(sheet(), turn);
+  }
+});
+// He waves to who comes in, and looks at the child while he does. The paw goes out and back through these.
+for (let n = 0; n < WAVES; n++) frames[`wave.${n}`] = () => posed(waving((n / (WAVES - 1)) * 2 - 1), FRONT);
+frames['flag.wave'] = () => flagOn(sitting(), FRONT);
 
 export default {
   name: 'pip',
-  // He sits beside the child, who sees him from close by: keep his eyes and paws.
-  ride: { big: 3, keep: 2600 },
-  set: 'common',
-  sketch: true,
+  // He sits beside the child, who sees him from close by: keep his eyes, muzzle and ears round.
+  ride: { big: 3, keep: 4000 },
+  set: 'pip',
   outline: false,
-  frames: { ...moves('idle', 6), ...moves('jump', 8), ...moves('point', 1) },
+  frames,
   // For the ride: Pip in the park, and Pip in the car beside the child.
-  shapes: { idle: () => posed('idle', 0), friend },
+  shapes: { idle: () => posed(sitting(), 0, { far: 0 }), friend },
 };

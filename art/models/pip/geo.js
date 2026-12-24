@@ -4,7 +4,7 @@
  * same author), with the inside-out tube of pull request 92 fixed.
  *
  * Every shape has the attributes position, normal, color and tint, so any of
- * them can be merged. `tint` is explained in materials.js. `merge` adds
+ * them can be merged. `tint` marks what another material would show otherwise. `merge` adds
  * `inkNormal`, the way the ink line grows: every shape that gets an ink line
  * has to come out of `merge`, and must not be turned afterwards.
  */
