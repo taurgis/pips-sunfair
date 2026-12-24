@@ -84,14 +84,15 @@
 /** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
 /**
  * What `ui/settings/` asks of `app/`. `getSave` is read on every redraw, `onChange` applies and
- * stores a patch at once. `onImport` answers 'ok', 'invalid' or 'storage_failed'. `privacyPage`
+ * stores a patch at once. `onImport` answers 'ok', 'invalid' or 'storage_failed'. `newerSave`: a newer
+ * version of the game saved on this device, so nothing is written over it. `privacyPage`
  * is the address of the privacy page, absent or '' while there is none: then no link is shown.
  * @typedef {{
  *   getSave(): Record<string, any>, onChange(patch: Record<string, any>): void, onReset(): void,
  *   onExport(): string, onImport(text: string): 'ok'|'invalid'|'storage_failed', storageWorks(): boolean,
  *   hasVoice(): boolean, onVoices(listener: () => void): void, onSfx(name: string): void,
  *   installWay(): InstallWay, offlineReady(): boolean, onInstall(): void, onInstallChange(listener: () => void): void,
- *   crashAvailable(): boolean, privacyPage?(): string, onExtraTime(): void,
+ *   crashAvailable(): boolean, privacyPage?(): string, onExtraTime(): void, newerSave?(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void, onClose(): void,
  * }} SettingsCallbacks
  */
@@ -146,10 +147,13 @@
 /**
  * localStorage, key `pip-sunfair.v1` (docs/architecture.md section 6). A park is packed as a short text.
  * `islands`: three, for brothers and sisters. `free`: the free island that goes with each. `yesterday`: this morning's park.
+ * `balloons`: visitors hang balloons on the island of the game (left out means yes); `freeBalloons`: on the free island too
+ * (left out means no). A field that a version does not know is kept and written back (platform/save-shape.js).
  * @typedef {{
  *   version: 1, islands: (IslandSave|null)[], last: number,
  *   muted: boolean, soundChosen: boolean, mix: Record<string, number>, locale: string, localeChosen: boolean, quality: string, calm: boolean|null,
- *   readAloud: boolean, leftHanded: boolean, parental: object, playToday: object, crashReports: boolean, crashPromptDismissed: boolean,
+ *   readAloud: boolean, leftHanded: boolean, balloons?: boolean, freeBalloons?: boolean, parental: object, playToday: object,
+ *   crashReports: boolean, crashPromptDismissed: boolean,
  * }} Save
  */
 /**
