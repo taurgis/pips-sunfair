@@ -16,7 +16,7 @@ import { BLOCK, createShapes } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
 
 /** A tile, seen in any direction: so many large pixels. */
-const PER_TILE = Math.hypot(32, HEIGHT_PX, 32) / Math.SQRT2;
+const PER_TILE = 32 * Math.SQRT2;
 /** Parts smaller than this, in tiles, stand on whole pixels. */
 const SMALL = 1;
 /** How far the depth must jump for a line inside, in steps of the depth byte, for each size; none at the smallest. */

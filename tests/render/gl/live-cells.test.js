@@ -49,3 +49,10 @@ test('what a small device cannot hold stays out whole, the farthest from the mid
   assert.equal(cells.length, 6);
   assert.deepEqual(cells.map((one) => one.far), [0, 1, 2, 3, 4, 5]);
 });
+
+test('a ride with no room does not keep a lower one behind it out', () => {
+  const cells = [cell(900, 300, 2), cell(900, 600, 1), cell(900, 600, 0)];
+  const made = packCells(cells, 1024);
+  sound(cells, made, 1024);
+  assert.deepEqual(cells.map((one) => one.far), [0, 2]);
+});
