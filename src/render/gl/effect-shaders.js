@@ -15,7 +15,7 @@ void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; vTall = aId.y; float r =
   gl_Position = clip(onScreen(aPos.xyz) + vC * vec2(r, aId.y > 0.0 ? aId.y * 32.0 * uScale : r * 0.62), 0.0); }`;
 const glowColour = `in vec2 vC; flat in float vPower; flat in float vTall; out vec4 o;
 void main(){ float d = 1.0 - length(vC); if (d <= 0.0) discard;
-  float k = vTall > 0.0 ? min(1.0, d * 1.5) : d * d;
+  float k = vTall > 0.0 ? min(1.0, d * 1.5) : min(1.0, d * d * 1.7);
   o = vec4(floor(k * vPower * 10.0 + 0.5) / 10.0, 0.0, 0.0, 1.0); }`;
 
 /**
