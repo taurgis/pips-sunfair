@@ -177,6 +177,7 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 | **1. Meadow and garden** | Six rides and the coaster. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning the sun, following, album, riding along in 3D. The elephant. Three regular guests. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
 | **2. Beach and forest** | Six rides, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
 | **3. Rocks and mountain** | Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
+| Not placed yet | **Themes** for one ride or the whole park: Christmas, Chinese New Year, Halloween. Asked for by the owner. The models and the save have room for them (architecture.md section 4) | Designed first, then the owner says in which version |
 | Later | Seasons, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |
 
 ## 13. What is not proven

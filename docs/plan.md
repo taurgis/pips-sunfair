@@ -152,11 +152,11 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Build.**
 1. **First push: the land** of all six areas as data, with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
 2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
-3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting.
+3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing and of the park, saved and undone like paint, with a name it does not know written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
 5. Cart, bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
-6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense.
-**Done when.** 10,000 random asks and undos on 100 parks: undo gives exactly the earlier state, no two things overlap, every ride and stall can be reached from the gate, no low track over a path. `can` and `ask` always agree. A full island is under 6 KB of text and comes back the same. An ask takes under 4 ms.
+6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense. A part or kind that this version does not know is skipped in the park and written back when saving (`kept`), so an older version never throws away something newer.
+**Done when.** 10,000 random asks and undos on 100 parks: undo gives exactly the earlier state, no two things overlap, every ride and stall can be reached from the gate, no low track over a path. `can` and `ask` always agree. The same park with and without paint and themes gives exactly the same `dayInput`. A full island is under 6 KB of text and comes back the same, also with made-up parts of a later version in it. An ask takes under 4 ms.
 
 ### CO Coaster rules
 **Goal.** Any line of a child becomes a coaster that could be built and is lovely to ride.
@@ -171,10 +171,10 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Read.** architecture.md section 4, [research/pictures.md](research/pictures.md), `bake/` and `tools/{bake,index-colours}` of the sketch.
 **Build.**
 1. **First push: every model of the sketch in the new format,** one file for each model, as it is, faults and all, packed in sets. So GL and PK start with a full park, and each ride package later replaces its own.
-2. The kit: shapes, colours from the palette, light codes, ink. Parts baked apart, 16 directions, seats with their way of sitting, outlines at the height of a visitor, 13 shadows for large things.
+2. The kit: shapes, colours from the palette, light codes, ink. Parts baked apart, 16 directions, seats with their way of sitting, **points to hang decoration, the point on the head, and colours with a role** (architecture.md section 4, "Room for themes"), outlines at the height of a visitor, 13 shadows for large things. The bake refuses a point on the ground outside the outline.
 3. A rasteriser in Node that gives the same bytes everywhere. Try it first and at most for a quarter of the package; else the browser bake, with only `source` checked on GitHub.
 4. `.shape.bin`: the simplified shapes, with limits for each model.
-5. `npm run bake [name]`, `--check`, and a gallery that shows one model large, from four sides, in all its frames, in colour, in grey and as the ride shows it. It counts memory and triangles for each model.
+5. `npm run bake [name]`, `--check`, and a gallery that shows one model large, from four sides, in all its frames, in colour, in grey and as the ride shows it. It counts memory and triangles for each model. A switch shows the points, with a plain ball or string on each, and one shows every role in a loud colour, so that a forgotten one is seen at once.
 6. `docs/how-to.md`: how to make a model, in one page.
 **Done when.** All sets of the sketch together are at most 42 MB. The gallery shows old and new side by side for all models, and the report says what can be seen. `npm run bake` for one model takes under 20 s. `--check` finds one changed number in a model. A new model from nothing to the gallery follows the how-to without a question.
 
@@ -221,7 +221,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Build.**
 1. **First push: the painter of the contract** with sets, still blocks, moving things, shadows, lamps, light for each moment, enlarging. It draws the full park of the sketch, standing still.
 2. Three sizes and three qualities. Loading in pieces, dropping, a graphics context that is lost. Every program made behind the start screen.
-3. Rows of paint, picking out, holes for what stands in the way, the wet look.
+3. Rows of paint, 256 at most, for what moves, what stands still and the land (`map` with a row). Picking out, holes for what stands in the way, the wet look.
 4. What the iPad asks for, down the ladder, in that order.
 **Done when.** **The same park at the same moment, at six moments of the day and three zooms, beside the picture of the sketch:** a mean difference of at most 4 of 255, and what differs has been looked at. Everything together under 75 MB with all sets of the sketch. At most 45 drawings for a standing park in the slowest view, and our own work under 1 ms at six times slower. No step of loading over 16 ms on the build machine. In WebKit as well as Chromium.
 
@@ -229,7 +229,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Goal.** The island itself.
 **Needs.** The first pushes of GL and BD. **Files.** `src/render/land/`, `art/models/land/`.
 **Read.** design.md sections 6 and 11, the land in the sketch.
-**Build.** Six kinds of ground with their edges, paths that grow and look worn, sea with waves and foam, the gate with turnstiles, clouds over closed areas with something sticking out, and the moment they blow away. What grows by itself makes way.
+**Build.** Six kinds of ground with their edges, paths that grow and look worn, sea with waves and foam, the gate with turnstiles, clouds over closed areas with something sticking out, and the moment they blow away. Grass, ground and paths take their colours from a row of the palette, never from the shader. The gate has points to hang decoration. What grows by itself makes way.
 **Done when.** Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
 
 ### PK The park moves
@@ -255,7 +255,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Goal.** Rabbit and duck, and the form for every animal after them.
 **Needs.** AR's first push. **Files.** `art/models/animals/{form,rabbit,duck}.js`, their pictures, `src/render/crowd/looks.js`.
 **Read.** [postures.md](postures.md), which leads for what is needed; design.md sections 5 and 11, [research/movement.md](research/movement.md), the animals of the sketch (they are the look that was chosen), `docs/research/animals.md` of Burrow.
-**Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then every walk and posture for visitors of version 1 in postures.md. Scarves and hats, so that a hundred rabbits are not one rabbit. The same figure as shapes for the ride.
+**Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then every walk and posture for visitors of version 1 in postures.md. Scarves and hats, so that a hundred rabbits are not one rabbit. The point on the head for every picture, so that a theme can give hats (architecture.md section 4). The same figure as shapes for the ride.
 **Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
 
 ### V2 Four more visitors
@@ -271,18 +271,18 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Needs.** AR's and V1's first push. **Files.** `art/models/things/{icecream,chips,drinks,toilet,bin,bench,parasol,shelter,lamp,carried}.js` with pictures, facts, names and voices of each; `src/render/crowd/friends.js`.
 **Read.** [rides/stalls.md](rides/stalls.md).
 **Build.** Every point of the sheet. Friends of Pip behind the counter, who scoop, bend and hand over in two seconds, with the postures for friends and staff in [postures.md](postures.md). A shutter. What visitors carry: ice cream, chips, cup, paper, umbrella. A bin that eats. Bench, parasol and shelter that differ by shape.
-**Done when.** The "Done when" of the sheet: all stalls in grey beside each other can be told apart, and the smallest visitor looks over each counter. Somebody who buys takes it over in the picture. In a ride past them no side is empty.
+**Done when.** The "Done when" of the sheet: all stalls in grey beside each other can be told apart, and the smallest visitor looks over each counter. Somebody who buys takes it over in the picture. In a ride past them no side is empty. Every stall and lamp has its points and roles for themes; a friend has the point on the head.
 
 ### T2 Green and decoration
 **Needs.** AR's first push. **Files.** `art/models/green/`, `art/models/decor/`, their facts and names.
-**Build.** Trees of meadow and garden, bushes, flowers in many colours, fences, flags, lamps, a fountain, balloons on a string, a bandstand. Some move a little in the wind on the graphics chip. **Joined for each block in the ride.** Painting: rows of colours for flags, tents, cars and roofs.
+**Build.** Trees of meadow and garden, bushes, flowers in many colours, fences, flags, lamps, a fountain, balloons on a string, a bandstand. Some move a little in the wind on the graphics chip. **Joined for each block in the ride.** Painting: rows of colours for flags, tents, cars and roofs, by role. Trees, lamps, fences and the bandstand have points to hang decoration (architecture.md section 4, "Room for themes").
 **Done when.** At least 25 things to put down. A garden of 200 of them stays in the drawings of the park, and in the ride within 20 drawings. In grey shade givers can be told from what gives none.
 
 ### R1 Carousel, and the form for rides
 **Goal.** One ride completely, and the way in which every other one is made.
 **Needs.** AR's first push. **Files.** `src/render/rides/{form,carousel}.js`, `art/models/rides/{form,carousel}.js`, its pictures, facts, name and noise; `tools/ride-sheet.mjs`.
 **Read.** [rides/README.md](rides/README.md) and [rides/carousel.md](rides/carousel.md), research/movement.md.
-**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the drawing and points of the sheet beside it. Then the carousel, by its sheet.
+**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, points to hang decoration and colours with a role (architecture.md section 4, "Room for themes"), soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the drawing and points of the sheet beside it. Then the carousel, by its sheet.
 **Done when.** The page of the tool, with a yes or a reason at **every** point of the sheet, and all faults mended. Eight seats, eight visitors, sitting astride with a paw on the pole; rider and pole do not cut each other, measured on the shapes. Movement in both the park and the ride from the same numbers. At most 2.5 MB. `docs/how-to.md` has a page on making a ride.
 
 ### R2 to R6 The other rides
@@ -340,7 +340,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### FO Following and the album
 **Needs.** D1. **Files.** `src/app/{follow,album}.js`, `src/ui/album/`, its part of the play screen.
 **Build.** Walking along with somebody all day, with its book; trees that step aside; the camera; the album; back to a moment, also in the park as it was then, with a clear way home to today. Photos from an older set of rules.
-**Done when.** From a photo in a park that has changed since, the picture is the same as when it was taken, for 50 photos on random parks. Coming back changes nothing of today. Following survives a change of the plan: the same animal, one step at most.
+**Done when.** From a photo in a park that has changed since, the picture is the same as when it was taken, weather and theme too, for 50 photos on random parks. Coming back changes nothing of today. Following survives a change of the plan: the same animal, one step at most.
 
 ### RA Riding along
 **Needs.** CR, PK, V1. **Files.** `src/render/along/`, `src/app/along.js`, `tools/ride-room.mjs`.

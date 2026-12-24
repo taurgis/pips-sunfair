@@ -19,6 +19,7 @@ How to read a sheet:
 6. **Slow.** Our turning speeds are the real ones or slower. Real family rides turn at 3 to 7 rounds a minute, so 9 to 20 seconds a turn.
 7. **Evening:** warm lamps along the edge that gives the ride its shape. Steady, or a slow run of light. Never flashing.
 8. **Finished on all sides,** also below and inside, because riding along shows it.
+9. **Room for a theme.** Points to hang decoration on the part that stands still, and colours with a role: [architecture.md](../architecture.md), "Room for themes". Points on the ground stay inside the fence.
 
 ## Scale
 A tile is about 1.2 m and a visitor about 0.75 tile high. A round is given in seconds of a day that runs by itself: one tick is 0.6 s.

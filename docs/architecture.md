@@ -107,6 +107,16 @@ One source for the park and for the ride: `art/models/<...>.js`, made with Three
 
 The bake has to give the same bytes on every machine. The first choice is a small rasteriser of our own in Node: flat colours, straight view, triangles only, so it is little work and CI can check it. If that fails, the browser bake of the sketch ([`reference/park/bake/`](reference/park/README.md)), and then CI checks only `source`.
 
+### Room for themes
+
+The owner wants single rides and the whole park dressed up for a feast: Christmas, Chinese New Year, Halloween. How that looks, and in which version it comes, is being designed. **Do not build themes yet.** But every model gets the room for them now, because adding it later means touching every model:
+
+- **Points to hang something** (`Hang` in the contract) on the still part of every ride, stall, lamp, tree, gate and station: along edges, on top, on poles, on the ground. For visitors, friends and Pip a point on the head, for a hat. A point on the ground lies inside the thing's own outline, so decoration never stands in anybody's way.
+- **Colours with a role** (`ColourRole`): roofs, trim, poles, base, cars and cloth use the same numbers of the palette in every model. A theme is then a row of the palette, as paint is, and needs no new pictures. The land takes its colours from a row too, so snow or fallen leaves is a row.
+- **In the park:** `theme` on a thing and on the park. A thing's own theme goes before that of the park, and `plain` keeps it as it was. The child's own paint stays saved underneath.
+- **The day knows nothing of it.** The same park with and without a theme gives the same day, byte for byte. There is a test for that.
+- Decoration comes in a set of its own for each theme, loaded and dropped like that of an area. In the ride it stays out of the free room round the car and is joined for each block.
+
 ## 5. Drawing
 
 `render/gl/` in WebGL2. The sketch does this already ([`reference/park/site/js/draw.js`](reference/park/README.md)); its look is what the owner chose, so **a new version is compared with it, picture by picture.**
@@ -142,7 +152,7 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 **Riding along** (`render/along/`, from [`reference/park/site/ride/`](reference/park/README.md)). The same WebGL2, other shaders: real perspective, drawn at the pixel size of the park. The coaster's own track, the visitors where the plan puts them, the light of that moment. One camera goes from the slanted picture to the seat without a cut, and back at any moment. The picture never tilts. The pixel park is not drawn meanwhile. Code and shapes are loaded when a train is followed, and dropped afterwards. Small plants and stalls are joined for each block of land, or there are far too many drawings.
 
 **The save.** Key `pip-sunfair.v1`, with `pip-sunfair.v1.backup`. The types are in `contracts/screens.js`.
-- **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved.
+- **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved. What a version does not know is kept and written back.
 - **All Pip games share about 5 MB** on `taurgis.github.io`. The whole save of this game stays under 300 KB, with a test.
 - **Photos** (320 by 240) lie in IndexedDB, in `platform/pictures.js`. A photo without its picture still leads to its moment.
 - One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow.
