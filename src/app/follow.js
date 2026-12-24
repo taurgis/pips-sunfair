@@ -100,7 +100,7 @@ export function createFollow(desk) {
       }
       card();
       const spot = desk.view.spotOf(who, desk.t);
-      if (spot) desk.camera.centre(...spot);
+      if (spot) desk.camera.centre(spot[0], spot[1]);
     },
   };
 }

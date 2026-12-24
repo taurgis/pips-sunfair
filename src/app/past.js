@@ -101,7 +101,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
       visit.t = Math.min(DAY_TICKS, visit.t + dt * TICKS_PER_SECOND);
       if (visit.who !== null) {
         const spot = desk.view.spotOf(visit.who, visit.t);
-        if (spot) desk.camera.centre(...spot);
+        if (spot) desk.camera.centre(spot[0], spot[1]);
       }
       if (shower.for !== visit.plan) Object.assign(shower, { for: visit.plan, ticks: showerOf(visit.plan.input) });
       desk.audio.day(visit.t, visit.park.state.kind, { rain: weatherAt(shower.ticks, visit.t, weather).rain });

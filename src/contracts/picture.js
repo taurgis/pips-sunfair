@@ -214,7 +214,8 @@
 /**
  * The park on the screen (render/park/). It draws the plan at a moment; it decides nothing.
  * `show(plan)` takes over from the plan before. `changed()`: something was put down or taken away. `ghost`: what a finger
- * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go. `picture`: what is on the screen
+ * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go; `mark` is told after each picture where
+ * on the screen the top of the followed one's head is, or null. `spotOf`: the third number is how high they are, in tiles. `picture`: what is on the screen
  * as a PNG; `midday` draws it in the light of noon, for a park that is left and will be shown again.
  * `lap`: this train was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * @typedef {{
@@ -222,7 +223,8 @@
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
  *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] } |
  *     { train: import('../contracts.js').Train }): void,
- *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number]|null, follow(n: number|null): void,
+ *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
+ *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number,
  *   blow(area: string): void, picture(width: number, height: number, midday?: boolean): Promise<Blob>, stir(seconds: number): void, dispose(): void,
  * }} ParkView
