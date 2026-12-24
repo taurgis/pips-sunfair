@@ -24,9 +24,12 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onForget progress was reset or restored
  * @param {(name: string) => void} deps.sfx
+ * @param {ReturnType<typeof import('./park-picture.js').createParkPictures>} [deps.pictures] the parks as they were left
  * @param {typeof SCREENS} [deps.screens]
  */
-export function createMenus({ root, back, reader, install, state, onPlay, playing, onUpdate, onForget, sfx, screens = SCREENS }) {
+export function createMenus({
+  root, back, reader, install, state, onPlay, playing, onUpdate, onForget, sfx, pictures, screens = SCREENS,
+}) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
   let crashed = false;
@@ -103,6 +106,7 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
       const { islands, last, muted, soundChosen } = state().save;
       return { islands: islands.map(Boolean), last, muted, soundChosen, updateReady };
     },
+    ...(pictures ? { picture: pictures.of } : {}),
     onPlay(island, free) {
       // Playing without answering is a no, as in the other games: the question comes once.
       if (!state().save.soundChosen) state().change({ muted: true, soundChosen: true });
@@ -121,6 +125,7 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
     onChange: choose,
     onReset() {
       state().replace(resetProgress(state().save));
+      pictures?.forget();
       onForget();
     },
     onExport: exportSave,
@@ -128,6 +133,7 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
       const restored = importSave(text);
       if (restored.status === 'ok') {
         state().replace(restored.save);
+        pictures?.forget();
         onForget();
       }
       return restored.status;

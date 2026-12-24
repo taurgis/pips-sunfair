@@ -102,6 +102,9 @@ function photo(input) {
   return withLater(input, out, ['visitor', 'guest']);
 }
 
+/** Where the sun stood over a park, to the tick; left out at eight in the morning, and when it is nonsense. */
+const standing = (input, name) => (count(input[name], 1200) ? { [name]: count(input[name], 1200) } : {});
+
 /** @returns {import('../contracts.js').IslandSave|null} null: this island is still empty */
 function island(input) {
   if (!isObject(input)) return null;
@@ -117,7 +120,9 @@ function island(input) {
     help: counts(input.help),
     guests: counts(input.guests),
     face: count(input.face, 99),
-  });
+    ...standing(input, 'sun'),
+    ...standing(input, 'freeSun'),
+  }, ['sun', 'freeSun']);
 }
 
 /** @returns {Save} a new object each time, so that nobody changes another's */

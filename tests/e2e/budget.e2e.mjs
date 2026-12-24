@@ -1,0 +1,127 @@
+/**
+ * The budget of docs/architecture.md section 8 on a real first day of the built game: drawings in a frame, the picture
+ * memory the painter holds, and what is sent for the first visit. Counts only, which are the same on every machine.
+ * Triangles are printed: all of a frame, while the limit of 45,000 is for the live rides alone. Times are printed too,
+ * because this machine has no graphics chip and says nothing about an iPad.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+import { root } from '../helpers/files.mjs';
+
+const MB = 1048576;
+const SCREENS = [
+  { name: 'phone', viewport: { width: 375, height: 667 }, memory: 70 },
+  { name: 'tablet', viewport: { width: 1024, height: 768 }, memory: 100 },
+];
+
+/** In the page: what each frame asked of the graphics chip, and the long tasks. */
+function counted() {
+  window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
+  const frame = { calls: 0, triangles: 0 };
+  const most = { calls: 0, triangles: 0, task: 0, frames: 0 };
+  window['__most'] = most;
+  window['__again'] = () => Object.assign(most, { calls: 0, triangles: 0, task: 0, frames: 0 });
+  const gl = window['WebGL2RenderingContext'].prototype;
+  for (const [name, corners, copies] of [['drawArrays', 2, null], ['drawElements', 1, null],
+    ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
+    const draw = gl[name];
+    gl[name] = function counting(...args) {
+      frame.calls += 1;
+      const each = args[0] === this.TRIANGLE_STRIP ? args[corners] - 2 : args[corners] / 3;
+      frame.triangles += each * (copies === null ? 1 : args[copies]);
+      return draw.apply(this, args);
+    };
+  }
+  const next = () => {
+    if (frame.calls) {
+      most.calls = Math.max(most.calls, frame.calls);
+      most.triangles = Math.max(most.triangles, frame.triangles);
+      most.frames += 1;
+    }
+    frame.calls = 0;
+    frame.triangles = 0;
+    window.requestAnimationFrame(next);
+  };
+  window.requestAnimationFrame(next);
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) most.task = Math.max(most.task, entry.duration);
+  }).observe({ type: 'longtask', buffered: true });
+}
+
+/** A first day up to noon: the three rides of the cart and a stall, then the sun half way. */
+async function firstDay(page) {
+  await page.tap('[data-key="play"]');
+  await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 60_000 });
+  let rides = 0;
+  for (const [kind, x, y] of [['carousel', 28, 40], ['teacups', 36, 40], ['caterpillar-train', 28, 47]]) {
+    if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count())) await page.tap('[data-key="tab-rides"]');
+    await page.tap(`[data-key="item-${kind}"]`);
+    const [sx, sy] = await page.evaluate(([tx, ty]) => window['__peek']().screenOf(tx, ty), [x, y]);
+    await page.touchscreen.tap(sx, sy);
+    rides += 1;
+    await page.waitForFunction((n) => window['__peek']().rides === n, rides, { timeout: 30_000 });
+  }
+  const arc = await page.locator('[data-key="sun"]').boundingBox();
+  const y = arc.y + arc.height / 2;
+  await page.mouse.move(arc.x + 4, y);
+  await page.mouse.down();
+  await page.mouse.move(arc.x + arc.width / 2, y, { steps: 6 });
+  await page.mouse.up();
+}
+
+for (const { name, viewport, memory } of SCREENS) {
+  test(`a first day on a ${name}: drawings and picture memory are within the budget`, { timeout: 300_000 }, async (t) => {
+    const server = await preview({ preview: { port: 4193, strictPort: false } });
+    const browser = await chromium.launch({
+      executablePath: process.env.PIP_CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
+    });
+    try {
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, locale: 'en-GB' });
+      const page = await context.newPage();
+      await page.addInitScript(counted);
+      await page.goto(server.resolvedUrls.local[0]);
+      await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 60_000 });
+      await firstDay(page);
+      await page.evaluate(() => window['__again']());
+      await page.waitForFunction(() => window['__most'].frames >= 10, undefined, { timeout: 120_000 });
+      const most = await page.evaluate(() => window['__most']);
+      const bytes = await page.evaluate(() => window['__peek']().stats.bytes);
+      t.diagnostic(`${name}: ${most.calls} drawings, ${Math.round(most.triangles)} triangles, ${(bytes / MB).toFixed(1)} MB of pictures`);
+      t.diagnostic(`${name}: longest task while the day runs ${Math.round(most.task)} ms (software graphics)`);
+      assert.ok(most.calls <= 80, `${most.calls} drawings in a frame, 80 allowed`);
+      assert.ok(bytes <= memory * MB, `${(bytes / MB).toFixed(1)} MB of pictures, ${memory} allowed`);
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  });
+}
+
+/** Everything the game keeps for offline, as GitHub Pages sends it: code and data compressed, pictures as they are. */
+function sent(folder) {
+  let all = 0;
+  let screen = 0;
+  for (const name of readdirSync(folder, { recursive: true })) {
+    const file = join(folder, String(name));
+    if (!/\.(js|css|html|png|webp|svg|woff2|txt|bin|json|webmanifest)$/.test(file) || /^(icons|splash|measure)\b/.test(String(name))) continue;
+    if (!statSync(file).isFile()) continue;
+    const bytes = readFileSync(file);
+    const size = /\.(png|webp|woff2)$/.test(file) ? bytes.length : gzipSync(bytes).length;
+    all += size;
+    // The first screen: the page, its code, its style and the two fonts.
+    if (!/^sheets\b/.test(String(name)) && /\.(js|css|html|woff2)$/.test(file) && !/^(sw|workbox)/.test(String(name))) screen += size;
+  }
+  return { all, screen };
+}
+
+test('the first visit sends at most 10 MB, and the first screen is within 1.5 MB of it', (t) => {
+  const { all, screen } = sent(join(root, 'dist'));
+  t.diagnostic(`sent: ${(all / MB).toFixed(2)} MB in all, the first screen ${(screen / MB).toFixed(2)} MB`);
+  assert.ok(all <= 10 * MB, `${(all / MB).toFixed(2)} MB`);
+  assert.ok(screen <= 1.5 * MB, `${(screen / MB).toFixed(2)} MB`);
+});
