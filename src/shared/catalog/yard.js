@@ -9,20 +9,24 @@
  * under it (`out`). So nobody has to pass through anybody.
  */
 
-/** Hundredths of a tile: between two in a row, and between two rows. A body is 0.30. */
-const GAP = 34;
-const ROW = 30;
+/** Hundredths of a tile between two places, in a row and from row to row: a standing animal is up to 0.38 deep. */
+const GAP = 39;
 
-/** @returns {{ line: [number, number][], door: [number, number], exit: [number, number] }} */
-export function yard(w, h, front) {
-  const right = w * 100 - 20;
-  // At the left the column of the way out, 0.25 from the edge, and one gap from it.
-  const across = Math.floor((w * 100 - 79) / GAP) + 1;
-  const top = Math.round(front * 100) + 22;
-  const rows = Math.floor((h * 100 - 42 - top) / ROW) + 1;
+/**
+ * `tight`: the way out and the right edge give way a little, so that one more fits in a row. For a narrow ride
+ * whose line would otherwise hold less than one and a half rounds.
+ * @returns {{ line: [number, number][], door: [number, number], exit: [number, number] }}
+ */
+export function yard(w, h, front, tight = false) {
+  const right = w * 100 - (tight ? 15 : 20);
+  const out = tight ? 16 : 25;
+  /* At the left the column of the way out, and at least 0.35 from it. */
+  const across = Math.floor((right - out - 35) / GAP) + 1;
+  const top = Math.round(front * 100) + 21;
+  const rows = Math.floor((h * 100 - 42 - top) / GAP) + 1;
   const line = /** @type {[number, number][]} */ ([]);
   for (let row = 0; row < rows; row++) {
-    for (let i = 0; i < across; i++) line.push([(right - (row % 2 ? across - 1 - i : i) * GAP) / 100, (top + row * ROW) / 100]);
+    for (let i = 0; i < across; i++) line.push([(right - (row % 2 ? across - 1 - i : i) * GAP) / 100, (top + row * GAP) / 100]);
   }
-  return { line, door: [right / 100, front], exit: [0.25, front] };
+  return { line, door: [(w * 100 - 20) / 100, front], exit: [out / 100, front] };
 }

@@ -23,15 +23,15 @@ test('the yard of every ride: one and a half rounds, places apart, in front of t
       const [x, y] = place;
       // Below the last row a strip is left to walk in.
       assert.ok(y >= front + 0.2 && y <= h - 0.42 + 1e-9, `${kind}: place ${i} at y ${y}`);
-      assert.ok(x >= 0.59 - 1e-9 && x <= w - 0.2 + 1e-9, `${kind}: place ${i} at x ${x}`);
-      for (let j = i + 1; j < line.length; j++) assert.ok(far(place, line[j]) >= 0.3 - 1e-9, `${kind}: ${i} and ${j}`);
+      assert.ok(x >= 0.51 - 1e-9 && x <= w - 0.15 + 1e-9, `${kind}: place ${i} at x ${x}`);
+      for (let j = i + 1; j < line.length; j++) assert.ok(far(place, line[j]) >= 0.39 - 1e-9, `${kind}: ${i} and ${j}`);
       if (!i) return;
       const [u, v] = line[i - 1];
       assert.ok(u === x || v === y, `${kind}: step ${i} is aslant`);
-      assert.ok(far(place, line[i - 1]) <= 0.34 + 1e-9, `${kind}: step ${i} is too long`);
+      assert.ok(far(place, line[i - 1]) <= 0.39 + 1e-9, `${kind}: step ${i} is too long`);
     });
     assert.ok(far(door, line[0]) <= 0.25, `${kind}: the door`);
-    assert.ok(line.every(([x]) => x - exit[0] >= 0.34 - 1e-9), `${kind}: the way out`);
+    assert.ok(line.every(([x]) => x - exit[0] >= 0.35 - 1e-9), `${kind}: the way out`);
   }
 });
 

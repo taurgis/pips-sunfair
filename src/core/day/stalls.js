@@ -8,9 +8,10 @@ import { xOf, yOf } from './cells.js';
 
 /**
  * Where the four stand, from the corner of the front tile: the two near the counter first. One behind the other
- * they are 0.39 apart, because a standing animal is up to 0.38 deep, though its body in the day is 0.30.
+ * they are 0.39 apart, because a standing animal is up to 0.38 deep, though its body in the day is 0.30. Beside
+ * the next stall there are 0.38 between them.
  */
-const SPOTS = [[0.16, 0.25], [0.84, 0.25], [0.16, 0.64], [0.84, 0.64]];
+const SPOTS = [[0.19, 0.25], [0.81, 0.25], [0.19, 0.64], [0.81, 0.64]];
 
 /**
  * @param {import('../../contracts.js').Thing} thing

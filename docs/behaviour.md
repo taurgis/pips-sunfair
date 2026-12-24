@@ -88,9 +88,9 @@ Each visitor lies at most 0.45 from the middle of its kind. So a park of only ca
 - A place in the line is taken when somebody **chooses** the ride. The place itself is the end of the line on arrival.
 - **The ride is an event.** At each round it takes the first ones whose turn it is, up to its seats. A family that does not fit waits, and nobody goes past it.
 - **The line moves up like a real one:** the front one starts, the next follows a quarter tick later, at half walking pace, along the line. Who comes while it moves stands behind the last one, then follows. Those who board still count as places until the line has moved.
-- Two rows are 0.30 apart, two in a row 0.34. A body is 0.30.
+- Places are 0.39 apart, in a row and from row to row: a standing animal is up to 0.38 deep. A body on the way is 0.30.
 - Out by the other door, one a tick. Who cannot get onto the path yet stays inside a little longer.
-- **A stall** has four places in front of it. One party at a time comes or goes, up the middle. A place stays taken until its visitor has a way on; it chooses that while eating.
+- **A stall** has four places in front of it, the back two 0.39 behind the front two. One party at a time comes or goes, up the middle. A place stays taken until its visitor has a way on; it chooses that while eating.
 
 ## 6. Walking: the one rule that keeps it moving
 **Nobody ever holds a way that ends on a path.** It ends in a yard, at a stall, on a bench or at the gate.

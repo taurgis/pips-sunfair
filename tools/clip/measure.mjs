@@ -6,28 +6,42 @@
  * Rides and stalls are held by their footprint, not yet by their real outlines.
  */
 import { RIDES, THINGS, WILD } from '../../src/shared/catalog/index.js';
+import { DEEP } from '../../src/shared/animals.js';
 import { N } from '../../src/shared/iso.js';
 import { standingWild } from '../../src/core/park/wild.js';
 import { worldOf } from '../../src/core/world/index.js';
 
-/** Two bodies nearer than this touch (a body is 0.30). */
+/**
+ * Two bodies nearer than this touch (a body is 0.30). Two who stand one behind the other, in a line or at a
+ * counter, are held to how deep their animals are.
+ */
 const NEAR = 0.295;
+const SLACK = 0.005;
 const DAY = 1200;
 const ROOM = N * 2;
 
-/** Between which ticks each visitor is there at all, so that nobody is asked for who is not. */
+/** Between which ticks each visitor is there at all, so that nobody is asked for who is not, and how deep it is. */
 function stays(plan) {
   return Array.from({ length: plan.count }, (_, n) => {
-    const { legs } = plan.visitor(n);
-    return legs.length ? [legs[0].from, legs[legs.length - 1].to] : [1, 0];
+    const { legs, animal } = plan.visitor(n);
+    return legs.length ? [legs[0].from, legs[legs.length - 1].to, DEEP[animal]] : [1, 0, 0];
   });
 }
 
+/** Whether visitor n stands in a line or at a counter, where one is behind the other. */
+function order(plan, n, t, at, later) {
+  if (at.doing === 'queue') return 'queue';
+  if (at.doing !== 'stall' || !plan.where(n, t + 0.25, later)) return null;
+  return later.x === at.x && later.y === at.y ? 'stall' : null;
+}
+
 /** Everybody who is there at tick t and not on a ride, as [x, y, number, friend's thing]. */
-function bodiesAt(plan, there, t, out, list) {
+function bodiesAt(plan, there, t, out, list, later) {
   list.length = 0;
   for (let n = 0; n < plan.count; n++) {
-    if (t >= there[n][0] && t <= there[n][1] && plan.where(n, t, out) && out.doing !== 'ride') list.push({ x: out.x, y: out.y, n, at: -1 });
+    const [from, to, deep] = there[n];
+    if (t < from || t > to || !plan.where(n, t, out) || out.doing === 'ride') continue;
+    list.push({ x: out.x, y: out.y, n, at: -1, order: order(plan, n, t, out, later), deep });
   }
   plan.friends.forEach((friend, n) => {
     if (plan.friendAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + n, at: friend.at });
@@ -74,6 +88,7 @@ const note = (found, key, example) => {
 export function measure(plan, first = 0, last = DAY) {
   const found = { looks: 0, near: 0, inside: 0, step: 0, line: 0, closest: 9, examples: /** @type {string[]} */ ([]) };
   const out = /** @type {any} */ ({});
+  const later = /** @type {any} */ ({});
   const { boxes, rounds } = obstacles(plan);
   const head = new Int32Array(ROOM * ROOM).fill(-1);
   const next = new Int32Array(plan.count + plan.friends.length + 1);
@@ -83,7 +98,7 @@ export function measure(plan, first = 0, last = DAY) {
   const there = stays(plan);
   for (let q = first * 4; q <= last * 4; q++) {
     const t = q / 4;
-    bodiesAt(plan, there, t, out, list);
+    bodiesAt(plan, there, t, out, list, later);
     found.looks += list.length;
     list.forEach((body, i) => {
       const cx = Math.floor(body.x * 2);
@@ -96,7 +111,9 @@ export function measure(plan, first = 0, last = DAY) {
             const dy = body.y - other.y;
             const d = Math.sqrt(dx * dx + dy * dy);
             if (d < found.closest) found.closest = d;
-            if (d < NEAR) note(found, 'near', `${body.n} and ${other.n} at ${t}, ${d.toFixed(3)} apart at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
+            const behind = body.order && body.order === other.order && (body.order === 'queue' || Math.abs(dx) < 0.3);
+            const least = behind ? (body.deep + other.deep) / 2 - SLACK : NEAR;
+            if (d < least) note(found, 'near', `${body.n} and ${other.n} at ${t}, ${d.toFixed(3)} apart at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
           }
         }
       }

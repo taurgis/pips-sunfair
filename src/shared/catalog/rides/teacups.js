@@ -5,5 +5,5 @@ import { yard } from '../yard.js';
 export default {
   kind: 'teacups', area: 'meadow', w: 3, h: 4, cx: 1.5, cy: 1.5, front: 2.88,
   seats: 9, round: 60, wild: 1, tall: 1.9,
-  ...yard(3, 4, 2.88),
+  ...yard(3, 4, 2.88, true),
 };
