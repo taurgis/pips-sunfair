@@ -221,7 +221,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Triangles of live rides in view | 45,000, and 4 drawings of the 80 | none, all pictures |
 | Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 |
 | Drawings riding along, with shadows | 60 | 42 to 106, at most 196 |
-| First download | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
+| First download, as it is sent | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
 
 ### Who may use how much picture memory
 
@@ -240,7 +240,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | The other giants asleep | As they lie under their clouds | 2.3 together | **4** together | LA |
 | `theme-<name>` | At most three in memory at once | | **1** each, 3 together | TH1, TH2 |
 | `secrets` | | | **1** | SE |
-| Shapes of live parts and riders | | 4.0 with all that riding along needs | **4** | AR |
+| Shapes of live parts and riders, on the graphics chip | As the painter lays them there, not as files | 7.8 for riders and elephant, once every size was seen | **4** | GL |
 | Pictures that are drawn into | Of which 7 for live rides: 1024 by 1024 samples with depth, 512 by 512 pixels | | **25** | GL |
 | **Version 1, everything on one island** | | | **70** | |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
@@ -252,6 +252,9 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 - **How it is counted:** `tests/tools/pack` adds up each set and refuses more than its share. A package that makes a set smaller puts the new limit there in its last push, so nobody is held to a number before the work for it is done. A new set adds a line here and there.
 - **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 92 + 10 - 7 is 95.
 - **On a phone** the limit is 70. The pictures that are drawn into follow the size of the screen, so there they should take clearly less than 25; that is an estimate, and PC measures it.
+- **Shapes: the chip and the files are two things.** The painter writes out every corner of every triangle, 48 bytes for a triangle, so riders and elephant take 7.8 MB there where their files are 2.5. GL lays each point there once, with a list of numbers beside it, as the file has it: by count 2.5 MB. One more look in a texture for each corner; measure what that costs. And its texture grows in steps of at most 1 MB, not by doubling.
+- **The files of all shapes** (5.4 MB on 24 December, of which much is only for riding along) are not picture memory. They may be 8 MB, the test holds them there. No smaller points and no coarser visitors for this.
+- **The download is counted as it is sent.** GitHub Pages compresses `.bin`, `.json` and code (looked at on the live page). 10.0 MB of files is 6.2 MB sent: pictures 3.4, shapes 2.35, the rest 0.4. A set of which nothing can stand in the park yet does not belong in the download: beach, forest and the other giants awake are 1.2 of it.
 - **What is left over,** 8 of the 100, is for the animals of later areas and for what nobody has thought of yet.
 - **What stands still is not drawn live** to save its picture. It would cost triangles in every frame, and the picture for live rides has room for what moves only.
 - If a giant's waking needs many pictures, they are a set of their own that is loaded for that moment and dropped after it.
