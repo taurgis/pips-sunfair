@@ -119,3 +119,22 @@ test('coming back from a photo changes nothing of today', async () => {
   assert.equal(game.last('view', 'setPark')[0].state.rides.length, 2);
   assert.equal(game.last('album', 'past')[0], null);
 });
+
+test('a day that comes out otherwise keeps its picture and says so', async () => {
+  const game = openGame();
+  await game.open();
+  await game.putRide();
+  game.hooks.ui.onSun(400, 'end');
+  game.hooks.ui.onPhoto();
+  await settle();
+  const [photo] = game.state.save.islands[0].album;
+  assert.ok(photo.mark);
+  // As after a change of the rules of the day: the same park gives another day than the one that was marked.
+  photo.mark = 'another';
+  game.hooks.ui.onAlbum();
+  await settle();
+  game.hooks.album.onShow(photo.id);
+  await settle();
+  assert.equal(game.last('album', 'past')[0].changed, true);
+  game.hooks.album.onBack();
+});
