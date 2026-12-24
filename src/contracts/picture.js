@@ -142,7 +142,7 @@
  *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
  *   facts?(model: string): BakedModel|null, headOf?(model: string, shape: string): [number, number, number, number]|null,
- *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][] },
+ *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
