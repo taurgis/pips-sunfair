@@ -9,8 +9,10 @@ export const PAGES = 12;
  * `uScale`: 1, a half or a quarter of the large size. The depth of `clip` runs over the whole island.
  */
 export const PLACE = `
-uniform vec4 uCam; uniform float uScale;
-vec2 onScreen(vec3 w){ return floor(vec2((w.x - w.z) * 32.0, (w.x + w.z) * 16.0 - w.y * ${HEIGHT_PX}) * uScale + 0.5) - uCam.xy; }
+uniform vec4 uCam; uniform float uScale; uniform vec2 uTurn4;
+/** The park as it is seen when the view was turned: about the middle of the island, uTurn4 is the cosine and the sine. */
+vec3 seen(vec3 w){ vec2 d = w.xz - 32.0; return vec3(32.0 + uTurn4.x * d.x - uTurn4.y * d.y, w.y, 32.0 + uTurn4.y * d.x + uTurn4.x * d.y); }
+vec2 onScreen(vec3 w0){ vec3 w = seen(w0); return floor(vec2((w.x - w.z) * 32.0, (w.x + w.z) * 16.0 - w.y * ${HEIGHT_PX}) * uScale + 0.5) - uCam.xy; }
 vec4 clip(vec2 p, float near){ return vec4(p.x / uCam.z * 2.0 - 1.0, 1.0 - p.y / uCam.w * 2.0, 1.0 - 2.0 * (near + 8.0) / 150.0, 1.0); }`;
 
 /** The corner of a little picture, from 0 to 1, for a strip of two triangles. */

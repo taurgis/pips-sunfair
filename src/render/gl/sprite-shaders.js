@@ -5,7 +5,9 @@
 import { CORNER, CUT, PAGES, PLACE, SNOW, TABLE, pageReader } from './glsl.js';
 
 /** Bits of `how` (contracts/picture.js, `How`), and two that the painter adds itself. */
-export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128, mirror: 256 };
+/** The row of paint of the clouds (render/land/mist.js). */
+const CLOUD_ROW = 250;
+export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128, mirror: 256, built: 512 };
 
 const INPUT = `layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;`;
 const NOWHERE = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;';
@@ -42,7 +44,8 @@ out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int
 void main(){ ${FIND}
   vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
   vPage = page; vCap = vec2(r.y, uLv == 0 ? 1.0 : 0.5);
-  vUv = u; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
+  vUv = u; vMid = c * 2.0 - 1.0; vec3 at_ = seen(aPos.xyz); vNear = at_.x + at_.z + aPos.w; vRow = int(aId.z);
+  vHow = int(aId.y) | (vRow == ${CLOUD_ROW} && uTurn4.x < 0.999 ? ${HOW.mirror} : 0);
   vShade = (vHow & ${HOW.shaded}) != 0 ? lightUnder(foot) : 1.0;
   if ((vHow & ${HOW.sways}) != 0) {
     float wind = sin(uTime * 1.7 + aPos.x * 0.7 + aPos.z * 0.5) * 0.7 + sin(uTime * 2.9 + aPos.x * 1.9) * 0.3;
@@ -85,7 +88,10 @@ const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; unifo
 out vec2 vUv; flat out int vPage; flat out int vHow; flat out int vRow;
 void main(){ ${FIND}
   vUv = u; vPage = page; vHow = int(aId.y); vRow = int(aId.z);
-  gl_Position = clip(onScreen(aPos.xyz) - a.xy + c * r.zw, 0.0); }`;
+  /* It lies flat, so it turns with the ground. */
+  vec2 l = c * r.zw - a.xy; if (uTurn4.x < 0.9999) { vec2 g = vec2(l.y / 32.0 + l.x / 64.0, l.y / 32.0 - l.x / 64.0);
+  g = vec2(uTurn4.x * g.x - uTurn4.y * g.y, uTurn4.y * g.x + uTurn4.x * g.y); l = vec2((g.x - g.y) * 32.0, (g.x + g.y) * 16.0); }
+  gl_Position = clip(onScreen(aPos.xyz) + l, 0.0); }`;
 
 /** A floor takes the shadow that lies on each of its pixels. */
 const floorColour = `${TABLE} ${pageReader('uPage')} ${PAINTED} uniform sampler2D uShade;
@@ -116,7 +122,10 @@ void main(){
   vec4 r, a; cutAt(uCast, (int(aId.x) * 13 + ((int(aId.y) & ${HOW.mirror}) != 0 ? 12 - uStep : uStep)) * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
   if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} } ${TURNED}
   vUv = u; vPage = page;
-  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + (c * r.zw - a.xy) * 2.0 * uScale, 0.0); }`;
+  /* The picture of the shadow was made for the view that is not turned: it turns with the ground that it lies on. */
+  vec2 l = (c * r.zw - a.xy) * 2.0; vec2 g = vec2(l.y / 32.0 + l.x / 64.0, l.y / 32.0 - l.x / 64.0);
+  g = vec2(uTurn4.x * g.x - uTurn4.y * g.y, uTurn4.y * g.x + uTurn4.x * g.y); l = vec2((g.x - g.y) * 32.0, (g.x + g.y) * 16.0);
+  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + l * uScale, 0.0); }`;
 
 const castColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
 void main(){ ivec2 p = ivec2(vUv); int eight = int(page_uPage(vPage, ivec2(p.x >> 3, p.y)).r * 255.0 + 0.5);

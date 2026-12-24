@@ -5,17 +5,18 @@
  */
 import { PALETTE } from '../../shared/palette.js';
 import { HEIGHT_PX } from '../../shared/iso.js';
-import { createBinder, createTarget, createTexture } from './device.js';
+import { createBinder, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
-import { createLiveBuffers } from './live-buffers.js';
+import { createLiveBuffers, freeBuffers, sendList, sizeBuffers } from './live-buffers.js';
+import { copyCell, instance, layCells, piece, room } from './live-cells.js';
 import { createLiveList, PARTS } from './live-list.js';
-import { codePixels, poseOf } from './live-poses.js';
+import { codePixels, poseOf, seenPose } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
 
-/** A tile, seen in any direction: so many large pixels. */
-const PER_TILE = Math.hypot(32, HEIGHT_PX, 32) / Math.SQRT2;
+/** A tile, seen in any direction: so many large pixels, across as much as up and down. */
+const PER_TILE = 32 * Math.SQRT2;
 /** Parts smaller than this, in tiles, stand on whole pixels. */
 const SMALL = 1;
 /** The small picture is 512 or 1024 wide and at most so high. */
@@ -31,14 +32,17 @@ const RIDE = 11;
  * @param {WebGL2RenderingContext} given.gl
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} given.programs
  * @param {Parameters<typeof createShapes>[1]} given.source
+ * @param {any} given.view
  */
-export function createLive({ gl, programs, source }) {
+export function createLive({ gl, programs, source, view }) {
   const codes = codePixels();
   const inks = inkNumbers();
   const shapes = createShapes(gl, source);
   const binder = createBinder(gl);
-  const list = createLiveList();
-  const { rides, parts } = list;
+  const given = createLiveList();
+  const single = createLiveList();
+  let list = given;
+  let { rides, parts } = list;
   /** The matrix of every part that was given, and then the poses of those that are drawn. */
   let poses = new Float32Array(POSE_WIDTH * 4 * 2);
   let packed = new Float32Array(POSE_WIDTH * 4 * 2);
@@ -52,31 +56,13 @@ export function createLive({ gl, programs, source }) {
   let flat = new Float32Array(2048);
   let quads = new Float32Array(32 * RIDE);
   let made = null;
+  let missed = 0; // how many did not fit in the last frame
+  let shown = null; // the small picture of this frame
 
   const make = () => {
     made = createLiveBuffers(gl, codes, inks, RIDE);
   };
   make();
-
-  /** The small picture and the one of its samples, as large as the rides of this frame need. */
-  function sized(width, height) {
-    const h = Math.min(HIGHEST, Math.ceil(height / 128) * 128);
-    const now = made.small;
-    if (now && now.width >= width && now.height >= h && now.width <= width * 2 && now.height <= h * 2 + 128) return;
-    made.big?.free();
-    made.small?.free();
-    made.big = createTarget(gl, width * 2, h * 2, { depth: 16 });
-    made.small = createTarget(gl, width, h);
-  }
-
-  const room = (held, length) => {
-    if (length <= held.length) return held;
-    let size = held.length;
-    while (size < length) size *= 2;
-    const next = new Float32Array(size);
-    next.set(held);
-    return next;
-  };
 
   /** Puts into `box` where the parts of a ride reach, from its middle, in pixels as drawn; false while no shape is here. */
   function reach(ride, scale) {
@@ -88,6 +74,7 @@ export function createLive({ gl, programs, source }) {
       part.shape ??= shapes.find(part.model, part.frame);
       const at = (ride.from + i) * POSE * 4;
       poseOf(poses, at, part, (ride.how & HOW.mirror) !== 0);
+      if (view.turned.quarters) seenPose(poses, at, view.turned.cos, view.turned.sin);
       if (!part.shape) continue;
       any = true;
       const { 0: a, 1: b, 2: c } = part.shape.centre; // not as a list: that makes something each time
@@ -105,6 +92,13 @@ export function createLive({ gl, programs, source }) {
     return any;
   }
 
+  /** So much of the small picture the rides that move take in this frame, in pixels. */
+  function taken(scale) {
+    let sum = 0;
+    for (let n = 0; n < given.count; n++) if (reach(given.rides[n], scale)) sum += (box[2] - box[0] + 4) * (box[3] - box[1] + 4);
+    return sum;
+  }
+
   /** The light of a ride in the evening: low over the lowest of what moves, so the ground before it gets as much as behind. */
   function warm(ride, scale) {
     let low = parts[ride.from].height;
@@ -114,7 +108,9 @@ export function createLive({ gl, programs, source }) {
     const wide = ((box[2] - box[0]) * 0.58) / (32 * scale);
     const up = -box[1] - height * HEIGHT_PX * scale;
     const tall = Math.max(wide * 0.75, (up * 1.05) / (32 * scale));
-    made.glow.rows.add(ride.x + across, height, ride.y - across, wide, 0.9, tall, 0);
+    const [sx, sy] = view.seen(ride.x, ride.y);
+    const [x, y] = view.back(sx + across, sy - across);
+    made.glow.rows.add(x, height, y, wide, 0.9, tall, 0);
   }
 
   /** The rides in view, each with its cell of the small picture, row after row. Returns the size that is needed. */
@@ -124,9 +120,11 @@ export function createLive({ gl, programs, source }) {
     for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
       if (!reach(ride, out.scale)) continue;
-      warm(ride, out.scale);
-      const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
-      const originY = Math.floor((ride.x + ride.y) * 16 * out.scale + 0.5);
+      if (list === single) shapes.reach(parts[ride.from].shape, view.turned.cos, view.turned.sin).forEach((v, k) => { box[k] = v * out.scale; });
+      if (!(ride.how & HOW.built)) warm(ride, out.scale);
+      const [seenX, seenY] = view.seen(ride.x, ride.y);
+      const originX = Math.floor((seenX - seenY) * 32 * out.scale + 0.5);
+      const originY = Math.floor((seenX + seenY) * 16 * out.scale + 0.5);
       const x0 = Math.floor(box[0]) - 2, y0 = Math.floor(box[1]) - 2;
       const w = Math.min(1024, Math.ceil(box[2]) + 2 - x0), h = Math.min(HIGHEST, Math.ceil(box[3]) + 2 - y0);
       if (originX + x0 > out.left + out.width || originX + x0 + w < out.left
@@ -142,18 +140,9 @@ export function createLive({ gl, programs, source }) {
       cell.h = h;
       placed.push(cell);
     }
-    let x = 0, y = 0, row = 0, fit = 0;
-    for (const cell of placed) {
-      if (x + cell.w > width) { y += row; x = row = 0; }
-      if (y + cell.h > HIGHEST) break;
-      cell.x = x;
-      cell.y = y;
-      x += cell.w;
-      row = Math.max(row, cell.h);
-      fit++;
-    }
-    placed.length = fit;
-    return { width, height: y + row };
+    const laid = layCells(placed, width, HIGHEST, Boolean(view.turned.quarters % 1));
+    missed = laid.missed;
+    return laid;
   }
 
   /** Small parts stand on whole pixels of the drawn picture, and whoever sits on one moves with it. */
@@ -169,23 +158,6 @@ export function createLive({ gl, programs, source }) {
     }
   }
 
-  /** One instance for each block of a shape at one of its sizes, into `into` from `at`; returns where it ends. */
-  function instance(into, at, size, pose) {
-    for (let k = 0; k < size.blocks; k++, at++) {
-      into[at * 3] = size.from + k;
-      into[at * 3 + 1] = pose;
-      into[at * 3 + 2] = size.points;
-    }
-    return at;
-  }
-
-  /** The part that one and all that it is a piece with are named after: no ink line where they meet. */
-  function piece(ride, i) {
-    let first = i;
-    for (let hop = 0; hop < 4 && parts[ride.from + first].joins >= 0; hop++) first = parts[ride.from + first].joins;
-    return first;
-  }
-
   /** The poses of the placed rides, one instance for each block of triangles, and one for each ride. */
   function fill(scale, level) {
     let pose = 0, block = 0, shadow = 0, quad = 0;
@@ -193,6 +165,7 @@ export function createLive({ gl, programs, source }) {
       const ride = cell.ride;
       const ax = cell.x - cell.x0, ay = cell.y - cell.y0;
       const first = pose;
+      const [seenX, seenY] = view.seen(ride.x, ride.y);
       snap(ride, scale);
       packed = room(packed, (pose + ride.count) * POSE * 4);
       for (let i = 0; i < ride.count; i++, pose++) {
@@ -205,9 +178,9 @@ export function createLive({ gl, programs, source }) {
         packed[at + 14] = scale;
         packed[at + 15] = i;
         packed[at + 16] = part.paint;
-        packed[at + 17] = ride.x;
-        packed[at + 18] = ride.y;
-        packed[at + 19] = piece(ride, i);
+        packed[at + 17] = seenX;
+        packed[at + 18] = seenY;
+        packed[at + 19] = piece(parts, ride.from, i);
         if (!part.shape) continue;
         // Each size of picture has its size of shape; how many triangles that is, is the model's to keep (tools/bake/shapes.mjs).
         const size = shapes.size(part.shape, level);
@@ -227,7 +200,7 @@ export function createLive({ gl, programs, source }) {
       quads[q + 3] = cell.h;
       quads[q + 4] = cell.originX;
       quads[q + 5] = cell.originY;
-      quads[q + 6] = ride.x + ride.y;
+      quads[q + 6] = seenX + seenY;
       quads[q + 7] = ride.how;
       quads[q + 8] = ax;
       quads[q + 9] = ay;
@@ -271,18 +244,17 @@ export function createLive({ gl, programs, source }) {
     made.glow.send();
     if (!placed.length) return 0;
     const filled = fill(out.scale, out.level);
-    sized(width, height);
+    const turning = Boolean(view.turned.quarters % 1) && list !== single;
+    const small = sizeBuffers(gl, made, width, height, turning, list === single);
+    shown = small;
     sendPoses(filled.pose);
-    gl.bindBuffer(gl.ARRAY_BUFFER, made.triangles.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, blocks.subarray(0, filled.block * 3), gl.STREAM_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, made.shadows.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flat.subarray(0, filled.shadow * 3), gl.STREAM_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, made.pictures.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, quads.subarray(0, filled.quad * RIDE), gl.STREAM_DRAW);
+    sendList(gl, made.triangles, blocks.subarray(0, filled.block * 3));
+    sendList(gl, made.shadows, flat.subarray(0, filled.shadow * 3));
+    sendList(gl, made.pictures, quads.subarray(0, filled.quad * RIDE));
     drawn = { quad: filled.quad, shadow: filled.shadow, level: out.level };
     binder.forget();
 
-    const { big, small } = made;
+    const big = turning ? small : made.big;
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, big.frame);
@@ -308,6 +280,7 @@ export function createLive({ gl, programs, source }) {
     gl.frontFace(gl.CCW);
 
     gl.disable(gl.DEPTH_TEST);
+    if (big === small) return 1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, small.frame);
     // Only where the cells lie: the rest is never read.
     gl.viewport(0, 0, width, height);
@@ -321,7 +294,42 @@ export function createLive({ gl, programs, source }) {
   }
 
   return {
-    add: list.add,
+    add: given.add,
+    get missed() { return missed; },
+    taken,
+    /** The room that a shape takes. */
+    takes(model, scale) {
+      const shape = shapes.find(model, 'e');
+      return shape ? (2 * shape.radius * PER_TILE * scale + 4) ** 2 : 0;
+    },
+    /**
+     * Draws one shape as it is seen from another side onto a page (prints.js).
+     * @param {string} model @param {number} side @param {number} level
+     * @param {(w: number, h: number) => { page: any, x: number, y: number }} place
+     */
+    print(model, side, level, place) {
+      if (!shapes.find(model, 'e')) return null;
+      const { quarters } = view.turned;
+      list = single;
+      ({ rides, parts } = list);
+      view.turn(side);
+      list.add(0, 0, HOW.noShadow | HOW.built, 0, [{ model, frame: 'e', x: 0, y: 0, height: 0, turn: 0, live: true }], 1);
+      prepare({ scale: 1 / (1 << level), level, left: -1e5, top: -1e5, width: 2e5, height: 2e5 });
+      let cut = null;
+      const [cell] = placed;
+      if (cell) {
+        const to = place(cell.w, cell.h);
+        if (!to) console.warn(`no room for ${model}`, cell.w, cell.h);
+        copyCell({ gl, binder, made, ...programs.print }, cell, to, INSIDE[level]);
+        cut = { x: to.x, y: to.y, w: cell.w, h: cell.h, ax: -cell.x0, ay: -cell.y0, page: to.page };
+      }
+      list.clear();
+      list = given;
+      ({ rides, parts } = list);
+      view.turn(quarters);
+      drawn.quad = drawn.shadow = 0;
+      return cut;
+    },
     prepare,
     /** Whether there is a picture to put into the park. */
     get pictured() {
@@ -350,7 +358,7 @@ export function createLive({ gl, programs, source }) {
      */
     draw(u, { shade, palette, light }) {
       binder.forget();
-      binder.bindTo(u.uSmall, 0, made.small.texture);
+      binder.bindTo(u.uSmall, 0, shown.texture);
       binder.bindTo(u.uPose, 1, made.pose);
       binder.bindTo(u.uInk, 2, made.ink);
       binder.bindTo(u.uShade, 3, shade);
@@ -362,20 +370,20 @@ export function createLive({ gl, programs, source }) {
     },
     /** What was given is forgotten after each frame, as what was put. */
     clear() {
-      list.clear();
+      given.clear();
     },
+    headOf: (model, name) => shapes.head(model, name),
     /**
      * A set was loaded: notes where its shapes lie and brings those of its live models before they are drawn.
      * @param {string[]} models @param {Parameters<ReturnType<typeof createShapes>['register']>[0]} where
      */
-    headOf: (model, name) => shapes.head(model, name),
     load(models, where) {
       shapes.register(where);
       return Promise.all(models.map((model) => shapes.request(model)));
     },
     get bytes() {
       if (!made) return 0;
-      return shapes.bytes + (made.big?.bytes ?? 0) + (made.small?.bytes ?? 0) + made.poseRows * POSE_WIDTH * 16 + 4096 + 1024;
+      return shapes.bytes + (made.one?.bytes ?? 0) + (made.big?.bytes ?? 0) + (made.small?.bytes ?? 0) + made.poseRows * POSE_WIDTH * 16 + 4096 + 1024;
     },
     /** After the graphics context came back. */
     restore() {
@@ -385,15 +393,7 @@ export function createLive({ gl, programs, source }) {
     },
     free() {
       shapes.free();
-      made.big?.free();
-      made.small?.free();
-      for (const texture of [made.code, made.ink, made.pose]) if (texture) gl.deleteTexture(texture);
-      for (const { array, buffer } of [made.triangles, made.shadows, made.pictures]) {
-        gl.deleteVertexArray(array);
-        gl.deleteBuffer(buffer);
-      }
-      made.glow.free();
-      gl.deleteVertexArray(made.empty);
+      freeBuffers(gl, made);
       made = null;
     },
   };

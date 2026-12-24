@@ -10,8 +10,13 @@ export const CODES = 256;
 export const ROWS = 4;
 
 /** @param {Uint8Array} into `CODES * ROWS * 4` bytes @param {import('../../contracts.js').Light} light */
-export function fillLight(into, light) {
+export function fillLight(into, light, still = null) {
   fillRows(into, 0, light, light.dir[0], light.dir[2]);
+  // In a turned view nothing is drawn the other way round. There the clouds take these rows: they stay as white as they were.
+  if (still) {
+    fillRows(into, CODES * 2 * 4, light, still[0], still[2]);
+    return;
+  }
   // Drawn the other way round, what faced x faces y: the sun stands there the other way round instead.
   fillRows(into, CODES * 2 * 4, light, light.dir[2], light.dir[0]);
 }

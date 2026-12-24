@@ -120,6 +120,23 @@ void main(){
   o = vec4(lit(colour, max(code, 1), vShade), 0.0);
   if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
 
+/** One thing from the small picture onto a page, with its ink, as numbers: what the bake writes (prints.js). */
+const PRINT = `${CORNER} uniform vec4 uCell, uTo; out vec2 vUv;
+void main(){ vec2 c = corner(); vUv = uCell.xy + c * uCell.zw; gl_Position = vec4((uTo.xy + c * uCell.zw) / uTo.zw * 2.0 - 1.0, 0.0, 1.0); }`;
+const printColour = `uniform sampler2D uSmall, uInk; uniform vec4 uCell; uniform float uStep; in vec2 vUv; out vec4 o;
+vec4 at(ivec2 q){ vec2 p = vec2(q) - uCell.xy;
+  return p.x < 0.0 || p.y < 0.0 || p.x >= uCell.z || p.y >= uCell.w ? vec4(0.0) : texelFetch(uSmall, q, 0); }
+vec4 lineAt(float number){ return texelFetch(uInk, ivec2(int(number * 255.0 + 0.5), 0), 0); }
+void main(){
+  ivec2 q = ivec2(floor(vUv)); vec4 c = at(q);
+  if (uStep > 0.0) {
+    vec4 a[4] = vec4[4](at(q + ivec2(0, 1)), at(q + ivec2(1, 0)), at(q - ivec2(1, 0)), at(q - ivec2(0, 1)));
+    if (c.a == 0.0) { for (int i = 0; i < 4; i++) if (a[i].a > 0.0) { c = vec4(lineAt(a[i].r).r, 1.0 / 255.0, a[i].b, 1.0); break; } }
+    else for (int i = 0; i < 4; i++) if (a[i].a > 0.0 && (a[i].b - c.b) * 255.0 > uStep) { c = vec4(lineAt(c.r).g, 1.0 / 255.0, c.b, 1.0); break; }
+  }
+  if (c.a == 0.0) discard;
+  o = vec4(c.rgb, 1.0); }`;
+
 /** Laid flat: a point throws its shadow `uFall` tiles along x and y for each tile of its height. */
 const SHADOW = `${PLACE} ${CORNER_OF_PART} uniform vec2 uFall;
 void main(){
@@ -135,4 +152,5 @@ export const LIVE_PROGRAMS = {
   liveTriangles: [TRIANGLES, trianglesColour],
   liveResolve: [FULL, resolveColour],
   livePicture: [PICTURE, pictureColour],
+  print: [PRINT, printColour],
 };

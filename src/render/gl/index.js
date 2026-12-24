@@ -12,6 +12,7 @@ import { CODES, ROWS, fillLight } from './light-table.js';
 import { createLines, createSparks } from './lines.js';
 import { createList } from './instances.js';
 import { createLive } from './live.js';
+import { createPrints } from './prints.js';
 import { LIVE_PROGRAMS } from './live-shaders.js';
 import { createPasses } from './passes.js';
 import { createColourRows } from './rows.js';
@@ -83,10 +84,11 @@ export function createPainter(canvas, options = {}) {
   const rows = createColourRows(gl);
   const lines = createLines(gl);
   const sparks = createSparks(gl);
-  const layers = createLayers(gl, sheets);
-  const live = createLive({ gl, programs, source });
+  const live = createLive({ gl, programs, source, view });
+  const prints = createPrints({ gl, sheets, live });
+  const layers = createLayers(gl, sheets, live, prints, view);
   let glowList = createList(gl);
-  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, textures });
+  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, textures, view });
   let passes = makePasses();
 
   /** The soft lights that are given for this frame only. @param {Float32Array} glows */
@@ -122,6 +124,7 @@ export function createPainter(canvas, options = {}) {
     rows.restore();
     lines.restore();
     sparks.restore();
+    prints.lost();
     layers.restore();
     live.restore();
     glowList = createList(gl);
@@ -133,7 +136,10 @@ export function createPainter(canvas, options = {}) {
 
   /** The table that a pixel looks its light up in, made and sent only when the light changed. */
   function relight(light) {
-    const { sky, sun, dir } = light;
+    const { sky, sun } = light;
+    const { cos, sin } = view.turned;
+    const [a, b, c] = light.dir;
+    const dir = [cos * a - sin * c, b, sin * a + cos * c];
     let same = true;
     for (let k = 0; k < 9; k++) {
       const value = Math.fround((k < 3 ? sky : k < 6 ? sun : dir)[k % 3]);
@@ -141,7 +147,7 @@ export function createPainter(canvas, options = {}) {
       lit[k] = value;
     }
     if (same) return;
-    fillLight(lightData, light);
+    fillLight(lightData, { ...light, dir }, view.turned.quarters ? light.dir : null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.light);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, ROWS, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
@@ -188,6 +194,17 @@ export function createPainter(canvas, options = {}) {
       layers.done();
       live.clear();
     },
+    /** Turns the view: whole quarters, and parts of one on the way. @param {number} quarters */
+    look(quarters) {
+      view.turn(quarters);
+      layers.look(quarters);
+    },
+    seen: view.seen,
+    back: view.back,
+    /** The side that the view is nearest to, 0 to 3. */
+    get side() {
+      return Math.round(view.turned.quarters) % 4;
+    },
     toScreen: view.toScreen,
     toTile: view.toTile,
     resize,
@@ -206,7 +223,11 @@ export function createPainter(canvas, options = {}) {
         return layers.stats.blocks;
       },
       get bytes() {
-        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + live.bytes + mapData.length + lightData.length;
+        return prints.bytes + sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + live.bytes + mapData.length + lightData.length;
+      },
+      /** What turning the view takes: pictures made here, shapes drawn in this frame, and rides that did not fit. */
+      get turning() {
+        return { ...prints.stats, bytes: prints.bytes, shapes: layers.stats.shapes, missed: live.missed, live: live.bytes, sheets: sheets.bytes };
       },
       get pixels() {
         return view.out.width * view.out.height;

@@ -11,6 +11,7 @@
 /** The play screen (ui/play/). It shows, and tells what a finger wants; app/game.js decides. */
 /**
  * @typedef {{
+ *   side(side: number, quarters: number): void,
  *   root: HTMLElement,
  *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean, shower?: [Tick, Tick]|null): void,
  *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
@@ -50,7 +51,7 @@
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onUndo(): void, onHelp(): void, onLetter(kind: DayKind): void, onOpen(area: string): void,
- *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onAlbum(): void, onHome(): void, onSettings(): void,
+ *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void, onHome(): void, onSettings(): void,
  *   onRead?(line: Line): void,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
@@ -64,7 +65,8 @@
 /**
  * `dragged`: the finger moved since it landed, so it was no tap. `onHold`: a long press. `onKey`: the keyboard on the park
  * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape', 'remove' or 'turn'. `onGrab`: whether a finger that lands here lands on
- * what is selected; when it moves, `onCarry` comes and what it does further is carrying.
+ * what is selected; when it moves, `onCarry` comes and what it does further is carrying. `onTwist`: two fingers turn round each
+ * other: the angle on the ground since they landed, and null when they let go.
  */
 /**
  * @typedef {{
@@ -73,7 +75,7 @@
  *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
  *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
- *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void,
+ *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void, onTwist?(angle: number|null, sx?: number, sy?: number): void,
  * }} FingerCallbacks
  */
 

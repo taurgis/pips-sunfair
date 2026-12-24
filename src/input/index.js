@@ -8,6 +8,7 @@
  */
 import './input.css';
 import { onLocale, registerMessages, t } from '../i18n/index.js';
+import { fromPixel } from '../shared/iso.js';
 import { createGlide } from './glide.js';
 import { createKeys } from './keys.js';
 import messages from './messages.js';
@@ -23,6 +24,17 @@ const STEADY = 8;
 /** A line gets a new point when the finger is this far from the last one. */
 const LINE_STEP = 4;
 
+/**
+ * Two fingers turn the view only after a twist of so much, in radians; after a clear pinch of more. As in Pocket Forts, but
+ * with a wider start: here a turn is a whole side.
+ */
+const TWIST = 0.2;
+const TWIST_PINCH = 0.5;
+/** The fingers came so much nearer or further: a pinch, as a logarithm. */
+const PINCH = 0.22;
+
+/** The least turn between two angles. */
+const turned = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 const distance = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -73,6 +85,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   /** Lets go of everything. @param {boolean} tell whether what was lit goes dark */
   function reset(tell) {
     const busy = gesture?.type === 'one';
+    untwist();
     endOne();
     fingers.clear();
     gesture = null;
@@ -103,9 +116,16 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     lit = null;
   }
 
+  /** The way from one finger to the other as it lies on the ground, which is seen from the side. */
+  const groundAngle = (dx, dy) => {
+    const [x, y] = fromPixel(dx, dy);
+    return Math.atan2(y, x);
+  };
+
   function middle() {
     const [a, b] = gesture.ids.map((id) => fingers.get(id));
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: distance(a.x, a.y, b.x, b.y) };
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: distance(a.x, a.y, b.x, b.y), a: Math.atan2(dy, dx), g: groundAngle(dx, dy) };
   }
 
   function beginTwo() {
@@ -113,8 +133,9 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       endOne();
       callbacks.onCancel();
     }
-    gesture = { type: 'two', ids: [...fingers.keys()] };
+    gesture = { type: 'two', ids: [...fingers.keys()], twist: 0, turning: false };
     Object.assign(gesture, middle());
+    gesture.d0 = gesture.d;
   }
 
   function down(event) {
@@ -133,13 +154,30 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     else beginTwo();
   }
 
+  /** Turns the view once the twist is clearly meant; from there on, not from where the fingers landed, so nothing jumps. */
+  function twist(before, now) {
+    if (!callbacks.onTwist || before.d <= 48 || now.d <= 48) return;
+    if (gesture.turning) {
+      callbacks.onTwist(turned(before.g, now.g), now.x, now.y);
+      return;
+    }
+    gesture.twist += turned(before.a, now.a);
+    const pinched = Math.abs(Math.log(now.d / Math.max(1, gesture.d0))) > PINCH;
+    gesture.turning = Math.abs(gesture.twist) > (pinched ? TWIST_PINCH : TWIST);
+  }
+
+  function untwist() {
+    if (gesture?.type === 'two' && gesture.turning) callbacks.onTwist?.(null, 0, 0);
+  }
+
   function moveTwo() {
-    const before = { x: gesture.x, y: gesture.y, d: gesture.d };
+    const before = { x: gesture.x, y: gesture.y, d: gesture.d, a: gesture.a, g: gesture.g };
     const now = middle();
     Object.assign(gesture, now);
     callbacks.onPan(now.x - before.x, now.y - before.y);
     // Two fingers close together would zoom wildly.
     if (before.d > 24 && now.d > 24) callbacks.onZoom(now.d / before.d, now.x, now.y);
+    twist(before, now);
   }
 
   function moveOne({ x, y }) {
@@ -197,6 +235,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
 
   /** One of two fingers left: the other does nothing more. */
   function rest() {
+    untwist();
     gesture = fingers.size ? { type: 'rest' } : null;
   }
 

@@ -2,7 +2,7 @@
  * @file Where the child looks, in pixels: which of the three sizes of picture is used, how large the drawn picture is, and
  * from a tile to the screen and back. The park is drawn at the size of its pixels and enlarged at the end.
  */
-import { fromPixel, toPixel } from '../../shared/iso.js';
+import { N, fromPixel, toPixel } from '../../shared/iso.js';
 
 /**
  * For each quality: from which zoom on the large and the middle size are used, and how sharp the screen is taken. A weaker
@@ -20,15 +20,27 @@ export function levelOf(zoom, quality) {
   return zoom >= large ? 0 : zoom >= middle ? 1 : 2;
 }
 
+/** The middle of the island: the view is turned about it. */
+const MIDDLE = N / 2;
+
 export function createView() {
+  /** How far the view is turned, in quarters, with its cosine and sine; whole quarters exactly. */
+  const turned = { quarters: 0, cos: 1, sin: 0 };
   const camera = { x: 32, y: 40, zoom: 0.5 };
   const size = { width: 1, height: 1, ratio: 1 };
   /** The frame as it is drawn: written by `aim`, read by everybody. */
   const out = { level: 0, scale: 1, enlarge: 1, width: 1, height: 1, left: 0, top: 0, x: 0, y: 0 };
 
+  /** @returns {[number, number]} where a place of the park lies as it is seen now */
+  const seen = (x, y) => [
+    MIDDLE + turned.cos * (x - MIDDLE) - turned.sin * (y - MIDDLE), MIDDLE + turned.sin * (x - MIDDLE) + turned.cos * (y - MIDDLE)];
+  /** @returns {[number, number]} the place of the park that is seen there */
+  const back = (x, y) => [
+    MIDDLE + turned.cos * (x - MIDDLE) + turned.sin * (y - MIDDLE), MIDDLE - turned.sin * (x - MIDDLE) + turned.cos * (y - MIDDLE)];
+
   const toScreen = (x, y, height = 0) => {
-    const [px, py] = toPixel(x, y, height);
-    const [cx, cy] = toPixel(camera.x, camera.y);
+    const [px, py] = toPixel(...seen(x, y), height);
+    const [cx, cy] = toPixel(...seen(camera.x, camera.y));
     return /** @type {[number, number]} */ ([size.width / 2 + (px - cx) * camera.zoom, size.height / 2 + (py - cy) * camera.zoom]);
   };
 
@@ -36,10 +48,21 @@ export function createView() {
     camera,
     size,
     out,
+    turned,
+    seen,
+    back,
+    /** @param {number} quarters may lie between two while the view turns */
+    turn(quarters) {
+      const whole = Number.isInteger(quarters);
+      const q = ((quarters % 4) + 4) % 4;
+      turned.quarters = q;
+      turned.cos = whole ? [1, 0, -1, 0][q] : Math.cos((q * Math.PI) / 2);
+      turned.sin = whole ? [0, 1, 0, -1][q] : Math.sin((q * Math.PI) / 2);
+    },
     toScreen,
     toTile(sx, sy) {
-      const [cx, cy] = toPixel(camera.x, camera.y);
-      return fromPixel(cx + (sx - size.width / 2) / camera.zoom, cy + (sy - size.height / 2) / camera.zoom);
+      const [cx, cy] = toPixel(...seen(camera.x, camera.y));
+      return back(...fromPixel(cx + (sx - size.width / 2) / camera.zoom, cy + (sy - size.height / 2) / camera.zoom));
     },
     /**
      * The drawn picture for the camera: `level` 0 to 2 and its `scale`; `enlarge` CSS pixels for a drawn pixel; `width`,
@@ -54,7 +77,7 @@ export function createView() {
       const high = size.height / out.enlarge;
       out.width = Math.ceil(wide) + 2;
       out.height = Math.ceil(high) + 2;
-      const [cx, cy] = toPixel(camera.x, camera.y);
+      const [cx, cy] = toPixel(...seen(camera.x, camera.y));
       const x = cx * out.scale - wide / 2;
       const y = cy * out.scale - high / 2;
       out.left = Math.floor(x);

@@ -145,7 +145,9 @@
  *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
- *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
+ *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number, turning?: Record<string, number> },
+ *   look(quarters: number): void, readonly side: number,
+ *   seen(x: number, y: number): [number, number], back(x: number, y: number): [number, number],
  *   lose(): void, dispose(): void,
  * }} Painter
  */

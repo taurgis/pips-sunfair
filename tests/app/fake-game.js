@@ -34,7 +34,8 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null } = 
   const spoken = [];
   let home = 0;
 
-  const painter = { toTile: (sx, sy) => [sx, sy], toScreen: (x, y) => [x, y], load: async () => {}, setQuality() {} };
+  const painter = { toTile: (sx, sy) => [sx, sy], toScreen: (x, y) => [x, y], load: async () => {}, setQuality() {},
+    look() {}, side: 0, seen: (x, y) => [x, y], back: (x, y) => [x, y] };
   const view = recorder(calls.view, {
     setPark: async (park) => { calls.view.push(['setPark', park]); },
     picture: async () => new Blob(['picture']),

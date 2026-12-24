@@ -45,7 +45,8 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
     for (const { kind, x, y } of rides) {
       const { w, h, tall } = RIDES[kind];
       for (const [u, v] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
-        const [px, py] = toPixel(u, v);
+        const [a, b] = desk.painter.seen(u, v);
+        const [px, py] = toPixel(a, b);
         across.push(px);
         down.push(py, py - tall * HEIGHT_PX);
       }
@@ -58,8 +59,9 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
     const room = (share, size, of) => Math.max(0, (share - size / of) / 2);
     const [dx, dy] = [room(0.9, right - left, view.width), room(FREE, foot - top, view.height)];
     const middle = fromPixel((left + right) / 2, (top + foot) / 2 + LIFT * view.height);
-    const at = framed(middle, view, openLand(() => desk.park), { x: [-dx, dx], y: [-dy, dy] });
-    desk.camera.to(...at, zoom);
+    const land = openLand(() => desk.park);
+    const at = framed(middle, view, (a, b) => land(...desk.painter.back(a, b)), { x: [-dx, dx], y: [-dy, dy] });
+    desk.camera.to(...desk.painter.back(...at), zoom);
   }
 
   /** @param {boolean} [back] the child's view comes back */

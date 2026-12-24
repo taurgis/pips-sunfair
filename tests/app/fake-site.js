@@ -18,6 +18,10 @@ export function openSite() {
   camera.home(375);
   const view = () => [toPixel(camera.value.x, camera.value.y), camera.value.zoom];
   const painter = {
+    look() {},
+    side: 0,
+    seen: (x, y) => [x, y],
+    back: (x, y) => [x, y],
     toScreen(x, y, height = 0) {
       const [[cx, cy], zoom] = view();
       const [px, py] = toPixel(x, y, height);

@@ -52,6 +52,9 @@ export function createFlight(camera, { calm, fade }) {
       flying = false;
       camera.zoom(factor, fromMiddleX, fromMiddleY);
     },
+    around(fromMiddleX, fromMiddleY, run) {
+      camera.around(fromMiddleX, fromMiddleY, run);
+    },
     step(dt) {
       if (!flying) return;
       const { x, y } = camera.value;

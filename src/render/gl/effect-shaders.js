@@ -24,9 +24,10 @@ void main(){ float d = 1.0 - length(vC); if (d <= 0.0) discard;
  */
 const LINES = `${PLACE} layout(location=0) in vec3 aPos; layout(location=1) in vec3 aOff; layout(location=2) in vec3 aCol;
 layout(location=3) in vec3 aNor; uniform float uThick; uniform vec3 uFlat, uAbout; uniform mat3 uTurn; out vec3 vC; out vec3 vN;
-void main(){ vec3 w = uAbout + uTurn * (aPos - uAbout) + uTurn * aOff * uThick; vC = aCol; vN = uTurn * aNor;
+void main(){ vec3 w = uAbout + uTurn * (aPos - uAbout) + uTurn * aOff * uThick; vC = aCol;
+  vec3 n_ = uTurn * aNor; vN = vec3(uTurn4.x * n_.x - uTurn4.y * n_.z, n_.y, uTurn4.y * n_.x + uTurn4.x * n_.z);
   if (uFlat.z > 0.0) { w.x += w.y * uFlat.x; w.z += w.y * uFlat.y; w.y = 0.0; }
-  gl_Position = clip(onScreen(w), w.x + w.z); }`;
+  vec3 at_ = seen(w); gl_Position = clip(onScreen(w), at_.x + at_.z); }`;
 const lineColour = `${SUN} uniform vec3 uFlat; uniform float uGhost; in vec3 vC; in vec3 vN; out vec4 o;
 void main(){ if (uFlat.z > 0.0) { o = vec4(1.0); return; }
   if (uGhost > 0.0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;

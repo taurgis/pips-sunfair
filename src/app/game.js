@@ -24,6 +24,7 @@ import { createGuests } from './guests.js';
 import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
+import { createLookRound } from './look-round.js';
 import { createNoises } from './noises.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
@@ -85,15 +86,12 @@ export function createGame({
   const shownSun = { tick: -1, seen: 0, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
   /** A park that is only looked at (`#look`) is never saved. */
   let looking = false;
-  /** Counts the questions to the day maker: only the answer to the last one is taken. */
-  let asked = 0;
+  let asked = 0; // the questions to the day maker: only the answer to the last one is taken
 
   const islands = createIslands(state);
-  const camera = createFlight(createCamera(openLand(() => desk.park)), {
-    calm: isCalm,
-    // A soft change instead of a flight.
-    fade: () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400),
-  });
+  const fade = () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400); // in calm motion, instead of a flight or a turn
+  const camera = createFlight(createCamera(openLand(() => desk.park), painter), { calm: isCalm, fade });
+  const round = createLookRound(painter, camera, { calm: isCalm, fade, onSide: (side, quarters) => desk.ui.side(side, quarters) });
   // MU takes what it needs of these: the rides near the middle of the picture are heard.
   const heard = { audio, park: () => desk.park, plan: () => desk.plan };
   const around = createAround(heard);
@@ -173,6 +171,7 @@ export function createGame({
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
+    onSide: () => round.by(1),
     onAlong: () => along.start(),
     onAlbum: () => photos.open(),
     onRead: (line) => onReadAsked(t(line.key, line.vars)),
@@ -206,12 +205,13 @@ export function createGame({
     },
     onGrab: (sx, sy) => !dressing.open && desk.building.grab(sx, sy),
     onCarry: () => desk.building.carry(),
-    onKey: (name) => desk.building.key(name),
+    onKey: (name) => round.key(name) || desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);
       camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
+    onTwist: (angle, sx, sy) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
     onGlide: () => {},
     onLine: (points, done) => desk.building.line(points, done),
     onCancel: () => desk.building.cancel(),
@@ -371,6 +371,7 @@ export function createGame({
       follow.step();
       evening.step(dt);
       camera.step(dt);
+      round.step(dt);
       noises.step();
       coach.step(dt);
       drawSun();
@@ -389,7 +390,7 @@ export function createGame({
     peek: () => ({
       island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
       things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
-      screenOf: (x, y) => painter.toScreen(x, y),
+      screenOf: (x, y) => painter.toScreen(x, y), lookFrom: (quarters) => painter.look(quarters), round,
       // For the films of the park that is only looked at.
       look: looking ? {
         turn: (tick) => desk.sun.turn(tick), run: (on) => desk.sun.run(on), camera: camera.value, stats: painter.stats,

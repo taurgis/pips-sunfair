@@ -219,7 +219,7 @@ export function createParkView(painter, { sound } = {}) {
       if (!park) return;
       fit();
       Object.assign(camera, next);
-      inView.aim(camera, size);
+      inView.aim(camera, size, painter.seen);
       seen.t = t;
       seconds = time;
       calmNow = calm;

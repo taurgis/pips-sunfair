@@ -44,3 +44,12 @@ export function poseOf(into, at, part, round = false) {
   into[at + 7] = part.height;
   into[Y + 3] = part.y;
 }
+
+/** The same matrix as it is seen when the view was turned. */
+export function seenPose(into, at, cos, sin) {
+  for (let k = 0; k < 4; k++) {
+    const x = into[at + k], z = into[at + 8 + k];
+    into[at + k] = cos * x - sin * z;
+    into[at + 8 + k] = sin * x + cos * z;
+  }
+}

@@ -3,6 +3,7 @@
  * in pieces and can be dropped. Every picture of every model has a number that stays the same, loaded or not.
  */
 import { createTexture } from './device.js';
+import { frameSeen } from './turned.js';
 
 /** @typedef {import('../../contracts/picture.js').SetSheet} SetSheet */
 /** @typedef {import('../../contracts/picture.js').Cut} Cut */
@@ -88,6 +89,9 @@ export function createSheets(gl, jobs, source) {
   const models = new Map();
   /** number → the model that it is a picture of; 0 is nothing. */
   const owners = [null];
+  /** number → the name of its frame; and for each of the other three views the number of what is seen there, once asked. */
+  const named = [''];
+  const others = [null, [], [], []];
   /** number → how far it reaches round its foot, in large pixels: left, right, up, down. */
   const reaches = [[0, 0, 0, 0]];
   let casting = 0;
@@ -117,11 +121,12 @@ export function createSheets(gl, jobs, source) {
     if (models.has(name)) return models.get(name);
     const names = Object.keys(model.frames);
     const info = {
-      set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
+      name, set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
       cast: model.casts ? casting++ : -1, lamps: model.lamps ?? [], lantern: Boolean(model.lantern),
     };
     for (const frame of names) {
       info.frames.set(frame, owners.length);
+      named[owners.length] = frame;
       owners.push(info);
     }
     if (model.floor) {
@@ -256,6 +261,22 @@ export function createSheets(gl, jobs, source) {
     return Promise.all(names.map(load));
   }
 
+  /** The number of the picture of a built model from another side, made on the device (prints.js), there already or not. */
+  function printed(info, side) {
+      const known = info.frames.get(`@${side}`);
+      if (known) return known;
+      const id = owners.length;
+      if ((id + 1) * 6 > 1024 * RECT_ROWS) throw new Error('too many pictures');
+      info.frames.set(`@${side}`, id);
+      named[id] = `@${side}`;
+      owners.push(info);
+      // Seen from any side it reaches no further than the farthest of its first picture.
+      const [left, right, up, down] = reaches[info.frames.get(info.first)] ?? reaches[0];
+      const across = Math.max(left, right);
+      reaches[id] = [across, across, up + down, Math.max(down, across / 2)];
+      return id;
+  }
+
   makeTables();
 
   return {
@@ -280,6 +301,28 @@ export function createSheets(gl, jobs, source) {
     },
     /** What the picture with this number belongs to. */
     of: (id) => owners[id] ?? null,
+    /** The number of what is seen instead when the view was turned `v` quarters. @param {number} id @param {number} v */
+    seen(id, v) {
+      if (!v || !id) return id;
+      const known = others[v][id];
+      if (known !== undefined) return known;
+      const info = owners[id];
+      if (!info) return id;
+      return (others[v][id] = info.frames.get(frameSeen(info.name, named[id], v)) ?? id);
+    },
+    frameOf: (id) => named[id],
+    printed,
+    /** Notes where such a picture lies, and that it is gone. */
+    stamp: (name, side, level, cut, slot) => write(rects, printed(models.get(name), side) * 3 + level, cut, slot),
+    unstamp(name, side, level) {
+      const at = (printed(models.get(name), side) * 3 + level) * 8;
+      rects.fill(0, at, at + 8);
+    },
+    sendTables,
+    takeSlot: (texture) => takeSlot(colour, texture),
+    freeSlot(slot) {
+      colour[slot] = null;
+    },
     reach: (id) => reaches[id] ?? reaches[0],
     colour,
     shade,

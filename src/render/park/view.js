@@ -15,9 +15,11 @@ export function createInView() {
   let y0 = -Infinity;
   let x1 = Infinity;
   let y1 = Infinity;
+  let seen = (x, y) => [x, y];
 
   /** Is the tile x, y on the screen, or within `reach` of it? */
   function within(x, y, reach) {
+    [x, y] = seen(x, y);
     const px = ((x - y) * TILE_W) / 2;
     const py = ((x + y) * TILE_H) / 2;
     return px > x0 - reach && px < x1 + reach && py > y0 - reach && py < y1 + reach;
@@ -25,7 +27,10 @@ export function createInView() {
 
   return {
     /** @param {{ x: number, y: number, zoom: number }} camera @param {{ width: number, height: number }} size of the screen */
-    aim(camera, size) {
+    aim(looks, size, how) {
+      seen = how ?? seen;
+      const [cx, cy] = seen(looks.x, looks.y);
+      const camera = { x: cx, y: cy, zoom: looks.zoom };
       const px = ((camera.x - camera.y) * TILE_W) / 2;
       const py = ((camera.x + camera.y) * TILE_H) / 2;
       const wide = size.width / camera.zoom / 2;

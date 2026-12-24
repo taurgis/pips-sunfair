@@ -16,7 +16,8 @@ const lies = (what) => Object.values(THEMES).map((theme, i) => (theme.ground ===
 
 const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, ivec2(${i}, row), 0).rgb`).join('\n');
 
-const LAND = `${TABLE} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush; uniform sampler2D uMap, uShade, uLand; out vec4 o;
+const LAND = `${TABLE} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec2 uTurn4;
+uniform vec4 uBrush; uniform sampler2D uMap, uShade, uLand; out vec4 o;
 ${slots}
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -36,16 +37,22 @@ float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
 void main(){
   vec2 px = floor(vec2(gl_FragCoord.x, uCam.w - gl_FragCoord.y) + uCam.xy); vec2 s0 = floor(px / uScale + 0.01);
   float sh = 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r; vec2 w = vec2(s0.y / 32.0 + s0.x / 64.0, s0.y / 32.0 - s0.x / 64.0);
-  vec2 iso = vec2(s0.x, s0.y * 2.0);
+  vec2 sea = vec2(s0.x, s0.y * 2.0); vec2 e0 = w - 32.0; // the waves stay level; all that lies on the ground turns with it
+  w = 32.0 + vec2(uTurn4.x * e0.x + uTurn4.y * e0.y, uTurn4.x * e0.y - uTurn4.y * e0.x);
+  vec2 iso = uTurn4.y == 0.0 && uTurn4.x > 0.0 ? sea : vec2((w.x - w.y) * 32.0, (w.x + w.y) * 32.0); vec2 s1 = floor(vec2(iso.x, iso.y * 0.5) + 0.01);
   float n1 = noise(iso / 46.0), n2 = noise(iso / 15.0 + 40.0); vec2 j = vec2(n1 - 0.5, noise(iso / 40.0 + 90.0) - 0.5);
-  vec2 e = w + j * 1.1 + (hash(s0) - 0.5) * 0.12; bool out_ = !inside(e); int g = out_ ? ${G.sea} : kindAt(e);
-  int row = out_ ? 0 : int(map(e).a * 255.0 + 0.5); float h = hash(s0); vec3 c;
-  vec2 cell = floor(s0 / vec2(9.0, 7.0)); vec2 in_ = s0 - cell * vec2(9.0, 7.0); float hc = hash(cell + 3.0);
-  vec2 q = in_ - vec2(2.0 + floor(hc * 40.0 - floor(hc * 10.0) * 4.0), 3.0);
+  vec2 e = w + j * 1.1 + (hash(s1) - 0.5) * 0.12; bool out_ = !inside(e); int g = out_ ? ${G.sea} : kindAt(e);
+  int row = out_ ? 0 : int(map(e).a * 255.0 + 0.5); float h = hash(s1); vec3 c;
+  vec2 cell = floor(s1 / vec2(9.0, 7.0)); float hc = hash(cell + 3.0);
+  /* A tuft stands on its place on the ground, but upright on the screen however the view was turned. */
+  vec2 foot = cell * vec2(9.0, 7.0) + vec2(2.0 + floor(hc * 40.0 - floor(hc * 10.0) * 4.0), 3.0);
+  vec2 f0 = vec2(foot.y / 32.0 + foot.x / 64.0, foot.y / 32.0 - foot.x / 64.0) - 32.0;
+  f0 = 32.0 + vec2(uTurn4.x * f0.x - uTurn4.y * f0.y, uTurn4.y * f0.x + uTurn4.x * f0.y);
+  vec2 q = s0 - floor(vec2((f0.x - f0.y) * 32.0, (f0.x + f0.y) * 16.0) + 0.5);
   bool tuft = hc < 0.34 && ((q.x == 0.0 && q.y > -2.0 && q.y < 1.0) || (abs(q.x) == 1.0 && q.y == -1.0));
   float d = n1 * 0.6 + n2 * 0.4 + (h - 0.5) * 0.08;
   if (g == ${G.sea}) {
-    float wave = noise(vec2(iso.x / 26.0 + uTime * 0.18, iso.y / 7.0 - uTime * 0.09));
+    float wave = noise(vec2(sea.x / 26.0 + uTime * 0.18, sea.y / 7.0 - uTime * 0.09));
     c = wave > 0.72 ? c_seaLight : wave < 0.3 ? c_seaDark : c_sea;
     float d = coast(e);
     if (d < 0.99) {

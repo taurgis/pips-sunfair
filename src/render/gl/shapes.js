@@ -4,6 +4,7 @@
  * Its points are there once, one texel each, and its triangles are the numbers of their corners, in blocks of 32, so that one
  * instanced drawing holds every part of every ride. Nothing is kept twice: what is sent comes from the file again.
  */
+import { HEIGHT_PX } from '../../shared/iso.js';
 import { createStrip } from './strip.js';
 
 /** Triangles in a block. */
@@ -131,6 +132,25 @@ export function createShapes(gl, source) {
     },
     /** Where size `lod` of a shape lies: `from` its first block and how many `blocks`, and the texel of its `points`. */
     size: (entry, lod) => (entry.sizes[lod] ??= bring(entry, lod)),
+    /**
+     * How far a shape really reaches as it is seen from a side, in large pixels: left, top, right, bottom. A ball round it is
+     * much larger, and a page would be half empty.
+     */
+    reach(entry, cos, sin) {
+      const [at, count] = entry.lods[0];
+      const list = pointsOf(entry.data, at, count);
+      const box = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < count; i++) {
+        const x = ((list[i * 4] << 16) >> 16) / 2000, h = (list[i * 4] >> 16) / 2000, y = ((list[i * 4 + 1] << 16) >> 16) / 2000;
+        const u = cos * x - sin * y, v = sin * x + cos * y;
+        const px = (u - v) * 32, py = (u + v) * 16 - h * HEIGHT_PX;
+        if (px < box[0]) box[0] = px;
+        if (py < box[1]) box[1] = py;
+        if (px > box[2]) box[2] = px;
+        if (py > box[3]) box[3] = py;
+      }
+      return box;
+    },
     /** The two pictures, to bind. */
     get textures() {
       return { points: points.texture, corners: corners.texture };
