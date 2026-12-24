@@ -15,7 +15,7 @@
 /**
  * art/baked/<set>/<name>.json, beside `<name>.png` and, when it is seen from a ride, `<name>.shape.bin`.
  * The picture has three channels and no alpha. Red: the number of a colour in the palette, 0 is nothing. Green: how
- * it takes light (0 a lamp, 1 an ink line, others a direction it faces). Blue: how far to the front, 128 is the middle.
+ * it takes light (0 a lamp and nothing else, 1 an ink line, others a direction it faces). Blue: how far to the front, 128 is the middle.
  *   `frames`: the names of its pictures, each with its three cuts.
  *   `floor`: a flat part that others walk or stand on, drawn before everybody.
  *   `casts`: the shadow of a large thing, for 13 places of the sun.
@@ -64,7 +64,8 @@
  * What stands still is given once for each block of 16 by 16 tiles, and is drawn only when that block is in view. What moves is given
  * anew each frame through `put`. An item of `still` is the same seven numbers as `put`, paint included. `paint`: a row of the
  * palette, 0 to 255. `map`: the land, and for each tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a
- * set to the graphics chip and `drop` takes them away.
+ * set to the graphics chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis,
+ * without sending them again. `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -72,8 +73,9 @@
  *   still(block: number, items: Float32Array, count: number): void,
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
- *   frame(camera: Camera, light: Light, seconds: number, extra?: { brush?: number[], rain?: number }): void,
+ *   frame(camera: Camera, light: Light, seconds: number, extra?: { brush?: number[], rain?: number, sparks?: Float32Array }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
+ *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
  *   lose(): void, dispose(): void,
@@ -86,11 +88,13 @@
 /**
  * How one kind of ride looks at a moment (render/rides/<kind>.js). It follows from the ticks alone, so the sun can go back.
  * `frame`: which picture, from the time in this round (0 to 1; -1 while it stands still) and the round's number.
- * `extras`: puts the parts that move by themselves (a car, a boat, a gondola), baked in 16 directions.
- * `loud`: how much it can be heard. `carry`: where its visitors are, when that is not in the `seats` of the model.
+ * `extras`: puts the parts that move by themselves (a car, a boat, a gondola), baked in 16 directions, each at its own height. It is
+ * called between rounds too, with k = -1. `loud`: how much it can be heard. `carry`: where its visitors are, when that is not in the
+ * `seats` of the model: x, y (tiles from the middle), height, turn. The last argument, `t`, is the tick of the day, for something
+ * that looks at the hour, such as a flower that opens at dusk.
  * @typedef {{
- *   kind: string, frame(k: number, round: number, calm: boolean): string, still: string,
- *   loud?(k: number): number, extras?(k: number, put: Painter['put'], ride: object): void, carry?(seat: number, k: number): number[],
+ *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
+ *   extras?(k: number, put: Painter['put'], ride: object, t: Tick): void, carry?(seat: number, k: number, t: Tick): number[],
  * }} RideShow
  */
 
@@ -111,7 +115,8 @@
  */
 
 /**
- * Riding along in 3D (render/along/): the same shapes, colours, light and pixel size as the park, seen from the first car.
+ * Riding along in 3D (render/along/): the same shapes, colours, light and pixel size as the park, seen from the first car,
+ * or later from another seat, where the eyes follow `carry` of its `RideShow` instead of a track.
  * It is loaded only when somebody gets on. `enter` goes down from the park to the car; in calm motion it only fades.
  * `look`: how far the child turned their head. `leave` works at any moment.
  * @typedef {{
