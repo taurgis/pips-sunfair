@@ -12,7 +12,7 @@ import { mole } from '../animals/mole.js';
 import { mouse } from '../animals/mouse.js';
 import { penguin } from '../animals/penguin.js';
 import { rabbit } from '../animals/rabbit.js';
-import { look, serving, sweep, walk, wave, yawn } from './poses.js';
+import { look, serving, sweep, wave, yawn } from './poses.js';
 import { WALK } from '../../../src/render/crowd/looks.js';
 
 const CLOTH = role('car2');
@@ -97,15 +97,13 @@ export const SIDES = Object.freeze({ l: -0.097, m: 0, r: 0.097 });
 
 function friend(animal) {
   const worker = asFriend(animal);
-  // a kind with a walk of its own walks as its visitors do
-  const gait = WALK[animal.name];
-  const steps = gait?.frames ?? 8;
-  const going = (p) => (gait ? animal.walk(p) : walk(animal.name, p));
+  // a friend walks as the visitors of its kind do
+  const steps = WALK[animal.name].frames;
   const picture = (pose, turn, who = worker) => turned(who, pose, 'apron', turn);
   const frames = {};
   WAYS.forEach((turn, d) => {
     frames[`stand.${d}`] = () => picture(stance(), turn);
-    for (let k = 0; k < steps; k++) frames[`walk.${d}.${k}`] = () => picture(going(k / steps), turn);
+    for (let k = 0; k < steps; k++) frames[`walk.${d}.${k}`] = () => picture(animal.walk(k / steps), turn);
   });
   for (const [side, turn] of Object.entries(SIDES)) {
     if (turn) frames[`serve.${side}.h`] = () => picture(serving().r, turn / 2);

@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import friends, { SIDES } from '../../art/models/friends/friends.js';
-import { GAITS, serving, strideOf } from '../../art/models/friends/poses.js';
+import { serving } from '../../art/models/friends/poses.js';
 import { COUNTER, FRONT } from '../../art/models/things/stall-parts.js';
-import { PAWS, STAND_BACK, STRIDE } from '../../src/render/crowd/friends.js';
+import { PAWS, STAND_BACK } from '../../src/render/crowd/friends.js';
+import { WALK } from '../../src/render/crowd/looks.js';
 
 /** Where the friend of a stall is drawn, from the middle of its tile. */
 const HERE = 0.25 - STAND_BACK;
@@ -38,9 +39,11 @@ test('no friend reaches through the counter, the gate or the wall behind, in any
   }
 });
 
-test('a friend has every side to serve to, and a shape for the ride', () => {
+test('a friend has every side to serve to, a whole walk and a shape for the ride', () => {
   assert.equal(friends.length, 6);
   for (const friend of friends) {
+    const { frames } = WALK[friend.name.slice('friend-'.length)];
+    for (let k = 0; k < frames; k++) for (const way of [0, 1, 2, 3]) assert.ok(friend.frames[`walk.${way}.${k}`]);
     for (const side of Object.keys(SIDES)) for (const step of Object.keys(serving())) assert.ok(friend.frames[`serve.${side}.${step}`]);
     assert.ok(friend.shapes.stand);
   }
@@ -52,5 +55,4 @@ test('what the picture knows of the poses is what the poses are', () => {
     const ahead = (pose.paws[0][2] + pose.paws[1][2]) / 2;
     assert.ok(Math.abs(PAWS[step][0] - height) < 0.015 && Math.abs(PAWS[step][1] - ahead) < 0.015, `${step}: ${height} ${ahead}`);
   }
-  for (const animal of Object.keys(GAITS)) assert.ok(Math.abs(STRIDE[animal] - strideOf(animal)) < 1e-9, animal);
 });

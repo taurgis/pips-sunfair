@@ -32,9 +32,6 @@ export const STAND_BACK = 0.07;
 const GRIP = 0.085;
 /** Where who buys holds what they got: how high, to the right of them as the viewer sees it, and a little ahead. */
 const BUYER = { up: 0.17, aside: 0.15, ahead: 0.03 };
-/** The ground covered in one round of the gait of an animal that has no walk of its own (art/models/friends/poses.js). */
-export const STRIDE = Object.freeze({ hedgehog: 0.16, penguin: 0.112, mouse: 0.168, mole: 0.128 });
-const gaitOf = (animal) => WALK[animal] ?? { stride: STRIDE[animal], frames: 8 };
 /** Where the tip of the turning cone stands. */
 const CONE_TIP = 1.47;
 /** So long without anybody, and a friend yawns: it tells that this friend may move (docs/behaviour.md section 7). */
@@ -227,7 +224,7 @@ export function createStallShow(plan, paintOf = () => 0) {
       const way = ((Math.round(where.turn * 4) % 4) + 4) % 4;
       const { x, y, far } = where;
       const moving = plan.friendAt(stall.friend.n, t - 0.05, before) && Math.hypot(before.x - x, before.y - y) > 0.001;
-      const { stride, frames } = gaitOf(animal);
+      const { stride, frames } = WALK[animal];
       put(moving ? `walk.${way}.${Math.floor((far / stride) * frames) % frames}` : `stand.${way}`, x, y);
       return;
     }
