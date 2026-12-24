@@ -14,30 +14,31 @@ const browsers = [
   { name: 'WebKit', port: 4177, launch: () => webkit.launch(), missing: !existsSync(webkit.executablePath()) && 'WebKit is not installed' },
 ];
 
-/**
- * Waits until one picture is in the database. Asked again and again: `waitForFunction` does not wait for a
- * predicate that returns a promise, and a database only answers with one.
- */
-async function stored(page) {
-  const count = () => page.evaluate(() => new Promise((resolve) => {
-    const request = window.indexedDB.open('pip-sunfair');
-    request.onsuccess = () => {
-      const database = request.result;
-      const done = (value) => {
-        database.close();
-        resolve(value);
-      };
-      if (!database.objectStoreNames.contains('photos')) return done(0);
-      const counted = database.transaction('photos').objectStore('photos').count();
-      counted.onsuccess = () => done(counted.result);
-      counted.onerror = () => done(0);
+/** How many bytes each picture in the database has. */
+const pictures = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const request = window.indexedDB.open('pip-sunfair');
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const database = request.result;
+    const done = (sizes) => {
+      database.close();
+      resolve(sizes);
     };
-    request.onerror = () => resolve(0);
-  }));
-  for (const until = Date.now() + 30_000; await count() !== 1;) {
-    assert.ok(Date.now() < until, 'the picture came into the database');
+    if (!database.objectStoreNames.contains('photos')) return done([]);
+    const all = database.transaction('photos').objectStore('photos').getAll();
+    all.onsuccess = () => done(all.result.map((record) => record.bytes.byteLength));
+    all.onerror = () => reject(all.error);
+  };
+}));
+
+/** The picture is made after the tap. `waitForFunction` does not wait for a promise, so it is asked again and again. */
+async function stored(page) {
+  for (let left = 300; left > 0; left -= 1) {
+    const sizes = await pictures(page);
+    if (sizes.length) return sizes;
     await page.waitForTimeout(100);
   }
+  return [];
 }
 
 /** The width of the picture on the first photo of the album, once it has loaded. */
@@ -52,26 +53,33 @@ for (const { name, port, launch, missing } of browsers) {
     const browser = await launch();
     try {
       const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
-      const page = await context.newPage();
       const problems = [];
-      page.on('pageerror', (error) => problems.push(error.message));
-      page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(message.text());
-      });
-      await page.goto(server.resolvedUrls.local[0]);
-      await page.waitForSelector('#loading.is-done', { state: 'attached' });
-      await page.tap('[data-key="play"]');
-      await page.tap('[data-key="photo"]');
-      // The picture is made after the tap: wait until it is in the database.
-      await stored(page);
-      const saved = await page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-sunfair.v1')).data.islands[0].album.length);
+      const open = async () => {
+        const page = await context.newPage();
+        page.on('pageerror', (error) => problems.push(error.message));
+        page.on('console', (message) => {
+          if (message.type() === 'error') problems.push(message.text());
+        });
+        await page.goto(server.resolvedUrls.local[0]);
+        await page.waitForSelector('#loading.is-done', { state: 'attached' });
+        await page.tap('[data-key="play"]');
+        return page;
+      };
+
+      const first = await open();
+      await first.tap('[data-key="photo"]');
+      const sizes = await stored(first);
+      assert.equal(sizes.length, 1, 'the picture is in the database');
+      assert.ok(sizes[0] > 0, 'and it is not empty');
+      const saved = await first.evaluate(() => JSON.parse(window.localStorage.getItem('pip-sunfair.v1')).data.islands[0].album.length);
       assert.equal(saved, 1);
 
-      await page.reload();
-      await page.waitForSelector('#loading.is-done', { state: 'attached' });
-      await page.tap('[data-key="play"]');
-      await page.tap('[data-key="album"]');
-      assert.ok(await pictureWidth(page) > 0);
+      // Closed, not reloaded: a reload while the sheets are still coming reports each of them as failed.
+      first.removeAllListeners();
+      await first.close();
+      const again = await open();
+      await again.tap('[data-key="album"]');
+      assert.ok(await pictureWidth(again) > 0);
       assert.deepEqual(problems, []);
     } finally {
       await browser.close();
