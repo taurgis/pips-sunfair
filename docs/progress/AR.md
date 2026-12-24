@@ -55,8 +55,8 @@ near (most of the 30.8 MB of colours), and the foot of the mountain that clouds 
 
 - **Shapes:** their files are 7.0 MB and may be 8. What they take on the graphics chip is GL's limit of 4 MB
   (architecture.md section 8).
-- **The first download** counts as it is sent, and GitHub Pages compresses the shapes: 10.0 MB of files are 6.2 MB
-  sent. 1.2 MB of that are sets of later versions, which D2 takes out.
+- **The first download** counts as it is sent, and GitHub Pages compresses the shapes: when the shapes were 5.4 MB, 10.0 MB of
+  files were 6.2 MB sent. 1.2 MB of that are sets of later versions, which D2 takes out.
 - **Sets over their share:** none. `garden` (4.86 of 5) may still go up to 5.1 until its rides are in.
 - **Open, mine:** a live part keeps at least 60 triangles far out, so a ride of many small parts stays heavy there. A
   field in the model for a lower floor is a small change, but it makes every baked file stale. Do it when the rides are
