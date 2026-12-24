@@ -17,7 +17,10 @@ const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'
 const painter = createPainter(canvas, { source: webSource('/sheets/') });
 const land = createLand(painter);
 let park = sketchPark();
-let giants = createGiants(painter);
+/** The clock of the last frame, so that a film shows her waking at its own pace. */
+let now = 0;
+const newGiants = () => createGiants(painter, { clock: () => now });
+let giants = newGiants();
 /** What the park view will draw itself. */
 let own = [];
 /** Giants whose clouds were blown away: asleep until render/giants/ wakes them, which this page does not show. */
@@ -50,7 +53,7 @@ function still(mask) {
 async function load() {
   await Promise.all(['meadow', 'garden', 'common', 'land', 'elephant-awake', 'elephant-asleep'].map((set) => painter.load(set)));
   await land.setPark(park);
-  giants = createGiants(painter);
+  giants = newGiants();
   uncovered = [];
   buildOwn();
 }
@@ -77,6 +80,7 @@ window['land'] = {
   /** One frame: the tick, where to look, and the clock in seconds. */
   draw({ t, camera, seconds = 0, calm = false }) {
     painter.resize(window.innerWidth, window.innerHeight, 1);
+    now = seconds;
     const mask = land.frame(t, seconds, calm);
     buildOwn();
     // All blocks: this page does not keep track of which of its own things moved.
