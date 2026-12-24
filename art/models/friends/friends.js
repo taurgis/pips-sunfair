@@ -1,10 +1,10 @@
 /**
  * @file The friends of Pip who run a stall: each of the six kinds in the form it has as a visitor, with an apron and a
- * paper cap instead of cap, scarf or pack, so that nobody takes a friend for a visitor (docs/behaviour.md section 10).
+ * cook's hat instead of cap, scarf or pack, so that nobody takes a friend for a visitor (docs/behaviour.md section 10).
  * The names of the frames are read by src/render/crowd/friends.js.
  */
 import * as THREE from 'three';
-import { INK, box, cyl, group, mesh, nub, paintFlat, rod, role } from '../../kit/index.js';
+import { INK, ball, box, cyl, group, mesh, nub, paintFlat, rod, role } from '../../kit/index.js';
 import { shaped, stance, turned } from '../animals/form.js';
 import { duck } from '../animals/duck.js';
 import { hedgehog } from '../animals/hedgehog.js';
@@ -18,6 +18,8 @@ import { WALK } from '../../../src/render/crowd/looks.js';
 const CLOTH = role('car2');
 const EDGE = role('car2', 'dark');
 const PAPER = '#fff8ea';
+/** The band of the cook's hat of who works here: the hat stands out over every counter, where the apron hardly shows. */
+const BAND = role('car2', 'dark');
 
 /** The front of the body between the legs and the chin, a little further out: it fits every animal. */
 function bib(animal) {
@@ -57,10 +59,11 @@ function apron(animal) {
   ];
 }
 
-/** A folded paper cap with a band, on top of the head. */
-const paperCap = (animal) => [
-  cyl(0.04, 0.054, 0.042, PAPER, [0, animal.top + 0.002, 0.02], 8),
-  cyl(0.056, 0.056, 0.016, CLOTH, [0, animal.top - 0.012, 0.02], 8),
+/** A cook's hat with a dark band, on top of the head: a shape that no visitor wears. */
+const cookHat = (animal) => [
+  cyl(0.056, 0.056, 0.024, BAND, [0, animal.top - 0.012, 0.02], 8),
+  cyl(0.06, 0.05, 0.056, PAPER, [0, animal.top + 0.028, 0.02], 8),
+  ball([0, animal.top + 0.072, 0.02], [0.082, 0.046, 0.082], PAPER),
 ];
 
 /** The animal as a friend. `mouth`: open, for a yawn. */
@@ -71,7 +74,7 @@ function asFriend(animal, mouth = false) {
     wear: { ...animal.wear, apron: () => apron(animal) },
     tuft: () => [
       ...(animal.tuft?.() ?? []),
-      ...paperCap(animal),
+      ...cookHat(animal),
       ...(mouth ? [nub([0, c[1] - r[1] * 0.5, c[2] + r[2] * 1.08], [0.024, 0.03, 0.014], INK)] : []),
     ],
   };
