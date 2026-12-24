@@ -113,7 +113,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 
 - **Points to hang something** (`Hang` in the contract) on the still part of every ride, stall, lamp, tree, gate and station: along edges, on top, on poles, on the front, on the ground. For visitors, friends and Pip a point on the head, for a hat. A point on the ground lies inside the thing's own outline, so decoration never stands in anybody's way.
 - **Colours with a role** (`ColourRole`): roofs, trim, poles, base, cars, cloth, leaves and blossom use the same numbers of the palette in every model, each with a lighter and a darker one and its own ink. A theme is then a row of the palette, as paint is, and needs no new pictures. The land takes its colours from a row too, so snow or fallen leaves is a row.
-- **In the park:** `theme` on a thing and on the park. A thing's own theme goes before that of the park, and `plain` keeps it as it was. The child's own paint stays saved underneath.
+- **In the park:** a theme on a thing, on an area and on the park. The smallest that has one counts, and `plain` keeps a thing as it was. Asking for an area or the park also clears the choices under it, because who taps "whole park" expects everything to change; one undo brings them all back. The child's own paint stays saved underneath.
 - **The day knows nothing of it.** The same park with and without a theme gives the same day, byte for byte. There is a test for that.
 - Decoration comes in a set of its own for each theme, loaded and dropped like that of an area. In the ride it stays out of the free room round the car and is joined for each block.
 
