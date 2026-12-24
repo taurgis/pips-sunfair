@@ -204,7 +204,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Drawings riding along, with shadows | 60 | 42 to 106, at most 196 |
 | First download | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
 
-How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, the pictures that are drawn into 25, the ride 10 (instead of an area). That is 77, and leaves room for the next areas. Each package counts what it adds; a test adds it all up and refuses more than its share.
+How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, themes 3 (at most three at once, 1 each), the pictures that are drawn into 25, the ride 10 (instead of an area). That is 80, and leaves room for the next areas. Each package counts what it adds; `tests/tools/pack` adds it all up and refuses more than its share. A new set adds a line there. In the first count of the new format all this took about 27 MB of its 52. If room is needed, the pictures of a giant waking up can be a set of their own, loaded only for that moment.
 
 **No step blocks for more than 50 ms.** Loading a set goes in pieces of at most 1024 by 512 pixels a frame. Shader programs are made behind the start screen.
 

@@ -185,7 +185,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 4. `.shape.bin`: the simplified shapes, with limits for each model.
 5. `npm run bake [name]`, `--check`, and a gallery that shows one model large, from four sides, in all its frames, in colour, in grey and as the ride shows it. It counts memory and triangles for each model. A switch shows the points, with a plain ball or string on each, and one shows every role in a loud colour, so that a forgotten one is seen at once.
 6. `docs/how-to.md`: how to make a model, in one page.
-**Done when.** All sets of the sketch together are at most 42 MB. The gallery shows old and new side by side for all models, and the report says what can be seen. `npm run bake` for one model takes under 20 s. `--check` finds one changed number in a model. A new model from nothing to the gallery follows the how-to without a question.
+**Done when.** All sets of the sketch together are at most 42 MB: a check of the format, once. What lasts is the share of each set in architecture.md section 8, with a test. The gallery shows old and new side by side for all models, and the report says what can be seen. `npm run bake` for one model takes under 20 s. `--check` finds one changed number in a model. A new model from nothing to the gallery follows the how-to without a question.
 
 ### A2 Sound
 **Goal.** Everything you hear except the tunes.
