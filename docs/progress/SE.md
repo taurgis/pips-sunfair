@@ -64,3 +64,18 @@ the cat, and the time of a train's lap of honour, so that the squirrel stays in 
 ## 6. For the other Pip games
 
 A secret that follows from what the child built, and shows itself only by moving, asks for no words in any language.
+
+## 7. For the turned view (VW)
+
+All six are drawn live from shapes, or as specks. So there is a picture of each animal from every side, and nothing
+needs baking. What does assume the side that is baked now (the child looks from +x +y, a heading of 0.125):
+
+| Secret | Where it is | What has to turn with the view |
+| --- | --- | --- |
+| Fireflies | specks around the green things, in park places | nothing of their own; see that the specks turn with the view |
+| Ducklings | on the path and grass, walking their own way | nothing |
+| Cat | on the roof: `BED` in `cat.js`, turned with the stall's `face` | from another side the roof or the cone may hide her: look at all four |
+| Owl | in the crown, moved towards the child (`SEAT` in `owl.js`) | the move, `FACING`, and where she flies in from (`FAR`) |
+| Peacock | on free grass, with no tree in front of him (`ground.js`) | `SIDE`, `AWAY`, `FRONT` in `peacock.js`; a tree may stand in front from another side |
+| Squirrel | in a tree by a stop, moved towards the child (`BRANCH` in `squirrel.js`); on the kettle's grip when it rides | the move and the way it looks in the tree; on the train nothing |
+
