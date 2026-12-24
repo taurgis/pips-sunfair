@@ -237,6 +237,7 @@
 /** @typedef {import('./contracts/screens.js').PlayUi} PlayUi */
 /** @typedef {import('./contracts/screens.js').Fingers} Fingers */
 /** @typedef {import('./contracts/screens.js').Audio} Audio */
+/** @typedef {import('./contracts/screens.js').Reader} Reader */
 /** @typedef {import('./contracts/screens.js').Save} Save */
 /** @typedef {import('./contracts/screens.js').Snapshot} Snapshot */
 
