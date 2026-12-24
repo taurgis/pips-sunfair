@@ -1,29 +1,27 @@
-/** The track looks like the line that was drawn: the limits keep what was reached from slipping back. */
+/** A child sees their own line come back as a coaster: the limits keep what was reached from slipping back. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { followsLine, trackOf } from '../../../src/core/coaster/index.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
 import { makePark, openTiles } from '../../../tools/coaster/parks.mjs';
-import { stroke } from '../../../tools/coaster/strokes.mjs';
-import { likeness } from './likeness.mjs';
+import { SHAPES, placesOn } from './shapes.mjs';
 
-const STROKES = 24;
-
-test('on an empty park many lines give a track of their own shape, and it stays near the line', () => {
+test('on an empty park the first shapes of a child mostly keep their shape', () => {
   const park = makePark(1);
   const site = siteOf(park);
-  const tiles = openTiles(park);
-  const far = [];
-  let own = 0;
-  for (let i = 0; i < STROKES; i++) {
-    const line = stroke(i, tiles);
-    const answer = trackOf(line, park);
-    assert.ok(answer.ok, `stroke ${i}`);
-    if (followsLine(line, site)) own++;
-    far.push(...likeness(line, answer.track, site).far);
+  const places = placesOn(openTiles(park));
+  const lost = [];
+  let all = 0;
+  for (const [name, draw] of Object.entries(SHAPES)) {
+    for (const [at, [x, y]] of places.entries()) {
+      all++;
+      if (followsLine(draw(x, y), site)) continue;
+      lost.push(`${name}@${at}`);
+      assert.ok(trackOf(draw(x, y), park).ok, `${name}@${at} is refused`);
+    }
   }
-  far.sort((a, b) => a - b);
-  // 12 of 24 and 1.9 tiles when this was written
-  assert.ok(own >= 10, `${own} of ${STROKES} lines gave their own shape`);
-  assert.ok(far[far.length >> 1] < 2.5, `the line is ${far[far.length >> 1].toFixed(1)} tiles from the track, in the middle`);
+  // 10 of 45 were lost when this was written, nearly all of them in the narrow north of the island
+  assert.ok(lost.length <= 13, `${lost.length} of ${all} lost their shape: ${lost.join(' ')}`);
+  // where there is room, a big circle and an eight come back as they were drawn
+  for (const name of ['circle', 'eight']) for (const at of [1, 2, 3]) assert.ok(!lost.includes(`${name}@${at}`), `${name}@${at}`);
 });

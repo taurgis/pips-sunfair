@@ -8,6 +8,7 @@ import { gridOf } from '../park/grid.js';
 import { rideAt } from '../park/place.js';
 import { liveRides, liveThings } from '../park/stays.js';
 import { standingWild } from '../park/wild.js';
+import { PIP_HOME } from '../world/index.js';
 import { SIDE } from './rules.js';
 import { unpack } from './curve.js';
 
@@ -20,6 +21,7 @@ const WILD_HIGH = { tree: 1.8, tree2: 2.4, pink: 1.8, pine: 2.2, snowpine: 2.2, 
 const WIDE = { tree: 0.13, tree2: 0.13, pink: 0.13, pine: 0.72, snowpine: 0.72, palm: 0.18, parasol: 0.57, snowman: 0.33 };
 const WONDER_HIGH = { gate: 3, fountain: 1.6, lighthouse: 5, bigtree: 6, arch: 3.5, mountain: 12 };
 const LOW_THING = 0.6;
+const PIPS_HEAD = 1.2; // where Pip lives: no post and no low rail, a high piece may go over
 const RIDE_HIGH = 2.5;
 const GIANT_HIGH = 5;
 
@@ -41,7 +43,8 @@ function railSolids(track) {
 }
 
 function solidsOf(state, world) {
-  const solid = [];
+  const [px, py] = xyOf(PIP_HOME);
+  const solid = [box(px, py, px + 1, py + 1, PIPS_HEAD)];
   for (const ride of liveRides(state)) {
     if (!RIDES[ride.kind]) continue;
     solid.push(rideSolid(ride));

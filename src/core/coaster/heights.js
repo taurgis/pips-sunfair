@@ -173,15 +173,16 @@ export function peaks(h, from, to) {
 }
 
 /**
- * The height of every sample, or null when this line cannot be given hills that hold.
+ * The height of every sample, or the name of what stands in the way of hills that hold.
  * `xs`, `ys`: the line in the flat, `STEP` apart. `top`: of the lift. `pulls`: how much each later hill is pulled.
+ * @yields {void}
  */
-export function heightsFor(xs, ys, top, field, pulls = []) {
+export function* heightsFor(xs, ys, top, field, pulls = []) {
   const n = xs.length;
   const long = n * STEP;
   const from = STATION + liftLength(top);
   const to = long - LEVEL_IN;
-  if (from + 4 > to || top > CEILING) return null;
+  if (from + 4 > to || top > CEILING) return 'short';
   const h = new Array(n);
   const lo = new Array(n);
   const hi = new Array(n);
@@ -192,7 +193,7 @@ export function heightsFor(xs, ys, top, field, pulls = []) {
   let crosses = false;
   for (let i = free.from; i < free.to - 12; i++) crosses ||= field.floor(xs[i], ys[i]) > LOWEST;
   const wanted = knots(from, to, top, pulls, crosses ? Math.min(WALK + 0.15, top - 0.9) : LOWEST);
-  if (!wanted) return null;
+  if (!wanted) return 'short';
   for (let i = 0; i < n; i++) {
     const s = i * STEP;
     const x = xs[i];
@@ -204,7 +205,7 @@ export function heightsFor(xs, ys, top, field, pulls = []) {
     hi[i] = Math.max(lo[i], top - (s < from + 3 ? 0 : 0.25 + top * 0.3 * (s - from) / (long - from)));
     if (s <= from) fixed[i] = liftAt(s, top);
     else if (s >= to) fixed[i] = RAIL;
-    if (fixed[i] !== null && under > fixed[i] + 0.001) return null;
+    if (fixed[i] !== null && under > fixed[i] + 0.001) return s <= from ? 'lift-blocked' : 'brakes-blocked';
     h[i] = fixed[i] ?? clamp(shape(wanted, s), lo[i], hi[i]);
   }
   widen(lo, free);
@@ -213,8 +214,11 @@ export function heightsFor(xs, ys, top, field, pulls = []) {
     h[i] = Math.max(h[i], lo[i]);
   }
   const over = sides(crossings(xs, ys), fixed, lo, hi);
-  if (over.some(([u, l]) => fixed[u] !== null && fixed[l] !== null && fixed[u] - fixed[l] < APART)) return null;
-  for (let pass = 0; pass < 24; pass++) bend(h, lo, hi, fixed, over, free);
+  if (over.some(([u, l]) => fixed[u] !== null && fixed[l] !== null && fixed[u] - fixed[l] < APART)) return 'crossing';
+  for (let pass = 0; pass < 24; pass++) {
+    bend(h, lo, hi, fixed, over, free);
+    if (pass % 6 === 5) yield;
+  }
   // a later hill that came out higher than an earlier one: lift the earlier one over it, if the ceiling allows
   for (let round = 0; round < 3; round++) {
     const tops = peaks(h, first, free.to);
@@ -222,7 +226,7 @@ export function heightsFor(xs, ys, top, field, pulls = []) {
     for (let k = tops.length - 2; k >= 0; k--) {
       const need = h[tops[k + 1]] + 0.15;
       if (h[tops[k]] >= need) continue;
-      if (need > top - 0.15) return null;
+      if (need > top - 0.15) return 'hills';
       lo[tops[k]] = need;
       hi[tops[k]] = Math.max(hi[tops[k]], need);
       h[tops[k]] = need;

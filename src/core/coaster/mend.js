@@ -1,18 +1,77 @@
 /**
- * @file What a settled round may still have against the table. A track may not run along a path for longer than
- * a bridge reaches, as there is nowhere to stand a support: such a stretch moves a little towards the grass. And
- * a bend or two that are just too tight are rounded off.
+ * @file What a placed curve may still have against the table, and only that piece moves: a stretch that runs into
+ * something, one along a path with nowhere to stand a support, and a bend or two that are just too tight.
  */
 import { curvature, pointAt } from './ride.js';
 import { longSpans, supportsOf } from './supports.js';
-import { BEFORE } from './shape.js';
 import { length } from './maths.js';
-import { HIGH, RADIUS_HIGH, RADIUS_LOW, STATION } from './rules.js';
+import { liftAt } from './profile.js';
+import { HIGH, LEVEL_IN, RADIUS_HIGH, RADIUS_LOW, RAIL, STATION } from './rules.js';
 
 const SHIFT = 0.8; // tiles by which a bare stretch moves at a time
 const REACH = 4; // and how far beyond it the track moves along
 const AROUND = 1.5; // tiles to each side of a tight place that are rounded off with it
 const SPARE = 1.05; // a little wider than asked
+
+/** The way to the side of a place where the rail is free at height `h`, as a push for `shifted`. */
+function aside(field, at, x, y, dx, dy, h) {
+  const far = length(dx, dy) || 1;
+  const across = [-dy / far, dx / far];
+  for (let d = 0.5; d <= 6; d += 0.5) {
+    const side = [1, -1].find((way) => field.clear(x + across[0] * d * way, y + across[1] * d * way, h));
+    if (side) return { at, half: 0, x: across[0] * side, y: across[1] * side };
+  }
+  return null;
+}
+
+/** How far along its way every place lies, and how long the whole round is. */
+function along(way) {
+  const sums = [0];
+  for (let i = 1; i < way.length; i++) sums.push(sums[i - 1] + length(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+  const long = sums[way.length - 1] + length(way[0][0] - way[way.length - 1][0], way[0][1] - way[way.length - 1][1]);
+  return { sums, long };
+}
+
+/**
+ * The places where the brakes or the start of the lift, which lie low, would run into something or over a path.
+ * @param {number[][]} way
+ */
+export function endsAt(way, field, top) {
+  const { sums, long } = along(way);
+  const out = [];
+  for (let i = 0; i < way.length; i++) {
+    const s = sums[i];
+    const before = s >= long - LEVEL_IN - 0.5;
+    if (!before && (s <= STATION || s > STATION + 5)) continue;
+    const [x, y] = way[i];
+    const h = before ? RAIL : liftAt(s, top);
+    if (field.clear(x, y, h)) continue;
+    const next = way[(i + 1) % way.length];
+    const push = aside(field, s, x, y, next[0] - x, next[1] - y, h);
+    if (push) out.push(push);
+  }
+  return out;
+}
+
+/**
+ * Where the rail runs into something or out over the sea.
+ * @param {import('../../contracts.js').Track} track
+ * @param {ReturnType<import('./field.js').makeField>} field
+ */
+export function roomAt(track, field) {
+  const out = [];
+  for (let i = 0; i < track.n; i++) {
+    const x = track.x[i];
+    const y = track.y[i];
+    const h = track.h[i] + 0.01;
+    const at = i * track.step;
+    if (field.clear(x, y, h) || (out.length && at - out[out.length - 1].at < 1.5)) continue;
+    const j = (i + 1) % track.n;
+    const push = aside(field, at, x, y, track.x[j] - x, track.y[j] - y, h);
+    if (push) out.push(push);
+  }
+  return out;
+}
 
 /**
  * Where a stretch runs along a path with nowhere to stand a support: for each, the place in the middle and the
@@ -40,24 +99,26 @@ export function bareAt(track, ground) {
 }
 
 /**
- * The way with its bare stretches moved towards the grass; the straight of the station stays.
+ * The way with the places at fault moved aside, their neighbours with them; the straight of the station stays.
  * @param {number[][]} way the places of a round from the start of the station
- * @param {ReturnType<typeof bareAt>} bare
+ * @param {{ at: number, half: number, x: number, y: number }[]} pushes
  */
-export function shifted(way, bare) {
-  if (!bare.length) return way;
-  const sums = [0];
-  for (let i = 1; i < way.length; i++) sums.push(sums[i - 1] + length(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
-  const long = sums[way.length - 1] + length(way[0][0] - way[way.length - 1][0], way[0][1] - way[way.length - 1][1]);
+export function shifted(way, pushes) {
+  if (!pushes.length) return way;
+  const { sums, long } = along(way);
   return way.map((p, i) => {
-    let [x, y] = p;
-    for (const span of sums[i] <= STATION || sums[i] >= long - BEFORE + 1 ? [] : bare) {
+    let dx = 0;
+    let dy = 0;
+    if (sums[i] <= STATION || sums[i] >= long - 1) return p;
+    for (const span of pushes) {
       const near = 1 - Math.abs(sums[i] - span.at) / (span.half + REACH);
       if (near <= 0) continue;
-      x += span.x * SHIFT * near * near * (3 - 2 * near);
-      y += span.y * SHIFT * near * near * (3 - 2 * near);
+      const by = SHIFT * near * near * (3 - 2 * near);
+      // places beside each other push once, not together
+      dx = span.x > 0 ? Math.max(dx, span.x * by) : Math.min(dx, span.x * by);
+      dy = span.y > 0 ? Math.max(dy, span.y * by) : Math.min(dy, span.y * by);
     }
-    return [x, y];
+    return [p[0] + dx, p[1] + dy];
   });
 }
 
@@ -73,10 +134,8 @@ export function tightAt(track) {
 
 /** The way with the few places that bend too tight rounded off. */
 export function opened(way, tight) {
-  const sums = [0];
-  for (let i = 1; i < way.length; i++) sums.push(sums[i - 1] + length(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
-  const long = sums[way.length - 1] + length(way[0][0] - way[way.length - 1][0], way[0][1] - way[way.length - 1][1]);
-  const share = way.map((_, i) => sums[i] > STATION && sums[i] < long - BEFORE + 1 && tight.some((at) => Math.abs(at - sums[i]) <= AROUND));
+  const { sums, long } = along(way);
+  const share = way.map((_, i) => sums[i] > STATION && sums[i] < long - 1 && tight.some((at) => Math.abs(at - sums[i]) <= AROUND));
   let out = way;
   for (let pass = 0; pass < 3; pass++) {
     const was = out;

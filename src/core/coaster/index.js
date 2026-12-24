@@ -2,20 +2,21 @@
  * @file Coaster rules (docs/rides/coaster.md): from one stroke of a finger to a track that could be built and is
  * lovely to ride. The station, the lift, the hills and the way round everything come by themselves.
  *
- * The track takes the shape of the line: it is changed only as far as the table asks (shape.js), with the station
- * where the line lies best (follow.js). Only when that cannot be built comes a plain round near the line
- * (plain.js). The first track that passes the whole table is given back.
+ * The line is first made a smooth closed curve (ring.js). That curve is scaled and moved a little to where it
+ * fits, pieces that still lie where no track can be step aside, and a station comes on a straight piece of it
+ * (fit.js). Heights come last (heights.js). Only when none of that passes the table comes a plain round where
+ * the line was drawn (plain.js). The planning is a generator, so that a screen can do it in small steps.
  */
 import { evenly } from './curve.js';
 import { makeField } from './field.js';
 import { faultsOf } from './check.js';
-import { BAND, band, following } from './follow.js';
+import { costsOf, placesFor, pushed, stationed, stationsOn, unlike } from './fit.js';
 import { heightsFor } from './heights.js';
 import { clamp, nearest } from './maths.js';
-import { bareAt, opened, shifted, tightAt } from './mend.js';
+import { bareAt, endsAt, opened, roomAt, shifted, tightAt } from './mend.js';
 import { liftLength } from './profile.js';
-import { makeShores } from './shape.js';
-import { cleanStroke, grow, lengthOf } from './stroke.js';
+import { moved, ringOf } from './ring.js';
+import { cleanStroke, lengthOf } from './stroke.js';
 import { stationStart } from './station.js';
 import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
 import { siteOf } from './site.js';
@@ -27,10 +28,12 @@ export { pointAt, trainAt } from './ride.js';
 export { longSpans, supportsOf } from './supports.js';
 export { makeField } from './field.js';
 
-const MENDS = 6; // how often a round is mended before it is given up
-const FOLLOWS = 4; // how many rounds of the line's shape are built before a plain round is taken
-const FULL = 50; // tiles: a line shorter than this is made this long
-const TRIES = 60; // how many plain rounds are built before there is no room
+const MENDS = 4; // how often a curve is mended before it is given up
+const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
+const PLACES = 14; // how many places and sizes of the curve are looked at for a station
+const LIKE = 2.2; // tiles: a curve that has gone further than this from the line, on average, is not that line
+const NEAR = 3; // tiles from the middle of the line to the middle of a plain round
+const TRIES = 40; // how many plain rounds are built before there is no room
 
 /** The height of the lift that suits a line of this length. */
 const topFor = (line) => clamp(2.6 + lengthOf(line, true) / 20, 4, TOP_MAX);
@@ -71,79 +74,171 @@ function fitsPark(track, station, site) {
   return !site.fits || site.fits(station.x, station.y, track.data.low);
 }
 
-/** A way as samples along the flat, with the heights it can have; `hs` is null when no heights fit. */
-function sampled(way, top, field, pulls) {
+/**
+ * A way as samples along the flat, with the heights it can have, or what stands in their way.
+ *
+ * @yields {void}
+ */
+function* sampled(way, top, field, pulls) {
   const line = evenly(way, STEP);
   const xs = line.map((p) => p[0]);
   const ys = line.map((p) => p[1]);
-  return { xs, ys, hs: heightsFor(xs, ys, top, field, pulls) };
-}
-
-/** The track over these samples when it keeps the table and the park takes it, or null. */
-function passing({ xs, ys, hs }, station, field) {
-  if (!hs) return null;
-  const track = fromLine(xs, ys, hs);
-  return !faultsOf(track, field).length && fitsPark(track, station, field.site) ? track : null;
-}
-
-/** The first track over these ways that passes, or null. */
-function built(ways, station, top, field, pulls) {
-  for (const way of ways) {
-    const track = passing(sampled(way, top, field, pulls), station, field);
-    if (track) return track;
-  }
-  return null;
+  return { xs, ys, hs: yield* heightsFor(xs, ys, top, field, pulls) };
 }
 
 /**
- * The track over a way of the line's shape. Where only a support has nowhere to stand, the way moves off its
- * path and is tried again. Null when that does not help either.
- * @param {(top: number) => number[][]|null} way
+ * The track over a way when it keeps the table and the park takes it; else `why` not, and the track it was.
+ *
+ * @yields {void}
  */
-function mended(way, station, top, field) {
-  let settled = way(top);
-  let bare = [];
-  const rounded = [];
-  for (let k = 0; settled && k <= MENDS; k++) {
-    const samples = sampled(shifted(settled, bare), top, field, []);
-    const track = passing(samples, station, field);
-    if (track) {
+function* judged(way, station, top, field, pulls = []) {
+  const { xs, ys, hs } = yield* sampled(way, top, field, pulls);
+  if (typeof hs === 'string') return { why: hs, track: null };
+  const track = fromLine(xs, ys, hs);
+  yield;
+  const faults = faultsOf(track, field);
+  yield;
+  if (faults.length) return { why: faults[0], track };
+  return { why: fitsPark(track, station, field.site) ? '' : 'park', track };
+}
+
+/**
+ * The track over a way, mended where it does not pass: only the piece at fault moves. Gives the track and how to
+ * build it again with other hills, or null.
+ * @yields {void}
+ */
+function* mended(way, station, top, field, notes) {
+  let now = way;
+  let aside = [];
+  const rounds = [];
+  let last = '';
+  for (let k = 0; k <= MENDS; k++) {
+    const { why, track } = yield* judged(shifted(now, aside), station, top, field);
+    last = why;
+    if (!why) {
       // a pulled hill is mended the same way
-      const again = (other, pulls) => {
-        const changed = way(other);
-        return changed && built([shifted(rounded.reduce(opened, changed), bare)], station, other, field, pulls);
+      const again = function* (other, pulls) {
+        const seen = yield* judged(shifted(rounds.reduce(opened, way), aside), station, other, field, pulls);
+        return seen.why ? null : seen.track;
       };
       return { track, again };
     }
-    const { xs, ys, hs } = samples;
-    // supports and bends can only be asked of a track that has its heights
-    if (!hs) break;
-    const drawn = fromLine(xs, ys, hs);
-    const tight = tightAt(drawn);
-    const off = tight.length ? [] : bareAt(drawn, field);
-    if (!tight.length && !off.length) break;
+    if (why === 'park') break;
+    // without heights, only the low ends can say where they are in the way
+    const tight = track ? tightAt(track) : [];
+    const room = track ? roomAt(track, field) : why.endsWith('-blocked') ? endsAt(shifted(now, aside), field, top) : [];
+    const off = !track || tight.length || room.length ? [] : bareAt(track, field);
+    if (!tight.length && !room.length && !off.length) break;
     if (tight.length) {
-      settled = opened(settled, tight);
-      rounded.push(tight);
+      now = opened(now, tight);
+      rounds.push(tight);
     }
-    bare = [...bare, ...off];
+    aside = [...aside, ...room, ...off];
+    yield;
   }
+  notes.push(last);
   return null;
 }
 
 /**
  * The track as it was asked, with the hills pulled as far towards `high` as the rules allow.
- * @param {(top: number, pulls: number[]) => import('../../contracts.js').Track|null} again the track for another height
+ * @param {(top: number, pulls: number[]) => Generator<any, any>} again the track for another height
+ * @yields {void}
  */
-function pulled(asIs, station, field, top, high, again) {
+function* pulled(asIs, station, field, top, high, again) {
   if (!high.some((v) => v)) return asIs;
   for (const part of [1, 0.66, 0.33]) {
     const wanted = clamp(top + (high[0] ?? 0) * part, TOP_MIN - 0.2, Math.min(CEILING, high[0] > 0 ? CEILING : top));
     field.setHome(station);
-    const track = again(wanted, high.map((v) => (v ?? 0) * part));
+    const track = yield* again(wanted, high.map((v) => (v ?? 0) * part));
     if (track) return track;
   }
   return asIs;
+}
+
+/** The lift that a curve of this length is given first: worth riding, but never most of the round. */
+const liftFor = (long) => clamp(nearest((2.6 + long / 20) * 4) / 4, TOP_MIN, Math.max(TOP_MIN, RAIL + (0.4 * long - LIFT_ROUND) * TAN28));
+
+/**
+ * Every station on every good place of the curve of a line, the best first. A place where the station, its brakes
+ * and its lift lie free counts for much more than a small move or a small change of size.
+ * @yields {void}
+ */
+function* optionsFor(base, field, notes) {
+  const costs = costsOf(field);
+  const options = [];
+  for (const place of yield* placesFor(base, costs, PLACES)) {
+    const ring = yield* pushed(place.ring, costs);
+    const shape = moved(base, place.times, place.dx, place.dy);
+    if (unlike(ring, shape) > LIKE) {
+      notes.push('no-land');
+      continue;
+    }
+    const wanted = liftFor(lengthOf(ring, true));
+    const stations = yield* stationsOn(ring, field, TOP_MIN, 3);
+    if (!stations.length) notes.push('no-station');
+    for (const station of stations) options.push({ ring, shape, wanted, station, rank: station.score + place.cost * 3 });
+    yield;
+  }
+  return options.sort((a, b) => a.rank - b.rank);
+}
+
+/**
+ * A track with the shape of the line, or null. `notes` gets what stood in the way of each try.
+ *
+ * @yields {void}
+ */
+function* followed(stroke, field, high, notes) {
+  const base = ringOf(stroke);
+  if (!base) return null;
+  let tries = 0;
+  for (const { ring, shape, wanted, station } of yield* optionsFor(base, field, notes)) {
+    field.setHome(station);
+    const way = yield* stationed(ring, station);
+    if (unlike(way, shape) > LIKE) {
+      notes.push('station-bends-it');
+      continue;
+    }
+    for (const top of wanted > TOP_MIN ? [wanted, TOP_MIN] : [TOP_MIN]) {
+      if (tries++ >= ATTEMPTS) return null;
+      const at = { ...station, top };
+      field.setHome(at);
+      const found = yield* mended(way, at, top, field, notes);
+      if (found) return yield* pulled(found.track, at, field, top, high, found.again);
+    }
+  }
+  return null;
+}
+
+/**
+ * When nothing follows the line: the plain round most like it that passes, where the line was drawn.
+ *
+ * @yields {void}
+ */
+function* plain(line, field, high) {
+  const wanted = nearest(topFor(line) * 4) / 4;
+  const near = (look) => ({ ...look, away: NEAR });
+  // first with a hill worth riding; where that finds no room, with the lowest; and only then further off
+  const looks = [[wanted, near(COARSE)], [TOP_MIN, near(FINE)], [TOP_MIN, COARSE], [TOP_MIN, WIDE]];
+  for (const [hill, look] of /** @type {[number, typeof FINE][]} */ (looks)) {
+    let tries = 0;
+    field.setHome(null);
+    const rounds = yield* plainRounds(line, field, hill, look);
+    for (const { station, shape, way } of rounds) {
+      if (tries >= TRIES) break;
+      field.setHome(station);
+      if (!field.site.lot(station.x, station.y)) continue;
+      tries++;
+      const seen = yield* judged(closed(station, station.top, way, 1), station, station.top, field);
+      if (seen.why) continue;
+      const again = function* (other, pulls) {
+        const changed = yield* judged(closed(station, other, roundFor(station, other, shape), 1), station, other, field, pulls);
+        return changed.why ? null : changed.track;
+      };
+      return yield* pulled(seen.track, station, field, station.top, high, again);
+    }
+  }
+  return null;
 }
 
 /** What the park needs at the top, and the whole track for whoever draws it. */
@@ -153,33 +248,37 @@ function answer(track, site) {
   return { ok: /** @type {const} */ (true), ...track.data, station: { x, y, dir }, track };
 }
 
-/** When nothing follows the line: the plain round most like it that passes, wherever on the island that is. */
-function anywhere(line, field, high) {
-  const wanted = nearest(topFor(line) * 4) / 4;
-  // first with a hill worth riding; where that finds no room, with the lowest; and at last anywhere
-  const looks = [[wanted, COARSE], [wanted, FINE], [TOP_MIN, COARSE], [TOP_MIN, FINE], [TOP_MIN, WIDE]];
-  for (const [hill, look] of /** @type {[number, typeof FINE][]} */ (looks)) {
-    let tries = 0;
-    field.setHome(null);
-    for (const { station, shape, way } of plainRounds(line, field, hill, look)) {
-      if (tries >= TRIES) break;
-      field.setHome(station);
-      if (!field.site.lot(station.x, station.y)) continue;
-      tries++;
-      const track = built([closed(station, station.top, way, 1)], station, station.top, field, []);
-      if (track) {
-        const again = (other, pulls) => built([closed(station, other, roundFor(station, other, shape), 1)], station, other, field, pulls);
-        return pulled(track, station, field, station.top, high, again);
-      }
-    }
-  }
-  return null;
+/** Runs a planner to its end. */
+function whole(steps) {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
-/** True when a track with the shape of the line can be built, not only a plain round near it: for measuring. */
-export function followsLine(stroke, site) {
+/**
+ * The planning of one line in small steps: call `next` until it is done; its value is then the answer of
+ * `trackOf`. Each step is a few milliseconds at most.
+ * @param {[number, number][]} stroke
+ * @param {import('../../contracts.js').TrackSite} site
+ * @param {number[]} [high]
+ * @returns {Generator<void, import('../../contracts.js').Tracked>}
+ * @yields {void}
+ */
+export function* trackSteps(stroke, site, high = []) {
+  const field = makeField(site);
   const line = cleanStroke(stroke, site, SHORTEST_STROKE);
-  return !!line && !!followed(line, makeField(site), []);
+  if (!line) return { ok: false, why: 'too-short' };
+  // the line's own shape first; a plain round only when that cannot be built
+  const last = (yield* followed(stroke, field, high, [])) ?? (yield* plain(line, field, high));
+  return last ? answer(last, site) : { ok: false, why: 'no-room' };
+}
+
+/**
+ * True when a track with the shape of the line can be built, not only a plain round: for measuring. `notes` gets
+ * what stood in the way of each try.
+ */
+export function followsLine(stroke, site, notes = []) {
+  return !!cleanStroke(stroke, site, SHORTEST_STROKE) && !!whole(followed(stroke, makeField(site), [], notes));
 }
 
 /** The last question of a park and its answer. */
@@ -192,44 +291,10 @@ let asked = { key: '', answer: /** @type {any} */ (null) };
  * @returns {import('../../contracts.js').Tracked}
  */
 export function trackOf(stroke, park, high = []) {
-  if (!('state' in park)) return planned(stroke, park, high);
+  if (!('state' in park)) return whole(trackSteps(stroke, park, high));
   // The park asks first whether a line can be built and then builds it: the same question twice in a row.
   const { island, open, rides, things, paths } = park.state;
   const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths]]);
-  if (key !== asked.key) asked = { key, answer: planned(stroke, siteOf(park), high) };
+  if (key !== asked.key) asked = { key, answer: whole(trackSteps(stroke, siteOf(park), high)) };
   return asked.answer;
-}
-
-/** @returns {import('../../contracts.js').Tracked} */
-function planned(stroke, site, high) {
-  const field = makeField(site);
-  const line = cleanStroke(stroke, site, SHORTEST_STROKE);
-  if (!line) return { ok: false, why: 'too-short' };
-  // the line's own shape first; a plain round near it only when the shape cannot be built
-  const last = followed(line, field, high) ?? anywhere(line, field, high);
-  return last ? answer(last, site) : { ok: false, why: 'no-room' };
-}
-
-/** A track with the shape of the line, or null. */
-function followed(line, field, high) {
-  const shores = makeShores(field);
-  // a short line is made a little bigger first, so that its coaster is a ride and not a flat loop
-  const least = Math.max(1, FULL / lengthOf(line, true));
-  // as drawn; a little bigger; and with only the large movements of the line
-  for (const [grown, calm] of [[least, 3], [least * 1.3, 3], [least * 1.15, 40]]) {
-    let tries = 0;
-    const ring = band(grown === 1 ? line : grow(line, grown, field.site), calm);
-    const long = ring.length * BAND;
-    // a first hill worth riding, but never a lift that takes most of the round
-    const wanted = clamp(nearest((2.6 + long / 20) * 4) / 4, TOP_MIN, Math.max(TOP_MIN, RAIL + (0.4 * long - LIFT_ROUND) * TAN28));
-    for (const { station, way } of following(ring, field, wanted, shores)) {
-      for (const top of wanted > TOP_MIN ? [wanted, TOP_MIN] : [TOP_MIN]) {
-        if (tries++ >= FOLLOWS) break;
-        const at = { ...station, top };
-        const found = mended(way, at, top, field);
-        if (found) return pulled(found.track, at, field, top, high, found.again);
-      }
-    }
-  }
-  return null;
 }

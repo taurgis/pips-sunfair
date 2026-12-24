@@ -143,8 +143,9 @@ function boxOf(line) {
  * The plain rounds that have room anywhere on the island, the most like the line first. `way` goes from the end
  * of the lift straight to the start of the brakes.
  * @param {number[][]} line
+ * @yields {void}
  */
-export function plainRounds(line, field, wanted, look = COARSE) {
+export function* plainRounds(line, field, wanted, look = COARSE) {
   const box = boxOf(line);
   const found = [];
   const floor = railFloor(field);
@@ -152,6 +153,8 @@ export function plainRounds(line, field, wanted, look = COARSE) {
   const x0 = nearest(box.x) % look.stride;
   const y0 = nearest(box.y) % look.stride;
   for (let y = y0; y < SIZE; y += look.stride) {
+    yield;
+    field.setHome(null);
     for (let x = x0; x < SIZE; x += look.stride) {
       for (const dir of [1, -1]) {
         const lot = { x, y, dir };

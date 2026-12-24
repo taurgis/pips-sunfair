@@ -19,7 +19,7 @@ export function lengthOf(points, closed = false) {
 }
 
 /** The same line with its points `step` apart. */
-function resample(points, step, closed = false) {
+export function resample(points, step, closed = false) {
   const line = closed ? [...points, points[0]] : points;
   const total = lengthOf(line);
   const count = Math.max(1, nearest(total / step));
@@ -67,7 +67,7 @@ function ashore([x, y], site) {
 }
 
 /** Takes out the wrinkles of a finger: the mean over a little more than a tile, three times. */
-function smooth(points) {
+export function smooth(points) {
   let line = points;
   const n = line.length;
   for (let r = 0; r < 3; r++) {
@@ -86,16 +86,11 @@ function smooth(points) {
   return line;
 }
 
+
 /** A line made bigger round its middle, and kept on the island. */
-export function grow(points, times, site) {
-  let cx = 0;
-  let cy = 0;
-  for (const [x, y] of points) {
-    cx += x;
-    cy += y;
-  }
-  cx /= points.length;
-  cy /= points.length;
+function grow(points, times, site) {
+  const cx = points.reduce((sum, p) => sum + p[0], 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p[1], 0) / points.length;
   return points.map(([x, y]) => ashore([cx + (x - cx) * times, cy + (y - cy) * times], site));
 }
 

@@ -59,21 +59,6 @@ export function makeField(site) {
   /** True when no post can hold a track here that runs towards (hx, hy): a path, a yard or a thing under it and beside it. */
   const bare = (x, y, hx, hy) => !ground(x, y) && !ground(x - hy * 0.45, y + hx * 0.45) && !ground(x + hy * 0.45, y - hx * 0.45)
     && !(ground(x - hy * 0.85, y + hx * 0.85) && ground(x + hy * 0.85, y - hx * 0.85));
-  /** The floor without any station, looked up once for every quarter of a tile: near enough to steer by. */
-  const known = new Float32Array(16 * SIZE * SIZE).fill(-1);
-  const rough = (x, y) => {
-    const u = Math.floor(x * 4);
-    const v = Math.floor(y * 4);
-    const at = v * 4 * SIZE + u;
-    if (known[at] < 0) {
-      const t = top((u + 0.5) / 4, (v + 0.5) / 4);
-      const [cx, cy] = [(u + 0.5) / 4, (v + 0.5) / 4];
-      const low = walked(cx - RAIL_WIDE, cy - RAIL_WIDE) || walked(cx + RAIL_WIDE, cy - RAIL_WIDE)
-        || walked(cx - RAIL_WIDE, cy + RAIL_WIDE) || walked(cx + RAIL_WIDE, cy + RAIL_WIDE);
-      known[at] = Math.max(t > 0 ? t + BELOW : 0, low ? WALK : 0);
-    }
-    return known[at];
-  };
   return {
     /** @param {{ x: number, y: number }|null} lot */
     setHome(lot) {
@@ -86,12 +71,10 @@ export function makeField(site) {
     floor,
     bare,
     stands,
-    /** May a track be drawn over this place, when it can be as high as `height` there: what is lower than that, it flies over. */
-    passable: (x, y, height = WALK) => open(x, y) && top(x, y, ROUNDING) <= Math.max(WALK, height) - BELOW,
     /** May the rail be here at this height. */
-    clear: (x, y, height) => open(x, y) && floor(x, y) <= height + 1e-9,
-    /** `clear`, near enough for steering: the finished track is measured with `clear` itself. */
-    steer: (x, y, height) => open(x, y) && rough(x, y) <= height + 1e-9
-      && !(height < WALK && inRow(x, y)) && !(height < STATION_HIGH + BELOW && onPlatform(x, y)),
+    clear: (x, y, height) => open(x, y) && floor(x, y) <= height + 1e-9
+      // low ties take the tiles they reach: none of them may be in the sea or under a cloud
+      && (height >= WALK || (open(x - RAIL_WIDE, y - RAIL_WIDE) && open(x + RAIL_WIDE, y - RAIL_WIDE)
+        && open(x - RAIL_WIDE, y + RAIL_WIDE) && open(x + RAIL_WIDE, y + RAIL_WIDE))),
   };
 }
