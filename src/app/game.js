@@ -79,7 +79,8 @@ export function createGame({
   const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
   let isOpen = false;
   let seconds = 0;
-  let shownSun = '';
+  /** What the arc showed last. A plan of `undefined` is none that there can be: draw it again. */
+  const shownSun = { tick: -1, seen: 0, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
   /** A park that is only looked at (`#look`) is never saved. */
   let looking = false;
   /** Counts the questions to the day maker: only the answer to the last one is taken. */
@@ -133,7 +134,6 @@ export function createGame({
     dayMaker.ask(input, later).then((plan) => {
       if (mine !== asked || !isOpen) return;
       desk.plan = plan;
-      shownSun = '';
       view.show(plan);
     }, report);
   };
@@ -206,15 +206,27 @@ export function createGame({
   })), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
-  /** The arc with its marks, only when something on it changed. */
+  /** The arc with its marks, only when something on it changed. It is asked each frame, so nothing is made unless it did. */
   function drawSun() {
     const tick = clampTick(desk.t);
-    const marks = (desk.plan?.troubles ?? []).filter((trouble) => trouble.tick <= desk.seen)
-      .map((trouble) => ({ tick: trouble.tick, need: trouble.need }));
-    const key = `${tick} ${marks.length} ${t('play.sun')}`;
-    if (key === shownSun) return;
-    shownSun = key;
-    desk.ui.sun(tick, marks, isEvening(tick), air.shower);
+    const troubles = desk.plan?.troubles ?? [];
+    // The troubles are in order of time, so those that have been are the first so many.
+    let seen = 0;
+    while (seen < troubles.length && troubles[seen].tick <= desk.seen) seen++;
+    const words = t('play.sun');
+    if (tick === shownSun.tick && seen === shownSun.seen && words === shownSun.words && desk.plan === shownSun.plan) return;
+    Object.assign(shownSun, { tick, seen, words, plan: desk.plan });
+    desk.ui.sun(tick, troubles.slice(0, seen).map((trouble) => ({ tick: trouble.tick, need: trouble.need })), isEvening(tick), air.shower);
+  }
+
+  /** The balloons of the plan, gathered once for each plan and size of screen: gathering them goes through every trouble. */
+  const gathered = { plan: /** @type {Desk['plan']} */ (null), most: 0, list: /** @type {import('../contracts.js').Balloon[]} */ ([]) };
+  function hanging() {
+    const most = mostBalloons();
+    if (gathered.plan !== desk.plan || gathered.most !== most) {
+      Object.assign(gathered, { plan: desk.plan, most, list: desk.plan?.balloons(most) ?? [] });
+    }
+    return gathered.list;
   }
 
   /** A grown-up can switch the balloons off; on the free island they are off until switched on. */
@@ -223,7 +235,7 @@ export function createGame({
   /** Each balloon over its place, or at the edge with a hand pointing to it. */
   function drawBalloons() {
     const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging;
-    const list = quiet || !desk.plan ? [] : desk.plan.balloons(mostBalloons()).filter((balloon) => balloon.first <= desk.t);
+    const list = quiet ? [] : hanging().filter((balloon) => balloon.first <= desk.t);
     desk.ui.balloons(coach.balloons(list, quiet).map((balloon) => {
       const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
       const inside = [
@@ -238,7 +250,7 @@ export function createGame({
   function load(park) {
     desk.park = park;
     desk.plan = null;
-    shownSun = '';
+    shownSun.plan = undefined;
     evening.hide();
     follow.follow(null);
     help.reset();
