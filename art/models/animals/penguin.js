@@ -37,8 +37,8 @@ export const penguin = {
   // a flap: the flippers high, then level, with the hop
   cheer: [2.2, 1.6],
   cheerHop: 1,
-  seated: { hip: 0.038, ankle: [0.068, 0.036, 0.09] },
-  astride: { hip: 0.004, spread: 0.044, lean: 0.04, ankle: [0.148, -0.132, 0.02], knee: [1, 0.3, -0.3] },
+  seated: { hip: 0.074, ankle: [0.068, 0.036, 0.09] },
+  astride: { hip: 0.038, spread: 0.044, lean: 0.04, ankle: [0.148, -0.106, 0.02], knee: [1, 0.3, -0.3] },
   reach: { upper: 0.14, lower: 0.14, thick: 0.027, paw: 0.032, colour: FLIPPER },
 
   torso: () => [
