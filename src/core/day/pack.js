@@ -120,7 +120,8 @@ function putBody(store, n, who) {
 
 /** Gives a packer: `step(most)` packs that many bodies and is true when all are in; then `result`. */
 export function createPacker(sim) {
-  const bodies = sim.visitors.concat(sim.friends);
+  /* Visitors, then friends, then Pip. */
+  const bodies = sim.visitors.concat(sim.friends, sim.pip);
   let store = null;
   let n = 0;
   return {

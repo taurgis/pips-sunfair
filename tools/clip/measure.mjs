@@ -32,6 +32,8 @@ function bodiesAt(plan, there, t, out, list) {
   plan.friends.forEach((friend, n) => {
     if (plan.friendAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + n, at: friend.at });
   });
+  /* Pip is the last. He sees to the bins, so he may stand on a bin's tile. */
+  if (plan.pip?.(t, out)) list.push({ x: out.x, y: out.y, n: plan.count + plan.friends.length, at: 'bins' });
   return list;
 }
 
@@ -50,7 +52,8 @@ function obstacles(plan) {
     const x = thing.tile % N;
     const y = Math.floor(thing.tile / N);
     const stall = Boolean(THINGS[thing.kind]?.serves);
-    box(x + 0.01, y + 0.01, x + 0.99, y + (stall ? 0.9 : 0.99), plan.stands(thing.id), stall ? thing.id : -2, thing.kind);
+    const own = thing.kind === 'bin' ? 'bins' : stall ? thing.id : -2;
+    box(x + 0.01, y + 0.01, x + 0.99, y + (stall ? 0.9 : 0.99), plan.stands(thing.id), own, thing.kind);
   }
   for (const tree of standingWild(worldOf(input.island), input)) {
     rounds.push({ x: tree.x, y: tree.y, r: WILD[tree.kind].wide + 0.1, to: tree.until ?? DAY + 1, what: `wild ${tree.kind}` });
@@ -73,7 +76,7 @@ export function measure(plan, first = 0, last = DAY) {
   const out = /** @type {any} */ ({});
   const { boxes, rounds } = obstacles(plan);
   const head = new Int32Array(ROOM * ROOM).fill(-1);
-  const next = new Int32Array(plan.count + plan.friends.length);
+  const next = new Int32Array(plan.count + plan.friends.length + 1);
   const used = [];
   const list = [];
   const was = new Map();
@@ -167,6 +170,10 @@ export function changedBefore(then, now, until, examples = []) {
     }
     for (let n = 0; n < friends; n++) {
       if (differ(then.friendAt(n, t, a), now.friendAt(n, t, b), t)) count++;
+    }
+    if (differ(then.pip?.(t, a), now.pip?.(t, b), t)) {
+      count++;
+      if (examples.length < 8) examples.push(`changed: Pip at ${t}`);
     }
   }
   return count;

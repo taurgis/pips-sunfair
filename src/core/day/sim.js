@@ -19,6 +19,7 @@ import { booklet, createCrowd } from './who.js';
 import { closeRide, createRide, visible } from './rides.js';
 import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.js';
 import { keepOff, reroute, turnAway } from './changes.js';
+import { createPip, PIP_CELL } from './pip.js';
 import { decide, think, turn } from './visit.js';
 
 /** @param {import('../../contracts.js').DayInput} input */
@@ -35,7 +36,7 @@ export function createSim(input) {
     fields: createFields(ground),
     rain: rainOf(input),
     around: createAround(input, world),
-    rides: [], stalls: [], benches: [], props: [], visitors: [], friends: [], troubles: [], litter: [],
+    rides: [], stalls: [], benches: [], bins: [], props: [], visitors: [], friends: [], troubles: [], litter: [],
     now: 0,
     push(t, rank, n, run) {
       if (t < LAST) heap.push({ t: Math.max(t, sim.now), rank, n, run });
@@ -69,6 +70,11 @@ export function createSim(input) {
       const run = createBenchRun(sim, thing, sim.benches.length);
       sim.benches.push(run);
       stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: closeBench });
+    } else if (thing.kind === 'bin') {
+      /* Only Pip stands at one, on the side of the path. */
+      const run = createBenchRun(sim, thing, sim.bins.length);
+      sim.bins.push(run);
+      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: closeBench });
     } else if (spec) {
       /* Nobody is ever in it, so it is gone when it goes; but it too waits for what was there before. */
       const run = { id: thing.id, opens: thing.opens, until: thing.until ?? T, after: [], clearAt: thing.until ?? T };
@@ -94,6 +100,7 @@ export function createSim(input) {
 
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
   gatherEarly(sim);
+  sim.pip = createPip(sim);
 
   sim.run = (most) => {
     for (let i = 0; i < most && heap.size; i++) {
@@ -164,7 +171,7 @@ function waitingSpots(sim) {
       for (const q of [south, north]) {
         const cell = path * 4 + q;
         const at = [xOf(cell) + away * 0.5, yOf(cell)];
-        if (spots.length < EARLY && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
+        if (spots.length < EARLY && cell !== PIP_CELL && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
       }
     }
   }

@@ -54,6 +54,7 @@ export function readPlan(data) {
     },
     where: (n, t, out) => (n >= 0 && n < count ? where(n, t, out) : null),
     friendAt: (n, t, out) => (n >= 0 && n < friends.length ? where(count + n, t, out) : null),
+    pip: (t, out) => where(count + friends.length, t, out),
     rounds: (ride) => data.rounds.filter((round) => round.ride === ride).sort((a, b) => a.from - b.from),
     troubles,
     balloons: (most) => balloonsOf(troubles, data.visitors, most),
