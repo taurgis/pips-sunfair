@@ -99,8 +99,9 @@ for (const { name, port, launch, missing } of BROWSERS) {
       const problems = [];
       page.on('pageerror', (error) => problems.push(error.message));
       page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(message.text());
+        if (message.type() === 'error') problems.push(`${message.text()} [${message.location().url}]`);
       });
+      page.on('requestfailed', (request) => problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`));
       page.on('request', (request) => {
         if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) {
           problems.push(`request to another host: ${request.url()}`);
