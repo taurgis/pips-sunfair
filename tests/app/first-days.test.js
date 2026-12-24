@@ -75,6 +75,15 @@ async function child() {
   };
 }
 
+/** The ice cream stall where Pip's hand shows it: its ghost comes on the next frame. */
+async function putStall(kid) {
+  await kid.play(1);
+  const lit = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1]?.kind === 'icecream')?.[1];
+  assert.ok(lit, 'the place is lit');
+  kid.park.hooks.fingers.onPlace(lit.x + 0.5, lit.y + 0.5);
+  await settle();
+}
+
 test('the needs of each day are those of the rules of the day', () => {
   for (let day = 1; day <= 9; day++) {
     const mine = Object.keys(NEEDS_FROM).filter((need) => NEEDS_FROM[need] <= day);
@@ -128,9 +137,7 @@ test('a child that taps the balloon and puts the ice cream there: the same anima
 
   kid.park.hooks.ui.onTab('stalls');
   kid.park.hooks.ui.onItem('icecream');
-  const ghost = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1])[1];
-  kid.park.hooks.fingers.onPlace(ghost.x + 0.5, ghost.y + 0.5);
-  await settle();
+  await putStall(kid);
   assert.equal(kid.park.game.peek().things, 1);
 
   await kid.play(900, () => kid.said('coach.stall') > 0 && kid.hanging.length === 0);
@@ -192,9 +199,7 @@ test('the view comes close to the animal as it gets hungry and as it eats, and k
 
   kid.park.hooks.ui.onTab('stalls');
   kid.park.hooks.ui.onItem('icecream');
-  const ghost = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1])[1];
-  kid.park.hooks.fingers.onPlace(ghost.x + 0.5, ghost.y + 0.5);
-  await settle();
+  await putStall(kid);
   await kid.play(900, () => kid.said('coach.stall') > 0);
   assert.ok(look() > pinched, 'close again as it gets its ice cream');
   await kid.play(30);
