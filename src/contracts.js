@@ -60,7 +60,7 @@
  * lot. `front`: how far it comes forward, which is where the yard starts. `seats` get on in one round;
  * `round`: ticks from getting on to getting off. `wild` 0 calm to 2 wild. `line`: the places in the yard in the
  * order in which they move up, from the lot's corner. `door` and `exit`: where somebody steps on and off.
- * `outline`: its shape at the height of a visitor, made by the bake.
+ * Its shape at the height of a visitor (`outline`) is made by the bake and is in its `BakedModel`.
  * @typedef {{
  *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
  *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
