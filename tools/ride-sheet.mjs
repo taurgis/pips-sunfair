@@ -42,8 +42,8 @@ const image = (picture, caption, n = 2) => {
   return `<figure><img src="data:image/png;base64,${data}" width="${big.width}" height="${big.height}" alt=""><figcaption>${caption}</figcaption></figure>`;
 };
 
-// The parts that move as the park draws them at normal zoom.
-const ride = await shapesOf(kind, 1);
+// The parts that move as the park draws them at normal zoom, with the visitors of the game.
+const ride = await shapesOf(kind, 1, true);
 const { default: sheet } = await import(`./ride-sheet/${kind}.js`);
 const { w, h, tall } = ride.spec;
 const radius = Math.hypot(w, h) / 2.6;
@@ -89,7 +89,7 @@ const page = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${kind
 section{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}figure{margin:0}img{image-rendering:pixelated;max-width:100%;height:auto}
 table{border-collapse:collapse;width:100%}td,th{border-top:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}
 td:first-child{width:45%}.no th{color:#b3261e}.partly th{color:#8a5a00}.yes th{color:#1d6b33}svg{max-width:100%;height:auto}</style>
-<h1>${kind}</h1><p>Drawn from the baked shapes (normal zoom) and the numbers of the ride, with stand-in riders. The films are by the game.</p>
+<h1>${kind}</h1><p>Drawn from the baked shapes (normal zoom) and the numbers of the ride. The films are by the painter of the game.</p>
 <h2>From four sides</h2><section>${sides.join('')}</section>
 <h2>One round</h2><section>${row.join('')}</section>
 <h2>Evening, and in grey</h2><section>${evening.join('')}</section>

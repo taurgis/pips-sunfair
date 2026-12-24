@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { HORSE } from '../../../art/models/rides/carousel-mounts.js';
 import { CAROUSEL, PLACE_OF, bobOf } from '../../../src/render/rides/carousel.js';
+import { HEIGHT_PX } from '../../../src/shared/iso.js';
 import { STRADDLE } from '../../../src/shared/seats.js';
 import { cubes, gap, gapToPole, into, surfaceOf } from '../../../tools/ride-sheet/measure.mjs';
 import { put, shapeOf, shapesOf } from '../../../tools/ride-sheet/scene.mjs';
@@ -25,6 +26,32 @@ test('a rider holds the pole with both paws and no rider cuts it, at any height 
     const nearest = gapToPole(surfaceOf(figure), pole.x, pole.y, CAROUSEL.deck, CAROUSEL.arms);
     assert.ok(nearest > POLE - 0.002, `seat ${n} is ${(POLE - nearest).toFixed(3)} into the pole`);
     assert.ok(nearest < POLE + 0.012, `seat ${n} does not hold the pole: ${nearest.toFixed(3)} from its middle`);
+  }
+});
+
+const ANIMALS = ['rabbit', 'duck', 'hedgehog', 'mouse', 'mole', 'penguin'];
+/** The figure of the game in seat `n` at tick t, as shapes where it is. */
+const seated = (animal, way, n, t) => {
+  const [x, y, height, turn] = ride.show.carry(n, ride.show.time(ride.round, t), t);
+  return put(ride.models.get(animal).shapes[`0.${way}`](), x, height, y, turn);
+};
+
+test('the paws of every visitor of the game are on the pole, not through it', () => {
+  const t = ride.start;
+  const pole = partsAt(t).filter((p) => p.model === 'carousel-pole')[PLACE_OF[0] - 1];
+  for (const animal of ANIMALS) {
+    const nearest = gapToPole(surfaceOf(seated(animal, 'straddle', 0, t)), pole.x, pole.y, CAROUSEL.deck, CAROUSEL.arms);
+    assert.ok(nearest > POLE - 0.01, `the ${animal} is ${(POLE - nearest).toFixed(3)} into the pole`);
+    assert.ok(nearest < POLE + 0.012, `the ${animal} does not hold the pole: ${nearest.toFixed(3)} from its middle`);
+  }
+});
+
+test('the visitors of the game do not touch each other in the eight seats', () => {
+  const t = ride.start;
+  const bodies = Array.from({ length: 8 }, (_, n) => surfaceOf(seated(ANIMALS[n % 6], n < HORSES ? 'straddle' : 'sit', n, t)));
+  for (let a = 0; a < 8; a++) {
+    const near = cubes(bodies[a]);
+    for (let b = a + 1; b < 8; b++) assert.ok(gap(bodies[b], near) > 0.01, `seats ${a} and ${b} touch`);
   }
 });
 
@@ -112,3 +139,19 @@ function walking(from, to) {
 
 test('nobody walks into anybody or anything while getting on', () => walking(ride.round.from + 1, ride.start));
 test('nobody walks into anybody or anything while getting off', () => walking(ride.end, ride.round.to + 8));
+
+test('at normal zoom no point moves more than 2 pixels in a twentieth of a second, at full speed', () => {
+  // A tick is 0.6 s; x, height, y to the screen at 32 pixels a tile.
+  const screen = (p, i) => [(p[i] - p[i + 2]) * 32, (p[i] + p[i + 2]) * 16 - p[i + 1] * HEIGHT_PX];
+  const from = (ride.start + ride.end) / 2;
+  for (const step of [0, 1.3, 2.9]) {
+    const [one, two] = [from + step, from + step + 1 / 12].map(partsAt);
+    for (const [n, part] of one.entries()) {
+      if (!part.live) continue;
+      const [a, b] = [surfaceOf(partAt(part)), surfaceOf(partAt(two[n]))];
+      let far = 0;
+      for (let i = 0; i < a.length; i += 3) far = Math.max(far, Math.hypot(...screen(a, i).map((v, k) => v - screen(b, i)[k])));
+      assert.ok(far <= 2, `${part.model} moves ${far.toFixed(1)} pixels`);
+    }
+  }
+});

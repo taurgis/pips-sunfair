@@ -21,7 +21,8 @@ export default {
       ['Bake floor, roof and middle, horses in 16 directions', 'no', 'Changed by the contract: what moves is drawn live from its shape, without steps.'],
     ]],
     ['Seats', [
-      ['Astride, facing the way it turns, front paws on the pole, the pole just in front', 'yes', 'Measured: the paws touch the pole, nothing cuts it.'],
+      ['Astride, facing the way it turns, front paws on the pole, the pole just in front', 'yes',
+        'Measured with the six visitors: the paws are on the pole. Their bottoms sink up to 8 cm into the saddle.'],
       ['Chariot side by side, facing forward, a low sledge with high curled sides', 'yes', 'The outer side is low: they step in there.'],
       ['On and off from the outside, over one step', 'yes', 'In at the pointed post, out at the flat one. Nobody walks into anybody (measured).'],
     ]],
@@ -37,7 +38,7 @@ export default {
       ['3. Horse: legs in a gallop, mane, saddle, reins, stirrups', 'yes', ''],
     ]],
     ['Evening and sound', [
-      ['A lamp under each board and a row along each arm', 'yes', '18 and 7 x 3.'],
+      ['A lamp under each board and a row along each arm', 'yes', '18 and 7 x 2. In the evening the painter adds a warm light over the whole ride.'],
       ['Small organ voice of the park song, louder close by', 'yes', 'The voice is in the music. The noise of the ride now keeps time with the horses.'],
     ]],
     ['Seen on photos', [

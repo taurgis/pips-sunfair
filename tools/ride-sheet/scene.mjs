@@ -36,15 +36,20 @@ export function fullRound(kind) {
   return { from: 0, to: 2 * seats + round, seats: Int16Array.from({ length: seats }, (_, i) => i) };
 }
 
+const ANIMALS = ['rabbit', 'duck', 'hedgehog', 'mouse', 'mole', 'penguin'];
+/** The shape of the game's visitor for a posture of a stand-in. */
+const SHAPE = { astride: 'straddle', sit: 'sit', walk: 'stand' };
+
 /** Which posture a seat asks for; rides with other seats add theirs. */
 export const POSTURES = { carousel: (seat) => (seat < 6 ? 'astride' : 'sit') };
 
 /**
  * @param {string} kind
  * @param {number} [size] which baked size of the live parts (0 close by, 1 normal zoom, 2 far); without it the models
+ * @param {boolean} [visitors] the visitors of the game as riders; without it plain figures of the seat's measures
  * @returns a function `at(t, how)` that gives the shapes of the ride at tick t of a full round
  */
-export async function shapesOf(kind, size) {
+export async function shapesOf(kind, size, visitors = false) {
   const models = await loadModels();
   const show = SHOWS[kind];
   const spec = RIDES[kind];
@@ -62,7 +67,9 @@ export async function shapesOf(kind, size) {
     body(n, t, calm = false) {
       if (t < round.from + 2 * n + 1 || t > round.to + n) return null;
       const [x, y, height, turn, walking] = show.rider(n, round, t, 0, calm);
-      const figure = walking ? rider(n, 'walk', (t * 0.5) / 0.34 + n * 0.3) : rider(n, posture(n));
+      const way = walking ? 'walk' : posture(n);
+      const figure = visitors ? models.get(ANIMALS[n % ANIMALS.length]).shapes[`${n % 3}.${SHAPE[way]}`]()
+        : rider(n, way, (t * 0.5) / 0.34 + n * 0.3);
       return { figure: put(figure, x, height, y, turn), walking: !!walking, at: [x, y, height, turn] };
     },
     /** `riders`: false leaves them out. `calm`: the calm version. `alone`: between rounds, k = -1. `except`: a seat. */

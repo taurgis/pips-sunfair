@@ -5,7 +5,7 @@
 import { createPainter } from '/src/render/gl/index.js';
 import { webSource } from '/src/render/gl/sheets.js';
 import { lightAt } from '/src/render/sky/index.js';
-import { inSeat, paintOf } from '/src/render/crowd/looks.js';
+import { paintOf, seatShape, walking } from '/src/render/crowd/looks.js';
 import { SHOWS } from '/src/render/rides/index.js';
 import { movingOf } from '/src/render/rides/form.js';
 import { RIDES } from '/src/shared/catalog/index.js';
@@ -24,7 +24,11 @@ const round = { from: 0, to: 2 * spec.seats + spec.round, seats: Int16Array.from
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
 const painter = createPainter(canvas, { source: webSource('/sheets/') });
-await Promise.all(['common', 'meadow', 'visitors'].map((set) => painter.load(set)));
+const sets = await fetch('/sheets/index.json').then((answer) => answer.json());
+const own = Object.keys(sets).find((set) => sets[set].models.includes(kind));
+await Promise.all(['common', own, 'visitors'].map((set) => painter.load(set)));
+/** How each seat sits, as the still model says. */
+const seats = (await fetch(`/sheets/${own}.json`).then((answer) => answer.json())).models[kind].seats?.[show.still];
 
 const ground = new Uint8Array(4096).fill(1);
 for (let x = LEFT; x < LEFT + spec.w; x++) for (let y = TOP; y < TOP + spec.h; y++) ground[y * 64 + x] |= 8 | 32;
@@ -40,16 +44,17 @@ function moment(t) {
   const pictures = live.filter((part) => !part.live).map((part) => [painter.id(part.model, part.frame), X + part.x, part.height, Y + part.y]);
   for (let n = 0; n < spec.seats; n++) {
     if (t < round.from + 2 * n + 1 || t > round.to + n) continue;
-    const [x, y, height, turn, walking, pitch = 0, roll = 0] = show.rider(n, round, t, 0, false);
+    const [x, y, height, turn, walks, pitch = 0, roll = 0] = show.rider(n, round, t, 0, false);
     const [animal, look] = [ANIMALS[n % ANIMALS.length], n % 3];
     const paint = paintOf(animal, look, n);
-    if (walking) {
-      pictures.push([painter.id(animal, inSeat(animal, look, 'stand', turn)), X + x, height, Y + y, paint]);
+    if (walks) {
+      // Half a tile a tick; `walking` turns as the park does, 0 to +x.
+      pictures.push([painter.id(animal, walking(animal, look, 0.25 - turn, t * 0.5 + n * 0.3)), X + x, height, Y + y, paint]);
       continue;
     }
-    const way = kind === 'carousel' && n < 6 ? 'straddle' : 'sit';
+    const way = seats?.[n]?.[4] ?? 'sit';
     const on = show.on && t >= start - 1 && t <= end + 0.5 ? show.on(n) : undefined;
-    live.push({ model: animal, frame: `${look}.${way}`, x, y, height, turn, pitch, roll, live: true, paint, on });
+    live.push({ model: animal, frame: seatShape(animal, look, way), x, y, height, turn, pitch, roll, live: true, paint, on });
   }
   return { live, pictures };
 }

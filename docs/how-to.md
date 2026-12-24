@@ -100,4 +100,6 @@ A ride is a set of files with its name ([`architecture.md`](architecture.md) sec
 
 **Room.** The door and the exit of the lot (`shared/catalog/yard.js`) are at the front right and the front left. `lotOf(spec)` gives them, with the fence and the booth, from the middle of the ride. The line waits 0.2 tile in front of the fence: nothing of the ride comes nearer than that.
 
+**Its page.** `node tools/ride-sheet.mjs <kind>` puts the ride beside its sheet on one page (`dist/ride-sheet/<kind>/`): from four sides, a round, from a seat, level beside the drawing, and every point of the sheet with a yes or a reason, which you write in `tools/ride-sheet/<kind>.js`. How its seats sit stands in `POSTURES` of `tools/ride-sheet/scene.mjs`. `--film` films a round with the painter of the game, by day and in the evening (needs ffmpeg); it reads the postures from the `seat()` marks of the still model, which the park reads too.
+
 **Themes.** The still model carries the points to hang things from: `ringRim` round the roof, `topPoint`, `postPoint`, `footPoint`. Colours that paint and themes change are roles.
