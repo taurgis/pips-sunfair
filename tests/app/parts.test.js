@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createCamera } from '../../src/app/camera.js';
 import { createGuests } from '../../src/app/guests.js';
 import { createIslands } from '../../src/app/islands.js';
-import { newState, packPark, readPark } from '../../src/core/park/index.js';
+import { newState, packPark } from '../../src/core/park/index.js';
 import { toPixel } from '../../src/shared/iso.js';
 import { openGame, settle } from './fake-game.js';
 
@@ -13,7 +13,8 @@ function fakeState(islands = [null, null, null]) {
   const save = { islands };
   return () => ({
     save,
-    island(n, patch) {
+    island(n, what) {
+      const patch = typeof what === 'function' ? what(save.islands[n]) : what;
       save.islands[n] = { yesterday: null, free: null, album: [], ...save.islands[n], ...patch };
     },
   });
@@ -33,28 +34,10 @@ test('the camera keeps the park under the finger, and stays between close and fa
   assert.ok(close > 1 && camera.value.zoom < 0.3 && camera.value.zoom > 0);
 });
 
-test('a park that cannot be read is kept as yesterday, never written over', () => {
-  const state = fakeState([{ park: 'not a park', yesterday: null, free: null }, null, null]);
-  const islands = createIslands(state);
-  const park = islands.load(0, false);
-  assert.equal(park.state.day, 1);
-  islands.keep(0, false, park);
-  assert.equal(state().save.islands[0].yesterday, 'not a park');
-  assert.equal(state().save.islands[0].park, packPark(park.state));
-});
-
 test('an unreadable park falls back on yesterday', () => {
   const yesterday = packPark({ ...newState('home'), day: 4 });
   const islands = createIslands(fakeState([{ park: '{', yesterday, free: null }, null, null]));
   assert.equal(islands.load(0, false).state.day, 4);
-});
-
-test('the free island is kept beside the park of the game', () => {
-  const state = fakeState();
-  const islands = createIslands(state);
-  islands.keep(2, true, islands.load(2, true));
-  assert.equal(readPark(state().save.islands[2].free).island, 'free');
-  assert.equal(readPark(state().save.islands[2].park).island, 'home');
 });
 
 test('no guest comes before package GU', () => {

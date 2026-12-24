@@ -7,7 +7,7 @@ import { installBrowser } from './fake-browser.js';
 
 function setUp(save = {}) {
   installBrowser();
-  const seen = { played: [], tired: 0, opened: [], forgot: 0, home: 0, closed: 0, crash: null };
+  const seen = { played: [], tired: 0, opened: [], forgot: 0, home: 0, closed: 0, crash: null, playing: false };
   let home = null;
   let settings = null;
   let data = {
@@ -27,7 +27,7 @@ function setUp(save = {}) {
     install: {},
     state: () => state,
     onPlay: (island, free) => seen.played.push([island, free]),
-    playing: () => false,
+    playing: () => seen.playing,
     onUpdate() {},
     onForget: () => { seen.forgot += 1; },
     sfx() {},
@@ -101,4 +101,18 @@ test('after a crash a grown-up is asked once, and a no is kept', () => {
   seen.crash = null;
   menus.showHome();
   assert.equal(seen.crash, null);
+});
+
+test('on the free island the balloon switch is its own, off until it is turned on', () => {
+  const { settings, home, state, seen } = setUp({ soundChosen: true, balloons: true });
+  assert.equal(settings().getSave().balloons, true);
+  home().onPlay(0, true);
+  seen.playing = true;
+  assert.equal(settings().getSave().balloons, false);
+  settings().onChange({ balloons: true });
+  assert.deepEqual([state.save.freeBalloons, state.save.balloons], [true, true]);
+  settings().onChange({ balloons: false });
+  assert.deepEqual([state.save.freeBalloons, state.save.balloons], [false, true]);
+  settings().onChange({ calm: true });
+  assert.equal(state.save.calm, true);
 });

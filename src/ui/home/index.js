@@ -94,7 +94,7 @@ export function createHome(parent, callbacks) {
   }
 
   function draw() {
-    const { islands, last, updateReady } = callbacks.getState();
+    const { islands, free: freeIslands, last, updateReady } = callbacks.getState();
     const play = el('button', { class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => callbacks.onPlay(last, false) }, [
       icon('play', 'home'),
       el('span', { class: 'home-play-text' }, [
@@ -107,9 +107,14 @@ export function createHome(parent, callbacks) {
       class: 'home-sun', 'data-key': 'pip', 'aria-label': t('home.pip'), onClick: () => callbacks.onSfx('heart'),
     }, [pipEmblem()]);
     const room = el('div', { class: 'home-room' });
-    // The free island of the island that Play opens, beside it.
-    const free = islands[last] ? el('button', { class: 'btn home-free', 'data-key': 'free', onClick: () => callbacks.onPlay(last, true) }, [
+    // The free island of the island that Play opens, beside it: there after the first evening.
+    const offered = freeIslands?.[last];
+    const free = offered ? el('button', {
+      class: 'btn home-free', 'data-key': 'free', onClick: () => callbacks.onPlay(last, true),
+      ...(offered === 'new' ? { 'aria-label': t('home.freeNew') } : {}),
+    }, [
       freePicture(), el('span', { text: t('home.free') }),
+      ...(offered === 'new' ? [el('small', { class: 'home-new', 'aria-hidden': 'true', text: t('home.empty') })] : []),
     ]) : null;
     const actions = [
       el('div', { class: 'home-row' }, [play, ...(free ? [free] : [])]),

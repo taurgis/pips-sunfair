@@ -92,13 +92,16 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
      * other islands, and of this one its photos and whatever was not changed here.
      *
      * @param {number} n which of the three
-     * @param {Partial<import('../contracts.js').IslandSave>} patch a new island needs `park`
+     * @param {Partial<import('../contracts.js').IslandSave>
+     *   |((now: import('../contracts.js').IslandSave|null) => Partial<import('../contracts.js').IslandSave>)} what
+     *   a new island needs `park`. A function is asked with the island as it is stored at this moment
      */
-    island(n, patch) {
+    island(n, what) {
       const before = save.islands[n];
       const tookOver = catchUp();
       if (tookOver) takeOver();
       const now = save.islands[n];
+      const patch = typeof what === 'function' ? what(now) : what;
       const changed = tookOver && now
         ? mergeIsland(before, { ...NEW_ISLAND, ...before, ...patch }, now)
         : { ...NEW_ISLAND, ...now, ...patch };

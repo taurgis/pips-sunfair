@@ -106,7 +106,8 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
         happy: score.happy,
         visitors: score.visitors,
         hearts: result.hearts,
-        next: next ? { area: next.name, left: next.hearts - state.hearts } : null,
+        // On the free island nothing has to be earned, and the clouds over later areas stay.
+        next: next && !desk.island.free ? { area: next.name, left: next.hearts - state.hearts } : null,
         opens: result.opens,
         letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
       };

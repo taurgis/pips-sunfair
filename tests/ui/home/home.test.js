@@ -46,7 +46,7 @@ test('the first visit: Play, three new islands with a face each, and no free isl
 });
 
 test('later: Play opens the last island, which is marked, and its free island is beside it', () => {
-  const ui = setUp({ islands: [false, true, false], last: 1 });
+  const ui = setUp({ islands: [false, true, false], free: [null, 'seen', null], last: 1 });
   ui.home.open();
   assert.equal(ui.texts(ui.find('play')), 'Play Island 2');
   assert.equal(ui.find('island-2').getAttribute('aria-current'), 'true');
@@ -82,9 +82,22 @@ test('a changed save shows after refresh, and only while the screen is up', () =
   ui.home.refresh();
   assert.equal(ui.find('play'), null);
   ui.home.open();
-  Object.assign(ui.save, { islands: [true, false, false] });
+  Object.assign(ui.save, { islands: [true, false, false], free: ['new', null, null] });
   ui.home.refresh();
   assert.ok(ui.find('free'));
+});
+
+test('the free island comes after the first evening, and says that it is new until it was visited', () => {
+  const ui = setUp({ islands: [true, true, false], free: [null, 'seen', null] });
+  ui.home.open();
+  assert.equal(ui.find('free'), null, 'the first day of island 1 is not over');
+  Object.assign(ui.save, { free: ['new', 'seen', null] });
+  ui.home.refresh();
+  assert.equal(ui.find('free').getAttribute('aria-label'), 'Free island, new');
+  assert.equal(ui.texts(ui.find('free')), 'Free island New');
+  Object.assign(ui.save, { last: 1 });
+  ui.home.refresh();
+  assert.equal(ui.texts(ui.find('free')), 'Free island');
 });
 
 test('a live park is seen through the screen, until the screen closes', () => {

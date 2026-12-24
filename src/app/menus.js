@@ -8,6 +8,7 @@ import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
+import { freeOpen } from './islands.js';
 
 /** The screens as they are; a test passes its own, so that it needs no page. */
 const SCREENS = { createHome, createPrompts, createSettings };
@@ -117,7 +118,7 @@ export function createMenus({
   const home = screens.createHome(root, {
     getState() {
       const { islands, last, muted, soundChosen } = state().save;
-      return { islands: islands.map(Boolean), last, muted, soundChosen, updateReady };
+      return { islands: islands.map(Boolean), free: islands.map(freeOpen), last, muted, soundChosen, updateReady };
     },
     ...(pictures ? { picture: pictures.of } : {}),
     onPlay(island, free) {
@@ -133,9 +134,16 @@ export function createMenus({
     onLayer: back.push,
   });
 
+  /** The free island has a balloon switch of its own, off until it is turned on: it is the switch on that island. */
+  const onFree = () => playing() && Boolean(played?.free);
+
   const settings = screens.createSettings(root, {
-    getSave: () => state().save,
-    onChange: choose,
+    getSave: () => (onFree() ? { ...state().save, balloons: state().save.freeBalloons === true } : state().save),
+    onChange(patch) {
+      if (!onFree() || !('balloons' in patch)) return choose(patch);
+      const { balloons, ...rest } = patch;
+      return choose({ ...rest, freeBalloons: balloons });
+    },
     onReset() {
       state().replace(resetProgress(state().save));
       pictures?.forget();

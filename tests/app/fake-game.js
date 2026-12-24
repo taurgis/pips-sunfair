@@ -25,7 +25,7 @@ export const settle = () => new Promise((resolve) => {
   setImmediate(resolve);
 });
 
-export function openGame({ screenWidth = 375, rest = null, readAloud = null } = {}) {
+export function openGame({ screenWidth = 375, rest = null, readAloud = null, onParkLeft = undefined } = {}) {
   const browser = installBrowser();
   Object.assign(browser.window, { innerWidth: screenWidth, innerHeight: 667 });
   const calls = { ui: [], view: [], audio: [], fingers: [], album: [] };
@@ -81,6 +81,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null } = 
     onHome: () => { home += 1; },
     onSettings() {},
     playTime: { add: () => false, dayDone: () => rest },
+    onParkLeft,
     screens,
   });
 

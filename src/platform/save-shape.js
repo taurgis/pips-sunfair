@@ -105,6 +105,10 @@ function photo(input) {
 /** Where the sun stood over a park, to the tick; left out at eight in the morning, and when it is nonsense. */
 const standing = (input, name) => (count(input[name], 1200) ? { [name]: count(input[name], 1200) } : {});
 
+/** Parks that are put by until they can be read, and what stood in their place (app/islands.js). */
+const PUT_BY = ['unread', 'spare', 'freeUnread', 'freeSpare'];
+const putBy = (input) => Object.fromEntries(PUT_BY.filter((name) => parkText(input[name])).map((name) => [name, input[name]]));
+
 /** @returns {import('../contracts.js').IslandSave|null} null: this island is still empty */
 function island(input) {
   if (!isObject(input)) return null;
@@ -122,7 +126,8 @@ function island(input) {
     face: count(input.face, 99),
     ...standing(input, 'sun'),
     ...standing(input, 'freeSun'),
-  }, ['sun', 'freeSun']);
+    ...putBy(input),
+  }, ['sun', 'freeSun', ...PUT_BY]);
 }
 
 /** @returns {Save} a new object each time, so that nobody changes another's */

@@ -14,7 +14,7 @@ import * as rails from './train.js';
 export { MOST_RIDES } from './build.js';
 export { packPark, readPark } from './pack.js';
 export { trainsCome } from './train.js';
-export { newState } from './state.js';
+export { everything, newState } from './state.js';
 export { standingWild } from './wild.js';
 
 /** @typedef {import('../../contracts.js').Answer} Answer */

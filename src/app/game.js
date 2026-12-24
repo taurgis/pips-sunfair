@@ -286,7 +286,7 @@ export function createGame({
     if (!isOpen || looking) return;
     visit.keep();
     // How the park looks, for the start screen to show. Nothing is drawn unless somebody asks for it.
-    if (desk.plan && !past.active) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
+    if (desk.plan && !past.active && !desk.island.free) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
   }
 
   return {

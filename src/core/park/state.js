@@ -14,11 +14,19 @@ export function newState(island = /** @type {import('../../contracts.js').Island
     island, day: 1, open: ['meadow'], rides: [], things: [], paths: new Map(),
     hearts: 0, counted: 0, cart: FIRST_CART, known: [...FIRST_RIDES], kind: 'plain', wishes: {},
   });
-  if (island !== 'free') return state;
-  // The free island has everything from the start: every area of this version, its giants awake, no cart.
+  return island === 'free' ? everything(state) : state;
+}
+
+/**
+ * The free island has everything: every ride there is, every area of this version with its giant awake, and no cart.
+ * Also given to one that was saved before a ride or an area came. Only what was under clouds gets something new.
+ * @param {import('../../contracts.js').ParkState} state
+ */
+export function everything(state) {
   state.cart = 0;
-  state.known = Object.values(RIDES).filter((spec) => !spec.giant).map((spec) => spec.kind);
-  const world = worldOf(island);
-  for (const area of VERSION_AREAS) openArea(state, world, area, 0, nextId(state));
+  const rides = Object.values(RIDES).filter((spec) => !spec.giant).map((spec) => spec.kind);
+  state.known = [...new Set([...state.known, ...rides])];
+  const world = worldOf(state.island);
+  for (const area of VERSION_AREAS) if (!state.open.includes(area)) openArea(state, world, area, 0, nextId(state));
   return state;
 }
