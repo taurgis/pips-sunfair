@@ -1,0 +1,171 @@
+/** @file Changing what stands there: moving, taking away, paths, paint and themes, and opening an area. */
+import { AREAS, RIDES, THINGS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { N, TILES, inIsland, xyOf } from '../../shared/iso.js';
+import { openArea } from './areas.js';
+import { no } from './build.js';
+import { balance } from './friends.js';
+import { gridOf } from './grid.js';
+import { layPath, liftPath } from './paths.js';
+import { rideAt, rideNear, thingNear, whyNot } from './place.js';
+import { beside, liveRides, liveThings, nextId, rideTiles } from './stays.js';
+import { wayTo } from './ways.js';
+
+const done = (more = {}) => ({ ok: /** @type {const} */ (true), made: /** @type {number[]} */ ([]), ways: /** @type {number[]} */ ([]), ...more });
+
+/** The ride or thing with this number that is there now, and the list that it is in. */
+function find(draft, id) {
+  for (const list of [draft.rides, draft.things]) {
+    const i = list.findIndex((stay) => stay.id === id && stay.until === undefined);
+    if (i >= 0) return { list, i, stay: list[i] };
+  }
+  return null;
+}
+
+/** The same track, `dx` and `dy` tiles further. */
+function shift(track, dx, dy) {
+  return {
+    ...track,
+    points: track.points.map((value, i) => value + 16 * [dx, dy, 0][i % 3]),
+    low: track.low.map((tile) => tile + dy * N + dx),
+  };
+}
+
+/** The nearest place for a coaster as a whole: its track moves along with its station. */
+function coasterNear(grid, net, ride, px, py) {
+  const { w, h } = RIDES[ride.kind];
+  const offsets = [];
+  for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) offsets.push([a, b]);
+  offsets.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]));
+  for (const [a, b] of offsets) {
+    const [x, y] = [Math.round(px - w / 2) + a, Math.round(py - h / 2) + b];
+    const [dx, dy] = [x - ride.x, y - ride.y];
+    const inside = ride.track.low.every((tile) => inIsland((tile % N) + dx, Math.floor(tile / N) + dy));
+    const track = inside ? shift(ride.track, dx, dy) : null;
+    const found = track && rideAt(grid, net, ride.kind, x, y, track.low);
+    if (found) return { ...found, track };
+  }
+  return null;
+}
+
+export function move({ draft, world }, { id, x, y }, at) {
+  const found = find(draft, id);
+  if (!found || RIDES[found.stay.kind]?.giant) return no('no-room');
+  const { list, i, stay } = found;
+  const isRide = list === draft.rides;
+  const grid = gridOf(draft, world, id);
+  const net = grid.network();
+  let place;
+  if (!isRide) place = thingNear(grid, net, stay.kind, x, y);
+  else place = stay.track ? coasterNear(grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
+  if (!place) return no(whyNot(grid, stay.kind, x, y));
+  const { ways, ...where } = place;
+  const size = RIDES[stay.kind] ?? { w: 1, h: THINGS[stay.kind].friend ? 2 : 1 };
+  const corner = isRide ? [where.x, where.y] : xyOf(where.tile);
+  const lot = { x: corner[0], y: corner[1], w: size.w, h: size.h };
+  if (isRide ? where.x === stay.x && where.y === stay.y : where.tile === stay.tile) return done({ made: [stay.id], lot, same: true });
+  const moved = { ...stay, ...where };
+  if (stay.opens >= at) list[i] = moved;
+  else {
+    moved.id = nextId(draft);
+    moved.opens = at;
+    list[i] = { ...stay, until: at };
+    list.push(moved);
+  }
+  for (const tile of ways) layPath(draft.paths, tile, at);
+  return done({ made: [moved.id], ways, lot });
+}
+
+export function remove({ draft }, { id }, at) {
+  const found = find(draft, id);
+  if (!found || RIDES[found.stay.kind]?.giant) return no('no-room');
+  const { list, i, stay } = found;
+  if (stay.opens >= at) list.splice(i, 1);
+  else list[i] = { ...stay, until: at };
+  if (list === draft.rides && draft.island === 'home') draft.cart += 1;
+  balance(draft, at);
+  return done();
+}
+
+/** A line that a finger drew. What does not touch the paths grows the last bit by itself. */
+export function path({ draft, world }, { tiles }, at) {
+  const grid = gridOf(draft, world);
+  const wanted = [...new Set(tiles)].filter((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILES);
+  const fresh = wanted.filter((tile) => !grid.path[tile] && grid.walk(tile));
+  if (!fresh.length) {
+    if (wanted.some((tile) => grid.path[tile])) return done({ same: true });
+    return no(grid.closed(wanted[0] ?? -1) ?? 'no-room');
+  }
+  for (const tile of fresh) grid.path[tile] = 1;
+  const net = grid.network();
+  const grown = [];
+  const lost = new Set(fresh.filter((tile) => !net[tile]));
+  while (lost.size) {
+    // One piece of the line that does not reach the gate.
+    const piece = [lost.values().next().value];
+    lost.delete(piece[0]);
+    for (let i = 0; i < piece.length; i++) {
+      for (const next of beside(piece[i])) if (lost.delete(next)) piece.push(next);
+    }
+    const way = wayTo(grid, net, piece, new Set());
+    if (!way) for (const tile of piece) grid.path[tile] = 0;
+    else {
+      for (const tile of way) if (!grid.path[tile]) grown.push(tile);
+      for (const tile of [...way, ...piece]) {
+        grid.path[tile] = 1;
+        net[tile] = 1;
+      }
+    }
+  }
+  const laid = [...fresh.filter((tile) => grid.path[tile]), ...grown];
+  if (!laid.length) return no('no-room');
+  for (const tile of laid) layPath(draft.paths, tile, at);
+  return done({ ways: grown });
+}
+
+export function unpath({ draft, world }, { tiles }, at) {
+  const own = [...new Set(tiles)].filter((tile) => draft.paths.has(tile) && draft.paths.get(tile).until === undefined);
+  if (!own.length) return no(tiles.some((tile) => world.road[tile]) ? 'last-road' : 'no-room');
+  // What needs a path: the row under every ride, and the gate of every stall and of what stands beside a path.
+  const needed = [
+    ...liveRides(draft).flatMap((ride) => rideTiles(ride.kind, ride.x, ride.y).row),
+    ...liveThings(draft).filter((thing) => thing.gate !== undefined).map((thing) => thing.gate),
+  ];
+  if (own.some((tile) => needed.includes(tile) && !world.road[tile])) return no('last-road');
+  for (const tile of own) liftPath(draft.paths, tile, at);
+  const net = gridOf(draft, world).network();
+  if (!needed.every((tile) => net[tile])) return no('last-road');
+  // A piece of path that leads nowhere any more becomes grass as well.
+  for (const [tile, stay] of [...draft.paths]) if (stay.until === undefined && !net[tile]) liftPath(draft.paths, tile, at);
+  return done();
+}
+
+export function paint({ draft }, { id, paint: row }) {
+  const found = find(draft, id);
+  if (!found || !Number.isInteger(row) || row < 0 || row > 255) return no('no-room');
+  found.list[found.i] = { ...found.stay, paint: row };
+  return done();
+}
+
+export function theme({ draft }, { id, theme: name }) {
+  if (id === undefined) {
+    if (name === null) delete draft.theme;
+    else draft.theme = name;
+    return done();
+  }
+  const found = find(draft, id);
+  if (!found) return no('no-room');
+  const dressed = { ...found.stay };
+  if (name === null) delete dressed.theme;
+  else dressed.theme = name;
+  found.list[found.i] = dressed;
+  return done();
+}
+
+/** The clouds over an area blow away. Only when the hearts are enough, and only on the island of the game. */
+export function open({ draft, world }, { area }, at) {
+  const facts = AREAS.find((other) => other.name === area);
+  if (!facts || !VERSION_AREAS.includes(area) || draft.open.includes(area) || draft.hearts < facts.hearts) return no('clouds');
+  const { giant, ways } = openArea(draft, world, area, at, nextId(draft));
+  balance(draft, at);
+  return done({ made: giant ? [giant.id] : [], ways });
+}

@@ -1,0 +1,127 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPark, packPark, readPark } from '../../../src/core/park/index.js';
+import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
+import { N } from '../../../src/shared/iso.js';
+import { chance, lowTrackState, newState, randomAsk, richState, sketchPark } from './parks.js';
+
+const PARKS = 100;
+const STEPS = 100;
+
+/** Every stretch of the day on every tile: nothing may be in two things at once, and no low track over a path. */
+function overlap({ state, world }) {
+  const tiles = new Map();
+  const add = (tile, from, until, what) => {
+    for (const [a, b, other] of tiles.get(tile) ?? []) if (from < b && a < until) return `${what} in ${other} at tile ${tile}`;
+    tiles.set(tile, [...(tiles.get(tile) ?? []), [from, until, what]]);
+    return world.road[tile] && what !== 'path' ? `${what} on a road at ${tile}` : null;
+  };
+  for (const [tile, stay] of state.paths) {
+    for (const [from, until] of [...(stay.before ?? []), [stay.opens, stay.until ?? 1201]]) {
+      const wrong = add(tile, from, until, 'path');
+      if (wrong) return wrong;
+    }
+  }
+  for (const stay of [...state.rides, ...state.things]) {
+    const spec = RIDES[stay.kind];
+    const covered = [];
+    if (!spec) covered.push(stay.tile, ...(THINGS[stay.kind].friend ? [stay.front] : []));
+    else for (let v = 0; v < spec.h; v++) for (let u = 0; u < spec.w; u++) covered.push((stay.y + v) * N + stay.x + u);
+    const low = (stay.track?.low ?? []).filter((tile) => !covered.includes(tile));
+    for (const tile of [...covered, ...low]) {
+      const wrong = add(tile, stay.opens, stay.until ?? 1201, `${stay.kind} ${stay.id}`);
+      if (wrong) return wrong;
+    }
+  }
+  return null;
+}
+
+/** Every ride and stall that is there now can be reached from the gate. */
+function unreached({ state, world }) {
+  const path = (tile) => state.paths.get(tile)?.until === undefined && state.paths.has(tile)
+    || world.road[tile] && state.open.includes(world.areas[world.area[tile]].name);
+  const seen = new Set(world.gates);
+  for (const tile of seen) for (const next of [tile + 1, tile - 1, tile + N, tile - N]) if (path(next)) seen.add(next);
+  for (const ride of state.rides.filter((r) => r.until === undefined)) {
+    const { w, h } = RIDES[ride.kind];
+    for (let u = 0; u < w; u++) if (!seen.has((ride.y + h) * N + ride.x + u)) return `the way to ${ride.kind} ${ride.id}`;
+  }
+  const lost = state.things.find((thing) => thing.until === undefined && thing.gate !== undefined && !seen.has(thing.gate));
+  return lost ? `the way to ${lost.kind} ${lost.id}` : null;
+}
+
+function benchHolds(park) {
+  const { all } = park.friends();
+  const busy = park.state.things.filter((t) => t.until === undefined && !t.shut && THINGS[t.kind].friend).length;
+  return park.state.island !== 'home' || busy <= all;
+}
+
+test(`${PARKS * STEPS} asks and undos on ${PARKS} parks`, () => {
+  let asks = 0;
+  let done = 0;
+  let undone = 0;
+  let spent = 0;
+  for (let n = 0; n < PARKS; n++) {
+    const pick = chance(n);
+    let start = n % 4 === 0 ? newState() : richState();
+    if (n % 10 === 9) start = newState('free');
+    if (n % 10 === 7) start = lowTrackState();
+    const park = createPark(n % 10 === 8 ? sketchPark().state : start);
+    const stack = [];
+    let t = 0;
+    for (let step = 0; step < STEPS; step++) {
+      if (!pick(6)) {
+        if (!park.undo()) continue;
+        undone++;
+        assert.equal(packPark(park.state), stack.pop(), `park ${n}, step ${step}: undo`);
+        continue;
+      }
+      t = Math.min(1200, t + pick(30));
+      const what = /** @type {any} */ (randomAsk(park, pick));
+      const before = packPark(park.state);
+      const began = process.cpuUsage();
+      const could = park.can(what);
+      const answer = park.ask(what, t);
+      const used = process.cpuUsage(began);
+      spent += used.user + used.system;
+      asks++;
+      assert.equal(could.ok, answer.ok, `park ${n}, step ${step}: can and ask, ${JSON.stringify(what)}`);
+      if (!answer.ok) {
+        assert.equal(packPark(park.state), before, `park ${n}, step ${step}: a refusal changes nothing`);
+        continue;
+      }
+      done++;
+      // A move to where it stands already changes nothing, and is no step to undo.
+      if (packPark(park.state) !== before) stack.push(before);
+      else if (what.do !== 'move' && what.do !== 'path') stack.push(before);
+      const where = `park ${n}, step ${step}, ${JSON.stringify(what)}`;
+      assert.equal(overlap(park), null, where);
+      assert.equal(unreached(park), null, where);
+      assert.ok(benchHolds(park), `${where}: more stalls open than friends`);
+    }
+    const text = packPark(park.state);
+    assert.equal(packPark(readPark(text)), text, `park ${n}: comes back the same`);
+    assert.deepEqual(createPark(readPark(text)).dayInput(), park.dayInput(), `park ${n}: and gives the same day`);
+  }
+  assert.ok(done > 2500 && undone > 500, `${done} done, ${undone} undone`);
+  // can and ask together, processor time. Only here: GitHub's machines are slower and busier.
+  if (!process.env.CI) assert.ok(spent / 1000 / asks < 8, `${spent / 1000 / asks} ms for can and ask`);
+});
+
+test('the sun let go anywhere keeps the park whole', () => {
+  for (let n = 0; n < 30; n++) {
+    const pick = chance(1000 + n);
+    const park = createPark([richState(), sketchPark().state, lowTrackState()][n % 3]);
+    for (let step = 0; step < 80; step++) {
+      const t = pick(1201);
+      if (!pick(8)) park.undo();
+      else if (!pick(5)) park.turnedTo(t);
+      else park.ask(/** @type {any} */ (randomAsk(park, pick)), t);
+      const where = `park ${n}, step ${step}`;
+      assert.equal(overlap(park), null, where);
+      assert.equal(unreached(park), null, where);
+    }
+    const text = packPark(park.state);
+    assert.equal(packPark(readPark(text)), text);
+  }
+});

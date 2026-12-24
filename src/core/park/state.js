@@ -1,28 +1,24 @@
-/** @file A new park, its short text, and copies of it. A stand-in until package BD. */
+/** @file A new park. */
+import { RIDES, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { worldOf } from '../world/index.js';
+import { openArea } from './areas.js';
+import { nextId } from './stays.js';
+
+/** The rides of the cart on the first day, and how many it holds then. */
+const FIRST_RIDES = ['carousel', 'caterpillar-train', 'teacups'];
+const FIRST_CART = 3;
 
 /** @returns {import('../../contracts.js').ParkState} */
 export function newState(island = /** @type {import('../../contracts.js').IslandName} */ ('home')) {
-  return {
+  const state = /** @type {import('../../contracts.js').ParkState} */ ({
     island, day: 1, open: ['meadow'], rides: [], things: [], paths: new Map(),
-    hearts: 0, counted: 0, cart: 3, known: ['carousel'], kind: 'plain', wishes: {},
-  };
+    hearts: 0, counted: 0, cart: FIRST_CART, known: [...FIRST_RIDES], kind: 'plain', wishes: {},
+  });
+  if (island !== 'free') return state;
+  // The free island has everything from the start: every area of this version, its giants awake, no cart.
+  state.cart = 0;
+  state.known = Object.values(RIDES).filter((spec) => !spec.giant).map((spec) => spec.kind);
+  const world = worldOf(island);
+  for (const area of VERSION_AREAS) openArea(state, world, area, 0, nextId(state));
+  return state;
 }
-
-/** @param {import('../../contracts.js').ParkState} state */
-export function packPark(state) {
-  return JSON.stringify({ v: 1, ...state, paths: [...state.paths] });
-}
-
-/** @returns {import('../../contracts.js').ParkState|null} null for nonsense */
-export function readPark(text) {
-  try {
-    const data = JSON.parse(text);
-    if (data?.v !== 1 || !Array.isArray(data.rides) || !Array.isArray(data.things) || !Array.isArray(data.paths)) return null;
-    const { v: _v, paths, ...rest } = data;
-    return { ...newState(rest.island), ...rest, paths: new Map(paths) };
-  } catch {
-    return null;
-  }
-}
-
-export const copyState = (state) => readPark(packPark(state));
