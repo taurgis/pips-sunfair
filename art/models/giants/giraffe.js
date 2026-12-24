@@ -18,6 +18,7 @@ const sliding = (p) =>
   });
 
 export default giant('giraffe', giraffe, {
+  fine: 6,
   scale: 3.4,
   turn: 0.35,
   way: 'slide',

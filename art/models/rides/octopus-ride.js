@@ -49,6 +49,7 @@ function still() {
 
 export default {
   name: 'octopus-ride',
+  ride: { big: 6 },
   set: 'beach',
   sketch: true,
   casts: true,

@@ -11,6 +11,7 @@ const make = () =>
 
 export default {
   name: 'castle',
+  ride: { keep: 200 },
   set: 'common',
   sketch: true,
   frames: { e: make },

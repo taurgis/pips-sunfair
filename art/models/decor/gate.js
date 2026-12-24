@@ -26,6 +26,7 @@ const make = () =>
 
 export default {
   name: 'gate',
+  ride: { big: 6, keep: 900 },
   set: 'common',
   sketch: true,
   casts: true,

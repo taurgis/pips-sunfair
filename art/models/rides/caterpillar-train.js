@@ -103,6 +103,7 @@ function still() {
 
 export default {
   name: 'caterpillar-train',
+  ride: { big: 6 },
   set: 'meadow',
   sketch: true,
   casts: true,

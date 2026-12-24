@@ -32,6 +32,8 @@ One unit is one tile, about 1.2 m. `y` is up and the model stands on 0. It looks
 | `frames` | Name to a function that gives a Three.js object. `e` stands still; a round is `turns(n, make)`, names `0` to `n-1` |
 | `casts` | A large thing: 13 baked shadows. Small things do without |
 | `outline: false` | A body or a part that moves: nobody has to walk round it |
+| `shapes` | Name to a function, as `frames`: what the ride sees. Without it, one shape of what stands still. See below |
+| `ride: { big, keep }` | How fine that shape is: `big` times the triangles of a small thing (rides 6, giants 9), and `keep` at least |
 
 A part that keeps its shape while it moves (a car, a boat, a gondola) is **a model of its own** in 16 directions (`directions(make)`), and the still picture is made without it.
 
@@ -53,12 +55,17 @@ Everything comes from `art/kit/index.js`: `box`, `cyl`, `cone`, `ball`, `nub`, `
 
 The points for a theme are read from the frame `e` and belong on what stands still: every ride, stall, lamp, tree, gate and station has some. A marker moves with the part that it is put into.
 
+## The shape for the ride
+The bake also writes `<name>.shape.bin`: the same model with fewer triangles in three sizes, with the same numbers of colours (`ShapeHead` in the contract). A model that needs more than one shape lists them in `shapes`: a part that moves by itself, a body that sits and stands. A mesh with `userData.part = n` is a part that the ride can move alone, such as a foot.
+
 ## Baking and looking
 ```bash
-npm run bake spout          # writes art/baked/common/spout.png and .json: commit them with the model
-npm run bake -- --check     # is every picture up to date? CI runs this
+npm run bake spout          # writes art/baked/common/spout.png, .json and .shape.bin: commit them with the model
+npm run bake -- --check     # is everything baked up to date? CI runs this
 npm run dev                 # packs the sheets and starts the game
 ```
+With `npm run dev` running, open **`/tools/gallery.html`** and pick the model. It shows it large from four sides, as the ride shows it (drag to turn), and all its frames, floor and shadows, with the memory and triangles that it takes. Look in grey too. Switch on the points to see where a theme hangs things and where a hat goes, and the loud colours: what does not turn loud keeps its colour under paint and themes. "Old beside new" shows the pictures of the first pixel park beside ours.
+
 A picture has no colours of its own: red is the number of a colour, green how it takes light, blue how near it is (`BakedModel` in `src/contracts/picture.js`). `npm test` adds up the memory of each set ([`architecture.md`](architecture.md) section 8).
 
 ## How to make a ride

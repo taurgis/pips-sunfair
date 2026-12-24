@@ -26,6 +26,7 @@ function make() {
 
 export default {
   name: 'arch',
+  ride: { big: 6 },
   set: 'common',
   sketch: true,
   casts: true,

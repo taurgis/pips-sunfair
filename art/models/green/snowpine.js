@@ -6,6 +6,7 @@ const make = () => mesh(pine(1));
 
 export default {
   name: 'snowpine',
+  ride: { keep: 200 },
   set: 'common',
   sketch: true,
   casts: true,

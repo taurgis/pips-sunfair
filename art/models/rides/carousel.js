@@ -86,6 +86,7 @@ function still() {
 
 export default {
   name: 'carousel',
+  ride: { big: 6 },
   set: 'meadow',
   sketch: true,
   casts: true,

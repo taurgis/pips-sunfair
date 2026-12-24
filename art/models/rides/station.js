@@ -20,6 +20,7 @@ function build() {
 
 export default {
   name: 'station',
+  ride: { big: 6 },
   set: 'coaster',
   sketch: true,
   casts: true,

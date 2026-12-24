@@ -89,6 +89,7 @@ function still() {
 
 export default {
   name: 'swan-pond',
+  ride: { big: 6 },
   set: 'garden',
   sketch: true,
   casts: true,

@@ -16,6 +16,7 @@ function make() {
 
 export default {
   name: 'lighthouse',
+  ride: { big: 6, keep: 900 },
   set: 'common',
   sketch: true,
   casts: true,

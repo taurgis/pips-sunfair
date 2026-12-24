@@ -50,6 +50,7 @@ function still() {
 
 export default {
   name: 'giraffe-slide',
+  ride: { big: 6 },
   set: 'garden',
   sketch: true,
   casts: true,

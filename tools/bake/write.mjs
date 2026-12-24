@@ -17,9 +17,10 @@ const text = (json) => {
 
 /** @returns the size of the strip */
 export function write(model) {
-  const { json, png, size } = bake(model);
+  const { json, png, shape, size } = bake(model);
   mkdirSync(folder(model), { recursive: true });
   writeFileSync(`${folder(model)}/${model.name}.png`, png);
+  if (shape) writeFileSync(`${folder(model)}/${model.name}.shape.bin`, shape);
   writeFileSync(`${folder(model)}/${model.name}.json`, text(json));
   return size;
 }

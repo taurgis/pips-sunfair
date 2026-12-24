@@ -75,6 +75,7 @@ function still() {
 
 export default {
   name: 'swing-boat',
+  ride: { big: 6 },
   set: 'beach',
   sketch: true,
   casts: true,

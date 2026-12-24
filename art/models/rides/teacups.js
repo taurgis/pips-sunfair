@@ -78,6 +78,7 @@ function still() {
 
 export default {
   name: 'teacups',
+  ride: { big: 6 },
   set: 'meadow',
   sketch: true,
   casts: true,

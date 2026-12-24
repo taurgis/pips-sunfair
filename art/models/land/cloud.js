@@ -13,6 +13,7 @@ const make = () =>
 
 export default {
   name: 'cloud',
+  ride: { big: 0.5 },
   set: 'common',
   sketch: true,
   frames: { e: make },

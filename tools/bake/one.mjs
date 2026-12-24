@@ -6,6 +6,7 @@ import { ROOT } from './models.mjs';
 import { picture, project } from './picture.mjs';
 import { encode } from './png.mjs';
 import { closed, cover, hangOf, headOf, isInside, lampsOf, seatsOf } from './points.mjs';
+import { shapeFile, shapeOf } from './shapes.mjs';
 import { shadow } from './shadow.mjs';
 import { crop, strip } from './strip.mjs';
 import { FLOOR, takeApart } from './triangles.mjs';
@@ -25,7 +26,9 @@ const fixed = (list, steps) => Int32Array.from(list, (v) => Math.round(v * steps
 
 function add(hash, name, mesh) {
   hash.update(name);
-  for (const part of [fixed(mesh.position, 1e4), fixed(mesh.normal, 1e2), fixed(mesh.colour, 1), mesh.slot, mesh.flags]) hash.update(part);
+  for (const part of [fixed(mesh.position, 1e4), fixed(mesh.normal, 1e2), fixed(mesh.colour, 1), mesh.slot, mesh.flags, mesh.part]) {
+    hash.update(part);
+  }
   const markers = mesh.markers.map((m) => ({ ...m, row: m.row === undefined ? undefined : 1 }));
   hash.update(JSON.stringify(markers, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)));
 }
@@ -34,10 +37,17 @@ const frameNames = (model) => Object.keys(model.frames);
 /** The frame in which a thing stands still. */
 const stillName = (model) => (model.frames.e ? 'e' : frameNames(model)[0]);
 
-/** Takes apart every frame and gives each to `each`; returns the number that says whether a picture is up to date. */
-function walk(model, each) {
+/** What is seen from a ride: `shapes` of the model, or what stands still. A flat drawing has no shape. */
+const shapeMakers = (model) => (model.flat ? {} : (model.shapes ?? { [stillName(model)]: model.frames[stillName(model)] }));
+
+/**
+ * Takes apart every frame and shape and gives each to `each` or `eachShape`; returns the number that says whether what
+ * was baked is up to date.
+ */
+function walk(model, each, eachShape = () => {}) {
   const hash = createHash('sha256').update(toolSource());
   hash.update(JSON.stringify([model.name, model.set, !!model.casts, !!model.sketch, model.outline ?? true, model.flat ?? null]));
+  hash.update(JSON.stringify(model.ride ?? null));
   for (const name of frameNames(model)) {
     const made = model.frames[name]();
     if (model.flat) {
@@ -48,6 +58,11 @@ function walk(model, each) {
     const mesh = takeApart(made);
     add(hash, name, mesh);
     each(name, mesh);
+  }
+  for (const [name, make] of Object.entries(shapeMakers(model))) {
+    const mesh = takeApart(make());
+    add(hash, `shape ${name}`, mesh);
+    eachShape(name, mesh);
   }
   return hash.digest('hex').slice(0, 16);
 }
@@ -82,8 +97,9 @@ function bakeSolid(model) {
   const about = { frames: {}, outline: [], tall: 0 };
   const seats = {}, head = {};
   const cells = new Set();
+  const shapes = {};
   let feet = [];
-  const source = walk(model, (name, mesh) => {
+  const picturesOf = (name, mesh) => {
     const screen = project(mesh);
     about.frames[name] = [0, 1, 2].map((lv) => pictures.push(crop(picture(mesh, screen, lv, { sketch: model.sketch }))) - 1);
     if (name === stillName(model)) {
@@ -96,7 +112,8 @@ function bakeSolid(model) {
     if (hat) head[name] = hat;
     for (let i = 1; i < mesh.position.length; i += 3) about.tall = Math.max(about.tall, mesh.position[i]);
     if (model.outline !== false) cover(mesh, cells);
-  });
+  };
+  const source = walk(model, picturesOf, (name, mesh) => (shapes[name] = shapeOf(mesh, model)));
   const { inside, outline } = closed(cells);
   const out = feet.find((m) => !isInside(inside, m.x, m.y));
   if (out) throw new Error(`${model.name}: the point on the ground at ${out.x.toFixed(2)}, ${out.y.toFixed(2)} is outside its outline`);
@@ -104,19 +121,19 @@ function bakeSolid(model) {
   about.tall = Math.round(about.tall * 100) / 100;
   if (Object.keys(seats).length) about.seats = seats;
   if (Object.keys(head).length) about.head = head;
-  return { pictures, about, source };
+  return { pictures, about, source, shape: shapeFile(model.name, shapes) };
 }
 
 /**
- * @returns `json`: a `BakedModel` (src/contracts/picture.js), `png`: its strip
+ * @returns `json`: a `BakedModel` (src/contracts/picture.js), `png`: its strip, `shape`: its `.shape.bin`, not for a flat drawing
  */
 export function bake(model) {
-  const { pictures, about, source } = model.flat ? bakeFlat(model) : bakeSolid(model);
+  const { pictures, about, source, shape } = model.flat ? bakeFlat(model) : bakeSolid(model);
   const { width, height, data, cuts } = strip(pictures);
   const cut = (i) => cuts[i];
   about.frames = Object.fromEntries(Object.entries(about.frames).map(([name, three]) => [name, three.map(cut)]));
   if (about.floor) about.floor = about.floor.map(cut);
   if (about.casts) about.casts = about.casts.map(cut);
   const json = { name: model.name, set: model.set, source, ...about };
-  return { json, png: encode(data, width, height), size: [width, height] };
+  return { json, png: encode(data, width, height), shape, size: [width, height] };
 }

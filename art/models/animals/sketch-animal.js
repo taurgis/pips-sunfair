@@ -17,12 +17,16 @@ function extra(hat, top) {
   return [nub([0, 0.26, -0.17], [0.12, 0.13, 0.07], colour)];
 }
 
-/** One body at one moment of its step, 0 to 1. */
-export function visitorBody(animal, hat, step = 0, pose = 'walk') {
+/** One body at one moment of its step, 0 to 1. With `apart` each foot is a part of its own, for the ride: it makes them walk. */
+export function visitorBody(animal, hat, step = 0, pose = 'walk', apart = false) {
   const s = Math.sin(step * TAU);
   const c = Math.cos(step * TAU);
   const body = group(mesh([...animal.shape(), ...extra(hat, animal.top)]), head(0, animal.top, 0.01));
-  const feet = (at, size) => mesh(both((q) => nub(at(q), size, animal.foot)));
+  const foot = (at, size, q) => nub(at(q), size, animal.foot);
+  const feet = (at, size) =>
+    apart
+      ? group(...[1, -1].map((q, i) => Object.assign(mesh([foot(at, size, q)]), { userData: { part: i + 1 } })))
+      : mesh(both((q) => foot(at, size, q)));
   if (pose === 'sit') {
     body.position.y = -0.03;
     return group(
@@ -63,5 +67,23 @@ function framesOf(animal) {
   return frames;
 }
 
+/** For the ride: each hat standing and sitting, looking at +z. */
+function shapesOf(animal) {
+  return Object.fromEntries(
+    HATS.flatMap((_, hat) => [
+      [`${hat}.stand`, () => placed(visitorBody(animal, hat, 0.25, 'stand', true), 0, 0.82)],
+      [`${hat}.sit`, () => placed(visitorBody(animal, hat, 0, 'sit'), 0, 0.95)],
+    ]),
+  );
+}
+
 /** The model of one kind of visitor. `animal`: its `shape()`, the colour of its feet and the height of its head. */
-export const sketchAnimal = (name, animal) => ({ name, set: 'visitors', sketch: true, outline: false, animal, frames: framesOf(animal) });
+export const sketchAnimal = (name, animal) => ({
+  name,
+  set: 'visitors',
+  sketch: true,
+  outline: false,
+  animal,
+  frames: framesOf(animal),
+  shapes: shapesOf(animal),
+});

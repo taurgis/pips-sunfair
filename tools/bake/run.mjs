@@ -37,7 +37,8 @@ function leftovers() {
 function stale(name) {
   const model = models.get(name);
   const file = `${folder(model)}/${name}.json`;
-  if (!existsSync(file) || !existsSync(`${folder(model)}/${name}.png`)) return 'not baked';
+  const files = model.flat ? ['json', 'png'] : ['json', 'png', 'shape.bin'];
+  if (!files.every((end) => existsSync(`${folder(model)}/${name}.${end}`))) return 'not baked';
   return JSON.parse(readFileSync(file, 'utf8')).source === sourceOf(model) ? null : 'out of date';
 }
 

@@ -50,6 +50,7 @@ function still() {
 
 export default {
   name: 'turtle-ride',
+  ride: { big: 6 },
   set: 'forest',
   sketch: true,
   casts: true,

@@ -41,6 +41,7 @@ function make() {
 
 export default {
   name: 'mountain',
+  ride: { big: 6 },
   set: 'common',
   sketch: true,
   casts: true,

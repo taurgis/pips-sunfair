@@ -103,7 +103,7 @@ One source for the park and for the ride: `art/models/<...>.js`, made with Three
 3. **What moves is baked apart from what stands still.** A train, a boat, a gondola and a coaster car keep their shape: baked once in 16 directions, and moved over a still picture. Whole rounds as pictures cost more and move in jerks. The models taken over from the sketch still have whole rounds; the package of each ride bakes its parts apart.
 4. **Rides are baked empty,** with a point and a direction for every seat. The real visitors from the line are drawn there. So the animal that a child follows really sits in the swan.
 5. **Shadows** of small things are made by leaning the picture over; large things have 13 baked ones, one for each place of the sun.
-6. **The ride's shapes:** the same models, simplified, with the same numbers of colours, in `<name>.shape.bin`.
+6. **The ride's shapes:** the same models, simplified, with the same numbers of colours, in `<name>.shape.bin`. Three sizes each; all of the sketch's together are 2.3 MB.
 7. **`source`** in the JSON is a number made from the shapes. `npm run bake -- --check` finds a picture that is out of date, and CI runs it.
 8. **Its own files for each model.** Sheets are packed when building (`tools/pack/`, `SetSheet` in the contract), one for each set, so two packages never touch the same picture. The sets: `common` (paths, stalls, green, Pip), `visitors`, `meadow`, `garden`, `coaster`, one for each giant asleep and one awake, later one for each area.
 

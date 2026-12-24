@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sunfair: the gallery of models</title>
+    <link rel="stylesheet" href="./gallery/gallery.css" />
+  </head>
+  <body>
+    <header>
+      <label
+        >model
+        <select id="model"></select
+      ></label>
+      <label
+        >frame
+        <select id="frame"></select
+      ></label>
+      <label><input type="checkbox" id="grey" /> grey</label>
+      <label><input type="checkbox" id="points" /> points for decoration and hats</label>
+      <label><input type="checkbox" id="loud" /> roles in loud colours</label>
+      <label><input type="checkbox" id="compare" /> old beside new, all models</label>
+      <div id="legend"></div>
+      <div id="numbers"></div>
+    </header>
+    <main id="one">
+      <section>
+        <h2>Large, from four sides (drawn now, by the bake itself)</h2>
+        <div class="row" id="sides"></div>
+      </section>
+      <section id="rideBox">
+        <h2>As the ride shows it</h2>
+        <label
+          >shape
+          <select id="shape"></select
+        ></label>
+        <label
+          >size
+          <select id="size">
+            <option value="0">near</option>
+            <option value="1">middle</option>
+            <option value="2">far</option>
+          </select>
+        </label>
+        <span id="rideNumbers"></span><br />
+        <canvas id="ride" width="960" height="960"></canvas>
+      </section>
+      <section>
+        <h2>All frames, floor, shadows and sizes (as baked)</h2>
+        <label><input type="checkbox" id="play" /> play the round</label>
+        <div class="row" id="playing"></div>
+        <div class="row" id="frames"></div>
+      </section>
+    </main>
+    <main id="all" hidden></main>
+    <script type="module" src="./gallery/main.js"></script>
+  </body>
+</html>

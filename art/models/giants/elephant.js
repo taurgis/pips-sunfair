@@ -33,9 +33,10 @@ function riding(p) {
 const named = (names) => Object.fromEntries(names.map((name) => [name, () => show(POSES[name])]));
 
 export default [
-  { name: 'elephant-asleep', set: 'elephant-asleep', sketch: true, casts: true, frames: named(['s0', 's1', 's2', 's3']) },
+  { name: 'elephant-asleep', set: 'elephant-asleep', sketch: true, casts: true, ride: { big: 9 }, frames: named(['s0', 's1', 's2', 's3']) },
   {
     name: 'elephant',
+    ride: { big: 9 },
     set: 'elephant-awake',
     sketch: true,
     casts: true,

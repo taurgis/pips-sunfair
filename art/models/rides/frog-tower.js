@@ -62,6 +62,7 @@ function still() {
 
 export default {
   name: 'frog-tower',
+  ride: { big: 6 },
   set: 'forest',
   sketch: true,
   casts: true,

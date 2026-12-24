@@ -1,7 +1,7 @@
 {
   "name": "icecream",
   "set": "common",
-  "source": "f5072cdb000fd6fb",
+  "source": "bc8b8423eb25884c",
   "frames": {
     "e": [{"x":0,"y":0,"w":64,"h":84,"ax":32,"ay":74},{"x":64,"y":0,"w":34,"h":43,"ax":17,"ay":38},{"x":98,"y":0,"w":16,"h":20,"ax":8,"ay":18}]
   },

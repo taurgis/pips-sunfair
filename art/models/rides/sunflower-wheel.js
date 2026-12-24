@@ -94,6 +94,7 @@ function still() {
 
 export default {
   name: 'sunflower-wheel',
+  ride: { big: 6 },
   set: 'garden',
   sketch: true,
   casts: true,

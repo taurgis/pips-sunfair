@@ -35,10 +35,14 @@ const blueBalloon = () =>
     ),
   ]);
 
+const frames = { cone: iceCone, paper: litterPaper, brolr: redBrolly, brolb: blueBrolly, balloonr: redBalloon, balloonb: blueBalloon };
+
 export default {
   name: 'carried',
   set: 'common',
   sketch: true,
   outline: false,
-  frames: { cone: iceCone, paper: litterPaper, brolr: redBrolly, brolb: blueBrolly, balloonr: redBalloon, balloonb: blueBalloon },
+  frames,
+  // Each of them is carried beside a visitor, in the ride too.
+  shapes: frames,
 };

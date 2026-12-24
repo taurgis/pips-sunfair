@@ -6,6 +6,7 @@ const make = () => mesh(pine(0));
 
 export default {
   name: 'pine',
+  ride: { keep: 200 },
   set: 'common',
   sketch: true,
   casts: true,

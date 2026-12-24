@@ -18,6 +18,12 @@ function isFloor(object) {
   return false;
 }
 
+/** The number of the part that it belongs to, in a shape for the ride: the nearest `userData.part`, or 0. */
+function partOf(object) {
+  for (let o = object; o; o = o.parent) if (o.userData.part !== undefined) return o.userData.part;
+  return 0;
+}
+
 /** A place of a point; a skinned body is bent into its pose. */
 function point(mesh, i, out) {
   if (mesh.isSkinnedMesh) mesh.getVertexPosition(i, out);
@@ -49,6 +55,7 @@ function add(mesh, out) {
   const count = (g.index ?? g.attributes.position).count;
   const flip = mesh.matrixWorld.determinant() < 0;
   const floor = isFloor(mesh) ? FLOOR : 0;
+  const part = partOf(mesh);
   normalMatrix.getNormalMatrix(mesh.matrixWorld);
   for (let i = 0; i + 2 < count; i += 3) {
     const corners = flip ? [i, i + 2, i + 1] : [i, i + 1, i + 2];
@@ -64,6 +71,7 @@ function add(mesh, out) {
       srgb.convertLinearToSRGB();
       out.colour.push(srgb.r * 255, srgb.g * 255, srgb.b * 255);
     }
+    out.part.push(part);
     out.slot.push(s === 255 ? 0 : s);
     out.flags.push(floor | (s === 255 ? LAMP : 0));
   }
@@ -79,10 +87,10 @@ function marker(object) {
 
 /**
  * @param {THREE.Object3D} object what a frame of a model gave
- * @returns `position`, `normal`, `colour` (sRGB, 0 to 255): nine numbers for a triangle; `slot` and `flags`: one.
+ * @returns `position`, `normal`, `colour` (sRGB, 0 to 255): nine numbers for a triangle; `slot`, `flags`, `part`: one.
  */
 export function takeApart(object) {
-  const out = { position: [], normal: [], colour: [], slot: [], flags: [], markers: [] };
+  const out = { position: [], normal: [], colour: [], slot: [], flags: [], part: [], markers: [] };
   object.updateMatrixWorld(true);
   object.traverse((o) => {
     if (o.isSkinnedMesh) o.skeleton.update();
@@ -97,6 +105,7 @@ export function takeApart(object) {
     colour: Float32Array.from(out.colour),
     slot: Uint8Array.from(out.slot),
     flags: Uint8Array.from(out.flags),
+    part: Uint8Array.from(out.part),
     markers: out.markers,
   };
 }
