@@ -1,94 +1,84 @@
-/** @file The carousel: eight animals on poles. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
-import { both, cyl, donut, group, mesh, nub, striped, turns } from '../../kit/index.js';
-import { seated, deck } from './parts.js';
+/**
+ * @file The carousel (docs/rides/carousel.md). `carousel` stands still: the step, the fence with its gates, the
+ * booth, the middle with its mirrors and the flag. The floor and the roof turn: they are live parts
+ * (`carousel-deck`, `carousel-top` in carousel-turning.js), as are the horses, the chariot and the poles
+ * (art/models/rides/carousel-mounts.js). Every number comes from render/rides/carousel.js.
+ */
+import { ball, cyl, donut, footPoint, frontPoint, group, lamp, mesh, nub, postPoint, ringRim, rod, role, seat, topPoint } from '../../kit/index.js';
+import { floorDisk, roof } from './carousel-turning.js';
+import { around, booth, step } from './form.js';
+import show, { CAROUSEL } from '../../../src/render/rides/carousel.js';
+import { onRing } from '../../../src/render/rides/form.js';
+import RIDE from '../../../src/shared/catalog/rides/carousel.js';
 
 const TAU = Math.PI * 2;
+const GOLD = role('trim');
 
-function build(full) {
-  const animal = (c, d) => [
-    nub([0, 0.42, 0], [0.13, 0.13, 0.25], c),
-    nub([0, 0.62, 0.23], [0.09, 0.11, 0.13], c),
-    nub([0, 0.55, 0], [0.11, 0.05, 0.1], d),
-    ...both((q) => both((e) => cyl(0.028, 0.028, 0.24, c, [0.07 * q, 0.24, 0.14 * e], 6))),
-    cyl(0.022, 0.022, 1.5, '#ffd23e', [0, 0.75, 0], 6),
-    nub([0, 0.5, -0.26], [0.05, 0.1, 0.07], d),
-  ];
-  const n = 8,
-    top = mesh([
-      cyl(1.32, 1.36, 0.14, '#fff0cf', [0, 0.2, 0], 40),
-      donut(1.34, 0.05, '#ff6a55', [0, 0.27, 0], [Math.PI / 2, 0, 0]),
-      cyl(0.34, 0.4, 1.4, '#fff3dc', [0, 0.9, 0], 18),
-      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-        nub([Math.sin((i * TAU) / 8) * 0.38, 0.95, Math.cos((i * TAU) / 8) * 0.38], [0.09, 0.2, 0.06], i % 2 ? '#5fc4ee' : '#ffd23e'),
-      ),
-      ...striped(1.5, 0.72, 1.98, '#ff6a55', '#fff8ea', 16),
-      donut(1.44, 0.06, '#ffd23e', [0, 1.62, 0], [Math.PI / 2, 0, 0], TAU, 48),
-      ...Array.from({ length: 16 }, (_, i) =>
-        nub(
-          [Math.sin(((i + 0.5) * TAU) / 16) * 1.45, 1.55, Math.cos(((i + 0.5) * TAU) / 16) * 1.45],
-          [0.09, 0.11, 0.06],
-          i % 2 ? '#ff6a55' : '#fff8ea',
-        ),
-      ),
-      nub([0, 2.42, 0], [0.13, 0.15, 0.13], '#ffd23e'),
-    ]);
-  const beasts = Array.from({ length: n }, (_, i) =>
-    mesh(
-      animal(
-        ...[
-          ['#ffffff', '#ff8f7d'],
-          ['#c98f5a', '#5fc4ee'],
-        ][i % 2],
-      ),
-    ),
-  );
-  const place = (i, p) => {
-    const a = ((i + p * 2) * TAU) / n;
-    return [Math.sin(a) * 1.02, 0.24 + Math.sin((p * 2 + (i % 2) * 0.5) * TAU) * 0.07, Math.cos(a) * 1.02, a + Math.PI / 2];
+/** Turns a flat thing to look outward at turn `a`, at radius `r` and height `y`. */
+function outward(a, r, y, ...shapes) {
+  return shapes.map((shape) => shape.rotateY(a * TAU).translate(...[onRing(a, r)[0], y, onRing(a, r)[1]]));
+}
+
+/** The middle: a drum of mirrors and painted panels round the centre pole. It stands still. */
+function middle() {
+  const tall = CAROUSEL.boards - CAROUSEL.deck;
+  const panel = (i) => {
+    const a = (i + 0.5) / 8;
+    const mirror = i % 2 === 0;
+    return outward(a, 0.375, CAROUSEL.deck + tall * 0.55,
+      ball([0, 0, 0], [0.11, 0.3, 0.025], mirror ? '#c6eefb' : role('car1', 'light')),
+      donut(0.12, 0.014, GOLD, [0, 0, 0.005], [0, 0, 0], TAU, 20).scale(1, 2.6, 1),
+      nub([0, -0.02, 0.03], [0.03, 0.05, 0.015], mirror ? '#ffffff' : role('bloom')),
+      nub([0, 0.36, 0.02], [0.035, 0.035, 0.02], GOLD));
   };
-  const kids = full
-    ? seated(
-        n,
-        (i, p) => {
-          const [x, y, z, r] = place(i, p);
-          return [x, y + 0.54, z, r];
-        },
-        'straddle',
-      )
-    : null;
-  return {
-    g: group(deck(3, 3), top, ...beasts, ...(kids?.all ?? [])),
-    at(p) {
-      top.rotation.y = (p * TAU) / 4;
-      beasts.forEach((b, i) => {
-        const [x, y, z, r] = place(i, p);
-        b.position.set(x, y - 0.0, z);
-        b.rotation.y = r;
-      });
-      kids?.set(p);
-    },
-  };
+  return mesh([
+    cyl(0.42, 0.44, 0.1, role('base', 'dark'), [0, CAROUSEL.deck + 0.05, 0], 32),
+    cyl(0.36, 0.36, tall, role('post'), [0, CAROUSEL.deck + tall / 2, 0], 24),
+    cyl(0.41, 0.41, 0.07, GOLD, [0, CAROUSEL.deck + 0.2, 0], 32),
+    cyl(0.41, 0.41, 0.07, GOLD, [0, CAROUSEL.boards - 0.14, 0], 32),
+    cyl(0.1, 0.1, 1.1, role('post'), [0, CAROUSEL.boards + 0.45, 0], 10),
+    ...Array.from({ length: 8 }, (_, i) => panel(i)).flat(),
+  ]);
 }
 
-/** One picture of the running ride, p from 0 to 1. */
-function running(p) {
-  ride ??= build(true);
-  ride.at(p);
-  return ride.g;
-}
-let ride;
+/** The flag on the top, which stays with the wind while the roof turns under it. */
+const flag = () => mesh([
+  cyl(0.014, 0.014, 0.32, role('post'), [0, 3.06, 0], 6),
+  rod([[0.01, 3.19, 0], [0.12, 3.17, 0.02], [0.24, 3.19, -0.01]], 0.036, role('car1'), 8),
+  rod([[0.01, 3.13, 0], [0.09, 3.13, 0.015], [0.17, 3.14, 0]], 0.028, role('car1', 'dark'), 8),
+  nub([0, 3.23, 0], [0.025, 0.025, 0.025], GOLD),
+]);
 
-function still() {
-  const empty = build(false);
-  empty.at(0);
-  return empty.g;
-}
+/**
+ * The eight seats as the ride stands at rest. The park draws its riders where the show says, and reads here how
+ * they sit: astride on the horses, on the bench in the chariot.
+ */
+const seats = () => Array.from({ length: RIDE.seats }, (_, n) => {
+  const [x, y, height, turn] = show.carry(n, 0, 0);
+  return seat(x, height, y, turn, n < CAROUSEL.places - 1 ? 'straddle' : 'sit');
+});
 
-export default {
-  name: 'carousel',
-  ride: { big: 6 },
-  set: 'meadow',
-  sketch: true,
-  casts: true,
-  frames: { e: still, ...turns(12, running) },
-};
+const still = () => group(
+  ...seats(),
+  step(CAROUSEL.step),
+  around(RIDE),
+  booth(RIDE),
+  middle(),
+  flag(),
+  ringRim(CAROUSEL.roof + 0.01, CAROUSEL.boards + 0.02, 24),
+  topPoint(0, 3.25, 0, 0.3),
+  postPoint(0, 1.1, 0.42),
+  frontPoint(0, 1.0, 0.43),
+  footPoint(RIDE.w - RIDE.cx - 0.22, -RIDE.cy + 0.22),
+  ...[0.1, 0.35, 0.65, 0.9].map((a) => lamp(onRing(a, 1.2)[0], CAROUSEL.deck, onRing(a, 1.2)[1], 0.75)),
+);
+
+/** What turns is drawn live from its shape. */
+/** All faces are kept: they are few already (carousel-turning.js). */
+const live = (name, make) => ({ name, set: 'meadow', live: true, outline: false, ride: { keep: 2000 }, frames: {}, shapes: { e: make } });
+
+export default [
+  { name: 'carousel', set: 'meadow', casts: true, ride: { big: 6 }, frames: { e: still } },
+  live('carousel-deck', floorDisk),
+  live('carousel-top', roof),
+];
