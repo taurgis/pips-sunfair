@@ -121,6 +121,7 @@ The owner played the sketch and found that rides jump. Pictures can never be smo
 - **Triangles** of a running ride with all its riders: 4,500 at normal zoom, 9,000 close by, 600 far out; 45,000 in view. The Moonflower, of which there is only one, may have 6,000, 14,500 and 800. The middle size of a horse is about 200, of a visitor 300: with fewer, legs, ears and paws go.
 - **What bends** (a petal, a trunk) is a row of stiff pieces that lie over each other a little. `joins` makes them one: no ink line between them.
 - **Shadow.** The still part has its baked ones. Live parts lie flat in the shadow step, at their coarsest size, so a boat's shadow swings along.
+- **In the evening** the painter gives every ride that has live parts one warm light: round the middle of what moves on it, a little further than that reaches, full inside and falling off evenly. What is drawn there (riders, fixed parts, the ground) takes the colour that it has under a warm lamp, and light on light stops at that colour. A ride does nothing for it: `painter.live(x, y, how, paint, parts, count)` is all. Bulbs stay `lamps` and `glowing()` parts of the models, for their halo. A ride without live parts has only what its bulbs give.
 - **Coaster cars** are live too, with their slope and lean. The giants may be: what turns or bends apart (a head, an ear, the pieces of a trunk) as live parts over a still body, and the rule above holds for them.
 - **A small moving thing that is not on a ride** (a flag, a flower in the wind, a moth) may use the same way when it needs more than 8 pictures.
 
@@ -141,7 +142,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 | Step | What |
 | --- | --- |
 | 1. Shadows | Into a picture of their own. Leaned pictures and baked ones |
-| 2. Lamps | In the evening, at a quarter of the size. After step 4 every pixel that is a lamp gets a soft halo, in three drawings however many there are |
+| 2. Lamps | In the evening, at a quarter of the size: how strong the light of lamps and rides is in each place. After step 4 that place takes its colour under a warm lamp, and every pixel that is a lamp gets a soft halo, in three drawings however many there are |
 | 3. Land | One drawing: ground, sea, paths, with shadow |
 | 4. Floors, tracks, then everything that stands | Each picture knows for each of its pixels how far to the front it is, so nothing is sorted |
 | 5. Enlarged | The park is drawn at the size of its pixels and then enlarged, so a sharp screen costs no more |

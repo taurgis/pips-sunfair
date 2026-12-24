@@ -1,5 +1,6 @@
 /** @file What the live drawing keeps on the graphics chip from frame to frame, made anew when the context comes back. */
 import { createTexture } from './device.js';
+import { createList } from './instances.js';
 
 /**
  * @param {WebGL2RenderingContext} gl
@@ -35,6 +36,7 @@ export function createLiveBuffers(gl, codes, inks, ride) {
     shadows: instances([[0, 2, 0]], 2),
     pictures: instances([[0, 4, 0], [1, 4, 4], [2, 3, 8]], ride),
     empty: gl.createVertexArray(),
+    glow: createList(gl),
     pose: null, poseRows: 0, big: null, small: null,
   };
 }

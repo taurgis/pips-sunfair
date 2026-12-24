@@ -106,6 +106,15 @@ export function createLive({ gl, programs, source }) {
     return any;
   }
 
+  /** The light of a ride in the evening: round the middle of what moves on it, a little further than that reaches. */
+  function warm(ride, scale) {
+    const across = (box[0] + box[2]) / 2 / (64 * scale);
+    const height = -(box[1] + box[3]) / 2 / (HEIGHT_PX * scale);
+    const wide = ((box[2] - box[0]) * 0.58) / (32 * scale);
+    const tall = ((box[3] - box[1]) * 0.58) / (32 * scale);
+    made.glow.rows.add(ride.x + across, height, ride.y - across, wide, 0.9, tall, 0);
+  }
+
   /** The rides in view, each with its cell of the small picture, row after row. Returns the size that is needed. */
   function arrange(out) {
     placed.length = 0;
@@ -113,6 +122,7 @@ export function createLive({ gl, programs, source }) {
     for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
       if (!reach(ride, out.scale)) continue;
+      warm(ride, out.scale);
       const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
       const originY = Math.floor((ride.x + ride.y) * 16 * out.scale + 0.5);
       const x0 = Math.floor(box[0]) - 2, y0 = Math.floor(box[1]) - 2;
@@ -244,8 +254,10 @@ export function createLive({ gl, programs, source }) {
   function prepare(out) {
     drawn.quad = 0;
     drawn.shadow = 0;
+    made.glow.rows.clear();
     if (!list.count) return 0;
     const { width, height } = arrange(out);
+    made.glow.send();
     if (!placed.length) return 0;
     const filled = fill(out.scale, out.level);
     sized(width, height);
@@ -303,6 +315,8 @@ export function createLive({ gl, programs, source }) {
     get pictured() {
       return drawn.quad > 0;
     },
+    /** The light of the rides into the picture of the lamp light. The program `glow` is in use. @returns {number} drawings */
+    lights: () => (made.glow.draw() ? 1 : 0),
     /**
      * Lays the parts flat into the picture of the shadows. The program `liveShadow` is in use and was told about the camera.
      * @param {Record<string, WebGLUniformLocation>} u @param {number} x @param {number} y tiles for a tile of height
@@ -365,6 +379,7 @@ export function createLive({ gl, programs, source }) {
         gl.deleteVertexArray(array);
         gl.deleteBuffer(buffer);
       }
+      made.glow.free();
       gl.deleteVertexArray(made.empty);
       made = null;
     },

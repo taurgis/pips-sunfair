@@ -72,10 +72,10 @@ try {
     }
   }
   // Twelve rides with eight riders each, turning, drawn live in view besides the standing park.
-  for (const rides of [0, 12]) {
-    const got = await page.evaluate(async (count) => {
+  for (const [rides, at] of [[0, 500], [12, 500], [0, 1160], [12, 1160]]) {
+    const got = await page.evaluate(async ([count, tick]) => {
       const { painter } = window['park'];
-      const light = window['park'].light(500);
+      const light = window['park'].light(tick);
       const part = (model, frame, x, y, height, turn, more) => ({ model, frame, x, y, height, turn, live: true, paint: 0, ...more });
       const parts = [part('carousel', 'e', 0, 0, 0, 0)];
       for (let i = 0; i < 8; i++) parts.push(part(i % 2 ? 'duck' : 'rabbit', `${i % 3}.straddle`, 0, 0, 0.55, 0, { on: 0 }));
@@ -100,8 +100,8 @@ try {
       }
       const times = spent.slice(30).sort((a, b) => a - b);
       return { calls, middle: times[times.length >> 1], most: times[Math.floor(times.length * 0.95)], bytes: painter.stats.bytes };
-    }, rides);
-    console.log(`six times slower, zoom 0.5, ${rides} rides live: ${got.calls} drawings, middle ${got.middle.toFixed(2)} ms, `
+    }, [rides, at]);
+    console.log(`six times slower, zoom 0.5, t ${at}, ${rides} rides live: ${got.calls} drawings, middle ${got.middle.toFixed(2)} ms, `
       + `95 of 100 under ${got.most.toFixed(2)} ms, ${(got.bytes / MB).toFixed(1)} MB`);
   }
   await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 });

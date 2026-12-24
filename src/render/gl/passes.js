@@ -189,6 +189,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       use('glow');
       for (const list of layers.of('glow')) if (list.draw()) stats.calls++;
       if (extra?.glowList.draw()) stats.calls++;
+      stats.calls += live.lights();
       gl.disable(gl.BLEND);
     }
 
