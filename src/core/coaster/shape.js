@@ -144,8 +144,8 @@ function unbend(c, i, span) {
 
 /** True when the rail can be here and a little to every side: the smooth track cuts its corners. */
 function roomy(field, x, y, height) {
-  return field.clear(x, y, height) && field.clear(x + MARGIN, y, height) && field.clear(x - MARGIN, y, height)
-    && field.clear(x, y + MARGIN, height) && field.clear(x, y - MARGIN, height);
+  return field.steer(x, y, height) && field.steer(x + MARGIN, y, height) && field.steer(x - MARGIN, y, height)
+    && field.steer(x, y + MARGIN, height) && field.steer(x, y - MARGIN, height);
 }
 
 /** Pushes what lies where no rail can be towards the nearest place where it can. Gives how many places did. */

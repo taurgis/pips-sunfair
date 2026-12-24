@@ -3,8 +3,9 @@
  * stuffed, and says for each how many became a coaster, how long it took and what the others were told. Every
  * coaster is measured again against the table of its sheet, apart from the planner's own checks.
  */
-import { trackOf } from '../../src/core/coaster/index.js';
+import { followsLine, trackOf } from '../../src/core/coaster/index.js';
 import { siteOf } from '../../src/core/coaster/site.js';
+import { likeness } from '../../tests/core/coaster/likeness.mjs';
 import { broken } from '../../tests/core/coaster/table.mjs';
 import { FILLS, makePark, openTiles } from './parks.mjs';
 import { KINDS, stroke } from './strokes.mjs';
@@ -19,6 +20,11 @@ for (const [f, fill] of FILLS.entries()) {
   const times = [];
   const no = {};
   const byKind = {};
+  const far = [];
+  const worst = [];
+  let followed = 0;
+  let crossed = 0;
+  let still = 0;
   for (let i = 0; i < each; i++) {
     const kind = KINDS[i % KINDS.length];
     const line = stroke(f * each + i, tiles[i % 5], kind);
@@ -30,7 +36,16 @@ for (const [f, fill] of FILLS.entries()) {
       no[answer.why] = (no[answer.why] ?? 0) + 1;
       byKind[kind] = (byKind[kind] ?? 0) + 1;
     } else {
-      const faults = broken(answer.track, siteOf(parks[i % 5]));
+      const site = siteOf(parks[i % 5]);
+      if (followsLine(line, site)) followed++;
+      const like = likeness(line, answer.track, site);
+      far.push(...like.far);
+      if (like.far.length) worst.push(Math.max(...like.far));
+      if (like.drawn) {
+        crossed++;
+        if (like.kept) still++;
+      }
+      const faults = broken(answer.track, site);
       if (faults.length) {
         faulty++;
         console.log(`  stroke ${f * each + i} (${kind}) breaks the table: ${faults.join(', ')}`);
@@ -42,6 +57,12 @@ for (const [f, fill] of FILLS.entries()) {
   refused += lost;
   const at = (part) => times[Math.floor(part * (times.length - 1))].toFixed(0);
   console.log(`${fill.name}: ${each - lost} of ${each} became a coaster; ms median ${at(0.5)}, 95% ${at(0.95)}, worst ${at(1)}`);
+  far.sort((a, b) => a - b);
+  worst.sort((a, b) => a - b);
+  const part = (list, p) => (list.length ? list[Math.floor(p * (list.length - 1))].toFixed(1) : '-');
+  console.log(`  the shape of the line: ${followed} of ${each - lost}, a plain round: ${each - lost - followed}; `
+    + `tiles from the line: middle ${part(far, 0.5)}, 95% ${part(far, 0.95)}, largest ${part(far, 1)}, `
+    + `largest of a middle stroke ${part(worst, 0.5)}; of ${crossed} crossing lines ${still} still cross`);
   if (lost) console.log('  refused', JSON.stringify(no), JSON.stringify(byKind));
 }
 console.log(`refused ${refused} of ${each * FILLS.length}; ${faulty} of the coasters break the table`);

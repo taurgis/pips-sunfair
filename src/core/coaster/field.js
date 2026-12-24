@@ -25,7 +25,14 @@ export function makeField(site) {
   const stands = (x, y) => !near[Math.floor(y) * SIZE + Math.floor(x)]
     ?.some((s) => Math.abs(x - s.x) < s.w + FOOT && Math.abs(y - s.y) < s.h + FOOT);
   const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
-  const open = (x, y) => inside(x, y) && site.open(Math.floor(x), Math.floor(y));
+  // the ground is asked thousands of times for every try of a track: it is looked up once
+  const lands = new Uint8Array(SIZE * SIZE);
+  const paths = new Uint8Array(SIZE * SIZE);
+  for (let t = 0; t < SIZE * SIZE; t++) {
+    lands[t] = site.open(t % SIZE, Math.floor(t / SIZE)) ? 1 : 0;
+    paths[t] = site.walk(t % SIZE, Math.floor(t / SIZE)) ? 1 : 0;
+  }
+  const open = (x, y) => inside(x, y) && lands[Math.floor(y) * SIZE + Math.floor(x)] === 1;
   /** The top of what stands within reach of a track at this place, 0 for nothing. */
   const top = (x, y, more = 0) => {
     let high = 0;
@@ -34,7 +41,7 @@ export function makeField(site) {
     }
     return high;
   };
-  const walked = (u, v) => inside(u, v) && site.walk(Math.floor(u), Math.floor(v));
+  const walked = (u, v) => inside(u, v) && paths[Math.floor(v) * SIZE + Math.floor(u)] === 1;
   /** The lot of the station that is being tried: its rail runs along y + 1, the row under it is its path. */
   let home = null;
   const inRow = (x, y) => home && x >= home.x - SIDE && x < home.x + LOT_W + SIDE && y >= home.y + LOT_H && y < home.y + LOT_H + 1;
@@ -48,10 +55,25 @@ export function makeField(site) {
     const t = top(x, y);
     return Math.max(t > 0 ? t + BELOW : 0, walk(x, y) ? WALK : 0, onPlatform(x, y) ? STATION_HIGH + BELOW : 0);
   };
-  const ground = (x, y) => !(inside(x, y) && site.walk(Math.floor(x), Math.floor(y))) && stands(x, y);
+  const ground = (x, y) => !walked(x, y) && stands(x, y);
   /** True when no post can hold a track here that runs towards (hx, hy): a path, a yard or a thing under it and beside it. */
   const bare = (x, y, hx, hy) => !ground(x, y) && !ground(x - hy * 0.45, y + hx * 0.45) && !ground(x + hy * 0.45, y - hx * 0.45)
     && !(ground(x - hy * 0.85, y + hx * 0.85) && ground(x + hy * 0.85, y - hx * 0.85));
+  /** The floor without any station, looked up once for every quarter of a tile: near enough to steer by. */
+  const known = new Float32Array(16 * SIZE * SIZE).fill(-1);
+  const rough = (x, y) => {
+    const u = Math.floor(x * 4);
+    const v = Math.floor(y * 4);
+    const at = v * 4 * SIZE + u;
+    if (known[at] < 0) {
+      const t = top((u + 0.5) / 4, (v + 0.5) / 4);
+      const [cx, cy] = [(u + 0.5) / 4, (v + 0.5) / 4];
+      const low = walked(cx - RAIL_WIDE, cy - RAIL_WIDE) || walked(cx + RAIL_WIDE, cy - RAIL_WIDE)
+        || walked(cx - RAIL_WIDE, cy + RAIL_WIDE) || walked(cx + RAIL_WIDE, cy + RAIL_WIDE);
+      known[at] = Math.max(t > 0 ? t + BELOW : 0, low ? WALK : 0);
+    }
+    return known[at];
+  };
   return {
     /** @param {{ x: number, y: number }|null} lot */
     setHome(lot) {
@@ -68,5 +90,8 @@ export function makeField(site) {
     passable: (x, y, height = WALK) => open(x, y) && top(x, y, ROUNDING) <= Math.max(WALK, height) - BELOW,
     /** May the rail be here at this height. */
     clear: (x, y, height) => open(x, y) && floor(x, y) <= height + 1e-9,
+    /** `clear`, near enough for steering: the finished track is measured with `clear` itself. */
+    steer: (x, y, height) => open(x, y) && rough(x, y) <= height + 1e-9
+      && !(height < WALK && inRow(x, y)) && !(height < STATION_HIGH + BELOW && onPlatform(x, y)),
   };
 }

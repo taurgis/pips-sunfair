@@ -11,8 +11,10 @@ import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION,
 const AWAY = 14; // a round whose middle is further than this from the middle of the line is not what was drawn
 
 /** What is looked at: a quick look first, and every place with many more sizes only when that finds nothing. */
-export const COARSE = { widths: [0, 2, 5], extras: [0, 3, 8], stride: 2 }; // widths beyond the two bends, extras beyond the lift
-export const FINE = { widths: [0, 1, 3, 5], extras: [0, 2, 5, 9], stride: 1 };
+export const COARSE = { widths: [0, 2, 5], extras: [0, 3, 8], stride: 2, away: AWAY }; // widths beyond the two bends, extras beyond the lift
+export const FINE = { widths: [0, 1, 3, 5], extras: [0, 2, 5, 9], stride: 1, away: AWAY };
+/** When nothing near the line can be built: the whole island. */
+export const WIDE = { ...FINE, away: SIZE };
 
 /** A quarter of a circle round (cu, cv), from angle `a` and `turn` on, without its start. */
 function quarter(out, cu, cv, r, a, turn) {
@@ -79,7 +81,7 @@ function railFloor(field) {
 /** True when the level run-in, the station and the lift have room. */
 function straightFits(station, floor, top) {
   const from = stationStart(station);
-  for (let s = -LEVEL_IN; s <= STATION; s += 0.5) if (floor(from.x + station.dir * s, from.y) > RAIL) return false;
+  for (let s = -1; s <= STATION; s += 0.5) if (floor(from.x + station.dir * s, from.y) > RAIL) return false;
   const end = STATION + liftLength(top) + 0.75;
   for (let s = STATION; s <= end; s += 0.5) if (floor(from.x + station.dir * s, from.y) > liftAt(s, top) - 0.1) return false;
   return true;
@@ -112,7 +114,7 @@ function around(station, field, box, out, look) {
         const wide = 2 * r + more;
         const to = ahead + extra;
         const far = length(from.x + dir * (to - 1) / 2 - box.x, from.y + side * wide / 2 - box.y);
-        if (far > AWAY) continue;
+        if (far > look.away) continue;
         const unlike = Math.abs(to + 2 * r + 1 - box.w) + Math.abs(wide - box.h);
         const shape = { side, more, extra };
         const way = roundFor(station, top, shape);

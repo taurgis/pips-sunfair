@@ -6,18 +6,18 @@
  * where the line lies best (follow.js). Only when that cannot be built comes a plain round near the line
  * (plain.js). The first track that passes the whole table is given back.
  */
-import { evenly, pack, unpack } from './curve.js';
+import { evenly } from './curve.js';
 import { makeField } from './field.js';
 import { faultsOf } from './check.js';
 import { BAND, band, following } from './follow.js';
 import { heightsFor } from './heights.js';
 import { clamp, nearest } from './maths.js';
-import { mend } from './mend.js';
+import { bareAt, shifted } from './mend.js';
 import { liftLength } from './profile.js';
 import { makeShores } from './shape.js';
 import { cleanStroke, grow, lengthOf } from './stroke.js';
 import { stationStart } from './station.js';
-import { COARSE, FINE, plainRounds, roundFor } from './plain.js';
+import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
 import { siteOf } from './site.js';
 import { fromLine, fromPoints } from './track.js';
 import { BELOW, CEILING, LIFT_ROUND, RAIL, SHORTEST_STROKE, STATION, STEP, TAN28, TOP_MAX, TOP_MIN } from './rules.js';
@@ -27,7 +27,7 @@ export { pointAt, trainAt } from './ride.js';
 export { longSpans, supportsOf } from './supports.js';
 export { makeField } from './field.js';
 
-const MENDS = 6; // how often a round is mended before it is given up
+const MENDS = 4; // how often a round is moved off a path before it is given up
 const FOLLOWS = 4; // how many rounds of the line's shape are built before a plain round is taken
 const FULL = 50; // tiles: a line shorter than this is made this long
 const TRIES = 60; // how many plain rounds are built before there is no room
@@ -95,16 +95,29 @@ function built(ways, station, top, field, pulls) {
   return null;
 }
 
-/** The track over a way of the line's shape, mended where it just misses the table, or null. */
-function mended(way, station, top, field, pulls = []) {
-  let next = way;
-  for (let k = 0; next; k++) {
-    const samples = sampled(next, top, field, pulls);
+/**
+ * The track over a way of the line's shape. Where only a support has nowhere to stand, the way moves off its
+ * path and is tried again. Null when that does not help either.
+ * @param {(top: number) => number[][]|null} way
+ */
+function mended(way, station, top, field) {
+  const settled = way(top);
+  let bare = [];
+  for (let k = 0; settled && k <= MENDS; k++) {
+    const samples = sampled(shifted(settled, bare), top, field, []);
     const track = passing(samples, station, field);
-    if (track) return { track, way: next };
-    if (k === MENDS) break;
+    if (track) {
+      const again = (other, pulls) => {
+        const changed = way(other);
+        return changed && built([shifted(changed, bare)], station, other, field, pulls);
+      };
+      return { track, again };
+    }
     const { xs, ys, hs } = samples;
-    next = mend(next, hs ? fromLine(xs, ys, hs) : unpack(pack(xs.map((x, i) => [x, ys[i], 0]))), field);
+    // supports can only be asked of a track that has its heights
+    const off = hs ? bareAt(fromLine(xs, ys, hs), field) : [];
+    if (!off.length) break;
+    bare = [...bare, ...off];
   }
   return null;
 }
@@ -134,8 +147,9 @@ function answer(track, site) {
 /** When nothing follows the line: the plain round most like it that passes, wherever on the island that is. */
 function anywhere(line, field, high) {
   const wanted = nearest(topFor(line) * 4) / 4;
-  // first with a hill worth riding; where that finds no room, with the lowest
-  for (const [hill, look] of [wanted, TOP_MIN].flatMap((top) => [COARSE, FINE].map((grain) => /** @type {const} */ ([top, grain])))) {
+  // first with a hill worth riding; where that finds no room, with the lowest; and at last anywhere
+  const looks = [[wanted, COARSE], [wanted, FINE], [TOP_MIN, COARSE], [TOP_MIN, FINE], [TOP_MIN, WIDE]];
+  for (const [hill, look] of /** @type {[number, typeof FINE][]} */ (looks)) {
     let tries = 0;
     field.setHome(null);
     for (const { station, shape, way } of plainRounds(line, field, hill, look)) {
@@ -151,6 +165,12 @@ function anywhere(line, field, high) {
     }
   }
   return null;
+}
+
+/** True when a track with the shape of the line can be built, not only a plain round near it: for measuring. */
+export function followsLine(stroke, site) {
+  const line = cleanStroke(stroke, site, SHORTEST_STROKE);
+  return !!line && !!followed(line, makeField(site), []);
 }
 
 /** The last question of a park and its answer. */
@@ -197,13 +217,8 @@ function followed(line, field, high) {
       for (const top of wanted > TOP_MIN ? [wanted, TOP_MIN] : [TOP_MIN]) {
         if (tries++ >= FOLLOWS) break;
         const at = { ...station, top };
-        const round = way(top);
-        const found = round && mended(round, at, top, field);
-        if (!found) continue;
-        return pulled(found.track, at, field, top, high, (other, pulls) => {
-          const changed = way(other);
-          return changed && (mended(changed, at, other, field, pulls)?.track ?? null);
-        });
+        const found = mended(way, at, top, field);
+        if (found) return pulled(found.track, at, field, top, high, found.again);
       }
     }
   }
