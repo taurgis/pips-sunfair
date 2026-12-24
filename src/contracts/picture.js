@@ -23,11 +23,13 @@
  *   way they sit. `outline`: points at the height of a visitor, for the test that nobody walks into it.
  *   `hang`: where a theme can hang or put something, on the part that stands still. See `Hang`.
  *   `head`: for a body, for each frame, where a hat goes: x, y, height, turn.
+ *   `lantern`: its lamps are lit from inside, a little warmer in the middle.
  *   `source`: a number made from the shapes and colours, so that a test finds a picture that is out of date.
  * @typedef {{
  *   name: string, set: string, source: string, frames: Record<string, [Cut, Cut, Cut]>, floor?: [Cut, Cut, Cut], casts?: Cut[],
  *   seats?: Record<string, [number, number, number, number, SitName][]>, lamps?: [number, number, number, number][],
  *   outline: [number, number][], tall: number, triangles?: number, hang?: Hang, head?: Record<string, [number, number, number, number]>,
+ *   lantern?: true,
  * }} BakedModel
  */
 /**
@@ -81,12 +83,25 @@
 /** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16 }} How */
 
 /**
+ * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle
+ * grows here when it is wet. `paint` of `map`: the row of colours of each tile, without it row 0.
+ */
+/** @typedef {number} GroundByte */
+
+/**
  * WebGL2 without a library (render/gl/). It knows pictures and places, nothing of parks.
  * What stands still is given once for each block of 16 by 16 tiles, and is drawn only when that block is in view. What moves is given
- * anew each frame through `put`. An item of `still` is the same seven numbers as `put`, paint included. `paint`: a row of the
- * palette, 0 to 255. `map`: the land, and for each tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a
- * set to the graphics chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis,
- * without sending them again. `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls.
+ * anew each frame through `put`: after each `frame` what was put is forgotten. An item of `still` is the same seven numbers as
+ * `put`, paint included; its `front` is in tiles. Floors, baked shadows and the glow of `lamps` come by themselves with a
+ * picture of a model that has them. `lines`: for each corner of each triangle 12 numbers: x, height, y, an offset (3) that is
+ * drawn larger far out, red, green, blue, and the direction it faces (3); a name that begins with `ghost` is drawn half away.
+ * `glows`: soft light on the ground besides that of the models, 5 numbers each: x, height, y, radius in tiles, how strong (1).
+ * `colours`: other colours for a row, for a theme: a whole list as `paletteRow` gives it, and colours of the land by name
+ * (render/gl/land-colours.js). Rows 0 to 5 are the paints of shared/palette.js. `paint`: a row of the
+ * palette, 0 to 255. `lose`: takes the graphics context away and gives it back, to try that. `map`: the land, and for each
+ * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
+ * chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis, without sending
+ * them again. `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -94,8 +109,10 @@
  *   still(block: number, items: Float32Array, count: number): void,
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
- *   frame(camera: Camera, light: Light, seconds: number, extra?: { brush?: number[], rain?: number, sparks?: Float32Array }): void,
+ *   frame(camera: Camera, light: Light, seconds: number,
+ *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
+ *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string> }): void,
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
