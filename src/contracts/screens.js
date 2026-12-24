@@ -5,6 +5,7 @@
 /** @typedef {import('../contracts.js').Tick} Tick */
 /** @typedef {import('../contracts.js').Balloon} Balloon */
 /** @typedef {import('../contracts.js').DayKind} DayKind */
+/** @typedef {import('../contracts.js').AreaName} AreaName */
 /** @typedef {{ key: string, vars?: Record<string, string|number> }} Line  A message key, never a loose text */
 
 /** The play screen (ui/play/). It shows, and tells what a finger wants; app/game.js decides. */
@@ -54,8 +55,9 @@
  * @typedef {{
  *   sfx(name: string, options?: { count?: number, animal?: string, at?: number, keep?: boolean, then?: { text: string, mood?: string } }): void,
  *   scene(name: string|null): void,
- *   around(voices: { kind: string, near: number, side: number, playing: boolean, speed?: number }[],
- *     place?: { animals?: Record<string, number>, sea?: number }): void,
+ *   around(voices: { kind: string, near: number, side: number, playing: boolean, speed?: number }[], place?: {
+ *     animals?: Record<string, number>, sea?: number, area?: AreaName, evening?: boolean, dragged?: boolean,
+ *   }): void,
  *   day(t: number, kind: DayKind, weather?: { rain?: number }): void,
  *   along(speed: number|null, how?: { lift?: boolean, brake?: boolean }): void,
  *   setMix(mix: Record<string, number>): void, setMuted(on: boolean): void, unlock(): void, dispose(): void,
@@ -64,7 +66,8 @@
  * `sfx`: the names are in audio/sounds/. `at`: the tick under the finger, for 'sun'. `keep`: the answer to a tap, kept while the sound wakes.
  * `around`: which rides are heard at the place the child looks at; each plays its own voice of the tune. `near` 0 to 1, `side` -1 (left)
  * to 1. `speed`: how fast it turns now, 0 to 1 of its full speed; left out means full speed. `place`: how many animals of each kind are
- * near, and how near the sea is, 0 to 1. `day`: `rain` is how hard it rains now, 0 to 1.
+ * near, and how near the sea is, 0 to 1; the area whose tune plays, whether it is evening, and whether the sun is being dragged, when
+ * the music goes soft. `day`: `rain` is how hard it rains now, 0 to 1.
  * `along`: null when not riding, else the speed from 0 (stands) to 1 (the fastest a coaster goes), on the lift or braking.
  */
 /**
