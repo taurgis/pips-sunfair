@@ -1,45 +1,93 @@
-/** @file The giant elephant: asleep it breathes, awake it gets up, blinks, plays and carries six. */
-import { group, seat, turns } from '../../kit/index.js';
-import { elephantBody } from './elephant-body.js';
-import { POSES } from './elephant-poses.js';
-import { TURN } from './giant.js';
+/**
+ * @file The giant elephant (docs/rides/elephant.md). Asleep she lies on her belly under her cloud, four pictures of
+ * slow breathing with a twitch of an ear. Awake she is a ride: the tower, the stairs, the slide and the fence are a
+ * picture; she herself is drawn live from the shapes of her pieces, as shared/elephant/rig.js places them,
+ * also while she gets up.
+ */
+import { group, ringRim, seat } from '../../kit/index.js';
+import RIDE from '../../../src/shared/catalog/rides/elephant.js';
+import { rig } from '../../../src/shared/elephant/rig.js';
+import { asleep } from '../../../src/shared/elephant/wake.js';
+import { elephant } from '../../../src/render/rides/elephant.js';
+import { AT } from '../../../src/shared/elephant/park.js';
+import { lotOf } from '../../../src/render/rides/form.js';
+import { around, booth } from '../rides/form.js';
+import { bodyShape, legShape, tailShape } from './elephant-body.js';
+import { eyesShape, earsShape, jawShape, skullShape, trunkShape } from './elephant-head.js';
+import { bridgeShape, dropShape, saddleShape, sprayShape } from './elephant-saddle.js';
+import { slide, tower } from './elephant-tower.js';
 
-const SCALE = 3;
-const SEATS = [
-  [-0.22, 1.56, -0.42],
-  [0.22, 1.56, -0.42],
-  [-0.27, 1.57, -0.12],
-  [0.27, 1.57, -0.12],
-  [0, 1.61, -0.26],
-  [0, 1.57, 0.06],
-];
+const legs = Object.fromEntries(['front', 'hind'].flatMap((which) => ['upper', 'lower', 'foot'].map((part) =>
+  [`${which}${part[0].toUpperCase()}${part.slice(1)}`, () => legShape(which, part)])));
 
-/** A pose, scaled and turned as all giants are; with seats when somebody rides. */
-function show(pose, ridden = false) {
-  const inner = group(elephantBody(pose));
-  inner.scale.setScalar(SCALE);
-  inner.rotation.y = TURN;
-  const riders = group(...(ridden ? SEATS.map((p) => seat(p[0] * SCALE, p[1] * SCALE, p[2] * SCALE, 0, 'sit')) : []));
-  riders.rotation.y = TURN;
-  return group(inner, riders);
+/** Every piece of her, by the name that the rig gives it. */
+export const PIECES = {
+  body: () => bodyShape(false),
+  bodyLie: () => bodyShape(true),
+  head: skullShape,
+  eyesOpen: () => eyesShape('open'),
+  eyesHalf: () => eyesShape('half'),
+  eyesShut: () => eyesShape('shut'),
+  jaw: jawShape,
+  earLeft: () => earsShape(1),
+  earRight: () => earsShape(-1),
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`trunk${i}`, () => trunkShape(i)])),
+  ...legs,
+  tail: tailShape,
+  saddle: saddleShape,
+  drop: dropShape,
+  spray: sprayShape,
+  bridge: bridgeShape,
+};
+
+const made = new Map();
+/** A piece, built once and then copied. */
+function piece(name) {
+  if (!made.has(name)) made.set(name, PIECES[name]());
+  return made.get(name).clone(true);
 }
 
-/** The ride: it sways and breathes, p from 0 to 1. */
-function riding(p) {
-  const c = -0.9 + 1.8 * p;
-  return show({ breath: 0.5 + c * 0.4, ear: 0.3 + c * 0.3, sway: c * 0.16, droop: c * 0.08 }, true);
+/** The elephant of one posture as one object, at her place in the lot. */
+export function elephantOf(posture, x = AT.x, y = AT.y) {
+  const placed = rig(posture).parts.map(({ shape, x: px, y: py, z, turn, pitch, roll }) => {
+    const g = group(piece(shape));
+    g.rotation.set(pitch, turn, roll, 'YXZ');
+    g.position.set(px, py, z);
+    return g;
+  });
+  const whole = group(...placed);
+  whole.position.set(x, 0, y);
+  return group(whole);
 }
 
-const named = (names) => Object.fromEntries(names.map((name) => [name, () => show(POSES[name])]));
+/** What never moves. `rimmed`: with the edge of the fence for a theme to hang a string from. */
+const standing = () => {
+  const { left, right, front } = lotOf(RIDE);
+  return group(around(RIDE), booth(RIDE), tower(), slide(), ringRim(0.32, 0.36, 6, left + 0.6, front - 0.1), ringRim(0.32, 0.36, 6, right - 0.6, front - 0.1));
+};
+
+/** Where the fourteen sit, in the model. */
+const seats = () => Array.from({ length: RIDE.seats }, (_, n) => {
+  const [x, y, height, turn] = elephant.carry(n, 0, 0);
+  return seat(x, height, y, turn, 'sit');
+});
+
+const sleeping = (i) => () => elephantOf(asleep(i));
 
 export default [
-  { name: 'elephant-asleep', set: 'elephant-asleep', sketch: true, casts: true, ride: { big: 9 }, frames: named(['s0', 's1', 's2', 's3']) },
   {
-    name: 'elephant',
-    ride: { big: 9 },
-    set: 'elephant-awake',
-    sketch: true,
-    casts: true,
-    frames: { e: () => show(), ...turns(4, riding), ...named(['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'b', 'i1', 'i2', 'i3']) },
+    name: 'elephant-asleep', set: 'elephant-asleep', sketch: true, casts: true, ride: { big: 9 },
+    frames: { s0: sleeping(0), s1: sleeping(1), s2: sleeping(2), s3: sleeping(3) },
   },
+  {
+    /* `e` is the whole ride, for its shadow, its outline and its picture in a list; the park draws `stand`. */
+    name: 'elephant', set: 'elephant-awake', casts: true, ride: { big: 6 },
+    frames: {
+      e: () => group(standing(), elephantOf({ saddle: 0 }), ...seats()),
+      stand: () => group(standing()),
+    },
+    shapes: { e: () => standing() },
+  },
+  /* In the set of the sleeping giant: she is drawn from these shapes before her area opens, and the awake set then needs no second copy. */
+  { name: 'elephant-parts', set: 'elephant-asleep', live: true, outline: false, ride: { big: 6 }, frames: {}, shapes: PIECES },
 ];

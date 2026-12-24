@@ -1,0 +1,160 @@
+/** The giant elephant: asleep, waking and as a ride, nothing jumps, sinks into the ground or passes through anybody. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PIECES } from '../../../art/models/giants/elephant.js';
+import { group } from '../../../art/kit/index.js';
+import { takeApart } from '../../../tools/bake/triangles.mjs';
+import { pack, planDay } from '../../../src/core/day/index.js';
+import { makePark } from '../../../tools/clip/parks.mjs';
+import { rig } from '../../../src/shared/elephant/rig.js';
+import { asleep, sleeping, waking, WAKING } from '../../../src/shared/elephant/wake.js';
+import { elephant, movesOf } from '../../../src/render/rides/elephant.js';
+import { lotOf } from '../../../src/render/rides/form.js';
+import RIDE from '../../../src/shared/catalog/rides/elephant.js';
+
+const TAU = Math.PI * 2;
+/** Pixels of a tile at normal zoom. */
+const ZOOM = 32;
+const points = new Map();
+/** Some points of the skin of a piece, in its own measures. */
+function skin(shape) {
+  if (!points.has(shape)) {
+    const all = takeApart(group(PIECES[shape]())).position;
+    const some = [];
+    for (let i = 0; i < all.length; i += 3 * 17) some.push([all[i], all[i + 1], all[i + 2]]);
+    points.set(shape, some);
+  }
+  return points.get(shape);
+}
+
+/** Where a point of a part is: first roll, then pitch, then turn, then its place (`RidePart`). */
+function placed([x, y, z], { pitch, roll, turn }, at) {
+  const [cr, sr] = [Math.cos(roll), Math.sin(roll)];
+  const [a, b] = [x * cr - y * sr, x * sr + y * cr];
+  const [cp, sp] = [Math.cos(pitch), Math.sin(pitch)];
+  const [c, d] = [b * cp - z * sp, b * sp + z * cp];
+  const [ct, st] = [Math.cos(turn), Math.sin(turn)];
+  return [a * ct + d * st + at[0], c + at[1], -a * st + d * ct + at[2]];
+}
+
+/** The pieces of her in her own measures, by a name that stays when a shape is swapped for another. */
+const pieces = (posture) => new Map(rig(posture).parts.map((p) => [p.shape.replace(/^(eyes|body).*/, '$1'), p]));
+const family = (part) => skin(part.shape).map((p) => placed(p, part, [part.x, part.y, part.z]));
+
+test('asleep, waking and awake she never sinks into the ground', () => {
+  const postures = [...[0, 1, 2, 3].map(asleep), sleeping(0.4), {}];
+  for (let s = 0; s < WAKING; s += 0.25) postures.push(waking(s), waking(s, true));
+  for (const posture of postures) {
+    for (const [name, part] of pieces(posture)) {
+      if (name === 'saddle') continue;
+      const low = Math.min(...family(part).map((p) => p[1]));
+      assert.ok(low > -0.12, `${name} at ${low.toFixed(2)} (up ${posture.up})`);
+    }
+  }
+});
+
+test('waking and sleeping she never moves more than two pixels from one picture to the next, at 60 a second', () => {
+  const run = (from, to, make) => {
+    let before = null;
+    for (let f = Math.round(from * 60); f <= to * 60; f++) {
+      const now = pieces(make(f / 60));
+      if (before) {
+        for (const [name, part] of now) {
+          const last = before.get(name);
+          /* A swapped shape (eyes, belly) is another picture, not a movement. */
+          if (!last || last.shape !== part.shape) continue;
+          const a = family(last);
+          const far = Math.max(...family(part).map((p, i) => Math.hypot(p[0] - a[i][0], p[1] - a[i][1], p[2] - a[i][2])));
+          assert.ok(far * ZOOM <= 2, `${name} moves ${(far * ZOOM).toFixed(1)} pixels at ${(f / 60).toFixed(2)} s`);
+        }
+      }
+      before = now;
+    }
+  };
+  run(0, WAKING - 0.02, (s) => waking(s));
+  run(0, WAKING - 0.02, (s) => waking(s, true));
+  run(0, 10, (s) => sleeping(s));
+});
+
+/** A round with all fourteen seats taken. */
+const full = { from: 0, to: RIDE.round, seats: Int16Array.from({ length: 14 }, (_, n) => n) };
+const visible = (n, t) => t >= 2 * n + 1 && t <= full.to + n;
+
+test('a round leaves time to get on by the stairs and off by the slide', () => {
+  const [start, end] = movesOf(full);
+  assert.ok(end - start >= 16, `she moves for only ${(end - start).toFixed(1)} ticks`);
+  const lot = lotOf(RIDE);
+  for (let n = 0; n < 14; n++) {
+    const first = elephant.rider(n, full, 2 * n + 1).slice(0, 3);
+    assert.ok(Math.hypot(first[0] - lot.door[0], first[1] - lot.door[1]) < 0.1, `${n} starts at the door`);
+    const last = elephant.rider(n, full, full.to + n).slice(0, 3);
+    assert.ok(Math.hypot(last[0] - lot.exit[0], last[1] - lot.exit[1]) < 0.1, `${n} ends at the exit`);
+  }
+});
+
+test('nobody walks or sits through anybody on the way up, on her back or on the way down', () => {
+  for (let t = 0; t <= full.to + 13; t += 0.1) {
+    const who = [];
+    for (let n = 0; n < 14; n++) if (visible(n, t)) who.push([n, ...elephant.rider(n, full, t).slice(0, 3)]);
+    for (let i = 0; i < who.length; i++) {
+      for (let j = i + 1; j < who.length; j++) {
+        const [a, ax, ay, ah] = who[i];
+        const [b, bx, by, bh] = who[j];
+        if (Math.abs(ah - bh) > 0.5) continue;
+        const far = Math.hypot(ax - bx, ay - by);
+        assert.ok(far > 0.27, `${a} and ${b} are ${far.toFixed(2)} apart at tick ${t.toFixed(1)}`);
+      }
+    }
+  }
+});
+
+test('nobody who walks or rides moves in jumps', () => {
+  /* 0.6 s a tick: 36 pictures a tick. Sliding is the fastest. */
+  const step = 1 / 36;
+  for (let n = 0; n < 14; n++) {
+    let last = null;
+    for (let t = 2 * n + 1; t <= full.to + n; t += step) {
+      const now = elephant.rider(n, full, t).slice(0, 3);
+      if (last) {
+        const far = Math.hypot(now[0] - last[0], now[1] - last[1], now[2] - last[2]);
+        assert.ok(far * ZOOM <= 2, `${n} jumps ${(far * ZOOM).toFixed(1)} pixels at tick ${t.toFixed(2)}`);
+      }
+      last = now;
+    }
+  }
+});
+
+test('her parts on the ride move smoothly, and her trunk goes up once a round', () => {
+  const [start, end] = movesOf(full);
+  let lifted = 0;
+  let before = null;
+  for (let t = start - 2; t <= end + 2; t += 1 / 36) {
+    const k = t < start || t > end ? -1 : (t - start) / (end - start);
+    const now = elephant.parts(k, 0, false, t).filter((p) => p.live && !['drop', 'spray'].includes(p.frame))
+      .map((p) => ({ name: p.frame.replace(/^eyes.*/, 'eyes'), shape: p.frame, x: p.x, y: p.height, z: p.y,
+        turn: p.turn * TAU, pitch: p.pitch * TAU, roll: p.roll * TAU }));
+    if (before) {
+      for (const [i, part] of now.entries()) {
+        const last = before[i];
+        if (part.shape === 'bridge' || last.shape !== part.shape) continue;
+        const a = family(last);
+        const far = Math.max(...family(part).map((p, j) => Math.hypot(p[0] - a[j][0], p[1] - a[j][1], p[2] - a[j][2])));
+        assert.ok(far * ZOOM <= 2, `${part.name} moves ${(far * ZOOM).toFixed(1)} pixels at tick ${t.toFixed(2)}`);
+      }
+    }
+    before = now;
+    lifted = Math.max(lifted, now.find((p) => p.name === 'trunk7').y);
+  }
+  assert.ok(lifted > 3.5, `the tip of her trunk gets to ${lifted.toFixed(1)}`);
+});
+
+test('a day with her trick is planned, the same every time', () => {
+  const park = () => {
+    const input = makePark({ rides: 4, things: { icecream: 3 }, day: 1 });
+    input.deeds = [{ kind: 'elephant', x: 24, y: 29, at: 500 }];
+    return input;
+  };
+  const plan = planDay(park()).result();
+  assert.ok(plan.count >= 60);
+  assert.deepEqual(pack(planDay(park()).result()), pack(plan));
+});

@@ -1,11 +1,89 @@
-/** @file What `giants` puts in the picture. A stand-in until package EL. */
+/**
+ * @file What `giants` puts in the picture: a giant who sleeps under her cloud and wakes when her area opens, drawn
+ * live from her shapes so that nothing jumps. Awake, she is a ride (render/rides/). It reads from the day plan which
+ * areas are open, so the park view only calls `put` in every frame and leaves the ride of a giant out while `waking`
+ * names it. Without `Painter.live` it draws nothing, and render/land/ shows her asleep from her pictures.
+ */
+import { RIDES } from '../../shared/catalog/index.js';
+import { GIANTS } from '../../shared/catalog/land.js';
+import { allShown, deedAt, setDeeds } from '../../shared/elephant/park.js';
+import { rig } from '../../shared/elephant/rig.js';
+import { sleeping, waking } from '../../shared/elephant/wake.js';
 
-/** @param {import('../../contracts.js').Painter} _painter */
-export function createGiants(_painter) {
+/** When in her waking each sound of hers is heard, in seconds. */
+const SOUNDS = /** @type {[number, string][]} */ ([[4.6, 'yawn'], [14.6, 'trumpet']]);
+const lair = GIANTS.find((giant) => giant.kind === 'elephant');
+/** Where the middle of her ride is: there she lies too. */
+const PLACE = [lair.x + RIDES.elephant.cx, lair.y + RIDES.elephant.cy];
+
+/**
+ * @param {import('../../contracts.js').Painter} painter
+ * @param {{ sound?: (name: string) => void, clock?: () => number }} [own] `sound` plays an effect; `clock` in seconds.
+ */
+export function createGiants(painter, { sound = () => {}, clock = () => performance.now() / 1000 } = {}) {
+  /** Was her area closed at the last look? null before the first. */
+  let closed = null;
+  /** Since when she wakes, and how many of her sounds were heard. */
+  let rising = null;
+  let loaded = false;
+  let sprayed = -1;
+  const parts = Array.from({ length: 40 }, () => ({}));
+
+  function draw(posture, how) {
+    const placed = rig(posture).parts;
+    const made = allShown(parts, placed);
+    painter.live(PLACE[0], PLACE[1], how, 0, made, made.length);
+  }
+
+  function her(how, calm) {
+    if (!painter.live) return;
+    const now = clock();
+    /* Her shapes are in the set of the sleeping giant: asleep she needs nothing else, and her ride draws with them too. */
+    if (!loaded) {
+      loaded = true;
+      painter.load('elephant-asleep');
+    }
+    if (closed) {
+      draw(sleeping(now, calm), how);
+      return;
+    }
+    if (!rising) return;
+    const since = now - rising.from;
+    const posture = waking(since, calm);
+    if (!posture) {
+      rising = null;
+      return;
+    }
+    while (rising.heard < SOUNDS.length && since >= SOUNDS[rising.heard][0]) sound(SOUNDS[rising.heard++][1]);
+    draw(posture, how);
+  }
+
   return {
-    /** @param {import('../../contracts.js').DayPlan} _plan @param {number} _t */
-    put(_plan, _t) {},
+    /** The kind that wakes now, or null: the park view leaves its ride out until she stands. */
+    waking: () => (rising && painter.live ? 'elephant' : null),
+    /**
+     * In every frame.
+     * @param {import('../../contracts.js').DayPlan} plan @param {number} t
+     * @param {{ how?: number, calm?: boolean }} [view] `how` as for `Painter.put`; `calm` motion
+     */
+    put(plan, t, { how = 0, calm = false } = {}) {
+      const input = plan?.input;
+      if (!input) return;
+      setDeeds(input.deeds ?? []);
+      const trick = deedAt(t);
+      if (trick && sprayed !== trick.at) sound('spray');
+      sprayed = trick ? trick.at : -1;
+      const shut = !input.open.includes(/** @type {import('../../contracts.js').AreaName} */ (lair.area));
+      /* Opened while we looked, not a park that was saved with her awake: now she wakes. */
+      if (closed && !shut) rising = { from: clock(), heard: 0 };
+      if (shut) rising = null;
+      closed = shut;
+      her(how, calm);
+    },
     changed() {},
-    dispose() {},
+    dispose() {
+      closed = rising = null;
+      setDeeds([]);
+    },
   };
 }
