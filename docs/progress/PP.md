@@ -1,0 +1,86 @@
+# PP Pip in his park
+
+Status: done, but for what waits for others (below). Pip is the fox on four paws of Pip's Burrow, with a small flag. He
+walks the day plan's way (`plan.pip`), sits, blinks, waves, sees to the bins and points at what is being put down. Help
+comes in three steps. Code: `art/models/pip.js` with `art/models/pip/`, `src/render/pip/`, `src/app/help.js`.
+
+## The "Done when" lines
+
+- **The owner's choice.** On 24 December 2026 the owner saw two stills beside each other, Pip on two legs as in the
+  older games and the four-legged fox of Burrow, and chose **the fox**. His skin comes from Burrow (commit 1399f29,
+  `tools/pip-fox`); the two-legged Pip is gone from this repository.
+- **A film.** Made of the real game and shown in the build conversation: at the gate, walking, at a bin, waving.
+- **A set of his own, at most 2 MB.** `pip`, 1.98 MB of pictures (measured by `tests/tools/pack`). It is full: a new
+  posture needs room from another.
+- **Nobody passes through him; he is in `clip`.** The day plan holds his way, keeps the others two quarters from him
+  along it, and `clip` measures it. In 12 parks the day plan's package counted 5 of 23,444 walking moments with somebody
+  within 0.6 before or behind him, never closer than 0.45.
+- **Found within a second at the smallest zoom, on ten pictures.** **Not shown.** Zoomed out far, a large turquoise
+  pennant with a yellow knob stands where he is. On ten pictures of a full park on a phone it can be found, but it is
+  about 15 pixels among roofs, fountains and trees, and only the one who made it looked. A sure way is a mark drawn on
+  the screen over the park, which is the play screen's.
+- **`help` always gives a step that is possible, on 200 parks.** `tests/app/help.test.js`: 200 parks of a ninth day,
+  plain, warm and rainy, each step carried out. Coaster pieces are left to their own tests.
+
+## How he behaves
+
+| What | How |
+| --- | --- |
+| Walking | A walk of four beats, hind left, front left, hind right, front right, the tail held up. The pictures follow the ground covered |
+| Held up on the way | He stops in the middle of a step |
+| Waiting | Sits, blinks; at the gate he looks down the way in |
+| Before the park opens, and in a `wave` leg | Raises a paw and waves at the child |
+| At a bin | On his hind legs, a paper in his mouth, nose in, up again. It stops with the sun |
+| While something is being put down | Turns and points at it, from where he is |
+| Zoomed out far | The large flag in place of the small one |
+| Calm | The paw is held up and still |
+
+The walk's order is that of most four-legged animals at a walk
+([horses, footfall order](https://animalrangeextension.montana.edu/equine/locomotion.html);
+[gaits of mammals](https://en.wikipedia.org/wiki/Gait)). No source about foxes alone was read. Burrow's fox trots;
+at the pace of this park he walks.
+
+He is never drawn in the shade: the painter tells shade from one point behind the feet, his own shadow reaches it at
+some hours, and the whole fox went dark.
+
+His pictures are drawn 0.18 tile ahead of his place in the plan, so that at the visitors' height he takes as much room
+before as behind. The flag is a picture of its own at the same spot, so head and ears stay before the pole.
+
+## The sheet (rides/pip-in-the-car.md), what is PP's
+
+| Point | Met |
+| --- | --- |
+| Head, eyes, muzzle, nose, mouth and ears finely finished | Yes: the finest skin and head of Burrow's fox, 5,200 triangles. **Not seen at half a tile: there is no ride along yet** |
+| The mouth opens from its hinge | The open mouth is a part of its own (6) for RA to move |
+| Parts for RA | `friend`: 0 body, 1 head, 2 and 3 ears, 4 and 5 front legs, 6 mouth, 7 lids. No tail: it lies in the car. Lids and mouth are parts that RA shows and hides |
+
+## The lessons
+
+- **Show the shape before all the movements.** The owner chose from two stills before anything moved.
+- **Animals move like the real ones.** See above; the whole round of the walk was looked at as a row of pictures.
+- **Something that looks round or blinks makes a thing alive.** He blinks and waves.
+- **Friends never do the child's work.** Help comes only on a tap, one step each tap, and what Pip puts down can be undone.
+- **Standing still on a path makes a collision.** He waits on a paved tile of his own; the day plan sees to it.
+
+## Not met in full
+
+- **Found within a second:** see above.
+- **He builds:** there is no `build` leg and no picture of it. He would need a free spot beside every new thing. He
+  points instead.
+- **Sits in the first car:** there is no train in the park yet. `sit.0` to `sit.3` are his seated pictures.
+
+## Not checked
+
+No device, only Chromium with graphics in software. Frames a second with him were not measured (he is two pictures).
+The evening and rain were not looked at apart. His pointing was tested, not seen in the game. Whether a child finds him.
+
+## Needed from others
+
+- **CR and RA:** draw him in the first car from `sit`; ride along uses the shapes `idle` and `friend`.
+- **U1 and ON:** step 1 of help asks to light `balloon-n`; step 2 says `pip.point` for what is not a stall.
+- **U1 or PK, if he must be found within a second:** a mark on the screen over him while the park is zoomed out far.
+
+## For the other Pip games
+
+The fox walks now: `art/models/pip/poses.js` has a four-beat walk, a wave, pointing and standing up on the hind legs on
+the skin of Burrow.

@@ -6,22 +6,24 @@
 const quarterOf = (turn) => Math.round(turn * 4) & 3;
 
 /** A round of his walk, in tiles, and its pictures (art/models/pip/poses.js). */
-export const STRIDE = 0.56;
-export const STEPS = 14;
+export const STRIDE = 0.5;
+export const STEPS = 12;
 /** Where he sits while a day says nothing of him: beside the avenue, just inside the gate. */
-export const SPOT = Object.freeze({ x: 30.75, y: 60.25 });
+export const SPOT = Object.freeze({ x: 30.75, y: 58.25 });
 /** From here down the map he is at the gate. */
 const GATE = 58;
 /** Before this tick the park is not open yet: he waves to the child from the gate now and then. */
 const OPENS = 2;
 /** The pictures of each posture, for one way. Waving looks at the child, whatever the way. */
-export const COUNTS = Object.freeze({ walk: STEPS, sit: 1, blink: 1, point: 1, wave: 5, build: 2, bin: 5 });
+export const COUNTS = Object.freeze({ walk: STEPS, sit: 1, blink: 1, point: 1, wave: 5, bin: 5 });
 
 /** Before the park opens: so long a wave, so often, in seconds. */
 const WAVE = 2.4;
 const EVERY = 8;
 const BLINK = 0.14;
 const BLINKS = 3.7;
+/** Under this zoom he is a few pixels, and the large flag stands in for the small one. */
+export const FAR = 0.36;
 /** A paw goes out and back: these pictures, one after the other. */
 const SWING = [0, 1, 2, 3, 4, 3, 2, 1];
 /**
@@ -39,7 +41,7 @@ const BIN = [0, 0.3, 0.38, 0.65, 0.73];
  */
 export function namesOf(kind, way, n) {
   if (kind === 'wave') return [`wave.${n}`, 'flag.wave'];
-  const on = { walk: 'up', build: 'rear', bin: 'rear' }[kind] ?? 'sit';
+  const on = { walk: 'up', bin: 'rear' }[kind] ?? 'sit';
   return [COUNTS[kind] > 1 ? `${kind}.${way}.${n}` : `${kind}.${way}`, `flag.${on}.${way}`];
 }
 
@@ -68,9 +70,6 @@ export function pose(at, now, out) {
   } else if (at.doing === 'bin') {
     out.kind = 'bin';
     while (out.n < BIN.length - 1 && (t % ROUND) / ROUND >= BIN[out.n + 1]) out.n += 1;
-  } else if (at.doing === 'build') {
-    out.kind = 'build';
-    out.n = Math.floor(seconds * (calm ? 3 : 7)) % COUNTS.build;
   } else if (ghost) {
     out.kind = 'point';
     out.way = towards(at.x, at.y, ghost);

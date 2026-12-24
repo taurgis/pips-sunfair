@@ -12,11 +12,12 @@ const plan = planDay(makePark({ rides: 4, things: { bin: 3 }, day: 1 })).result(
 const spot = () => /** @type {any} */ ({});
 
 /** A painter that knows the pictures of the baked set, and remembers what is put. */
-function painter(loaded = true) {
+function painter(loaded = true, zoom = 1) {
   const names = ['', ...Object.keys(baked.frames)];
   const put = [];
   return {
     put: (id, x, height, y, front, how) => put.push({ name: names[id], x, height, y, how }),
+    toScreen: (x, y) => [(x - y) * 32 * zoom, (x + y) * 16 * zoom],
     has: () => loaded,
     id: (_model, frame) => Math.max(0, names.indexOf(frame)),
     seen: put,
@@ -70,6 +71,14 @@ test('he points at what is being put down, and waves at the gate', () => {
   const out = /** @type {any} */ ({});
   assert.deepEqual({ ...pose(at, now, out) }, { kind: 'point', way: 3, n: 0 });
   assert.equal(pose({ ...at, doing: 'wave' }, { ...now, ghost: null }, out).kind, 'wave');
+});
+
+test('far out the large flag stands in for the small one', () => {
+  for (const [zoom, far] of /** @type {const} */ ([[0.2, true], [0.5, false], [1.6, false]])) {
+    const screen = painter(true, zoom);
+    createPip(/** @type {any} */ (screen)).put(plan, 100, { calm: false });
+    assert.equal(screen.seen[1].name === 'flag.far', far, `zoom ${zoom}: ${screen.seen[1].name}`);
+  }
 });
 
 test('a paw that goes to and fro never jumps a picture', () => {

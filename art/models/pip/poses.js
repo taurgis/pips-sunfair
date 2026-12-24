@@ -12,8 +12,8 @@ import { HIP, restJoints, SHOULDER } from './fox/rig.js';
 /** Tiles of one unit of his skin: his head is then as large as on the two legs of the older games. */
 export const UNIT = 1.76;
 /** Tiles of ground in one round of his walk, and the pictures of that round. */
-export const STRIDE = 0.56;
-export const STEPS = 14;
+export const STRIDE = 0.5;
+export const STEPS = 12;
 /** The share of a round that a paw is on the ground, and when each touches it. */
 const DOWN = 0.64;
 const BEATS = { hL: 0, fL: 0.25, hR: 0.5, fR: 0.75 };
@@ -136,21 +136,13 @@ export function pointing() {
 }
 
 /** Up on his hind legs, front paws on what stands before him, its top `top` high. @returns {Sheet} */
-export function reared(top) {
+function reared(top) {
   const s = standing();
   spine(s, [[0.205, -0.135], [0.295, -0.092], [0.385, -0.05], [0.448, -0.02], [0.575, 0.04]]);
   Object.assign(s, { shy: 0.02, shz: 0.028, hpy: 0, hpz: 0.012, knee: 1.0, elbow: 0.8, hp: 0.3 });
   pair(s, 'f', 0.08, top, 0.135, -0.5, -0.2);
   pair(s, 'h', 0.09, 0.024, -0.13);
   tail(s, TAIL_PROP);
-  return s;
-}
-
-/** Building: the two front paws pat what is new, one after the other. `n` 0 or 1: which paw is up. @returns {Sheet} */
-export function building(n) {
-  const s = reared(0.34);
-  paw(s, n ? 'fR' : 'fL', (n ? -0.08 : 0.08), 0.372, 0.124, -0.5, -0.2);
-  Object.assign(s, { hp: n ? 0.4 : 0.32, mouth: n ? 0.25 : 0, ear: 0.1 });
   return s;
 }
 

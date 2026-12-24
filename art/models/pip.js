@@ -7,7 +7,7 @@ import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
 import { createFigure } from './pip/fox/figure.js';
 import { SIZE } from './pip/fox/shape.js';
 import {
-  binning, building, pointing, sitting, standing, STEPS, UNIT, walking, waving,
+  binning, pointing, sitting, standing, STEPS, UNIT, walking, waving,
 } from './pip/poses.js';
 
 /** A figure unit in tiles. */
@@ -36,18 +36,25 @@ const FACE = {
 };
 
 /** The top of his flag above the ground, in tiles: over his own ears and over everybody else. */
-const FLAG_TOP = 1.95;
+const FLAG_TOP = 2.2;
+/** Of the flag that stands there far out: its top, and how much larger its cloth is. */
+const FAR_TOP = 3.6;
+const FAR_CLOTH = 1.9;
 
-/** The small flag, by which he is found from far: a pole `long` tiles, its pennant turned `yaw` to him. */
-function flag(long, yaw) {
-  const pennant = mesh([cone(0.2, 0.52, '#ff5a4a', [0, 0, 0], 4)]);
+/**
+ * The flag by which he is found from far: a pole `long` tiles, its pennant turned `yaw` to him and `large` times the
+ * small one, in the colour of his scarf, which nothing else on the land has.
+ */
+function flag(long, yaw, large = 1) {
+  const pennant = mesh([cone(0.28 * large, 0.72 * large, '#19b8d0', [0, 0, 0], 4)]);
   pennant.rotation.x = -Math.PI / 2;
   pennant.scale.set(0.16, 1, 1);
-  pennant.position.z = -0.27;
+  pennant.position.z = -0.37 * large;
   const cloth = group(pennant);
-  cloth.position.y = long - 0.2;
+  cloth.position.y = long - 0.3 * large;
   cloth.rotation.y = yaw;
-  return group(mesh([cyl(0.036, 0.036, long, '#fff8ea', [0, long / 2, 0], 8), ball([0, long, 0], [0.045, 0.045, 0.045], '#ffd23e')]), cloth);
+  const [thick, knob] = [0.036 * large, 0.11 * large];
+  return group(mesh([cyl(thick, thick, long, '#fff8ea', [0, long / 2, 0], 8), ball([0, long, 0], [knob, knob, knob], '#ffd23e')]), cloth);
 }
 
 /** The paper that he takes to the bin, in his mouth. */
@@ -151,15 +158,19 @@ WAYS.forEach((turn, d) => {
   if (d < 2) frames[`blink.${d}`] = () => posed(sitting(), turn, { face: { lids: 1 } });
   frames[`point.${d}`] = () => posed(pointing(), turn);
   for (let f = 0; f < STEPS; f++) frames[`walk.${d}.${f}`] = () => posed(walking(f / STEPS), turn);
-  for (let n = 0; n < 2; n++) frames[`build.${d}.${n}`] = () => posed(building(n), turn);
   for (let n = 0; n < 5; n++) frames[`bin.${d}.${n}`] = () => posed(binning(n), turn, { carries: n < 3 });
-  for (const [on, sheet] of [['up', standing], ['sit', sitting], ['rear', () => building(0)]]) {
+  for (const [on, sheet] of [['up', standing], ['sit', sitting], ['rear', () => binning(0)]]) {
     frames[`flag.${on}.${d}`] = () => flagOn(sheet(), turn);
   }
 });
 // He waves to who comes in, and looks at the child while he does. The paw goes out and back through these.
 for (let n = 0; n < WAVES; n++) frames[`wave.${n}`] = () => posed(waving((n / (WAVES - 1)) * 2 - 1), FRONT);
 frames['flag.wave'] = () => flagOn(sitting(), FRONT);
+// Far out he is too small to find: there one large flag stands where he is, broad side to the child.
+frames['flag.far'] = () => {
+  const made = flag(FAR_TOP, -Math.PI / 4, FAR_CLOTH);
+  return group(made);
+};
 
 export default {
   name: 'pip',
