@@ -10,6 +10,12 @@ const to = (n) => n.toString(36);
 /** @returns {number} or NaN */
 export const from = (text) => (/^-?[0-9a-z]+$/.test(text) ? parseInt(text, 36) : NaN);
 
+/**
+ * A tick as it is written. An earlier version could write one between two ticks: it counts as the tick before, as
+ * `ask` takes it now. @returns {number} or NaN
+ */
+export const tickFrom = (text) => (/^[0-9a-z]+(\.[0-9a-z]+)?$/.test(text) ? parseInt(text, 36) : NaN);
+
 /** The number fields: their letter and their name on a ride or thing. */
 const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front']];
 
@@ -57,7 +63,7 @@ export function readRecord(text, last) {
   for (const field of rest) {
     const [letter, value] = [field[0], field.slice(1)];
     const number = NUMBERS.find(([name]) => name === letter);
-    if (number) fields[number[1]] = from(value);
+    if (number) fields[number[1]] = (letter === 'o' || letter === 'u' ? tickFrom : from)(value);
     else if (letter === 'i') fields.id = from(value);
     else if (letter === 's') fields.since = value ? from(value) : undefined;
     else if (letter === 't') fields.theme = decodeURIComponent(value);

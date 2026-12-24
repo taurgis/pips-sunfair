@@ -85,3 +85,43 @@ test('nonsense is no park', () => {
   ];
   for (const text of bad) assert.equal(readPark(text), null, text);
 });
+
+/** The tiles and the hours of what stands there, to compare. */
+const stretchesOf = (state) => [...state.rides, ...state.things].map(({ id, opens, until }) => [id, opens, until]).sort((a, b) => a[0] - b[0]);
+
+test('the sun between two ticks: the park keeps whole ones, and comes back', () => {
+  const park = sketchPark();
+  const made = park.ask({ do: 'thing', kind: 'tree', x: 36, y: 50 }, 612.7);
+  assert.ok(made.ok, JSON.stringify(made));
+  assert.equal(park.state.things.find((thing) => thing.id === made.made[0]).opens, 612);
+  comesBack(park.state);
+  park.ask({ do: 'remove', id: park.state.things[0].id }, 700.2);
+  park.ask({ do: 'path', tiles: [50 * 64 + 34, 50 * 64 + 35] }, 700.9);
+  comesBack(park.state);
+  park.turnedTo(650.5);
+  comesBack(park.state);
+  assert.ok(stretchesOf(park.state).flat().every((n) => n === undefined || Number.isInteger(n)));
+});
+
+test('a park that an earlier version saved between two ticks is read, not thrown away', () => {
+  const { state } = sketchPark();
+  const [first, second, third] = state.things;
+  const [a, b] = [...state.paths.keys()];
+  const paths = new Map(state.paths);
+  // Taken up and laid again within one tick, and laid and taken up within one.
+  paths.set(a, { opens: 12.7, before: [[2.5, 12.2]] });
+  paths.set(b, { opens: 40.1, until: 40.8 });
+  const things = [
+    { ...first, opens: 612.7 }, { ...second, until: 700.4 }, { ...third, opens: 12.2, until: 12.9 }, ...state.things.slice(3),
+  ];
+  const back = readPark(packPark({ ...state, paths, things }));
+  assert.ok(back);
+  const thing = (id) => back.things.find((other) => other.id === id);
+  assert.equal(thing(first.id).opens, 612);
+  assert.equal(thing(second.id).until, 700);
+  assert.equal(thing(third.id), undefined, 'there and gone within one tick');
+  assert.equal(back.things.length, state.things.length - 1);
+  assert.deepEqual(back.paths.get(a), { opens: 2 });
+  assert.equal(back.paths.has(b), false);
+  comesBack(back);
+});

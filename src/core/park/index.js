@@ -62,7 +62,9 @@ export function createPark(start) {
     return { draft, answer };
   }
 
-  function turnedTo(t) {
+  function turnedTo(at) {
+    // The sun stands between two ticks while it runs. The park keeps whole ones only, or it cannot be read back.
+    const t = Math.floor(at);
     for (const step of history) carryAll(step, t);
     const draft = draftOf(state);
     const changed = carryAll(draft, t);
@@ -82,7 +84,8 @@ export function createPark(start) {
   const park = {
     get state() { return state; },
     world,
-    ask(what, at) {
+    ask(what, now) {
+      const at = Math.floor(now);
       // The sun shows `at`, so nothing of today can be later than that.
       turnedTo(at);
       const { draft, answer } = tried(what, at);

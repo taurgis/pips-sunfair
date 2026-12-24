@@ -7,7 +7,7 @@
 const stretches = (stay) => [...(stay.before ?? []), /** @type {[number, number]} */ ([stay.opens, stay.until ?? Infinity])];
 
 /** One stay from stretches in the order of time, or null when nothing is left. Stretches that touch become one. */
-function stayOf(list) {
+export function stayOf(list) {
   const joined = [];
   for (const [from, to] of list) {
     if (to <= from) continue;

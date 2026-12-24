@@ -5,7 +5,8 @@
  */
 import { AREAS, RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, TILES } from '../../shared/iso.js';
-import { from, packRecord, readRecord } from './record.js';
+import { stayOf } from './paths.js';
+import { from, packRecord, readRecord, tickFrom } from './record.js';
 import { beside, block, isLive, rideTiles, thingTiles } from './stays.js';
 
 /** @typedef {import('../../contracts.js').ParkState} ParkState */
@@ -88,10 +89,12 @@ const must = (ok) => {
 
 function readPaths(text) {
   const all = new Map();
+  // A point only comes from a tick between two ticks: such stretches may touch or be empty once they are whole.
+  const loose = String(text).includes('.');
   for (const group of text ? text.split(';') : []) {
     const [times, runs] = group.split('=');
-    const [opens, until] = times.split('~').map((part) => (part ? from(part) : undefined));
-    must(whole(opens, 0, 1200) && orNone(until, opens + 1, 1200));
+    const [opens, until] = times.split('~').map((part) => (part ? tickFrom(part) : undefined));
+    must(whole(opens, 0, 1200) && orNone(until, loose ? opens : opens + 1, 1200));
     for (const run of runs.split(' ')) {
       const [start, count] = run.split('+').map(from);
       must(whole(start, 0, TILES - 1) && orNone(count, 2, TILES - start));
@@ -104,6 +107,11 @@ function readPaths(text) {
   const paths = new Map();
   for (const [tile, list] of [...all].sort((a, b) => a[0] - b[0])) {
     const before = list.sort((a, b) => a[0] - b[0]);
+    if (loose) {
+      const stay = stayOf(before);
+      if (stay) paths.set(tile, stay);
+      continue;
+    }
     const [opens, until] = before.pop();
     must(before.every(([, end], i) => end < (before[i + 1]?.[0] ?? opens)));
     paths.set(tile, { opens, ...(until === Infinity ? {} : { until }), ...(before.length ? { before } : {}) });
@@ -128,6 +136,8 @@ function readList(state, text, isRide, dictionary, used) {
     }
     const stay = { ...usual(state, kind, tile, isRide), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }) };
     for (const key of Object.keys(stay)) if (stay[key] === undefined) delete stay[key];
+    // There and gone between two ticks: it was never there.
+    if (stay.until <= stay.opens && /,[ou][0-9a-z]+\./.test(record)) continue;
     must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255));
     must(orNone(stay.gate, 0, TILES - 1) && orNone(stay.out, 0, TILES - 1) && orNone(stay.front, 0, TILES - 1));
     const track = stay.track;
