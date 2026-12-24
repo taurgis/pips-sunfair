@@ -221,7 +221,7 @@
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
- *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] } |
+ *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean, face?: 0|1|2|3 } | { line: [number, number][] } |
  *     { train: import('../contracts.js').Train }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,

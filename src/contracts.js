@@ -97,10 +97,16 @@
  * saved unchanged.
  */
 /** @typedef {string} ThemeName */
+/**
+ * `Face`: the way that a ride or thing looks (docs/turning.md), each a quarter turn on: 0 south, 1 east, 2 north, 3 west.
+ * Without it, as in every park saved before: south. `x`, `y` stay the corner of the lot as it lies, which for a ride of 5 by 4
+ * that looks east or west is 4 by 5. `grew`: the path tiles that grew for it by themselves; they go when it goes.
+ */
+/** @typedef {0|1|2|3} Face */
 /** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
-/** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, track?: TrackData }} Ride */
+/** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, face?: Face, grew?: Tile[], track?: TrackData }} Ride */
 /** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. `shut`: it has no friend to serve in it. */
-/** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile, shut?: true }} Thing */
+/** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile, face?: Face, grew?: Tile[], shut?: true }} Thing */
 
 /**
  * A coaster as it is saved: whole numbers only, so that it is the same on every device. `points`: the
@@ -168,16 +174,17 @@
  * area or the park it also takes away every choice of a theme under it, and one undo brings all of them back.
  * `train`: rails along this line. A line that begins and ends on the rails of a train changes that piece of them, and one from an end
  * makes them longer; any other line is a new train. `stop`: this stop of a train goes to the place on its rails nearest to the point.
- * `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
+ * `face`: it looks this way and no other; without it the park takes the way that suits the paths there. A `move` to where it
+ * stands with another `face` turns it. `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
  */
 /** @typedef {(
- *   { do: 'ride', kind: RideKind, x: number, y: number } |
- *   { do: 'thing', kind: ThingKind, x: number, y: number, from?: number } |
+ *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face } |
+ *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[] } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |
- *   { do: 'move', id: number, x: number, y: number } |
+ *   { do: 'move', id: number, x: number, y: number, face?: Face } |
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
@@ -188,13 +195,13 @@
 /** Why something cannot be done. Each has words of Pip; none is a buzzer. */
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
 /**
- * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `train`: the
+ * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes, and the way it looks. `train`: the
  * railway as it will lie, for the ghost under the finger. `where`: what is in the way, x, y and, for rails that go over
  * it, their height. `instead`: for a train that has no room, a line in tiles that does give one, to offer in its place
  * (asked as `{ do: 'train', line: instead }`).
  */
 /**
- * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number }, train?: Train } |
+ * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number, face?: Face }, train?: Train } |
  *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][] }} Answer
  */
 /** The rails of a train before its stops are made, for a ghost that is there at once. */

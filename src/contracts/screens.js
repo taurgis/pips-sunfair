@@ -63,7 +63,8 @@
  */
 /**
  * `dragged`: the finger moved since it landed, so it was no tap. `onHold`: a long press. `onKey`: the keyboard on the park
- * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape' or 'remove'.
+ * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape', 'remove' or 'turn'. `onGrab`: whether
+ * a finger that lands here lands on what is chosen; when it then moves, `onCarry` comes and what it does further is carrying.
  */
 /**
  * @typedef {{
@@ -72,6 +73,7 @@
  *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
  *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
+ *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void,
  * }} FingerCallbacks
  */
 
