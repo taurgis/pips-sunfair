@@ -31,6 +31,8 @@ const APART = 11;
 const LOOKS = [{ reach: 3, fit: 0.7 }, { reach: 8, fit: 0.7 }, { reach: 16, fit: 0 }];
 /** A line that is no loop may lose so much of itself beyond its outer stops and no more. */
 const ENOUGH = 0.75;
+/** Rails shorter than one part in so many of the line are not laid. */
+const STUB = 5;
 /** So many places are tried for stops before it is given up. */
 const TRIES = 80;
 
@@ -143,7 +145,10 @@ export function* design(input) {
   let made = yield* along(input, ground, room, drawn, false);
   made ??= yield* along(input, ground, room, drawn, true);
   made ??= yield* shuttle(ground, room, drawn.points, input.gates);
-  if (!made) return { ok: false, why: 'no-room', where: drawn.points[Math.floor(drawn.points.length / 2)] };
+  // A stub of rails in a corner of a long line is not what was drawn: better to say that there is no room.
+  if (!made || kept(made.laid) * STUB < drawn.points.length) {
+    return { ok: false, why: 'no-room', where: drawn.points[Math.floor(drawn.points.length / 2)] };
+  }
   const { laid, stops } = made;
   let { rails } = laid;
   // A line that is no loop ends at its outer stops.
