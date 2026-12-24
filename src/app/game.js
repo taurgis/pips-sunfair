@@ -144,18 +144,25 @@ export function createGame({
     onClose: () => photos.closed(),
   });
   desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded({
-    onTap: (sx, sy) => follow.tap(sx, sy),
-    onHover: (sx, sy) => desk.building.hover(sx, sy),
-    onPlace: (sx, sy) => desk.building.place(sx, sy),
+    onTap: (sx, sy) => {
+      if (follow.who !== null || !desk.building.tap(sx, sy)) follow.tap(sx, sy);
+    },
+    onHover: (sx, sy, dragged) => desk.building.hover(sx, sy, dragged),
+    onPlace: (sx, sy, dragged) => desk.building.place(sx, sy, dragged),
+    onHold: (sx, sy) => {
+      if (follow.who !== null) follow.follow(null);
+      desk.building.hold(sx, sy);
+    },
+    onKey: (name) => desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);
       camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
     onGlide: () => {},
-    onLine: () => {},
+    onLine: (points, done) => desk.building.line(points, done),
     onCancel: () => desk.building.cancel(),
-  })));
+  })), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
   /** The arc with its marks, only when something on it changed. */
