@@ -67,9 +67,14 @@ export function createFind(desk) {
     const { state } = desk.park;
     const home = state.island === 'home';
     if (tab === 'rides') {
-      return state.known.filter((kind) => kind !== 'coaster').map((kind) => ({
+      const stands = new Set(rides().map((ride) => ride.kind));
+      const known = state.known.filter((kind) => kind !== 'coaster' && RIDES[kind]);
+      // A gift stands in front, costs nothing on the cart, and is gone while it stands in the park.
+      const gifts = known.filter((kind) => RIDES[kind].once && !stands.has(kind))
+        .map((kind) => ({ kind, name: t(nameKey(kind)), picture: '', gift: /** @type {const} */ (true), ready: true }));
+      return [...gifts, ...known.filter((kind) => !RIDES[kind].once).map((kind) => ({
         kind, name: t(nameKey(kind)), picture: '', ...(home ? { left: state.cart } : {}), ready: !home || state.cart > 0,
-      }));
+      }))];
     }
     if (tab !== 'stalls' && tab !== 'green') return [];
     // A stall without a friend can still be chosen: Pip then offers to move one.

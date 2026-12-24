@@ -19,8 +19,8 @@ export const no = (why) => /** @type {const} */ ({ ok: false, why: /** @type {Re
 /** Why no new ride can come at all, or null. */
 function cartSays(draft, kind) {
   if (!draft.known.includes(kind)) return no('clouds');
-  if (draft.island === 'home' && draft.cart <= 0) return no('cart-empty');
-  // A ride that stands there once does not come a second time.
+  // A gift takes no place on the cart, and a ride that stands there once does not come a second time.
+  if (!RIDES[kind].once && draft.island === 'home' && draft.cart <= 0) return no('cart-empty');
   if (RIDES[kind].once && liveRides(draft).some((ride) => ride.kind === kind)) return no('no-room');
   return liveRides(draft).length >= MOST_RIDES ? no('no-room') : null;
 }
@@ -29,7 +29,7 @@ function addRide(draft, at, kind, found, extra = {}) {
   const made = { id: nextId(draft), kind, x: found.x, y: found.y, gate: found.gate, out: found.out, opens: at, since: draft.day, ...extra };
   for (const tile of found.ways) layPath(draft.paths, tile, at);
   draft.rides.push(made);
-  if (draft.island === 'home') draft.cart -= 1;
+  if (draft.island === 'home' && !RIDES[kind].once) draft.cart -= 1;
   balance(draft, at);
   const { w, h } = RIDES[kind];
   return { ok: /** @type {const} */ (true), made: [made.id], ways: found.ways, lot: { x: made.x, y: made.y, w, h } };

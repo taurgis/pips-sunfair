@@ -81,7 +81,7 @@ export function remove({ draft }, { id }, at) {
   const { list, i, stay } = found;
   if (stay.opens >= at) list.splice(i, 1);
   else list[i] = { ...stay, until: at };
-  if (list === draft.rides && draft.island === 'home') draft.cart += 1;
+  if (list === draft.rides && draft.island === 'home' && !RIDES[stay.kind]?.once) draft.cart += 1;
   balance(draft, at);
   return done();
 }

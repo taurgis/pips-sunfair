@@ -63,6 +63,6 @@ export function gridOf(state, world, lifted) {
 
 /** @typedef {ReturnType<typeof gridOf>} Grid */
 
-/** The kinds of ride that open with an area, its giant not among them. The coaster comes on its own day. */
-export const ridesOf = (area) => Object.values(RIDES).filter((spec) => spec.area === area && !spec.giant && spec.kind !== 'coaster')
-  .map((spec) => spec.kind);
+/** The kinds of ride that open with an area, its giant not among them. The coaster and the gifts come on their own day. */
+export const ridesOf = (area) => Object.values(RIDES)
+  .filter((spec) => spec.area === area && !spec.giant && !spec.once && spec.kind !== 'coaster').map((spec) => spec.kind);

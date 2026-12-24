@@ -21,6 +21,9 @@ export default {
   friend: '<path d="M9 18 6 4l13 7M39 18l3-14-13 7" fill="#f29a4a"/><path d="M8 24c0-10 7-15 16-15s16 5 16 15c0 12-8 19-16 19S8 36 8 24z" fill="#f29a4a"/>'
     + '<path d="M12 29c4-1 8-4 9-8 2 4 4 5 6 5l3-5c2 4 5 7 8 8-2 8-8 13-14 13s-10-5-12-13z" fill="#fff3d6"/>'
     + '<circle cx="18" cy="23" r="2.200" fill="#173f45"/><circle cx="30" cy="23" r="2.200" fill="#173f45"/><path d="M21 32l3 2 3-2z" fill="#173f45"/>',
+  // One of a kind: the bow on a present.
+  bow: '<path d="M22 21C14 8 3 9 4 17s10 9 18 7zM26 21c8-13 19-12 18-4s-10 9-18 7z" fill="#ff7d8f"/>'
+    + '<path d="M20 27 13 43l7-3 4 5 1-17zM28 27l7 16-7-3-4 5-1-17z" fill="#ff7d8f"/><circle cx="24" cy="23" r="6" fill="#ffd23e"/>',
   // The cards.
   glad: face('<path d="M14 28c3 12 17 12 20 0z" fill="#fff"/>'),
   heart: '<path d="M24 42C6 30 4 18 9 12c5-6 12-4 15 3 3-7 10-9 15-3s3 18-15 30z" fill="#ff7d8f"/>',

@@ -63,6 +63,18 @@ test('what cannot be had now says why, shows it, and still answers a tap', () =>
   assert.deepEqual(asked, [['onItem', 'carousel']]);
 });
 
+test('a gift stands in front with a bow, without the number of the cart, also when the cart is empty', () => {
+  const { dock: made, strip } = dock();
+  made.strip('rides', [{ kind: 'teacups', name: 'Theekopjes', picture: '', gift: true, ready: true }, item('carousel', false, 0)], null);
+  const gift = keyed(strip, 'item-teacups');
+  assert.deepEqual(drawings(gift), ['teacups', 'bow']);
+  assert.ok(gift.classList.contains('play-item--gift'));
+  assert.equal(gift.getAttribute('aria-disabled'), 'false');
+  assert.equal(gift.getAttribute('aria-label'), 'Theekopjes, een cadeau');
+  assert.equal(classed(strip, 'play-chip').getAttribute('aria-label'), 'Op de kar: nog 0 attracties');
+  assert.deepEqual(drawings(keyed(strip, 'item-carousel')), ['carousel', 'cart']);
+});
+
 test('the cart says how many rides are left, the bench who is free', () => {
   const { dock: made, strip } = dock();
   const chip = classed(strip, 'play-chip');

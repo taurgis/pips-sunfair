@@ -37,6 +37,10 @@
   width: 30px; height: 30px; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
 }
 .play-missing:empty { display: none; }
+/* A present: a bow on the corner, and a double edge, so that it is told apart without colour. */
+.play .play-item--gift { box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--ink), 0 4px 0 var(--ink); }
+.play-bow { position: absolute; top: -8px; left: -6px; pointer-events: none; }
+.play-bow .play-picture { width: 34px; height: 34px; }
 
 .play-chip {
   flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 84px; margin-right: 2px;

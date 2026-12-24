@@ -36,21 +36,27 @@ export function createDock(callbacks) {
   const chip = el('div', { class: 'play-chip', role: 'img', hidden: '' });
   const list = el('div', { class: 'play-items' });
   const strip = el('div', { class: 'play-strip', role: 'group', hidden: '' }, [chip, list]);
-  /** @type {Map<string, { node: HTMLElement, art: HTMLElement, words: HTMLElement, mark: HTMLElement, drawn: string }>} */
+  /** @type {Map<string, { node: HTMLElement, art: HTMLElement, words: HTMLElement, mark: HTMLElement, bow: HTMLElement, gift: boolean, drawn: string }>} */
   const made = new Map();
 
   function entry(kind) {
     const art = el('span', { class: 'play-art' });
     const words = el('span', { class: 'play-label' });
     const mark = el('span', { class: 'play-missing', 'aria-hidden': 'true' });
-    const node = button(`item-${kind}`, 'btn play-item', () => callbacks.onItem(kind), [art, words, mark]);
-    return { node, art, words, mark, drawn: '' };
+    const bow = el('span', { class: 'play-bow', 'aria-hidden': 'true' });
+    const node = button(`item-${kind}`, 'btn play-item', () => callbacks.onItem(kind), [art, words, mark, bow]);
+    return { node, art, words, mark, bow, gift: false, drawn: '' };
   }
 
   function drawItem(item) {
     const found = made.get(item.kind) ?? entry(item.kind);
     made.set(item.kind, found);
-    const { node, art, words, mark } = found;
+    const { node, art, words, mark, bow } = found;
+    if (found.gift !== Boolean(item.gift)) {
+      found.gift = Boolean(item.gift);
+      bow.replaceChildren(...(item.gift ? [picture('bow')] : []));
+    }
+    node.classList.toggle('play-item--gift', Boolean(item.gift));
     const source = item.picture || item.kind;
     if (found.drawn !== source) {
       found.drawn = source;
@@ -62,7 +68,8 @@ export function createDock(callbacks) {
     node.setAttribute('aria-disabled', String(!item.ready));
     // A tap still goes through: putting it down then says why not, in Pip's words.
     const why = item.ready ? '' : t(open === 'rides' ? 'play.cartEmpty' : 'play.noFriend');
-    node.setAttribute('aria-label', why ? `${item.name}, ${why}` : item.name);
+    const label = item.gift ? t('play.gift', { name: item.name }) : item.name;
+    node.setAttribute('aria-label', why ? `${label}, ${why}` : label);
     const empty = item.ready ? '' : open === 'rides' ? 'cart' : 'bench';
     if (mark.getAttribute('data-empty') !== empty) {
       mark.setAttribute('data-empty', empty);
@@ -73,7 +80,8 @@ export function createDock(callbacks) {
 
   /** The cart and its number for rides; the bench and who is free for stalls. */
   function drawChip() {
-    const cart = open === 'rides' && items.length && items[0].left !== undefined ? items[0].left : null;
+    // A gift has no number of its own: the cart is read from the first that has one.
+    const cart = (open === 'rides' ? items.find((item) => item.left !== undefined)?.left : undefined) ?? null;
     const seats = open === 'stalls' && bench.all > 0;
     chip.hidden = cart === null && !seats;
     if (chip.hidden) return;
