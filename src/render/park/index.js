@@ -9,6 +9,7 @@ import { createCrowd } from '../crowd/index.js';
 import { tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
+import { inLot } from '../land/scenery.js';
 import { createPip } from '../pip/index.js';
 import { createSky, lightAt } from '../sky/index.js';
 import { createTrack } from '../track/index.js';
@@ -32,6 +33,8 @@ const NO_SHADOW = 8;
 /** The bit of `how` for what moves a little in the wind, and the versions of a thing (`BakedModel.frames`). */
 const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
+/** In front of somebody who is walked along with, this many tiles each way make room: what stands there may hide them. */
+const ROOM = 3;
 /** The hour in whose light the picture of a park is taken when it is left. */
 const MIDDAY = tickOf(12);
 
@@ -85,6 +88,10 @@ export function createParkView(painter, { sound } = {}) {
   const size = { width: 0, height: 0, ratio: 0 };
   let ghost = /** @type {any} */ (null);
   let calmNow = false;
+  /** Who is walked along with. */
+  let followed = /** @type {number|null} */ (null);
+  /** The child's stalls and the things that give shade or keep dry: they are high enough to hide somebody. */
+  let canopies = /** @type {import('./blocks.js').Item[]} */ ([]);
   /** While a picture is taken in the light of midday. */
   let noon = false;
   let seconds = 0;
@@ -106,6 +113,7 @@ export function createParkView(painter, { sound } = {}) {
   function standing() {
     const { park, plan } = seen;
     const items = [];
+    canopies = [];
     stalls.clear();
     for (const thing of park?.state.things ?? []) {
       const spec = THINGS[thing.kind];
@@ -116,12 +124,14 @@ export function createParkView(painter, { sound } = {}) {
       // A bin chews: it is drawn anew on every frame (stalls.js).
       if (thing.kind === 'bin') continue;
       const [x, y] = xyOf(thing.tile);
-      items.push({
+      const item = {
         // Neighbours differ: a kind that has other versions takes one by its tile. A bench turns to its path.
         model: thing.kind,
         frame: thing.kind === 'bench' ? benchFrame(thing) : VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
         x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0, from, to,
-      });
+      };
+      items.push(item);
+      if (spec.serves || spec.helps?.some((need) => need === 'hot' || need === 'wet')) canopies.push(item);
     }
     blocks.set(items);
   }
@@ -143,9 +153,25 @@ export function createParkView(painter, { sound } = {}) {
     return seated === undefined ? rides.rider(at, t, calmNow, who) : seated;
   };
 
-  /** What grows steps aside for the ghost (when the land can do that). */
+  /** Where somebody is at the tick `t`: in a train that is their seat. @returns {[number, number]|null} */
+  function spot(n, t) {
+    if (!seen.plan?.where(n, t, where)) return null;
+    const seated = where.doing === 'ride' || where.doing === 'train' ? trains.rider(where) : null;
+    return seated ? [where.x + seated[0], where.y + seated[1]] : [where.x, where.y];
+  }
+
+  /** What grows steps aside, for the ghost or in front of whoever is walked along with; a tree or stall of the child's is half away. */
   function aside() {
-    if (!ghost || !('kind' in ghost)) return /** @type {any} */ (land).aside?.(null);
+    const at = followed === null ? null : spot(followed, seen.t);
+    const front = at && { x: Math.floor(at[0]), y: Math.floor(at[1]), w: ROOM, h: ROOM };
+    let changed = false;
+    for (const item of canopies) {
+      const how = inLot(front, item.x, item.y) ? item.how | GHOST : item.how & ~GHOST;
+      changed ||= how !== item.how;
+      item.how = how;
+    }
+    if (changed) blocks.touch(0xffff);
+    if (!ghost || !('kind' in ghost)) return /** @type {any} */ (land).aside?.(front);
     const ride = RIDES[ghost.kind];
     const deep = THINGS[ghost.kind]?.serves ? 2 : 1;
     return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w: ride?.w ?? 1, h: ride?.h ?? deep });
@@ -221,6 +247,7 @@ export function createParkView(painter, { sound } = {}) {
       seen.t = t;
       seconds = time;
       calmNow = calm;
+      if (followed !== null) aside();
       blocks.touch(land.frame(t, seconds, calm));
       blocks.update(t, land.standing);
       manner.calm = calm;
@@ -256,9 +283,11 @@ export function createParkView(painter, { sound } = {}) {
     },
     hit,
     lap: (id) => trains.lap(id),
-    spotOf: (n, t) => (seen.plan?.where(n, t, where) ? [where.x, where.y] : null),
+    spotOf: spot,
     follow(n) {
+      followed = n;
       crowd.follow(n);
+      aside();
     },
     blow(area) {
       land.blow(area);

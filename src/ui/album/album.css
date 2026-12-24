@@ -1,6 +1,52 @@
-/* A stand-in until package PP. */
-.album { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
-.album > * { flex: none; }
-.album-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.album-photo { flex: 1; }
-.album-photo img { width: 80px; height: 60px; }
+/* Pip's album, and the card over the park while the child is back at the moment of a photo. */
+.album-picture { flex: none; width: 36px; height: 36px; }
+.modal-card.album-card { max-width: 640px; }
+.album h2 { margin: 0 52px var(--space-3); font-size: 22px; }
+.album img { display: block; max-width: 100%; border: 2px solid var(--ink); border-radius: 12px; image-rendering: pixelated; }
+
+.album-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.album-none .album-picture { width: 80px; height: 80px; }
+.album-none p { font-weight: 800; }
+
+.album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.album-grid .album-photo { flex-direction: column; gap: 4px; min-width: 0; padding: 6px; }
+.album-grid img { width: 100%; height: 130px; object-fit: contain; }
+.album-blank { display: flex; align-items: center; justify-content: center; width: 100%; height: 130px; }
+.album-when { font-size: 15px; font-weight: 800; }
+
+.album-large { display: block; width: 100%; max-height: 46vh; margin: 0 auto var(--space-3); object-fit: contain; }
+.album img.album-large { border: 0; }
+.album-go { width: 100%; gap: var(--space-2); }
+.album-lost { margin-bottom: var(--space-2); font-weight: 800; }
+.album-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
+
+.album-past {
+  position: fixed; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  width: 100%; height: 100%; padding: max(6px, var(--safe-top)) max(10px, var(--safe-right)) max(12px, var(--safe-bottom)) max(10px, var(--safe-left));
+  pointer-events: none;
+}
+.album-past > * { pointer-events: auto; }
+.album-past-top { display: flex; align-items: center; gap: var(--space-2); max-width: 420px; padding: 8px 14px; }
+.album-past-top h2 { font-size: 19px; }
+.album-past-line { font-size: 14px; font-weight: 800; line-height: 1.2; }
+.album-past-top img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
+.album-past-home { width: 100%; max-width: 360px; gap: var(--space-2); }
+
+.album-flash {
+  position: fixed; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; background: #fff; pointer-events: none;
+  animation: album-flash 0.4s ease-out forwards;
+}
+@keyframes album-flash { from { opacity: 0.85; } to { opacity: 0; } }
+
+/* A phone on its side: the buttons under the picture stay in sight. */
+@media (max-height: 500px) {
+  .album-large { max-height: 30vh; margin-bottom: var(--space-2); }
+  .album h2 { margin-bottom: var(--space-2); }
+  .album-row { margin-top: var(--space-2); }
+  .album-grid img, .album-blank { height: 90px; }
+}
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .album-past-top h2 { font-size: 24px; }
+}

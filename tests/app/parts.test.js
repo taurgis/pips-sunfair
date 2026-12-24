@@ -75,8 +75,15 @@ test('a photo goes into the album of the island and leads back to its moment', a
   park.hooks.ui.onAlbum();
   await settle();
   assert.equal(park.last('album', 'open')[0].length, 1);
+  // Back to then is a visit: the day of today stays where it was.
   park.hooks.album.onShow(photo.id);
-  assert.equal(park.game.peek().t, 400);
+  await settle();
+  assert.equal(park.game.peek().t, 0);
+  assert.equal(park.last('album', 'past')[0].t, 400);
+  park.hooks.album.onBack();
+  await settle();
+  assert.equal(park.last('album', 'past')[0], null);
+  assert.equal(park.game.peek().t, 0);
 
   park.hooks.album.onRemove(photo.id);
   await settle();

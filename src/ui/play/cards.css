@@ -50,16 +50,3 @@
 .play .play-open .play-picture { width: 44px; height: 44px; }
 .play .play-open .play-label { white-space: normal; font-size: 15px; text-align: start; }
 .play .play-open--done { opacity: 0.6; box-shadow: none; }
-
-.play-who { display: flex; align-items: center; gap: 8px; }
-.play-who > div { flex: 1; min-width: 0; }
-.play-who h2 { font-size: 19px; line-height: 1.15; }
-.play-who p { font-size: 14px; font-weight: 700; line-height: 1.2; }
-.play-who-face .play-picture { width: 44px; height: 44px; }
-.play .play-close { flex: none; width: var(--b); height: var(--b); }
-.play-book { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
-.play-page { position: relative; display: flex; align-items: center; justify-content: center; width: 50px; height: 50px;
-  border: 2px dashed var(--ink); border-radius: 12px; }
-.play-page--done { border-style: solid; background: #cdebd2; }
-.play-page .play-picture { width: 38px; height: 38px; }
-.play-page .play-icon { position: absolute; right: -2px; top: -4px; width: 22px; height: 22px; stroke-width: 4; }

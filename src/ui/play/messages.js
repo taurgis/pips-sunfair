@@ -28,6 +28,15 @@ export default {
     need: {
       hungry: 'Honger', thirsty: 'Dorst', toilet: 'Plassen', paper: 'Rommel', hot: 'Te warm', wet: 'Nat', waiting: 'Lang wachten', afraid: 'Bang',
     },
+    follow: {
+      coming: 'Komt eraan', left: 'Is naar huis', home: 'Gaat naar huis', walk: 'Wandelt rond', going: 'Op weg naar: {what}', queue: 'In de rij: {what}',
+      on: 'Rijdt mee: {what}', at: 'Staat bij: {what}', sit: 'Zit op een bankje', look: 'Kijkt naar: {what}',
+      cap: 'met de {colour} pet', scarf: 'met de {colour} sjaal', pack: 'met de {colour} rugzak',
+      colour: {
+        red: 'rode', blue: 'blauwe', green: 'groene', purple: 'paarse', orange: 'oranje', pink: 'roze', sky: 'lichtblauwe', yellow: 'gele',
+        cream: 'witte', lilac: 'lila',
+      },
+    },
     visitor: 'Een bezoeker',
     dressed: '{animal} {wears}',
     evening: {
@@ -87,6 +96,15 @@ export default {
     book: 'Book: {done} of {total} done',
     need: {
       hungry: 'Hungry', thirsty: 'Thirsty', toilet: 'Toilet', paper: 'Litter', hot: 'Too hot', wet: 'Wet', waiting: 'Long wait', afraid: 'Afraid',
+    },
+    follow: {
+      coming: 'On the way', left: 'Has gone home', home: 'Going home', walk: 'Strolling', going: 'Going to: {what}', queue: 'In line: {what}',
+      on: 'Riding: {what}', at: 'At: {what}', sit: 'Sitting on a bench', look: 'Looking at: {what}',
+      cap: 'with the {colour} cap', scarf: 'with the {colour} scarf', pack: 'with the {colour} backpack',
+      colour: {
+        red: 'red', blue: 'blue', green: 'green', purple: 'purple', orange: 'orange', pink: 'pink', sky: 'light blue', yellow: 'yellow',
+        cream: 'white', lilac: 'lilac',
+      },
     },
     visitor: 'A visitor',
     dressed: '{animal} {wears}',

@@ -1,21 +1,28 @@
-/** @file Photos: the moment goes into Pip's album, and a photo leads back to it (package PP). */
-import { packPark } from '../core/park/index.js';
+/** @file Photos: the moment goes into Pip's album, and a photo leads back to it (app/past.js). */
+import { readPark } from '../core/park/index.js';
 import { loadPicture, removePicture, savePicture } from '../platform/pictures.js';
-import { clampTick } from '../shared/clock.js';
+import { MOST_PHOTOS } from '../platform/store.js';
 import { guard, waited } from './guard.js';
+import { snapshotOf } from './moment.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-const MOST = 30;
 
-/** @param {Desk} desk */
-export function createPhotos(desk) {
-  /** Addresses of the pictures in the open album. */
-  const urls = [];
+/** The long side of a picture, in pixels; the short side is three quarters of it. */
+const LONG = 320;
+
+/**
+ * @param {Desk} desk
+ * @param {{ follow: { readonly who: number|null }, past: ReturnType<typeof import('./past.js').createPast> }} parts
+ */
+export function createPhotos(desk, { follow, past }) {
+  /** Addresses of the pictures of the open album, by photo. @type {Map<string, string>} */
+  const urls = new Map();
   let taken = 0;
 
   const album = () => desk.state().save.islands[desk.island.n]?.album ?? [];
   const forget = () => {
-    for (const url of urls.splice(0)) guard(() => URL.revokeObjectURL(url));
+    for (const url of urls.values()) guard(() => URL.revokeObjectURL(url));
+    urls.clear();
   };
 
   async function open() {
@@ -23,8 +30,8 @@ export function createPhotos(desk) {
     const photos = await Promise.all(album().map(async (photo) => {
       const blob = await loadPicture(photo.id);
       const picture = blob ? URL.createObjectURL(blob) : '';
-      if (picture) urls.push(picture);
-      return { id: photo.id, day: photo.day, t: photo.t, picture };
+      if (picture) urls.set(photo.id, picture);
+      return { id: photo.id, day: photo.day, t: photo.t, picture, lost: !readPark(photo.park) };
     }));
     desk.album.open(photos.reverse());
   }
@@ -32,28 +39,35 @@ export function createPhotos(desk) {
   return {
     get any() { return Boolean(desk.park) && album().length > 0; },
     open,
-    closed: forget,
+    /** The album is shut. Who went back to a moment may still need its picture. */
+    closed() {
+      if (!past.active) forget();
+    },
     photo() {
       taken += 1;
       const id = `${Date.now().toString(36)}-${taken}`;
-      const snapshot = {
-        id, day: desk.park.state.day, t: clampTick(desk.t), camera: { ...desk.camera.value }, park: packPark(desk.park.state),
-      };
-      waited(async () => savePicture(id, await desk.view.picture(320, 240)));
+      const snapshot = snapshotOf({
+        park: desk.park, plan: desk.plan, t: desk.t, camera: desk.camera.value,
+        guests: desk.plan?.input.guests ?? [], visitor: follow.who,
+      }, id);
+      // A screen held upright keeps more of what the child sees in a picture that stands upright.
+      const upright = window.innerHeight > window.innerWidth;
+      const [width, height] = upright ? [LONG * 3 / 4, LONG] : [LONG, LONG * 3 / 4];
+      waited(async () => savePicture(id, await desk.view.picture(width, height)));
       const all = [...album(), snapshot];
-      for (const old of all.slice(0, -MOST)) waited(() => removePicture(old.id));
-      desk.keep({ album: all.slice(-MOST) });
+      for (const old of all.slice(0, -MOST_PHOTOS)) waited(() => removePicture(old.id));
+      desk.keep({ album: all.slice(-MOST_PHOTOS) });
       desk.audio.sfx('photo');
+      desk.album.shot?.('');
       desk.buttons();
     },
-    /** To the place and the hour of a photo. PP also brings back the park as it was. */
+    /** Back to the hour and place of a photo, in the park as it was then. */
     show(id) {
       const photo = album().find((other) => other.id === id);
       if (!photo) return;
+      const picture = urls.get(id) ?? '';
       desk.album.close();
-      desk.camera.value.zoom = photo.camera.zoom;
-      desk.camera.centre(photo.camera.x, photo.camera.y);
-      desk.sun.turn(photo.t);
+      past.start(photo, picture);
     },
     remove(id) {
       waited(() => removePicture(id));

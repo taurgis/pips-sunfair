@@ -25,6 +25,7 @@ import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
 import { createNoises } from './noises.js';
+import { createPast } from './past.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
 import { createVisit } from './visit.js';
@@ -95,7 +96,7 @@ export function createGame({
     fade: () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400),
   });
   // MU takes what it needs of these: the rides near the middle of the picture are heard.
-  const heard = { audio, park: () => desk.park, plan: () => desk.plan };
+  const heard = { audio, park: () => past.park ?? desk.park, plan: () => (past.active ? past.plan : desk.plan) };
   const around = createAround(heard);
   desk.camera = camera;
   desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide(true) });
@@ -110,7 +111,8 @@ export function createGame({
   });
   const follow = createFollow(desk);
   const along = createAlongRide(desk);
-  const photos = createPhotos(desk);
+  const past = createPast(desk, { dayMaker, follow, dressing });
+  const photos = createPhotos(desk, { follow, past });
   const guests = createGuests(desk);
   const noises = createNoises(desk);
   const air = createDayAir(desk);
@@ -144,7 +146,7 @@ export function createGame({
     return dayMaker.ask(input, later).then((plan) => {
       if (mine !== asked || !isOpen) return;
       desk.plan = plan;
-      view.show(plan);
+      if (!past.active) view.show(plan);
     }, report);
   };
 
@@ -184,10 +186,10 @@ export function createGame({
   desk.album = screens.createAlbum(root, {
     onShow: (id) => photos.show(id),
     onRemove: (id) => photos.remove(id),
-    onLayer,
+    onLayer, onBack: () => past.end(),
     onClose: () => photos.closed(),
   });
-  desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded({
+  desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded(past.fingers({
     onTap: (sx, sy) => {
       if (follow.who !== null || !(dressing.open ? dressing : desk.building).tap(sx, sy)) {
         const before = follow.who;
@@ -213,7 +215,7 @@ export function createGame({
     onGlide: () => {},
     onLine: (points, done) => desk.building.line(points, done),
     onCancel: () => desk.building.cancel(),
-  })), { calm: isCalm });
+  }))), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
   /** What hangs on the arc, made again only when another one has come. */
@@ -281,6 +283,7 @@ export function createGame({
     desk.park = park;
     desk.plan = null;
     shownSun.plan = undefined;
+    past.end({ leaving: true });
     evening.hide();
     follow.follow(null);
     help.reset();
@@ -315,7 +318,7 @@ export function createGame({
     if (!isOpen || looking) return;
     visit.keep();
     // How the park looks, for the start screen to show. Nothing is drawn unless somebody asks for it.
-    if (desk.plan) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
+    if (desk.plan && !past.active) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
   }
 
   return {
@@ -344,6 +347,7 @@ export function createGame({
     close() {
       if (!isOpen) return;
       stow();
+      past.end({ leaving: true });
       isOpen = false;
       asked += 1;
       desk.sun.restart();
@@ -364,6 +368,7 @@ export function createGame({
     update(dt) {
       if (!isOpen) return;
       playTime.add(dt);
+      if (past.active) { past.step(dt); camera.step(dt); around.update(camera.value, past.t); return; }
       desk.sun.step(dt);
       visit.step(dt);
       follow.step();
@@ -381,13 +386,13 @@ export function createGame({
     draw(dt) {
       if (!isOpen) return;
       seconds += dt;
-      view.draw(desk.t, camera.value, seconds, isCalm());
+      view.draw(past.active ? past.t : desk.t, camera.value, seconds, isCalm());
     },
     /** For the browser tests. */
     peek: () => ({
       island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
       things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
-      screenOf: (x, y) => painter.toScreen(x, y),
+      screenOf: (x, y) => painter.toScreen(x, y), spotOf: (n) => view.spotOf(n, desk.t),
       // For the films of the park that is only looked at.
       look: looking ? {
         turn: (tick) => desk.sun.turn(tick), run: (on) => desk.sun.run(on), camera: camera.value, stats: painter.stats,

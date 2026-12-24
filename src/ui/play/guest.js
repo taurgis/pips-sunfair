@@ -1,60 +1,106 @@
 /**
- * @file The card of a visitor who is followed: its book in pictures, the camera, getting on with it, and
- * closing the card.
+ * @file The card of a visitor who is followed: its own face, where it is on its way to as a picture, its little book,
+ * the camera and closing the card. It is small, so that the park stays in view. The buttons stay the same ones
+ * while what is on them changes, so that no touch is lost.
  */
+import './follow.css';
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { picture, PICTURES } from './pictures/index.js';
+import { face, picture, PICTURES } from './pictures/index.js';
+import { COLOURS, WORN, colourOf, roleOf } from './pictures/follow.js';
+
 
 /** The picture of one line of a book: a need, or a ride or thing. */
 export const bookPicture = (entry) => (PICTURES[`need-${entry}`] ? `need-${entry}` : entry);
 
-/**
- * A visitor without a name: the animal it is, and what it wears when the game knows.
- * @param {{ animal?: string, wears?: import('../../contracts.js').Line }} card
- */
-function called({ animal, wears }) {
-  if (!animal) return t('play.visitor');
-  return t('play.dressed', { animal: t(`names.${animal}`), wears: wears ? t(wears.key, wears.vars) : '' }).trim();
+/** What it wears, in words: "with the red cap". */
+function wearing({ animal, look, paint, wears }) {
+  if (wears) return t(wears.key, wears.vars);
+  if (look === undefined) return '';
+  const colour = COLOURS[colourOf(roleOf(animal, look), paint ?? 0)];
+  return t(`play.follow.${WORN[look]}`, { colour: t(`play.follow.colour.${colour}`) });
 }
+
+/** A visitor without a name: the animal it is, and what it wears when the game knows. */
+function called(card) {
+  if (!card.animal) return t('play.visitor');
+  return t('play.dressed', { animal: t(`names.${card.animal}`), wears: wearing(card) }).trim();
+}
+
+/**
+ * What it does, as a message with the name of where it is.
+ * @param {{ now: import('../../contracts.js').Line, to?: string|null }} card
+ */
+const doing = ({ now, to }) => ({ key: now.key, vars: { ...now.vars, ...(to && to !== 'gate' ? { what: t(`names.${to}`) } : {}) } });
 
 /** @param {import('../../contracts.js').PlayCallbacks} callbacks */
 export function createGuestCard(callbacks) {
-  const node = el('section', { class: 'card play-guest', hidden: '' });
   /** @type {Parameters<import('../../contracts.js').PlayUi['guest']>[0]} */
   let card = null;
   let along = false;
 
-  function draw() {
-    node.hidden = !card;
-    if (!card) return;
-    const name = card.name ?? called(card);
-    const stop = el('button', { class: 'btn btn--small play-close', 'data-key': 'follow', 'aria-label': t('play.followStop') }, [
-      icon('close', 'play'),
-    ]);
-    stop.addEventListener('click', () => callbacks.onFollow(null));
+  const button = (key, className, onClick) => {
+    const node = el('button', { class: `btn ${className}`, 'data-key': key });
+    node.addEventListener('click', onClick);
+    return node;
+  };
+  const who = el('span', { class: 'follow-face' });
+  const name = el('h2');
+  const says = el('p', { class: 'play-unseen' });
+  const book = el('ul', { class: 'play-book' });
+  const to = button('guest-to', 'follow-to', () => card && callbacks.onRead?.(doing(card)));
+  const ride = button('guest-along', 'follow-along', () => callbacks.onAlong());
+  ride.append(picture('along'));
+  const photo = button('guest-photo', 'follow-photo', () => callbacks.onPhoto());
+  photo.append(picture('photo'));
+  const stop = button('follow', 'btn--small play-close', () => callbacks.onFollow(null));
+  stop.append(icon('close', 'play'));
+  const node = el('section', { class: 'card play-guest', hidden: '' }, [who, name, book, says, to, photo, stop]);
+
+  let riding = false;
+
+  function drawBook() {
     const pages = card.book.map((entry, i) => el('li', {
       class: i < card.done ? 'play-page play-page--done' : 'play-page',
     }, [picture(bookPicture(entry)), ...(i < card.done ? [icon('tick', 'play')] : [])]));
-    const photo = el('button', { class: 'btn play-choice', 'data-key': 'guest-photo' }, [
-      picture('photo'), el('span', { class: 'play-label', text: t('play.photo') }),
-    ]);
-    photo.addEventListener('click', () => callbacks.onPhoto());
-    const ride = el('button', { class: 'btn play-choice', 'data-key': 'guest-along' }, [
-      picture('along'), el('span', { class: 'play-label', text: t('play.along') }),
-    ]);
-    ride.addEventListener('click', () => callbacks.onAlong());
-    node.setAttribute('aria-label', name);
-    node.replaceChildren(
-      el('div', { class: 'play-who' }, [
-        el('span', { class: 'play-who-face' }, [picture('eye')]),
-        el('div', {}, [el('h2', { text: name }), el('p', { text: t(card.now.key, card.now.vars) })]),
-        stop,
-      ]),
-      ...(pages.length ? [el('ul', { class: 'play-book', 'aria-label': t('play.book', { done: card.done, total: card.book.length }) }, pages)] : []),
-      el('div', { class: 'play-row' }, [photo, ...(along ? [ride] : [])]),
+    book.hidden = pages.length === 0;
+    book.setAttribute('aria-label', t('play.book', { done: card.done, total: card.book.length }));
+    book.replaceChildren(...pages);
+  }
+
+  /** The button to ride along is there only while it can be used. */
+  function drawRide() {
+    const wanted = Boolean(along && card.sits !== false);
+    if (wanted === riding) return;
+    riding = wanted;
+    node.replaceChildren(...[who, name, book, says, to, ...(wanted ? [ride] : []), photo, stop]);
+  }
+
+  function draw() {
+    node.hidden = !card;
+    if (!card) return;
+    const label = card.name ?? called(card);
+    node.setAttribute('aria-label', label);
+    name.textContent = card.name ?? (card.animal ? t(`names.${card.animal}`) : t('play.visitor'));
+    const looks = card.animal && card.look !== undefined;
+    who.replaceChildren(
+      looks ? face(card.animal, card.look, card.paint ?? 0) : picture('eye'),
+      ...(card.mood ? [el('span', { class: 'follow-mood' }, [picture(`need-${card.mood}`)])] : []),
     );
+    const words = doing(card);
+    const said = t(words.key, words.vars);
+    says.textContent = said;
+    to.hidden = !card.to;
+    if (card.to) {
+      to.setAttribute('aria-label', said);
+      to.replaceChildren(picture(card.to));
+    }
+    photo.setAttribute('aria-label', t('play.photo'));
+    ride.setAttribute('aria-label', t('play.along'));
+    stop.setAttribute('aria-label', t('play.followStop'));
+    drawBook();
+    drawRide();
   }
 
   return {
@@ -69,7 +115,7 @@ export function createGuestCard(callbacks) {
     along(next) {
       if (next === along) return;
       along = next;
-      draw();
+      if (card) drawRide();
     },
   };
 }

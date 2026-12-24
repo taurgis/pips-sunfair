@@ -62,8 +62,8 @@
 }
 .play .play-small { width: var(--b); height: var(--b); }
 .play .play-small .play-picture { width: 34px; height: 34px; }
-/* The card of a visitor has its own camera and its own "ride along". */
-.play.play--card .play-side [data-key="photo"], .play.play--card .play-side [data-key="along"] { display: none; }
+/* The card of a visitor has its own camera. */
+.play.play--card .play-side [data-key="photo"] { display: none; }
 
 /* ------------------------------------------------------------- the balloons */
 
