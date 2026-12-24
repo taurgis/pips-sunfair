@@ -46,7 +46,7 @@ function canvasOf(board, scale) {
  * @param {{ width: number, height: number }} room @param {number} ratio screen pixels for a CSS pixel
  */
 export function artScale(room, ratio) {
-  const fit = Math.min(((room.width + 28) * ratio) / ISLAND.width, ((room.height + 70) * ratio) / (ISLAND.up + ISLAND.down));
+  const fit = Math.min(((room.width + 28) * ratio) / ISLAND.width, ((room.height + 12) * ratio) / (ISLAND.up + ISLAND.down));
   return Math.max(ratio >= 2 ? 2 : 1, Math.floor(fit)) / ratio;
 }
 

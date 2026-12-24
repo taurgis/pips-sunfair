@@ -39,12 +39,19 @@ const FACES = {
 
 const VISITORS = /** @type {const} */ (['rabbit', 'duck', 'hedgehog']);
 
-/** @param {number} n which of the three islands */
-export function islandPicture(n) {
+/** What stands on an island that was played: a fair tent with its flag, behind the face. */
+const tent = () => [
+  shape('M52 22v-9l9 3-9 4', '#f0685c', 2), shape('M45 45V32h14v13z', '#f4efe6', 2), plain(52, 39, 3, 5, ink),
+  shape('M41 33 52 21l11 12c-3 3-6 1-7.3 0-1.4 2-5.8 2-7.4 0-1.3 1-4.3 3-7.3 0z', '#f0685c', 2),
+];
+
+/** @param {number} n which of the three islands @param {boolean} built something stands on it */
+export function islandPicture(n, built) {
   const svg = node('svg', { viewBox: '0 0 64 56', class: `home-face home-face--${VISITORS[n]}`, 'aria-hidden': 'true', focusable: 'false' });
   svg.append(
     shape('M3 45c0-6 13-10 29-10s29 4 29 10-13 9-29 9S3 51 3 45z', '#f4dca4'),
     plain(32, 43, 23, 6.5, '#7fc054'),
+    ...(built ? tent() : []),
     ...FACES[VISITORS[n]](),
   );
   return svg;

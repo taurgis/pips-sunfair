@@ -87,7 +87,7 @@ export function createHome(parent, callbacks) {
       ...(last ? { 'aria-current': 'true' } : {}),
       onClick: () => callbacks.onPlay(n, false),
     }, [
-      islandPicture(n),
+      islandPicture(n, taken),
       el('span', { class: 'home-island-name', text: t('home.island', { n: n + 1 }) }),
       ...(taken ? [] : [el('small', { class: 'home-new', text: t('home.empty') })]),
     ]);
@@ -101,7 +101,7 @@ export function createHome(parent, callbacks) {
         el('span', { text: t('home.play') }),
         el('span', { class: 'home-play-island', text: t('home.island', { n: last + 1 }) }),
       ]),
-      islandPicture(last),
+      islandPicture(last, Boolean(islands[last])),
     ]);
     const sun = el('button', {
       class: 'home-sun', 'data-key': 'pip', 'aria-label': t('home.pip'), onClick: () => callbacks.onSfx('heart'),
