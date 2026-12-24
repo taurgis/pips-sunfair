@@ -1,11 +1,250 @@
-/** @file What `land` puts in the picture. A stand-in until package LA. */
+/**
+ * @file The island itself on the screen: the map of the ground (paths that grow, yards, puddles, the colours), what grows,
+ * the wonders, the lamps beside the paths, the sleeping giants and the clouds over the areas that are closed, with the
+ * moment they blow away. The park view (render/park/) calls it and gives its standing items to `painter.still`.
+ */
+import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { standingWild } from '../../core/park/wild.js';
+import { TILES } from '../../shared/iso.js';
+import { createBlow } from './blow.js';
+import { SHAPES, SIZES, cloudsOf } from './clouds.js';
+import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
+import { MIST, sendMist } from './mist.js';
+import { BLOCKS, createBlocks, giantPlace, growsAt, lampsAlong, paintOf } from './scenery.js';
 
-/** @param {import('../../contracts.js').Painter} _painter */
-export function createLand(_painter) {
-  return {
-    /** @param {import('../../contracts.js').DayPlan} _plan @param {number} _t */
-    put(_plan, _t) {},
-    changed() {},
-    dispose() {},
+/** Seconds between one tile of a new path and the next. */
+const GROW = 0.07;
+/** Seconds for one breath of a sleeping elephant through her four pictures. */
+const BREATH = 4.8;
+const ALL = (1 << BLOCKS) - 1;
+
+/** @param {import('../../contracts.js').Painter} painter */
+export function createLand(painter) {
+  /** @type {any} */
+  let park = null;
+  let world = null;
+  let clouds = [];
+  let wild = [];
+  let ticks = new Int32Array(0);
+  /** How many changes of the ground lie before the tick that is drawn, or -1 to build it again. */
+  let step = -1;
+  let changed = false;
+  let now = 0;
+  let calm = false;
+  let lastTick = 0;
+  let ready = false;
+  const blocks = createBlocks();
+  const ground = new Uint8Array(TILES);
+  const rows = new Uint8Array(TILES);
+  const paths = new Uint8Array(TILES);
+  const yards = new Uint8Array(TILES);
+  let wear = new Uint8Array(TILES);
+  /** tile → the second at which a new path reaches it. */
+  const growing = new Map();
+  /** @type {{ blow: ReturnType<typeof createBlow>, from: number }[]} */
+  let blows = [];
+  let lamps = [];
+  let glows = new Float32Array(0);
+  const sparks = new Float32Array(8 * 600);
+  let sparkCount = 0;
+  let asleep = [];
+
+  const areaOpen = (i) => park.state.open.includes(AREAS[i].name);
+  const blowing = (i) => blows.find((entry) => entry.blow.area === i)?.blow;
+  /** Is a tile without cloud, for what grows and stands there? */
+  const open = (tile) => areaOpen(world.area[tile]) && (blowing(world.area[tile])?.shows(tile) ?? true);
+
+  function sendMap() {
+    for (let tile = 0; tile < TILES; tile++) {
+      const area = world.area[tile];
+      rows[tile] = world.ground[tile] ? blowing(area)?.row(tile) ?? (areaOpen(area) ? 0 : MIST) : 0;
+    }
+    ground.set(world.ground);
+    fillGround(ground, { world, paths, yards, wear, hidden: growing.size ? (tile) => growing.has(tile) : undefined });
+    painter.map(ground, rows);
+  }
+
+  /** The new tiles come one after the other, from where there already was a path. */
+  function grow(before) {
+    const fresh = [];
+    for (let tile = 0; tile < TILES; tile++) if ((paths[tile] || yards[tile]) && !before[tile]) fresh.push(tile);
+    if (!fresh.length || fresh.length > 120 || calm) return;
+    const waiting = new Set(fresh);
+    let edge = fresh.filter((tile) => [-64, -1, 1, 64].some((way) => before[tile + way]));
+    for (let depth = 1; edge.length; depth++) {
+      for (const tile of edge) {
+        waiting.delete(tile);
+        growing.set(tile, now + depth * GROW);
+      }
+      edge = edge.flatMap((tile) => [-64, -1, 1, 64].map((way) => tile + way)).filter((tile) => waiting.delete(tile));
+    }
+  }
+
+  function rebuild(t) {
+    const before = changed ? Uint8Array.from(paths, (path, tile) => (path || yards[tile] ? 1 : 0)) : null;
+    changed = false;
+    const state = park.state;
+    pathsAt(world, state, t, paths);
+    yardsAt(state, t, yards);
+    wear = wearOf(paths, world.gates, goalsAt(state, t));
+    growing.clear();
+    if (before) grow(before);
+    sendMap();
+    standing(t);
+  }
+
+  function standing(t) {
+    const state = park.state;
+    blocks.clear();
+    const glow = [];
+    for (const grows of wild) {
+      if (blowing(world.area[grows.tile]) || !growsAt(grows, t, open)) continue;
+      blocks.add(painter.id(grows.kind), grows.x, 0, grows.y, 0, 0, paintOf(grows.tile, open));
+    }
+    for (const wonder of world.wonders) {
+      blocks.add(painter.id(wonder.kind), wonder.x, 0, wonder.y);
+      if (areaOpen(world.area[Math.floor(wonder.y) * 64 + Math.floor(wonder.x)])) {
+        glow.push(wonder.x, 1, wonder.y, wonder.kind === 'lighthouse' ? 7 : 4, 0.8);
+      }
+    }
+    for (const giant of asleep) {
+      if (giant.kind === 'elephant' || areaOpen(giant.area)) continue;
+      blocks.add(painter.id(`${giant.kind}-asleep`), giant.x, 0, giant.y);
+    }
+    lamps = lampsAlong(world, paths, yards, wild.filter((grows) => growsAt(grows, t, open)), state, open);
+    for (const [x, y] of lamps) {
+      blocks.add(painter.id('lamp'), x, 0, y);
+      glow.push(x + 0.18, 0.4, y + 0.18, 2.5, 1);
+    }
+    for (const cloud of clouds) {
+      if (areaOpen(cloud.area) || blowing(cloud.area)) continue;
+      blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8);
+    }
+    glows = new Float32Array(glow);
+  }
+
+  /** Paths that are growing. @returns {boolean} true when the map changed */
+  function reachGrowing() {
+    let reached = false;
+    for (const [tile, due] of growing) {
+      if (due <= now) {
+        growing.delete(tile);
+        reached = true;
+      }
+    }
+    return reached;
+  }
+
+  function blowOn() {
+    sparkCount = 0;
+    if (!blows.length) return false;
+    let map = false;
+    let done = false;
+    for (const entry of blows) {
+      const time = now - entry.from;
+      if (entry.blow.step(time)) map = true;
+      if (time >= entry.blow.seconds) done = true;
+      entry.blow.put(time, painter);
+      for (const grows of entry.blow.grows) {
+        if (growsAt(grows, lastTick, open)) painter.put(painter.id(grows.kind), grows.x, 0, grows.y, 0, 0, paintOf(grows.tile, open));
+      }
+      sparkCount = entry.blow.specks(time, sparks, sparkCount);
+    }
+    if (map) sendMap();
+    if (done) blows = blows.filter((entry) => now - entry.from < entry.blow.seconds);
+    return done;
+  }
+
+  function breathe() {
+    for (const giant of asleep) {
+      if (giant.kind !== 'elephant' || areaOpen(giant.area)) continue;
+      const frame = calm ? 0 : Math.floor((now / BREATH) * 4) % 4;
+      painter.put(painter.id('elephant-asleep', `s${frame}`), giant.x, 0, giant.y, 0, 0, 0);
+    }
+  }
+
+  const land = {
+    /** Loads what the land needs and takes over a park. @param {any} next a `Park` */
+    async setPark(next) {
+      ready = false;
+      park = next;
+      world = park.world;
+      asleep = world.giants.map((giant) => {
+        const [x, y] = giantPlace(giant);
+        return { kind: giant.kind, area: AREAS.findIndex((area) => area.name === giant.area), x, y };
+      });
+      await Promise.all([painter.load('common'), ...asleep.filter((giant) => !areaOpen(giant.area)
+        || VERSION_AREAS.includes(AREAS[giant.area].name)).map((giant) => painter.load(`${giant.kind}-asleep`))]);
+      sendMist(painter);
+      clouds = cloudsOf(world);
+      blows = [];
+      growing.clear();
+      paths.fill(0);
+      yards.fill(0);
+      ready = true;
+      land.changed();
+      changed = false;
+    },
+    /** Something was put down, moved or taken away, an area opened or a new day began. */
+    changed() {
+      if (!ready) return;
+      wild = standingWild(world, park.state);
+      ticks = changesOf(park.state);
+      step = -1;
+      changed = true;
+    },
+    /**
+     * Before `painter.frame`: brings the ground to tick t, and puts what moves.
+     * @param {number} t @param {number} seconds the clock of the screen @param {boolean} [still] calm motion
+     * @returns {number} a bit for each block whose list in `standing` changed
+     */
+    frame(t, seconds, still = false) {
+      if (!ready) return 0;
+      now = seconds;
+      calm = still;
+      lastTick = t;
+      let dirty = 0;
+      let low = 0;
+      while (low < ticks.length && ticks[low] <= t) low++;
+      if (low !== step) {
+        step = low;
+        rebuild(t);
+        dirty = ALL;
+      } else if (growing.size && reachGrowing()) sendMap();
+      if (blowOn()) {
+        standing(t);
+        dirty = ALL;
+      }
+      breathe();
+      return dirty;
+    },
+    /** The seven numbers of `painter.still` for one block. @param {number} block */
+    standing: (block) => blocks.take(block),
+    /** The specks of this frame and the soft light beside the paths, for `painter.frame`. */
+    extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows }),
+    /** The clouds of an area blow away. @param {string} name */
+    blow(name) {
+      const area = AREAS.findIndex((other) => other.name === name);
+      if (!ready || area < 0 || blowing(area)) return;
+      const giant = asleep.find((other) => other.area === area);
+      const blow = createBlow({
+        world, area, calm, middle: giant ? [giant.x, giant.y] : AREAS[area].middle,
+        clouds: clouds.filter((cloud) => cloud.area === area),
+        grows: wild.filter((grows) => world.area[grows.tile] === area),
+      });
+      blows.push({ blow, from: now });
+      standing(lastTick);
+      step = -1;
+    },
+    /** Is this spot still under a cloud? @param {number} x @param {number} y */
+    clouded(x, y) {
+      if (!ready || x < 0 || y < 0 || x >= 64 || y >= 64) return false;
+      return !open(Math.floor(y) * 64 + Math.floor(x));
+    },
+    dispose() {
+      ready = false;
+      blows = [];
+    },
   };
+  return land;
 }
