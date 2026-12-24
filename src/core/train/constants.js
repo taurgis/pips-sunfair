@@ -15,6 +15,11 @@ export const CARS = 3;
 export const LENGTH = ENGINE + CARS * CAR;
 /** Two benches of two in each basket. */
 export const SEATS = CARS * 4;
+/**
+ * The seats of one basket, each [across, ahead] from its middle, `across` to the left of the way the train points.
+ * One sits a little ahead of the other: ears are wide. Seat n of a train is BENCH[n & 3] of basket n >> 2.
+ */
+export const BENCH = Object.freeze([[0.16, 0.26], [-0.16, 0.1], [0.16, -0.12], [-0.16, -0.27]]);
 
 /** Tiles a tick, at most, and how much faster or slower each tick. */
 export const SPEED = 1.4;

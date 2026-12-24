@@ -4,7 +4,7 @@
  * is only let on when that keeps clear of everybody else there.
  */
 import { N } from '../../shared/iso.js';
-import { DIR, PLATFORM, SEATS } from './constants.js';
+import { BENCH, DIR, PLATFORM, SEATS } from './constants.js';
 
 /** Where on the platform: who gets off walks, who waits stands, who comes in walks. */
 export const LANE = 0.25;
@@ -21,7 +21,8 @@ const STEP = 0.5;
 
 /** A place in the row for each seat: the front of the train first, none nearer than a body. */
 const slotOf = (seat) => PLATFORM - 0.15 - (seat * (PLATFORM - 0.7)) / (SEATS - 1);
-const chairOf = (seat) => [MIDDLES[seat >> 2] + ((seat & 3) < 2 ? 0.22 : -0.28), -0.5 + (seat & 1 ? 0.155 : -0.155)];
+/** A seat is the train's, so seen from a platform it lies on the other side of the basket when the platform does. */
+const chairOf = (seat, side) => [MIDDLES[seat >> 2] + BENCH[seat & 3][1], -0.5 - side * BENCH[seat & 3][0]];
 
 /** @typedef {[number, number, number][]} Way tick, x, y */
 
@@ -37,7 +38,7 @@ export function frameOf(stop) {
   /** @returns {[number, number]} */
   const at = (l, w) => [ox + a * l + u * w, oy + b * l + v * w];
   const end = ((stop.gate % N) + 0.5 - ox) * a + (Math.floor(stop.gate / N) + 0.5 - oy) * b > PLATFORM / 2;
-  return { at, end, edge: end ? PLATFORM - 0.25 : 0.25 };
+  return { at, end, edge: end ? PLATFORM - 0.25 : 0.25, side: stop.side };
 }
 
 /** One point a tick from tick `t` along straight bits. @param {number} t @param {[number, number][]} points @returns {Way} */
@@ -59,10 +60,10 @@ export function along(t, points) {
  * @returns {Way|null}
  */
 export function boarding(frame, seat, from, t, s) {
-  const { at, edge } = frame;
+  const { at, edge, side } = frame;
   const slot = slotOf(seat);
   const door = DOORS[seat >> 2];
-  const [l, w] = chairOf(seat);
+  const [l, w] = chairOf(seat, side);
   const toRow = along(t, [from, at(edge, BACK), at(slot, BACK), at(slot, ROW)]);
   if (toRow[toRow.length - 1][0] > s) return null;
   return toRow.concat(along(s, [at(slot, ROW), at(slot, LANE), at(door, LANE), at(door, DOOR), at(l, w)]));
@@ -80,9 +81,9 @@ export const boardTicks = (frame, seat) => {
  * @param {ReturnType<typeof frameOf>} frame @param {[number, number]} to
  */
 export function leaving(frame, seat, to, t) {
-  const { at, edge } = frame;
+  const { at, edge, side } = frame;
   const door = DOORS[seat >> 2];
-  const [l, w] = chairOf(seat);
+  const [l, w] = chairOf(seat, side);
   const out = along(t, [at(l, w), at(door, DOOR), at(door, LANE), at(edge, LANE)]);
   const last = out[out.length - 1][0];
   const clear = along(t, [at(l, w), at(door, DOOR), at(door, LANE)]).length - 1;
