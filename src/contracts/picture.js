@@ -148,8 +148,9 @@
 /**
  * Where a ride stands and what it is, for one picture. x, y: its middle in the park. `how` and `paint` as for `Painter.put`.
  * `round`: how many rounds it has finished before this one, today; between rounds, how many it has finished.
- * `calm`: the calm version. `id`: the painter's.
- * @typedef {{ x: number, y: number, how: number, paint: number, round: number, calm: boolean, id: Painter['id'] }} RideStand
+ * `calm`: the calm version. `id`: the painter's. `riders`: how many ride in this round, when the park can tell; a ride
+ * that puts something under each of them needs it.
+ * @typedef {{ x: number, y: number, how: number, paint: number, round: number, calm: boolean, id: Painter['id'], riders?: number }} RideStand
  */
 /**
  * One part of a ride that moves by itself, at one moment: which model and picture, where it stands from the middle of
@@ -177,10 +178,11 @@
  * `on`: the place in the list of `parts` of the part that the rider of a seat sits on, for `RidePart.on` while they sit.
  * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
+ * `riders`, after it in `parts`: as in `RideStand`.
  * @typedef {{
  *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
  *   time?(round: import('../contracts.js').Round, t: Tick): number,
- *   parts?(k: number, round: number, calm: boolean, t: Tick): RidePart[],
+ *   parts?(k: number, round: number, calm: boolean, t: Tick, riders?: number): RidePart[],
  *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean): number[],
