@@ -85,7 +85,8 @@ test(`${PARKS * STEPS} asks and undos on ${PARKS} parks`, () => {
       const used = process.cpuUsage(began);
       spent += used.user + used.system;
       asks++;
-      assert.equal(could.ok, answer.ok, `park ${n}, step ${step}: can and ask, ${JSON.stringify(what)}`);
+      // The same yes or no, the same place and the same way. Only the new numbers may differ.
+      assert.deepEqual({ ...could, made: 0 }, { ...answer, made: 0 }, `park ${n}, step ${step}: can and ask, ${JSON.stringify(what)}`);
       if (!answer.ok) {
         assert.equal(packPark(park.state), before, `park ${n}, step ${step}: a refusal changes nothing`);
         continue;

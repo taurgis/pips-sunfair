@@ -7,7 +7,7 @@ import * as build from './build.js';
 import * as edit from './edit.js';
 import { benchOf } from './friends.js';
 import { newState } from './state.js';
-import { draftOf } from './stays.js';
+import { areaOf, draftOf } from './stays.js';
 import { carryAll, evening, morning } from './time.js';
 
 export { MOST_RIDES } from './build.js';
@@ -26,6 +26,7 @@ const HOW = {
 /** What a child changed, and so what undo gives back. Hearts, days and open areas never go back. */
 const stepOf = (state) => ({
   rides: [...state.rides], things: [...state.things], paths: new Map(state.paths), cart: state.cart, theme: state.theme,
+  themes: state.themes,
 });
 
 /** What a day depends on of one ride or thing: nothing that is only there to look at. */
@@ -35,6 +36,15 @@ function forDay(stay) {
 }
 
 const byId = (a, b) => a.id - b.id;
+
+/**
+ * How a ride or thing is dressed up: by its own choice, else that of its area, else that of the park.
+ * @returns {string|null} null for not at all
+ */
+export function themeOf(world, state, stay) {
+  const name = stay.theme ?? state.themes?.[areaOf(world, stay)] ?? state.theme;
+  return name === undefined || name === 'plain' ? null : name;
+}
 
 /**
  * @param {import('../../contracts.js').ParkState} [start]
@@ -95,6 +105,7 @@ export function createPark(start) {
       if (!step) return false;
       state = { ...state, ...step, paths: new Map(step.paths), rides: [...step.rides], things: [...step.things] };
       if (step.theme === undefined) delete state.theme;
+      if (step.themes === undefined) delete state.themes;
       return true;
     },
     get canUndo() { return history.length > 0; },

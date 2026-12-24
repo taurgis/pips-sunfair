@@ -7,7 +7,7 @@ import { balance } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
 import { rideAt, rideNear, thingNear, whyNot } from './place.js';
-import { beside, liveRides, liveThings, nextId, rideTiles } from './stays.js';
+import { areaOf, beside, liveRides, liveThings, nextId, rideTiles } from './stays.js';
 import { wayTo } from './ways.js';
 
 const done = (more = {}) => ({ ok: /** @type {const} */ (true), made: /** @type {number[]} */ ([]), ways: /** @type {number[]} */ ([]), ...more });
@@ -146,18 +146,35 @@ export function paint({ draft }, { id, paint: row }) {
   return done();
 }
 
-export function theme({ draft }, { id, theme: name }) {
-  if (id === undefined) {
-    if (name === null) delete draft.theme;
-    else draft.theme = name;
+/** A ride or thing without a choice of its own. */
+function undressed(stay) {
+  const { theme: _theme, ...rest } = stay;
+  return rest;
+}
+
+/**
+ * A theme for one thing, one area or the whole park. For an area or the park every choice under it goes too, also of
+ * what was there only earlier today: who asks for the whole park expects everything to change.
+ */
+export function theme({ draft, world }, { id, area, theme: name }) {
+  if (id !== undefined) {
+    const found = find(draft, id);
+    if (!found) return no('no-room');
+    found.list[found.i] = name === null ? undressed(found.stay) : { ...found.stay, theme: name };
     return done();
   }
-  const found = find(draft, id);
-  if (!found) return no('no-room');
-  const dressed = { ...found.stay };
-  if (name === null) delete dressed.theme;
-  else dressed.theme = name;
-  found.list[found.i] = dressed;
+  if (area !== undefined && !AREAS.some((other) => other.name === area)) return no('no-room');
+  const under = (stay) => stay.theme !== undefined && (area === undefined || areaOf(world, stay) === area);
+  draft.rides = draft.rides.map((stay) => (under(stay) ? undressed(stay) : stay));
+  draft.things = draft.things.map((stay) => (under(stay) ? undressed(stay) : stay));
+  const themes = area === undefined ? {} : { ...draft.themes };
+  if (area === undefined) {
+    if (name === null) delete draft.theme;
+    else draft.theme = name;
+  } else if (name === null) delete themes[area];
+  else themes[area] = name;
+  if (Object.keys(themes).length) draft.themes = themes;
+  else delete draft.themes;
   return done();
 }
 

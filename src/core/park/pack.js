@@ -13,7 +13,7 @@ import { beside, block, isLive, rideTiles, thingTiles } from './stays.js';
 /** The fields of the state that are written as they are, under a short name. */
 const PLAIN = [
   ['i', 'island'], ['d', 'day'], ['o', 'open'], ['h', 'hearts'], ['c', 'counted'], ['k', 'cart'], ['n', 'known'],
-  ['w', 'kind'], ['q', 'crowd'], ['m', 'theme'], ['s', 'wishes'],
+  ['w', 'kind'], ['q', 'crowd'], ['m', 'theme'], ['a', 'themes'], ['s', 'wishes'],
 ];
 const KINDS = ['plain', 'warm', 'rain'];
 
@@ -157,6 +157,8 @@ export function readPark(text) {
     must(state.open.every((name) => AREAS.some((area) => area.name === name)));
     must([state.hearts, state.counted, state.cart].every((n) => whole(n, 0, 1e9)) && typeof state.wishes === 'object' && state.wishes);
     must(typeof state.kind === 'string' && [state.crowd, state.theme].every((name) => name === undefined || typeof name === 'string'));
+    const themes = state.themes ?? {};
+    must(typeof themes === 'object' && !Array.isArray(themes) && names(Object.values(themes)));
     if (!KINDS.includes(state.kind)) {
       // Weather of a later version: an ordinary day here, and written back as it was.
       state.kept.push(JSON.stringify(['', 'kind', state.kind]));

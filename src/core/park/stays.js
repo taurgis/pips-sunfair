@@ -32,6 +32,16 @@ export function rideTiles(kind, x, y) {
 /** A stall is its own tile and the place to stand in front of it, to the south. Anything else is one tile. */
 export const thingTiles = (kind, tile) => (THINGS[kind]?.friend ? [tile, tile + N] : [tile]);
 
+/**
+ * The area that a ride or thing stands in: for a ride, where the middle of its lot is.
+ * @returns {import('../../contracts.js').AreaName}
+ */
+export function areaOf(world, stay) {
+  const spec = RIDES[stay.kind];
+  const tile = spec ? tileOf(stay.x + Math.floor(spec.w / 2), stay.y + Math.floor(spec.h / 2)) : stay.tile;
+  return world.areas[world.area[tile]].name;
+}
+
 /** @returns {number} the next free number. The same park gives the same numbers. */
 export function nextId(...states) {
   let most = 0;

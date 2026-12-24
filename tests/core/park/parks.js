@@ -71,7 +71,7 @@ export function randomAsk(park, pick) {
     case 9: return { do: 'path', tiles: line() };
     case 10: return { do: 'unpath', tiles: paths.size && pick(4) ? [some([...paths.keys()])] : line() };
     case 11: return { do: 'paint', id, paint: pick(12) };
-    case 12: return { do: 'theme', theme: pick(3) ? 'winter' : null, ...(pick(3) ? { id } : {}) };
+    case 12: return { do: 'theme', theme: pick(3) ? 'winter' : null, ...(pick(3) ? { id } : pick(2) ? { area: some(['meadow', 'garden']) } : {}) };
     case 13: return { do: 'track', line: drawn() };
     default: return { do: 'thing', kind: some(KINDS), x, y };
   }

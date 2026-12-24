@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPark, packPark, standingWild } from '../../../src/core/park/index.js';
+import { createPark, packPark, readPark, standingWild, themeOf } from '../../../src/core/park/index.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { N, tileOf } from '../../../src/shared/iso.js';
 import { LOW, lowTrackState, newState, richState, sketchPark } from './parks.js';
@@ -231,6 +231,31 @@ test('paint and themes are not part of the day', () => {
   assert.equal(JSON.stringify(dressed.dayInput()), JSON.stringify(plain.dayInput()));
   dressed.ask({ do: 'theme', theme: null }, 0);
   assert.equal(dressed.state.theme, undefined);
+});
+
+test('a theme for one thing, an area or the park: the smallest counts, a larger ask clears all under it', () => {
+  const park = sketchPark();
+  const worn = () => [...park.state.rides, ...park.state.things].map((stay) => themeOf(park.world, park.state, stay));
+  // A ride of the meadow.
+  const first = park.state.rides.find((ride) => ride.kind === 'carousel');
+  const count = (name) => worn().filter((theme) => theme === name).length;
+  park.ask({ do: 'theme', theme: 'lantern' }, 0);
+  park.ask({ do: 'theme', area: 'garden', theme: 'winter' }, 0);
+  park.ask({ do: 'theme', id: first.id, theme: 'plain' }, 0);
+  assert.equal(themeOf(park.world, park.state, park.state.rides.find((ride) => ride.id === first.id)), null);
+  assert.ok(count('winter') > 3 && count('lantern') > 3);
+  const before = packPark(park.state);
+  assert.equal(packPark(readPark(before)), before);
+  park.ask({ do: 'theme', area: 'meadow', theme: 'winter' }, 0);
+  assert.equal(park.state.rides.find((ride) => ride.id === first.id).theme, undefined, 'the choice under it is gone');
+  park.undo();
+  assert.equal(packPark(park.state), before);
+  park.ask({ do: 'theme', theme: 'winter' }, 0);
+  assert.equal(count('winter'), worn().length);
+  assert.equal(park.state.themes, undefined);
+  park.undo();
+  assert.equal(packPark(park.state), before, 'one undo brings them all back');
+  assert.ok(!('theme' in park.dayInput().rides[0]) && !('themes' in park.dayInput()));
 });
 
 test('what grows by itself makes way, and keeps off the paths', () => {
