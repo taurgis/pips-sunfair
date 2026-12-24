@@ -189,21 +189,25 @@
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
 /**
  * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `train`: the
- * railway as it will lie, for the ghost under the finger. `where`: what is in the way.
+ * railway as it will lie, for the ghost under the finger. `where`: what is in the way. `instead`: for a train that has no
+ * room, a line in tiles that does give one, to offer in its place (asked as `{ do: 'train', line: instead }`).
  */
 /**
  * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number }, train?: Train } |
- *   { ok: false, why: Refusal, where?: [number, number] }} Answer
+ *   { ok: false, why: Refusal, where?: [number, number], instead?: [number, number][] }} Answer
  */
+/** The rails of a train before its stops are made, for a ghost that is there at once. */
+/** @typedef {{ rough: { way: number[], closed: boolean } }} Rough */
 
 /**
  * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone.
  * `turnedTo(t)`: the child let the sun go at t. What was put down later today is carried along: it is there
  * from t on. Gives true when that changed anything, so that the day has to be worked out again.
  * `trying`: the answer of `can` in small steps, for what takes long, such as rails while the finger draws: `next()` until `done`.
+ * A step may give a `Rough` on the way, the rails as far as they are known.
  * @typedef {{
  *   readonly state: ParkState, readonly world: World,
- *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer, trying?(what: Ask): Iterator<void, Answer>,
+ *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer, trying?(what: Ask): Iterator<any, Answer>,
  *   undo(): boolean, readonly canUndo: boolean,
  *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
  *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind, crowd?: Crowd): void,
