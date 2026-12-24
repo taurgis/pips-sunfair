@@ -75,7 +75,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
   function show() {
     if (drawn) desk.view.ghost(ghost ? { line: drawn, train: ghost } : { line: drawn });
     else if (ghost) desk.view.ghost({ train: ghost });
-    else desk.view.ghost(null);
+    else dark();
   }
 
   function clear() {
