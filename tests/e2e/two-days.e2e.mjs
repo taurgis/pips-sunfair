@@ -116,14 +116,25 @@ for (const { name, port, launch, missing } of BROWSERS) {
         }
       });
       await page.addInitScript(hooked);
+      /** What the page asked for and has not had yet. */
+      const coming = new Set();
+      page.on('request', (request) => { if (/^https?:/.test(request.url())) coming.add(request); });
+      page.on('requestfinished', (request) => coming.delete(request));
+      page.on('requestfailed', (request) => coming.delete(request));
       await page.goto(url);
       await loaded(page);
       await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-      await until(page, () => caches.keys().then((keys) => keys.length > 0), 'the service worker keeps the game');
+      // The page that brought the worker is served by it from now on, without being opened again.
+      await until(page, () => Boolean(navigator.serviceWorker.controller), 'the service worker takes the first page');
+      // What the page asked the server for before that still has to arrive.
+      for (const end = Date.now() + 60_000; coming.size;) {
+        assert.ok(Date.now() < end, `still on their way: ${[...coming].map((request) => request.url()).join(' ')}`);
+        await page.waitForTimeout(100);
+      }
       await stop();
 
-      // Day one, all of it out of what the first visit kept.
-      await again(page);
+      // Day one, on the page that is still open: all of it out of what the visit kept.
+      await play(page);
       await ride(page, 'carousel', 30, 44);
       await sunTo(page, 0.4);
       const noon = (await peek(page)).t;
