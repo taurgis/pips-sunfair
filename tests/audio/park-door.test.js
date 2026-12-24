@@ -80,3 +80,29 @@ test('the game reaches the music through scene and around, also before the first
   assert.equal(themes.at(-1), 'menu');
   audio.dispose();
 });
+
+test('back on the start screen no ride of the park is heard any more', () => {
+  const win = fakeWindow();
+  const audio = createAudio({ window: win, document: win.document, seed: 1 });
+  audio.setMix({ music: 0 }); // only the noises of the rides are counted
+  audio.unlock();
+  audio.scene('park');
+  audio.around([voice('carousel', 1)], { area: 'meadow' });
+  const ctx = win.contexts[0];
+  const beat = [...win.intervals][0].fn;
+  const noises = () => ctx.nodes.filter((node) => node.kind === 'noise').length;
+  const run = () => {
+    for (let i = 0; i < 80; i++) {
+      ctx.currentTime += 0.05;
+      beat();
+    }
+  };
+  run();
+  assert.ok(noises() > 0);
+  audio.scene('menu');
+  run();
+  const before = noises();
+  run();
+  assert.equal(noises(), before);
+  audio.dispose();
+});

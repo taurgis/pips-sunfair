@@ -339,6 +339,7 @@ export function createAudio(env = {}) {
     scene(name) {
       hush(); // what Pip was about to say belongs to the screen before
       scene = name;
+      if (name !== 'park') Object.assign(heard, { voices: [], place: {} }); // nobody tells of the park any more
       moving(); // a screen or a level comes in
       tune();
       applyGains();
