@@ -1,0 +1,81 @@
+/**
+ * @file The evening card, low at the edge: how it went in pictures, the letter for tomorrow, and two ways on
+ * that are as friendly as each other.
+ */
+import { t } from '../../i18n/index.js';
+import { el } from '../base/dom.js';
+import { picture } from './pictures/index.js';
+
+/** @typedef {import('../../contracts.js').EveningCard} EveningCard */
+
+/** The picture of each letter. */
+const LETTERS = { plain: 'plain', warm: 'need-hot', rain: 'need-wet' };
+/** Where "look a bit more" turns the sun: late in the afternoon. */
+const BACK_TO = 1100;
+
+/** A picture and a number, with the whole sentence for a screen reader. */
+const stat = (name, number, sentence, extra = '') => el('div', { class: `play-stat ${extra}`.trim(), role: 'img', 'aria-label': sentence }, [
+  picture(name), el('b', { text: number }),
+]);
+
+const choice = (key, name, words, onClick, extra = '') => el('button', {
+  class: `btn play-choice ${extra}`.trim(), 'data-key': key, onClick,
+}, [picture(name), el('span', { class: 'play-label', text: words })]);
+
+/** @param {import('../../contracts.js').PlayCallbacks} callbacks */
+export function createEveningCard(callbacks) {
+  const node = el('section', { class: 'card play-evening', role: 'dialog', hidden: '' });
+  /** @type {EveningCard|null} */
+  let card = null;
+  /** A cloud is opened once. */
+  let opened = null;
+
+  function open(button, area) {
+    if (opened === area) return;
+    opened = area;
+    button.setAttribute('aria-disabled', 'true');
+    button.classList.add('play-open--done');
+    callbacks.onOpen(area);
+  }
+
+  function draw() {
+    node.hidden = !card;
+    if (!card) return;
+    node.setAttribute('aria-label', t('play.evening.title'));
+    const one = card.letters.length === 1;
+    const letters = card.letters.map((kind) => choice(
+      `letter-${kind}`, one ? 'sunrise' : LETTERS[kind], one ? t('play.evening.morning') : t(`play.letter.${kind}`),
+      () => callbacks.onLetter(kind), one ? 'play-choice--go' : '',
+    ));
+    const stop = choice('evening-home', 'stop', t('play.evening.stop'), () => callbacks.onHome());
+    const back = choice('evening-back', 'back', t('play.evening.back'), () => callbacks.onSun(BACK_TO, 'end'));
+    const cloud = card.opens ? el('button', { class: 'btn play-open', 'data-key': 'open' }, [
+      picture('blow'), el('span', { class: 'play-label', text: t('play.evening.opens') }),
+    ]) : null;
+    cloud?.addEventListener('click', () => open(cloud, card.opens));
+    node.replaceChildren(
+      el('div', { class: 'play-stats' }, [
+        stat('glad', `${card.happy}/${card.visitors}`, t('play.evening.happy', { happy: card.happy, visitors: card.visitors })),
+        stat('heart', `+${card.hearts}`, t('play.evening.hearts', { count: card.hearts })),
+        ...(card.next ? [stat('cloud', String(card.next.left), t('play.evening.next', { left: card.next.left }), 'play-stat--cloud')] : []),
+      ]),
+      ...(cloud ? [cloud] : []),
+      // One letter stands beside "stop", as large; three have a row of their own.
+      el('div', { class: 'play-row' }, one ? [stop, ...letters] : letters),
+      el('div', { class: 'play-row play-row--last' }, one ? [back] : [back, stop]),
+    );
+  }
+
+  return {
+    node,
+    label: draw,
+    /** @param {EveningCard|null} next */
+    show(next) {
+      const came = next && !card;
+      card = next;
+      if (!next) opened = null;
+      draw();
+      if (came) /** @type {HTMLElement|null} */ (node.querySelector('.play-choice--go'))?.focus?.({ preventScroll: true });
+    },
+  };
+}

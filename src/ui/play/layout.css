@@ -1,0 +1,88 @@
+/* The play screen on a tablet, on a phone on its side, on a very narrow phone, and for a left hand. */
+@media (min-width: 600px) and (min-height: 600px) {
+  #ui-root > .play { --b: 64px; --gap: 10px; --arc: 84px; }
+  .play { --tools: 88px; --strip: 124px; }
+  .play-tools { left: calc(var(--left) + 92px); right: calc(var(--right) + 92px); }
+  .play .play-tab { max-width: 116px; }
+  .play .play-tab .play-picture { width: 52px; height: 52px; }
+  .play .play-tab .play-label, .play .play-item .play-label { font-size: 15px; }
+  .play .play-item { min-width: 108px; height: 110px; }
+  .play-art, .play-art .play-picture, .play-art img { width: 72px; height: 72px; }
+  .play-chip { width: 72px; height: 110px; }
+  /* Pip and undo stand at the sides, level with the tabs; the words stay above the strip. */
+  .play .play-pip, .play .play-undo { bottom: var(--bottom); }
+  .play .play-pip { width: 80px; height: 80px; }
+  .play-pip .brand-emblem { width: 70px; height: 70px; }
+  .play .play-undo { width: 76px; height: 76px; }
+  .play .play-undo .play-icon { width: 44px; height: 44px; }
+  .play-say { left: var(--left); right: var(--right); max-width: 520px; min-height: 68px; }
+  .play-say.play-say--up, .play.play--card .play-say { right: var(--right); }
+  .play-say p { font-size: 19px; }
+  .play .play-small .play-picture { width: 44px; height: 44px; }
+  .play-icon { width: 36px; height: 36px; }
+  .play-balloon-hand .play-icon { width: 30px; height: 38px; left: -11px; top: -64px; }
+  .play-sun { width: 52px; height: 52px; top: -26px; left: -26px; }
+  .play-sun-hour { font-size: 22px; }
+  .play-mark { width: 32px; height: 32px; top: -16px; left: -16px; }
+  .play-mark .play-picture { width: 25px; height: 25px; }
+}
+
+/* A phone with all the tabs: the words get smaller, and with a sixth tab the pictures speak alone. */
+@media (max-width: 500px) and (orientation: portrait) {
+  .play-tools--many { gap: 3px; }
+  .play .play-tools--many .play-tab .play-label { font-size: 10.5px; }
+  .play .play-tools--full .play-tab .play-label { display: none; }
+  .play .play-tools--full .play-tab .play-picture { width: 44px; height: 44px; }
+}
+
+/* A narrow phone: less room between the buttons. */
+@media (max-width: 340px) {
+  .play-tools { gap: 3px; }
+  .play .play-tab .play-label, .play .play-tools--many .play-tab .play-label { font-size: 9px; }
+  .play-say p { font-size: 13px; }
+  .play-say-art { display: none; }
+}
+
+/* A phone on its side: the buttons stand at the sides, so that the park keeps the middle. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play { --tools: 0px; --strip: 92px; }
+  .play-arc { max-width: 440px; }
+  .play-tools {
+    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: var(--left); right: auto; width: 116px;
+    flex-wrap: wrap; justify-content: flex-start; gap: 8px 6px;
+  }
+  .play .play-tab { flex: none; width: 55px; height: 58px; }
+  .play .play-tab .play-picture { width: 34px; height: 34px; }
+  .play .play-tab .play-label { font-size: 9px; }
+  .play-side { flex-direction: row-reverse; flex-wrap: wrap; width: 116px; }
+  .play-strip { bottom: var(--bottom); left: calc(var(--left) + 122px); right: calc(var(--right) + 130px); }
+  .play .play-item { min-width: 76px; height: 76px; }
+  .play-art, .play-art .play-picture, .play-art img { width: 48px; height: 48px; }
+  .play-chip { height: 76px; }
+  .play .play-pip, .play .play-undo { bottom: var(--bottom); }
+  .play .play-pip { left: auto; right: calc(var(--right) + 62px); }
+  .play-say { left: calc(var(--left) + 124px); right: calc(var(--right) + 130px); bottom: var(--bottom); }
+  .play.play--strip .play-say { bottom: calc(var(--bottom) + var(--strip) + 4px); }
+  /* At the top the words keep their own height, between the two columns of buttons. */
+  .play .play-say.play-say--up {
+    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: calc(var(--left) + 124px); right: calc(var(--right) + 130px);
+  }
+  /* The cards at the right edge. */
+  .play-evening, .play-guest { left: auto; width: 312px; margin: 0; }
+  .play.play--card .play-say { bottom: var(--bottom); top: auto; right: calc(var(--right) + 320px); left: var(--left); }
+  .play.play--card .play-side { display: none; }
+  .play-evening { max-height: calc(100% - var(--top) - var(--arc) - 18px); gap: 6px; padding: 8px; }
+  .play-evening .play-choice { height: 66px; }
+  .play-evening .play-choice .play-picture { width: 36px; height: 36px; }
+}
+
+/* For a left hand, what is under the right thumb moves to the other side. */
+:root.left-handed .play-side { right: auto; left: var(--left); }
+:root.left-handed .play .play-undo { right: auto; left: var(--left); }
+:root.left-handed .play .play-pip { left: auto; right: var(--right); }
+:root.left-handed .play-say { left: calc(var(--left) + 66px); right: calc(var(--right) + 70px); }
+@media (orientation: landscape) and (max-height: 500px) {
+  :root.left-handed .play .play-undo { left: auto; right: var(--right); }
+  :root.left-handed .play .play-pip { left: auto; right: calc(var(--right) + 62px); }
+  :root.left-handed .play-side { left: auto; right: var(--right); }
+}

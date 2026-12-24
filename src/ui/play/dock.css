@@ -1,0 +1,56 @@
+/* The bottom of the play screen: the tabs, the strip above them, Pip and undo. */
+.play { --tools: 66px; --strip: 96px; --above: calc(var(--bottom) + var(--tools) + 10px); }
+.play.play--strip { --above: calc(var(--bottom) + var(--tools) + var(--strip) + 10px); }
+
+.play-tools {
+  position: absolute; bottom: var(--bottom); left: var(--left); right: var(--right); display: flex; justify-content: center; gap: 5px;
+}
+.play .play-tab { flex: 1 1 0; min-width: 0; max-width: 92px; height: var(--tools); flex-direction: column; gap: 0; padding: 0; }
+.play .play-tab .play-picture { width: 38px; height: 38px; }
+.play-label { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+.play .play-tab .play-label { font-size: 12px; }
+/* Chosen is seen without colour too: a thick edge, and pressed down. The edge grows inwards, so that no word loses room. */
+.play .play-tab[aria-pressed="true"], .play .play-item[aria-pressed="true"] {
+  background: var(--sun); transform: translateY(3px); box-shadow: inset 0 0 0 3px var(--ink), 0 1px 0 var(--ink);
+}
+
+.play-strip {
+  position: absolute; bottom: calc(var(--bottom) + var(--tools) + 6px); left: var(--safe-left); right: var(--safe-right);
+  display: flex; align-items: center; justify-content: center; height: var(--strip); padding-left: var(--gap);
+}
+/* In the middle, the cart beside it, when there is room; scrolled from the start when there is not. */
+.play-items {
+  flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px 4px;
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none;
+}
+.play-items::-webkit-scrollbar { display: none; }
+/* As wide as its word: a long word is never cut or broken. */
+.play .play-item { position: relative; flex: 0 0 auto; min-width: 84px; height: 84px; padding: 2px 5px; flex-direction: column; gap: 0; }
+.play .play-item .play-label { font-size: 12px; max-width: none; }
+.play-art { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; }
+.play-art .play-picture, .play-art img { width: 54px; height: 54px; object-fit: contain; }
+/* Not to be had now: a broken edge, a faded drawing, and what is missing in the corner. */
+.play .play-item--not { border-style: dashed; }
+.play-item--not .play-art { filter: grayscale(1); opacity: 0.4; }
+.play-missing { position: absolute; top: -2px; right: -2px; }
+.play-missing .play-picture {
+  width: 30px; height: 30px; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
+}
+.play-missing:empty { display: none; }
+
+.play-chip {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 84px; margin-right: 2px;
+  background: var(--paper); border: var(--edge); border-radius: var(--radius); box-shadow: 0 4px 0 var(--ink);
+}
+.play-chip b { font-family: var(--display); font-size: 22px; line-height: 1; }
+.play-chip .play-picture { width: 36px; height: 36px; }
+.play-faces { display: flex; height: 18px; }
+.play-faces .play-face { width: 18px; height: 18px; margin: 0 -2px; }
+.play-chip--empty { border-style: dashed; }
+
+.play .play-pip, .play .play-undo { position: absolute; bottom: var(--above); }
+.play .play-pip { left: var(--left); width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+.play-pip .brand-emblem { width: 52px; height: 52px; }
+.play .play-undo { right: var(--right); width: 56px; height: 56px; }
+.play-undo .play-icon { width: 32px; height: 32px; }
+.play.play--card .play-tools, .play.play--card .play-strip, .play.play--card .play-pip, .play.play--card .play-undo { display: none; }

@@ -1,0 +1,61 @@
+/** The play screen as a whole: which buttons are there, run and stop, Escape, and leaving nothing behind. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPlayUi } from '../../../src/ui/play/index.js';
+import { drawings, installPlayDom, keyed, recorder, under } from './dom.js';
+
+function screen() {
+  const page = installPlayDom();
+  const { asked, callbacks } = recorder();
+  const ui = createPlayUi(page.document.body, callbacks);
+  return { page, ui, asked, key: (name) => keyed(ui.root, name) };
+}
+
+test('the buttons that come later are not there at the start', () => {
+  const { ui, key } = screen();
+  assert.deepEqual(['help', 'undo', 'photo', 'album', 'along'].map((name) => key(name).hidden), [false, true, true, true, true]);
+  ui.buttons(['help', 'undo', 'photo']);
+  assert.deepEqual(['undo', 'photo', 'album'].map((name) => key(name).hidden), [false, false, true]);
+});
+
+test('every button has words for a screen reader', () => {
+  const { ui } = screen();
+  ui.buttons(['help', 'undo', 'photo', 'album', 'along']);
+  ui.strip('rides', [{ kind: 'carousel', name: 'Draaimolen', picture: '', ready: true, left: 3 }], null);
+  ui.evening({ happy: 1, visitors: 2, hearts: 3, next: null, opens: null, letters: ['plain'] });
+  const seen = (node) => !node || (!node.hidden && seen(node.parent));
+  const buttons = under(ui.root).filter((one) => one.tagName === 'BUTTON' && seen(one));
+  assert.ok(buttons.length > 12);
+  for (const button of buttons) {
+    const words = button.getAttribute('aria-label') ?? under(button).map((one) => one.textContent).join('');
+    assert.ok(words.length > 1, `words for ${button.getAttribute('data-key')}`);
+  }
+});
+
+test('run turns into stop, with its own drawing and words', () => {
+  const { ui, key, asked } = screen();
+  key('run').click();
+  ui.running(true);
+  assert.equal(key('run').getAttribute('aria-label'), 'Zet de zon stil');
+  assert.deepEqual(drawings(key('run')), ['pause']);
+  key('run').click();
+  assert.deepEqual(asked, [['onRun', true], ['onRun', false]]);
+});
+
+test('Escape closes the strip and keeps the keyboard on its tab', () => {
+  const { ui, key, asked, page } = screen();
+  ui.strip('stalls', [], null);
+  ui.root.dispatch('keydown', { key: 'Escape' });
+  assert.deepEqual(asked, [['onTab', null]]);
+  assert.equal(page.document.activeElement, key('tab-stalls'));
+  ui.strip(null, [], null);
+  ui.root.dispatch('keydown', { key: 'Escape' });
+  assert.equal(asked.length, 1);
+});
+
+test('closing the screen takes it off the page', () => {
+  const { ui, page } = screen();
+  assert.ok(page.document.body.contains(ui.root));
+  ui.dispose();
+  assert.ok(!page.document.body.contains(ui.root));
+});

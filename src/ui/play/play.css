@@ -1,51 +1,97 @@
-/* A stand-in until package U1. Only the buttons and cards take a finger; the park lies under the rest. */
-#ui-root > .play { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-.play-corner, .play-foot > *, .play-bottom > *, .play-evening, .play-guest, .play-balloon { pointer-events: auto; }
-
-.play-corner {
-  position: absolute; top: calc(var(--space-2) + var(--safe-top)); right: calc(var(--space-2) + var(--safe-right));
-  display: flex; gap: var(--space-2);
+/*
+ * The top of the play screen and what lies over the park: home, the sun on its arc, run, the small buttons
+ * and the balloons. Only these take a finger; the park lies under the rest.
+ */
+#ui-root > .play {
+  --b: 52px;
+  --gap: 6px;
+  --arc: 60px;
+  --top: calc(var(--gap) + var(--safe-top));
+  --left: calc(var(--gap) + var(--safe-left));
+  --right: calc(var(--gap) + var(--safe-right));
+  --bottom: calc(8px + var(--safe-bottom));
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
 }
-.play .play-btn { min-width: 52px; min-height: 52px; font-size: 15px; flex-direction: column; }
-/* Chosen is seen without colour too: a thick edge, and pressed down. */
-.play .play-btn[aria-pressed="true"] { background: var(--sun); border-width: 6px; transform: translateY(3px); }
-.play-icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.play .btn, .play .play-balloon, .play .card, .play .play-arc, .play .play-chip, .play .play-items { pointer-events: auto; }
+.play .btn { min-width: var(--b); min-height: var(--b); padding: 2px; font-size: 13px; line-height: 1.1; }
+.play .play-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip: rect(0 0 0 0); }
 
-.play-foot {
-  position: absolute; bottom: calc(var(--space-1) + var(--safe-bottom));
-  left: calc(var(--space-1) + var(--safe-left)); right: calc(var(--space-1) + var(--safe-right));
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none;
-}
-.play-items, .play-tabs { display: flex; gap: var(--space-2); max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
-.play-bench { padding: 2px 10px; border-radius: var(--radius); background: var(--paper); font-size: 14px; }
-.play-bottom { display: flex; align-items: center; gap: var(--space-1); width: 100%; max-width: 640px; pointer-events: none; }
-.play-arc { flex: 1; position: relative; min-width: 0; padding: 0 8px; border: var(--edge); border-radius: var(--radius); background: var(--paper); }
-.play-slider { display: block; width: 100%; min-width: 0; height: 46px; accent-color: #e8871e; touch-action: none; }
-.play-marks { position: absolute; top: 3px; left: 16px; right: 16px; height: 8px; pointer-events: none; }
-.play-mark { position: absolute; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--coral); border: 2px solid var(--ink); }
-.play-hour { flex: none; min-width: 48px; font-size: 13px; font-weight: 800; text-align: center; background: var(--paper); border-radius: 8px; }
-.play--night .play-arc { background: #cfd8f0; }
+.play-icon { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.play-picture { flex: none; display: block; width: 36px; height: 36px; }
 
-.play-say {
-  position: absolute; top: calc(var(--space-2) + 64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-  width: max-content; max-width: 90%; padding: var(--space-2) var(--space-3); text-align: center; pointer-events: none;
+.play .play-home, .play .play-run { position: absolute; top: calc(var(--top) + (var(--arc) - var(--b)) / 2); width: var(--b); height: var(--b); }
+.play .play-home { left: var(--left); }
+.play .play-run { right: var(--right); }
+.play-pause { width: 30px; height: 30px; }
+
+/* ----------------------------------------------------------------- the arc */
+
+.play-arc {
+  position: absolute; top: var(--top); left: calc(var(--left) + var(--b) + 8px); right: calc(var(--right) + var(--b) + 8px);
+  height: var(--arc); max-width: 640px; margin: 0 auto; border: var(--edge); border-radius: var(--radius); box-shadow: 0 4px 0 var(--ink);
+  background: linear-gradient(90deg, #ffd9b0, #c2ecf9 22%, #d2f2fc 62%, #ffc98a 82%, #6f7cc0 100%);
+  cursor: grab; touch-action: none;
 }
+.play-arc--night { background: linear-gradient(90deg, #8b93c4, #9aa6d6 40%, #5d6ab0 80%, #3c4683 100%); }
+.play-curve { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 2 8;
+  stroke-linecap: round; pointer-events: none; }
+.play-marks { position: absolute; top: 0; left: 0; pointer-events: none; }
+.play-mark {
+  position: absolute; top: -12px; left: -12px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 8px;
+}
+.play-mark .play-picture { width: 18px; height: 18px; }
+.play-sun {
+  position: absolute; top: -20px; left: -20px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  background: var(--sun); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 5px rgba(255, 210, 62, 0.45); pointer-events: none;
+}
+.play-sun-hour { font-family: var(--display); font-weight: 800; font-size: 17px; }
+.play-sun-moon { width: 28px; height: 28px; display: none; }
+.play-arc--night .play-sun { background: #f4f1d8; box-shadow: 0 0 0 5px rgba(244, 241, 216, 0.35); }
+.play-arc--night .play-sun-moon { display: block; }
+.play-arc--night .play-sun-hour { display: none; }
+/* Unseen, under the arc: the keys and a screen reader work it. */
+.play-range { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+:root[data-keys] .play-arc:focus-within { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--sun); }
+
+/* ------------------------------------------------------- the small buttons */
+
+.play-side {
+  position: absolute; top: calc(var(--top) + var(--arc) + 12px); right: var(--right);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.play .play-small { width: var(--b); height: var(--b); }
+.play .play-small .play-picture { width: 34px; height: 34px; }
+/* The card of a visitor has its own camera and its own "ride along". */
+.play.play--card .play-side [data-key="photo"], .play.play--card .play-side [data-key="along"] { display: none; }
+
+/* ------------------------------------------------------------- the balloons */
+
 .play-balloons { position: absolute; top: 0; left: 0; }
-.play-balloon { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 15px; }
-.play-balloon--edge { border-style: dashed; }
-.play-evening, .play-guest {
-  position: absolute; left: 50%; transform: translateX(-50%); width: min(92%, 420px); padding: var(--space-3); text-align: center;
+.play .play-balloon {
+  position: absolute; top: 0; left: 0; width: 60px; height: 70px; padding: 0; border: 0; background: none; color: var(--ink);
+  font-family: var(--display); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.play-evening {
-  top: calc(76px + var(--safe-top)); z-index: 2; display: flex; flex-direction: column; gap: var(--space-2);
-  max-height: calc(100% - 156px); overflow-y: auto;
+.play .play-balloon--edge { height: 60px; }
+.play-balloon-shape {
+  position: absolute; top: 0; left: 0; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: var(--edge); border-radius: 50%; box-shadow: 0 3px 0 var(--ink);
 }
-.play-evening > * { flex: none; }
-.play-letters { display: flex; justify-content: center; gap: var(--space-2); }
-.play-guest { top: calc(var(--space-2) + 132px + var(--safe-top)); }
-
-/* A phone on its side: less height, so the park keeps the middle. */
-@media (max-height: 420px) {
-  .play-foot { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-  .play-say { top: calc(var(--space-2) + var(--safe-top)); left: 30%; max-width: 40%; }
+.play-balloon-shape .play-picture { width: 40px; height: 40px; }
+/* The tail that stands on the place. */
+.play-balloon::after {
+  content: ""; position: absolute; left: 22px; top: 56px; border: 8px solid transparent; border-top: 13px solid var(--ink); border-bottom: 0;
 }
+.play-balloon--edge::after { display: none; }
+.play-balloon--edge .play-balloon-shape { border-style: dashed; background: #ffedb8; }
+.play-balloon-count {
+  position: absolute; top: -8px; right: -9px; min-width: 26px; height: 26px; padding: 0 5px; z-index: 1;
+  background: var(--sun); border: 3px solid var(--ink); border-radius: 13px; font-size: 15px; line-height: 20px; text-align: center;
+}
+.play-balloon-hand { position: absolute; top: 30px; left: 30px; width: 0; height: 0; display: none; z-index: 2; }
+.play-balloon--edge .play-balloon-hand { display: block; transform: rotate(var(--angle)); }
+.play-balloon-hand .play-icon { position: absolute; width: 26px; height: 33px; left: -9px; top: -58px; fill: var(--paper); stroke: var(--ink);
+  stroke-width: 2.6; }
+/* A ring that shows where a tap goes, for whoever uses keys. */
+:root[data-keys] .play .play-balloon:focus-visible { outline: none; box-shadow: none; }
+:root[data-keys] .play-balloon:focus-visible .play-balloon-shape { box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--sun); }

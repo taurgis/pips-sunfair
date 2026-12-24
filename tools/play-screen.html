@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Het speelscherm van Pip's Sunfair, in elke toestand</title>
+  <style>
+    #park { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #7cc65f url(../docs/pictures/park.jpg) 50% 50% / cover; }
+    #states { position: fixed; z-index: 9; top: 0; left: 0; width: 100%; height: 100%; overflow: auto; padding: 16px; background: #fffbf1; }
+    #states a { display: block; min-height: 44px; font: 700 18px/44px system-ui, sans-serif; color: #173f45; }
+    #needs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: auto; padding: 12px; background: #fffbf1; }
+    #needs figure { display: inline-block; width: 84px; margin: 6px; text-align: center; font: 700 12px system-ui, sans-serif; }
+    #needs svg { width: 40px; height: 40px; }
+    #needs.big svg { width: 56px; height: 56px; }
+    .grey { filter: grayscale(1); }
+  </style>
+</head>
+<body>
+  <div id="park"></div>
+  <div id="ui-root"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="emblem"></defs></svg>
+  <script type="module" src="./play-states.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+/**
+ * @file The bottom of the screen: the tabs, and above them the strip of the open tab with what is left on the
+ * cart or who is free on the bench. Buttons are changed in place, so that the keyboard keeps its place.
+ */
+import { t } from '../../i18n/index.js';
+import { el } from '../base/dom.js';
+import { picture } from './pictures/index.js';
+
+/** @typedef {import('../../contracts.js').Tab} Tab */
+/** @typedef {import('../../contracts.js').StripItem} StripItem */
+
+/** In the order in which they stand. The first two are there from the start; the others come with `buttons()`. */
+const TABS = /** @type {const} */ (['rides', 'stalls', 'green', 'path', 'track']);
+const ALWAYS = ['rides', 'stalls'];
+
+const button = (key, className, onClick, children) => el('button', { class: className, 'data-key': key, onClick }, children);
+
+/** @param {import('../../contracts.js').PlayCallbacks} callbacks */
+export function createDock(callbacks) {
+  /** @type {Tab|null} */
+  let open = null;
+  /** @type {StripItem[]} */
+  let items = [];
+  let chosen = null;
+  let bench = { free: 0, all: 0 };
+  let shown = [];
+
+  const tools = el('div', { class: 'play-tools', role: 'group' });
+  const tabs = TABS.map((name) => {
+    const words = el('span', { class: 'play-label' });
+    const node = button(`tab-${name}`, 'btn play-tab', () => callbacks.onTab(open === name ? null : name), [picture(name), words]);
+    tools.append(node);
+    return { name, node, words };
+  });
+
+  const chip = el('div', { class: 'play-chip', role: 'img', hidden: '' });
+  const list = el('div', { class: 'play-items' });
+  const strip = el('div', { class: 'play-strip', role: 'group', hidden: '' }, [chip, list]);
+  /** @type {Map<string, { node: HTMLElement, art: HTMLElement, words: HTMLElement, mark: HTMLElement, drawn: string }>} */
+  const made = new Map();
+
+  function entry(kind) {
+    const art = el('span', { class: 'play-art' });
+    const words = el('span', { class: 'play-label' });
+    const mark = el('span', { class: 'play-missing', 'aria-hidden': 'true' });
+    const node = button(`item-${kind}`, 'btn play-item', () => callbacks.onItem(kind), [art, words, mark]);
+    return { node, art, words, mark, drawn: '' };
+  }
+
+  function drawItem(item) {
+    const found = made.get(item.kind) ?? entry(item.kind);
+    made.set(item.kind, found);
+    const { node, art, words, mark } = found;
+    const source = item.picture || item.kind;
+    if (found.drawn !== source) {
+      found.drawn = source;
+      art.replaceChildren(item.picture ? el('img', { src: item.picture, alt: '' }) : picture(item.kind));
+    }
+    words.textContent = item.name;
+    node.setAttribute('aria-pressed', String(chosen === item.kind));
+    node.classList.toggle('play-item--not', !item.ready);
+    node.setAttribute('aria-disabled', String(!item.ready));
+    // A tap still goes through: putting it down then says why not, in Pip's words.
+    const why = item.ready ? '' : t(open === 'rides' ? 'play.cartEmpty' : 'play.noFriend');
+    node.setAttribute('aria-label', why ? `${item.name}, ${why}` : item.name);
+    const empty = item.ready ? '' : open === 'rides' ? 'cart' : 'bench';
+    if (mark.getAttribute('data-empty') !== empty) {
+      mark.setAttribute('data-empty', empty);
+      mark.replaceChildren(...(empty ? [picture(empty)] : []));
+    }
+    return node;
+  }
+
+  /** The cart and its number for rides; the bench and who is free for stalls. */
+  function drawChip() {
+    const cart = open === 'rides' && items.length && items[0].left !== undefined ? items[0].left : null;
+    const seats = open === 'stalls' && bench.all > 0;
+    chip.hidden = cart === null && !seats;
+    if (chip.hidden) return;
+    const number = cart ?? bench.free;
+    const faces = seats ? Array.from({ length: Math.min(bench.free, 3) }, () => picture('friend', 'play-face')) : [];
+    chip.classList.toggle('play-chip--empty', number === 0);
+    chip.setAttribute('aria-label', cart === null ? t('play.bench', { free: bench.free, all: bench.all }) : t('play.cart', { count: cart }));
+    chip.replaceChildren(
+      el('span', { class: 'play-faces' }, faces),
+      picture(cart === null ? 'bench' : 'cart'),
+      el('b', { text: String(number) }),
+    );
+  }
+
+  function drawTabs() {
+    for (const { name, node, words } of tabs) {
+      node.hidden = !ALWAYS.includes(name) && !shown.includes(`tab-${name}`);
+      words.textContent = t(`play.tab.${name}`);
+      node.setAttribute('aria-pressed', String(open === name));
+      node.setAttribute('aria-label', t(`play.tab.${name}`));
+    }
+    // Counted over all that stands here, so that a tab of a later package is counted too.
+    const count = [...tools.children].filter((node) => !(/** @type {HTMLElement} */ (node).hidden)).length;
+    tools.classList.toggle('play-tools--many', count > 4);
+    tools.classList.toggle('play-tools--full', count > 5);
+  }
+
+  function draw() {
+    drawTabs();
+    strip.hidden = !open;
+    strip.setAttribute('aria-label', open ? t(`play.tab.${open}`) : '');
+    // The same kinds as before keep their buttons, and so the focus and the place of the scroll.
+    const nodes = open ? items.map(drawItem) : [];
+    if (nodes.length !== list.children.length || nodes.some((node, i) => list.children[i] !== node)) list.replaceChildren(...nodes);
+    drawChip();
+  }
+
+  return {
+    nodes: [tools, strip],
+    get open() { return open; },
+    label: draw,
+    /** @param {Tab|null} tab @param {StripItem[]} next @param {string|null} picked */
+    strip(tab, next, picked) {
+      if (tab !== open) list.scrollLeft = 0;
+      open = tab;
+      items = next;
+      chosen = picked;
+      draw();
+    },
+    bench(free, all) {
+      bench = { free, all };
+      drawChip();
+    },
+    buttons(next) {
+      shown = next;
+      drawTabs();
+    },
+  };
+}

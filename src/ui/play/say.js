@@ -1,0 +1,103 @@
+/**
+ * @file Pip's words, with a picture that says the same, and his hand that points at a button. A child who does
+ * not read sees the picture; read-aloud says the words again on a tap.
+ */
+import { t } from '../../i18n/index.js';
+import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
+import { picture } from './pictures/index.js';
+
+/** @typedef {import('../../contracts.js').Line} Line */
+
+/** The picture that goes with a line, by its key. */
+export const PICTURE_OF = Object.freeze({
+  'play.say.welcome': 'rides',
+  'play.say.balloon': 'thirsty-balloon',
+  'play.say.point': 'stalls',
+  'play.say.nice': 'smile',
+  'play.say.watching': 'eye',
+  'play.say.rest': 'moon',
+  'play.refuse.clouds': 'cloud',
+  'play.refuse.no-room': 'room',
+  'play.refuse.not-beside-path': 'path',
+  'play.refuse.no-friend': 'bench',
+  'play.refuse.cart-empty': 'cart',
+  'play.refuse.too-short': 'line',
+  'play.refuse.sea': 'sea',
+  'play.refuse.last-road': 'road',
+});
+
+/** A balloon without a count, for "tap the balloon". */
+const balloonArt = () => el('span', { class: 'play-mini-balloon' }, [picture('need-thirsty')]);
+
+/**
+ * @param {import('../../contracts.js').PlayCallbacks} callbacks
+ * @param {HTMLElement} root where a button that Pip points at is found
+ */
+export function createSay(callbacks, root) {
+  const art = el('span', { class: 'play-say-art', 'aria-hidden': 'true' });
+  const words = el('p', { role: 'status', 'aria-live': 'polite' });
+  const again = el('button', { class: 'btn btn--small play-read', 'data-key': 'read', hidden: '' }, [icon('soundOn', 'play')]);
+  const offerArt = el('span', { class: 'play-offer-art' });
+  const offer = el('button', { class: 'btn play-offer', 'data-key': 'offer', hidden: '' }, [offerArt, icon('tick', 'play')]);
+  const bubble = el('div', { class: 'card play-say', hidden: '' }, [art, words, offer, again]);
+  const hand = el('span', { class: 'play-hand', 'aria-hidden': 'true', hidden: '' }, [icon('hand', 'play')]);
+
+  /** @type {Line|null} */
+  let line = null;
+  let options = {};
+
+  again.addEventListener('click', () => {
+    if (line) callbacks.onRead?.(line);
+  });
+  offer.addEventListener('click', () => options.offer?.onYes());
+
+  /** The hand over or under the button that Pip points at; gone while there is none to see. */
+  function point() {
+    const key = line ? options.point : null;
+    const target = key ? /** @type {HTMLElement|null} */ (root.querySelector(`[data-key="${key}"]`)) : null;
+    const box = target && !target.hidden ? target.getBoundingClientRect?.() : null;
+    hand.hidden = !box || !box.width;
+    const above = !hand.hidden && box.top > window.innerHeight / 2;
+    // The words make way for the hand, and for the yes that they offer: they go to the top.
+    bubble.classList.toggle('play-say--up', above || Boolean(options.offer));
+    if (hand.hidden) return;
+    const x = box.left + box.width / 2;
+    const y = above ? box.top : box.bottom;
+    hand.classList.toggle('play-hand--down', above);
+    hand.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  function draw() {
+    bubble.hidden = !line;
+    if (line) {
+      const name = PICTURE_OF[line.key] ?? 'friend';
+      art.replaceChildren(name === 'thirsty-balloon' ? balloonArt() : picture(name));
+      words.textContent = t(line.key, line.vars);
+    } else words.textContent = '';
+    again.hidden = !callbacks.onRead;
+    again.setAttribute('aria-label', t('play.read'));
+    offer.hidden = !options.offer;
+    if (options.offer) {
+      offerArt.replaceChildren(picture(options.offer.kind));
+      offer.setAttribute('aria-label', t('play.move'));
+    }
+    point();
+  }
+
+  return {
+    nodes: [bubble, hand],
+    label: draw,
+    /** Again, after a button moved or came. */
+    point,
+    /**
+     * @param {Line|null} next
+     * @param {{ point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }} [how]
+     */
+    show(next, how = {}) {
+      line = next;
+      options = next ? how : {};
+      draw();
+    },
+  };
+}
