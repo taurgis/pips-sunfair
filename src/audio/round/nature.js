@@ -32,6 +32,13 @@ const drop = (rng) => [noise(0, 0.018, 2500 + rng() * 2500, 0.12 + rng() * 0.12)
 /** How loud each part of the park is at full strength, set with tools/sound-levels.mjs. */
 const RAIN_LEVEL = 0.05;
 const LEVELS = { birds: 2.3, crickets: 4.3, sea: 1.25, drops: 0.56, animals: 6.7 };
+/** The park's own short sounds, each with its level, for the tests. */
+export const PARK_PLANS = {
+  birds: { plan: birdSong, level: LEVELS.birds },
+  crickets: { plan: cricketSong, level: LEVELS.crickets },
+  sea: { plan: wave, level: LEVELS.sea },
+  drops: { plan: drop, level: LEVELS.drops },
+};
 
 export function createNature(ctx, destination, budget, queue, rng) {
   const rain = createBed(ctx, destination, budget, 'rain', { type: 'bandpass', freq: 3200, q: 0.5 });

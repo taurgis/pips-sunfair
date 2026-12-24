@@ -18,6 +18,12 @@ const clack = (rng) => [
 ];
 const joint = (rng) => [noise(0, 0.02, 900 + rng() * 250, 0.3), tone(0.03, 0.04, 190, 120, 0.05)];
 const hiss = () => [whoosh(0, 0.9, 5200, 2600, 0.24, 0.7)];
+/** The short sounds of a ride along, each with its level, for the tests. */
+export const ALONG_PLANS = {
+  clack: { plan: clack, level: CLACK_LEVEL },
+  joint: { plan: joint, level: JOINT_LEVEL },
+  brake: { plan: hiss, level: 1 },
+};
 
 export function createRide(ctx, destination, budget, queue, rng) {
   const wind = createBed(ctx, destination, budget, 'wind', { type: 'bandpass', freq: 700, q: 0.5 });

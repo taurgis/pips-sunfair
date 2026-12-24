@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRound, createHeard } from '../../src/audio/round/index.js';
 import { nearest, MOST_RIDES } from '../../src/audio/round/rides.js';
-import { birdsAt, cricketsAt } from '../../src/audio/round/nature.js';
+import { birdsAt, cricketsAt, PARK_PLANS } from '../../src/audio/round/nature.js';
+import { ALONG_PLANS } from '../../src/audio/round/along.js';
 import { createBudget, VOICE_CAP, ROUND_CAP } from '../../src/audio/budget.js';
 import { NOISES } from '../../src/audio/noises/index.js';
 import { effectPlan, playEffect, stepLength, planLength } from '../../src/audio/effects.js';
@@ -148,6 +149,28 @@ test('every ride noise has a phrase within its length, of one voice a step, at a
       playEffect(ctx, ctx.destination, plan, 0);
       const { peak } = ctx.measure();
       assert.ok(peak > 0.02 && peak < 0.5, `${kind}: ${peak.toFixed(3)}`);
+    }
+  }
+});
+
+/** name -> [longest seconds, lowest peak, highest peak]; rain and wind are held, so sound-levels.mjs measures them. */
+const PARK_LIMITS = {
+  birds: [0.6, 0.04, 0.2], crickets: [0.2, 0.03, 0.15], sea: [4, 0.1, 0.4], drops: [0.05, 0.01, 0.1],
+  clack: [0.15, 0.2, 0.5], joint: [0.1, 0.02, 0.12], brake: [1, 0.1, 0.35],
+};
+
+test('every short sound of the park and of a ride along has its length and a safe peak', () => {
+  const plans = { ...PARK_PLANS, ...ALONG_PLANS };
+  assert.deepEqual(Object.keys(plans).sort(), Object.keys(PARK_LIMITS).sort());
+  for (const [name, { plan, level }] of Object.entries(plans)) {
+    const [seconds, low, high] = PARK_LIMITS[name];
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const steps = plan(mulberry32(seed)).map((step) => ({ ...step, peak: step.peak * level }));
+      assert.ok(planLength(steps) <= seconds, `${name}: ${planLength(steps).toFixed(2)} s`);
+      const ctx = new FakeContext();
+      playEffect(ctx, ctx.destination, steps, 0);
+      const { peak } = ctx.measure();
+      assert.ok(peak >= low && peak <= high, `${name}: ${peak.toFixed(3)}`);
     }
   }
 });
