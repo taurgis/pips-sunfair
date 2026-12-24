@@ -11,7 +11,7 @@ Status: done. All six are in the game. What a child makes of them has not been t
 | Cat on a roof | from day 6; an ice cream cart or a toilet hut that has stood 3 days | `cat.js` |
 | Owl | from day 8; the oldest tree of 4 days or more, from dusk till late evening | `owl.js` |
 | Peacock | from day 10; three kinds of flowers within 3 tiles and a free spot as wide as his open train | `peacock.js`, `ground.js` |
-| Squirrel | from day 12; a tree within 3.4 tiles of a stop of the train. It rides one round on the roof over the driver | `squirrel.js` |
+| Squirrel | from day 12; a tree within 3.4 tiles of a stop of the train. It rides one round on the kettle's grip over the driver, behind the star of a dressed train | `squirrel.js` |
 
 While the park is younger than 20 days each comes only every third day, on its own turn; later every day. All of it
 follows from the park, the day number and the tick: no chance, no calendar, nothing kept.
@@ -33,6 +33,7 @@ a firefly lights in the shape of a J. In calm motion they move slowly, without s
 - **The same each time:** `tests/core/day/passers.test.js` and `tests/render/secrets/when.test.js`. Everything is read
   from the tick, so the sun may go back and forth.
 - **A film of each:** shown in the conversation.
+- **All checks:** `npm run verify` (1023 tests) and `npm run e2e` (31 pass, 8 skipped: WebKit runs only on GitHub).
 - **At most 1 MB:** `art/baked/secrets/` is 676 KB, loaded only when a park is old enough to have one of them.
 - **Speed:** a full park's day costs about 4 to 20 ms more with the ducklings on the build machine (two ways of
   measuring disagree), so at most about a quarter of a second on the old iPad at twelve times slower. No step of the
@@ -50,13 +51,15 @@ a firefly lights in the shape of a J. In calm motion they move slowly, without s
 - The squirrel's leap clears lamps and other trees by the lie of the ground; it is not measured against a coaster
   whose rails pass over that spot.
 - The calm versions were not filmed.
+- The owl sits in her tree while the evening's fireworks go off, and on the screen a burst can cover her for a moment.
+  With the sun stopped just before the first rocket she is in full view.
 
 ## 5. Changed in files of others
 
 Each a few lines, needed to get the secrets in: `core/day/sim.js`, `pack.js`, `read.js` (the ducklings as `passers`),
 `contracts.js` (`passers`, `passerAt`), `contracts/picture.js` and `render/gl/sprite-shaders.js`, `live.js`
 (`HOW.unlit`: the owl without the warm evening light on her), `render/park/index.js` (the secrets drawn, a tap wakes
-the cat), `tools/clip/measure.mjs` (the ducklings are measured like everybody).
+the cat, and the time of a train's lap of honour, so that the squirrel stays in its tree meanwhile), `tools/clip/measure.mjs` (the ducklings are measured like everybody).
 
 ## 6. For the other Pip games
 
