@@ -2,7 +2,7 @@
 .play .guest-thought {
   position: absolute; top: 0; left: 0; width: 56px; height: 56px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
   background: var(--paper); border: var(--edge); border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%; box-shadow: 0 3px 0 var(--ink);
-  color: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  color: var(--ink); cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .play .guest-thought[hidden] { display: none; }
 .guest-thought .play-picture { width: 42px; height: 42px; }
