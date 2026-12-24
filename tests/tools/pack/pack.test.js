@@ -105,17 +105,17 @@ const SHARES = {
   land: { share: 4.5 },
   pip: { share: 1.45 },
   'pip-low': { share: 1.05 },
-  visitors: { share: 7.5 },
-  meadow: { share: 4 },
-  garden: { share: 5, now: 5.1 },
-  coaster: { share: 2 },
+  visitors: { share: 5 },
+  meadow: { share: 2.5 },
+  garden: { share: 2 },
+  coaster: { share: 1 },
   'elephant-asleep': { share: 1 },
   'elephant-awake': { share: 2 },
   'giraffe-awake': { share: 2.5 },
   'goat-awake': { share: 2.5 },
   'octopus-awake': { share: 2.5 },
   'turtle-awake': { share: 2.5 },
-  train: { share: 1 },
+  train: { share: 0.25 },
   secrets: { share: 1 },
   beach: { share: 4 },
   forest: { share: 4 },
@@ -134,8 +134,8 @@ test('each set keeps to its share of the picture memory', () => {
   const sum = (names) => names.reduce((total, set) => total + size(set), 0);
   const sleeping = sum([...sets.keys()].filter(asleep));
   assert.ok(sleeping <= 2.5, `the other giants asleep ${sleeping}`);
-  // At most three themes are in memory at once: 3 MB together, 1 each.
-  for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 1, `${set} ${size(set)}`);
+  // At most three themes are in memory at once: 1.5 MB together, 0.5 each.
+  for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 0.5, `${set} ${size(set)}`);
 });
 
 // What the pictures and shapes cost is mostly the download: GitHub Pages sends each file compressed. What they take on

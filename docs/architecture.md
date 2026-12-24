@@ -246,32 +246,35 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.0 | **4.5** | LA |
 | `pip` | Pip in his park | 1.4 | **1.45** | PP |
 | `pip-low` | His walk with his head low, loaded once a coaster stands | 1.0 | **1.05** | PP |
-| `visitors` | Six animals, every walk and posture | 2.5 | **7.5** | V1, V2 |
-| `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 1.4 | **4** | R1, R2, R3, SC |
-| `garden` | Wheel 1, pond 1.5, slide 1.5, Moonflower 0.5 | 4.9 | **5** | R4, R5, R6, MF |
-| `coaster` | The station in its directions. Cars are live | 0.7 | **2** | CR |
+| `visitors` | Six animals, every walk and posture | 4.1 | **5** | V1, V2 |
+| `meadow` | Carousel, caterpillar train, teacups, Sun Clock | 1.6 | **2.5** | R1, R2, R3, SC |
+| `garden` | Wheel, pond, slide, Moonflower | 1.3 | **2** | R4, R5, R6, MF |
+| `coaster` | The station in its directions. Cars are live | 0.6 | **1** | CR |
 | `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.7 and 1.3 | **1 and 2** | EL |
 | The other giants asleep | As they lie under their clouds | 1.8 together | **2.5** together | LA |
-| `train` | The stop of the park train, and small things. The train itself is live | | **1** | TN2 |
+| `train` | The stop of the park train, and small things. The train itself is live | 0.01 | **0.25** | TN2 |
 | Rails of the park train | Triangles that lie still (`lines`): 64 a tile, 144 bytes each, for about 220 tiles in all | | **2** | TN2 |
-| `theme-<name>` | At most three in memory at once | | **1** each, 3 together | TH1, TH2 |
+| `theme-<name>` | At most three in memory at once | 0.15 each | **0.5** each, 1.5 together | TH1, TH2 |
 | `secrets` | | | **1** | SE |
 | Shapes of live parts and riders, on the graphics chip | As the painter lays them there, not as files | 2.7 for riders and elephant, once every size was seen | **4** | GL |
 | Pictures that are drawn into | Of which 7 for live rides: 1024 by 1024 samples with depth, 512 by 512 pixels | | **25** | GL |
-| **Version 1, everything on one island** | | | **70.5** | |
+| Pictures of the other sides | Made on the device, of what is on the screen and does not show its front ([view.md](view.md)) | 4 to 8 in the prototype | **8** | VW |
+| **Version 1, everything on one island** | | | **68.25** | |
+| While the view turns | Its own picture, for a second | 12 in the prototype | **12** more, and the 7 for live rides back | VW |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
 | Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.3 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
-| **The whole game, everything on one island** | | | **92.5** | |
+| **The whole game, everything on one island** | | | **90.25** | |
 
 - "Now" is measured on `develop` on 24 December 2026, since shadows are bits, with models of the sketch in places where a package is still at work: colours 4 bytes a pixel, shadows 1 bit, pages as full as they can be.
 - **How it is counted:** `tests/tools/pack` adds up each set and refuses more than its share. A package that makes a set smaller puts the new limit there in its last push, so nobody is held to a number before the work for it is done. A new set adds a line here and there.
-- **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 92.5 + 10 - 7 is 95.5.
+- **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 90.25 + 10 - 7 is 93.25. The same for a turn of the view: 90.25 + 12 - 7 is 95.25. The two never happen together.
 - **On a phone** the limit is 70. The pictures that are drawn into follow the size of the screen, so there they should take clearly less than 25; that is an estimate, and PC measures it.
 - **Shapes: the chip and the files are two things.** On the chip the painter has each point of a shape once, a texel of 16 bytes, and beside it the numbers of the corners, 6 bytes a triangle: riders and elephant take 2.7 MB at every size (8.2 when every corner was written out; the files are 2.5). A corner still takes two looks in a texture. Both pictures grow a few rows at a time, and the painter keeps no copy of its own beside the file.
 - **The files of all shapes** (7.0 MB on 24 December, a third of it the six visitors) are not picture memory. They may be 10 MB: what they cost is the download, and compressed they are 44% of that. The test holds them there. No smaller points and no coarser visitors for this.
 - **The download is counted as it is sent.** GitHub Pages compresses `.bin`, `.json` and code (looked at on the live page). On 24 December 7.3 MB is sent: pictures 3.9, shapes 3.1, the rest 0.3. **Pictures and shapes together may be 9.5 MB as sent,** and the test counts that too. A set of which nothing can stand in the park yet does not belong in the download: beach, forest and the other giants are 1.4 of it.
-- **What is left over,** 7.5 of the 100, is for the animals of later areas and for what nobody has thought of yet.
+- **The shares were counted anew at the end of 24 December,** when the packages of these sets were done: visitors, meadow, garden, coaster, train and themes had kept 10.25 MB more than they use.
+- **What is left over,** nearly 10 of the 100, is for the animals of later areas and for what nobody has thought of yet.
 - **What stands still is not drawn live** to save its picture. It would cost triangles in every frame, and the picture for live rides has room for what moves only.
 - If a giant's waking needs many pictures, they are a set of their own that is loaded for that moment and dropped after it.
 

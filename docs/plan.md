@@ -40,6 +40,7 @@ flowchart LR
   TH1 & RA & MU --> TH3[TH3 Themes in the ride]
   D1 --> SE[SE Small secrets]
   D1 & BH & FI --> TU[TU Turning and moving] --> D2
+  GL & CR & TN2 & TU --> VW[VW Four sides, turning the view] --> D2 & RS
   RA & SC & MF --> RS[RS Along from a seat] --> TH3
   FO & FR & GU & RA & R & SC & MF & TN2 & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
   D2 & BR & TH3 --> PC[PC Version 1 checked]
@@ -72,11 +73,12 @@ A package can start when what it needs is done, or has made the push that is nam
 | 7 | Child test (people) | D1 |
 | | FO, FR, GU, BR, SE | D1. FR also H1, GU also BH |
 | | TH2 | TH1 |
-| | TU | D1, FI, PK and T1 done; BH's work in `core/day/` pushed. **The sooner the better:** every package that draws or measures in the park meets `face`, and TU has a prototype that ages |
+| | TU | D1, FI, PK and T1 done; BH's work in `core/day/` pushed. **The sooner the better:** every package that draws or measures in the park meets `face`, and TU has a prototype that ages. Its drawing part: VW's first push |
+| | VW | GL, CR and TN2 done; TU's first push (`face` in the contract, rules and save) |
 | | RA | CR, PK, V1 |
-| 8 | RS | RA, SC, MF, TN2 |
+| 8 | RS | RA, SC, MF, TN2, VW |
 | | TH3 | TH1, RA, MU, RS |
-| | **D2** | TU, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
+| | **D2** | TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
 | 9 | PC | D2, BR, TH3 |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
@@ -100,7 +102,8 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
 | `src/core/day/` | DY, then BH, then TU for its lines about `face`. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
-| `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour |
+| `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour, then VW |
+| `src/render/{land,park,crowd}/`, `src/app/{camera,flight,evening,around}.js`, `src/input/` | The package that made them, then VW, and TU for its lines about `face` after VW's first push |
 | `src/render/along/` | RA, RS, then TH3 |
 | `src/core/park/` | BD, then SC for gifts only, TN1 for trains only, and TU |
 | `src/core/coaster/site.js` | CO, then TN1 for the rails of the train |
@@ -413,12 +416,12 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** CR, PK, V1. **Files.** `src/render/along/`, `src/app/along.js`, `tools/ride-room.mjs`.
 **Read.** architecture.md sections 6 and 8, research/pictures.md, [rides/pip-in-the-car.md](rides/pip-in-the-car.md), `site/ride/` of the sketch, which works.
 **Build.** The ride of the sketch in small files, from the shapes of AR. Where the eyes are is one function of the tick that the track gives, so that later another seat than that of a coaster can give it. The way to fewer drawings is in research/pictures.md: plants and stalls joined, visitors of one distance in one drawing, shadows near by only. Everything is prepared while the train is followed, spread over frames, so that getting on has no slow one. Everything that moves in the park moves here too, the giants as well. **Pip in the front car is alive,** as in pip-in-the-car.md. Going uphill his head may not fill the view. **The car leans with the track; the horizon stays level.** Giants keep their round shape at the change. Evening, lamps, rain, fireworks. Looking round. Sound with the speed. Getting off at any moment. Calm: seven views with a veil.
-What looks east stands mirrored in the ride too ([turning.md](turning.md) section 4), as soon as TU has pushed.
+What looks east, north or west stands turned that many quarters in the ride too ([turning.md](turning.md) section 2), as soon as TU has pushed. When VW is there, the dive begins from the side that is seen, and getting off ends there.
 **Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride, Pip's raised paws included. No step over 50 ms at six times slower on getting on. At most 60 drawings and 45,000 triangles in the middle, with shadows. Pip covers at most a quarter of the picture at any moment, on those 100 tracks. The giants at the change, from close by, beside the pixel park. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
 
 ### RS Riding along from a seat
 **Goal.** Sitting in the Moonflower while she opens, in a pine cone when the animal of the hour walks past, and in the front basket of the train.
-**Needs.** RA, SC, MF, TN2. **Files.** In turn `src/render/along/`, `src/app/along.js`; `src/render/along/veins.js`.
+**Needs.** RA, SC, MF, TN2, VW. **Files.** In turn `src/render/along/`, `src/app/along.js`; `src/render/along/veins.js`.
 **Read.** The three sheets, "Riding along"; RA's report; `ride-rail.js` of [`reference/train/`](reference/train/README.md).
 **Build.** The eyes follow `carry` of the ride instead of a track, next to a real visitor who has that seat. Getting on waits for the next round, or asks the sun to go there. The bud from the inside: deep purple above, warm below, veins of light that climb the petals (about 3,000 triangles, only while it is shut), fireflies between the faces, then the sky through the first crack. **The disc leans, the horizon stays level.** Built for any ride with `carry`, so that wheel and boat can follow when children ask for it. **In the train** the child sits on the back bench of the front basket, with Pip on the bench ahead who points at what comes by, and looks half sideways to the inside of the park.
 **Done when.** RA's budgets and its test at the change, for all three. `ride-room` finds nothing that touches the basket or the eyes on 100 railways of TN1's program: tree, platform, sign, barrier or the rails of a coaster above. The picture turns at most 45 degrees a second: disc and leaf turn together, so measure the sum. The eyes never in or behind a petal, a rope or a neighbour. The moth passes over the head and never through the picture. The round cross is there all the time, and brings the child back within a second to the same moment. Calm: views with a veil; the train starts without a dive. A film of each.
@@ -445,7 +448,7 @@ What looks east stands mirrored in the ride too ([turning.md](turning.md) sectio
 **Needs.** GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1. **Files.** `src/shared/themes/`, `art/models/themes/christmas.js`, `src/render/themes/`, `src/ui/play/themes.js`, `src/app/dressing.js`; in turn `src/render/gl/` and `light.js`.
 **Read.** [themes.md](themes.md), architecture.md section 4, "Room for themes".
 **Build.** The button "Feest" with its row of themes and "without"; dressing a thing, an area, the park. Rows of colours. The list of small pieces that hang on the points, cut in blocks like the land. Snow that falls on what faces up, in the shader. What falls through the air, the colour of lamps, the shape of the fireworks. **All of it is tried and looked at in [`reference/themes/`](reference/themes/README.md).** Then Christmas complete: rides, stalls, green, land, gate, giants, the great piece in the middle, visitors with hats, Pip.
-**Done when.** A park with every ride and thing of that moment is dressed **without one line in the files of a ride or thing.** The day is byte for byte the same with and without. At most five drawings more, whatever the number of rides, and at most 1 MB for the theme, in a set called `theme-<name>`. Changing takes no step over 16 ms at six times slower. Stripes, paths and needs stay readable in grey. Pictures by day and in the evening, of one ride, one area and the whole park. In calm motion nothing falls.
+**Done when.** A park with every ride and thing of that moment is dressed **without one line in the files of a ride or thing.** The day is byte for byte the same with and without. At most five drawings more, whatever the number of rides, and at most 0.5 MB for the theme, in a set called `theme-<name>`. Changing takes no step over 16 ms at six times slower. Stripes, paths and needs stay readable in grey. Pictures by day and in the evening, of one ride, one area and the whole park. In calm motion nothing falls.
 
 ### TH2 Chinese New Year and Halloween
 **Needs.** TH1. **Files.** `art/models/themes/{lunar,halloween}.js`, `src/shared/themes/{lunar,halloween}.js`.
@@ -469,22 +472,45 @@ What looks east stands mirrored in the ride too ([turning.md](turning.md) sectio
 **Begin with the prototype.** The branch `claude/project-thread-3sjud5` of this repository holds one that works in the real game: rules, day, light, buttons. It was made on `develop` at a693f56 and it has passed the tests, `clip` and the lint of that moment, but not `e2e`. Take it over file by file onto the newest `develop`; do not merge it.
 **Build.**
 1. **The contract,** in a commit of its own that names DY, BD, PK, GL, FI, RA, RS, TH1.
-2. **The rules:** two ways to look, the place that finds the path (section 3 of turning.md, also the tree that hides a counter), `grew`, and the save with a list of its own for what looks east.
-3. **The day:** the yard and the stall in both ways, and the ground that is free only when the last one is out.
-4. **The picture:** mirrored with its own light, for still pictures, live parts, riders, friends, shadows, ghost, lamps, noises, and hats and strings of a theme. Hats on riders of a ride that looks east are not done in the prototype. Look at the numbers of the swans and the dial of the Sun Clock.
+2. **The rules:** four ways to look, each a quarter turn on, south and east first when a path lies there ([turning.md](turning.md) section 2), the place that finds the path (section 3 of turning.md, also the tree that hides a counter), `grew`, and the save with a list of its own for what does not look south.
+3. **The day:** the yard and the stall in all four ways, and the ground that is free only when the last one is out.
+4. **The picture, after VW's first push:** give `face` to the painter for still pictures, live parts, riders, friends, shadows, ghost, lamps, noises, and hats and strings of a theme. **Nothing is mirrored and nothing is baked for it:** VW makes the other sides, so the mirror bit and the extra light rows of the prototype are not taken over.
 5. **The fingers:** choose, three buttons, carry what is chosen, `R`, the sun that hastens (`building-pick.js`, and `building.js` in smaller files). **New since the prototype,** all in section 1 and 3 of turning.md: the buttons that stay with the thing, Take away that stands apart, Undo that lights up, the row that closes on a phone, and Turn that shifts two tiles at most. Words in Dutch and English. The hand of the coach (`coach-gestures.js`) and Pip's words about moving go along with it.
 6. The tests in `tests/app/building.test.js` that described picking up with one tap and the bin after a long press say the new way in the prototype, and check no less. The browser tests still have to follow.
 **Done when.**
-- 10,000 asks and undos in both ways: `can` and `ask` agree, no overlap, Undo exact. Turning twice brings everything back, tile for tile, also the path.
+- 10,000 asks and undos in all four ways: `can` and `ask` agree, no overlap, Undo exact. Turning four times brings everything back, tile for tile, also the path.
 - 200 old parks come back letter for letter. 200 new ones with things turned, read and written by the version on `main` or `develop` before this package, come back whole.
 - `npm run clip`, all parts, with half of the moves made on the spot: all zeros. Nobody stands in the yard of something that has gone for more than 150 ticks, in 200 parks.
 - 2,000 fingers up to 24 px off their aim: what was lit is what came, also its way. In 40 parks each stall within three tiles of a path has its path straight ahead or beside its front, and none grows a path of more than one tile there.
-- Every ride and stall in both ways, by day, at dusk, in the evening, under snow and in each theme, looked at beside each other: the light comes from the same side, nothing is inside out. No more drawings than before, `can` under 4 ms.
+- Every ride and stall in all four ways, by day, at dusk, in the evening, under snow and in each theme, looked at beside each other: the light comes from the same side, nothing is inside out. No more drawings than before, `can` under 4 ms.
 - By touch, mouse and keyboard at 375x667 and 1024x768: choose, turn, carry, move, take away, undo, for a stall, a ride in use and a tree. The buttons cover neither Undo nor the strip, and are never more than 24 px from what is chosen: measured for every kind at 30 places on the screen, also in its corners. In grey, and in calm motion.
 - **To show:** a film of a stall that is carried past two paths and turns by itself, and one of a full carousel that is turned.
 
+### VW Four sides, and turning the view
+**Goal.** A ride or stall that looks to any side is drawn right, and two fingers, a button or a key turn the park in quarters.
+**Needs.** GL, CR and TN2 done; TU's first push. **Files.** `src/render/gl/{turned,prints}.js`, `src/app/look-round.js` (new); in turn `src/render/gl/`, `src/render/land/{index,clouds}.js`, `src/render/park/{index,view,hit}.js`, `src/render/sky/`, `src/render/crowd/friends.js`, `src/app/{camera,flight,evening,rails-honour,around,game}.js`, `src/input/`, `src/ui/play/`, `tools/bake/` for the shapes of small frames. TU is at work in some of these: tell each other first.
+**Read.** [view.md](view.md), which leads; [research/turning.md](research/turning.md), "Turning the view"; [turning.md](turning.md) section 2; architecture.md sections 4, 5 and 8; the reports of GL, TU and M0.
+**Begin with the prototype,** on the branch `claude/project-thread-3sjud5`. It works in the real game, but stands on an older `develop` and on the first, two-way prototype of TU, and it never ran `e2e`, `clip` or `verify`. Take it over file by file, do not merge, and leave out the mirror bit and the light rows for it.
+**Build,** each step a push of its own.
+1. **First push, because TU waits for it: four sides seen from the front.** In the contract, optional and in a commit of its own that names GL, LA, PK, FI, U1, TU, RA: `face` for what the painter puts down, and `Painter.look`, `side`, `seen`, `back`, `FingerCallbacks.onTwist`, `PlayCallbacks.onSide`, `PlayUi.side`. The pictures of sides 1 to 3 made on the device from the shapes, only what is on the screen, spread over frames. No new baked pictures.
+2. **The view in quarters:** side (face + view) mod 4, everything that is built drawn live while it turns, clouds that keep off.
+3. **The bake:** shapes for the small frames over a stall, the doors of the toilet, the drops of the shelter, the fence of the Moonflower, and the elephant asleep.
+4. **What still thinks in side 0,** the whole table in view.md section 3: fireworks, rainbow, dust, sound left and right, what a finger finds, room for giants' heads, serving friends, the side that a photo keeps, the hand of the coach.
+5. **Fingers, button, keys.** The button in both hands' layouts and on a phone on its side, its label in every language the game has. **On day one of the own park it is not there,** unless the view is turned: that day has enough that is new. No day teaches it.
+6. **Memory:** the shares of architecture.md section 8. The picture of live rides and that of the turn are never there together, and a phone turns with a smaller one.
+**Done when.**
+- From the front, with everything facing south, the picture is the same as before pixel for pixel, with the clock held still, by day, at dusk and in the evening.
+- Every ride, stall and thing in 4 faces by 4 views, looked at in rows, by day and in the evening, in snow and in each theme: the four of one sum are the same picture, light comes from the same side of the island, and who stands before whom is right. A baked and a made picture of side 0 beside each other: nobody can tell which is which.
+- By real touches at 375x667 and 1024x768: 0.9 rad turns one side, 0.12 rad does nothing, a pinch with 0.15 rad only zooms, and what lay between the fingers lies there still, to 2 pixels. Button and keys do the same. In calm motion a fade and no turning.
+- 2,000 taps in each view: what was lit is what came. In no frame of a turn in the fullest park is anything blank or missing, and no step of ours takes over 50 ms at twelve times slower.
+- Memory of the fullest park in every view and during a turn within its shares, by the painter's own count. At most 60 drawings a frame. A lost graphics context comes back in the view that it had.
+- **The day, the save and the tiles know nothing of the view:** the same park gives the same bytes in every view. `e2e` and `clip` are green.
+- The measuring page (M0) turns the view, so that the old iPad says whether a turn stays above 25 pictures a second and the page stays open. If not: calm motion's fade for that device, not less of the park.
+- **To show:** a film of a park with a stall that is turned all the way round, by day and in the evening, and one on a phone.
+- For the child test of D2: turn the park twice, then "where is your ice cream stall?" and "how do you get back?"
+
 ### D2 The first week
-**Needs.** TU, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
+**Needs.** TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
 **Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
 **Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. A park saved before day 8 and one saved before there were trains both get the train. All budgets hold in a full island in version 1, with three trains on it. The moment the elephant wakes is on film.
 
