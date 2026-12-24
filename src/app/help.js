@@ -1,59 +1,154 @@
-/** @file Balloons, and help in three steps: one for each tap on Pip (design.md section 9). */
+/**
+ * @file Balloons, and help in three steps, one for each tap on Pip (design.md section 9): the balloon with the
+ * largest group, then what helps and where, then Pip puts it down. A step that is offered can be done: before
+ * Pip says anything, the park is asked whether it would go there.
+ */
+import { registerMessages } from '../i18n/index.js';
 import { THINGS } from '../shared/catalog/index.js';
+import { clampTick } from '../shared/clock.js';
+import { coachLine } from '../ui/play/coach.js';
+import { createFind } from './building-find.js';
+import words from './help-words.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Balloon} Balloon */
+/** @typedef {{ balloon: Balloon, ask: any, lot: { x: number, y: number }, moves: boolean }} Remedy */
 
-/** So far from the balloon Pip looks for a place for the stall, in tiles. */
-const REACH = 6;
+registerMessages('pip', words);
+
+/** Round the balloon, in tiles, where a stall is tried too when nothing fits near it. */
+const ROUND = [[0, 0], [6, 0], [0, 6], [-6, 0], [0, -6], [6, 6], [-6, 6], [6, -6], [-6, -6]];
+
+/** What can be put down against a need: first what serves it, then what helps near it. */
+export const remedies = (need) => [
+  ...Object.values(THINGS).filter((spec) => spec.serves === need),
+  ...Object.values(THINGS).filter((spec) => !spec.serves && spec.helps?.includes(need)),
+];
 
 /** @param {Desk} desk */
 export function createHelp(desk) {
+  const find = createFind(desk);
   let step = 0;
+  let about = '';
+  let later;
 
-  /** The balloon of the largest group among what has happened. */
-  const largest = () => (desk.plan?.balloons(3) ?? []).filter((balloon) => balloon.first <= desk.seen)
-    .sort((a, b) => b.count - a.count)[0] ?? null;
+  /** Whether a stall or thing on this lot does something for the troubles of this balloon. */
+  const reaches = (spec, lot, balloon) => Boolean(spec.friend)
+    || Math.hypot(lot.x + 0.5 - balloon.x, lot.y + 0.5 - balloon.y) <= (spec.reach ?? 2);
 
-  /** @param {Balloon} balloon Pip puts down what helps, where it fits. */
-  function putDown(balloon) {
-    const spec = Object.values(THINGS).find((thing) => thing.serves === balloon.need);
-    if (!spec) return;
-    for (let far = 1; far <= REACH; far++) {
-      for (const [dx, dy] of [[-far, 0], [far, 0], [0, -far], [0, far], [-far, -far], [far, far]]) {
-        const ask = { do: /** @type {const} */ ('thing'), kind: spec.kind, x: Math.floor(balloon.x) + dx, y: Math.floor(balloon.y) + dy };
-        if (desk.park.can(ask).ok && desk.building.ask(ask)) return;
+  /** What can be done about one balloon. @param {Balloon} balloon @returns {Remedy|null} */
+  function remedyFor(balloon) {
+    const lender = find.lender();
+    for (const spec of remedies(balloon.need)) {
+      for (const [dx, dy] of spec.friend ? ROUND : ROUND.slice(0, 1)) {
+        const moves = Boolean(spec.friend) && lender !== undefined;
+        const ask = { do: 'thing', kind: spec.kind, x: balloon.x + dx, y: balloon.y + dy, ...(moves ? { from: lender } : {}) };
+        const answer = /** @type {any} */ (desk.park.can(/** @type {any} */ (ask)));
+        if (answer.ok && reaches(spec, answer.lot, balloon)) return { balloon, ask, lot: answer.lot, moves };
       }
     }
+    return null;
+  }
+
+  /** The largest group that something can be done for, without a friend leaving a stall if that can be. */
+  function choose() {
+    let lending = null;
+    for (const balloon of (desk.plan?.balloons(Infinity) ?? []).filter((one) => one.first <= desk.seen)) {
+      const remedy = remedyFor(balloon);
+      if (remedy && !remedy.moves) return remedy;
+      lending ??= remedy;
+    }
+    return lending;
+  }
+
+  function forget() {
+    clearTimeout(later);
+    step = 0;
+    about = '';
+  }
+
+  /** The first step: the balloon in the middle of the screen, and Pip's hand on it. */
+  function show({ balloon }) {
+    desk.building.tab(null);
+    // A balloon hangs there only once somebody has missed something.
+    if (balloon.first > desk.t) desk.sun.turn(balloon.first);
+    desk.camera.centre(balloon.x, balloon.y);
+    desk.say('balloon');
+    clearTimeout(later);
+    // The balloons move with the next picture, so the hand waits for that.
+    later = setTimeout(() => {
+      const shown = desk.plan?.balloons(3).filter((one) => one.first <= desk.t) ?? [];
+      const n = shown.findIndex((one) => one.need === balloon.need && one.x === balloon.x && one.y === balloon.y);
+      if (step === 1 && n >= 0) desk.ui.say(coachLine('balloon'), { point: `balloon-${n}` });
+    }, 150);
+  }
+
+  /** The second step: what helps, in the strip, and where it would come, lit in the park. */
+  function point({ ask, lot }) {
+    const stall = Boolean(THINGS[ask.kind].friend);
+    desk.camera.centre(lot.x + 0.5, lot.y + 0.5);
+    desk.building.tab(stall ? 'stalls' : 'green');
+    desk.view.ghost({ kind: ask.kind, x: lot.x, y: lot.y, fits: true });
+    const how = { point: `item-${ask.kind}` };
+    if (stall) {
+      desk.say('point');
+      desk.ui.say(coachLine('point'), how);
+      return;
+    }
+    const line = { key: 'pip.point' };
+    desk.hush();
+    desk.ui.say(line, how);
+    desk.read(line);
+  }
+
+  /** The third step: Pip puts it down. A friend leaves a stall only on a yes. */
+  function put({ balloon }) {
+    desk.sun.turn(balloon.lead);
+    desk.view.ghost(null);
+    desk.building.tab(null);
+    // Turning the sun brings along what was put down later today, so the place is asked again.
+    const now = remedyFor(balloon);
+    if (!now) {
+      desk.say('nice');
+      return;
+    }
+    desk.camera.centre(now.lot.x + 0.5, now.lot.y + 0.5);
+    if (!now.moves) {
+      desk.building.ask(now.ask);
+      return;
+    }
+    const lender = desk.park.state.things.find((thing) => thing.id === now.ask.from);
+    desk.ui.say({ key: 'play.refuse.no-friend' }, {
+      offer: {
+        kind: lender.kind,
+        onYes() {
+          if (desk.building.ask(now.ask)) desk.hush();
+        },
+      },
+    });
   }
 
   return {
-    reset() {
-      step = 0;
-    },
-    /** A tap on a balloon turns the sun back to just before it. @param {Balloon} balloon */
+    reset: forget,
+    /** A tap on a balloon: the sun goes back to just before it, so there is time to help. */
     balloon(balloon) {
       desk.audio.sfx('balloon');
       desk.camera.centre(balloon.x, balloon.y);
-      desk.sun.turn(balloon.lead);
+      desk.sun.turn(clampTick(balloon.lead));
     },
+    /** A tap on Pip, the next step. Without anything to help with he names something nice. */
     tap() {
-      const balloon = largest();
-      if (!balloon) {
-        step = 0;
+      const remedy = choose();
+      if (!remedy) {
+        forget();
         desk.say('nice');
         return;
       }
-      step = (step % 3) + 1;
-      desk.camera.centre(balloon.x, balloon.y);
-      if (step === 1) desk.say('balloon');
-      else if (step === 2) {
-        desk.building.tab('stalls');
-        desk.say('point');
-      } else {
-        desk.sun.turn(balloon.lead);
-        putDown(balloon);
-      }
+      const key = `${remedy.balloon.need} ${remedy.balloon.x} ${remedy.balloon.y}`;
+      step = key === about ? (step % 3) + 1 : 1;
+      about = key;
+      clearTimeout(later);
+      [show, point, put][step - 1](remedy);
     },
   };
 }
