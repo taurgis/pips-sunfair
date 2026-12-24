@@ -14,28 +14,33 @@ export function needsOn(day, island = 'home') {
 
 /**
  * The first day asks for one stall and nothing else (docs/onboarding.md section 1), so only so many get hungry
- * that one stall by the rides can feed most of them. The rabbits who come first are hungry early, and one who
- * finds no food has soon missed it, whatever it does then: one of them is the animal of the story (section 2),
- * and its balloon hangs soon after the rides stand.
+ * that one stall by the rides can feed most of them. The rabbit who stands at the gate from the start comes in
+ * hungry: the animal of the story (section 2).
  */
 const FIRST_DAY_EATS = 0.3;
-const EARLY_RABBIT = 150;
-/** When such a rabbit gets hungry, and when it has missed its food at the latest (or so long after coming). */
-const EARLY_HUNGER = 50;
+const EARLY_RABBIT = 30;
+/** When such a rabbit has missed its food at the latest (or so long after coming). */
 const EARLY_MISS = 90;
 export const missedBy = ({ from }) => Math.max(EARLY_MISS, from + 40);
 
 const firstDay = (input) => input.island !== 'free' && input.day <= 1;
 
-/** A rabbit that comes early on the first day. */
+/** A rabbit that is there at the start of the first day. */
 export const comesHungry = ({ animal, from }, input) => firstDay(input) && animal === 'rabbit' && from < EARLY_RABBIT;
+
+/**
+ * Such a rabbit starts no ride before this tick while it is hungry: it stands by the gate under its balloon, and
+ * goes to the stall as its very next thing when the child has turned the sun back and put one down.
+ */
+const WAITS_UNTIL = 110;
+export const waitsForFood = (v, input, t) => comesHungry(v, input) && v.wish.hungry <= t && t < WAITS_UNTIL;
 
 /** The tick from which somebody is hungry, or nothing. */
 function hungerOf(person, input) {
   const { n, from } = person;
   const hunger = from + 130 + Math.floor(rnd(n, 4, input.day) * 300);
   if (!firstDay(input)) return hunger;
-  if (comesHungry(person, input)) return Math.max(EARLY_HUNGER, from);
+  if (comesHungry(person, input)) return from;
   return rnd(n, 12, input.day) < FIRST_DAY_EATS ? Math.max(250, hunger) : undefined;
 }
 

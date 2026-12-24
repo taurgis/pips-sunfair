@@ -9,6 +9,7 @@ import { FAR } from './fields.js';
 import { rnd } from './rnd.js';
 import { rideGoal, visible } from './rides.js';
 import { benchGoal, sells, stallGoal } from './serve.js';
+import { waitsForFood } from './needs.js';
 
 const STALL_NEEDS = [['toilet', 'toilet'], ['hungry', 'food'], ['thirsty', 'drink']];
 
@@ -23,7 +24,8 @@ function needs(sim, v, t, from) {
     for (const run of sim.stalls) {
       if (run.serves !== need || !sells(run, t)) continue;
       const cost = sim.fields(run.goal, t)[from];
-      if (cost <= REACH) near.push({ run, cost });
+      /* Who waits for food walks to it however far it is. */
+      if (cost <= (waitsForFood(v, sim.input, t) ? FAR - 1 : REACH)) near.push({ run, cost });
     }
     for (const { run } of nearest(near).slice(0, 2)) goals.push(stallGoal(sim, run, why, need));
   }
@@ -101,6 +103,7 @@ export function choose(sim, v, t) {
   const from = v.place ? v.place.cell : standing(v, t);
   if (t >= v.until) return v.came ? [homeGoal(sim, 'home')] : [];
   const goals = needs(sim, v, t, from);
+  if (waitsForFood(v, sim.input, t)) return goals;
   const list = rides(sim, t, from);
   for (const [why, rule] of RULES) {
     for (const { run } of rule(v, list).slice(0, 2)) {
