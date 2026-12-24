@@ -8,6 +8,7 @@ import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
 import { createLiveBuffers } from './live-buffers.js';
+import { packCells } from './live-cells.js';
 import { createLiveList, findShapes, PARTS, standIn } from './live-list.js';
 import { codePixels, poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
@@ -18,8 +19,6 @@ import { HOW } from './sprite-shaders.js';
 const PER_TILE = Math.hypot(32, HEIGHT_PX, 32) / Math.SQRT2;
 /** Parts smaller than this, in tiles, stand on whole pixels. */
 const SMALL = 1;
-/** The small picture is 512 or 1024 wide and at most so high. */
-const HIGHEST = 1024;
 /** How far the depth must jump for a line inside, in steps of the depth byte, for each size; none at the smallest. */
 const INSIDE = [4, 7, 0];
 const EYE = PALETTE.indexOf('#173f45');
@@ -60,7 +59,7 @@ export function createLive({ gl, programs, source }) {
 
   /** The small picture and the one of its samples, as large as the rides of this frame need. */
   function sized(width, height) {
-    const h = Math.min(HIGHEST, Math.ceil(height / 128) * 128);
+    const h = Math.min(made.side, Math.ceil(height / 128) * 128);
     const now = made.small;
     if (now && now.width >= width && now.height >= h && now.width <= width * 2 && now.height <= h * 2 + 128) return;
     made.big?.free();
@@ -120,7 +119,8 @@ export function createLive({ gl, programs, source }) {
   /** The rides in view, each with its cell of the small picture, row after row. Returns the size that is needed. */
   function arrange(out) {
     placed.length = 0;
-    let width = 512;
+    const { side } = made;
+    const middleX = out.left + out.width / 2, middleY = out.top + out.height / 2;
     for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
       if (!reach(ride, out.scale)) continue;
@@ -128,11 +128,10 @@ export function createLive({ gl, programs, source }) {
       const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
       const originY = Math.floor((ride.x + ride.y) * 16 * out.scale + 0.5);
       const x0 = Math.floor(box[0]) - 2, y0 = Math.floor(box[1]) - 2;
-      const w = Math.min(1024, Math.ceil(box[2]) + 2 - x0), h = Math.min(HIGHEST, Math.ceil(box[3]) + 2 - y0);
+      const w = Math.min(side, Math.ceil(box[2]) + 2 - x0), h = Math.min(side, Math.ceil(box[3]) + 2 - y0);
       if (originX + x0 > out.left + out.width || originX + x0 + w < out.left
         || originY + y0 > out.top + out.height || originY + y0 + h < out.top) continue;
-      if (w > width) width = 1024;
-      const cell = (cells[placed.length] ??= { ride, originX: 0, originY: 0, x0: 0, y0: 0, w: 0, h: 0, x: 0, y: 0 });
+      const cell = (cells[placed.length] ??= { ride, originX: 0, originY: 0, x0: 0, y0: 0, w: 0, h: 0, x: 0, y: 0, far: 0 });
       cell.ride = ride;
       cell.originX = originX;
       cell.originY = originY;
@@ -140,20 +139,10 @@ export function createLive({ gl, programs, source }) {
       cell.y0 = y0;
       cell.w = w;
       cell.h = h;
+      cell.far = (originX + x0 + w / 2 - middleX) ** 2 + (originY + y0 + h / 2 - middleY) ** 2;
       placed.push(cell);
     }
-    let x = 0, y = 0, row = 0, fit = 0;
-    for (const cell of placed) {
-      if (x + cell.w > width) { y += row; x = row = 0; }
-      if (y + cell.h > HIGHEST) break;
-      cell.x = x;
-      cell.y = y;
-      x += cell.w;
-      row = Math.max(row, cell.h);
-      fit++;
-    }
-    placed.length = fit;
-    return { width, height: y + row };
+    return packCells(placed, side);
   }
 
   /** Small parts stand on whole pixels of the drawn picture, and whoever sits on one moves with it. */

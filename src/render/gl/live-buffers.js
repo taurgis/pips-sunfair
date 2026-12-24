@@ -29,7 +29,10 @@ export function createLiveBuffers(gl, codes, inks, ride) {
     gl.bindVertexArray(null);
     return { array, buffer };
   };
+  // The picture of the samples is twice the small one, so the small one may be half of what the device can draw into.
+  const most = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096);
   return {
+    side: Math.floor(most / 2),
     code: pixels(64, 64, gl.R8, gl.RED, codes),
     ink: pixels(256, 1, gl.RGBA8, gl.RGBA, inks),
     triangles: instances([[0, 3, 0]], 3),
