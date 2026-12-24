@@ -1,0 +1,62 @@
+# How to make a model
+
+A model is a file under `art/models/` whose default export has a `name`, a `set` and `frames`. The bake finds it by itself: there is no list to add it to. Before you build, look up the real thing: a ride has its sheet in [`rides/`](rides/README.md), an animal is made as it really moves.
+
+```js
+/** @file A small fountain with a lamp. */
+import { cyl, floor, group, lamp, mesh, ringRim, role, turns } from '../../kit/index.js';
+
+const basin = () => [
+  floor(mesh([cyl(0.6, 0.6, 0.08, '#e9d3a4', [0, 0.04, 0])])),
+  mesh([cyl(0.4, 0.45, 0.25, role('base'), [0, 0.2, 0]), cyl(0.07, 0.09, 0.6, role('post'), [0, 0.6, 0])]),
+];
+const water = (p) => mesh([cyl(0.3 + 0.05 * Math.sin(p * Math.PI * 2), 0.3, 0.06, '#8fd8f8', [0, 0.34, 0])]);
+
+export default {
+  name: 'spout', set: 'common', casts: true,
+  frames: {
+    e: () => group(...basin(), water(0), ringRim(0.42, 0.32, 12), lamp(0, 0.95, 0)),
+    ...turns(8, (p) => group(...basin(), water(p))),
+  },
+};
+```
+
+## Measures
+One unit is one tile, about 1.2 m. `y` is up and the model stands on 0. It looks at `+z`, towards the child; on the screen `x` runs right and down, `z` left and down. A visitor is about 0.6 high. **Finish it from all sides, below and inside too:** the ride sees what the park does not.
+
+## The model
+| Field | What |
+| --- | --- |
+| `name` | One name for one model. It is the name of its files, and of its kind in `shared/catalog/` |
+| `set` | What it is loaded with: `common`, `visitors`, `meadow`, `garden`, `coaster`, `<giant>-asleep`, `<giant>-awake`, an area |
+| `frames` | Name to a function that gives a Three.js object. `e` stands still; a round is `turns(n, make)`, names `0` to `n-1` |
+| `casts` | A large thing: 13 baked shadows. Small things do without |
+| `outline: false` | A body or a part that moves: nobody has to walk round it |
+
+A part that keeps its shape while it moves (a car, a boat, a gondola) is **a model of its own** in 16 directions (`directions(make)`), and the still picture is made without it.
+
+## Shapes and colours
+Everything comes from `art/kit/index.js`: `box`, `cyl`, `cone`, `ball`, `nub`, `donut`, `striped`, `tube`, `rod`, joined by `mesh`, placed with `group` and `at`. The ink lines come by themselves. `floor(object)` marks a flat part that others stand on; it is drawn before everybody.
+
+- A `'#rrggbb'` becomes the nearest colour of `src/shared/palette.js`. `INK` is for eyes and mouths.
+- **`role('roof1')`** is for what paint and themes change: `roof1 roof2 trim post base car1 car2 cloth leaf bloom`, each also `'light'` and `'dark'`. Use them for every roof, pole, base, car, cloth and leaf. A role has the same colour in every model.
+- `glowing('#ffe08a')` shines in the evening. `lamp(x, height, z, radius)` adds its glow on the ground.
+
+## Places on a model
+| Call | What it is for |
+| --- | --- |
+| `seat(x, height, z, turn, way)` | Where a visitor sits: `sit`, `straddle`, `stand`, `slide`, `none`. A turn of 0 looks to `+z`, a quarter to `+x`. Rides are baked empty |
+| `head(x, height, z, turn)` | Where a hat goes on a body, in every frame |
+| `rim(points)`, `ringRim(radius, height, n)` | An edge to hang a string from |
+| `topPoint`, `postPoint`, `frontPoint` | On top, on a pole, on something seen from the front |
+| `footPoint(x, z)` | On the ground, inside the model's own outline; the bake refuses one outside |
+
+The points for a theme are read from the frame `e` and belong on what stands still: every ride, stall, lamp, tree, gate and station has some. A marker moves with the part that it is put into.
+
+## Baking and looking
+```bash
+npm run bake spout          # writes art/baked/common/spout.png and .json: commit them with the model
+npm run bake -- --check     # is every picture up to date? CI runs this
+npm run dev                 # packs the sheets and starts the game
+```
+A picture has no colours of its own: red is the number of a colour, green how it takes light, blue how near it is (`BakedModel` in `src/contracts/picture.js`). `npm test` adds up the memory of each set ([`architecture.md`](architecture.md) section 8).

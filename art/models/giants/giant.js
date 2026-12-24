@@ -1,0 +1,40 @@
+/** @file A giant as a ride: asleep it lies there, awake it moves with its riders. From the first pixel park (docs/reference/park/bake/). */
+import { group, seat, turns } from '../../kit/index.js';
+
+const TAU = Math.PI * 2;
+/** How far the sketch turned its giants towards the child, in radians. */
+export const TURN = 0.55;
+
+/**
+ * A body scaled and turned, with its seats.
+ * `how`: `scale`, `turn` in radians, `tick(animal, p, k)` for one moment of the ride, `seats(p, k)` in the body's own measures
+ * as [x, height, y, yaw], `way` of sitting.
+ */
+function pose(make, how, p, k) {
+  const animal = make();
+  animal.tick(0, 0, 0.0001);
+  how.tick?.(animal, p, k);
+  const inner = group(animal.g);
+  inner.scale.setScalar(how.scale);
+  inner.rotation.y = how.turn ?? TURN;
+  const riders = group();
+  riders.rotation.y = how.turn ?? TURN;
+  for (const [x, height, y, yaw = 0] of k ? how.seats(p, k) : []) {
+    riders.add(seat(x * how.scale, height * how.scale, y * how.scale, yaw / TAU, how.way ?? 'sit'));
+  }
+  return group(inner, riders);
+}
+
+/** The two models of a giant: `<name>-asleep` and `<name>`, which is awake. */
+export function giant(name, make, how) {
+  return [
+    { name: `${name}-asleep`, set: `${name}-asleep`, sketch: true, casts: true, frames: { e: () => pose(make, how, 0, 0) } },
+    {
+      name,
+      set: `${name}-awake`,
+      sketch: true,
+      casts: true,
+      frames: { e: () => pose(make, how, 0, 0), ...turns(4, (p) => pose(make, how, p, 1)) },
+    },
+  ];
+}

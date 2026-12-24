@@ -96,18 +96,18 @@ The heart of the game, in `core/day/`. A first version that passes its check is 
 
 ## 4. From a model to a picture
 
-One source for the park and for the ride: `art/models/<...>.js`, made with Three.js shapes. `npm run bake` turns it into files in `art/baked/`, which are in the repository. A build only packs them. **Models are finished from all sides, below and inside too.**
+One source for the park and for the ride: `art/models/<...>.js`, made with Three.js shapes ([how](how-to.md)). `npm run bake` turns it into files in `art/baked/`, which are in the repository. A build only packs them. **Models are finished from all sides, below and inside too.**
 
 1. **The view.** Straight lines, no vanishing point, 30 degrees from above, from the south. A tile is 64 pixels wide and 32 high. Three sizes: 64, 32 and 16 pixels a tile. 4 by 4 samples a pixel, then one flat colour and an ink line of one pixel.
-2. **One picture, three channels, no alpha** (`BakedModel` in the contract). Red is the number of a colour, green how it takes light, blue how far to the front it is. The sketch had two pictures with four channels. This holds the same in half the memory and half the download, and paint is only another row of the palette. Measured on the pictures of the sketch: 80.8 to 40.4 MB, and 5.8 to 3.7 MB of files ([research/pictures.md](research/pictures.md)).
-3. **What moves is baked apart from what stands still.** A train, a boat, a gondola and a coaster car keep their shape: baked once in 16 directions, and moved over a still picture. Whole rounds as pictures cost more and move in jerks.
+2. **One picture, three channels, no alpha** (`BakedModel` in the contract). Red is the number of a colour, green how it takes light, blue how far to the front it is; the green codes are a lamp, an ink line and 254 directions (`shared/palette.js`). The sketch had two pictures with four channels. This holds the same in half the memory and half the download, and paint is only another row of the palette. Measured on the pictures of the sketch: 80.8 to 40.4 MB, and 5.8 to 3.7 MB of files ([research/pictures.md](research/pictures.md)).
+3. **What moves is baked apart from what stands still.** A train, a boat, a gondola and a coaster car keep their shape: baked once in 16 directions, and moved over a still picture. Whole rounds as pictures cost more and move in jerks. The models taken over from the sketch still have whole rounds; the package of each ride bakes its parts apart.
 4. **Rides are baked empty,** with a point and a direction for every seat. The real visitors from the line are drawn there. So the animal that a child follows really sits in the swan.
 5. **Shadows** of small things are made by leaning the picture over; large things have 13 baked ones, one for each place of the sun.
 6. **The ride's shapes:** the same models, simplified, with the same numbers of colours, in `<name>.shape.bin`.
 7. **`source`** in the JSON is a number made from the shapes. `npm run bake -- --check` finds a picture that is out of date, and CI runs it.
-8. **Its own files for each model.** Sheets are packed when building (`tools/pack/`), one for each set, so two packages never touch the same picture. The sets: `common` (paths, stalls, green, Pip), `visitors`, `meadow`, `garden`, `coaster`, one for each giant asleep and one awake, later one for each area.
+8. **Its own files for each model.** Sheets are packed when building (`tools/pack/`, `SetSheet` in the contract), one for each set, so two packages never touch the same picture. The sets: `common` (paths, stalls, green, Pip), `visitors`, `meadow`, `garden`, `coaster`, one for each giant asleep and one awake, later one for each area.
 
-The bake has to give the same bytes on every machine. The first choice is a small rasteriser of our own in Node: flat colours, straight view, triangles only, so it is little work and CI can check it. If that fails, the browser bake of the sketch ([`reference/park/bake/`](reference/park/README.md)), and then CI checks only `source`.
+The bake has a small rasteriser of its own in Node (`tools/bake/`): flat colours, straight view, triangles only, the same pixels on every machine. All models of the sketch take 41 MB of picture memory, where the sketch took 80.8, and look the same side by side ([research/pictures.md](research/pictures.md)).
 
 ### Room for themes
 

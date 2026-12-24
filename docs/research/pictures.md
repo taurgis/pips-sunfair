@@ -29,6 +29,8 @@ The sketch keeps 80.8 MB of pictures and, with the pictures that are drawn into 
 - 255 colours are enough for everything together: the mean error is 0.2 to 0.3 of 255, and 1 in 100 pixels is off by 6 to 8. Each set may have its own colours as well.
 - 225 directions of light are enough by the numbers. **Not looked at yet: the same park with both, side by side.** The first package that draws does that.
 
+**Looked at later that day,** with the bake of this game (`tools/bake/`, its own rasteriser): the park of the sketch, at the same moment, by day and in the evening, once with its own pictures and once with the new ones, both drawn by the sketch's drawing code. They look the same. Enlarged, the differences are lines of one pixel at edges and where a shade changes on a round thing; no colour moves to the eye. For this the riders were drawn into the rides again, as the sketch had them. All models of the sketch then take 41 MB of picture memory (colour pages at four bytes a pixel, shadows at one), of which the sheets of one evening in the park are far less: a set is loaded when its area is in view. The drawing of this game (`render/gl/`) does not exist yet, so its light has not been compared.
+
 Memory of the sketch's models in the old way, in MB: living elephant 16, pond 4.7, wheel 4.2, train 3.6, carousel 2.6, teacups 1.6, giraffe slide 1.6, coaster cars 1.9, all visitors 1.8, Pip 0.4. Whole rounds as pictures are what costs, so baking moving parts apart saves more.
 
 ## The ride
