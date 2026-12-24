@@ -38,12 +38,6 @@ const inked = (list, k, offset) =>
 export const OUTLINE = inked(range(FIRST_INK, FIRST_FIXED), 0.36, [14, 16, 34]);
 export const INNER = inked(DARK, 0.5, [8, 10, 26]);
 
-/** Whether the first pixel park let this colour shine at night: its warm yellows. */
-export const sketchShines = (n) => {
-  const [r, g, b] = channels[n];
-  return r > 246 && g > 200 && g < 230 && b > 40 && b < 150 && Math.abs(b - 77) > 12;
-};
-
 const STEPS = 96;
 const codes = new Int16Array(STEPS * STEPS * STEPS).fill(0);
 /** The code of the direction that is nearest to this one. */

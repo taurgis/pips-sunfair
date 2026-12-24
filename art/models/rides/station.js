@@ -1,5 +1,5 @@
 /** @file The station of the coaster. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
-import { both, box, cyl, group, mesh, nub } from '../../kit/index.js';
+import { both, box, cyl, glowing, group, mesh, nub } from '../../kit/index.js';
 import { deck } from './parts.js';
 
 function build() {
@@ -11,7 +11,7 @@ function build() {
         ...Array.from({ length: 10 }, (_, i) =>
           box(0.36, 0.09, 1.95, 0.03, i % 2 ? '#fff8ea' : '#ff6a55', [-1.62 + i * 0.36, 1.42 + (i % 2) * 0.01, 0]),
         ),
-        ...both((s) => nub([1.8 * s, 1.6, 0.9], [0.12, 0.12, 0.12], '#ffd23e')),
+        ...both((s) => nub([1.8 * s, 1.6, 0.9], [0.12, 0.12, 0.12], glowing('#ffd23e'))),
       ]),
     ),
     at() {},

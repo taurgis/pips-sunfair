@@ -1,5 +1,5 @@
 /** @file One picture of a posed model at one size: a flat colour, a direction and a depth for each pixel, and ink. */
-import { codeOf, CODE_INK, INNER, numberOf, OUTLINE, sketchShines } from './colours.mjs';
+import { codeOf, CODE_INK, INNER, numberOf, OUTLINE } from './colours.mjs';
 import { newTarget, rasterise } from './raster.mjs';
 import { FLOOR, LAMP } from './triangles.mjs';
 import { depthByte, nearness, screenX, screenY, SIZES, SS } from './view.mjs';
@@ -57,7 +57,10 @@ function gather(mesh, target, x, y, sums) {
       const o = t * 9;
       const mix = (from, k) => a * from[o + k] + b * from[o + 3 + k] + c * from[o + 6 + k];
       sums[0]++;
-      if (flags[t] & LAMP) sums[1]++;
+      if (flags[t] & LAMP) {
+        sums[1]++;
+        for (let k = 0; k < 3; k++) sums[10 + k] += mix(colour, k);
+      }
       sums[2] += depthByte(mix(position, 0), mix(position, 2));
       for (let k = 0; k < 3; k++) sums[3 + k] += mix(normal, k);
       if (slot[t]) sums.roles.set(slot[t], (sums.roles.get(slot[t]) ?? 0) + 1);
@@ -69,9 +72,9 @@ function gather(mesh, target, x, y, sums) {
   }
 }
 
-function resolve(mesh, target, width, height, need, sketch) {
+function resolve(mesh, target, width, height, need, share) {
   const data = new Uint8Array(width * height * 3);
-  const sums = Object.assign(new Float64Array(10), { roles: new Map() });
+  const sums = Object.assign(new Float64Array(13), { roles: new Map() });
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       gather(mesh, target, x, y, sums);
@@ -80,7 +83,9 @@ function resolve(mesh, target, width, height, need, sketch) {
       let number;
       if ((count - plain) * 2 >= count && ROLES.length) number = [...sums.roles].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0][0];
       else number = numberOf(r / plain, g / plain, b / plain);
-      const lamp = lamps * 2 > count || (sketch && sketchShines(number));
+      // A small bulb still shines from far off; its pixel has the colour of the bulb, not of what is round it.
+      const lamp = lamps * share > count;
+      if (lamp) number = numberOf(sums[10] / lamps, sums[11] / lamps, sums[12] / lamps);
       const i = (y * width + x) * 3;
       data[i] = number;
       data[i + 1] = lamp ? CODE_LAMP : codeOf(nx, ny, nz);
@@ -120,17 +125,17 @@ function ink(data, width, height, step, inside) {
  * @param mesh from `takeApart`
  * @param {number[]} screen from `project`
  * @param {number} level 0, 1 or 2 for 64, 32 or 16 pixels a tile
- * @param {{ floor?: boolean, sketch?: boolean }} how `floor`: only the flat part that others stand on, else all but it
+ * @param {{ floor?: boolean }} how `floor`: only the flat part that others stand on, else all but it
  * @returns {{ width: number, height: number, ax: number, ay: number, data: Uint8Array }}
  */
-export function picture(mesh, screen, level, { floor = false, sketch = false } = {}) {
+export function picture(mesh, screen, level, { floor = false } = {}) {
   const z = SIZES[level];
   const wanted = (t) => !!(mesh.flags[t] & FLOOR) === floor;
   const frame = frameOf(screen, wanted, z);
   const target = newTarget(frame.width * SS, frame.height * SS);
   rasterise(sampled(screen, frame, z, SS), target, wanted);
   const need = SS * SS * (level ? 0.38 : 0.45);
-  const data = resolve(mesh, target, frame.width, frame.height, need, sketch);
+  const data = resolve(mesh, target, frame.width, frame.height, need, level ? 4 : 2);
   if (level < 2) ink(data, frame.width, frame.height, level ? 7 : 4, !floor);
   return { width: frame.width, height: frame.height, ax: -frame.x0, ay: -frame.y0, data };
 }

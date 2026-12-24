@@ -41,24 +41,34 @@ export function floor(object) {
 
 /** A round shape from a colour, a pair of shades { dark, light }, or a role. */
 function round(c, r, colour, extra) {
-  if (colour?.number) return paintFlat(blob({ c, r, ...extra }, colour.hex), colour);
+  // A role or a lamp, not a pair of shades.
+  if (colour?.hex) return paintFlat(blob({ c, r, ...extra }, colour.hex), colour);
   return blob({ c, r, ...extra }, colour);
 }
 
 /** A soft round shape: a ball with radii `r`, darker below and lighter on top. */
-export const softBall = (c, r, colour, extra = {}) => round(c, r, typeof colour === 'string' ? soft(colour) : colour, { seg: [18, 13], ...extra });
+export const softBall = (c, r, colour, extra = {}) =>
+  round(c, r, typeof colour === 'string' ? soft(colour) : colour, { seg: [18, 13], ...extra });
 
 export const ball = (c, r, colour, extra = {}) => round(c, r, colour, { seg: [12, 9], ...extra });
 /** A small ball with few points, for eyes, knobs and paws. */
 export const nub = (c, r, colour, rot) => ball(c, r, colour, { seg: [9, 6], ...(rot ? { rot } : {}) });
 
 export const box = (w, h, d, r, colour, p = [0, 0, 0]) => paintFlat(new RoundedBoxGeometry(w, h, d, 3, r).translate(...p), colour);
-export const cyl = (r1, r2, h, colour, p = [0, 0, 0], n = 28) => paintFlat(new THREE.CylinderGeometry(r1, r2, h, n).translate(...p), colour);
+export const cyl = (r1, r2, h, colour, p = [0, 0, 0], n = 28) =>
+  paintFlat(new THREE.CylinderGeometry(r1, r2, h, n).translate(...p), colour);
 export const cone = (r, h, colour, p = [0, 0, 0], n = 24, open = false) =>
   paintFlat(new THREE.ConeGeometry(r, h, n, 1, open).translate(...p), colour);
 
 export const donut = (R, r, colour, p = [0, 0, 0], rot = [0, 0, 0], arc = Math.PI * 2, n = 40) =>
-  paintFlat(new THREE.TorusGeometry(R, r, 8, n, arc).rotateX(rot[0]).rotateY(rot[1]).rotateZ(rot[2]).translate(...p), colour);
+  paintFlat(
+    new THREE.TorusGeometry(R, r, 8, n, arc)
+      .rotateX(rot[0])
+      .rotateY(rot[1])
+      .rotateZ(rot[2])
+      .translate(...p),
+    colour,
+  );
 
 /** A roof or cloth in stripes. */
 export const striped = (r, h, y, a, b, n = 16) =>
@@ -69,13 +79,13 @@ export const striped = (r, h, y, a, b, n = 16) =>
 
 /** A rounded tube along points. `radius` and `color` may be functions of how far along, 0 to 1; `color` may be a role. */
 export function tube({ path, steps, ring, radius, color }) {
-  if (color?.number) return paintFlat(sweep({ path, steps, ring, radius, color: (t, th, out) => out.set(color.hex) }), color);
+  if (color?.hex) return paintFlat(sweep({ path, steps, ring, radius, color: (t, th, out) => out.set(color.hex) }), color);
   return sweep({ path, steps, ring, radius, color });
 }
 
 export function rod(path, r, colour, steps = 10) {
   const geometry = tube({ path, steps, ring: 8, radius: () => r, color: (t, th, out) => out.set(hexOf(colour)) });
-  return colour?.number ? paintFlat(geometry, colour) : geometry;
+  return colour?.hex ? paintFlat(geometry, colour) : geometry;
 }
 
 /** Both sides: calls `fn` with 1 and -1. */

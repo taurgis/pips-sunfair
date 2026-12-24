@@ -2,7 +2,7 @@
  * @file The shapes of a model for riding along (`ShapeHead` in src/contracts/picture.js): each in three sizes, with the
  * numbers of colours of the pictures.
  */
-import { numberOf, sketchShines } from './colours.mjs';
+import { numberOf } from './colours.mjs';
 import { simplify } from './simplify.mjs';
 import { LAMP } from './triangles.mjs';
 
@@ -34,7 +34,7 @@ function colourOf(colour, t) {
 }
 
 /** The points that lie together become one, and every triangle says what kind it is. */
-function weld(mesh, sketch) {
+function weld(mesh) {
   const at = new Map();
   const points = [];
   /** For each point the normals that the corners there had. */
@@ -42,7 +42,7 @@ function weld(mesh, sketch) {
   const triangles = [];
   for (let t = 0; t < mesh.flags.length; t++) {
     const number = mesh.slot[t] || colourOf(mesh.colour, t);
-    const lamp = mesh.flags[t] & LAMP || (sketch && sketchShines(number)) ? 1 : 0;
+    const lamp = mesh.flags[t] & LAMP ? 1 : 0;
     const key = `${number},${lamp},${mesh.part[t]}`;
     const own = [];
     const v = [0, 1, 2].map((c) => {
@@ -128,9 +128,9 @@ function reach(points) {
   return { centre, radius: Math.ceil(radius * 1000) / 1000 };
 }
 
-/** One shape: `mesh` from `takeApart`, `model` whose `sketch` and `ride` count. */
+/** One shape: `mesh` from `takeApart`, `model` whose `ride` counts. */
 export function shapeOf(mesh, model) {
-  const welded = weld(mesh, model.sketch);
+  const welded = weld(mesh);
   const wants = limitsOf(welded.triangles.length, model.ride);
   return { ...reach(welded.points), sizes: simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept)) };
 }

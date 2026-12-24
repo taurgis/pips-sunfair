@@ -46,7 +46,7 @@ const shapeMakers = (model) => (model.flat ? {} : (model.shapes ?? { [stillName(
  */
 function walk(model, each, eachShape = () => {}) {
   const hash = createHash('sha256').update(toolSource());
-  hash.update(JSON.stringify([model.name, model.set, !!model.casts, !!model.sketch, model.outline ?? true, model.flat ?? null]));
+  hash.update(JSON.stringify([model.name, model.set, !!model.casts, !!model.sketch, model.outline ?? true, model.flat ?? null, !!model.lantern]));
   hash.update(JSON.stringify(model.ride ?? null));
   for (const name of frameNames(model)) {
     const made = model.frames[name]();
@@ -83,7 +83,7 @@ function bakeFlat(model) {
 function still(model, mesh, pictures, about) {
   const screen = project(mesh);
   const put = (p) => pictures.push(crop(p)) - 1;
-  if (mesh.flags.some((f) => f & FLOOR)) about.floor = [0, 1, 2].map((lv) => put(picture(mesh, screen, lv, { floor: true, sketch: model.sketch })));
+  if (mesh.flags.some((f) => f & FLOOR)) about.floor = [0, 1, 2].map((lv) => put(picture(mesh, screen, lv, { floor: true })));
   if (model.casts) about.casts = Array.from({ length: SHADOW_SUNS }, (_, k) => put(shadow(mesh, k)));
   const lamps = lampsOf(mesh.markers);
   if (lamps.length) about.lamps = lamps;
@@ -101,7 +101,7 @@ function bakeSolid(model) {
   let feet = [];
   const picturesOf = (name, mesh) => {
     const screen = project(mesh);
-    about.frames[name] = [0, 1, 2].map((lv) => pictures.push(crop(picture(mesh, screen, lv, { sketch: model.sketch }))) - 1);
+    about.frames[name] = [0, 1, 2].map((lv) => pictures.push(crop(picture(mesh, screen, lv))) - 1);
     if (name === stillName(model)) {
       still(model, mesh, pictures, about);
       feet = mesh.markers.filter((m) => m.kind === 'foot');
@@ -118,6 +118,7 @@ function bakeSolid(model) {
   const out = feet.find((m) => !isInside(inside, m.x, m.y));
   if (out) throw new Error(`${model.name}: the point on the ground at ${out.x.toFixed(2)}, ${out.y.toFixed(2)} is outside its outline`);
   about.outline = outline;
+  if (model.lantern) about.lantern = true;
   about.tall = Math.round(about.tall * 100) / 100;
   if (Object.keys(seats).length) about.seats = seats;
   if (Object.keys(head).length) about.head = head;

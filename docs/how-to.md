@@ -42,7 +42,7 @@ Everything comes from `art/kit/index.js`: `box`, `cyl`, `cone`, `ball`, `nub`, `
 
 - A `'#rrggbb'` becomes the nearest colour of `src/shared/palette.js`. `INK` is for eyes and mouths.
 - **`role('roof1')`** is for what paint and themes change: `roof1 roof2 trim post base car1 car2 cloth leaf bloom`, each also `'light'` and `'dark'`. Use them for every roof, pole, base, car, cloth and leaf. A role has the same colour in every model.
-- `glowing('#ffe08a')` shines in the evening. `lamp(x, height, z, radius)` adds its glow on the ground.
+- **Only what you name a lamp glows:** give a bulb, a lantern or a lit window the colour `glowing('#ffe08a')`, and it shines in the evening with a halo. No colour does that by itself. `lamp(x, height, z, radius)` adds its light on the ground.
 
 ## Places on a model
 | Call | What it is for |

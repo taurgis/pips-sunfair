@@ -55,7 +55,7 @@ function mark(canvas, shot, level, mesh) {
 export function sides(model, frame, options) {
   return [0, 1, 2, 3].map((quarters) => {
     const mesh = takeApart(turned(model.frames[frame](), quarters));
-    const shot = picture(mesh, project(mesh), 0, { sketch: model.sketch });
+    const shot = picture(mesh, project(mesh), 0);
     const at = (x, y) => shot.data.subarray((y * shot.width + x) * 3, (y * shot.width + x) * 3 + 3);
     const canvas = canvasOf(shot.width, shot.height, at, options);
     if (options.points) mark(canvas, shot, 0, mesh);

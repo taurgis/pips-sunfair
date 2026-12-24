@@ -1,5 +1,5 @@
 /** @file The gate of the park. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
-import { both, cone, cyl, mesh, nub, tube } from '../../kit/index.js';
+import { both, cone, cyl, glowing, mesh, nub, tube } from '../../kit/index.js';
 
 const solid = (colour) => (t, th, out) => out.set(colour);
 
@@ -20,7 +20,7 @@ const make = () =>
       color: solid('#ff8f7d'),
     }),
     ...[-1.4, -0.7, 0, 0.7, 1.4].map((x, i) =>
-      nub([x, 2.25 - x * x * 0.13, 0.2], [0.12, 0.12, 0.05], ['#ffd23e', '#5fc4ee', '#ffffff', '#8bd3a0', '#ffd23e'][i]),
+      nub([x, 2.25 - x * x * 0.13, 0.2], [0.12, 0.12, 0.05], glowing(['#ffd23e', '#5fc4ee', '#ffffff', '#8bd3a0', '#ffd23e'][i])),
     ),
   ]);
 
