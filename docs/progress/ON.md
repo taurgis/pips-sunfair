@@ -15,6 +15,10 @@ his lines in Dutch and English, the one balloon of day one, the buttons that com
 | Exactly one balloon on day one, in 50 different first parks | `tests/app/first-days.test.js` |
 | With the sound off and all words hidden the pictures still tell what to do | A row of eight pictures and films at both sizes, looked at by eye and shown in the conversation of the build, not kept in the repository (no screenshots go in it). No child has judged it |
 
+On GitHub the checks, the clip and both first-day browser tests were green on `develop` at af02f42. The last change of ON's after
+that commit was run here only: the tests of `tests/app/first-days.test.js` and `tests/e2e/first-day.e2e.mjs`. Some runs that day
+were red on one test that is GL's, "no visitor flickers in webkit".
+
 ## Choices made here
 
 - The view comes close to the rabbit of the story as it gets hungry and as it gets its ice cream, with a ring that stays on it in
