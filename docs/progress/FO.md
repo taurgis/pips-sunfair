@@ -40,6 +40,9 @@ not with rules that really changed.
   A ride can still hide whoever walks behind it for a moment.
 - The album with 30 photos on a slow device.
 
+- When this was pushed, one test of others failed on `develop` with and without these commits: the fullest free island
+  in `tests/app/free-island.test.js` (FR) gets two trains where it asks three.
+
 ## Changes in files of others
 
 Done here, small: `ui/play/pictures/index.js`, `cards.css`, `play.css`, `play/messages.js` (the words under `follow`) and
