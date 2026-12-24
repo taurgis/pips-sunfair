@@ -54,9 +54,9 @@ export function createTexture(gl, width, height, format, smooth = false) {
 const bytesPerPixel = (gl, format) => (format === gl.R8 ? 1 : format === gl.RGBA32F ? 16 : 4);
 
 /**
- * A picture that is drawn into, with a depth of its own when asked for.
+ * A picture that is drawn into, with a depth of its own when asked for; `depth` 16 takes half the room.
  * @param {WebGL2RenderingContext} gl @param {number} width @param {number} height
- * @param {{ format?: number, smooth?: boolean, depth?: boolean }} [how]
+ * @param {{ format?: number, smooth?: boolean, depth?: boolean|16 }} [how]
  */
 export function createTarget(gl, width, height, { format = gl.RGBA8, smooth = false, depth = false } = {}) {
   const texture = createTexture(gl, width, height, format, smooth);
@@ -67,12 +67,12 @@ export function createTarget(gl, width, height, { format = gl.RGBA8, smooth = fa
   if (depth) {
     renderbuffer = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
+    gl.renderbufferStorage(gl.RENDERBUFFER, depth === 16 ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24, width, height);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, renderbuffer);
   }
   return {
     texture, frame, width, height,
-    bytes: width * height * (bytesPerPixel(gl, format) + (depth ? 4 : 0)),
+    bytes: width * height * (bytesPerPixel(gl, format) + (depth === 16 ? 2 : depth ? 4 : 0)),
     free() {
       gl.deleteTexture(texture);
       gl.deleteFramebuffer(frame);

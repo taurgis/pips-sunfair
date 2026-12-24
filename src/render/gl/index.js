@@ -11,13 +11,15 @@ import { createLayers } from './layers.js';
 import { CODES, fillLight } from './light-table.js';
 import { createLines, createSparks } from './lines.js';
 import { createList } from './instances.js';
+import { createLive } from './live.js';
+import { LIVE_PROGRAMS } from './live-shaders.js';
 import { createPasses } from './passes.js';
 import { createColourRows } from './rows.js';
 import { createSheets, webSource } from './sheets.js';
 import { SPRITE_PROGRAMS } from './sprite-shaders.js';
 import { createView, QUALITIES } from './view.js';
 
-const SHADERS = { ...SPRITE_PROGRAMS, ...LAND_PROGRAMS, ...EFFECT_PROGRAMS };
+const SHADERS = { ...SPRITE_PROGRAMS, ...LAND_PROGRAMS, ...EFFECT_PROGRAMS, ...LIVE_PROGRAMS };
 const NONE = new Float32Array(0);
 /** Bits of a byte of `map` (contracts/picture.js, `GroundByte`). */
 const KIND = 7;
@@ -82,8 +84,9 @@ export function createPainter(canvas, options = {}) {
   const lines = createLines(gl);
   const sparks = createSparks(gl);
   const layers = createLayers(gl, sheets);
+  const live = createLive({ gl, programs, source });
   let glowList = createList(gl);
-  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, textures });
+  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, textures });
   let passes = makePasses();
 
   /** The soft lights that are given for this frame only. @param {Float32Array} glows */
@@ -120,6 +123,7 @@ export function createPainter(canvas, options = {}) {
     lines.restore();
     sparks.restore();
     layers.restore();
+    live.restore();
     glowList = createList(gl);
     passes = makePasses();
     sheets.restore().catch((error) => console.warn('The pictures did not come back', error));
@@ -155,7 +159,7 @@ export function createPainter(canvas, options = {}) {
 
   return {
     gl,
-    load: (set) => compiled.then(() => sheets.load(set)),
+    load: (set) => compiled.then(() => sheets.load(set)).then(() => live.load(sheets.moving(set))).then(() => {}),
     drop: (set) => sheets.drop(set),
     has: (set) => sheets.has(set),
     id: (model, frame) => sheets.id(model, frame),
@@ -165,6 +169,7 @@ export function createPainter(canvas, options = {}) {
     put(id, x, height, y, front, how, paint) {
       layers.put(id, x, height, y, front, how, paint);
     },
+    live: (x, y, how, paint, parts, count) => live.add(x, y, how, paint, parts, count),
     lines: (name, triangles) => lines.set(name, triangles),
     turn: (name, middle, axis, angle) => lines.turn(name, middle, axis, angle),
     colours: (row, colours) => rows.set(row, colours),
@@ -179,6 +184,7 @@ export function createPainter(canvas, options = {}) {
       // Without a light there is nothing to see by: only the camera is taken over.
       if (light && !lost) draw(light, seconds, extra);
       layers.done();
+      live.clear();
     },
     toScreen: view.toScreen,
     toTile: view.toTile,
@@ -198,7 +204,7 @@ export function createPainter(canvas, options = {}) {
         return layers.stats.blocks;
       },
       get bytes() {
-        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + mapData.length + lightData.length;
+        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + live.bytes + mapData.length + lightData.length;
       },
       get pixels() {
         return view.out.width * view.out.height;
@@ -218,6 +224,7 @@ export function createPainter(canvas, options = {}) {
       lines.free();
       sparks.free();
       glowList.free();
+      live.free();
     },
   };
 }

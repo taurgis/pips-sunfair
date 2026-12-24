@@ -1,6 +1,6 @@
 /**
- * @file One frame, in the order of docs/architecture.md section 5: shadows, the glow of lamps on the ground, the park itself,
- * the halo round the lamps, and the enlarging to the screen.
+ * @file One frame, in the order of docs/architecture.md section 5: what moves on rides into its small picture, shadows, the
+ * glow of lamps on the ground, the park itself, the halo round the lamps, and the enlarging to the screen.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget } from './device.js';
@@ -22,9 +22,10 @@ const SUNS = 13;
  * @param {WebGL2RenderingContext} parts.gl
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} parts.programs
  * @param {any} parts.sheets @param {any} parts.layers @param {any} parts.rows @param {any} parts.lines @param {any} parts.sparks
+ * @param {any} parts.live
  * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture }} parts.textures
  */
-export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, textures }) {
+export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, textures }) {
   let targets = null;
   const empty = gl.createVertexArray();
   const stats = { calls: 0, sprites: 0 };
@@ -214,6 +215,11 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       pictures(u, sheets.colour, layers.of('floor'));
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
+      if (live.pictured) {
+        live.draw(use('livePicture'), { shade: t.shade.texture, palette: rows.palette, light: textures.light });
+        stats.calls++;
+        binder.forget();
+      }
       if (lines.kept.size) tracks(use('lines'), THICK[out.level], false);
       u = use('sprite');
       bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
@@ -266,6 +272,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       full();
     }
 
+    stats.calls += live.prepare(out);
+    binder.forget();
     gl.disable(gl.BLEND);
     shadows();
     if (lamps) glows();

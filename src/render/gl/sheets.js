@@ -70,6 +70,11 @@ export function webSource(base) {
       }
       return element(`${base}${file}`);
     },
+    /** The shapes of a model that moves live, or null when it has none. @param {string} model @returns {Promise<ArrayBuffer|null>} */
+    async shape(model) {
+      const answer = await fetch(`${base}${model}.shape.bin`);
+      return answer.ok ? answer.arrayBuffer() : null;
+    },
   };
 }
 
@@ -258,6 +263,8 @@ export function createSheets(gl, jobs, source) {
     restore,
     /** @param {string} set */
     has: (set) => Boolean(sets.get(set)?.ready),
+    /** The models of a loaded set that move live: they have shapes instead of pictures. @param {string} set */
+    moving: (set) => Object.entries(sets.get(set)?.sheet?.models ?? {}).filter(([, model]) => model.live).map(([name]) => name),
     /** The number of a picture, or 0 for one that no loaded set ever had. @param {string} model @param {string} [frame] */
     id(model, frame) {
       const info = models.get(model);
