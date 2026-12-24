@@ -115,13 +115,13 @@ export function createCat(painter) {
       const lie = BED[stall.kind];
       const x = (stall.tile % N) + 0.5;
       const y = Math.floor(stall.tile / N) + 0.5;
-      /* A stall that looks east is drawn mirrored: x and y change places. */
-      const turned = stall.face === 1;
-      const spot = turned ? { dx: lie.y, dy: lie.x } : { dx: lie.x, dy: lie.y };
-      at.x = x + spot.dx;
-      at.y = y + spot.dy;
+      /* A stall that looks another way has turned in quarter turns, and she with it (docs/turning.md). */
+      let [dx, dy] = [lie.x, lie.y];
+      for (let n = stall.face ?? 0; n > 0; n--) [dx, dy] = [dy, -dx];
+      at.x = x + dx;
+      at.y = y + dy;
       parts.start(at.x, at.y);
-      cat(spot, turned ? 0.25 - lie.heading : lie.heading, lie.high, seconds, calm);
+      cat({ dx, dy }, lie.heading + (stall.face ?? 0) * 0.25, lie.high, seconds, calm);
       bed = [at.x, at.y, lie.high(lie.x, lie.y)];
       painter.live?.(parts.x, parts.y, how, 0, parts.list, parts.count);
       return true;
