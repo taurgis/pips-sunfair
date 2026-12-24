@@ -1,1 +1,28 @@
-# pips-sunfair
+# Pip's Sunfair
+
+Run a fun fair on an island, and turn the sun back when somebody was not happy.
+
+A game for children of about 7. Put rides, stalls and trees on the island, and animals come to visit. When some of them are hungry or too hot, turn the sun back to just before that moment, put something down, and watch the rest of the day go another way. The clouds over the island hide giants who are fast asleep. Draw a coaster with one stroke of your finger and ride along through your own park. No money, no luck, nothing to lose, no ads, no tracking, no accounts.
+
+![An island with rides, paths, trees and many small animals, in pixels](docs/pictures/park.jpg)
+
+**Status:** being built. The picture is of a sketch. [The plan](docs/plan.md) says what comes when.
+
+| Document | What it answers |
+| --- | --- |
+| [docs/plan.md](docs/plan.md) | The work packages, their order, who owns which file and what "done" means |
+| [docs/design.md](docs/design.md) | What the game is: the day, building, visitors, areas, giants, screens |
+| [docs/onboarding.md](docs/onboarding.md) | The first seven days, what Pip says and when he helps |
+| [docs/rides/](docs/rides/README.md) | Each ride: the real one, and what we take from it |
+| [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
+| [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |
+| [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
+| [docs/reference/](docs/reference/README.md) | The sketch, the day in order of time, the tunes |
+
+## Credits
+
+The 3D models, pictures, icons and sound effects are made by the game's own code and tools. The tunes were written by an AI (Claude) for this game. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. Parts of the code come from [Pip's Burrow](https://github.com/taurgis/pips-burrow), [Pip's Penguins](https://github.com/taurgis/pips-penguins), [Pip's Starfish](https://github.com/taurgis/pips-starfish), [Pip's Fireflies](https://github.com/taurgis/pips-fireflies), [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups) and [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author.
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The name "Pip's Sunfair" is not covered by that licence; please give a fork its own name.

@@ -1,0 +1,4 @@
+0 176/178 lost 0 {"hungry":1,"wc":1} hungry1@43,54 | wc1@28,54 open 2
+1 177/178 lost 0 {"bored":1} bored1@41,34 open 2
+2 175/178 lost 0 {"hungry":1,"wc":1,"litter":1} hungry1@27,56 | wc1@28,32 | litter1@34,60 open 2
+3 177/178 lost 0 {"thirsty":1} thirsty1@34,60 open 2

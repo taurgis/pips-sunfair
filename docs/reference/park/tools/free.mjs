@@ -1,0 +1,1 @@
+import { page } from './serve.mjs'; const { pg, close } = await page('ride/free.html'); await pg.evaluate(() => big.test.stop()); const n = await pg.evaluate(() => [...big.test.scene.tracks.keys()]); const i = +process.argv[2]; console.log(JSON.stringify(await pg.evaluate((id) => free(id), n[i]))); await close();

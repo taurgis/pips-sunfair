@@ -1,0 +1,1 @@
+import { chromium } from './pw.mjs'; import fs from 'node:fs'; const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1024, height: 1024 } }); await p.setContent('<body style="margin:0">' + fs.readFileSync(process.argv[2], 'utf8')); await p.screenshot({ path: process.argv[2].replace('.svg', '.png') }); await b.close();

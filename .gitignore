@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dev-dist/
+.vite/
+*.log
+.DS_Store
+playwright-report/
+test-results/
+docs/reference/**/out/*
+!docs/reference/park/out/masks.json

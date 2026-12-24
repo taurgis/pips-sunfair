@@ -1,0 +1,227 @@
+/**
+ * @file Shared types and conventions (docs/architecture.md section 2).
+ * One package at a time owns this file (docs/plan.md, "Shared files"). A change is a small commit of its
+ * own, pushed before any code depends on it. Everybody may add an optional field.
+ *
+ * The types are JSDoc only. Use them in a comment:
+ * `@param {import("./contracts.js").DayPlan} plan`
+ *
+ * Here: places, the park, the day. Pictures and drawing: contracts/picture.js. Screens, sound and the
+ * save: contracts/screens.js. Both are named again at the end.
+ */
+
+/* ------------------------------------------------------------------- places */
+
+/**
+ * The island is 64 by 64 tiles. x runs down to the right on the screen, y down to the left; [0, 0] is the
+ * corner at the top. A tile is about 1.2 m, a visitor about three quarters of a tile high.
+ */
+/** @typedef {number} Tile  y * 64 + x */
+/**
+ * A quarter of a tile: `tile << 2 | q`, with 0 south-west, 1 south-east, 2 north-east, 3 north-west. A path
+ * tile is a small roundabout (0 to 1 to 2 to 3 to 0) with one way out at each quarter, so nobody ever meets
+ * head-on. One quarter holds one body during one tick.
+ */
+/** @typedef {number} Cell */
+/** 0 to 1200: 8:00 to 20:00. 100 ticks an hour, about 1.7 ticks a second when the sun runs by itself. */
+/** @typedef {number} Tick */
+
+/** The six areas, in the order in which they open. */
+/** @typedef {'meadow'|'garden'|'beach'|'forest'|'rocks'|'snow'} AreaName */
+/** `home`: the island of the game. `free`: everything allowed, no cart, bench or clouds. */
+/** @typedef {'home'|'free'} IslandName */
+/** What the ground looks like. */
+/** @typedef {'sea'|'meadow'|'garden'|'sand'|'forest'|'rock'|'snow'} Ground */
+
+/**
+ * The fixed land of an island (core/world/). It never changes, so it is never saved. All six areas are in
+ * it from version 1: a park that was saved then still fits later.
+ * `wonders` stand there from the start and stick out of the clouds; `giants` sleep until their area opens.
+ * `wild` is what grows there by itself, and makes way when something is built.
+ * @typedef {{
+ *   name: IslandName, ground: Uint8Array, area: Uint8Array, road: Uint8Array, gates: Tile[],
+ *   areas: { name: AreaName, middle: [number, number], hearts: number }[],
+ *   wonders: Standing[], giants: { kind: RideKind, area: AreaName, x: number, y: number }[], wild: Map<Tile, Standing>,
+ * }} World
+ */
+/** @typedef {{ kind: string, x: number, y: number }} Standing  x and y of its middle, in tiles */
+
+/* --------------------------------------------------------------- what there is */
+
+/** @typedef {string} RideKind   A file in shared/catalog/rides/ */
+/** @typedef {string} ThingKind  A file in shared/catalog/things/ */
+/** @typedef {'rabbit'|'hedgehog'|'penguin'|'mouse'|'mole'|'duck'} Animal  More come with later areas */
+/** What somebody can miss. Each has one small picture and one posture. */
+/** @typedef {'hungry'|'thirsty'|'toilet'|'paper'|'hot'|'wet'|'waiting'|'afraid'} Need */
+
+/**
+ * The facts of a ride that both the rules and the picture need. `w`, `h`: its lot in tiles, with a yard in
+ * front where everybody waits, so nobody ever stands inside it. `cx`, `cy`: the middle of the ride in that
+ * lot. `front`: how far it comes forward, which is where the yard starts. `seats` get on in one round;
+ * `round`: ticks from getting on to getting off. `wild` 0 calm to 2 wild. `line`: the places in the yard in the
+ * order in which they move up, from the lot's corner. `door` and `exit`: where somebody steps on and off.
+ * `outline`: its shape at the height of a visitor, made by the bake.
+ * @typedef {{
+ *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
+ *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
+ *   giant?: true, tall?: number,
+ * }} RideSpec
+ */
+/**
+ * `serves`: the need that a stall takes away; a friend from the bench stands in it. `spots`: so many can
+ * stand in front of it. `reach`: for a bin, tree or roof, how far it helps, in tiles. `free`: may be put down without end.
+ * @typedef {{
+ *   kind: ThingKind, area?: AreaName, serves?: Need, friend?: true, spots?: number, reach?: number, helps?: Need[],
+ *   free?: true, on?: 'path'|'beside'|'grass',
+ * }} ThingSpec
+ */
+
+/* --------------------------------------------------------------------- the park */
+
+/**
+ * Everything a child puts down has the ticks from and to which it is there today: `opens` (0 for what stood
+ * there this morning) and `until`. Who decides something at tick t knows only what is there at t. That is
+ * why nothing before a change ever moves (docs/architecture.md section 3).
+ * `paint`: the row of colours that it wears (shared/palette.js).
+ */
+/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number }} Stay */
+/** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
+/** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, track?: TrackData }} Ride */
+/** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. */
+/** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile }} Thing */
+
+/**
+ * A coaster as it is saved: whole numbers only, so that it is the same on every device. `points`: the
+ * line in sixteenths of a tile, x, y and height one after the other, station first. What comes out of it for the
+ * rules (`round`, and `low`: tiles where the track is too low to walk under) is worked out once and saved.
+ * @typedef {{ points: number[], round: Tick, low: Tile[], pieces?: string[] }} TrackData
+ */
+
+/**
+ * @typedef {{
+ *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
+ *   paths: Map<Tile, { opens: Tick, until?: Tick }>,
+ *   hearts: number, counted: number, cart: number, known: RideKind[], next: DayKind, wishes: Record<string, number>,
+ * }} ParkState
+ * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
+ * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
+ * `next`: what the child chose for tomorrow.
+ */
+
+/** What a finger can ask for. `at` is the tick the sun shows. */
+/** @typedef {(
+ *   { do: 'ride', kind: RideKind, x: number, y: number } |
+ *   { do: 'thing', kind: ThingKind, x: number, y: number } |
+ *   { do: 'path', tiles: Tile[] } |
+ *   { do: 'track', line: [number, number][], high?: number[] } |
+ *   { do: 'move', id: number, x: number, y: number } |
+ *   { do: 'remove', id: number } |
+ *   { do: 'unpath', tiles: Tile[] } |
+ *   { do: 'paint', id: number, paint: number } |
+ *   { do: 'open', area: AreaName }
+ * )} Ask
+ */
+/** Why something cannot be done. Each has words of Pip; none is a buzzer. */
+/** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
+/** `made`: ids that are new. `ways`: path tiles that grew by themselves. */
+/** @typedef {{ ok: true, made: number[], ways: Tile[] } | { ok: false, why: Refusal }} Answer */
+
+/**
+ * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone.
+ * `turnedTo(t)`: the child let the sun go at t. What was put down later today is carried along: it is there
+ * from t on. Gives true when that changed anything, so that the day has to be worked out again.
+ * @typedef {{
+ *   readonly state: ParkState, readonly world: World,
+ *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer,
+ *   undo(): boolean, readonly canUndo: boolean,
+ *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
+ *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind): void,
+ *   dayInput(): DayInput,
+ * }} Park
+ */
+
+/* ---------------------------------------------------------------------- the day */
+
+/** Later: 'trip', 'bold', 'shy', 'hungry'. */
+/** @typedef {'plain'|'warm'|'rain'|'trip'|'bold'|'shy'|'bears'} DayKind */
+
+/** Everything the day depends on. Plain data: it goes to a worker. The same input gives the same day, on every device. */
+/**
+ * @typedef {{
+ *   island: IslandName, day: number, kind: DayKind, open: AreaName[], rides: Ride[], things: Thing[],
+ *   paths: [Tile, Tick, Tick][], guests: string[], deeds: { kind: string, x: number, y: number, at: Tick }[],
+ * }} DayInput
+ * `guests`: the regular guests who come today. `deeds`: when a giant does its trick.
+ */
+
+/**
+ * What somebody does, one after the other without a gap. `look`: stands and watches a ride. `sit`: on a bench.
+ * Later ideas add their own.
+ */
+/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'} LegKind */
+/** The one reason for a walk. It is the picture above somebody's head, so it is always true. */
+/** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'home'} Why */
+
+/**
+ * One leg, unpacked. `at`: the ride or thing. `place`: which place in the line, seat, spot at the stall or on the
+ * bench. In a queue somebody moves up: `steps` says when, and to which place. `cells`: one a tick while walking.
+ * @typedef {{
+ *   kind: LegKind, from: Tick, to: Tick, why?: Why, at?: number, round?: number, place?: number,
+ *   cells?: Uint16Array, steps?: [Tick, number][],
+ * }} Leg
+ */
+/** `party`: who belongs together; alone it is the number of the visitor. `guest`: the name of a regular guest. */
+/** @typedef {{ n: number, animal: Animal, look: number, party: number, guest?: string, umbrella?: boolean, legs: Leg[], missed: Need[] }} Visitor */
+/** A friend who runs a stall, or somebody who works in the park: the same legs, the same places. */
+/** @typedef {{ n: number, animal: Animal, at?: number, legs: Leg[] }} Friend */
+/** Somebody missed something, at this moment and place. */
+/** @typedef {{ need: Need, tick: Tick, tile: Tile, visitor: number }} Trouble */
+/** Troubles close to each other, for one balloon. `lead`: where the sun goes when a finger taps it, just before the first. */
+/** @typedef {{ need: Need, x: number, y: number, count: number, first: Tick, lead: Tick, visitors: number[] }} Balloon */
+/** `missed`: visitors who missed something. `happy`: who rode and missed nothing. */
+/** @typedef {{ visitors: number, rode: number, happy: number, hearts: number, wishes: string[] }} Score */
+/** A round of a ride: from getting on to getting off, and who sits where. */
+/** @typedef {{ from: Tick, to: Tick, seats: Int16Array }} Round */
+
+/**
+ * The whole day, worked out ahead. In memory and between threads it is packed in typed arrays (core/day/pack.js);
+ * these are the calls to read it. `where` writes into `out`, so that 420 visitors a frame make no garbage.
+ * @typedef {{
+ *   readonly input: DayInput, readonly count: number, visitor(n: number): Visitor, readonly friends: Friend[],
+ *   where(n: number, t: number, out: Whereabouts): Whereabouts|null, friendAt(n: number, t: number, out: Whereabouts): Whereabouts|null,
+ *   rounds(ride: number): Round[], troubles: Trouble[], balloons(most: number): Balloon[], litter: { tick: Tick, x: number, y: number, gone?: Tick }[],
+ *   score(): Score,
+ * }} DayPlan
+ */
+/**
+ * Where a body is between two ticks. `x`, `y` in tiles, `turn` 0 to 1 round (0 looks to +x, 0.25 to +y). `far`: the ground
+ * covered since the leg began, in tiles, so that feet follow the ground and never slide. `mood`: what it misses or feels.
+ * `ride` and `seat` while it rides; then x and y are those of the ride.
+ * @typedef {{
+ *   x: number, y: number, turn: number, far: number, doing: LegKind, k: number, why: Why|null, mood: Need|'glad'|null,
+ *   ride: number, seat: number, round: number,
+ * }} Whereabouts
+ */
+
+/**
+ * Works out days one after the other, in a worker, or in small steps where there is none. A newer question makes the
+ * older one void. `later`: only what comes after this tick may be different, which the planner also checks.
+ * @typedef {{ ask(input: DayInput, later?: Tick): Promise<DayPlan>, readonly busy: boolean, dispose(): void }} DayMaker
+ */
+
+/* ------------------------------------------------------------- the other files */
+
+/** @typedef {import('./contracts/picture.js').BakedModel} BakedModel */
+/** @typedef {import('./contracts/picture.js').Painter} Painter */
+/** @typedef {import('./contracts/picture.js').Camera} Camera */
+/** @typedef {import('./contracts/picture.js').Light} Light */
+/** @typedef {import('./contracts/picture.js').RideShow} RideShow */
+/** @typedef {import('./contracts/picture.js').ParkView} ParkView */
+/** @typedef {import('./contracts/picture.js').Along} Along */
+/** @typedef {import('./contracts/screens.js').PlayUi} PlayUi */
+/** @typedef {import('./contracts/screens.js').Fingers} Fingers */
+/** @typedef {import('./contracts/screens.js').Audio} Audio */
+/** @typedef {import('./contracts/screens.js').Save} Save */
+/** @typedef {import('./contracts/screens.js').Snapshot} Snapshot */
+
+export {};

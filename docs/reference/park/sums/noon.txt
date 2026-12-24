@@ -1,0 +1,5 @@
+one helper per ride: fixed -> some move at noon
+4 58 -> 58 carts that move 0,0,0,0
+10 76 -> 76 carts that move 0,1,0,0
+16 84 -> 85 carts that move 1,0,1,1
+26 87 -> 87 carts that move 0,0,0,1

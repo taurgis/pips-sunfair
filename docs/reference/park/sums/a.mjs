@@ -1,0 +1,2 @@
+import * as L from './lib.mjs'; const sizes = [[4, 0], [10, 1], [16, 2], [26, 4]];
+console.log('helpers per ride -> % glad'); for (const [r, o] of sizes) { const row = []; for (const k of [1, 1.5, 2, 9]) { const v = [], st = []; for (let s = 0; s < 4; s++) { const p = L.make(s, r, o); const h = L.solve(p, {}, Math.round(k * r)); v.push(h.d.glad / h.d.of); st.push(L.staff(p)); } row.push(`${k}: ${L.pc(v)}% (${st.join()})`); } console.log(r, 'rides', row.join('  ')); }

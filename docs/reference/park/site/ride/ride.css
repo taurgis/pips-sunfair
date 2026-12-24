@@ -1,0 +1,7 @@
+/* Riding along: nothing over the picture but one way out. */
+.gp-in{display:none}.gp-follow.train .gp-in{display:inline-flex;background:var(--sun)}
+.gp.riding>*:not(.gp-scene):not(.gp-ride):not(.gp-veil){visibility:hidden;pointer-events:none;opacity:0;transition:opacity .25s,visibility .25s}
+.gp-ride{position:absolute;inset:0;pointer-events:none;z-index:5}
+.gp-ride p{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;text-align:center;font:800 24px/1.2 var(--display);color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink)}
+.gp-ride button{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px 16px;font:800 18px/1 var(--display);cursor:pointer}.gp-ride button svg{width:24px;height:24px}
+.gp-veil { z-index: 4; position: absolute; inset: 0; background: #f6ead2; opacity: 0; pointer-events: none; }

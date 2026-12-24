@@ -1,0 +1,18 @@
+8 gewoon             97 -> after 3 99 -> after at most 12 99 hungry 1, wc 1, thirsty 1, bored 0
+8 warm               87 -> after 3 94 -> after at most 12 95 hot 7, thirsty 4, hungry 1, wc 1
+8 regen              89 -> after 3 96 -> after at most 12 99 wet 8, hungry 1, wc 1, thirsty 1
+8 schoolreis vroeg   92 -> after 3 97 -> after at most 12 98 hungry 4, thirsty 2, wc 1, litter 1
+8 durvers            97 -> after 3 99 -> after at most 12 99 hungry 1, bored 1, thirsty 1, wc 1
+8 verlegen muizen    94 -> after 3 98 -> after at most 12 99 hungry 4, thirsty 2, bored 1, wc 0
+8 hongerige beren    90 -> after 3 98 -> after at most 12 99 hungry 7, litter 2, wc 1
+8 warm+schoolreis    81 -> after 3 93 -> after at most 12 95 thirsty 8, hot 6, hungry 4, wc 2
+8 regen+durvers      89 -> after 3 95 -> after at most 12 97 wet 8, hungry 1, bored 1, thirsty 1
+18 gewoon             96 -> after 3 99 -> after at most 12 99 litter 2, thirsty 1, hungry 1, bored 0
+18 warm               83 -> after 3 89 -> after at most 12 96 hot 9, thirsty 6, litter 2, hungry 1
+18 regen              86 -> after 3 90 -> after at most 12 97 wet 11, litter 2, thirsty 1, hungry 1
+18 schoolreis vroeg   88 -> after 3 94 -> after at most 12 96 hungry 5, thirsty 4, bored 2, litter 2
+18 durvers            93 -> after 3 96 -> after at most 12 97 hungry 2, bored 2, litter 1, thirsty 1
+18 verlegen muizen    91 -> after 3 97 -> after at most 12 99 hungry 4, thirsty 3, litter 2, bored 0
+18 hongerige beren    90 -> after 3 94 -> after at most 12 97 hungry 7, litter 3, thirsty 1, wc 0
+18 warm+schoolreis    80 -> after 3 88 -> after at most 12 93 thirsty 11, hungry 5, hot 3, litter 2
+18 regen+durvers      85 -> after 3 88 -> after at most 12 95 wet 8, hungry 2, bored 2, litter 1

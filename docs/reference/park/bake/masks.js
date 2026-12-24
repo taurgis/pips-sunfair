@@ -1,0 +1,12 @@
+// Which ground every model takes up at the height of a visitor, seen from above. For the check that nobody walks through anything.
+import * as THREE from 'three';
+import { LOOKS, RIDES, THINGS, visitor } from './models.js';
+const R = 20, TOP = 0.6, LOW = 0.04; const r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setClearColor(0, 0); r.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP), new THREE.Plane(new THREE.Vector3(0, 1, 0), -LOW)];
+const S = 16, W = S * R; r.setSize(W, W, false); const cam = new THREE.OrthographicCamera(-S / 2, S / 2, S / 2, -S / 2, 0.1, 100); cam.position.set(0, 50, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); const scene = new THREE.Scene(); scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide }); const gl = r.getContext(); const px = new Uint8Array(W * W * 4);
+function look(o, mark) { scene.clear(); scene.add(o); o.traverse((m) => { if (!m.isMesh) return; let d = m.material.side === THREE.BackSide; for (let q = m; q; q = q.parent) if (q.userData.deck) d = true; m.visible = !d; }); scene.matrixAutoUpdate = false; for (const [a, b] of [[0.09, 0], [0, 0.09], [-0.09, -0.09]]) { scene.matrix.set(1, a, 0, 0, 0, 1, 0, 0, 0, b, 1, 0, 0, 0, 0, 1); scene.updateMatrixWorld(true); r.render(scene, cam); gl.readPixels(0, 0, W, W, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < W * W; i++) if (px[i * 4 + 3]) mark.add((W - 1 - Math.floor(i / W)) * W + (i % W)); } } // a little slanted, so that upright walls are seen too
+/** name: list of [x, z] from the middle of the model. */
+export function masks() { const o = {}; const out = (s) => [...s].map((i) => [((i % W) + 0.5) / R - S / 2, (Math.floor(i / W) + 0.5) / R - S / 2]);
+  for (const [k, q] of Object.entries(RIDES)) { const s = new Set(); for (const full of q.frames > 1 ? [0, 1] : [0]) { const m = q.make(!!full); const n = full ? q.frames : 1; for (let f = 0; f < n; f++) { m.at(k[0] === 'g' && n === 4 ? f / 3 : f / n); look(m.g, s); } } o[k] = out(s); }
+  for (const [k, q] of Object.entries(THINGS)) { const s = new Set(); look(q.make(), s); o[k] = out(s); }
+  const s = new Set(); LOOKS.forEach((l) => { for (let f = 0; f < 4; f++) { const g = visitor(l, f / 4); g.scale.setScalar(0.82); look(g, s); } }); o.visitor = out(s); return o; }
+window.masks = masks; window.ready = true;

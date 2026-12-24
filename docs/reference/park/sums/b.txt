@@ -1,0 +1,9 @@
+one deed of a giant a day, by hour: % glad
+1 r 8 warm 89 | elephant 11..16h 89 89 89 89 89 89 89 89 89 | rain at 13 87 octopus 12, 12.75, 13, 14 87 89 89 87
+1 r 14 warm 89 | elephant 11..16h 89 89 89 89 89 89 89 89 89 | rain at 13 87 octopus 12, 12.75, 13, 14 87 89 89 87
+2 r 8 warm 73 | elephant 11..16h 73 73 73 73 73 73 73 73 73 | rain at 13 90 octopus 12, 12.75, 13, 14 90 92 92 90
+2 r 14 warm 73 | elephant 11..16h 73 73 73 73 74 74 74 73 73 | rain at 13 90 octopus 12, 12.75, 13, 14 90 93 93 90
+3 r 8 warm 84 | elephant 11..16h 84 84 84 84 84 84 84 84 84 | rain at 13 85 octopus 12, 12.75, 13, 14 85 89 89 85
+3 r 14 warm 84 | elephant 11..16h 84 84 84 85 84 84 85 85 84 | rain at 13 85 octopus 12, 12.75, 13, 14 85 91 91 85
+4 r 8 warm 80 | elephant 11..16h 80 80 80 81 81 80 80 80 80 | rain at 13 84 octopus 12, 12.75, 13, 14 84 85 85 84
+4 r 14 warm 80 | elephant 11..16h 80 80 80 81 82 81 80 80 80 | rain at 13 84 octopus 12, 12.75, 13, 14 84 86 86 84

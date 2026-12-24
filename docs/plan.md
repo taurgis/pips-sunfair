@@ -1,0 +1,415 @@
+# Build plan
+
+Each package below is one thread and can be built from this repository alone. Nobody opens a pull request while the game is being made: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
+
+**The aim.** The first day of the park comes online early, so that the owner can try it with a child while everybody builds on. Version 1 is complete here. Versions 2 and 3 stand in outline and get their packages when version 1 has been played.
+
+**What is different from Pip's Burrow.**
+- **There are no levels.** What was checked for each level there is checked here for hundreds of parks thrown together by a program.
+- **The day is a program of its own** (`core/day/`), with a clear border: a park goes in, a plan comes out. Its rules can be replaced without anything else changing.
+- **Another way of drawing:** pictures made beforehand from 3D models, with real light. Three.js is a tool here and no part of the game.
+- **The two technical questions come first.** M0 measures on the oldest iPad; AR and GL bring everything together from 112 MB of pictures to under 75.
+- **An iPad that disappoints changes one folder,** `render/gl/`. So nobody waits for the measurement ([architecture.md](architecture.md), section 5).
+- **Nobody queues to push.** A quick check on your machine, everything on GitHub, and no file that two packages share when it can be helped.
+
+## 1. Order
+
+```mermaid
+flowchart LR
+  A0[A0 Foundation] --> M0[M0 Measuring page] & DY[DY The day] & BD[BD Building] & AR[AR Art bench] & S1[S1 Save, settings] & U1[U1 Play screen] & H1[H1 Start]
+  CO[CO Coaster rules] --> CR[CR Coaster on screen]
+  M0 --> iPad{{Oldest iPad}}
+  AR --> GL[GL Drawing] & V1[V1 First visitors] & R1[R1 Carousel, ride form] & T1[T1 Stalls, friends] & T2[T2 Green]
+  GL --> LA[LA Land, sea, clouds]
+  GL & DY & BD & AR --> PK[PK The park moves]
+  PK --> Look{{First look}} & WE[WE Weather, evening]
+  BD --> FI[FI Fingers]
+  PK & FI & U1 --> ON[ON First days, Pip's words]
+  V1 --> V2[V2 Four more animals] & PP[PP Pip]
+  R1 --> R[R2-R6 Rides] & CR & EL[EL Elephant]
+  A2[A2 Sound] & H1 & S1 & ON & R1 & T1 & V1 & PP & LA --> D1[D1 Day one online]
+  D1 --> Test{{Child test}}
+  DY --> BH[BH Behaviour]
+  D1 --> FO[FO Follow, album] & FR[FR Free island] & GU[GU Regular guests] & BR[BR Icon, name]
+  CR & PK --> RA[RA Riding along]
+  A2 --> MU[MU Music] --> D1
+  FO & FR & GU & RA & R & EL & WE & BH & T2 & V2 --> D2[D2 The first week]
+  D2 & BR --> PC[PC Version 1 checked]
+```
+
+A package can start when what it needs is done, or has made the push that is named. "Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green. The waves are only a way to read it; nobody waits for a whole wave.
+
+| Wave | Packages that can run at the same time | Need |
+| --- | --- | --- |
+| **1** | **A0, CO, A2** | Nothing. CO and A2 push after A0's first push |
+| 2 | **M0, DY, BD, AR**, S1, U1, H1, MU | A0's first push. S1, U1 and H1: A0 done. MU: A2's first push |
+| 3 | **GL**, V1, R1, T2 | AR's first push |
+| | T1 | AR's first push, V1's first push |
+| | FI | A0, BD's first push |
+| | BH | DY, and `docs/behaviour.md` |
+| 4 | **PK** | The first pushes of GL, DY, BD and AR |
+| | LA | GL's and BD's first push |
+| | WE | The first pushes of GL and PK |
+| | R2, R3, R4, R5, R6 | R1's first push |
+| | EL | R1's first push |
+| | V2, PP | V1, and the owner's yes to its film |
+| **First look** | The coordinator and the owner see it move | PK's first push |
+| 5 | ON | U1, FI, PK's first push |
+| | CR | CO, R1's and PK's first push |
+| 6 | **D1** | A2, H1, LA, MU, ON, PP, R1, S1, T1, V1 |
+| 7 | Child test (people) | D1 |
+| | FO, FR, GU, BR | D1. FR also H1, GU also BH |
+| | RA | CR, PK, V1 |
+| 8 | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, T2, V2 |
+| 9 | PC | D2, BR |
+
+**The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
+
+### The three moments to look
+1. **The oldest iPad,** when M0 is online. The owner opens the page, taps one button and sends back the text that it gives. What it changes stands in architecture.md, section 5.
+2. **The first look,** when PK's first push is online. A made-up park with the pictures of the sketch: animals walk from ride to ride, the sun can be dragged, the view can be pushed. PK makes a film of 30 seconds at tablet size and one at phone size. Everybody who draws goes on meanwhile. **What to judge:** does it look like the sketch that was chosen, does the walking feel calm, is a park like this readable on a phone?
+3. **The first visitors,** V1's stills and film of rabbit and duck. **Only after the owner's yes do V2 and PP start.** In an earlier game a body was made three times because it was shown late.
+
+After that every package that draws something shows it in its own conversation: a still from four sides first, then a film.
+
+### Shared files
+Most files have one owner for good: the package that lists them. These few change hands, one owner at a time and in this order. Anyone else writes the wish in the report, and the next owner reads all reports first.
+
+| File | Owners, in order |
+| --- | --- |
+| `package.json`, lock file, `vite.config.js`, workflow, lint settings, hook | A0, D1, BR, PC. DY may fill in the scripts `clip` and `days`, AR `bake` |
+| `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC |
+| The other files of `src/app/` | The package that names them |
+| `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
+| `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU |
+| `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
+| `src/shared/palette.js` | AR. Later areas get rows of their own, in a file of their own |
+| Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
+| `tests/e2e/` | A0, D1, D2, PC. One file for each feature: `follow.e2e.mjs` belongs to FO |
+| `docs/` except `progress/` | Everybody corrects the lines that their change makes untrue |
+
+**Text to start a package with:**
+
+> Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
+
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, CR, PK, RA, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+
+**Every ride package** (R1 to R6, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md), mends every point under "Faults now", and its report holds a picture of ours beside the points of the sheet. The picture stays out of the repository.
+
+## 2. Foundation (wave 1 and 2)
+
+Every package also owns the tests of its files, in `tests/<same folder>/`, and the messages and CSS of its screens. New texts are written in Dutch and English; TR adds the other fourteen languages. Copied texts keep the languages they have.
+
+### A0 Foundation
+**Goal.** Burrow's app without Burrow in it: it builds, tests, deploys and starts, and every module exists, real or as a stub.
+**Files.** Everything at the top of the repository, `.github/`, `.githooks/`, `tools/{lint-rules,license}/` and the checking tools, `public/`, `src/main.js`, `src/contracts.js`, `src/contracts/`, `src/app/`, `src/i18n/`, `src/platform/`, `src/shared/{iso,clock,pace,play-time,settings}.js`, `src/ui/base/`, `tests/{tooling,helpers}/`, and a stub in every other folder.
+**Read.** [architecture.md](architecture.md), all of it, and "Pushing" in `CLAUDE.md`.
+**Build.**
+1. **First push, as soon as possible:** settings, scripts, lint, hook, workflow and tests of Burrow with the names changed, the folders of architecture.md section 7 and `src/` nearly empty, so that the others can push. Say in the commit message `A0: first push, everybody can push`. **Look at the deploy:** the owner set Pages and the environment for `develop`, and this push proves it.
+2. **`npm run quick`:** lint, types, dead code, and the tests that belong to the folders that changed since `origin/develop`. Under 60 seconds on a machine of four cores that is busy with something else. The hook runs it. `npm run verify` is everything but the browser and the full `clip`, under two minutes. **On GitHub:** `verify`, the browser tests in three parts, `clip`, `bake --check`, and only when all are green the deploy. As in Burrow every push gets its own result, and an older one never publishes over a newer one. Documents, `docs/rides/` and `docs/pictures/` start no run.
+3. The copies of architecture.md section 9, then take out what belongs to Burrow: its core, levels, hill, goals, coach texts, icons and colours. Save key, manifest with its `id`, page title, base path, colours of the loading screen.
+4. The import rules of architecture.md section 7 as tests, with 400 lines and 160 characters; the lint rule against functions that differ between devices in `src/core/`; "only the store touches `localStorage`"; buttons under 44 px; no name of Burrow left in `src/`, `public/` or `index.html`.
+5. A stub for every module in the table of architecture.md section 2 that meets its interface. The stub picture draws coloured dots on squares. The stub day sends ten visitors round one ride.
+6. **`src/app/game.js` wired for real,** in small files that each belong to one package later: `sun.js` (dragging, running, a new plan), `building.js` (ask, preview, undo), `help.js`, `evening.js`, `follow.js`, `along.js`, `album.js`, `islands.js`, `guests.js`, `coach.js`, `around.js`. With unit tests on stubs. What comes later only takes the place of a stub.
+7. README, licence and `THIRD_PARTY_NOTICES.txt` true at the first deploy.
+
+**Done when.** `npm run verify` passes on a clean clone and on GitHub, in the times above, with the numbers in the report. In a browser at 375x667 a ride can be put down, the sun dragged, and the evening reached, on stubs, with a browser test. The app starts without errors with the network off after one visit. The page is live. The report names the commit that was copied, and lists what in it was still open.
+
+### M0 Measuring page
+**Goal.** To know what the oldest iPad can do, before much is built on a guess.
+**Needs.** A0's first push. **Files.** `measure/`, `tools/measure-page.mjs`, and its line in the build.
+**Read.** architecture.md sections 5 and 8, [research/pictures.md](research/pictures.md), [`reference/park/`](reference/park/README.md).
+**Build.** A page of its own at `/pips-sunfair/measure/`, outside the app and its offline store, made from the sketch by copying it at build time, not by a second copy in the repository. One large button. About a minute, then one text with large type and a button that copies it. No name of anybody, nothing is sent.
+1. Which device: the size of the screen, the browser, what WebGL2 tells about the chip.
+2. The full park of the sketch at three zooms, standing still and pushing: pictures a second, slowest of 100, and **each step apart:** shadows, lamps, land, sprites with and without depth for each pixel, enlarging. A step is measured by running it 1, 2 and 4 times in a frame and reading back a pixel, because Safari has no clock for the chip.
+3. The ride of the sketch on its three coasters.
+4. The new picture format: one sheet turned over on the page and drawn beside the old one. Are the numbers read back exactly what was stored?
+5. Memory: 60, 100, 140 MB of pictures, step by step, writing down after each step, so that the text is still there when the page is closed by iOS and opened again.
+6. The day: 420 visitors in a worker and on the page. A worker without modules.
+7. The notes of the music in `reference/music/`: how long making them takes, with the park running.
+**Done when.** It runs to the end in Chromium and WebKit, on a phone size too, and survives being closed halfway. The report has a table that says, for each number, from where on which line of the ladder in architecture.md section 5 is needed. **The owner has the address with two sentences of what to do.** The package is done without the answer; whoever gets the answer writes it in `research/pictures.md` and says which steps follow, GL's owner first.
+
+### DY The day
+**Goal.** A park goes in, a whole day comes out: the same on every device, and never different before a change.
+**Needs.** A0's first push, the types. **Files.** `src/core/day/`, `src/worker/`, `src/shared/animals.js`, `tools/{clip,days}/`, `tests/core/day/`.
+**Read.** design.md sections 3 and 5, architecture.md section 3, [research/day.md](research/day.md), [`reference/day/`](reference/day/README.md).
+**Build.**
+1. **First push: the planner of the reference in small readable files,** behind `planDay` and `DayPlan`, with rides, food and the way home, for the parks of the sketch. So that PK can start.
+2. A real line: a place in the yard is reserved, the ride takes the first ones, the others move up, as `steps` in the leg. A ride that opens or goes.
+3. `opens` and `until` for rides, stalls, bins, trees, roofs and paths. Who is on the way to something that goes decides again.
+4. Choosing as a list of rules in a fixed order, each with its `why`; a file for each need: food, drink, toilet, paper, shade that moves, rain with its umbrellas and puddles. `deeds`: what a giant does, whom it cools and who comes to look. `needsOn(day)` of [onboarding.md](onboarding.md). Friends who walk to their stall. Room for `look`, `sit` and `party`.
+5. `balloons`, `score`, `litter`, `where` for any moment between two ticks.
+6. The worker with its answer in typed arrays, the way without one, a newer question that ends an older one.
+7. **`npm run clip`:** what architecture.md section 3 lists, over the full park, twelve parks of the reference and 200 parks thrown together, with something put down, moved or taken away at random ticks. `npm run days`: plays parks by program and prints happy visitors, waiting, rides for each visitor, hearts for each day.
+
+The border holds: nobody outside `core/day/` knows how somebody chooses. **BH later changes rules and nothing else.**
+**Done when.** Every zero in the table of architecture.md section 3 is a zero. The same input gives the same bytes in Node, Chromium and WebKit, for twelve parks. A full park takes under 0.5 s of processor time, and without a worker no step is over 4 ms at the middle and 8 ms at most. `npm test` checks a small part in under 10 s. In a park that a program built well, by `npm run days`, at least 90 of 100 are happy on an ordinary day and 85 on a warm or a rainy one, or the report says which rule explains the difference with the reference.
+
+### BD The land and building
+**Goal.** Everything about what stands where, without a picture.
+**Needs.** A0's first push. **Files.** `src/core/{world,park}/`, `src/shared/catalog/` (form, and the facts of everything in version 1).
+**Read.** design.md sections 3, 4 and 6, architecture.md sections 2, 6 and 9, `site/js/{world,park}.js` of the sketch, the size and seats in every sheet of `rides/`.
+**Build.**
+1. **First push: the land** of all six areas as data, with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
+2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
+3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting.
+4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
+5. Cart, bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
+6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense.
+**Done when.** 10,000 random asks and undos on 100 parks: undo gives exactly the earlier state, no two things overlap, every ride and stall can be reached from the gate, no low track over a path. `can` and `ask` always agree. A full island is under 6 KB of text and comes back the same. An ask takes under 4 ms.
+
+### CO Coaster rules
+**Goal.** Any line of a child becomes a coaster that could be built and is lovely to ride.
+**Needs.** Nothing; pushes after A0's first push. **Files.** `src/core/coaster/`, `tools/coaster/`.
+**Read.** [rides/coaster.md](rides/coaster.md), which leads; design.md section 7; `site/js/{coaster,rail-room,ride-time}.js` and `site/ride/{path,clear}.js` of the sketch.
+**Build.** From a stroke to a track: smooth, closed, station first. The table of the sheet: lift, drops, bends, bank from speed and radius, roll, track above track, free space, supports with their feet. Going round what stands there. Pulling a hill higher or lower, and everything else follows. The train: one speed, each car at its own place. `low`, `round` and the points as whole numbers. What cannot become a coaster says why (`too-short`), and nearly nothing may end there.
+**Done when.** 500 strokes made by a program, long, short, crossing and wrinkled, on empty and full islands: **every one that is given back passes the whole table,** and at most 2 of 100 are refused. The same stroke gives the same bytes in Node, Chromium and WebKit. A track takes under 50 ms, so it can follow a finger. A tool writes a track from above and from the side as a picture, with every slope that is close to its limit in red.
+
+### AR Art bench
+**Goal.** One command turns a 3D model into the pictures of the park and the shapes of the ride.
+**Needs.** A0's first push. **Files.** `tools/{bake,pack}/`, `art/`, `src/shared/palette.js`, `tools/gallery.html`.
+**Read.** architecture.md section 4, [research/pictures.md](research/pictures.md), `bake/` and `tools/{bake,index-colours}` of the sketch.
+**Build.**
+1. **First push: every model of the sketch in the new format,** one file for each model, as it is, faults and all, packed in sets. So GL and PK start with a full park, and each ride package later replaces its own.
+2. The kit: shapes, colours from the palette, light codes, ink. Parts baked apart, 16 directions, seats with their way of sitting, outlines at the height of a visitor, 13 shadows for large things.
+3. A rasteriser in Node that gives the same bytes everywhere. Try it first and at most for a quarter of the package; else the browser bake, with only `source` checked on GitHub.
+4. `.shape.bin`: the simplified shapes, with limits for each model.
+5. `npm run bake [name]`, `--check`, and a gallery that shows one model large, from four sides, in all its frames, in colour, in grey and as the ride shows it. It counts memory and triangles for each model.
+6. `docs/how-to.md`: how to make a model, in one page.
+**Done when.** All sets of the sketch together are at most 42 MB. The gallery shows old and new side by side for all models, and the report says what can be seen. `npm run bake` for one model takes under 20 s. `--check` finds one changed number in a model. A new model from nothing to the gallery follows the how-to without a question.
+
+### A2 Sound
+**Goal.** Everything you hear except the tunes.
+**Needs.** Nothing; pushes after A0's first push. **Files.** `src/audio/` except `music/` and `voices/`, `tools/sound-levels.mjs`, `tools/sounds.html`.
+**Read.** design.md section 11, the evening and sound of every sheet in `rides/`, the lines on sound in lessons.md.
+**Build.** First push: the copy of Burrow's `src/audio/` with Pip's voice, the reader and the watch over the context, so that MU can start. Then an effect for building (hammering, a path that grows, taking away), balloons, the sun that is dragged (soft, up and down with it), stalls, the bin that eats, hearts, clouds, letters, photo. The park round the place you look at: voices of animals by how many are near, birds in the morning, crickets in the evening, rain, sea at the edge. `around`: each ride's own noise, the nearest few only. `along`: wind and rails with the speed, the clack of the lift.
+**Done when.** Every sound has a test for length and peak, and `sound-levels.mjs` puts each within its target. No audio exists before the first tap, and none while muted. A full park with everything round it never makes more than 24 voices at once. `tools/sounds.html` plays everything, so that **the owner can judge the effects by ear.**
+
+### MU Music
+**Goal.** Every ride plays its own voice of one song, and a fuller park makes a fuller song.
+**Needs.** A2's first push. **Files.** `src/audio/{music,voices}/`, `src/app/around.js`.
+**Read.** [`reference/music/`](reference/music/README.md), which leads; design.md section 11. The tunes were approved by the owner in advance; use them as they are.
+**Build.** The files of the reference over the engine of A2, with their tests. The door `setVoices`, and the rule which ride has which voice, one line in `voices/<kind>.js`. How near each kind is to the place you look at, from the camera and the plan; a ride that stands still is silent. The place changes only when it has been in the middle for two seconds. When the sun is dragged the music goes soft, never a screech. Notes are made when no finger is on the screen. README and `THIRD_PARTY_NOTICES.txt` name the origin.
+**Done when.** All tests of the reference. Music between -21 and -25 LUFS with everything on, in every theme. Notes at most 8 MB in all, and the report says what it costs to go back to 4. Work in Chromium at six times slower beside a full park: no step over 16 ms. No flicker at the border of two areas, in a recorded walk. `tools/sounds.html` lets the owner hear one, three and ten rides.
+
+### S1 Save, settings, islands
+**Goal.** Nothing is ever lost, and the settings of the other Pip games.
+**Needs.** A0. **Files.** `src/app/{state,merge-saves,preferences,play-time,menus}.js`, `src/platform/`, `src/ui/{settings,prompts}/`.
+**Read.** architecture.md section 6, the settings of Burrow.
+**Build.** Three islands, each with its free one; yesterday's park; photos in IndexedDB with a limit of 30 an island, and the save that goes on without them; backup, two tabs, sanitising, merging. Settings and grown-ups corner in the same names and order as the series, with calm balloons. A play-time limit that never stops a day halfway.
+**Done when.** Two tabs, a full store, no store, nonsense in the store and a save of a later version each have a test, and none loses a park. Three full islands with thirty photos each stay under 300 KB of text. All words at 320x568, 375x667, 667x375 and 1024x768.
+
+### U1 Play screen
+**Goal.** Everything on the screen around the park.
+**Needs.** A0. **Files.** `src/ui/play/` except `coach.js`, `src/ui/names/`.
+**Read.** design.md sections 3, 4, 8, 9 and 10, `PlayUi` in the contract, `site/js/{ui,icons}.js` of the sketch.
+**Build.** The arc with the sun: drag, run, pause, what happened as small marks, day and evening. Balloons: a picture, how many, a hand that points off the edge when it is out of view; three at most, two on a phone. The strip with its tabs, what is on the cart, the bench. Undo, Pip as help, his words with read-aloud. The evening card with three letters. The card of a visitor with its book in pictures. Buttons that come when they are first of use. In grey everything reads.
+**Done when.** A page of its own shows every state. All eight needs can be told apart in grey at 40 px. Nothing covers the middle of the park at 375x667, and the park keeps at least 60% of the height there. Buttons 52 px, none under 44. Everything works by keyboard and is read out by a screen reader. The arc follows a finger in the same frame.
+
+### H1 Start screen
+**Goal.** Start as in the other Pip games, with the park behind it.
+**Needs.** A0. **Files.** `src/ui/home/`.
+**Build.** Globe, speaker and gear, Pip, the name, one large Play, three islands with a face each. Behind it the park of the last visit in evening light, first as its last picture, then alive when everything is loaded. The first visit: the empty island at sunrise.
+**Done when.** It is there within a second on the build machine, before the large pictures are in. At 320x568, 375x667, 667x375 and 1024x768, with a long name. No step over 50 ms at six times slower while it loads.
+
+## 3. The park on the screen (wave 3 to 5)
+
+### GL Drawing
+**Goal.** The look that the owner chose, in half the memory, fast enough for an old iPad.
+**Needs.** AR's first push. **Files.** `src/render/{gl,sky}/`.
+**Read.** architecture.md sections 4, 5, 8 and 10, `draw.js` and `light.js` of the sketch, M0's report and the answer of the iPad when it is there.
+**Build.**
+1. **First push: the painter of the contract** with sets, still blocks, moving things, shadows, lamps, light for each moment, enlarging. It draws the full park of the sketch, standing still.
+2. Three sizes and three qualities. Loading in pieces, dropping, a graphics context that is lost. Every program made behind the start screen.
+3. Rows of paint, picking out, holes for what stands in the way, the wet look.
+4. What the iPad asks for, down the ladder, in that order.
+**Done when.** **The same park at the same moment, at six moments of the day and three zooms, beside the picture of the sketch:** a mean difference of at most 4 of 255, and what differs has been looked at. Everything together under 75 MB with all sets of the sketch. At most 45 drawings for a standing park in the slowest view, and our own work under 1 ms at six times slower. No step of loading over 16 ms on the build machine. In WebKit as well as Chromium.
+
+### LA Land, sea and clouds
+**Goal.** The island itself.
+**Needs.** The first pushes of GL and BD. **Files.** `src/render/land/`, `art/models/land/`.
+**Read.** design.md sections 6 and 11, the land in the sketch.
+**Build.** Six kinds of ground with their edges, paths that grow and look worn, sea with waves and foam, the gate with turnstiles, clouds over closed areas with something sticking out, and the moment they blow away. What grows by itself makes way.
+**Done when.** Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
+
+### PK The park moves
+**Goal.** The plan on the screen, at any moment, forwards and back.
+**Needs.** The first pushes of GL, DY, BD and AR. **Files.** `src/render/{park,crowd,rides/index}`, `src/app/{game,sun}.js`, `src/main.js`.
+**Read.** architecture.md sections 1 to 3, `RideShow` and `ParkView` in the contract, `scene.js` of the sketch.
+**Build.**
+1. **First push, for the first look:** a park of twelve rides from a list, visitors from the plan with the animals of the sketch, rides that turn, the sun that is dragged and runs, a view that can be pushed. It is what `#look` at the end of the address opens, until D1. **With the two films.**
+2. The real visitors in their seats, by the anchors of the bake; the line that moves up; posture and picture for each need; who holds an umbrella, an ice cream, a paper.
+3. A new plan takes over without a jump. Putting down, moving and taking away: a cloud of dust, hammering, never a flash.
+4. What a finger hits: a body first, with room round it. The ghost, and trees that step aside for it.
+5. Balloons at their place. Pushing, zooming, gliding, flying to a balloon; in calm motion a soft change.
+**Done when.** 420 visitors: our work 4 ms on average and never over 16 at six times slower, 80 drawings at most, no garbage while the sun is dragged. A test holds what is drawn against the plan for 1,000 moments: everybody at their place, everybody who rides in a seat, no feet that slide more than 0.03 tile a step. After putting something down nobody on the screen moves further than one step. The sun dragged over the whole day in a second shows every frame a right one.
+
+### FI Fingers and building
+**Goal.** Putting something down without aiming.
+**Needs.** A0, BD's first push. **Files.** `src/input/`, `src/app/building.js`.
+**Read.** design.md sections 4 and 10, lessons.md "Fingers and screens".
+**Build.** One finger pushes or puts down, two zoom, with a glide that ends soon. The place that will be taken lights up and holds still while a finger trembles. A stroke for a path and a coaster. Long press and second tap for throwing away. Picking up. A marker for the keyboard. Guards for every finger that lands at a wrong moment.
+**Done when.** A simulated finger that is up to 24 px off its aim puts down what was lit in all of 2,000 tries. Tap, stroke and pinch are told apart in recorded and made-up tracks. In the browser: every tab, by touch, mouse and keyboard, at both sizes, while the day runs and while a new one is worked out.
+
+### V1 The first visitors
+**Goal.** Rabbit and duck, and the form for every animal after them.
+**Needs.** AR's first push. **Files.** `art/models/animals/{form,rabbit,duck}.js`, their pictures, `src/render/crowd/looks.js`.
+**Read.** design.md sections 5 and 11, [research/movement.md](research/movement.md), the animals of the sketch (they are the look that was chosen), `docs/research/animals.md` of Burrow.
+**Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then walking in four directions with about eight frames, that follow the ground; waiting, moving up, sitting on a bench, astride, side by side, with a bar, arms up; a posture for each need; cheering, looking up, waving. Scarves and hats, so that a hundred rabbits are not one rabbit. The same figure as shapes for the ride.
+**Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
+
+### V2 Four more visitors
+**Needs.** V1 with the owner's yes. **Files.** `art/models/animals/{hedgehog,penguin,mouse,mole}.js` and their pictures.
+**Build.** As V1, each with its own rhythm: short steps, a waddle with the head still, quick little steps, a heavy trot. **Done when.** As V1, and six in a row in grey can be told apart at every size. All six at most 8 MB.
+
+### PP Pip in his park
+**Needs.** V1 with the owner's yes. **Files.** `art/models/pip.js`, `src/render/pip/`, `src/app/help.js`.
+**Build.** **First two stills for the owner: Pip as in the other games, and the new fox of Burrow** ([`src/render/pip/`](https://github.com/taurgis/pips-burrow/tree/develop/src/render/pip)); the coordinator asks which. Then: he walks through the park by the same ways as everybody, waves at the gate, points, builds, sits in the first car, tends the bins. Found at once when zoomed out: his colour, his scarf, a small flag. The three steps of help.
+**Done when.** The owner's choice stands in the report. A film. Nobody passes through him: he is in `clip`. At the smallest zoom somebody finds him within a second on ten pictures. `help` always gives a step that is possible, on 200 parks.
+
+### T1 Stalls, friends and small things
+**Needs.** AR's and V1's first push. **Files.** `art/models/things/{icecream,chips,drinks,toilet,bin,bench,parasol,shelter,lamp,carried}.js` with pictures, facts, names and voices of each; `src/render/crowd/friends.js`.
+**Read.** [rides/stalls.md](rides/stalls.md).
+**Build.** Every point of the sheet. Friends of Pip behind the counter, who scoop, bend and hand over in two seconds. A shutter. What visitors carry: ice cream, chips, cup, paper, umbrella. A bin that eats. Bench, parasol and shelter that differ by shape.
+**Done when.** The "Done when" of the sheet: all stalls in grey beside each other can be told apart, and the smallest visitor looks over each counter. Somebody who buys takes it over in the picture. In a ride past them no side is empty.
+
+### T2 Green and decoration
+**Needs.** AR's first push. **Files.** `art/models/green/`, `art/models/decor/`, their facts and names.
+**Build.** Trees of meadow and garden, bushes, flowers in many colours, fences, flags, lamps, a fountain, balloons on a string, a bandstand. Some move a little in the wind on the graphics chip. **Joined for each block in the ride.** Painting: rows of colours for flags, tents, cars and roofs.
+**Done when.** At least 25 things to put down. A garden of 200 of them stays in the drawings of the park, and in the ride within 20 drawings. In grey shade givers can be told from what gives none.
+
+### R1 Carousel, and the form for rides
+**Goal.** One ride completely, and the way in which every other one is made.
+**Needs.** AR's first push. **Files.** `src/render/rides/{form,carousel}.js`, `art/models/rides/{form,carousel}.js`, its pictures, facts, name and noise; `tools/ride-sheet.mjs`.
+**Read.** [rides/README.md](rides/README.md) and [rides/carousel.md](rides/carousel.md), research/movement.md.
+**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the points of the sheet beside it. Then the carousel, by its sheet.
+**Done when.** The page of the tool, with a yes or a reason at **every** point of the sheet, and all faults mended. Eight seats, eight visitors, sitting astride with a paw on the pole; rider and pole do not cut each other, measured on the shapes. Movement in both the park and the ride from the same numbers. At most 2.5 MB. `docs/how-to.md` has a page on making a ride.
+
+### R2 to R6 The other rides
+**Needs.** R1's first push. **Files.** As R1, for one ride each. Five packages that can run at the same time.
+
+| | Ride | Sheet | What asks most care | Also done when |
+| --- | --- | --- | --- | --- |
+| **R2** | Caterpillar train | [sheet](rides/caterpillar-train.md) | Rails at one distance, wagons that turn one after the other, the wave from tail to head | A lap in pictures: all wagons on the rails |
+| **R3** | Teacups | [sheet](rides/teacups.md) | The floor carries the cups; each cup its own speed | A mark on the floor stays under the same cup |
+| **R4** | Sunflower wheel | [sheet](rides/sunflower-wheel.md) | Two rings, gondolas that hang and swing out, boarding at the bottom | From the side every gondola hangs between two rings; `clip` with the legs in it |
+| **R5** | Swan pond | [sheet](rides/swan-pond.md) | Sitting in the boat, a bean-shaped way, wake and ripples, a landing stage | From behind and above you look into the boat |
+| **R6** | Giraffe slide | [sheet](rides/giraffe-slide.md) | Stairs, platform and slide; one after the other. The round becomes 28 ticks | One visitor from stairs to yard, always touching something |
+
+**Done when,** for each: as R1, with its own sheet and at most 2.5 MB, 3 for R4 and R5.
+
+### CR The coaster on the screen
+**Needs.** CO, the first pushes of R1 and PK. **Files.** `src/render/track/`, `src/render/rides/coaster.js`, `art/models/rides/{station,car}.js`, their pictures, facts, name and noise.
+**Read.** [rides/coaster.md](rides/coaster.md), design.md section 7.
+**Build.** Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof. A train of six cars that follows the slope. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
+**Done when.** Every point of the sheet, with a row of pictures over the top of the lift. Wheels on the rail, measured. Three coasters cost at most 12 drawings. The track follows a finger without a step over 16 ms at six times slower.
+
+### EL The elephant
+**Needs.** R1's first push. **Files.** `art/models/giants/elephant.js`, `src/render/giants/`, her facts, name, voice and trick.
+**Read.** [rides/elephant.md](rides/elephant.md), research/movement.md, the elephant of the sketch.
+**Build.** Asleep under her cloud: breathing, an ear. Waking slowly, as a real one does, for the moment the clouds go. As a ride: basket with railing, stairs, fourteen seats. Her trick: spraying water; it stays cool round her. Head apart from body, so that it costs less.
+**Done when.** Her sheet. Film of waking, and in calm motion. Asleep at most 1.5 MB, awake 8 (the sketch took about 16 in the old way). The trick is in the day as `deeds`, and passes all checks of DY.
+
+### WE Weather and evening
+**Goal.** Weather and evening on the screen. What they do to visitors is in DY.
+**Needs.** The first pushes of GL and PK. **Files.** `src/render/sky/` except `light.js`, which is GL's.
+**Build.** Warm air; a shower that can be seen coming on the arc and over the sea; umbrellas, puddles that ducks and penguins like; wet that is darker and shinier; lamps one after the other; a small fireworks; hearts that drift.
+**Done when.** What a child sees of rain, shade and puddles is where the plan has it, with a test. Inside GL's and PK's budgets on a rainy evening, the heaviest moment. In calm motion too. No flash: nothing gets brighter by more than 20% within a third of a second over a quarter of the picture. A film from morning to night.
+
+### BH How guests and staff behave
+**Goal.** Visitors who look alive, and choose in a way that a child can follow.
+**Needs.** DY, and `docs/behaviour.md` with its reference: a study of its own is being made. **Files.** `src/core/day/` after DY.
+**Build.** What that document says, inside the border of `core/day/`: moving up in the line, resting and watching, coming in groups, who works where and how they go there. Nothing outside the folder changes, except new postures that it asks from V1 and V2.
+**Done when.** Its own "Done when", **and every check of DY, unchanged.** `npm run days` before and after, in the report. A film at one place for five minutes of a day, looked at with the question: do they do something that nobody understands?
+
+### ON The first days
+**Goal.** A child of 7 plays the first day without an explanation.
+**Needs.** U1, FI, PK's first push. **Files.** `src/shared/first-days.js`, `src/ui/play/coach.js`, `src/app/{evening,coach}.js`, their messages.
+**Read.** [onboarding.md](onboarding.md), which leads.
+**Build.** Days 1 to 7, Pip's lines, the hand, buttons that come when they are first of use, the evening and the next morning.
+**Done when.** Program children play day one, by touch at 375x667 and 1024x768: one who follows the hand, one who taps everywhere, one who never touches the balloon, one who drags the sun at once. Each reaches the evening, and no line comes twice or at a wrong moment. On day one exactly one balloon comes, in 50 different first parks. With the sound off and all words hidden, the pictures still tell what to do; the report shows them.
+
+### D1 Day one online
+**Goal.** The owner gives it to a child.
+**Needs.** A2, H1, LA, MU, ON, PP, R1, S1, T1, V1. Stand-ins of the sketch where a later package is still at work. **Files.** The shared files, `tests/e2e/`, `docs/playtest.md`, `docs/how-to.md`.
+**Build.** Everything connected; sounds and hooks all called; the start of a visit without a stutter; offline after one visit; updates only while hidden; the sheet for the child test. The numbers of the budget for a real first day, in a test.
+**Done when.** A first and second day can be played at the live address, in Chromium and WebKit, with the network off after one visit. Closing at any moment and coming back loses nothing. Everything in architecture.md section 8, measured, with what is over it named. **The owner has the address and the sheet.** All films of this day in the report's conversation.
+
+## 4. The first week (wave 7 to 9)
+
+### FO Following and the album
+**Needs.** D1. **Files.** `src/app/{follow,album}.js`, `src/ui/album/`, its part of the play screen.
+**Build.** Walking along with somebody all day, with its book; trees that step aside; the camera; the album; back to a moment, also in the park as it was then, with a clear way home to today. Photos from an older set of rules.
+**Done when.** From a photo in a park that has changed since, the picture is the same as when it was taken, for 50 photos on random parks. Coming back changes nothing of today. Following survives a change of the plan: the same animal, one step at most.
+
+### RA Riding along
+**Needs.** CR, PK, V1. **Files.** `src/render/along/`, `src/app/along.js`, `tools/ride-room.mjs`.
+**Read.** architecture.md sections 6 and 8, research/pictures.md, `site/ride/` of the sketch, which works.
+**Build.** The ride of the sketch in small files, from the shapes of AR. Small plants and stalls joined for each block; shadows less often. Everything that moves in the park moves here too, the giants as well. Evening, lamps, rain, fireworks. Looking round. Sound with the speed. Getting off at any moment. Calm: seven views with a veil.
+**Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride. At most 80 drawings and 45,000 triangles in the middle, with shadows. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
+
+### FR The free island
+**Needs.** D1, H1. **Files.** `src/app/islands.js`, its part of H1's screen.
+**Build.** A second island for each park, without cart, bench or clouds; balloons off until they are turned on; changing between the two. **Done when.** Forty rides, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
+
+### GU Three regular guests
+**Needs.** D1, BH. **Files.** `src/core/wishes/`, `src/core/day/guests.js`, `src/app/guests.js`, `src/ui/guest/`, what they wear in `art/models/animals/`.
+**Read.** design.md section 8.
+**Build.** The shy rabbit, the mouse in the raincoat, the old mole, three wishes each. They come as visitors like everybody, and like certain things better. A wish is checked by the plan. A wave at the gate; a book; when it comes true a photo, and now and then a colour.
+**Done when.** Each of the nine wishes comes true in a park where a program tries to grant it within ten changes, in 20 parks out of 20, and is seldom true by itself (the report says how often). A guest never stands in the way of a test of DY.
+
+### BR Icon and name
+**Needs.** D1. **Files.** `tools/brand/`, `public/icons/`, the pictures of the install window and the README.
+**Build.** Three to five icons for the owner to choose from, with Pip, on a ground that no other Pip game has (taken: `#173f45 #8fd0c2 #353c82 #1d6f91 #c6e9fb #ffc53d`). The name in the letters of the series with something of its own. The tool from Burrow. **Done when.** The owner chose. Readable at 40 px and in grey. Everything made by one command.
+
+### D2 The first week
+**Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, T2, V2. **Files.** The shared files.
+**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest. Everything of the child test of D1 that is agreed.
+**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
+
+### PC Version 1 checked
+**Needs.** D2, BR. **Files.** Everything, with small repairs.
+**Build.** All budgets again on the real game, the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
+**Done when.** Version 1 of design.md section 12 is complete, and everything that is not is named. Then the coordinator and the owner decide on version 2.
+
+## 5. Versions 2 and 3 in outline
+
+The packages are written when version 1 has been played, with what it taught. **No area needs a change of the land, the save or the day's form:** a ride, thing, animal and giant are files with their name.
+
+| Version 2: beach and forest | Version 3: rocks and mountain |
+| --- | --- |
+| AB and AF: land, green and light of beach and forest, stalls in their own style | AK and AS: rocks and mountain on fixed terraces. **First a package for the terraces:** ground, shadow, walking, tapping |
+| Six rides, one package each: swing boat, octopus ride, water slide, frog tower, turtle ride, climbing nets. **Each needs its sheet first** | Six rides, one package each, with their sheets |
+| Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell |
+| Days: school trip, daredevils, shy mice, hungry bears. Courage. The green face | The cricket with a violin, and a parade |
+| Families who stay together, the lost cuddly toy | Twelve more regular guests |
+| Nine more regular guests, and more animals with their own walk | A splash, a loop and other pieces of track |
+| Tunnel and more for the coaster; riding along in wheel, boat and giants when children ask for it | **TR:** the other fourteen languages, all screens at four sizes |
+| V2 go live, with a check of memory: a second area may never be in memory whole beside the first | **FC:** final check. The privacy page and moving to `main` need the owner |
+
+**Moving to `main`,** once everything is finished: the workflow, the `github-pages` environment and `CLAUDE.md` then say `main` and pull requests, as in the other finished games.
+
+## 6. What only the owner can do
+
+| When | What | Until then |
+| --- | --- | --- |
+| M0 online | Open the measuring page on the oldest iPad, tap once, send back the text | Building goes on. Only GL's last step waits |
+| PK's first push | Look at two short films, or at the live page | Everybody goes on |
+| V1 | Look at rabbit and duck: do they look and walk right? | V2 and PP wait. Everything else goes on with the animals of the sketch |
+| PP | Which Pip: as in the other games, or the new fox of Burrow? | |
+| A2, MU | Listen to effects and music | Goes on, approved in advance |
+| D1 | Play day one with a child, on a real device, with the sheet | Everybody goes on. D2 works in what it shows |
+| RA | Take a ride | |
+| BR | Choose an icon | |
+| PC | The iPad once more; version 2 yes or no | |
+| The end | The privacy page, an address for crash reports, `main` | Crash reports have no address, so nothing is ever sent |
+
+## 7. If something slips
+
+- **The iPad is too slow:** the ladder in architecture.md section 5. Only when the last step but one does not help either does the owner decide about that device.
+- **The rasteriser in Node takes too long:** the browser bake. Nobody else notices.
+- **The owner has no time to look:** D1 goes online with the animals and Pip of the sketch. The yes for V1 and PP can come afterwards.
+- **BH's study is late:** version 1 goes without it. DY's rules are complete by themselves.
+- **A ride is late:** the ride of the sketch stays in its place. D1 needs only three.
+- **RA is late:** D2 goes without, and "ride along" follows the train from above, as in the sketch.
+- **Everything is late:** leave out, in this order: T2's less common things, two of the three guests, the bandstand, R6. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.

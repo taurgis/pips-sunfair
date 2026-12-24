@@ -1,0 +1,3 @@
+helpt nooit | blij gem 0 % | gebied 2 na dag 4 (5 attr, 76 bez); dag 5: 0/110; gebied 3 na dag 9 (11 attr, 178 bez); dag 10: 0/212; gebied 4 na dag 17 (20 attr, 331 bez); gebied 5 na dag 27 (31 attr, 420 bez); gebied 6 na dag 41 (41 attr, 420 bez) | kramen 0
+rustig | blij gem 85 % | gebied 2 na dag 2 (5 attr, 76 bez); gebied 3 na dag 4 (8 attr, 127 bez); dag 5: 95/161; gebied 4 na dag 9 (14 attr, 229 bez); dag 10: 236/263; gebied 5 na dag 14 (20 attr, 331 bez); gebied 6 na dag 19 (26 attr, 420 bez) | kramen 43
+vlot | blij gem 90 % | gebied 2 na dag 2 (6 attr, 93 bez); gebied 3 na dag 4 (11 attr, 178 bez); dag 5: 217/229; gebied 4 na dag 7 (18 attr, 297 bez); dag 10: 413/416; gebied 5 na dag 11 (27 attr, 420 bez); gebied 6 na dag 15 (36 attr, 420 bez) | kramen 53

@@ -1,0 +1,241 @@
+# Architecture
+
+A Vite app without a backend: plain ES modules, WebGL2 without a library, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-sunfair/`, built from `develop` until the game is finished. Three.js is a tool here: the models are made with it and turned into pictures, and none of it reaches a child's device.
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Finger["input/"] --> Game["app/game.js"]
+  Game -- Ask --> Park["core/park"]
+  Park -- DayInput --> Worker["worker/"]
+  Worker --> Day["core/day"]
+  Day -- DayPlan --> Game
+  Game --> View["render/park (draws the plan at tick t)"]
+  Art["art/ (tools only)"] -. baked pictures .-> Paint["render/gl"]
+  View --> Paint
+  Game --> Along["render/along (3D)"]
+  Game --> Ui["ui/"]
+  Game --> Audio["audio/"]
+  Game --> State["app/state (the save)"]
+```
+
+- **The park** is data with rules. A finger asks; the park does it or says why not.
+- **The day** is a pure function of the park. Out comes a plan: everybody's whole day. Nothing in the picture ever decides something.
+- **The picture** shows the plan at tick t. It has no memory, so turning the sun back costs the same as letting it go on.
+- What stands still is given to the graphics chip once. What moves is looked up in the plan.
+
+## 2. Contracts
+
+[`src/contracts.js`](../src/contracts.js), [`contracts/picture.js`](../src/contracts/picture.js) and [`contracts/screens.js`](../src/contracts/screens.js) hold the types and what each call means. They were there before any code. `npm run typecheck` checks them and every file that names them. Changing them is a small commit of its own ([plan.md](plan.md), "Shared files").
+
+| Module | Interface |
+| --- | --- |
+| `shared/catalog/` | One file for each ride and thing: `RideSpec`, `ThingSpec`. `index.js` gathers them. Facts only |
+| `shared/{iso,clock,palette,animals}.js` | Tiles to pixels and back, ticks to hours, the colours and the rows of paint, the kinds of visitors |
+| `shared/{pace,play-time,settings}.js` | As in the other Pip games |
+| `core/world/index.js` | `worldOf(name)` → `World`: the fixed land |
+| `core/park/index.js` | `createPark(state?)` → `Park`; `packPark(state)`, `readPark(text)` |
+| `core/day/index.js` | `planDay(input)` → a maker with `step()`, `end()` and `result()` → `DayPlan`; `pack`, `unpack` |
+| `core/coaster/index.js` | `trackOf(line, park)` → `Track`: points, height, bank, speed, supports, `low`; `trainAt(track, k)` |
+| `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)` |
+| `worker/index.js` | `createDayMaker()` → `DayMaker`: in a worker, or in small steps on the page |
+| `render/gl/index.js` | `createPainter(canvas)` → `Painter` |
+| `render/sky/index.js` | `lightAt(t, kind)` → `Light`; rain, puddles, fireworks |
+| `render/{land,crowd,rides,track,giants,pip}/` | What each puts in the picture. Rides: one `RideShow` for each kind |
+| `render/park/index.js` | `createParkView(painter)` → `ParkView` |
+| `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody gets on |
+| `ui/play/index.js`, `ui/{home,album,settings}/index.js` | `createPlayUi`, `createHome`, `createAlbum`, `createSettings` |
+| `ui/play/coach.js` | What Pip says and where he points |
+| `input/index.js` | `createFingers(canvas, callbacks)` → `Fingers` |
+| `audio/index.js` | `createAudio()` → `Audio` |
+| `platform/`, `app/state.js`, `i18n/index.js` | As in Pip's Burrow |
+
+**A ride is a set of files with its name** and one line in each index: `shared/catalog/rides/<kind>.js` (facts), `art/models/rides/<kind>.js` (shape), `art/baked/<set>/<kind>*` (pictures), `render/rides/<kind>.js` (movement), `audio/voices/<kind>.js` (its voice) and `ui/names/<kind>.js` (its name in words). The same for a thing, an animal and a giant. Nothing else knows it. So two packages that add something never edit the same line but one in an index.
+
+## 3. The day
+
+The heart of the game, in `core/day/`. A first version that passes its check is in [`reference/day/`](reference/day/README.md); why it is built this way: [research/day.md](research/day.md).
+
+**Time.** 1200 ticks. A body walks one quarter tile a tick. A quarter tile, a place in a line, a seat, a spot at a stall and a place on a bench hold **one body at a time, and are reserved** before somebody goes there. That is why nobody can walk through anybody: it does not depend on the picture.
+
+**Decisions are taken in order of time.** Everything that decides (a visitor, a friend, a ride that lets the next ones on) is an event with a tick. A heap gives the earliest one, and at the same tick the lowest number. **Who decides at tick t may only read what is there at t, and what was settled by events before it.** So:
+- Something put down at t with `opens: t` cannot change anything up to t. In the reference, a ride put down at 13:00 moved nobody at or before that moment in any of 12 parks. In the first sketch, that took one visitor after the other, 38 to 78 of 100 stood somewhere else at that very moment.
+- No rule may look ahead: not at a stall that opens later, not at a wish, not at the end of the day.
+- The number of visitors of a day is settled in the morning. A ride put down later brings more of them, who arrive after it.
+
+**The line is a real line.** A visitor who chooses a ride reserves a place in its yard, not a seat. Who comes first gets on first. The ride is an event of its own: each round it takes the first ones in the line, and the others move up. A full yard means choosing something else. (Measured: booking seats ahead let visitors overtake each other up to once a day each. A real line has none of that, and waiting falls from about 59 to 40 ticks.)
+
+**Choosing goes by short rules in a fixed order,** not by a sum of points. Each walk carries its one reason (`why`), and that is the picture above the head. Later kinds of days, wishes and families add rules, not weights.
+
+**Paths open and close during a day** (`opens`, `until`). A way is searched over the tiles that are there at the moment of deciding. When a tile goes, whoever still had to cross it decides again from where it stands; everybody else keeps their way.
+
+**No function that differs between devices.** Only `+ - * /`, comparisons, `Math.floor`, `Math.sqrt`, `Math.abs`, `Math.min` and `Math.max`, and whole numbers. `Math.sin`, `Math.cos`, `Math.pow`, `Math.exp`, `Math.hypot` and `**` may give another last digit in another browser, and then a photo leads to another day. A lint rule refuses them in `core/`. What a coaster means for the day is worked out once and saved as whole numbers.
+
+**`Math.random()` does not exist** in `core/`: `rnd(a, b, c)` of the reference gives a fixed number for a visitor, a question and a day.
+
+**Working it out.** In a worker, in about 0.1 s for 420 visitors on the build machine. The result is packed in typed arrays and handed over without a copy. Where a worker is not possible it runs in steps of at most 4 ms a frame. The old plan stays on the screen until the new one is there; up to the present tick they are the same, so nobody sees the change. A newer question makes an older one void.
+
+**Order of the parts,** each a file under 400 lines: `plan.js` (the heap), `lanes.js` (what is reserved), `fields.js` (how far to every goal), `walk.js`, `line.js`, `choose.js` (the rules), `needs/<need>.js`, `weather.js`, `friends.js`, `where.js` (where somebody is between two ticks), `balloons.js`, `score.js`, `pack.js`.
+
+**What is checked, for every park the tests know,** and never loosened:
+
+| | Limit |
+| --- | --- |
+| Two bodies in one place at one tick | 0 |
+| Two visitors closer than their bodies, 4 times a tick, everywhere, lines and yards too | 0 |
+| A visitor inside a ride, giant, stall, tree, support or low track, with the real outlines | 0 |
+| Anybody moved at or before a change: something put down, moved or taken away, at any tick | 0 |
+| Somebody further than one step from where they were a tick before | 0 |
+| Overtaking in a line | 0 |
+| The same input twice, and in Node, Chromium and WebKit | the same, byte for byte |
+
+`npm run clip` measures the first five on full parks, on hundreds of parks thrown together, and on parks with changes during the day. `npm test` does a small part of it.
+
+## 4. From a model to a picture
+
+One source for the park and for the ride: `art/models/<...>.js`, made with Three.js shapes. `npm run bake` turns it into files in `art/baked/`, which are in the repository. A build only packs them. **Models are finished from all sides, below and inside too.**
+
+1. **The view.** Straight lines, no vanishing point, 30 degrees from above, from the south. A tile is 64 pixels wide and 32 high. Three sizes: 64, 32 and 16 pixels a tile. 4 by 4 samples a pixel, then one flat colour and an ink line of one pixel.
+2. **One picture, three channels, no alpha** (`BakedModel` in the contract). Red is the number of a colour, green how it takes light, blue how far to the front it is. The sketch had two pictures with four channels. This holds the same in half the memory and half the download, and paint is only another row of the palette. Measured on the pictures of the sketch: 80.8 to 40.4 MB, and 5.8 to 3.7 MB of files ([research/pictures.md](research/pictures.md)).
+3. **What moves is baked apart from what stands still.** A train, a boat, a gondola and a coaster car keep their shape: baked once in 16 directions, and moved over a still picture. Whole rounds as pictures cost more and move in jerks.
+4. **Rides are baked empty,** with a point and a direction for every seat. The real visitors from the line are drawn there. So the animal that a child follows really sits in the swan.
+5. **Shadows** of small things are made by leaning the picture over; large things have 13 baked ones, one for each place of the sun.
+6. **The ride's shapes:** the same models, simplified, with the same numbers of colours, in `<name>.shape.bin`.
+7. **`source`** in the JSON is a number made from the shapes. `npm run bake -- --check` finds a picture that is out of date, and CI runs it.
+8. **Its own files for each model.** Sheets are packed when building (`tools/pack/`), one for each set, so two packages never touch the same picture. The sets: `common` (paths, stalls, green, Pip), `visitors`, `meadow`, `garden`, `coaster`, one for each giant asleep and one awake, later one for each area.
+
+The bake has to give the same bytes on every machine. The first choice is a small rasteriser of our own in Node: flat colours, straight view, triangles only, so it is little work and CI can check it. If that fails, the browser bake of the sketch ([`reference/park/bake/`](reference/park/README.md)), and then CI checks only `source`.
+
+## 5. Drawing
+
+`render/gl/` in WebGL2. The sketch does this already ([`reference/park/site/js/draw.js`](reference/park/README.md)); its look is what the owner chose, so **a new version is compared with it, picture by picture.**
+
+| Step | What |
+| --- | --- |
+| 1. Shadows | Into a picture of their own. Leaned pictures and baked ones |
+| 2. Lamps | In the evening, at a quarter of the size |
+| 3. Land | One drawing: ground, sea, paths, with shadow |
+| 4. Floors, tracks, then everything that stands | Each picture knows for each of its pixels how far to the front it is, so nothing is sorted |
+| 5. Enlarged | The park is drawn at the size of its pixels and then enlarged, so a sharp screen costs no more |
+
+- Light: the sun in three steps on 256 directions, from a small table that is made new for each frame.
+- The island is 16 blocks of 16 by 16 tiles. A block out of view is not drawn.
+- A set is loaded when its area comes into view and dropped when memory is needed. Never two giants awake at the same time in memory on a small device.
+- When the graphics context is lost, everything is loaded again and the day goes on.
+
+**What we do when the oldest iPad cannot follow.** M0 measures each step apart. Only `render/gl/` changes, the contract stays. In this order, and only as far as needed:
+
+| Too slow is | Then |
+| --- | --- |
+| Everything, a little | A steady 30 pictures a second; the 32-pixel size from a closer zoom on (1.4 to 0.8 million pixels) |
+| The land | Drawn once for each block into a picture, and again only when the light changes a step |
+| The shadows | At half size, and renewed ten times a second |
+| Depth for each pixel | Depth for each picture, with things cut in two where somebody walks behind them. The last resort: it touches the models |
+| The ride | 384 by 288 pixels, half the triangles, shadows renewed once a second |
+| Memory | The largest size only for what is in view; fewer frames for giants |
+
+If all of that is not enough on an iPad Air 2, the owner decides whether that device stays the floor.
+
+## 6. Riding along, and the save
+
+**Riding along** (`render/along/`, from [`reference/park/site/ride/`](reference/park/README.md)). The same WebGL2, other shaders: real perspective, drawn at the pixel size of the park. The coaster's own track, the visitors where the plan puts them, the light of that moment. One camera goes from the slanted picture to the seat without a cut, and back at any moment. The picture never tilts. The pixel park is not drawn meanwhile. Code and shapes are loaded when a train is followed, and dropped afterwards. Small plants and stalls are joined for each block of land, or there are far too many drawings.
+
+**The save.** Key `pip-sunfair.v1`, with `pip-sunfair.v1.backup`. The types are in `contracts/screens.js`.
+- **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved.
+- **All Pip games share about 5 MB** on `taurgis.github.io`. The whole save of this game stays under 300 KB, with a test.
+- **Photos** (320 by 240) lie in IndexedDB, in `platform/pictures.js`. A photo without its picture still leads to its moment.
+- One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow.
+- A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
+
+## 7. Folders and import rules
+
+```text
+src/contracts.js, contracts/   the types
+src/main.js                    under 200 lines: makes the parts and connects them
+src/app/                       game, sun, building, evening, follow, state, menus, loop, warm-up
+src/core/{world,park,day,coaster,wishes}/
+src/worker/                    the day in a thread of its own
+src/shared/                    facts that more than one part needs
+src/render/{gl,sky,land,crowd,rides,track,giants,pip,park,along}/
+src/input/  src/audio/  src/platform/  src/i18n/
+src/ui/{base,names,play,home,album,settings,prompts}/
+art/models/  art/baked/        models (Three.js) and their pictures
+measure/                       the page that measures a device
+tools/                         bake, pack, clip, days, film, brand, licences, lint rules, meters
+docs/reference/                the sketch with the ride, the time-ordered day, the tunes
+```
+
+Checked by a test from A0:
+- `core/` imports only itself and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `shared/` and `worker/` use no DOM, no WebGL and no `Math.random()`; `core/` none of the functions of section 3.
+- `render/`, `audio/`, `platform/` and `input/` may use those and `contracts.js`, not each other. Inside `render/`: `park/` and `along/` may use the others, and all may use `gl/` and `sky/`.
+- A folder in `ui/` may use itself, `ui/base/`, `ui/names/`, `i18n/`, `shared/` and `contracts.js`.
+- Only `main.js` and `app/` import everything. Nothing in `src/` imports `art/models/` or Three.js.
+- Only `platform/store.js` touches `localStorage`, only `platform/pictures.js` IndexedDB. Nobody clears either.
+- No file in `src/`, `art/models/` or `tools/` is longer than 400 lines, and no line longer than 160 characters. The sketch has lines of a thousand; do not copy that.
+
+**Messages.** Each feature has one `messages.js` with one block per language. **Styles.** Each feature has its own CSS file. **Browser tests** find buttons through `data-key`.
+
+## 8. Budgets
+
+The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measured in a browser slowed down six times, with 420 visitors; its graphics chip says nothing about an iPad.
+
+| What | Limit | Sketch |
+| --- | --- | --- |
+| Pictures a second | at least 30 | not measured |
+| Work for one frame | 4 ms on average, never over 16 | 0.4 to 1 ms, slowest 15 |
+| Drawings in the park | 80 | 53 to 72 |
+| Picture memory, everything counted | **100 MB**, 70 on a phone | 112 MB |
+| A new day | 0.5 s, no frame over 50 ms | 0.41 s, slowest 71 ms |
+| Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 |
+| Drawings riding along, with shadows | 80 | 42 to 106, at most 196 |
+| First download | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
+
+How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, the pictures that are drawn into 25, the ride 10 (instead of an area). That is 77, and leaves room for the next areas. Each package counts what it adds; a test adds it all up and refuses more than its share.
+
+**No step blocks for more than 50 ms.** Loading a set goes in pieces of at most 1024 by 512 pixels a frame. Shader programs are made behind the start screen.
+
+**Tests with a time limit** count processor time (`process.cpuUsage`), not the clock, and only on a local machine. A busy machine once made a good test fail in an earlier game, and then threads skipped the hook.
+
+## 9. Where code comes from
+
+**A0 copies [Pip's Burrow](https://github.com/taurgis/pips-burrow)** at the newest commit of `develop`, or of `main` once that game is finished. Write the commit in the report. Read that repository, never push to it.
+
+| From Burrow | Use |
+| --- | --- |
+| Settings of all tools, workflow, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The hook is another one (`CLAUDE.md`) |
+| `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/{pace,play-time,settings}.js` | As it is. Names, save key, manifest and colours change |
+| `src/audio/` | The engine as it is; other tunes, voices and effects |
+| `src/app/{state,merge-saves,preferences,play-time,menus,loop,crash,guard,recovery,startup-error}.js` | The form |
+| `src/render/`, `src/core/`, `src/levels/`, `src/input/` | **Not.** Another way of drawing and another game. Its animals and the new Pip are worth looking at for shape and movement (`src/render/{figures,pip}/`, `docs/research/animals.md`) |
+
+| From the sketch in `docs/reference/` | Taken over or written new |
+| --- | --- |
+| `park/bake/` (models, elephant, kit) | **Taken over** as a start for every model, one file each. Then each ride package improves its own by its sheet |
+| `draw.js`: the steps, the shaders of land, light and shadow | **Taken over,** split up, with the new picture format. This is the look that was chosen |
+| `world.js`: the island | **Taken over** as data. Ids and numbers of hearts of version 1 may not change any more after D1 |
+| `park.js`: finding a place, ways that grow, yards | **Rewritten** from its rules: other data, changes in time, undo |
+| `big-rules.js`, `crowd.js`: the day | **Rewritten** on [`reference/day/`](reference/day/README.md) and the design of guests and staff. Its lanes of quarter tiles stay |
+| `coaster.js`, `rail-room.js` | **Rewritten** by the rules of [rides/coaster.md](rides/coaster.md). Going round what stands there stays |
+| `play.js`, `ui.js`, `sound.js` | **Not.** Everything in one file, texts in Dutch in the code. A picture of what it should feel like |
+| `follow.js`, `album.js`, `giants.js` | The ideas; written new in small files |
+| `site/ride/`: riding along | **Taken over,** split up, with fewer drawings and the giants alive |
+
+The reference is code to read, not to import. Lint, types and dead code skip `docs/`.
+
+## 10. Traps already found
+
+- **Everybody needs a yard.** Without one, visitors stood inside things in 18 of 100 looks; with one never in the full park.
+- **Alpha and colour.** A browser may change colours of see-through pixels while loading a picture. The new format has no alpha. `colorSpaceConversion: 'none'` and `premultiplyAlpha: 'none'` all the same. M0 reads a picture back and compares it.
+- **iOS counts memory for the whole page** and closes it without a word. Measure everything that is made, the pictures that are drawn into as well, and free it.
+- **Many instances were slow** in iOS 14 and repaired in iOS 15 ([WebKit 218949](https://bugs.webkit.org/show_bug.cgi?id=218949)). `gl_VertexID` works in WebGL2.
+- **`OffscreenCanvas` and `import` in a worker** are not in Safari 15 in every form. The worker is one plain file, made by the build, without modules at run time.
+- **A module worker and Vite:** `worker.format: 'iife'`. The service worker has to keep it for offline use.
+- **A photo with an old park** plays the day of that park. The rules of the day carry a number (`RULES`); a photo from other rules keeps its picture and says kindly that the day looked a little different then.
+- **Pan and zoom on iOS:** `touch-action: none` on the canvas, no long-press menu, and a swipe from the edge of an iPhone is the browser's "back".
+- **Shared origin.** Never `localStorage.clear()`, never delete a database that is not ours.
+- **Manifest.** `id: '/pips-sunfair/'`, `start_url` and `scope` relative.
+- **Updates** only while the app is hidden with no dialog open, or when someone taps Update on the start screen.
+- **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
+- **Buttons in Safari before 26** do not stretch what is in them. **iOS 15 has no lookbehind.** Speech must start inside the tap. The audio context can hang. All of that is repaired in Burrow: take it as it is.
+- **Crash reports** stay out of a build without `VITE_SENTRY_DSN`, and that address is not set before there is a privacy page.
