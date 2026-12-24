@@ -20,7 +20,7 @@ A flower that is awake at night, when all the others sleep. She closes, it goes 
 |---|---|---|
 | Turntable | 18 m | 3.7 tiles (4.4 m) |
 | Bud | | 3.9 wide, 2.6 high |
-| Petals | 10 m | ten, 2.85 long; open **at most 8 from tip to tip, so never past the lot** (9.3 in the sketch and the drawing: there they would touch a coaster or a tree of the neighbour). Open them less wide, more like a bowl |
+| Petals | 10 m | ten, 2.85 long; open **at most 8 from tip to tip, so never past the lot** (9.3 in the sketch and the drawing: there they would touch a coaster or a tree of the neighbour). Try two ways: petals as low as in the sketch with only the last piece curled down over the edge, which hides neither the riders nor the sky; or all of them less wide, like a bowl. The first is the wish. Over the yard and the way in, a tip stays above the tallest ears |
 | Seats | 108 | 18: six leaves with three |
 | Lot | | 8 x 8 with the flower in the middle. The yard for 27 lies in front, under petals that hang above head height |
 
