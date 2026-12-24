@@ -15,6 +15,9 @@ const PICKED = 2;
 /** Rides that may stand in the park at once, with room to spare. */
 const POOLS = 64;
 
+/** The tick at which something goes; what stays to the end of the day (tick 1200) never does. */
+export const lasting = (to) => ((to ?? 1200) >= 1200 ? 1201 : to);
+
 /** The round of a ride that is going on at tick t, or -1. */
 function roundAt(rounds, t) {
   let low = 0;
@@ -77,7 +80,8 @@ export function createRideDrawing(painter, models) {
       stands.set(ride.id, {
         ride, spec, rounds,
         riders: rounds.map((round) => round.seats.reduce((n, visitor) => n + (visitor >= 0 ? 1 : 0), 0)),
-        from: there?.[0] ?? ride.opens, to: there?.[1] ?? ride.until ?? 1200,
+        // What stands till the end of the day is still there at its last tick, under the evening card.
+        from: there?.[0] ?? ride.opens, to: lasting(there?.[1] ?? ride.until),
         x: ride.x + spec.cx, y: ride.y + spec.cy, how: 0, paint: ride.paint ?? 0,
         // How far the feet of its riders have gone.
         feet: createFeet(),

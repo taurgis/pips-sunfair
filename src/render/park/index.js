@@ -17,7 +17,7 @@ import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
 import { createHit } from './hit.js';
 import { createModels } from './models.js';
-import { createRideDrawing } from './rides.js';
+import { createRideDrawing, lasting } from './rides.js';
 import { createStalls } from './stalls.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
@@ -106,7 +106,7 @@ export function createParkView(painter, { sound } = {}) {
       const spec = THINGS[thing.kind];
       if (!spec) continue;
       const known = plan?.stands && plan.input.things.some((other) => other.id === thing.id) ? plan.stands(thing.id) : null;
-      const [from, to] = [known?.[0] ?? thing.opens, known?.[1] ?? thing.until ?? 1200];
+      const [from, to] = [known?.[0] ?? thing.opens, lasting(known?.[1] ?? thing.until)];
       stalls.add(thing, from, to);
       // A bin chews: it is drawn anew on every frame (stalls.js).
       if (thing.kind === 'bin') continue;

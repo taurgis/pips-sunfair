@@ -233,3 +233,20 @@ test('on a ride too no distance is no step, and the steps keep pace with the gro
   assert.ok(stood > 100 && walked > 1000, `${stood} moments of standing, ${walked} of walking`);
   assert.ok(Math.abs(trod / ground - 1) < 0.05, `the feet went ${trod.toFixed(1)} tiles over ${ground.toFixed(1)}`);
 });
+
+test('at the last tick of the day everything still stands', () => {
+  const stalls = createStalls(/** @type {any} */ (painter));
+  stalls.show(plan);
+  const standing = (t) => {
+    painter.clear();
+    rides.put(t, true);
+    rides.flush();
+    stalls.put(t, 0, true, false);
+    return new Set(painter.puts.map((put) => `${put.model} ${Math.round(put.x * 4)} ${Math.round(put.y * 4)}`)
+      .filter((name) => !name.startsWith('friend-')));
+  };
+  const before = standing(1190);
+  const last = standing(1200);
+  for (const ride of park.state.rides) assert.ok([...last].some((name) => name.startsWith(`${ride.kind} `)), `${ride.kind} is gone`);
+  assert.ok(last.size >= before.size * 0.8, `${last.size} of ${before.size} are left`);
+});

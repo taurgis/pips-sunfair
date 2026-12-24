@@ -274,13 +274,14 @@ export function createStallShow(plan, paintOf = () => 0) {
      */
     draw(painter, t, { seconds = 0, calm = false, sfx = /** @type {((name: string) => void)|null} */ (null) } = {}) {
       for (const stall of stalls) {
-        if (t < stall.from || t >= stall.to) continue;
+        // What stands till the end of the day is still there at its last tick.
+      if (t < stall.from || (t >= stall.to && stall.to < T)) continue;
         const serve = drawStall(painter, stall, t, seconds, calm);
         if (sfx) listen(stall, serve, t, sfx);
       }
       // a friend whose stall has gone walks home
       for (const stall of stalls) {
-        if ((t >= stall.from && t < stall.to) || !stall.friend || t < stall.to) continue;
+        if (!stall.friend || stall.to >= T || t < stall.to) continue;
         const at = friendAt(stall, t);
         if (at) drawFriend(painter, stall, at, undefined, t, calm);
       }
