@@ -51,7 +51,7 @@ export function createTexture(gl, width, height, format, smooth = false) {
 }
 
 /** Bytes a pixel of the formats used here. RGB takes four on a graphics chip. */
-const bytesPerPixel = (gl, format) => (format === gl.R8 ? 1 : format === gl.RGBA32F ? 16 : 4);
+const bytesPerPixel = (gl, format) => (format === gl.R8 ? 1 : format === gl.RG8 ? 2 : format === gl.RGBA32F ? 16 : 4);
 
 /**
  * A picture that is drawn into, with a depth of its own when asked for; `depth` 16 takes half the room.

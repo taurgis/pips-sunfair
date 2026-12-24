@@ -18,14 +18,27 @@ const FIND = `
 /** What sways leans over by so much of its height at most, in the wind; rows below its foot stay. */
 const SWAY = 0.028;
 
+/**
+ * How much of the light reaches who stands with their feet at `foot`, a pixel of the drawn picture. It reads the second
+ * layer of the shade, where only what stands still and is large lies: a shadow that moves with a step, their own or a
+ * neighbour's, would make them flicker. Nine places of a ring, so that a shadow's edge passes them one after another and
+ * they fade into it over a few steps.
+ */
+const UNDER = `const vec2 RING[9] = vec2[9](vec2(0.0), vec2(12.0, 0.0), vec2(8.5, 4.2), vec2(0.0, 6.0), vec2(-8.5, 4.2),
+  vec2(-12.0, 0.0), vec2(-8.5, -4.2), vec2(0.0, -6.0), vec2(8.5, -4.2));
+float lightUnder(vec2 foot){ float dark = 0.0;
+  for (int i = 0; i < 9; i++) { vec2 p = foot + RING[i] * uScale;
+    dark += texelFetch(uShade, ivec2(clamp(vec2(p.x, uCam.w - 1.0 - p.y - 7.0 * uScale), vec2(0.0), uCam.zw - 1.0)), 0).g; }
+  return 1.0 - dark / 9.0; }`;
+
 const STANDING = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect, uShade; uniform int uLv, uGroup; uniform float uTime;
+${UNDER}
 out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int vRow; flat out float vNear; flat out float vShade; flat out vec2 vCap;
 void main(){ ${FIND}
   vec2 c = corner(); vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
   vPage = page; vCap = vec2(r.y, uLv == 0 ? 1.0 : 0.5);
   vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
-  vShade = (vHow & ${HOW.shaded}) != 0
-    ? 1.0 - texelFetch(uShade, ivec2(clamp(vec2(foot.x, uCam.w - 1.0 - foot.y - 7.0 * uScale), vec2(0.0), uCam.zw - 1.0)), 0).r : 1.0;
+  vShade = (vHow & ${HOW.shaded}) != 0 ? lightUnder(foot) : 1.0;
   if ((vHow & ${HOW.sways}) != 0) {
     float wind = sin(uTime * 1.7 + aPos.x * 0.7 + aPos.z * 0.5) * 0.7 + sin(uTime * 2.9 + aPos.x * 1.9) * 0.3;
     p.x += wind * ${SWAY} * max(0.0, a.y - c.y * r.w);

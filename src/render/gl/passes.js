@@ -70,7 +70,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     const quarter = () => createTarget(gl, w >> 2, h >> 2, { smooth: true });
     targets = {
       world: createTarget(gl, w, h, { depth: true, smooth: true }),
-      shade: createTarget(gl, w, h, { format: gl.R8 }),
+      shade: createTarget(gl, w, h, { format: gl.RG8 }),
       glow: quarter(),
       halo: [quarter(), quarter()],
     };
@@ -164,18 +164,25 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (Math.max(0, 1 - light.night * 1.1) * (1 - 0.8 * rain) <= 0.08) return;
+      // Two layers: all shade for the ground, and in the second only what stands still and is large, for who walks
+      // about (sprite-shaders.js). What is small or moves writes the first only.
+      const stillToo = (on) => gl.colorMask(true, on, true, true);
+      stillToo(false);
       let u = use('lean');
       bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
       gl.uniform2f(u.uLean, ((sx - sz) * 32) / HEIGHT_PX, ((sx + sz) * 16) / HEIGHT_PX);
       pictures(u, sheets.colour, layers.of('main'));
+      stillToo(true);
       u = use('cast');
       bindTo(u.uCast, UNIT.rect, sheets.tables.cast);
       gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
       pictures(u, sheets.shade, layers.of('cast'));
       if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
       if (live.pictured) {
+        stillToo(false);
         stats.calls += live.shadows(use('liveShadow'), sx, sz);
         binder.forget();
+        stillToo(true);
       }
     }
 
