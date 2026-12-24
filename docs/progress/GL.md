@@ -1,8 +1,8 @@
 # GL Drawing
 
 Status: done, with three lines not met as written: our own work for a standing park, one outline of baked against live,
-and the comparison with the sketch once others had redrawn the models. Step 5 (what the iPad asks for) waits for an
-answer from a real iPad.
+and the comparison with the sketch once others had redrawn the models. Of step 5 (what the iPad asks for) one of the
+two first things is done.
 
 `src/render/gl/` is the painter of the contract, in WebGL2 without a library: still blocks, moving pictures, floors,
 shadows, lamps, rows of paint, three sizes and qualities, sets brought in pieces, and what moves on a ride drawn live from
@@ -31,6 +31,24 @@ All numbers are from the build machine, which has no graphics chip.
 - **Twelve rides with riders: 4 drawings and at most 1.5 ms.** 4 drawings more, and 1.0 to 1.2 ms more.
 - **At most 25 pixels of a ride of 8,000 flicker.** 21 on a ride of 8,800 pixels (the carousel at zoom 0.5, 240 frames
   at 60 a second, a pixel that changes and changes back). At zoom 1: 81 of 57,000.
+
+## A speed round over the whole drawing
+
+PK's way of measuring (420 visitors, 1024x768, six times slower, software graphics); others added to the game in between.
+
+| | computing a frame | thrown away a frame |
+| --- | --- | --- |
+| the day runs, before and after | 19.8 and 11.5 ms | 400 and 169 KB |
+| the sun dragged, before and after | 22.6 and 11.9 ms | 617 and 215 KB |
+
+- What is far outside the view is not worked out (`render/park/view.js`), walks on rides are kept, and lists, colours
+  and shapes are no longer made anew in every frame. 194 pictures of two parks, before and after: the same pixel for pixel.
+- **Still over PK's 4 ms.** What is left is spread: where everybody is (`core/day/where.js`, about 2 ms), the sleeping
+  elephant's rig (about 1 ms and a quarter of what is thrown away), the sun's arc, and many small parts.
+- **The rides' small picture** was at most 1024 high, so a park of some twenty rides and more lost the moving parts of
+  the last ones. It is now as large as the rides in view need (`gl/live-cells.js`). The fullest free island (40 rides,
+  three trains, a coaster, a feast) up to 2560x1440 loses none, also with the limit of an old iPad. It takes more
+  picture memory then: up to 1024 x 1350 for the small picture at 1024x768, and four times that for its samples.
 
 ## The lessons
 
@@ -61,7 +79,9 @@ All numbers are from the build machine, which has no graphics chip.
 - **Far rides are not renewed less often** (step 4): every ride is drawn again each frame.
 - **Holes for what stands in the way** (step 3): there is only the bit that draws a thing half away (`sheer`), which the
   caller sets.
-- **Step 5,** what the iPad asks for, down the ladder: after the answer of M0's page on the oldest iPad.
+- **Step 5,** what the iPad asks for: only the used part of the small picture is brought down to one pixel. Not done: the
+  live shadows ten times a second. They are drawn into the same picture as all other shadows, so it needs a picture of
+  their own, and a shadow that lags its ride would be seen.
 
 ## Changes needed in others' files
 
