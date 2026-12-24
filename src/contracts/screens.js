@@ -18,13 +18,16 @@
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
  *   buttons(shown: string[]): void, running(on: boolean): void,
  *   evening(card: EveningCard|null): void,
- *   guest(card: { n: number, name?: string, book: string[], done: number, now: Line }|null): void, dispose(): void,
+ *   guest(card: {
+ *     n: number, name?: string, animal?: import('../contracts.js').Animal, wears?: Line, book: string[], done: number, now: Line,
+ *   }|null): void, dispose(): void,
  * }} PlayUi
  */
 /**
  * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
  * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'photo', 'album', 'along', and for the
- * tabs that come later 'tab-green', 'tab-path' and 'tab-track'.
+ * tabs that come later 'tab-green', 'tab-path' and 'tab-track'. A visitor's card says `name`; without it the `animal` and
+ * what it `wears`, as words such as "with the red cap".
  */
 /** `next`: the area under the thinnest cloud, and how many hearts are left. `opens`: the one that opens tonight. */
 /**
