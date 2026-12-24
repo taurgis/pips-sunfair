@@ -92,7 +92,7 @@ its lot. Use colours with a role, or the theme cannot colour it. A new animal ne
 
 - **TH3:** the rows and strings in the ride along.
 - **CR:** the rails and supports of a coaster keep their own colours; give them the colour roles or a row.
-- **TN1 and TN2:** the lamps of the train are not dressed; a `front` or `top` point on the kettle and baskets would do it.
+- **TN1 and TN2:** the lamps of the train are not dressed; a `front` or `top` point on the kettle and baskets would do it (TN2 did it: the train is dressed).
 - **SC, MF, R2 to R6:** look at your ride dressed once; it needs no line if it has `rim`, `foot` and role colours.
 
 ## Also for the other Pip games
