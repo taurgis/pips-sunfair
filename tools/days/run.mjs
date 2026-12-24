@@ -1,7 +1,8 @@
 /**
  * @file `npm run days`: parks played by a program. It puts down rides, then does what a patient child does:
  * looks at the largest balloon, puts the right thing near it, and keeps it when that helps. It prints how
- * many are happy, how long they wait, how often they ride and the hearts of the day.
+ * many are happy, how long they wait, how often they ride and the hearts of the day. `-- --gifts` also builds
+ * with the rides that are a gift, one on an island.
  */
 import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
@@ -12,7 +13,7 @@ import { createPark, newState } from '../../src/core/park/index.js';
 import { rnd } from '../../src/core/day/rnd.js';
 import { RIDES } from '../../src/shared/catalog/index.js';
 
-const KINDS = Object.keys(RIDES).filter((kind) => !RIDES[kind].giant && kind !== 'coaster');
+const KINDS = Object.keys(RIDES).filter((kind) => !RIDES[kind].giant && kind !== 'coaster' && (process.argv.includes('--gifts') || !RIDES[kind].once));
 /** What helps against what somebody misses. */
 const FIX = { hungry: ['icecream', 'chips'], thirsty: ['drinks'], toilet: ['toilet'], paper: ['bin'], hot: ['tree'], wet: ['shelter'], waiting: ['bench'] };
 const TRIES = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3]];
@@ -118,7 +119,7 @@ const rows = SIZES.flatMap((rides) => DAYS.map((day) => [rides, ...day]));
 
 /* One park in a process of its own, as many at a time as there are cores. `npm run days -- 3` plays the fourth alone. */
 const asked = process.argv[2];
-if (asked !== undefined) console.log(row(...rows[Number(asked)]));
+if (asked !== undefined && asked !== '--gifts') console.log(row(...rows[Number(asked)]));
 else {
   const run = promisify(execFile);
   const lines = rows.map(() => null);
@@ -127,7 +128,7 @@ else {
   const work = async () => {
     while (next < rows.length) {
       const i = next++;
-      lines[i] = (await run(process.execPath, [fileURLToPath(import.meta.url), String(i)])).stdout.trimEnd();
+      lines[i] = (await run(process.execPath, [fileURLToPath(import.meta.url), String(i), ...process.argv.slice(2)])).stdout.trimEnd();
       while (lines[printed]) console.log(lines[printed++]);
     }
   };
