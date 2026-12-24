@@ -169,8 +169,10 @@
  * on keeps the colours of cap and scarf. So does what a rider wears for a theme, a part of its own at the `head` of the shape. `on`: the place in
  * the list of the part that it sits on, so that both move by the same whole pixels. `joins`: the place in the list of the part that
  * it is one piece with, such as the pieces of a petal or a trunk: no ink line where the two meet. Name the first piece in all others.
+ * `hang`: where a theme may hang things on this part, `[x, ahead, height]` in its own numbers: rows for strings, and tops.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
- *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number }} RidePart
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number,
+ *   hang?: Readonly<{ rim?: readonly (readonly (readonly number[])[])[], top?: readonly (readonly number[])[] }> }} RidePart
  */
 /**
  * How one kind of ride looks at a moment (render/rides/<kind>.js, made with render/rides/form.js). It follows from the
