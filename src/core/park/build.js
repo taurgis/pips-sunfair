@@ -20,6 +20,8 @@ export const no = (why) => /** @type {const} */ ({ ok: false, why: /** @type {Re
 function cartSays(draft, kind) {
   if (!draft.known.includes(kind)) return no('clouds');
   if (draft.island === 'home' && draft.cart <= 0) return no('cart-empty');
+  // A ride that stands there once does not come a second time.
+  if (RIDES[kind].once && liveRides(draft).some((ride) => ride.kind === kind)) return no('no-room');
   return liveRides(draft).length >= MOST_RIDES ? no('no-room') : null;
 }
 

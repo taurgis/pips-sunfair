@@ -161,6 +161,20 @@ test('the morning: a day more, two rides on the cart, the rails on day two, and 
   assert.equal(park.state.crowd, undefined);
 });
 
+test('a ride that stands there once does not come a second time', () => {
+  // No ride of version 1 is one, so the carousel stands in for it here.
+  RIDES.carousel.once = true;
+  try {
+    const { park, id } = withCarousel();
+    assert.deepEqual(park.ask(carousel, 0), { ok: false, why: 'no-room' });
+    assert.ok(park.ask({ do: 'move', id, x: 40, y: 50 }, 0).ok);
+    assert.ok(park.ask({ do: 'remove', id }, 0).ok);
+    assert.ok(park.ask(carousel, 0).ok);
+  } finally {
+    delete RIDES.carousel.once;
+  }
+});
+
 test('the cart brings no more than forty rides in all', () => {
   const { park } = withCarousel();
   for (let day = 0; day < 30; day++) park.morning('plain');

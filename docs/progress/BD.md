@@ -17,6 +17,7 @@ Status: done.
 Choices that the plan and the design leave open:
 
 - A drawn coaster costs a ride from the cart. At most 40 rides on either island; the morning fills the cart no further.
+- A second ride of a kind with `once` answers `no-room`.
 - The row of tiles under a ride is its path and cannot be taken up. A stall faces south. A way grows 14 tiles at most.
 - The free island starts with the meadow and the garden open and the elephant there.
 - A giant cannot be moved or taken away. Opening an area is not undone.
