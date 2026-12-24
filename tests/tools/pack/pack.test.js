@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { decode } from '../../../tools/bake/png.mjs';
 import { readShape } from '../../../tools/bake/shapes.mjs';
 import { shelves } from '../../../tools/pack/shelves.mjs';
@@ -132,9 +133,21 @@ test('each set keeps to its share of the picture memory', () => {
   for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 1, `${set} ${size(set)}`);
 });
 
-// The files of all shapes. What they take on the graphics chip is another limit, which the painter holds
-// (docs/architecture.md section 8).
+// What the pictures and shapes cost is mostly the download: GitHub Pages sends each file compressed. What they take on
+// the graphics chip is another limit (docs/architecture.md section 8).
+/** The five largest sets by `bytes` of a set, for whoever turns a limit red. */
+const largest = (bytes) =>
+  [...sets.keys()].map((set) => [set, bytes(set)]).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([set, n]) => `${set} ${(n / MB).toFixed(2)}`).join(', ');
+const total = (bytes) => [...sets.keys()].reduce((sum, set) => sum + bytes(set), 0) / MB;
+
 test('the files of the shapes keep to their limit', () => {
-  const bytes = [...sets.values()].flat().reduce((total, b) => total + (b.shape?.length ?? 0), 0);
-  assert.ok(bytes / MB <= 8, `shapes ${bytes / MB}`);
+  const shapes = (set) => sets.get(set).reduce((sum, b) => sum + (b.shape?.length ?? 0), 0);
+  assert.ok(total(shapes) <= 10, `shapes ${total(shapes).toFixed(2)} MB of 10, the largest: ${largest(shapes)}`);
+});
+
+test('pictures and shapes together keep to their limit as they are sent', () => {
+  const sent = new Map([...sheets].map(([set, { files }]) => [set, files.reduce((sum, [, bytes]) => sum + gzipSync(bytes).length, 0)]));
+  const of = (set) => sent.get(set);
+  assert.ok(total(of) <= 9.5, `sent ${total(of).toFixed(2)} MB of 9.5, the largest: ${largest(of)}`);
 });

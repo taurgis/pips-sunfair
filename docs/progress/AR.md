@@ -53,8 +53,8 @@ near (most of the 30.8 MB of colours), and the foot of the mountain that clouds 
 
 ## What is needed from others
 
-- **Shapes:** their files are 7.0 MB and may be 8. What they take on the graphics chip is GL's limit of 4 MB
-  (architecture.md section 8).
+- **Shapes:** their files are 7.0 MB and may be 10; with the pictures they may be 9.5 MB as sent. The test holds both.
+  What they take on the graphics chip is GL's limit of 4 MB (architecture.md section 8).
 - **The first download** counts as it is sent, and GitHub Pages compresses the shapes: when the shapes were 5.4 MB, 10.0 MB of
   files were 6.2 MB sent. 1.2 MB of that are sets of later versions, which D2 takes out.
 - **Sets over their share:** none. `garden` (4.86 of 5) may still go up to 5.1 until its rides are in.
