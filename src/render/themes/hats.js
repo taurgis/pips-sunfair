@@ -50,22 +50,27 @@ export function heldAt(x, y, turn, [forward, side, up], into) {
 }
 
 /**
- * Pip and the elephant wear nothing on their heads in a theme with lanterns: a lantern stands on the pole of Pip's flag
- * and a great one on the roof of the elephant's tower. These are the knob of the pole, in every way that he holds it (how
- * far behind where he stands, by the middle of the frame's name, and how high) and of the one large flag seen from far.
+ * Pip and the elephant wear nothing on their heads in a theme with lanterns: a lantern hangs on the pole of Pip's flag
+ * and a great one on the roof of the elephant's tower. Pip's hangs this far under the knob, so that it is never higher
+ * than the flag, which goes under the rails of a coaster.
  */
-export const POLE = Object.freeze({ up: [-0.248, 2.27], sit: [-0.207, 2.27], rear: [-0.182, 2.27], wave: [-0.207, 2.27], far: [0, 3.77] });
-/** The four ways along the paths, by the number in a frame, as turns from +y; the others look at the child. */
-const WAYS = [0.25, 0, 0.75, 0.5];
+export const DROP = 0.34;
+/** The knob of the one large flag that stands for him seen from far (art/models/pip.js). */
+export const FAR_KNOB = 3.6;
+/**
+ * Of his own flag, drawn live: how far the knob is from the upper half of the pole, against how far the pennant is from
+ * it (tests/render/themes/lanterns.test.js holds this to render/pip/flag.js).
+ */
+const PAST = 0.95 / (0.95 - 0.3);
 
-/** The knob of the pole of the flag `frame` (`flag.up.2`, `flag.wave`) of a Pip at [x, y], as [x, y, height]. */
-export function poleAt(x, y, frame, into) {
-  const [, how, way] = frame.split('.');
-  const [behind, height] = POLE[how];
-  const turn = (way === undefined ? 0.125 : WAYS[way]) * TAU;
-  into[0] = x + Math.sin(turn) * behind;
-  into[1] = y + Math.cos(turn) * behind;
-  into[2] = height;
+/**
+ * The knob of his flag, as [x, y, height], from two of its parts: the upper half of the pole and the pennant.
+ * @param {{ x: number, y: number, height: number }} upper @param {{ x: number, y: number, height: number }} cloth
+ */
+export function knobOf(upper, cloth, into) {
+  into[0] = upper.x + (cloth.x - upper.x) * PAST;
+  into[1] = upper.y + (cloth.y - upper.y) * PAST;
+  into[2] = upper.height + (cloth.height - upper.height) * PAST;
   return into;
 }
 

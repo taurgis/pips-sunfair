@@ -131,7 +131,7 @@ const held = () => mesh([
   ...lantern(0.05, -0.062, { string: 0.012, ribs: 2 }),
 ]);
 
-/** Pip's: a red lantern on top of the pole of his flag, seen from far. Its place is the knob of the pole. */
+/** Pip's: a red lantern round the pole of his flag, under its knob, to be seen from far. Its place is its foot. */
 const poleLantern = () => mesh([
   cyl(0.04, 0.05, 0.08, GOLD, [0, 0.03, 0], 8),
   ...lantern(0.17, 0.2, { tassel: false, ribs: 3 }),

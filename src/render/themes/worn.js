@@ -6,7 +6,7 @@
  * points for them (`RidePart.hang`), such as a basket of the train: they go where it goes.
  */
 import { landRow, ROW, ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
-import { carries, ELEPHANT, HANDS, HEADS, hatAt, heldAt, onPart, PIP, poleAt, ROOF, wears } from './hats.js';
+import { carries, DROP, ELEPHANT, FAR_KNOB, HANDS, HEADS, hatAt, heldAt, knobOf, onPart, PIP, ROOF, wears } from './hats.js';
 import { NAMES } from './tiles.js';
 
 /** Bits of `how`: in the shade and picked out, as whoever wears it, and throwing no shadow of its own. */
@@ -82,7 +82,7 @@ export function createWorn(painter, { kinds, dry }) {
       const flag = model === 'pip' && frame.startsWith('flag');
       const inPaw = lanterns(t);
       if (model === 'pip') {
-        // a hat sits on his head; a lantern stands on top of the pole of his flag
+        // a hat sits on his head; a lantern hangs on the pole of his flag, here the large one seen from far
         if (flag !== inPaw) return;
       } else if (!((inPaw ? carries : wears)(model, frame, paint) && dry())) return;
       const head = flag ? null : painter.facts?.(model)?.head?.[frame];
@@ -90,8 +90,11 @@ export function createWorn(painter, { kinds, dry }) {
       const piece = idOf(`${NAMES[t - 1]}-${model === 'pip' ? 'pip' : 'hat'}`);
       if (!piece) return;
       const off = (how & KEPT) | NO_SHADOW;
-      if (flag) poleAt(x, y, frame, at);
-      else if (inPaw) heldAt(x, y, head[3], HANDS[model], at);
+      if (flag) {
+        at[0] = x;
+        at[1] = y;
+        at[2] = FAR_KNOB - DROP;
+      } else if (inPaw) heldAt(x, y, head[3], HANDS[model], at);
       else {
         hatAt(head, model === 'pip' ? PIP : HEADS[model], at);
         at[0] += x;
@@ -115,6 +118,10 @@ export function createWorn(painter, { kinds, dry }) {
       for (let i = 0; i < count; i++) {
         const part = parts[i];
         if (part.hang) worn = strung(t, part, i, worn);
+        if (part.model === 'pip' && part.frame === 'pole-high' && lanterns(t)) {
+          knobOf(part, /** @type {any} */ (parts.find((other) => other.frame === 'cloth')), at);
+          list.push(hat(worn++, t, 'pip', at[0], at[1], at[2] - DROP, 0, i));
+        }
         if (part.model === ELEPHANT.model && part.frame === ELEPHANT.frame) {
           const [rx, ry, rz] = ROOF;
           if (lanterns(t)) list.push(hat(worn++, t, 'giant', rx, ry, rz, 0, undefined));

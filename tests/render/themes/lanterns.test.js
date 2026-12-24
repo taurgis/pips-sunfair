@@ -9,7 +9,9 @@ import pieces from '../../../art/models/themes/lunar.js';
 import { visitor } from '../../../art/models/animals/visitor.js';
 import { headOf } from '../../../tools/bake/points.mjs';
 import { takeApart } from '../../../tools/bake/triangles.mjs';
-import { carries, HANDS, heldAt, poleAt } from '../../../src/render/themes/hats.js';
+import { createFlag, POLE, TOP } from '../../../src/render/pip/flag.js';
+import { PIVOT } from '../../../src/render/pip/frames.js';
+import { carries, DROP, FAR_KNOB, HANDS, heldAt, knobOf, onPart } from '../../../src/render/themes/hats.js';
 import { bounds, winding } from './solid.js';
 
 const shapeOf = (name) => takeApart(pieces.find((piece) => piece.name === name).frames.e()).position;
@@ -55,21 +57,31 @@ for (const animal of Object.keys(HANDS)) {
   });
 }
 
-test('Pip: the lantern stands on the knob of the pole of his flag, however he holds it', () => {
-  for (const [name, make] of Object.entries(pip.frames)) {
-    if (!name.startsWith('flag')) continue;
-    const flag = takeApart(make()).position;
-    const top = bounds(flag).high[1];
-    const knob = [0, 0];
-    let corners = 0;
-    for (let i = 0; i < flag.length; i += 3) {
-      if (flag[i + 1] < top - 0.02) continue;
-      knob[0] += flag[i];
-      knob[1] += flag[i + 2];
-      corners++;
+const lantern = round(shapeOf('lunar-pip'));
+const [body, lows] = pip;
+/** The height of the pole's knob, and its radius on the large flag. */
+const KNOB = 0.11;
+
+test('Pip: the lantern hangs on his flag, never higher than its knob and through nothing of him, however low the flag goes', () => {
+  const flag = createFlag();
+  for (let way = 0; way < 4; way++) {
+    for (const [name, kind] of [[`walk.${way}.0`, 'walk'], [`sit.${way}`, 'sit'], [`half.${way}.0`, 'half'], [`low.${way}.0`, 'low']]) {
+      const whole = takeApart((body.frames[name] ?? lows.frames[name])()).position;
+      // walking low the flag is never upright
+      for (const top of kind === 'half' || kind === 'low' ? [1, 1.3, 1.6] : [1.6, 1.9, TOP]) {
+        const [, upper, cloth] = flag.set(way, PIVOT[kind], top);
+        const knob = onPart(upper, 0, POLE, 0, []);
+        const found = knobOf(upper, cloth, []);
+        assert.ok(Math.hypot(knob[0] - found[0], knob[1] - found[1], knob[2] - found[2]) < 0.02, `${name} ${top}: ${found} is not ${knob}`);
+        assert.ok(found[2] - DROP + lantern.high < knob[2] + KNOB, `${name} ${top}: over the knob`);
+        assert.equal(cut(whole, lantern, found[0], found[2] - DROP, found[1]), 0, `${name} ${top}: through Pip`);
+      }
     }
-    const [x, y, height] = poleAt(0, 0, name, []);
-    assert.ok(Math.hypot(knob[0] / corners - x, knob[1] / corners - y) < 0.03, `${name}: beside the pole`);
-    assert.ok(height < top && height > top - 0.09, `${name}: ${height} under a top of ${top.toFixed(3)}`);
   }
+});
+
+test('Pip: the lantern of the large flag seen from far hangs under its knob', () => {
+  const top = bounds(takeApart(body.frames['flag.far']()).position).high[1];
+  assert.ok(Math.abs(FAR_KNOB + KNOB * 1.9 - top) < 0.02, `${top}`);
+  assert.ok(lantern.high < DROP + KNOB);
 });

@@ -13,7 +13,7 @@ nothing on their head at Chinese New Year, and accepted both.
 | Ground | Spring grass, petals along the paths, red kerb | Autumn grass, leaves along the paths, plum kerb |
 | Middle of the park | Great blossom tree with lanterns, wish ribbons and mandarin trees | Great laughing pumpkin |
 | Visitors, about half | A small lantern in the paw | A pointed hat |
-| Pip and the elephant | A lantern on Pip's flagpole, a great one on her tower; nothing on their heads | A hat |
+| Pip and the elephant | A lantern on Pip's flagpole, under its knob, and a great one on her tower; nothing on their heads | A hat |
 | Falls | Petals | Leaves |
 | Rises in the evening | Sky lanterns | Small friendly ghosts |
 | Evening | Deep plum | Violet, with the glow of a moon |
@@ -33,15 +33,15 @@ As TH1, for each:
 - **Pictures of one ride, one area and the whole park, by day and in the evening.** Made and shown, not kept in the repository.
 - **In calm motion nothing falls** and nothing rises. Looked at; the test of TH1 now runs for every theme.
 - **Through no ears and no animal.** `hats.test.js` (hats of Christmas and Halloween against ears), `lanterns.test.js` (the lantern in a
-  paw through nothing in every frame that carries one, and Pip's on the knob of the pole).
+  paw through nothing in every frame that carries one; Pip's never higher than the knob of the flag, which goes under rails, and through
+  nothing of Pip however low the flag is).
 
 Of TH2 itself:
 - **In grey the three are told apart by shape.** Fir, blossom tree and pumpkin in the middle; bow and star, round lantern, pumpkin on the
   strings; red hat, lantern, pointed hat on visitors.
 - **Three themes at once stay in the budget of memory.** Look park at 1024x768 in Chromium (graphics in software), with one area
-  Christmas, one Chinese New Year and every third ride Halloween: 48.85 MB against 48.34 MB with no theme (limit 100, phone 70). Drawings
-  then go from 14 to 20 by day and from 17 to 21 in the evening (limit 80): more than the five of one theme. Measured before the merge with
-  the lights of the train (TN2) and the views of GL.
+  Christmas, one Chinese New Year and every third ride Halloween: 48.37 MB against 47.85 MB with no theme (limit 100, phone 70). Drawings
+  then go from 14 to 20 by day and from 17 to 21 in the evening (limit 80): more than the five of one theme.
 - **The list for somebody who celebrates Chinese New Year:** below.
 
 ## The lines of docs/lessons.md
@@ -88,11 +88,19 @@ Read: [decorations and their meaning](https://thehoneycombers.com/hong-kong/chin
 ## What I did not check
 
 - An iPad or a real phone, frames per second, a child. A screen of 375x667 was looked at.
+- Pip's hat against the rails of a coaster: he wears none while he walks low, but with a rail only just over his ears the hat could
+  touch it (TH1's hats as well).
 - The lantern in a paw against a neighbour: `npm run clip` does not know of it. It reaches at most 0.265 tiles from whoever holds it, and
   visitors stand 0.34 apart. Moles carry none: their paws are too near the ground.
 - The 3D ride has neither feast yet (TH3), and no feast has voices of its own yet (TH3).
 - The other fourteen languages do not exist yet; the two words are in `nl` and `en`.
 - Somebody who celebrates Chinese New Year has not looked at it.
+
+## Seen, not mine
+
+**GL: with many rides in view, the last ones lose their moving parts, and Pip the flag.** The small picture of what is drawn live is at
+most 1024 rows (`HIGHEST` in `render/gl/live.js`). The look park at 1024x768 and zoom 1, with a train, needs 1027 to 1109 rows for 19 to
+20 rides, with or without a feast; whatever does not fit is not drawn. With 4096 the flag is there.
 
 ## Changes in files of others
 

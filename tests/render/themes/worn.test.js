@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ELEPHANT, ROOF } from '../../../src/render/themes/hats.js';
+import { createFlag, TOP } from '../../../src/render/pip/flag.js';
+import { PIVOT } from '../../../src/render/pip/frames.js';
 import { TOWER } from '../../../src/render/rides/elephant.js';
 import { NAMES } from '../../../src/render/themes/tiles.js';
 import { createWorn } from '../../../src/render/themes/worn.js';
@@ -29,10 +31,19 @@ test('Pip wears a hat on his head, or has a lantern on the pole of his flag', ()
     const { who, put, on } = worn();
     on.onFoot(theme(name), 1, 0, 0, 0, 0, 0);
     assert.equal(put.length, head, `${name}: on Pip`);
-    who.frame = 'flag.sit.0';
+    who.frame = 'flag.far';
     on.onFoot(theme(name), 1, 0, 0, 0, 0, 0);
-    assert.equal(put.length, head + pole, `${name}: on his flag`);
+    assert.equal(put.length, head + pole, `${name}: on his flag seen from far`);
     if (pole) assert.ok(put[0][1] > 2, 'high up');
+  }
+});
+
+test('on the flag that he carries, drawn live, only a lantern hangs', () => {
+  const flag = createFlag().set(0, PIVOT.walk, TOP);
+  for (const [name, hung] of [['christmas', []], ['halloween', []], ['lunar', ['lunar-pip']]]) {
+    const { live, on } = worn();
+    on.live(theme(name), 5, 5, 0, 0, flag, flag.length);
+    assert.deepEqual(live.slice(flag.length).map((part) => part.model), hung, name);
   }
 });
 
