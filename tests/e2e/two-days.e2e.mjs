@@ -102,7 +102,10 @@ for (const { name, port, launch, missing } of BROWSERS) {
       const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'en-GB' });
       const page = await context.newPage();
       const problems = [];
-      page.on('pageerror', (error) => problems.push(error.message));
+      // WebKit hands the cut address to the page as an error too, with its first letters taken for the error's name.
+      page.on('pageerror', (error) => {
+        if (!CUT_OFF.test(error.message)) problems.push(error.message);
+      });
       page.on('console', (message) => {
         const where = `${message.text()} [${message.location().url}]`;
         if (message.type() === 'error' && !CUT_OFF.test(where)) problems.push(where);
