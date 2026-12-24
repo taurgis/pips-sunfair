@@ -8,3 +8,4 @@ export { readTrain } from './read.js';
 export { passes, ticksFor, timetable, trainAt } from './run.js';
 export { SAMPLES } from './samples.js';
 export { haltOf, tilesOf } from './way.js';
+export { swingOf } from './swing.js';

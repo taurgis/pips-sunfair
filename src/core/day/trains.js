@@ -6,7 +6,7 @@
 import { N } from '../../shared/iso.js';
 import { AFTER, BEFORE, SEATS } from '../train/constants.js';
 import { boardTicks, boarding, createPlatforms, frameOf, leaving, LANE } from '../train/platform.js';
-import { passes, readTrain, tilesOf, timetable } from '../train/index.js';
+import { passes, readTrain, swingOf, tilesOf, timetable } from '../train/index.js';
 import { ARRIVALS, CHANGES, DECIDES, LAST, LONG, SIGHT, T } from './constants.js';
 import { xOf, yOf } from './cells.js';
 import { turnAway } from './changes.js';
@@ -14,6 +14,7 @@ import { createLanes } from './lanes.js';
 import { createFields, goalOf } from './fields.js';
 import { rnd } from './rnd.js';
 import { begin, key } from './trail.js';
+import { posAt } from './move.js';
 
 /** Who has to cross later than this after a train comes looks for another way, so that it does not wait long. */
 const SOON = 60;
@@ -42,6 +43,16 @@ function quarterAt(tile, [x, y]) {
   return best;
 }
 
+/** Is somebody on one of these tiles? Who has left a ride is still some steps in its yard. */
+function somebodyOn(sim, tiles, t) {
+  const at = { x: 0, y: 0 };
+  return tiles.size > 0 && [...sim.visitors, ...sim.friends].some(({ body }) => {
+    if (!body.legs.length) return false;
+    posAt(body, t, at);
+    return tiles.has(Math.floor(at.y) * N + Math.floor(at.x));
+  });
+}
+
 /** What goes is waited for, and what comes where a train was waits for the train. */
 function waits(sim, run, stays) {
   const covered = new Set(Object.values(tilesOf(run.train)).flat());
@@ -51,7 +62,10 @@ function waits(sim, run, stays) {
   };
   for (const stay of stays) {
     if (!meets(stay)) continue;
-    if (stay.run.until <= run.opens) run.after.push(stay.run);
+    if (stay.run.until <= run.opens) {
+      run.after.push(stay.run);
+      for (let v = stay.y; v < stay.y + stay.h; v++) for (let u = stay.x; u < stay.x + stay.w; u++) if (covered.has(v * N + u)) run.left.add(v * N + u);
+    }
     else if (run.until <= stay.run.opens) stay.run.after.push(run);
   }
   for (const old of sim.trains) {
@@ -72,7 +86,10 @@ export function createTrains(sim, stays) {
   for (const train of list) {
     const run = {
       train, index: sim.trains.length, id: train.id, opens: train.opens, until: train.until ?? T,
-      after: [], clearAt: Infinity, day: null, rails: null, stops: [],
+      after: [],
+      /** Tiles of the rails where something stood that goes first. */
+      left: new Set(),
+      clearAt: Infinity, day: null, rails: null, stops: [],
       /** Bits of the seats that are spoken for, from each visit to the next. */
       used: null,
       /** Everybody who has a seat, until they are off. */
@@ -161,7 +178,7 @@ function detour(sim, cells, t) {
 /** The train is there from tick t: its timetable, its crossings and its visits. */
 function open(sim, run, t) {
   if (t >= run.until) return;
-  if (!run.after.every((old) => old.clearAt <= t)) {
+  if (!run.after.every((old) => old.clearAt <= t) || somebodyOn(sim, run.left, t)) {
     sim.push(t + 1, CHANGES, run.index, (now) => open(sim, run, now));
     return;
   }
@@ -171,8 +188,10 @@ function open(sim, run, t) {
     crossing: { ...each, from: each.from + k, to: each.from + k + 1, tiles: [tile] },
     cells: [0, 1, 2, 3].map((q) => tile * 4 + q),
   })));
+  if (t > 0) detour(sim, crossings.flatMap((each) => each.cells), t);
+  /* Beside a bend the cars reach a quarter here and there: those close too, but nobody has to go round them. */
+  crossings.push(...swingOf(rails).map(({ cell, from, to }) => ({ crossing: { from, to, tiles: [cell >> 2], dir: 0 }, cells: [cell] })));
   const cells = crossings.flatMap((each) => each.cells);
-  if (t > 0) detour(sim, cells, t);
   const ready = t > 0 ? lastOn(sim, cells, t) + 1 + BEFORE : t;
   run.rails = rails;
   run.day = timetable(rails, t, T, ready);
