@@ -60,3 +60,23 @@ npm run bake -- --check     # is every picture up to date? CI runs this
 npm run dev                 # packs the sheets and starts the game
 ```
 A picture has no colours of its own: red is the number of a colour, green how it takes light, blue how near it is (`BakedModel` in `src/contracts/picture.js`). `npm test` adds up the memory of each set ([`architecture.md`](architecture.md) section 8).
+
+## How to make a ride
+A ride is a set of files with its name ([`architecture.md`](architecture.md) section 2). Start with its sheet in [`rides/`](rides/README.md) and the drawing in it. The form that all rides share is in two files: `src/render/rides/form.js` (numbers: movement, places, walking on and off) and `art/models/rides/form.js` (what stands round a ride: `step`, `around` for the fence and its two gates, `booth`, and the friend in it).
+
+**Still and moving.** What stands still is the model with the ride's name. What keeps its shape while it moves is a model of its own: a car, a horse or a boat in 16 directions (`directions()`), a roof or a floor that turns in a few pictures of one repeat (`turns()`). A seat unit (horse, chariot, swan) knows nothing of the movement that carries it: the ride places it on a mounting point, so that a later ride can put it on another one.
+
+**Movement** is `render/rides/<kind>.js`, made with `rideShow()`:
+- `parts(k, round, calm, t)` says which model and picture stands where, with its height and how far it is turned. The park draws the picture; the ride along turns the shape by the same number.
+- `seat(n, k, round, calm, t)` says where a seat is and where its rider looks. `rideShow` makes `carry` from it, and `rider`: the walk from the entrance to the seat and from the seat to the exit.
+- `k` runs from 0 to 1 while the ride moves. `soft(k, up, down)` starts and stops it softly, `speedOf` gives the speed for sound.
+- It stops where it can be boarded. Ending in the same place every round is the simplest way.
+- `calm` is the calm version: slower, and without bobbing or swinging.
+
+**Time.** `spec.round` in `shared/catalog/rides/<kind>.js` is `GET_ON` (10 ticks) + the ticks it moves + `GET_OFF` (10).
+
+**Sitting.** `src/shared/seats.js` holds the numbers that the ride models and the animal models both keep to: astride (legs, paws, how far the pole is) and side by side. A figure's floor is where it sits.
+
+**Room.** The door and the exit of the lot (`shared/catalog/yard.js`) are at the front right and the front left. `lotOf(spec)` gives them, with the fence and the booth, from the middle of the ride. The line waits 0.2 tile in front of the fence: nothing of the ride comes nearer than that.
+
+**Themes.** The still model carries the points to hang things from: `ringRim` round the roof, `topPoint`, `postPoint`, `footPoint`. Colours that paint and themes change are roles.
