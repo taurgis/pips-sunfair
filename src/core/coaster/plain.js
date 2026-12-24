@@ -10,7 +10,7 @@ import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION,
 
 /** What is looked at: a quick look first, and every place with many more sizes only when that finds nothing. */
 export const COARSE = { widths: [0, 2, 5], extras: [0, 3, 8], stride: 2 }; // widths beyond the two bends, extras beyond the lift
-export const FINE = { widths: [0, 1, 2, 3.5, 5, 7], extras: [0, 1.5, 3, 5, 8, 12], stride: 1 };
+export const FINE = { widths: [0, 1, 3, 5], extras: [0, 2, 5, 9], stride: 1 };
 
 /** A quarter of a circle round (cu, cv), from angle `a` and `turn` on, without its start. */
 function quarter(out, cu, cv, r, a, turn) {
@@ -60,12 +60,26 @@ function mayFit(way, field, top) {
   return true;
 }
 
+/**
+ * How high the rail has to be along the straights of all stations, every half tile: looked up once. A station
+ * starts on whole tiles, and on its own rail its lot changes nothing.
+ */
+function railFloor(field) {
+  const known = new Float32Array(2 * SIZE * SIZE).fill(-1);
+  return (x, y) => {
+    if (x < 0 || x >= SIZE || y >= SIZE) return Infinity;
+    const at = y * 2 * SIZE + 2 * x;
+    if (known[at] < 0) known[at] = field.open(x, y) ? field.floor(x, y) : 1e9;
+    return known[at];
+  };
+}
+
 /** True when the level run-in, the station and the lift have room. */
-function straightFits(station, field, top) {
+function straightFits(station, floor, top) {
   const from = stationStart(station);
-  for (let s = -LEVEL_IN; s <= STATION; s += 0.5) if (!field.clear(from.x + station.dir * s, from.y, RAIL)) return false;
+  for (let s = -LEVEL_IN; s <= STATION; s += 0.5) if (floor(from.x + station.dir * s, from.y) > RAIL) return false;
   const end = STATION + liftLength(top) + 0.75;
-  for (let s = STATION; s <= end; s += 0.5) if (!field.clear(from.x + station.dir * s, from.y, liftAt(s, top) - 0.1)) return false;
+  for (let s = STATION; s <= end; s += 0.5) if (floor(from.x + station.dir * s, from.y) > liftAt(s, top) - 0.1) return false;
   return true;
 }
 
@@ -128,6 +142,8 @@ function boxOf(line) {
 export function plainRounds(line, field, wanted, look = COARSE) {
   const box = boxOf(line);
   const found = [];
+  const floor = railFloor(field);
+  field.setHome(null);
   const x0 = nearest(box.x) % look.stride;
   const y0 = nearest(box.y) % look.stride;
   for (let y = y0; y < SIZE; y += look.stride) {
@@ -135,10 +151,11 @@ export function plainRounds(line, field, wanted, look = COARSE) {
       for (const dir of [1, -1]) {
         const lot = { x, y, dir };
         if (!field.open(x, y + 1) || !field.open(x + STATION - 1, y + 1)) continue;
+        const top = straightFits(lot, floor, wanted) ? wanted : TOP_MIN;
+        if (top === TOP_MIN && !straightFits(lot, floor, top)) continue;
         field.setHome(lot);
-        const top = straightFits(lot, field, wanted) ? wanted : TOP_MIN;
-        if (top === TOP_MIN && !straightFits(lot, field, top)) continue;
         around({ ...lot, top }, field, box, found, look);
+        field.setHome(null);
       }
     }
   }

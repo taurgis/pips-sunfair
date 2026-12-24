@@ -26,6 +26,7 @@ export { makeField } from './field.js';
 
 const STEERED = 3; // how often the line is followed before a plain round is taken
 const TRIES = 60; // how many plain rounds are built before there is no room
+const SHORT = 20; // a stroke shorter than this many tiles is not followed
 
 /** The height of the lift that suits a line of this length. */
 const topFor = (line) => clamp(1.6 + lengthOf(line, true) / 15, TOP_MIN, TOP_MAX);
@@ -195,20 +196,27 @@ function planned(stroke, site, high) {
   const field = makeField(site);
   const line = cleanStroke(stroke, site, SHORTEST_STROKE);
   if (!line) return { ok: false, why: 'too-short' };
+  // A short line has no shape to follow: a plain round near it is what it means, and is found much sooner.
+  const short = lengthOf(stroke) < SHORT;
+  const last = (short && anywhere(line, field, high)) || followed(line, field, high) || (!short && anywhere(line, field, high));
+  return last ? answer(last, site) : { ok: false, why: 'no-room' };
+}
+
+/** A track that follows the line, or null. */
+function followed(line, field, high) {
   let tries = 0;
-  for (const shape of shapes(line, site)) {
+  for (const shape of shapes(line, field.site)) {
     if (shape.line.length < 8) continue; // a line that nearly all lay where nothing can come
     const wanted = nearest(topFor(shape.line) * 4) / 4;
     field.setHome(null);
     for (const station of stationsFor(shape.line, field, wanted, shape.reach, shape.most)) {
       for (const [top, straightIn] of chances(station.top)) {
         if (!roomBehind(station, field, straightIn)) continue;
-        if (tries++ >= STEERED) break;
+        if (tries++ >= STEERED) return null;
         const track = built(waysFrom(station, shape.line, field, top, straightIn), station, top, field, []);
-        if (track) return answer(pulled(track, station, field, top, high, (other) => waysFrom(station, shape.line, field, other)), site);
+        if (track) return pulled(track, station, field, top, high, (other) => waysFrom(station, shape.line, field, other));
       }
     }
   }
-  const last = anywhere(line, field, high);
-  return last ? answer(last, site) : { ok: false, why: 'no-room' };
+  return null;
 }
