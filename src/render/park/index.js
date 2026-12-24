@@ -101,7 +101,7 @@ export function createParkView(painter) {
     land.changed();
   }
 
-  const rider = (at, t) => rides.rider(at, t, calmNow);
+  const rider = (at, t, who) => rides.rider(at, t, calmNow, who);
 
   /** What grows steps aside for the ghost (when the land can do that). */
   function aside() {
@@ -118,6 +118,15 @@ export function createParkView(painter) {
     if (!id) return;
     const how = GHOST | (ghost.fits ? PICKED : 0);
     painter.put(id, ghost.x + (ride?.cx ?? 0.5), 0, ghost.y + (ride?.cy ?? 0.5), 0.5, how, 0);
+  }
+
+  let together = new Float32Array(0);
+  /** The soft lights of the land and of the rides in one list, made anew only when their number changes. */
+  function both(first, second) {
+    if (together.length !== first.length + second.length) together = new Float32Array(first.length + second.length);
+    together.set(first);
+    together.set(second, first.length);
+    return together;
   }
 
   function lightOf(t) {
@@ -168,13 +177,14 @@ export function createParkView(painter) {
       blocks.update(t, land.standing);
       rides.put(t, calm);
       crowd.put(t, rider, park.state.kind === 'rain', calm);
+      rides.flush();
       for (const part of extras) if (plan) part.put(plan, t);
       const pip = painter.id('pip', calm ? 'idle0' : `idle${Math.floor(seconds * 2.2) % 6}`);
       if (pip) painter.put(pip, PIP[0], 0, PIP[1], 0, 0, 0);
       drawGhost();
       const own = land.extra();
       extra.sparks = dust.specks(seconds, calm, own.sparks);
-      extra.glows = own.glows;
+      extra.glows = both(own.glows, rides.glows());
       painter.frame(camera, lightOf(t), seconds, extra);
     },
     ghost(what) {

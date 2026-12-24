@@ -30,6 +30,9 @@ const BUBBLES = {
 const TOLD = 70;
 /** Height of a bench's seat above the ground, in tiles. */
 const BENCH = 0.16;
+/** The shapes of somebody in a seat, for each look. */
+const SIT = Object.freeze(['0.sit', '1.sit', '2.sit']);
+const STRADDLE = Object.freeze(['0.straddle', '1.straddle', '2.straddle']);
 
 /** @param {import('../../contracts.js').Painter} painter */
 export function createCrowd(painter) {
@@ -41,6 +44,8 @@ export function createCrowd(painter) {
   /** The row of the palette of what each wears. */
   let row = new Uint8Array(0);
   let umbrella = new Uint8Array(0);
+  /** Who each is when a ride draws them from their shape. */
+  let who = [];
   /** For each visitor the ticks at which they got something to eat or drink, two at most. */
   let fed = new Float32Array(0);
   /** For each visitor the tick of their latest trouble before now, filled as the sun goes. */
@@ -51,6 +56,7 @@ export function createCrowd(painter) {
   const soon = /** @type {Whereabouts} */ ({});
   const bubbles = {};
   const gait = [0, 0, 0];
+  const place = { x: 0, y: 0, height: 0, id: 0 };
   let followed = -1;
   let held = null;
 
@@ -65,6 +71,7 @@ export function createCrowd(painter) {
     told = new Float32Array(count).fill(-1e6);
     heard = 0;
     last = 0;
+    who = [];
     const food = new Set(next.input.things.filter((thing) => thing.kind === 'icecream' || thing.kind === 'drinks')
       .map((thing) => thing.id));
     for (let n = 0; n < count; n++) {
@@ -72,6 +79,7 @@ export function createCrowd(painter) {
       kind[n] = Math.max(0, ANIMALS.indexOf(visitor.animal)) * HATS + (visitor.look % HATS);
       umbrella[n] = visitor.umbrella ? 1 : 0;
       row[n] = paintOf(visitor.animal, visitor.look % HATS, n);
+      who[n] = { model: visitor.animal, sit: SIT[visitor.look % HATS], straddle: STRADDLE[visitor.look % HATS], paint: row[n] };
       let had = 0;
       for (const leg of visitor.legs) {
         if (leg.kind === 'stall' && food.has(leg.at) && had < 2) fed[n * 2 + had++] = leg.to;
@@ -131,6 +139,19 @@ export function createCrowd(painter) {
     return set.stand[quarterOf(now.turn)];
   }
 
+  /** Where somebody on a ride is and which picture shows them, from `rider`; none when the ride draws them. */
+  function onRide(set, at, t) {
+    place.x = now.x + at[0];
+    place.y = now.y + at[1];
+    place.height = at[2];
+    if (at[6]) place.id = 0;
+    else if (at[4]) {
+      const turn = fromModel(at[3]);
+      place.id = set.walk ? set.walk[quarterOf(turn)][stepAt(t * 0.5)] : set.stand[quarterOf(turn)];
+    } else if (at[5]) place.id = set.straddle[Math.round(at[3] * 16) & 15];
+    else place.id = set.sit[Math.round(at[3] * 8) & 7];
+  }
+
   return {
     show,
     /** Somebody who is followed stands out. @param {number|null} n */
@@ -139,8 +160,8 @@ export function createCrowd(painter) {
     },
     /**
      * @param {number} t the exact time of this frame
-     * @param {(where: Whereabouts, t: number) => number[]|null} rider where a rider is from the middle of their ride:
-     * x, y, height, turn, walking, and then whether astride
+     * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
+     * of their ride: x, y, height, turn, walking, whether astride, and whether the ride draws them
      * @param {boolean} rain @param {boolean} calm
      */
     put(t, rider, rain, calm) {
@@ -153,34 +174,27 @@ export function createCrowd(painter) {
         const set = all[kind[n]];
         const animal = (kind[n] / HATS) | 0;
         const riding = now.doing === 'ride';
-        let x = now.x;
-        let y = now.y;
-        let height = 0;
-        let id = 0;
         if (riding) {
-          const at = rider(now, t);
+          // Who is followed stays a picture, which can stand out.
+          const at = rider(now, t, n === followed ? null : who[n]);
           if (!at) continue;
-          x += at[0];
-          y += at[1];
-          height = at[2];
-          if (at[4]) {
-            const turn = fromModel(at[3]);
-            id = set.walk ? set.walk[quarterOf(turn)][stepAt(t * 0.5)] : set.stand[quarterOf(turn)];
-          } else if (at[5]) id = set.straddle[Math.round(at[3] * 16) & 15];
-          else id = set.sit[Math.round(at[3] * 8) & 7];
+          onRide(set, at, t);
         } else {
           const moving = Boolean(plan.where(n, t + AHEAD, soon))
-            && (Math.abs(soon.x - x) > 0.004 || Math.abs(soon.y - y) > 0.004);
-          id = standing(set, moving);
-          if (now.doing === 'sit' && !moving) height = BENCH;
+            && (Math.abs(soon.x - now.x) > 0.004 || Math.abs(soon.y - now.y) > 0.004);
+          place.id = standing(set, moving);
+          place.x = now.x;
+          place.y = now.y;
+          place.height = now.doing === 'sit' && !moving ? BENCH : 0;
           if (moving && !set.walk) {
             gaitOf(animal, now.turn, now.far, calm);
-            x += gait[0];
-            height += gait[1];
-            y += gait[2];
+            place.x += gait[0];
+            place.height += gait[1];
+            place.y += gait[2];
           }
         }
-        painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
+        const { x, y, height, id } = place;
+        if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
         if (!things) continue;
         if (!riding) {
           if (rain && umbrella[n]) painter.put(things.umbrellas[n & 1], x, 0.36, y, 0.35, HELD, 0);

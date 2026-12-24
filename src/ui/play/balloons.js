@@ -49,9 +49,11 @@ export function createBalloons(callbacks, column) {
   function settle(x, y, edge, taken) {
     if (edge) x = Math.max(HAND, Math.min(window.innerWidth - HAND, x));
     const side = column();
+    // At an edge the hand sticks out too: it keeps clear of the buttons with the balloon.
+    const reach = edge ? HAND : HALF;
     if (side && y - 2 * HALF < side.bottom) {
-      if (side.right > 0 && x + HALF > side.right) x = side.right - HALF;
-      if (side.left > 0 && x - HALF < side.left) x = side.left + HALF;
+      if (side.right > 0 && x + reach > side.right) x = side.right - reach;
+      if (side.left > 0 && x - reach < side.left) x = side.left + reach;
     }
     while (taken.some(([tx, ty]) => Math.abs(tx - x) < 2 * HALF && Math.abs(ty - y) < 2 * HALF)) y += 2 * HALF;
     return [Math.round(x), Math.round(y)];

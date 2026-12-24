@@ -14,10 +14,11 @@ const RIDES_AT = /** @type {[string, number, number][]} */ ([
   ['giraffe-slide', 35, 23], ['sunflower-wheel', 39, 31], ['swan-pond', 24, 30], ['carousel', 40, 58],
 ]);
 const THINGS_AT = /** @type {[string, number, number][]} */ ([
-  ['icecream', 28, 60], ['drinks', 38, 36], ['icecream', 26, 62], ['chips', 38, 40], ['drinks', 42, 53], ['toilet', 44, 42],
-  ['icecream', 22, 46], ['chips', 28, 39], ['bin', 37, 39], ['bin', 28, 54], ['toilet', 35, 38], ['drinks', 29, 38],
-  ['chips', 37, 46], ['bin', 36, 55], ['icecream', 24, 28], ['drinks', 36, 27], ['icecream', 31, 46], ['drinks', 33, 50],
-  ['chips', 30, 57], ['drinks', 34, 57], ['icecream', 35, 44], ['drinks', 30, 43], ['chips', 27, 34], ['bin', 33, 46],
+  ['chips', 26, 23], ['chips', 43, 59], ['chips', 26, 23], ['chips', 43, 59],
+  ['icecream', 28, 60], ['chips', 38, 36], ['icecream', 26, 62], ['chips', 38, 40], ['icecream', 42, 53], ['toilet', 44, 42],
+  ['icecream', 22, 46], ['chips', 28, 39], ['bin', 37, 39], ['bin', 28, 54], ['toilet', 35, 38], ['chips', 29, 38],
+  ['chips', 37, 46], ['bin', 36, 55], ['icecream', 24, 28], ['icecream', 36, 27], ['icecream', 31, 46], ['chips', 33, 50],
+  ['chips', 30, 57], ['icecream', 34, 57], ['icecream', 35, 44], ['chips', 30, 43], ['chips', 27, 34], ['bin', 33, 46],
   ['bin', 26, 40], ['bench', 30, 47], ['bench', 35, 50],
   ['parasol', 34, 44], ['lamp', 30, 55], ['lamp', 34, 58], ['tree', 27, 46], ['tree2', 36, 47], ['pink', 29, 34],
   ['bush', 36, 58], ['tulip', 31, 58], ['tulip', 34, 40], ['sun', 30, 41],
@@ -29,7 +30,8 @@ export function lookPark() {
   state.open = AREAS.map((area) => area.name).filter((name) => name === 'meadow' || name === 'garden');
   state.cart = 40;
   state.known = Object.values(RIDES).filter((spec) => !spec.giant).map((spec) => spec.kind);
-  state.day = 9;
+  // An early day of the park, on which visitors only get hungry: few balloons take the eye from the park.
+  state.day = 2;
   const park = createPark(state);
   for (const [kind, x, y] of RIDES_AT) park.ask({ do: 'ride', kind, x, y }, 0);
   for (const [kind, x, y] of THINGS_AT) park.ask({ do: 'thing', kind, x, y }, 0);

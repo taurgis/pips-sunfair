@@ -9,6 +9,7 @@ import { planDay } from '../../../src/core/day/index.js';
 import { STRIDE, stepAt } from '../../../src/render/crowd/frames.js';
 import { createCrowd } from '../../../src/render/crowd/index.js';
 import { createRideDrawing } from '../../../src/render/park/rides.js';
+import { SHOWS } from '../../../src/render/rides/index.js';
 import { ANIMALS } from '../../../src/shared/animals.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { MODELS, fakePainter } from './fake.js';
@@ -24,7 +25,7 @@ crowd.show(plan);
 /** A thousand moments, between ticks, forwards and then anywhere, as a dragged sun goes. */
 const MOMENTS = Array.from({ length: 1000 }, (_, i) => (i < 600 ? i * 2 + 0.37 : ((i * 733) % 1200) + 0.61));
 
-/** The animals that were drawn, one for each, in the order of the visitors and then the friends. */
+/** The animals that were drawn, with the pictures and with the rides. */
 function animals() {
   return painter.puts.filter((put) => ANIMALS.includes(put.model));
 }
@@ -41,43 +42,69 @@ function expected(t) {
 /** Puts everybody at t, in calm motion when `calm`, and returns what was drawn of them. */
 function drawn(t, calm) {
   painter.clear();
-  crowd.put(t, (where, at) => rides.rider(where, at, calm), false, calm);
+  rides.put(t, calm);
+  crowd.put(t, (where, at, who) => rides.rider(where, at, calm, who), false, calm);
+  rides.flush();
   return animals();
 }
 
 /** The places of the seats of a ride, in every picture of it. */
 const seatsOf = (kind) => Object.values(MODELS.get(kind)?.seats ?? {}).flat();
 
+/** Where somebody on a ride has to be drawn: for a ride with its own show just where that show says. */
+function onRide(who, t) {
+  const ride = park.state.rides.find((other) => other.id === who.ride);
+  const spec = RIDES[ride.kind];
+  const [mx, my] = [ride.x + spec.cx, ride.y + spec.cy];
+  const own = SHOWS[ride.kind];
+  if (own) {
+    const [x, y, height, , walking] = own.rider(who.seat, plan.rounds(ride.id)[who.round], t, who.round, true);
+    return { seated: !walking, is: (put) => Math.hypot(put.x - mx - x, put.y - my - y) < 1e-6 && Math.abs(put.height - height) < 1e-6 };
+  }
+  const seats = seatsOf(ride.kind);
+  return {
+    seated: null,
+    is(put) {
+      const [x, y] = [put.x - mx, put.y - my];
+      if (/sit|straddle/.test(put.frame)) {
+        // Beside the baked seat when two share one picture of a seat.
+        return seats.some((seat) => Math.hypot(seat[0] - x, seat[1] - y) < 0.2 && Math.abs(seat[2] - put.height) < 1e-6);
+      }
+      return x > -spec.cx - 0.5 && x < spec.w - spec.cx + 0.5 && y > -spec.cy - 0.5 && y < spec.h - spec.cy + 0.5;
+    },
+  };
+}
+
 test('a thousand moments: everybody is drawn at their place, and riders are in a seat or on their way', () => {
   let people = 0;
   let seated = 0;
+  let live = 0;
   for (const t of MOMENTS) {
     const wanted = expected(t);
     const shown = drawn(t, true);
     assert.equal(shown.length, wanted.length, `everybody is drawn at ${t}`);
-    for (let i = 0; i < wanted.length; i++) {
-      const who = wanted[i];
-      const put = shown[i];
-      if (who.doing !== 'ride') {
-        assert.ok(Math.abs(put.x - who.x) < 1e-6 && Math.abs(put.y - who.y) < 1e-6, `${who.n} stands where the plan says at ${t}`);
-        people++;
-        continue;
-      }
-      const ride = park.state.rides.find((other) => other.id === who.ride);
-      const spec = RIDES[ride.kind];
-      const [x, y] = [put.x - ride.x - spec.cx, put.y - ride.y - spec.cy];
-      if (/sit|straddle/.test(put.frame)) {
-        // Beside the baked seat when two share one picture of a seat.
-        const near = seatsOf(ride.kind).some((seat) => Math.hypot(seat[0] - x, seat[1] - y) < 0.2 && Math.abs(seat[2] - put.height) < 1e-6);
-        assert.ok(near, `rider ${who.n} of ${ride.kind} sits in a seat at ${t}`);
-        seated++;
-      } else {
-        assert.ok(x > -spec.cx - 0.5 && x < spec.w - spec.cx + 0.5 && y > -spec.cy - 0.5 && y < spec.h - spec.cy + 0.5,
-          `${who.n} walks on the lot of the ${ride.kind} at ${t}`);
-      }
+    // Those on foot come in the order of the plan; those a ride draws come after them.
+    const left = shown.slice();
+    const take = (fits, what) => {
+      const i = left.findIndex(fits);
+      assert.ok(i >= 0, `${what} at ${t}`);
+      return left.splice(i, 1)[0];
+    };
+    for (const who of wanted.filter((one) => one.doing !== 'ride')) {
+      take((put) => !put.live && Math.abs(put.x - who.x) < 1e-6 && Math.abs(put.y - who.y) < 1e-6,
+        `${who.n} stands where the plan says`);
+      people++;
+    }
+    for (const who of wanted.filter((one) => one.doing === 'ride')) {
+      const should = onRide(who, t);
+      const put = take(should.is, `rider ${who.n} is where their ride has them`);
+      if (should.seated === null ? /sit|straddle/.test(put.frame) : should.seated) seated++;
+      // Who sits on a ride with its own show is drawn from their shape, with the ride.
+      if (should.seated !== null) assert.equal(Boolean(put.live), should.seated, `rider ${who.n} at ${t}`);
+      if (put.live) live++;
     }
   }
-  assert.ok(people > 20000 && seated > 2000, `${people} on foot and ${seated} seated were looked at`);
+  assert.ok(people > 20000 && seated > 2000 && live > 200, `${people} on foot, ${seated} seated, ${live} of them live`);
 });
 
 test('every ride shows a picture that there is, at every moment', () => {
@@ -111,13 +138,13 @@ test('putting something down moves nobody at that moment', () => {
   const at = 400;
   const before = drawn(at, true).map((put) => [put.x, put.y]);
   const other = lookPark();
-  assert.ok(other.ask({ do: 'thing', kind: 'icecream', x: 33, y: 52 }, at).ok);
+  assert.ok(other.ask({ do: 'thing', kind: 'bin', x: 33, y: 52 }, at).ok);
   const next = planDay(other.dayInput()).result();
   crowd.show(next);
   rides.show(other, next);
   const after = drawn(at, true).map((put) => [put.x, put.y]);
   crowd.show(plan);
   rides.show(park, plan);
-  // The friend who opens the new stall may be new; everybody who was there is where they were.
+  // Everybody who was there is where they were.
   for (const [x, y] of before) assert.ok(after.some(([u, v]) => Math.hypot(u - x, v - y) < 0.3), `somebody left [${x}, ${y}]`);
 });

@@ -30,6 +30,12 @@ export function fakePainter() {
       const [model, frame] = names[id] ?? [null, null];
       puts.push({ model, frame, x, height, y, how, paint });
     },
+    live(x, y, how, paint, parts, count) {
+      for (let i = 0; i < count; i++) {
+        const { model, frame, x: dx, y: dy, height, turn, paint: row = paint } = parts[i];
+        puts.push({ model, frame, x: x + dx, height, y: y + dy, turn, how, paint: row, live: true });
+      }
+    },
     clear() {
       puts.length = 0;
     },
