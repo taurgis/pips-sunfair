@@ -5,6 +5,7 @@
  */
 import { INK, ball, both, donut, mesh, rod, role, tube } from '../../kit/index.js';
 import { visitor } from './visitor.js';
+import { trundle } from './gaits.js';
 
 const SPINE = '#8f5a34';
 const TIPS = '#6f4122';
@@ -28,6 +29,15 @@ export const hedgehog = {
   shoulder: [0.1, 0.128, 0.022],
   face: { c: [0, 0.088, 0.014], r: [0.118, 0.106, 0.11], y: 0.108, apart: 38, cheek: '#ff9dbb' },
 
+  walk: (phase) => trundle(hedgehog, phase),
+  // where the paws go to eat and to the belly: [to the side, height, ahead]
+  mouth: [0.03, 0.29, 0.2],
+  belly: [0.046, 0.18, 0.145],
+  // where the paws are with both arms up in a seat
+  raised: { aside: 0.15, up: 0.37, ahead: 0.12 },
+  // how high the arms are thrown in the two pictures of a cheer, and in which of them it hops
+  cheer: [1.9, 2.25],
+  cheerHop: 1,
   seated: { hip: 0.03, ankle: [0.074, 0.045, 0.1] },
   astride: { hip: 0, spread: 0.04, lean: 0, ankle: [0.147, -0.128, 0.028], knee: [1, 0.3, 0.6] },
   reach: { upper: 0.13, lower: 0.13, thick: 0.027, paw: 0.032, colour: LIMB },
@@ -63,6 +73,11 @@ export const hedgehog = {
     shape: () => mesh([ball([0, 0.018, 0], [0.033, 0.036, 0.022], LIMB)]),
   },
   arm: (s) => mesh([ball([0.006 * s, -0.04, 0.012], [0.03, 0.052, 0.034], LIMB, { rot: [0, 0, 0.3 * s] })]),
+  // thrown up, an arm is longer, so that it shows past the spines
+  flung: (s) => mesh([
+    ball([0.004 * s, -0.07, 0.03], [0.03, 0.08, 0.032], LIMB),
+    ball([0.006 * s, -0.142, 0.034], [0.038, 0.04, 0.034], LIMB),
+  ]),
   tail: { at: [0, 0.02, -0.11], shape: () => [ball([0, 0, -0.01], [0.03, 0.024, 0.026], TIPS)] },
   foot: () => mesh([ball([0, -0.002, 0.026], [0.042, 0.026, 0.055], LIMB)]),
   wear: {

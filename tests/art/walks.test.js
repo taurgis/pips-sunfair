@@ -16,7 +16,7 @@ import { pictureAt, posture, POSTURES, WALK } from '../../src/render/crowd/looks
 import { ANIMALS } from '../../src/shared/animals.js';
 import { takeApart } from '../../tools/bake/triangles.mjs';
 
-const BUILT = [rabbit, duck];
+const BUILT = [rabbit, duck, hedgehog, penguin, mouse, mole];
 const long = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
 
 /** Every pose that is drawn on one's feet, with a name. */

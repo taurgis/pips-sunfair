@@ -129,11 +129,12 @@ function legMesh(animal, pose, i) {
 
 /** The arms that hold something, on the model itself. */
 function holding(animal, pose) {
-  const { thick, colour, paw } = animal.reach;
+  // `hand`: the colour of the paw where it is not that of the arm
+  const { thick, colour, paw, hand = colour } = animal.reach;
   return mesh(SIDE.flatMap((_, i) => {
     if (!pose.paws[i]) return [];
     const at = armOf(animal, pose, i);
-    return [...limb(at.shoulder, at.joint, at.paw, thick, colour), ball3(at.paw, paw, colour)];
+    return [...limb(at.shoulder, at.joint, at.paw, thick, colour), ball3(at.paw, paw, hand)];
   }));
 }
 

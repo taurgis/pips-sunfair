@@ -92,7 +92,8 @@ export const GESTURES = {
   /** Too warm: the arms or wings away from the body, puffing. */
   hot(animal, n) {
     const pose = stance();
-    pose.arms.out = [0.4, 0.4];
+    // long wings come out less, so that the neighbour keeps her room
+    pose.arms.out = [animal.airs ?? 0.4, animal.airs ?? 0.4];
     pose.head.nod = n ? -0.04 : -0.2;
     pose.ears.back = [0.9, 0.9];
     pose.ears.apart = 0.75;
@@ -109,7 +110,7 @@ export const GESTURES = {
     pose.head.tilt = -0.18 * side;
     pose.ears.apart = 0.55 + 0.2 * side;
     pose.ears.back = [0.3 - 0.4 * side, 0.3 + 0.4 * side];
-    pose.arms.out = [0.28, 0.28];
+    pose.arms.out = [Math.min(0.28, animal.airs ?? 0.28), Math.min(0.28, animal.airs ?? 0.28)];
     pose.tail.wag = 0.7 * side;
     pose.eyes = 'shut';
     return pose;

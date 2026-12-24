@@ -15,6 +15,10 @@
 export const WALK = Object.freeze({
   rabbit: Object.freeze({ stride: 0.5, frames: 16 }),
   duck: Object.freeze({ stride: 0.32, frames: 12 }),
+  hedgehog: Object.freeze({ stride: 0.26, frames: 10 }),
+  penguin: Object.freeze({ stride: 0.28, frames: 12 }),
+  mouse: Object.freeze({ stride: 0.24, frames: 8 }),
+  mole: Object.freeze({ stride: 0.34, frames: 12 }),
 });
 
 /**
