@@ -151,7 +151,9 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     /** The sun waits: the child has tapped the balloon and not yet answered it. */
     get waiting() { return tapped && !foodStands(desk); },
     tap,
-    /** A finger anywhere ends the walk after the ice cream. */
+    /** The view is off to see a ride. */
+    get touring() { return tour.running; },
+    /** A finger anywhere ends that. */
     touched: () => tour.stop(),
     /** The child looks somewhere else: the view stays where it is put, only not so close. */
     letGo() {

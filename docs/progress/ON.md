@@ -25,7 +25,8 @@ his lines in Dutch and English, the one balloon of day one, the buttons that com
 - The strip of rides is open at the first start.
 - While nothing is asked yet, the view goes once to the first who ride, when all three rides stand.
 - After the ice cream the story plays at the gate, so the view goes to see a ride in use. The rabbit mostly walks a minute or
-  more to its next one, so it is the nearest ride with somebody on it; a walk of under twenty seconds is followed. A finger ends it.
+  more to its next one, so it is the nearest ride where somebody sits or is about to get on; a walk of under twenty seconds is
+  followed. A finger ends it, and Pip's next hint waits until the view is back.
 - The balloon takes a hungry rabbit that stands free rather than one in a line, so that the ring holds only that one.
 - Day 8: the hand points at the rails, then at the train, then draws a round. The round is one that the park says it can lay,
   with its rails near the line, all of it free of cloud and in sight. Water or rides in the way get the train's own line.

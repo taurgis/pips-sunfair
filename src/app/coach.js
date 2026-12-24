@@ -118,7 +118,7 @@ export function createCoach(desk) {
   });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, idle: () => idle, tapped: () => story.tapped,
-    busy: () => story.running, started: (id) => offered.has(id),
+    busy: () => story.running || story.touring, started: (id) => offered.has(id),
   });
   const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
 

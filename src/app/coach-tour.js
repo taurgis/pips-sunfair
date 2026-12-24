@@ -12,7 +12,8 @@ const WALK = 20;
 /** So long the view stays with a ride, and so long after the animal has got on, in seconds. */
 const LOOKS = 7;
 const BOARDED = 5;
-/** So long it waits for somebody to sit on a ride, in seconds. */
+/** So long before somebody gets on, the view may go to their ride; and so long it waits for such a one, in seconds. */
+const SOON = 10;
 const WAIT = 20;
 
 /**
@@ -24,15 +25,20 @@ export function createTour(desk, gaze, { animal, walking }) {
   /** `board`: the tick at which the animal gets on. `wait`: seconds for a ride in use. `left`: seconds of looking. */
   let tour = /** @type {{ board?: number, wait?: number, left?: number }|null} */ (null);
 
-  /** Where somebody sits on a ride now, the nearest to `near`, or null. @param {At|null} near @returns {At|null} */
+  /**
+   * Where somebody sits on a ride, or gets on one in a moment: who is on now before who has yet to, then the nearest to
+   * `near`. Or null. @param {At|null} near @returns {At|null}
+   */
   function riding(near) {
     let best = null;
     let least = Infinity;
     const spot = /** @type {any} */ ({});
+    const last = desk.t + SOON * TICKS_PER_SECOND;
     for (let n = 0; n < (desk.plan?.count ?? 0); n++) {
-      if (!desk.plan.where(n, desk.t, spot) || spot.doing !== 'ride') continue;
-      const far = near ? Math.hypot(spot.x - near.x, spot.y - near.y) : n;
-      if (far < least) [best, least] = [{ x: spot.x, y: spot.y }, far];
+      const leg = desk.plan.visitor(n).legs.find((one) => one.kind === 'ride' && one.to > desk.t && one.from <= last);
+      if (!leg || !desk.plan.where(n, Math.max(desk.t, leg.from) + 1, spot)) continue;
+      const score = (leg.from > desk.t ? 1000 : 0) + (near ? Math.hypot(spot.x - near.x, spot.y - near.y) : 0);
+      if (score < least) [best, least] = [{ x: spot.x, y: spot.y }, score];
     }
     return best;
   }
@@ -58,6 +64,7 @@ export function createTour(desk, gaze, { animal, walking }) {
   return {
     ride,
     stop,
+    get running() { return tour !== null; },
     /** Without a word to the view: another park, or the evening. */
     forget() {
       tour = null;
