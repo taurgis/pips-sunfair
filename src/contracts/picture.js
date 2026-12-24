@@ -31,6 +31,20 @@
  * }} BakedModel
  */
 /**
+ * art/baked/<set>/<name>.shape.bin: the model for riding along. 'PSH1', four bytes with the length of the head (little
+ * endian), the head as JSON (`ShapeHead`), then the bytes to which its offsets count. A point is 12 bytes: x, height, y
+ * (int16, 2000 for a tile), part (uint8), number of a colour (uint8, as in the pictures), the normal (3 int8, 127 is 1),
+ * lamp (uint8, 0 or 1). Indices are uint16. `lods` are three sizes, the finest first: where the points begin, how many,
+ * where the indices begin, how many. A shape stands as its model does, and looks at +z.
+ *   Which shapes there are: a thing, ride or giant has one, called `e` or as its first frame. Visitors: `<hat>.stand`
+ *   (parts 1 and 2 are the feet) and `<hat>.sit`. car: `open` (the child's own) and `0` to `2`. pip: `idle` and `friend`
+ *   (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried: as its frames. Flat drawings have none.
+ * @typedef {{
+ *   name: string,
+ *   shapes: Record<string, { centre: [number, number, number], radius: number, lods: [number, number, number, number][] }>,
+ * }} ShapeHead
+ */
+/**
  * Named points for decoration, baked like the seats: x, y (tiles from the middle), height, and last the turn, 0 to 1, of the
  * side that it faces. `rim`: rows of points along an edge (roof, awning, fence); a string hangs from each to the next.
  * The ring of a wheel is a rim too when it looks the same after any turn: a ring of lights then stands still while it turns.
