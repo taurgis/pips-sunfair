@@ -1,7 +1,7 @@
 # FR The free island
 
-Status: done, with two points of "Done when" not met or not measured (section 2): the live rides of a very full park
-draw more triangles than their budget, and frame times can only be said by a real iPad.
+Status: done, with "Done when" not wholly met (section 2): in a very full park the live rides draw more triangles than
+their budget and a new day can take more than 0.5 s, and frame times can only be said by a real iPad.
 
 ## 1. What is there
 
@@ -26,12 +26,12 @@ child can have now), in Chromium on the build machine at 375x667 and 1024x768, d
 | Line | Measured | Budget | |
 | --- | --- | --- | --- |
 | 420 visitors; nobody walks through anybody or anything | both parks, `tests/app/free-island.test.js` | 0 | met |
-| A park in the save | 4,555 and 3,400 characters | 6 KB | met |
-| Drawings in a frame | 16 and 22 | 80 | met |
-| Picture memory | 28 to 36 MB on a phone, 41 to 51 MB on a tablet | 70 and 100 MB | met |
-| A new day | 0.25 to 0.6 s in Node on the build machine | 0.5 s | no iPad |
-| No frame over 50 ms | longest task 70 to 270 ms; a first day on the same machine: 85 and 187 ms | 50 ms | not measurable: no graphics chip |
-| Triangles of live rides in view | TRIANGLES | 45,000 | **not met** |
+| A park in the save | 4,517 and 3,374 characters | 6 KB | met |
+| Drawings in a frame | 22 | 80 | met |
+| Picture memory | 29 to 35 MB on a phone, 41 to 48 MB on a tablet | 70 and 100 MB | met |
+| A new day | 0.36 to 0.85 s of processor time in Node on the build machine | 0.5 s | **not met** |
+| No frame over 50 ms | longest task 73 to 240 ms; a first day on the same machine: 85 and 187 ms | 50 ms | not measurable: no graphics chip |
+| Triangles of live rides in view | 42,000 to 128,000, the most on a tablet zoomed in | 45,000 | **not met** |
 
 **Neither island ever changes the other:** `tests/app/islands.test.js` plays both and compares the stored texts, also
 for the picture of the start screen and the balloon switch; in the built game the own park's text was the same after a
@@ -56,6 +56,7 @@ Files outside FR's two that I changed, each a few lines, because the free island
 `contracts/screens.js`, `platform/save-shape.js` (S1), `core/park/state.js` and `index.js` (BD), `app/state.js`,
 `app/menus.js`, `app/evening.js`, `app/game.js`, `app/help.js` (D1 and others), `tools/quick.mjs`.
 
+- **BH or DY:** the time of a new day in a very full park (section 2).
 - **GL:** the live rides of a very full park (section 2). The count includes the padding of each shape's last block of
   32 triangles (`render/gl/shapes.js`), which a park with many parts pays often.
 - **FO:** the album is one for an island and its free one. A card could say from which of the two a photo is.
