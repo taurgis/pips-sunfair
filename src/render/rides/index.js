@@ -3,10 +3,12 @@
 import carousel from './carousel.js';
 import caterpillarTrain from './caterpillar-train.js';
 import { elephant } from './elephant.js';
+import teacups from './teacups.js';
 
 /** @type {Readonly<Record<string, import('../../contracts.js').RideShow>>} */
 export const SHOWS = Object.freeze({
   carousel,
   'caterpillar-train': caterpillarTrain,
   elephant,
+  teacups,
 });

@@ -49,7 +49,7 @@ What stands still is a picture. **Everything that turns, swings or travels is a 
 1. Sunflower wheel: gondolas hang on nothing and pass through the front leg.
 2. Giraffe slide: visitors slide through the air beside the slide, and nobody can get up.
 3. Coaster: slopes up to 52 degrees while the cars only tilt 31, and visitors stand on closed boxes without wheels.
-4. Teacups: the floor stands still and the cups skate over it.
+4. Teacups: done. The floor carries the cups.
 5. Stalls: the counter is higher than most visitors, and the roof rests on two posts.
 6. Elephant: no way up, no railing, and 6 of 14 riders drawn.
 7. Swan pond: no landing stage, and riders sit on the swan's back instead of in a boat.

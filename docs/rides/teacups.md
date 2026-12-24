@@ -24,7 +24,7 @@
 | | Real, small | Ours |
 |---|---|---|
 | Across | 7.5 m | 3 tiles with the ring, the turning floor 2.76 |
-| Cup | | 1 tile across, 0.64 high, the middle 0.8 from the axle. Saucer 1.15 |
+| Cup | | 1.1 tiles across (three animals need the room, measured), 0.64 high, the middle 0.8 from the axle. Saucer 1.15 |
 | Height | 3 m | 1.9 tiles with the pot |
 | Seats | 24 | 9: three cups of three (as `cap` is now) |
 | Lot | | 3 x 4 with the yard, unchanged |
@@ -44,7 +44,7 @@ Three cups on one floor is exactly one small floor of the big ride.
 - **The floor and everything on it turns together.** The spin of a cup comes on top of that.
 - Each cup has its own speed (5, 6 and 7 s), because in a real one the riders decide.
 - The pot in the middle stands still and nods, or turns along slowly.
-- Shortest repeat: floor a third of a turn, cup one whole turn. Live parts: the floor and a cup.
+- The floor, the cups and the lid are live parts, so nothing turns in steps. A round turns the floor one and a third turns: a cup stops one place further than it started.
 
 ## Seats
 Three on the round bench, backs to the edge, facing the wheel in the middle, paws on the wheel. They lean outwards when it goes fast. On and off through the opening in the cup, not over the edge.
@@ -66,7 +66,7 @@ Lamps along the fixed ring and a row round the pot. Tinkling of spoons, faster w
 ## Left out
 Small floors inside the big one, and a roof.
 
-## Faults now
+## Faults of the sketch, all mended ([report](../progress/R3.md))
 1. **The floor stands still and the cups slide over it.** Nothing in reality moves like that.
 2. No wheel in the cup, so nobody can see why it turns.
 3. Three riders are pushed together until they cut through each other. The cup is 0.76 tile across and needs about 1.
