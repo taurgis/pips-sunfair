@@ -54,8 +54,11 @@ function round(sim, run, t) {
   const end = t + 2 * riders.length + run.length;
   const seats = new Int16Array(run.spec.seats).fill(-1);
   const nth = run.rounds.push({ from: t, to: end, seats }) - 1;
+  /* On a track, seats go far side, near side, car by car: the far one climbs out after the near one. */
+  const gone = new Set();
   for (const { leg, seat, at } of riders) {
     const v = leg.owner;
+    const near = run.ride.track && seat % 2 === 0 && riders.some((other) => other.seat === seat + 1) ? seat + 1 : null;
     seats[seat] = v.n;
     leg.off = true;
     const riding = begin(v.body, 'ride', at, { at: run.id, round: nth, place: seat });
@@ -63,20 +66,20 @@ function round(sim, run, t) {
     riding.to = end;
     v.rode.add(run.id);
     v.last = run.id;
-    sim.push(end + seat, DECIDES, v.n, (now) => {
+    sim.push(end + (run.ride.track ? seat ^ 1 : seat), DECIDES, v.n, (now) => {
       v.gladFrom(now);
-      v.place = exitPlace(run);
+      v.place = exitPlace(run, () => near === null || gone.has(near), () => gone.add(seat));
       sim.think(v, now);
     });
   }
 }
 
-/** Where somebody stands who got off. */
-const exitPlace = (run) => ({
+/** Where somebody stands who got off; `may` holds them back, `left` tells that they set off. */
+const exitPlace = (run, may, left) => ({
   cell: run.yard.out,
   points: run.yard.leave,
-  ready: (dep) => dep >= run.exitFree,
-  go: (dep) => { run.exitFree = dep + 2; },
+  ready: (dep) => dep >= run.exitFree && may(),
+  go: (dep) => { run.exitFree = dep + 2; left(); },
 });
 
 /** A way to the line of a ride. `why`: the picture above the head. */

@@ -109,4 +109,21 @@ test('a ride with a track takes as long as its train is under way, and the doors
   for (let n = 0; n < day.count; n++) legs.push(...day.visitor(n).legs.filter((leg) => leg.kind === 'ride' && leg.at === coaster.id));
   assert.ok(legs.length > 0);
   for (const leg of legs) assert.ok(leg.to - leg.from >= 291, `${leg.to - leg.from} ticks`);
+  /* Seats 0 and 1 share a car, 0 on the far side: the one in 1 sets off first. */
+  const off = new Map();
+  for (let n = 0; n < day.count; n++) {
+    const all = day.visitor(n).legs;
+    all.forEach((leg, i) => {
+      if (leg.kind === 'ride' && leg.at === coaster.id && all[i + 1]) off.set(`${leg.round} ${leg.place}`, all[i + 1].from);
+    });
+  }
+  let cars = 0;
+  for (const [seat, far] of off) {
+    const [round, place] = seat.split(' ').map(Number);
+    const near = place % 2 === 0 ? off.get(`${round} ${place + 1}`) : undefined;
+    if (near === undefined) continue;
+    cars++;
+    assert.ok(near < far, `round ${round}, seat ${place + 1} leaves at ${near}, seat ${place} at ${far}`);
+  }
+  assert.ok(cars > 0, 'a car with two in it');
 });
