@@ -2,8 +2,10 @@
 export default {
   nl: {
     bell: 'Halte {n} verplaatsen',
+    fits: 'Zo past het wel',
   },
   en: {
     bell: 'Move stop {n}',
+    fits: 'Like this it fits',
   },
 };

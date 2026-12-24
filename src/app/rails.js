@@ -7,6 +7,7 @@ import { pointAt, readTrain } from '../core/train/index.js';
 import { N } from '../shared/iso.js';
 import { registerMessages, t } from '../i18n/index.js';
 import { thinned } from '../input/line.js';
+import { createOffer } from './rails-offer.js';
 import words from './rails.messages.js';
 import './rails.css';
 
@@ -84,6 +85,26 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     dark();
   }
 
+  const offer = createOffer(desk, {
+    steps,
+    light(train) {
+      ghost = train;
+      drawn = null;
+      show();
+    },
+    lay(line) {
+      ask({ do: 'train', line });
+      resume();
+    },
+  });
+
+  /** The rails before their stops are made: something lies under the finger at once. */
+  function roughly({ way, closed }) {
+    if (ghost) return;
+    ghost = { way, closed, stops: [] };
+    show();
+  }
+
   const lightUp = (answer) => {
     ghost = answer.ok ? answer.train ?? null : null;
     show();
@@ -94,21 +115,23 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     const line = thinned(spots);
     /** @type {Ask} */
     const what = { do: 'train', line };
+    offer.drop();
     if (!done) {
       if (open) close();
       pause();
       drawn = line;
       show();
-      steps.want(what, lightUp);
+      steps.want(what, lightUp, roughly);
       return;
     }
     drawn = line;
     show();
-    steps.finish(what, () => {
+    steps.finish(what, (answer) => {
       clear();
       ask(what);
       resume();
-    });
+      if (answer.ok === false && answer.instead) offer.make(answer.instead);
+    }, roughly);
   }
 
   /** Each bell over its stop, or under the finger that pulls it. */
@@ -125,6 +148,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
   }
 
   function close() {
+    offer.drop();
     if (!open) return;
     for (const node of open.bells) node.remove();
     open = null;
@@ -250,12 +274,16 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     stroke,
     open: openOn,
     close,
+    /** Nothing is offered any more: the finger is busy with something else. */
+    drop: offer.drop,
     /**
      * A tap on the park. It moves the chosen stop, opens a train, or puts the open one away.
      * @returns {boolean} whether the tap was meant for a train
      */
     tap(sx, sy) {
       const [x, y] = desk.painter.toTile(sx, sy);
+      if (offer.tap((rails) => fromRails(rails, x, y) < ON_RAILS)) return true;
+      offer.drop();
       if (open && open.picked !== null && fromRails(open.rails, x, y) < ON_RAILS) {
         move(stopAt(open.picked, x, y));
         return true;

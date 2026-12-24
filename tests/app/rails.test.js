@@ -175,3 +175,38 @@ test('the rails are worked out a slice in each picture, and the newest line come
   assert.deepEqual(told, ['a', 'c']);
   assert.ok(pictures >= 4);
 });
+
+/** A small round line that has no room where it is drawn, while another just beside it has. */
+const TIGHT = Array.from({ length: 40 }, (_, i) => {
+  const a = (i / 39) * 6.2;
+  return /** @type {[number, number]} */ ([20 + Math.cos(a) * 3, 20 + Math.sin(a) * 3]);
+});
+
+test('a line without room offers one that fits, and a tap on the offer lays just that', () => {
+  const { browser, site, wait, trains, draw } = open();
+  draw(TIGHT);
+  wait();
+  assert.equal(trains().length, 0);
+  assert.deepEqual(site.said.map((said) => said.line), ['no-room']);
+  const ghost = site.ghost?.train;
+  assert.ok(ghost, 'the other rails lie there');
+  const button = browser.find('rail-offer');
+  assert.ok(button, 'with a button');
+  button.dispatch('click', { detail: 1 });
+  wait();
+  assert.equal(trains().length, 1);
+  assert.deepEqual([trains()[0].way, trains()[0].stops], [ghost.way, ghost.stops]);
+  assert.equal(browser.find('rail-offer'), null);
+});
+
+test('an offer that is not taken goes with the next stroke', () => {
+  const { browser, site, wait, trains, draw } = open();
+  draw(TIGHT);
+  wait();
+  assert.ok(browser.find('rail-offer'));
+  draw(OVAL);
+  assert.equal(browser.find('rail-offer'), null);
+  wait();
+  assert.equal(trains().length, 1);
+  assert.equal(site.ghost, null);
+});

@@ -23,7 +23,7 @@ const SLICE = 4;
 export function createSteps(desk, {
   frame = (call) => window.requestAnimationFrame(call), now = () => performance.now(),
 } = {}) {
-  /** @typedef {{ what: Ask, tell: Tell, final: boolean, work?: Iterator<void, any> }} Job */
+  /** @typedef {{ what: Ask, tell: Tell, rough?: (rough: any) => void, final: boolean, work?: Iterator<any, any> }} Job */
   /** @type {Job|null} */
   let running = null;
   /** @type {Job|null} */
@@ -42,7 +42,10 @@ export function createSteps(desk, {
     job.work ??= desk.park.trying(job.what);
     const until = all ? Infinity : now() + SLICE;
     let got;
-    do got = job.work.next(); while (!got.done && now() < until);
+    do {
+      got = job.work.next();
+      if (!got.done && got.value?.rough) job.rough?.(got.value.rough);
+    } while (!got.done && now() < until);
     if (!got.done) return;
     running = next;
     next = null;
@@ -63,17 +66,24 @@ export function createSteps(desk, {
   }
 
   return {
-    /** The finger is still down: tell what this would give, once there is time for it. @param {Ask} what @param {Tell} tell */
-    want(what, tell) {
-      put({ what, tell, final: false });
+    /**
+     * The finger is still down: tell what this would give, once there is time for it. `rough`: told what is known on
+     * the way.
+     * @param {Ask} what @param {Tell} tell @param {(rough: any) => void} [rough]
+     */
+    want(what, tell, rough) {
+      put({ what, tell, rough, final: false });
     },
-    /** The finger let go: this is worked out to the end, whatever was running, and then told. @param {Ask} what @param {Tell} tell */
-    finish(what, tell) {
+    /**
+     * The finger let go: this is worked out to the end, whatever was running, and then told.
+     * @param {Ask} what @param {Tell} tell @param {(rough: any) => void} [rough]
+     */
+    finish(what, tell, rough) {
       // Two strokes in a row: the one before is done first, at once.
       if (running?.final) step(true);
       running = null;
       next = null;
-      put({ what, tell, final: true });
+      put({ what, tell, rough, final: true });
     },
     /** Nothing under the finger any more. What was let go still comes, unless `all`. */
     stop(all = false) {
@@ -131,10 +141,14 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab }
       if (rail !== kind) desk.audio.sfx('pick');
       rail = kind;
     },
-    stop: steps.stop,
+    stop(all = false) {
+      trains.drop();
+      steps.stop(all);
+    },
     /** Another park, or none: nothing is left over. */
     reset() {
       rail = 'coaster';
+      trains.close();
       steps.stop(true);
     },
   };

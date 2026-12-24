@@ -35,3 +35,36 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* A line that would fit, offered over its ghost: the words and a tick. */
+.rail-offer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--button);
+  padding: 0 18px;
+  border: var(--edge);
+  border-radius: var(--button);
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.rail-offer svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
