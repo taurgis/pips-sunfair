@@ -46,6 +46,6 @@ export function duskOf(light) {
 export function sendCloud(painter, step) {
   const much = step / DUSK_STEPS;
   const palette = PALETTE.map((hex) => hexOf(channels(hex).map((v, i) => v * (1 - (1 - DUSK[i]) * much))));
-  palette[EDGE] = hexOf(PINK.map((v, i) => 255 + (v - 255) * much));
+  palette[EDGE] = hexOf(PINK.map((v) => 255 + (v - 255) * much));
   painter.colours?.(CLOUD, { palette });
 }
