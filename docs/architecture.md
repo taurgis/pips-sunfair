@@ -225,11 +225,13 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Work for one frame | 4 ms on average, never over 16 | 0.4 to 1 ms, slowest 15 | 3 to 6 ms; with live rides 7 to 8 |
 | Drawings in the park | 80 | 53 to 72 | 54 to 72 |
 | Picture memory, everything counted | **100 MB**, 70 on a phone | 112 MB, later 89, and the ride 18 | 200 MB stayed open |
-| A new day | 0.5 s, no frame over 50 ms | 0.41 s, slowest 71 ms | 0.8 s on the page, 1.0 s in a worker, a step of 125 ms |
+| A new day | no frame over 50 ms; about 3 s in the worker, see below | 0.41 s, slowest 71 ms | 0.8 s on the page, 1.0 s in a worker, a step of 125 ms |
 | Triangles of live rides in view | 45,000, and 4 drawings of the 80 | none, all pictures | 57,780 cost 9 to 11 ms a picture |
 | Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 | 36,000 to 76,000, 18 to 23 ms a picture |
 | Drawings riding along, with shadows | 60 | 42 to 106, at most 196 | 82 to 137, at most 187, fast enough |
 | First download, as it is sent | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9; the game now 7.3 | not measured |
+
+**A new day:** 0.5 s was asked first. The game's own fullest park takes about 3 s at twelve times slower (about 0.2 s on the build machine), nearly all of it in the decisions of the visitors themselves ([progress/BH.md](progress/BH.md)). That is accepted: it is worked out in a worker, and the day that runs goes on until the new one is there. Handing the day over in pieces, in order of time, is an open choice, taken only if the measurement of the game on the old iPad asks for it.
 
 The last column is the measuring page on an old iPad with iPadOS 15, 24 December 2026, with the park of the sketch ([progress/M0.md](progress/M0.md)).
 
