@@ -48,6 +48,8 @@ export function createSecrets(painter, seen) {
       peacock.put(seen.park.state, plan, t, seconds, calm, how);
       squirrel.put(seen.park.state, plan, t, seconds, calm, how);
     },
+    /** Train `id` goes on a lap of honour of at most `seconds`. */
+    lap: (id, seconds) => squirrel.lap(id, seconds),
     /** A finger on the screen, at (sx, sy). */
     poke: (sx, sy) => cat.poke(sx, sy),
     /** The specks of light of this frame with those of others. @param {Float32Array|undefined} others */

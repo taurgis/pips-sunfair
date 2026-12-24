@@ -312,7 +312,10 @@ export function createParkView(painter, { sound } = {}) {
     },
     lap(id) {
       const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
-      return ride ? rides.lap(ride, calmNow ? 0 : LAYING) : trains.lap(id);
+      if (ride) return rides.lap(ride, calmNow ? 0 : LAYING);
+      const seconds = trains.lap(id);
+      secrets.lap(id, seconds);
+      return seconds;
     },
     spotOf: spot,
     follow(n) {

@@ -7,8 +7,11 @@ import { N } from '../../shared/iso.js';
 import { TAU, createPartList, ease, onBody } from './place.js';
 import { squirrelOf } from './when.js';
 
-/** The roof over the driver: how far behind the middle of the engine and how high its top is (art/models/train/). */
-const ROOF = { ahead: -0.25, high: 1.565 };
+/**
+ * Its seat on the kettle's grip over the driver: how far behind the middle of the engine and how high. Behind the top of
+ * the grip, where the star hangs when the train is dressed for a feast (render/trains/numbers.js).
+ */
+const ROOF = { ahead: -0.5, high: 1.52 };
 /** Where in the crown of each tree it sits: how high, and how far out towards the child. */
 const BRANCH = { tree: [1.18, 0.6], tree2: [1.52, 0.6], stonepine: [1.86, 0.62], willow: [1.26, 0.64], spruce: [1.04, 0.54] };
 /** Ticks of a jump, and of the calm climb. */
@@ -71,6 +74,8 @@ export function createSquirrel(painter) {
   const parts = createPartList();
   const train = {};
   let known = { park: null, plan: null, found: /** @type {ReturnType<typeof squirrelOf>} */ (null), rails: null, times: null };
+  /** The lap of honour of a train that was just laid: it is not drawn where the day has it, so nobody rides along. */
+  let lap = /** @type {{ id: number, seconds: number, until: number|null }|null} */ (null);
 
   function find(park, plan) {
     if (known.park === park && known.plan === plan) return known;
@@ -99,6 +104,10 @@ export function createSquirrel(painter) {
   }
 
   return {
+    /** Train `id` goes on a lap of at most `seconds`. */
+    lap(id, seconds) {
+      lap = seconds ? { id, seconds, until: null } : null;
+    },
     /** @returns {boolean} whether it is there */
     put(park, plan, t, seconds, calm, how) {
       const { found } = find(park, plan);
@@ -106,10 +115,14 @@ export function createSquirrel(painter) {
       const jump = calm ? CALM : JUMP;
       const { tree, on, off } = found;
       if (t < on - BEFORE || t > off + jump + STAY) return false;
+      if (lap) {
+        lap.until ??= seconds + lap.seconds;
+        if (seconds >= lap.until) lap = null;
+      }
       const [high, out] = BRANCH[tree.kind];
       const branch = { x: (tree.tile % N) + 0.5 + out, y: Math.floor(tree.tile / N) + 0.5 + out, height: high };
       const rise = calm ? 0.12 : 0.4;
-      if (t < on || t >= off + jump) {
+      if (t < on || t >= off + jump || lap?.id === found.train) {
         /* It looks at the platform from its branch. */
         parts.start(branch.x, branch.y);
         sitting(parts, branch, 0.125 + (mod(Math.floor(seconds / 6), 2) ? 0.12 : -0.08), seconds, calm);
