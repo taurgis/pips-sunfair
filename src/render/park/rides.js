@@ -3,7 +3,7 @@
  * themselves, and where each rider is, from the door to the seat and back. All from the plan and the exact time.
  */
 import { RIDES } from '../../shared/catalog/index.js';
-import { movingOf } from '../rides/form.js';
+import { WALK, movingOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
 import { sketchShow } from './show.js';
 
@@ -37,7 +37,7 @@ export function createRideDrawing(painter, models) {
   /** ride id → what is known of that ride, and its live parts of this frame */
   const stands = new Map();
   /** Where a rider is, for the crowd: see `rider`. */
-  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides whose model has no lamps of its own, 5 numbers each. */
   const pools = new Float32Array(5 * POOLS);
   let lit = pools.subarray(0, 0);
@@ -74,7 +74,9 @@ export function createRideDrawing(painter, models) {
       if (!spec) continue;
       const there = plan?.stands && plan.input.rides.some((other) => other.id === ride.id) ? plan.stands(ride.id) : null;
       stands.set(ride.id, {
-        ride, spec, rounds, from: there?.[0] ?? ride.opens, to: there?.[1] ?? ride.until ?? 1200,
+        ride, spec, rounds,
+        riders: rounds.map((round) => round.seats.reduce((n, visitor) => n + (visitor >= 0 ? 1 : 0), 0)),
+        from: there?.[0] ?? ride.opens, to: there?.[1] ?? ride.until ?? 1200,
         x: ride.x + spec.cx, y: ride.y + spec.cy, how: 0, paint: ride.paint ?? 0,
         // What `painter.live` gets: the live parts and riders, `count` of them, and where each part of the show went.
         list: [], count: 0, map: [],
@@ -164,7 +166,11 @@ export function createRideDrawing(painter, models) {
         }
         const frame = look.frame(k, i, calm, t);
         if (frame) painter.put(painter.id(ride.kind, frame), stand.x, 0, stand.y, 0, stand.how, stand.paint);
-        if (look.parts) gather(stand, look.parts(k, i, calm, t));
+        if (look.parts) {
+          // The fifth: how many of the seats are taken in this round, for what a ride shows under or about them.
+          const parts = /** @type {(...given: any[]) => any[]} */ (look.parts);
+          gather(stand, parts(k, i, calm, t, i < 0 ? undefined : stand.riders[i]));
+        }
       }
     },
     /** Sends what was gathered of each ride. Call it after everybody who rides has had `rider`. */
@@ -181,6 +187,7 @@ export function createRideDrawing(painter, models) {
     /**
      * Where the rider of `where` is at tick t: x, y from the middle of the ride, height, turn (0 looks to +y), 1 while
      * they walk, 1 when the seat is astride, and 1 when they are drawn with the ride: then the crowd leaves them out.
+     * After the pitch and the roll, at 9, the ground their feet have covered.
      * @param {import('../../contracts.js').Whereabouts} where
      * @param {Parameters<typeof seated>[3]|null} [who] who it is, so that they can be drawn with the ride
      */
@@ -196,6 +203,8 @@ export function createRideDrawing(painter, models) {
       at[5] = seats?.[where.seat % seats.length]?.[4] === 'straddle' ? 1 : 0;
       at[7] = seat[5] ?? 0;
       at[8] = seat[6] ?? 0;
+      // So far have their feet gone, for who walks to a seat or away from it.
+      at[9] = t * WALK;
       at[6] = who && painter.live && look === SHOWS[stand.ride.kind] && !seat[4] ? 1 : 0;
       if (at[6]) seated(stand, look, where.seat, who);
       return at;

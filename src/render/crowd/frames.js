@@ -1,36 +1,30 @@
 /**
- * @file The numbers of the visitors' pictures in the painter. Which picture has which name is in looks.js (package
- * V1). The animals that do not have its form yet keep the four walking pictures of the first pixel park.
+ * @file The numbers of the visitors' pictures in the painter. Which picture has which name is in looks.js (package V1).
+ * What is asked for often, walking and sitting, is looked up once; a posture is asked of looks.js as it comes.
  */
 import { ANIMALS } from '../../shared/animals.js';
-import { inSeat, onFoot } from './looks.js';
+import { WALK, inSeat, onFoot, walking } from './looks.js';
 
 export const HATS = 3;
-
-/**
- * The pictures of the sketch's walk are shown in this order, so that the foot on the ground goes backwards under the
- * body. In the other order they walk like on the moon.
- */
-export const ORDER = Object.freeze([0, 3, 2, 1]);
-/** Tiles that one walk of four pictures covers. */
-export const STRIDE = 0.39;
-
-/** Which of the ways of the sketch's pictures (0 to +x, 1 to -x, 2 to +y, 3 to -y) for a quarter of a turn. */
-const WALKS = [0, 2, 1, 3];
 
 /** The quarter that a `Whereabouts.turn` looks to: +x, +y, -x, -y. */
 export const quarterOf = (turn) => Math.round(turn * 4) & 3;
 /** From the turn of the models (0 looks to +y, 0.25 to +x) to that of a `Whereabouts`. */
 export const fromModel = (turn) => (1.25 - turn) % 1;
 
-/** The step of the sketch's walk that shows after `far` tiles. */
-export const stepAt = (far) => ORDER[(((far / STRIDE) % 1) * 4) | 0];
-
 /**
  * @typedef {{
- *   walk: number[][]|null, stand: number[], sad: number, cheer: number, sit: number[], straddle: number[]
- * }} Frames  by quarter of a turn; `walk` then by step; `sit` and `straddle` by eighth and sixteenth of the models' turn
+ *   animal: import('../../contracts.js').Animal, look: number, stride: number, walk: number[][]|null,
+ *   stand: number[], sit: number[], straddle: number[]
+ * }} Frames  `stand` by quarter of a turn; `walk` by quarter and then by the part of `stride` that is covered, null
+ * for a kind without pictures of walking; `sit` and `straddle` by eighth and sixteenth of the models' turn
  */
+
+/** The walking picture after `far` tiles to the quarter `quarter`. */
+export function stepOf(set, quarter, far) {
+  const steps = set.walk[quarter];
+  return steps[Math.round((far / set.stride) * steps.length) % steps.length];
+}
 
 /** @param {import('../../contracts.js').Painter} painter */
 export function createFrames(painter) {
@@ -39,17 +33,14 @@ export function createFrames(painter) {
   /** @returns {Frames} */
   function of(animal, look) {
     const id = (name) => painter.id(animal, name);
-    const sketch = id(`${look}.0.0.0`) || id(`${look}.0.0`);
-    const stand = [0, 0.25, 0.5, 0.75].map((turn) => id(onFoot(animal, look, turn)));
-    const walk = sketch ? WALKS.map((way) => [0, 1, 2, 3].map((step) => id(`${look}.${way}.${step}`))) : null;
-    // The sketch has a picture to stand to +x and to +y only; to the other two ways the first step of the walk does.
-    if (walk) for (const quarter of [2, 3]) stand[quarter] = walk[quarter][0];
-    const sit = Array.from({ length: 8 }, (_, n) => id(inSeat(animal, look, 'sit', n / 8)));
-    const straddle = Array.from({ length: 16 }, (_, n) => id(inSeat(animal, look, 'straddle', n / 16)));
+    const gait = WALK[animal];
+    const walk = gait ? [0, 0.25, 0.5, 0.75].map((turn) => Array.from({ length: gait.frames },
+      (_, k) => id(walking(animal, look, turn, (k * gait.stride) / gait.frames)))) : null;
     return {
-      walk, stand, sit, straddle,
-      sad: walk ? id(`${look}.sad`) : 0,
-      cheer: walk ? id(`${look}.cheer`) : 0,
+      animal, look, walk, stride: gait?.stride ?? 0,
+      stand: [0, 0.25, 0.5, 0.75].map((turn) => id(onFoot(animal, look, turn))),
+      sit: Array.from({ length: 8 }, (_, n) => id(inSeat(animal, look, 'sit', n / 8))),
+      straddle: Array.from({ length: 16 }, (_, n) => id(inSeat(animal, look, 'straddle', n / 16))),
     };
   }
 

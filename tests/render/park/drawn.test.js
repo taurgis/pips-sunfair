@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lookPark } from '../../../src/app/look.js';
 import { planDay } from '../../../src/core/day/index.js';
-import { STRIDE, stepAt } from '../../../src/render/crowd/frames.js';
+import { WALK } from '../../../src/render/crowd/looks.js';
 import { createCrowd } from '../../../src/render/crowd/index.js';
 import { createRideDrawing } from '../../../src/render/park/rides.js';
 import { SHOWS } from '../../../src/render/rides/index.js';
@@ -117,10 +117,22 @@ test('every ride shows a picture that there is, at every moment', () => {
 });
 
 test('the steps follow the ground, not the clock', () => {
-  const order = [0.1, 0.35, 0.6, 0.85].map((part) => stepAt(STRIDE * part));
-  assert.equal(new Set(order).size, 4);
-  assert.equal(stepAt(STRIDE * 1.1), stepAt(STRIDE * 0.1));
-  assert.equal(stepAt(STRIDE * 7.3), stepAt(STRIDE * 0.3));
+  let steps = 0;
+  for (const t of MOMENTS.filter((_, i) => i % 10 === 0)) {
+    const walkers = drawn(t, true).filter((put) => put.frame.includes('.walk.'));
+    for (const put of walkers) {
+      const gait = WALK[put.model];
+      const frame = Number(put.frame.split('.').at(-1));
+      const near = expected(t).some((who) => Math.hypot(who.x - put.x, who.y - put.y) < 1e-6
+        && Math.round((who.far / gait.stride) * gait.frames) % gait.frames === frame);
+      // Who walks to a seat is not where the plan has the visitor.
+      if (expected(t).some((who) => who.doing !== 'ride' && Math.hypot(who.x - put.x, who.y - put.y) < 1e-6)) {
+        assert.ok(near, `the picture of a walker follows the ground at ${t}`);
+        steps++;
+      }
+    }
+  }
+  assert.ok(steps > 100, `${steps} walkers were looked at`);
 });
 
 test('a hop or a waddle stays close to the plan, and there is none in calm motion', () => {

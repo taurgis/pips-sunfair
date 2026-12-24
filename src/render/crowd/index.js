@@ -3,8 +3,8 @@
  * with the ground, waiting, sitting or riding, with what they carry and what they miss.
  */
 import { ANIMALS } from '../../shared/animals.js';
-import { HATS, createFrames, fromModel, quarterOf, stepAt } from './frames.js';
-import { paintOf } from './looks.js';
+import { HATS, createFrames, fromModel, quarterOf, stepOf } from './frames.js';
+import { paintOf, pictureAt } from './looks.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../../contracts.js').Whereabouts} Whereabouts */
@@ -12,9 +12,7 @@ import { paintOf } from './looks.js';
 /** Bits of `how`. */
 const SHADED = 1;
 const PICKED = 2;
-const RABBIT = ANIMALS.indexOf('rabbit');
-/** Tiles of one hop of a rabbit and of one step of a duck. */
-const HOP = 0.42;
+/** Tiles of one step of a walker without pictures of walking. */
 const WADDLE = 0.16;
 const SHEER_ABOVE = 4 | 8;
 const HELD = 1 | 8;
@@ -113,41 +111,38 @@ export function createCrowd(painter) {
   }
 
   /**
-   * A walker without walking pictures yet: a rabbit goes in hops and a duck waddles, in step with the ground.
+   * A walker without walking pictures yet waddles, in step with the ground, so that nobody slides like a statue.
    * Writes what it adds to the place into `gait`: x, height, y.
    */
-  function gaitOf(animal, turn, far, calm) {
+  function gaitOf(turn, far, calm) {
     gait[0] = gait[1] = gait[2] = 0;
     if (calm) return;
-    if (animal === RABBIT) {
-      const u = (far / HOP) % 1;
-      gait[1] = 0.09 * 4 * u * (1 - u);
-      return;
-    }
     const sway = Math.sin((far / WADDLE) * Math.PI);
     // Over to the left and the right of the way it goes.
     gait[quarterOf(turn) & 1 ? 0 : 2] = 0.022 * sway;
     gait[1] = 0.018 * Math.abs(sway);
   }
 
+  /** How the posture is asked for; one object, filled for each. */
+  const how = { moving: false, calm: false };
+
   /** The picture of somebody who is not on a ride, at `now`; `moving` when they cover ground. */
-  function standing(set, moving) {
-    if (moving) return set.walk ? set.walk[quarterOf(now.turn)][stepAt(now.far)] : set.stand[quarterOf(now.turn)];
+  function standing(set, t, n, moving, calm) {
+    if (moving) return set.walk ? stepOf(set, quarterOf(now.turn), now.far) : set.stand[quarterOf(now.turn)];
     if (now.doing === 'sit') return set.sit[Math.round(((1.25 - now.turn) % 1) * 8) & 7];
-    if (now.mood && now.mood !== 'glad') return set.sad || set.stand[quarterOf(now.turn)];
-    if (now.mood === 'glad' || now.doing === 'play') return set.cheer || set.stand[quarterOf(now.turn)];
-    return set.stand[quarterOf(now.turn)];
+    how.calm = calm;
+    return painter.id(set.animal, pictureAt(set.animal, set.look, now, t, n, how));
   }
 
   /** Where somebody on a ride is and which picture shows them, from `rider`; none when the ride draws them. */
-  function onRide(set, at, t) {
+  function onRide(set, at) {
     place.x = now.x + at[0];
     place.y = now.y + at[1];
     place.height = at[2];
     if (at[6]) place.id = 0;
     else if (at[4]) {
-      const turn = fromModel(at[3]);
-      place.id = set.walk ? set.walk[quarterOf(turn)][stepAt(t * 0.5)] : set.stand[quarterOf(turn)];
+      const quarter = quarterOf(fromModel(at[3]));
+      place.id = set.walk ? stepOf(set, quarter, at[9]) : set.stand[quarter];
     } else if (at[5]) place.id = set.straddle[Math.round(at[3] * 16) & 15];
     else place.id = set.sit[Math.round(at[3] * 8) & 7];
   }
@@ -161,7 +156,7 @@ export function createCrowd(painter) {
     /**
      * @param {number} t the exact time of this frame
      * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
-     * of their ride: x, y, height, turn, walking, whether astride, and whether the ride draws them
+     * of their ride: x, y, height, turn, walking, whether astride, whether the ride draws them, and at 9 the ground covered
      * @param {boolean} rain @param {boolean} calm
      */
     put(t, rider, rain, calm) {
@@ -172,22 +167,21 @@ export function createCrowd(painter) {
       for (let n = 0; n < plan.count; n++) {
         if (!plan.where(n, t, now)) continue;
         const set = all[kind[n]];
-        const animal = (kind[n] / HATS) | 0;
         const riding = now.doing === 'ride';
         if (riding) {
           // Who is followed stays a picture, which can stand out.
           const at = rider(now, t, n === followed ? null : who[n]);
           if (!at) continue;
-          onRide(set, at, t);
+          onRide(set, at);
         } else {
           const moving = Boolean(plan.where(n, t + AHEAD, soon))
             && (Math.abs(soon.x - now.x) > 0.004 || Math.abs(soon.y - now.y) > 0.004);
-          place.id = standing(set, moving);
+          place.id = standing(set, t, n, moving, calm);
           place.x = now.x;
           place.y = now.y;
           place.height = now.doing === 'sit' && !moving ? BENCH : 0;
           if (moving && !set.walk) {
-            gaitOf(animal, now.turn, now.far, calm);
+            gaitOf(now.turn, now.far, calm);
             place.x += gait[0];
             place.height += gait[1];
             place.y += gait[2];
@@ -213,12 +207,12 @@ export function createCrowd(painter) {
         let y = now.y;
         let height = 0;
         if (moving && !set.walk) {
-          gaitOf((friendKind[n] / HATS) | 0, now.turn, now.far, calm);
+          gaitOf(now.turn, now.far, calm);
           x += gait[0];
           height = gait[1];
           y += gait[2];
         }
-        painter.put(standing(set, moving), x, height, y, 0, SHADED, 0);
+        painter.put(standing(set, t, n, moving, calm), x, height, y, 0, SHADED, 0);
       }
       if (!things) return;
       const litter = plan.litter;
