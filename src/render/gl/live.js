@@ -26,7 +26,6 @@ const EYE = PALETTE.indexOf('#173f45');
 /** Numbers of one ride on the graphics chip: its cell, where it stands, and its middle and first pose. */
 const RIDE = 11;
 
-
 /**
  * @param {Object} given
  * @param {WebGL2RenderingContext} given.gl
@@ -309,7 +308,8 @@ export function createLive({ gl, programs, source }) {
 
     gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, small.frame);
-    gl.viewport(0, 0, small.width, small.height);
+    // Only where the cells lie: the rest is never read.
+    gl.viewport(0, 0, width, height);
     ({ program, u } = programs.liveResolve);
     gl.useProgram(program);
     binder.bindTo(u.uBig, 0, big.texture);
