@@ -5,7 +5,7 @@ import { createMenus } from '../../src/app/menus.js';
 import { today } from '../../src/shared/play-time.js';
 import { installBrowser } from './fake-browser.js';
 
-function setUp(save = {}) {
+function setUp(save = {}, onPlay = null) {
   installBrowser();
   const seen = { played: [], tired: 0, opened: [], forgot: 0, home: 0, closed: 0, crash: null, playing: false };
   let home = null;
@@ -26,7 +26,7 @@ function setUp(save = {}) {
     reader: { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} },
     install: {},
     state: () => state,
-    onPlay: (island, free) => seen.played.push([island, free]),
+    onPlay: onPlay ?? ((island, free) => seen.played.push([island, free])),
     playing: () => seen.playing,
     onUpdate() {},
     onForget: () => { seen.forgot += 1; },
@@ -115,4 +115,21 @@ test('on the free island the balloon switch is its own, off until it is turned o
   assert.deepEqual([state.save.freeBalloons, state.save.balloons], [false, true]);
   settings().onChange({ calm: true });
   assert.equal(state.save.calm, true);
+});
+
+test('a park that is on its way takes one tap, and going back before it is there keeps the start screen', async () => {
+  const arrive = [];
+  const { menus, home, seen } = setUp({ soundChosen: true }, () => new Promise((done) => arrive.push(done)));
+  const rest = () => new Promise((done) => setImmediate(done));
+  home().onPlay(0, false);
+  home().onPlay(1, false);
+  assert.equal(arrive.length, 1, 'the second tap does nothing');
+  menus.showHome();
+  arrive[0]();
+  await rest();
+  assert.equal(seen.closed, 0, 'the park that was given up closes nothing');
+  home().onPlay(1, false);
+  arrive[1]();
+  await rest();
+  assert.equal(seen.closed, 1);
 });

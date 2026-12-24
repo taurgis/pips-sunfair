@@ -94,6 +94,8 @@ export function createMenus({
 
   /** A park is on its way: a second tap on Play does nothing. */
   let going = false;
+  /** Counts the ways out of the start screen and back: a park that comes after its child went back closes nothing. */
+  let turn = 0;
 
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
   function play(island, free) {
@@ -109,7 +111,9 @@ export function createMenus({
       return;
     }
     going = true;
+    const mine = ++turn;
     later.finally(() => {
+      if (mine !== turn) return;
       going = false;
       home.close();
     });
@@ -181,6 +185,8 @@ export function createMenus({
     moreTime,
     openSettings,
     showHome() {
+      turn += 1;
+      going = false;
       home.open();
       // Back from a park with today's time used up, such as after the last day: say why it ended.
       const left = played;
