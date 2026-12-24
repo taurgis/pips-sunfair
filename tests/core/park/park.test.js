@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPark, packPark, readPark, standingWild, themeOf } from '../../../src/core/park/index.js';
+import { createPark, packPark, readPark, standingWild, themeOf, MOST_RIDES } from '../../../src/core/park/index.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { N, tileOf } from '../../../src/shared/iso.js';
 import { LOW, lowTrackState, newState, richState, sketchPark } from './parks.js';
@@ -159,6 +159,12 @@ test('the morning: a day more, two rides on the cart, the rails on day two, and 
   assert.equal(park.canUndo, false);
   park.morning('plain');
   assert.equal(park.state.crowd, undefined);
+});
+
+test('the cart brings no more than forty rides in all', () => {
+  const { park } = withCarousel();
+  for (let day = 0; day < 30; day++) park.morning('plain');
+  assert.equal(park.state.cart, MOST_RIDES - 1);
 });
 
 test('a drawn coaster is a ride from the cart', () => {

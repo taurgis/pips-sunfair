@@ -38,9 +38,9 @@ export const WONDERS = Object.freeze([
 
 /** The gentle giant of each area after the first: the corner of her lot and its size. It is hers from the first day. */
 export const GIANTS = Object.freeze([
-  { kind: 'elephant', area: 'garden', x: 22, y: 26, w: 5, h: 6 },
-  { kind: 'octopus', area: 'beach', x: 55, y: 30, w: 5, h: 8 },
-  { kind: 'giraffe', area: 'forest', x: 8, y: 42, w: 4, h: 5 },
+  { kind: 'elephant', area: 'garden', x: 22, y: 26, w: 5, h: 7 },
+  { kind: 'octopus', area: 'beach', x: 55, y: 30, w: 5, h: 9 },
+  { kind: 'giraffe', area: 'forest', x: 8, y: 42, w: 4, h: 6 },
   { kind: 'turtle', area: 'rocks', x: 55, y: 16, w: 6, h: 7 },
   { kind: 'goat', area: 'snow', x: 14, y: 12, w: 5, h: 5 },
 ]);

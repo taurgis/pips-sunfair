@@ -16,27 +16,28 @@ test('every file is in the index, under its own name', () => {
   }
 });
 
-test('the yard of every ride: places apart, in one step of each other, in front of the ride and inside the lot', () => {
+test('the yard of every ride: one and a half rounds, places apart, in front of the ride and inside the lot', () => {
   for (const { kind, w, h, front, seats, line, door, exit } of Object.values(RIDES)) {
-    assert.ok(line.length >= seats, `${kind}: fewer places than seats`);
+    assert.ok(line.length >= Math.ceil(seats * 1.5), `${kind}: ${line.length} places for ${seats} seats`);
     line.forEach((place, i) => {
       const [x, y] = place;
-      assert.ok(y >= front + 0.2 - 1e-9 && y <= h - 0.5 + 1e-9, `${kind}: place ${i} at y ${y}`);
-      assert.ok(x >= 0.55 && x <= w - 0.17, `${kind}: place ${i} at x ${x}`);
-      for (let j = i + 1; j < line.length; j++) assert.ok(far(place, line[j]) >= 0.34 - 1e-9, `${kind}: ${i} and ${j}`);
+      // Below the last row a strip is left to walk in.
+      assert.ok(y >= front + 0.2 && y <= h - 0.42 + 1e-9, `${kind}: place ${i} at y ${y}`);
+      assert.ok(x >= 0.59 - 1e-9 && x <= w - 0.2 + 1e-9, `${kind}: place ${i} at x ${x}`);
+      for (let j = i + 1; j < line.length; j++) assert.ok(far(place, line[j]) >= 0.3 - 1e-9, `${kind}: ${i} and ${j}`);
       if (!i) return;
       const [u, v] = line[i - 1];
       assert.ok(u === x || v === y, `${kind}: step ${i} is aslant`);
-      assert.ok(far(place, line[i - 1]) <= 0.5 + 1e-9, `${kind}: step ${i} is too long`);
+      assert.ok(far(place, line[i - 1]) <= 0.34 + 1e-9, `${kind}: step ${i} is too long`);
     });
-    assert.ok(far(door, line[0]) <= 0.45, `${kind}: the door`);
-    assert.ok(exit[0] >= 0.17 && line.every(([x]) => x - exit[0] >= 0.34), `${kind}: the way out`);
+    assert.ok(far(door, line[0]) <= 0.25, `${kind}: the door`);
+    assert.ok(line.every(([x]) => x - exit[0] >= 0.34 - 1e-9), `${kind}: the way out`);
   }
 });
 
 test('stalls have a friend and are two tiles; what may be put down without end has none', () => {
   for (const spec of Object.values(THINGS)) {
     assert.ok(Boolean(spec.friend) !== Boolean(spec.free), spec.kind);
-    if (spec.friend) assert.ok(spec.serves && spec.spots, spec.kind);
+    if (spec.friend) assert.ok(spec.serves && spec.spots === 4, spec.kind);
   }
 });

@@ -16,7 +16,7 @@ Status: done.
 
 Choices that the plan and the design leave open:
 
-- A drawn coaster costs a ride from the cart. At most 40 rides on either island.
+- A drawn coaster costs a ride from the cart. At most 40 rides on either island; the morning fills the cart no further.
 - The row of tiles under a ride is its path and cannot be taken up. A stall faces south. A way grows 14 tiles at most.
 - The free island starts with the meadow and the garden open and the elephant there.
 - A giant cannot be moved or taken away. Opening an area is not undone.
@@ -40,7 +40,9 @@ Also: `npm run verify` and `npm run e2e` are green.
 
 - What lights up is what happens: `can` and `ask` run the same code.
 - Never "you missed": the nearest place within 5 tiles of the finger.
-- A yard for every ride with a line: `shared/catalog/yard.js`, as many places as seats, tested for every ride.
+- A yard for every ride with a line: `shared/catalog/yard.js`, as behaviour.md section 5 asks: one and a half rounds or
+  more, way in at one end, way out at the other, a free strip to walk in. Tested for every ride: all of version 1 fit
+  in the lots of their sheets. A stall has four places.
 
 ## 4. What I did not check
 
@@ -58,8 +60,6 @@ Also: `npm run verify` and `npm run e2e` are green.
 - **FI, U1:** `ask` takes the point that the finger means; `lot` in the answer is what lights up. Offer a stall for
   `from` when the answer is `no-friend`.
 - **GL, LA, TH1:** take the theme from `themeOf`, and what grows from `standingWild`.
-- **EL:** the yard of the elephant begins at 4.95 tiles from the lot's corner (5.24 in the sketch), so that two rows fit.
-  Nothing of her comes beyond that at the height of a visitor. **R6:** the same for the giraffe slide, at 2.95.
 - **EL, FI:** there is no ask yet for the hour of a giant's trick. `deeds` stays empty.
 - **GU:** `guests` stays empty.
 

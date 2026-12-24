@@ -1,9 +1,10 @@
 /** @file The sun that is let go, the evening and the next morning. */
 import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { openArea } from './areas.js';
+import { MOST_RIDES } from './build.js';
 import { balance } from './friends.js';
 import { carryPaths } from './paths.js';
-import { nextId } from './stays.js';
+import { liveRides, nextId } from './stays.js';
 
 /** From this day on the chest of rails is there (docs/onboarding.md). */
 const COASTER_DAY = 2;
@@ -51,7 +52,7 @@ export function evening(state, score) {
   return { hearts: added, opens: dueArea(state) };
 }
 
-/** A new day: everything that stands there stands there from the start, and the cart is filled. */
+/** A new day: everything that stands there stands there from the start, and the cart is filled, up to forty rides. */
 export function morning(state, world, kind, crowd) {
   state.day += 1;
   state.kind = kind;
@@ -65,7 +66,8 @@ export function morning(state, world, kind, crowd) {
   // What this version did not understand of the weather is over with that day.
   if (state.kept) state.kept = state.kept.filter((text) => JSON.parse(text)[1] !== 'kind');
   if (state.island !== 'home') return;
-  state.cart += 2;
+  // With forty rides, on the island and on the cart together, the cart brings no more.
+  state.cart = Math.max(state.cart, Math.min(state.cart + 2, MOST_RIDES - liveRides(state).length));
   if (state.day >= COASTER_DAY && !state.known.includes('coaster')) state.known.push('coaster');
   // The app opens an area in the evening; should it not have, it opens now.
   const area = dueArea(state);
