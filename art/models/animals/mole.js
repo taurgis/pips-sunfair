@@ -21,7 +21,7 @@ export const mole = {
   leg: { upper: 0.074, lower: 0.078, bend: 1, sole: 0.022, thick: 0.034, colour: VELVET },
   toeIn: -0.3,
   neck: [0, 0.128, 0.008],
-  shoulder: [0.076, 0.126, 0.036],
+  shoulder: [0.076, 0.14, 0.036],
   face: { c: [0, 0.078, 0.002], r: [0.126, 0.104, 0.108], y: 0.104, apart: 30, cheek: '#ff9dbb' },
 
   seated: { hip: 0.03, ankle: [0.078, 0.042, 0.1] },
@@ -29,22 +29,20 @@ export const mole = {
   reach: { upper: 0.13, lower: 0.13, thick: 0.03, paw: 0.038, colour: HAND },
 
   torso: () => [
-    ball([0, 0.056, -0.01], [0.13, 0.102, 0.112], VELVET),
-    ball([0, 0.1, -0.008], [0.11, 0.078, 0.094], VELVET),
-    ball([0, 0.042, 0.058], [0.07, 0.054, 0.064], PALE),
+    ball([0, 0.056, -0.01], [0.128, 0.102, 0.112], VELVET),
+    ball([0, 0.1, -0.008], [0.108, 0.078, 0.094], VELVET),
+    ball([0, 0.018, 0.064], [0.05, 0.04, 0.054], PALE),
   ],
   head: () => [
     ball([0, 0.078, 0.002], [0.126, 0.104, 0.108], VELVET),
     ball([0, 0.056, 0.098], [0.064, 0.046, 0.064], PALE),
     ball([0, 0.072, 0.154], [0.046, 0.038, 0.036], NOSE),
   ],
-  // the hand: a broad pink spade held up beside the chest, palm out, with a pale edge of claws
+  // the hand: a broad pink spade held up and out in front of the chest, with the dark coat between it and the belly
   arm: (s) => mesh([
-    ball([0.012 * s, -0.012, 0.022], [0.03, 0.03, 0.036], VELVET),
-    // a rose edge round the hand, so that it stands off the coat
-    ball([0.024 * s, -0.03, 0.05], [0.048, 0.062, 0.022], '#e88fa2', { rot: [-0.15, 0.55 * s, 0.75 * s] }),
-    ball([0.024 * s, -0.028, 0.062], [0.042, 0.054, 0.028], HAND, { rot: [-0.15, 0.55 * s, 0.75 * s] }),
-    ball([0.05 * s, -0.062, 0.07], [0.022, 0.016, 0.018], '#fff8ea', { rot: [0, 0, 0.75 * s] }),
+    ball([0.012 * s, -0.008, 0.03], [0.03, 0.03, 0.046], VELVET),
+    ball([0.034 * s, -0.004, 0.084], [0.038, 0.048, 0.028], HAND, { rot: [-0.15, 0.55 * s, 0.75 * s] }),
+    ball([0.052 * s, -0.032, 0.094], [0.022, 0.016, 0.018], '#fff8ea', { rot: [0, 0, 0.75 * s] }),
   ]),
   tail: { at: [0, 0.026, -0.116], shape: () => [ball([0, 0.006, -0.012], [0.026, 0.024, 0.034], HAND, { rot: [0.5, 0, 0] })] },
   foot: () => mesh([ball([0, -0.002, 0.038], [0.044, 0.024, 0.056], '#e88fa2')]),
