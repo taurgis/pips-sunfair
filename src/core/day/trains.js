@@ -306,14 +306,15 @@ function getOff(sim, run, ticket, j, t) {
     earliest: t + takes,
     tries: PATH_WAIT,
     ready: (dep) => upFor(dep) >= t && sim.ground.open(stop.gate, dep) && clearAt(dep),
-    go: (dep) => {
+    go: (dep, steps) => {
       const up = upFor(dep);
       const out = leaving(stop.frame, ticket.seat, to, up, dep);
       sim.platforms.add(out.way);
       const walk = begin(v.body, 'platform', up, { at: run.id });
       for (const [tick, x, y] of out.way) if (tick <= dep) key(walk, tick, x, y);
       run.tickets.delete(ticket);
-      run.lastOut = Math.max(run.lastOut, dep);
+      // Off the platform only when they are on the path: what comes in its place waits that long.
+      run.lastOut = Math.max(run.lastOut, dep + steps);
       v.gladFrom(dep);
       finish(sim, run, t);
     },
