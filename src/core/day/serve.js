@@ -1,6 +1,7 @@
 /** @file What happens at a stall and on a bench: the way there, being served or sitting, and leaving. */
 import { N } from '../../shared/iso.js';
-import { ARRIVALS, DECIDES, FRIENDS, SERVE, SIT, T } from './constants.js';
+import { ARRIVALS, DECIDES, FRIEND, FRIENDS, T } from './constants.js';
+import { SERVE, SIT } from './rules.js';
 import { begin, key, newBody, stepsAlong } from './trail.js';
 import { createStall } from './stalls.js';
 import { createBench } from './benches.js';
@@ -46,7 +47,7 @@ function friendComes(sim, run, t) {
   const k = stepsAlong(points).length;
   const place = { cell: sim.gate(run.index + friend.n), points: null };
   const free = (arrival) => run.quiet(arrival, arrival + k);
-  const found = findWay(sim, sim.visitors.length + friend.n, place, sim.fields(run.goal, t), t + 1, 12, free, true);
+  const found = findWay(sim, FRIEND + friend.n, place, sim.fields(run.goal, t), t + 1, 12, free, true);
   if (!found) {
     if (t + 8 < run.until) sim.push(t + 8, FRIENDS, run.index, (now) => friendComes(sim, run, now));
     return;
@@ -78,7 +79,7 @@ export function closeStall(sim, run, t) {
   }
   const leave = (now) => {
     const place = { cell: run.outCell, points: run.leave(run.friend), ready: (dep, k) => run.quiet(dep, dep + k), go: (dep, k) => run.move(dep, dep + k) };
-    const found = findWay(sim, sim.visitors.length + friend.n, place, sim.homeField(now), now + 1, 8);
+    const found = findWay(sim, FRIEND + friend.n, place, sim.homeField(now), now + 1, 8);
     if (found) {
       setOff(sim, friend.body, place, found, { why: 'home' });
       /* Their day ends where they leave the park. */

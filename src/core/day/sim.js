@@ -5,14 +5,15 @@
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
 import { PIP_HOME, worldOf } from '../world/index.js';
-import { CHANGES, DECIDES, EARLY, LAST, STROLL, T } from './constants.js';
+import { CHANGES, DECIDES, EARLY, LAST, T } from './constants.js';
+import { STROLL } from './rules.js';
 import { createAround, rainOf } from './around.js';
 import { xOf, yOf } from './cells.js';
 import { createChecks } from './checks.js';
 import { createFields, goalOf } from './fields.js';
 import { createGround } from './ground.js';
 import { createHeap } from './heap.js';
-import { createLanes } from './lanes.js';
+import { createLanes, createSides } from './lanes.js';
 import { createWalker } from './walk.js';
 import { begin, key, newBody } from './trail.js';
 import { booklet, createCrowd } from './who.js';
@@ -23,6 +24,8 @@ import { createPip, pipCell } from './pip.js';
 import { createTrains } from './trains.js';
 import { tilesOf } from '../train/way.js';
 import { decide, detour, think, turn } from './visit.js';
+import { createCalls } from './calls.js';
+import { createSweepers } from './sweep.js';
 
 /** @param {import('../../contracts.js').DayInput} input */
 export function createSim(input) {
@@ -34,7 +37,7 @@ export function createSim(input) {
   const home = goalOf(gates);
   const sim = {
     input, world, ground, lanes,
-    walker: createWalker(lanes),
+    walker: createWalker(lanes, createSides()),
     fields: createFields(ground),
     rain: rainOf(input),
     around: createAround(input, world),
@@ -54,6 +57,7 @@ export function createSim(input) {
   sim.served = checks.served;
   sim.joined = checks.joined;
   sim.without = checks.without;
+  sim.idled = checks.idled;
 
   const stays = [];
   input.rides.forEach((ride) => {
@@ -102,6 +106,8 @@ export function createSim(input) {
   createTrains(sim, stays);
   for (const [tile, until] of ground.removals()) sim.push(until, CHANGES, stays.length + tile, (t) => reroute(sim, tile, t));
 
+  createCalls(sim);
+  createSweepers(sim, checks.needs);
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
   gatherEarly(sim);
   sim.pip = createPip(sim);
@@ -137,6 +143,7 @@ function visitor(sim, checks, person) {
     book: [],
     last: -1,
     sat: -1,
+    idle: 0,
     seq: 0,
     place: null,
     goal: null,
@@ -148,7 +155,7 @@ function visitor(sim, checks, person) {
     /** What they have in mind for the day, from what is there when they come. */
     takeBook(t) {
       v.from = Math.min(v.from, t);
-      v.book = booklet(v, sim.rides.filter((run) => visible(run, t)), sim.input.day);
+      v.book = booklet(v, sim.rides.filter((run) => visible(run, t)));
     },
     /** They are in the park. */
     enter() {

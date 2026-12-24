@@ -23,7 +23,7 @@ const EARLY_RABBIT = 30;
 const EARLY_MISS = 90;
 export const missedBy = ({ from }) => Math.max(EARLY_MISS, from + 40);
 
-const firstDay = (input) => input.island !== 'free' && input.day <= 1;
+export const firstDay = (input) => input.island !== 'free' && input.day <= 1;
 
 /** A rabbit that is there at the start of the first day. */
 export const comesHungry = ({ animal, from }, input) => firstDay(input) && animal === 'rabbit' && from < EARLY_RABBIT;

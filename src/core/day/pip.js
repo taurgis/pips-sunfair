@@ -5,7 +5,8 @@
 import { N, xyOf } from '../../shared/iso.js';
 import { RIDES } from '../../shared/catalog/index.js';
 import { PIP_HOME } from '../world/index.js';
-import { DECIDES, RETRY, T } from './constants.js';
+import { DECIDES, T } from './constants.js';
+import { RETRY } from './rules.js';
 import { xOf, yOf } from './cells.js';
 import { goalOf } from './fields.js';
 import { findWay, setOff } from './move.js';

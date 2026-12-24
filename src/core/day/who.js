@@ -1,6 +1,7 @@
 /** @file Who comes, and when, and what each of them is like. Nothing here looks at what happens in the day. */
 import { ANIMALS } from '../../shared/animals.js';
-import { EARLY, MOST, PAGES, PER_RIDE, T } from './constants.js';
+import { EARLY, MOST, PER_RIDE, T } from './constants.js';
+import { PAGES } from './rules.js';
 import { rnd } from './rnd.js';
 
 /** How wild somebody likes a ride, by animal. */
@@ -46,13 +47,16 @@ export function createCrowd(input) {
   return people;
 }
 
+/** How much somebody likes a ride: a number of their own for it, less what it is too wild or too calm. */
+export const liking = (person, ride) => rnd(person.n, ride.id, 17) * 70 - Math.abs(ride.wild - person.nerve) * 34;
+
 /**
  * The rides somebody has in mind, of those that are there when they come in.
  * @param {{ id: number, wild: number }[]} rides
  */
-export function booklet(person, rides, day) {
+export function booklet(person, rides) {
   return rides
-    .map((r) => ({ id: r.id, like: rnd(person.n, r.id, 17 + day * 0) * 70 - Math.abs(r.wild - person.nerve) * 34 }))
+    .map((r) => ({ id: r.id, like: liking(person, r) }))
     .sort((a, b) => b.like - a.like || a.id - b.id)
     .slice(0, PAGES)
     .map((p) => p.id);

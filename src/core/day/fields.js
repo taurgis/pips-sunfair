@@ -36,7 +36,7 @@ export function createFields(ground) {
   return function field(goal, t) {
     const era = ground.era(t);
     if (goal.era !== era) {
-      const name = goal.cells.length > 4 ? `all:${era}` : `${goal.cells.join()}:${era}`;
+      const name = `${goal.cells.join()}:${era}`;
       let found = known.get(name);
       if (!found) {
         found = fill(goal.cells, t);

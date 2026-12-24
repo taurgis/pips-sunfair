@@ -2,20 +2,28 @@
  * @file What somebody comes to miss. Each is noticed at its own moment, from what has happened until then,
  * so that nothing put down later changes it.
  */
-import { CHECKS, FORGET, GRACE, T } from './constants.js';
+import { CHECKS, T } from './constants.js';
+import { FIRST_DAY_PATIENCE, FORGET, IDLE, PATIENCE } from './rules.js';
 import { HOT } from './around.js';
 import { posAt } from './move.js';
-import { needsOn, firstWishes, toiletAfter, comesHungry, missedBy } from './needs.js';
+import { needsOn, firstDay, firstWishes, toiletAfter, comesHungry, missedBy } from './needs.js';
+
+/** So long the picture and the posture show of what is noticed at once, such as the sun or the rain. */
+const SHOWN = 8;
+/** Somebody thinks of these a while before they are missed, and shows that all along. */
+const THOUGHT_OF = new Set(['hungry', 'thirsty', 'toilet']);
 
 export function createChecks(sim) {
   const needs = needsOn(sim.input.day, sim.input.island);
   const { rain } = sim;
   const at = { x: 0, y: 0 };
+  const { grace } = firstDay(sim.input) ? FIRST_DAY_PATIENCE : PATIENCE;
 
   function trouble(v, need, tick) {
     posAt(v.body, tick, at);
     sim.troubles.push({ need, tick, tile: Math.floor(at.y) * 64 + Math.floor(at.x), visitor: v.n });
     if (!v.missed.includes(need)) v.missed.push(need);
+    if (!THOUGHT_OF.has(need)) v.moods.push([tick, tick + SHOWN, need]);
   }
 
   const here = (v, t) => v.came && !v.gone && t < v.until && t < T;
@@ -32,8 +40,11 @@ export function createChecks(sim) {
     const mood = /** @type {any} */ ([due, Math.min(T, due + FORGET), need]);
     v.moods.push(mood);
     v.open[need] = mood;
-    sim.push(due + FORGET, CHECKS, v.n, () => {
-      if (v.wish[need] === due && v.open[need] === mood) delete v.wish[need];
+    sim.push(due + FORGET, CHECKS, v.n, (now) => {
+      if (v.wish[need] !== due || v.open[need] !== mood) return;
+      /* Who never looked round in all that time has missed it all the same: no balloon is lost. */
+      if (!firstDay(sim.input) && v.goal?.need !== need && here(v, now)) miss(v, need, now);
+      delete v.wish[need];
     });
   }
 
@@ -72,8 +83,12 @@ export function createChecks(sim) {
     without(v, t, going) {
       for (const need of ['toilet', 'hungry', 'thirsty']) {
         if (need === going || v.goal?.need === need) return;
-        if (t >= v.wish[need] + GRACE && here(v, t)) miss(v, need, t);
+        if (t >= v.wish[need] + grace && here(v, t)) miss(v, need, t);
       }
+    },
+    /** Somebody found nothing at all to choose, and strolls instead. */
+    idled(v, t) {
+      if (++v.idle >= IDLE && needs.has('waiting') && here(v, t)) miss(v, 'waiting', t);
     },
     served(v, run, t) {
       const need = run.serves;

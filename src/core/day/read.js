@@ -1,6 +1,7 @@
 /** @file The calls of a `DayPlan` on the packed day, the same in the worker and on the page. */
 import { ANIMALS } from '../../shared/animals.js';
 import { balloonsOf } from './balloons.js';
+import { firstDay } from './needs.js';
 import { T } from './constants.js';
 import { createReader } from './where.js';
 import { BODY, KINDS, LEG, MOODS, WHYS } from './words.js';
@@ -59,7 +60,7 @@ export function readPlan(data) {
     train: (id) => trains.get(id) ?? null,
     rounds: (ride) => data.rounds.filter((round) => round.ride === ride).sort((a, b) => a.from - b.from),
     troubles,
-    balloons: (most) => balloonsOf(troubles, data.visitors, most),
+    balloons: (most) => balloonsOf(troubles, data.visitors, most, firstDay(input)),
     litter: data.litter,
     score() {
       const sad = new Set(troubles.map((trouble) => trouble.visitor));

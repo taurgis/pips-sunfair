@@ -10,8 +10,11 @@ const LONGEST = 600;
 /** So many ticks of one way somebody waits at most before a closed crossing. */
 const PATIENCE = 24;
 
-/** @param {ReturnType<import('./lanes.js').createLanes>} lanes */
-export function createWalker(lanes) {
+/**
+ * @param {ReturnType<import('./lanes.js').createLanes>} lanes
+ * @param {ReturnType<import('./lanes.js').createSides>} sides
+ */
+export function createWalker(lanes, sides) {
   const way = new Uint16Array(LONGEST);
   /** What is closed for a train: before that one stands and waits. */
   let barrier = null;
@@ -55,6 +58,7 @@ export function createWalker(lanes) {
   return {
     free,
     straight,
+    sides,
     /** @param {(c: number, t: number) => number} closed */
     crossings(closed) { barrier = closed; },
     /** One more tick on a quarter: whoever steps on or off a path from the side needs it that long. */
