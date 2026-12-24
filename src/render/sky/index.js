@@ -4,4 +4,4 @@ export { lightAt } from './light.js';
 export { createSky } from './sky.js';
 export { showerOf, weatherAt } from './weather.js';
 export { lampGlow, lampPaint, lampStep } from './lamps.js';
-export { burstsBetween } from './fireworks.js';
+export { burstsBetween, during as fireworksDuring } from './fireworks.js';

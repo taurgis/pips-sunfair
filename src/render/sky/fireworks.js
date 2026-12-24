@@ -37,6 +37,9 @@ const LIGHT_COMES = 1;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v) => clamp01(v) * clamp01(v) * (3 - 2 * clamp01(v));
 
+/** Is it the time of the fireworks: from the first rocket until the last spark is gone? */
+export const during = (t) => t >= FIRST && t <= LAST_TICK;
+
 /** How many rockets burst after tick `from` and at or before `to`: a sound for each. */
 export function burstsBetween(from, to) {
   if (to <= from || to - from > 30) return 0;
