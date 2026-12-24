@@ -8,11 +8,11 @@
 import { t } from '../i18n/index.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { clampTick } from '../shared/clock.js';
-import { N, tileOf } from '../shared/iso.js';
-import { thinned, tilesAlong } from '../input/line.js';
+import { tileOf } from '../shared/iso.js';
 import { createMarks } from '../input/marks.js';
 import { cornerOf, createFind, sizeOf } from './building-find.js';
 import { createKeyboard } from './building-keys.js';
+import { createLines } from './building-lines.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Ask} Ask */
@@ -43,7 +43,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   /* ---------------------------------------------------------------- the strip */
 
   function draw() {
-    desk.ui.strip(tab, tab ? find.items(tab) : [], chosen);
+    desk.ui.strip(tab, tab ? find.items(tab) : [], tab === 'track' ? lines.rail : chosen);
     const { all, free } = tab === 'stalls' ? desk.park.friends() : { all: 0, free: 0 };
     desk.ui.bench(free, all);
   }
@@ -57,7 +57,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
 
   /** With empty hands a sun that ran goes on, unless it was moved meanwhile. */
   function resume() {
-    if (chosen || held || doomed || paused === null) return;
+    if (chosen || held || doomed || lines.trains.isOpen || paused === null) return;
     if (paused === desk.t) desk.sun.run(true);
     paused = null;
   }
@@ -143,6 +143,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     doomed = null;
     lit = null;
     keyboard.forget();
+    lines.trains.close();
+    lines.stop();
     marks.bin();
     dark();
     setMode();
@@ -195,8 +197,9 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     });
   }
 
-  /** Picks up a ride or thing. A giant stays where she is. */
+  /** Picks up a ride or thing. A giant stays where she is; a train shows its bells and the bin. */
   function lift(what) {
+    if (what.train !== undefined) return lines.trains.open(what.train, what.at);
     if (RIDES[what.kind]?.giant) return false;
     pause();
     chosen = null;
@@ -241,7 +244,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   function onDoomed(sx, sy) {
     if (doomed.tile !== undefined) return tileOf(...desk.painter.toTile(sx, sy)) === doomed.tile;
     const at = find.under(sx, sy);
-    return Boolean(at && !('body' in at) && at.id === doomed.id);
+    return Boolean(at && 'id' in at && at.id === doomed.id);
   }
 
   function onHeld(tx, ty) {
@@ -254,29 +257,16 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     if (chosen) return;
     const at = find.under(sx, sy);
     if (at && 'body' in at) return;
+    if (at && 'train' in at) {
+      lines.trains.open(at.train, at.at);
+      return;
+    }
     const what = at && !('body' in at) ? at : find.pathAt(...desk.painter.toTile(sx, sy));
     if (what) doom(what);
   }
 
-  /* ---------------------------------------------------------------- lines */
-
-  /** A path or a coaster along these spots in tiles, lit while it is drawn and done when the finger lets go. */
-  function lay(spots, done) {
-    const path = tab === 'path';
-    // What stands there is not dug up, so the light leaves it out as letting go does.
-    const tiles = path ? tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
-      && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5)) : [];
-    const line = path ? tiles.map((tile) => [(tile % N) + 0.5, Math.floor(tile / N) + 0.5]) : thinned(spots);
-    if (!done) {
-      pause();
-      desk.view.ghost({ line: /** @type {[number, number][]} */ (line) });
-      return;
-    }
-    dark();
-    if (!path) ask({ do: 'track', line: /** @type {[number, number][]} */ (line) });
-    else if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
-    resume();
-  }
+  const lines = createLines(desk, { find, marks, ask, pause, resume, dark, tab: () => tab });
+  const lay = lines.lay;
 
   const keyboard = createKeyboard(desk, marks, {
     inHand: () => Boolean(chosen || held || doomed),
@@ -321,6 +311,13 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     },
     /** @param {string} kind a second tap puts it back */
     item(kind) {
+      // Among the rails a card says what the next line draws.
+      if (tab === 'track') {
+        lines.choose(kind);
+        drop();
+        draw();
+        return;
+      }
       pause();
       const again = chosen === kind;
       if (!again) desk.audio.sfx('pick');
@@ -328,6 +325,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     },
     /** A tap while nothing is chosen. @returns {boolean} false when it is meant for somebody who walks there */
     tap(sx, sy) {
+      if (!chosen && !held && !doomed && lines.trains.tap(sx, sy)) return true;
       const at = find.under(sx, sy);
       if (at && 'body' in at) return false;
       if (drawing()) {
@@ -368,6 +366,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     key: (name) => keyboard.key(name),
     /** The view was pushed, a second finger landed or a finger slid away: nothing stays lit under it. */
     cancel() {
+      lines.stop();
       dark();
       lit = null;
       keyboard.hide();
@@ -377,7 +376,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       else if (!chosen) resume();
     },
     undo() {
-      if (held || doomed) drop();
+      lines.stop(true);
+      if (held || doomed || lines.trains.isOpen) drop();
       if (!desk.park.undo()) return;
       desk.view.changed();
       desk.audio.sfx('undo');
@@ -388,6 +388,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     close() {
       tab = null;
       paused = null;
+      lines.reset();
       keyboard.hide();
       choose(null);
     },

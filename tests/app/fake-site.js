@@ -36,6 +36,8 @@ export function openSite() {
     ghost: null,
     /** Whether somebody stands under every finger. */
     body: false,
+    /** What the park says is under every finger, when it is not the ground or a body. @type {{ kind: string, n: number }|null} */
+    hit: null,
     sounds: /** @type {string[]} */ ([]),
     said: /** @type {{ line: any, options: any }[]} */ ([]),
     sun: { running: false, run(on) { this.running = on; } },
@@ -71,8 +73,8 @@ export function openSite() {
     plan: null,
     t: 0,
     sun: site.sun,
-    view: { ghost: (what) => { site.ghost = what; }, changed() {}, hit: () => ({ kind: site.body ? 'visitor' : 'ground', n: 0 }) },
-    ui: { root: null, strip() {}, bench() {}, say: (line, options) => site.said.push({ line, options }) },
+    view: { ghost: (what) => { site.ghost = what; }, changed() {}, hit: () => site.hit ?? { kind: site.body ? 'visitor' : 'ground', n: 0 } },
+    ui: { root: globalThis.document.body ?? null, strip() {}, bench() {}, say: (line, options) => site.said.push({ line, options }) },
     audio: { sfx: (name) => site.sounds.push(name) },
     say: (event, why) => site.said.push({ line: why ?? event, options: undefined }),
     hush() {},

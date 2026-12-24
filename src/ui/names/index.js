@@ -52,6 +52,7 @@ import swanPond from './swan-pond.js';
 import teacups from './teacups.js';
 import toilet from './toilet.js';
 import topiary from './topiary.js';
+import train from './train.js';
 import tree from './tree.js';
 import tree2 from './tree2.js';
 import tulip from './tulip.js';
@@ -108,6 +109,7 @@ const NAMES = {
   teacups,
   toilet,
   topiary,
+  train,
   tree,
   tree2,
   tulip,

@@ -1,0 +1,35 @@
+/* The bells at the stops of a train: as round and as large as the bin. */
+.rail-bell {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button);
+  height: var(--button);
+  padding: 0;
+  border: var(--edge);
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  touch-action: none;
+}
+
+/* The chosen one also has a ring inside: not by colour alone. */
+.rail-bell[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--ink), 0 4px 0 var(--ink);
+}
+
+.rail-bell svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

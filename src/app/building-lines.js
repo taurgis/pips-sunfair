@@ -1,0 +1,141 @@
+/**
+ * @file What a line of a finger does, for paths, coasters and trains: lit while it is drawn and done when the finger
+ * lets go. What takes long to work out is worked out in small steps (`Park.trying`), a little in each picture.
+ */
+import { trainsCome } from '../core/park/index.js';
+import { thinned, tilesAlong } from '../input/line.js';
+import { N } from '../shared/iso.js';
+import { createRails } from './rails.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** @typedef {import('../contracts.js').Ask} Ask */
+/** @typedef {(answer: import('../contracts.js').Answer) => void} Tell */
+
+/** The time of each picture that goes to what a line would give, in ms. */
+const SLICE = 4;
+
+/**
+ * One question to the park at a time. While one is worked out, the newest one waits, so that there is always an answer
+ * to show, also under a finger that goes on.
+ * @param {Desk} desk
+ * @param {{ frame?: (call: () => void) => void, now?: () => number }} [clock]
+ */
+export function createSteps(desk, {
+  frame = (call) => window.requestAnimationFrame(call), now = () => performance.now(),
+} = {}) {
+  /** @typedef {{ what: Ask, tell: Tell, final: boolean, work?: Iterator<void, any> }} Job */
+  /** @type {Job|null} */
+  let running = null;
+  /** @type {Job|null} */
+  let next = null;
+  let waiting = false;
+
+  function schedule() {
+    if (waiting || !running) return;
+    waiting = true;
+    frame(slice);
+  }
+
+  /** Works at the running question for one slice, or with `all` to its end. */
+  function step(all) {
+    const job = running;
+    job.work ??= desk.park.trying(job.what);
+    const until = all ? Infinity : now() + SLICE;
+    let got;
+    do got = job.work.next(); while (!got.done && now() < until);
+    if (!got.done) return;
+    running = next;
+    next = null;
+    job.tell(got.value);
+  }
+
+  function slice() {
+    waiting = false;
+    if (!running) return;
+    step(false);
+    schedule();
+  }
+
+  function put(job) {
+    if (!running) running = job;
+    else next = job;
+    schedule();
+  }
+
+  return {
+    /** The finger is still down: tell what this would give, once there is time for it. @param {Ask} what @param {Tell} tell */
+    want(what, tell) {
+      put({ what, tell, final: false });
+    },
+    /** The finger let go: this is worked out to the end, whatever was running, and then told. @param {Ask} what @param {Tell} tell */
+    finish(what, tell) {
+      // Two strokes in a row: the one before is done first, at once.
+      if (running?.final) step(true);
+      running = null;
+      next = null;
+      put({ what, tell, final: true });
+    },
+    /** Nothing under the finger any more. What was let go still comes, unless `all`. */
+    stop(all = false) {
+      if (next && (all || !next.final)) next = null;
+      if (running && (all || !running.final)) {
+        running = next;
+        next = null;
+      }
+    },
+  };
+}
+
+/**
+ * The line of a finger in the tabs of paths and of the rails, and which of the two kinds of rails it draws.
+ * @param {Desk} desk
+ * @param {{ find: ReturnType<typeof import('./building-find.js').createFind>,
+ *   marks: ReturnType<typeof import('../input/marks.js').createMarks>,
+ *   ask: (what: Ask, sound?: any, heard?: object) => boolean, pause: () => void, resume: () => void, dark: () => void,
+ *   tab: () => import('../contracts.js').Tab|null }} hands
+ */
+export function createLines(desk, { find, marks, ask, pause, resume, dark, tab }) {
+  const steps = createSteps(desk);
+  const trains = createRails(desk, { steps, marks, ask, pause, resume, dark });
+  /** What a line draws among the rails: a coaster, or a train once that has come. */
+  let rail = 'coaster';
+
+  /** @param {[number, number][]} spots in tiles @param {boolean} done whether the finger let go */
+  function lay(spots, done) {
+    const path = tab() === 'path';
+    if (!path && rail === 'train' && trainsCome(desk.park.state)) {
+      trains.stroke(spots, done);
+      return;
+    }
+    // What stands there is not dug up, so the light leaves it out as letting go does.
+    const tiles = path ? tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
+      && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5)) : [];
+    const line = /** @type {[number, number][]} */ (path ? tiles.map((tile) => [(tile % N) + 0.5, Math.floor(tile / N) + 0.5]) : thinned(spots));
+    if (!done) {
+      pause();
+      desk.view.ghost({ line });
+      return;
+    }
+    dark();
+    if (!path) ask({ do: 'track', line });
+    else if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
+    resume();
+  }
+
+  return {
+    lay,
+    trains,
+    get rail() { return rail; },
+    /** A card among the rails was tapped. @param {string} kind */
+    choose(kind) {
+      if (rail !== kind) desk.audio.sfx('pick');
+      rail = kind;
+    },
+    stop: steps.stop,
+    /** Another park, or none: nothing is left over. */
+    reset() {
+      rail = 'coaster';
+      steps.stop(true);
+    },
+  };
+}

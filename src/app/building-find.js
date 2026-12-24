@@ -1,8 +1,10 @@
 /** @file What there is to build and what a finger means: the strip, what lies under the finger, and the bench. */
+import { trainsCome } from '../core/park/index.js';
 import { t } from '../i18n/index.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
 import { nameKey } from '../ui/names/index.js';
+import { TRAIN_CARD } from './rails-card.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** A ride or thing that stands there, or one path tile. */
@@ -37,11 +39,12 @@ export function createFind(desk) {
 
   /**
    * A body, else a ride or thing, a small thing also a little beside it.
-   * @returns {{ body: true }|Extract<Found, { id: number }>|null}
+   * @returns {{ body: true }|{ train: number, at: [number, number] }|Extract<Found, { id: number }>|null}
    */
   function under(sx, sy) {
     const hit = desk.view.hit(sx, sy);
     if (hit && ['visitor', 'friend', 'pip', 'cloud'].includes(hit.kind)) return { body: true };
+    if (hit?.kind === 'train') return { train: hit.n, at: desk.painter.toTile(sx, sy) };
     if (hit?.n !== undefined && ['ride', 'thing', 'giant'].includes(hit.kind)) {
       const there = stayOf(hit.n);
       if (there) return found(there.stay, there.ride);
@@ -66,6 +69,13 @@ export function createFind(desk) {
   function items(tab) {
     const { state } = desk.park;
     const home = state.island === 'home';
+    // Among the rails there is something to choose once the train has come.
+    if (tab === 'track' && trainsCome(state)) {
+      return [
+        { kind: 'coaster', name: t(nameKey('coaster')), picture: '', ready: true },
+        { kind: 'train', name: t(nameKey('train')), picture: TRAIN_CARD, ready: true },
+      ];
+    }
     if (tab === 'rides') {
       const stands = new Set(rides().map((ride) => ride.kind));
       const known = state.known.filter((kind) => kind !== 'coaster' && RIDES[kind]);
