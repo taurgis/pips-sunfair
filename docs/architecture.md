@@ -224,7 +224,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Triangles of live rides in view | 45,000, and 4 drawings of the 80 | none, all pictures |
 | Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 |
 | Drawings riding along, with shadows | 60 | 42 to 106, at most 196 |
-| First download, as it is sent | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
+| First download, as it is sent | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9; the game now 7.3 |
 
 ### Who may use how much picture memory
 
@@ -258,8 +258,8 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 - **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 92 + 10 - 7 is 95.
 - **On a phone** the limit is 70. The pictures that are drawn into follow the size of the screen, so there they should take clearly less than 25; that is an estimate, and PC measures it.
 - **Shapes: the chip and the files are two things.** On the chip the painter has each point of a shape once, a texel of 16 bytes, and beside it the numbers of the corners, 6 bytes a triangle: riders and elephant take 2.7 MB at every size (8.2 when every corner was written out; the files are 2.5). A corner still takes two looks in a texture. Both pictures grow a few rows at a time, and the painter keeps no copy of its own beside the file.
-- **The files of all shapes** (5.4 MB on 24 December, of which much is only for riding along) are not picture memory. They may be 8 MB, the test holds them there. No smaller points and no coarser visitors for this.
-- **The download is counted as it is sent.** GitHub Pages compresses `.bin`, `.json` and code (looked at on the live page). 10.0 MB of files is 6.2 MB sent: pictures 3.4, shapes 2.35, the rest 0.4. A set of which nothing can stand in the park yet does not belong in the download: beach, forest and the other giants awake are 1.2 of it.
+- **The files of all shapes** (7.0 MB on 24 December, a third of it the six visitors) are not picture memory. They may be 10 MB: what they cost is the download, and compressed they are 44% of that. The test holds them there. No smaller points and no coarser visitors for this.
+- **The download is counted as it is sent.** GitHub Pages compresses `.bin`, `.json` and code (looked at on the live page). On 24 December 7.3 MB is sent: pictures 3.9, shapes 3.1, the rest 0.3. **Pictures and shapes together may be 9.5 MB as sent,** and the test counts that too. A set of which nothing can stand in the park yet does not belong in the download: beach, forest and the other giants are 1.4 of it.
 - **What is left over,** 8 of the 100, is for the animals of later areas and for what nobody has thought of yet.
 - **What stands still is not drawn live** to save its picture. It would cost triangles in every frame, and the picture for live rides has room for what moves only.
 - If a giant's waking needs many pictures, they are a set of their own that is loaded for that moment and dropped after it.
