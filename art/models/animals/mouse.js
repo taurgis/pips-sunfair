@@ -1,13 +1,70 @@
-/** @file The mouse of the first pixel park, as it is (docs/reference/park/bake/). */
-import { both, look, nub } from '../../kit/index.js';
-import { sketchAnimal } from './sketch-animal.js';
+/**
+ * @file The mouse, upright: the smallest body, a large head with a pointed white muzzle and a pink nose, two large round
+ * ears that are pink inside, pink hands and long pink hind feet, and a long pink tail that curls up behind.
+ */
+import { ball, both, donut, mesh, rod, role } from '../../kit/index.js';
+import { visitor } from './visitor.js';
 
-const shape = () => [
-  nub([0, 0.21, 0], [0.15, 0.18, 0.14], '#b9c2d6'),
-  nub([0, 0.41, 0.03], [0.14, 0.13, 0.14], '#c8d0e2'),
-  ...both((s) => nub([0.13 * s, 0.54, -0.02], [0.1, 0.1, 0.03], '#ffc3d0')),
-  ...look(0.43, 0.15, 0.06),
-  nub([0, 0.39, 0.18], [0.025, 0.02, 0.02], '#ff7a9d'),
-];
+const FUR = '#b9c2d6';
+const PALE = '#c8d0e2';
+const PINK = '#ff9fb4';
+const INNER = '#ffc3d0';
+const WHITE = '#fff8ea';
 
-export default sketchAnimal('mouse', { shape, foot: '#ffc3d0', top: 0.53 });
+const strap = (path) => rod(path, 0.017, role('trim', 'dark'), 10);
+
+export const mouse = {
+  name: 'mouse',
+  top: 0.212,
+  calm: 0.45,
+  hip: { x: 0.056, y: 0.11, z: -0.01 },
+  leg: { upper: 0.074, lower: 0.078, bend: 1, sole: 0.022, thick: 0.025, colour: FUR },
+  neck: [0, 0.14, 0.008],
+  shoulder: [0.086, 0.122, 0.012],
+  face: { c: [0, 0.092, 0.006], r: [0.122, 0.108, 0.11], y: 0.106, apart: 39, cheek: '#ff9dbb' },
+
+  seated: { hip: 0.028, ankle: [0.07, 0.045, 0.1] },
+  astride: { hip: 0, spread: 0.044, lean: 0.02, ankle: [0.147, -0.128, 0.028], knee: [1, 0.3, 0.6] },
+  reach: { upper: 0.13, lower: 0.13, thick: 0.023, paw: 0.031, colour: PINK },
+
+  torso: () => [
+    ball([0, 0.05, -0.004], [0.104, 0.086, 0.096], FUR),
+    ball([0, 0.104, 0], [0.076, 0.072, 0.072], FUR),
+    ball([0, 0.064, 0.05], [0.064, 0.078, 0.052], WHITE),
+  ],
+  head: () => [
+    ball([0, 0.092, 0.006], [0.122, 0.108, 0.11], PALE),
+    ball([0, 0.058, 0.11], [0.052, 0.04, 0.06], WHITE),
+    ball([0, 0.07, 0.162], [0.032, 0.03, 0.028], PINK),
+  ],
+  ear: {
+    at: [0.104, 0.16, -0.022], apart: 0.86, back: 0.05,
+    shape: () => mesh([
+      ball([0, 0.062, 0], [0.09, 0.09, 0.022], FUR),
+      ball([0, 0.062, 0.016], [0.062, 0.062, 0.013], INNER),
+    ]),
+  },
+  arm: (s) => mesh([ball([0.008 * s, -0.042, 0.01], [0.027, 0.054, 0.03], PINK, { rot: [0, 0, 0.34 * s] })]),
+  tail: {
+    at: [0, 0.028, -0.09],
+    shape: () => [rod([[0, 0, 0], [0.03, -0.018, -0.054], [0.092, 0.004, -0.06], [0.13, 0.07, -0.03], [0.118, 0.13, -0.014]], 0.017, PINK, 14)],
+  },
+  foot: () => mesh([ball([0, -0.002, 0.032], [0.036, 0.024, 0.064], PINK)]),
+  wear: {
+    cap: () => [
+      ball([0, 0.198, 0.03], [0.058, 0.042, 0.062], role('roof1')),
+      ball([0, 0.186, 0.092], [0.042, 0.014, 0.032], role('roof1', 'dark')),
+    ],
+    scarf: () => [
+      donut(0.076, 0.029, role('car1'), [0, 0.146, 0.008], [Math.PI / 2, 0, 0], Math.PI * 2, 20),
+      rod([[0.036, 0.144, 0.084], [0.05, 0.104, 0.104], [0.058, 0.062, 0.106]], 0.025, role('car1'), 6),
+    ],
+    pack: () => [
+      ball([0, 0.092, -0.092], [0.072, 0.074, 0.042], role('trim')),
+      ball([0, 0.07, -0.126], [0.042, 0.03, 0.012], role('trim', 'dark')),
+      ...both((s) => strap([[0.042 * s, 0.13, -0.084], [0.058 * s, 0.154, -0.008], [0.06 * s, 0.12, 0.062], [0.056 * s, 0.07, 0.078]])),
+    ],
+  },
+};
+
+export default visitor(mouse);

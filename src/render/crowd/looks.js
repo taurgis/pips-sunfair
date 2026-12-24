@@ -1,7 +1,6 @@
 /**
  * @file Which picture shows a visitor: the names of the frames of art/models/animals/, and the paint that tells one
- * rabbit from another. Rabbit and duck have the form of art/models/animals/visitor.js; the four others still have the
- * pictures of the first pixel park (sketch-animal.js) until package V2.
+ * rabbit from another. All six kinds have the form of art/models/animals/visitor.js.
  */
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
@@ -9,8 +8,6 @@
 
 /** How many ways round a seated visitor is drawn. The seats turn with their ride. */
 const SEATED = Object.freeze({ sit: 8, straddle: 16 });
-/** The animals that have the new form. */
-const BUILT = Object.freeze(['rabbit', 'duck']);
 
 /**
  * For each look (cap, scarf, pack) the rows of the palette in which what they wear stands out against the animal: a
@@ -19,6 +16,10 @@ const BUILT = Object.freeze(['rabbit', 'duck']);
 const PAINTS = Object.freeze({
   rabbit: [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4], [0, 4]],
   duck: [[0, 1, 2, 3, 5], [0, 1, 2, 3, 5], [0, 2, 3, 4, 5]],
+  hedgehog: [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 4, 5]],
+  penguin: [[0, 2, 4, 5], [0, 2, 4, 5], [0, 4]],
+  mouse: [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [0, 4]],
+  mole: [[0, 2, 4, 5], [0, 2, 4, 5], [0, 4]],
 });
 
 const nearest = (turn, count) => ((Math.round(turn * count) % count) + count) % count;
@@ -38,8 +39,7 @@ export function paintOf(animal, look, n) {
  */
 export function onFoot(animal, look, turn) {
   const way = nearest(turn, 4); // +x, +y, -x, -y
-  if (BUILT.includes(animal)) return `${look}.stand.${way}`;
-  return `${look}.stand${way < 2 ? 2 : 0}`;
+  return `${look}.stand.${way}`;
 }
 
 /**
@@ -49,7 +49,6 @@ export function onFoot(animal, look, turn) {
  */
 export function inSeat(animal, look, way, turn) {
   if (way === 'stand') return onFoot(animal, look, 0.25 - turn);
-  if (!BUILT.includes(animal)) return `${look}.sit${nearest(turn, 8)}`;
   const seated = way === 'straddle' ? 'straddle' : 'sit';
   return `${look}.${seated}.${nearest(turn, SEATED[seated])}`;
 }

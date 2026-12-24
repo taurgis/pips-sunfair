@@ -92,6 +92,6 @@ test('a rabbit keeps the same paint all day, out of those that stand out', () =>
   for (let n = 0; n < 40; n++) {
     assert.ok([0, 4].includes(paintOf('rabbit', 2, n)));
     assert.notEqual(paintOf('duck', 2, n), 1);
-    assert.equal(paintOf('mole', 1, n), 0);
+    assert.ok([0, 2, 4, 5].includes(paintOf('mole', 1, n)), 'no blue or purple scarf on a blue mole');
   }
 });
