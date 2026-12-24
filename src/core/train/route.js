@@ -9,13 +9,18 @@ import { crossable, open } from './ground.js';
 /** Rails keep at most this far from their piece of the line, in tiles; further when nothing is found so near. */
 export const CORRIDOR = 8;
 export const WIDE = 16;
-/** How dear it is to stray from the line, and how near to one of its points counts as there, unless a map says so. */
-const HOLD = 0.05;
+/** How dear it is to stray from the line, and how near to its end counts as there, unless a map says so. */
+const HOLD = 0.1;
 const NEAR = 2;
+/** The rails pass so near to each point of the line that they are led along, unless a map says so. */
+const PASS = 2.6;
+/** What it costs to leave one of those points out, when the rails cannot come near it, and how many may go at once. */
+const SKIP = 60;
+const WINDOW = 6;
 const STATES = TILES * 8 * 2;
 /** So many places are looked at between two breaths. */
-const BREATH = 300;
-const MOST = 40000;
+const BREATH = 120;
+const MOST = 120000;
 
 /** The distance from each tile to a piece of line, 99 where it is out of reach. */
 export function fieldOf(points, field = new Float32Array(TILES), reach = CORRIDOR) {
@@ -76,10 +81,17 @@ function heap() {
   };
 }
 
-/** The room that one search needs, kept from one leg to the next. */
+/** The room that one search needs, kept from one leg to the next; it grows with the number of points to pass. */
 export const searchRoom = () => ({
   cost: new Float64Array(STATES), from: new Int32Array(STATES), seen: new Int32Array(STATES), round: 0, field: new Float32Array(TILES),
 });
+
+function grow(room, size) {
+  if (room.cost.length >= size) return;
+  room.cost = new Float64Array(size);
+  room.from = new Int32Array(size);
+  room.seen = new Int32Array(size);
+}
 
 /**
  * Whether a step from `tile` in direction `dir` may be taken, and what it costs beside its length; -1 if not.
@@ -107,66 +119,107 @@ const octile = (a, b) => {
 /** The states of the way back to the start, from the first on. */
 function back(room, state) {
   const out = [];
-  for (let s = state; s >= 0; s = room.from[s]) out.push([Math.floor(s / 16), Math.floor(s / 2) % 8]);
+  for (let s = state; s >= 0; s = room.from[s]) out.push([Math.floor(s / 16) % TILES, Math.floor(s / 2) % 8]);
   return out.reverse();
 }
 
-/** Rails that go on from here reach so many tiles. */
-const ROOM = 100;
+const apart = (tile, [u, v]) => {
+  const a = (tile % N) + 0.5 - u;
+  const b = Math.floor(tile / N) + 0.5 - v;
+  return Math.sqrt(a * a + b * b);
+};
 
-/** Whether rails can go on from this end of a stop, and are not shut in at once. */
-export function roomy(ground, used, tile, dir) {
-  const map = { ground, used, end: -1 };
-  const seen = new Set([tile * 8 + dir]);
-  const tiles = new Set();
-  const todo = [tile * 8 + dir];
-  for (let i = 0; i < todo.length && tiles.size < ROOM; i++) {
-    const at = Math.floor(todo[i] / 8);
-    const d = todo[i] % 8;
-    for (let turn = -1; turn <= 1; turn++) {
-      if (turn && (i === 0 || !open(ground, at))) continue;
-      const e = (d + turn + 8) % 8;
-      const next = at + DIR[e][0] + DIR[e][1] * N;
-      if (seen.has(next * 8 + e) || stepCost(map, at, e, next) < 0) continue;
-      seen.add(next * 8 + e);
-      tiles.add(next);
-      todo.push(next * 8 + e);
-    }
+/** What is still to go from each point to pass, through the ones after it, to the target. */
+function chain(via, target) {
+  const rest = new Float64Array(via.length + 1);
+  let next = [(target % N) + 0.5, Math.floor(target / N) + 0.5];
+  for (let q = via.length - 1; q >= 0; q--) {
+    const [a, b] = [via[q][0] - next[0], via[q][1] - next[1]];
+    rest[q] = rest[q + 1] + Math.sqrt(a * a + b * b);
+    next = via[q];
   }
-  return tiles.size >= ROOM;
+  return rest;
+}
+
+/**
+ * How far along the points the rails are once they are on `tile`, having passed `m` of them: as they come, or with a few
+ * left out that they cannot come near, at a price each. Pairs of the number passed and the price.
+ */
+function passed(via, tile, m, pass) {
+  let q = m;
+  while (q < via.length && apart(tile, via[q]) < pass) q++;
+  const out = [[q, 0]];
+  for (let k = q + 1; k < via.length && k <= q + WINDOW; k++) {
+    if (apart(tile, via[k]) < pass) out.push([k + 1, (k - q) * SKIP]);
+  }
+  return out;
 }
 
 /**
  * A search as steps: `yield` now and then. `map.used` marks what rails (1) or a bend (2) take already; `goal` says
- * when it has arrived. The first step goes straight on when `straight` is set.
- * @param {{ ground: Uint8Array, used: Uint8Array, end: number, hold?: number, within?: number }} map
+ * when it has arrived, and past which points it goes on the way, in their order. The first step goes straight on when
+ * `straight` is set.
+ * @param {{ ground: Uint8Array, used: Uint8Array, end: number, hold?: number, within?: number, pass?: number,
+ *   partial?: boolean, most?: number }} map with `partial`, rails that cannot arrive end as far along the line as they
+ *   came; `most`: so many places are looked at
  * @param {ReturnType<typeof searchRoom>} room
  * @param {{ tile: number, dir: number, straight: boolean }} start
- * @param {{ tile: number, dir: number }|{ near: number }} goal a tile to arrive at in a direction, or a tile to come near
+ * @param {({ tile: number, dir: number }|{ near: number }) & { via?: [number, number][] }} goal a tile to arrive at in
+ *   a direction, or a tile to come near
  * @yields {void}
  * @returns {Generator<void, [number, number][]|null>} the tiles with the directions into them, the start first
  */
 export function* route(map, room, start, goal) {
-  const { cost, from, seen, field } = room;
+  const { field } = room;
+  const via = goal.via ?? [];
+  const count = via.length;
+  grow(room, (count + 1) * STATES);
+  const { cost, from, seen } = room;
   const round = ++room.round;
   const exact = 'tile' in goal;
   const target = exact ? goal.tile : goal.near;
+  const pass = map.pass ?? PASS;
+  const rest = chain(via, target);
+  const left = (tile, m) => (m < count ? Math.max(0, apart(tile, via[m]) - pass) + rest[m] : octile(tile, target));
   map.end = exact ? goal.tile : -1;
   const list = heap();
   const first = start.tile * 16 + start.dir * 2;
   cost[first] = 0;
   from[first] = -1;
   seen[first] = round;
-  list.add(octile(start.tile, target), first);
-  for (let looked = 0; list.size && looked < MOST; looked++) {
+  list.add(left(start.tile, 0), first);
+  const offer = (next, spot, q, whole, state) => {
+    // Arriving pays for the points that are still to come, which are then left out.
+    const home = exact ? next === goal.tile : octile(next, target) <= (map.within ?? NEAR) && open(map.ground, next);
+    if (home && q < count && count - q <= WINDOW) {
+      whole += (count - q) * SKIP;
+      q = count;
+    }
+    const to = q * STATES + spot;
+    const h = left(next, q);
+    if (seen[to] === round && cost[to] <= whole) return;
+    seen[to] = round;
+    cost[to] = whole;
+    from[to] = state;
+    list.add(whole + h, to);
+  };
+  // The furthest along the line that any rails came, for `map.partial`.
+  let furthest = -1;
+  let reached = 0;
+  for (let looked = 0; list.size && looked < (map.most ?? MOST); looked++) {
     if (looked % BREATH === BREATH - 1) yield;
     const state = list.pop();
     const turned = state % 2;
     const dir = Math.floor(state / 2) % 8;
-    const tile = Math.floor(state / 16);
+    const tile = Math.floor(state / 16) % TILES;
+    const m = Math.floor(state / STATES);
     const moved = state !== first;
-    if (moved && (exact ? tile === goal.tile && dir === goal.dir : octile(tile, target) <= (map.within ?? NEAR) && open(map.ground, tile))) {
-      return back(room, state);
+    const there = m >= count && (exact ? tile === goal.tile && dir === goal.dir
+      : octile(tile, target) <= (map.within ?? NEAR) && open(map.ground, tile));
+    if (moved && there) return back(room, state);
+    if (moved && m > reached && open(map.ground, tile)) {
+      reached = m;
+      furthest = state;
     }
     if (exact && tile === goal.tile && moved) continue;
     // Over a path it goes straight on.
@@ -179,16 +232,12 @@ export function* route(map, room, start, goal) {
       if (f > WIDE) continue;
       let extra = stepCost(map, tile, e, next);
       if (extra < 0 || (exact && next === goal.tile && e !== goal.dir)) continue;
-      if (turn) extra += turned ? 1.6 : 0.3;
+      if (turn) extra += turned ? 3 : 1.2;
       const long = e % 2 ? 1.414 : 1;
       const whole = cost[state] + long * (1 + (map.hold ?? HOLD) * f * f) * (map.ground[next] & 2 ? 1.15 : 1) + extra;
-      const to = next * 16 + e * 2 + (turn ? 1 : 0);
-      if (seen[to] === round && cost[to] <= whole) continue;
-      seen[to] = round;
-      cost[to] = whole;
-      from[to] = state;
-      list.add(whole + octile(next, target), to);
+      const spot = next * 16 + e * 2 + (turn ? 1 : 0);
+      for (const [q, price] of passed(via, next, m, pass)) offer(next, spot, q, whole + price, state);
     }
   }
-  return null;
+  return map.partial && furthest >= 0 ? back(room, furthest) : null;
 }

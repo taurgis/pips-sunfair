@@ -6,6 +6,7 @@ import { gridOf } from '../../../src/core/park/grid.js';
 import { rideTiles, thingTiles } from '../../../src/core/park/stays.js';
 import { readTrack } from '../../../src/core/coaster/index.js';
 import { onRails } from '../../../src/core/train/mend.js';
+import { cleanStroke } from '../../../src/core/train/stroke.js';
 import { MOST_TRAINS, UNDER } from '../../../src/core/train/constants.js';
 import { crossingPlaces, straightAt, tileIn, tilesOf } from '../../../src/core/train/way.js';
 import { N, xyOf } from '../../../src/shared/iso.js';
@@ -275,3 +276,28 @@ test('a coaster passes high over the rails, also when it is moved', () => {
   assert.ok(over > 0, 'no coaster came over the rails');
 });
 
+
+/** The share of the points of a line with a rail within three tiles of them. */
+function followed(train, line) {
+  const points = cleanStroke(line).points;
+  const rails = train.way.map((value) => middle(tileIn(value)));
+  return points.filter(([x, y]) => rails.some(([a, b]) => (a - x) * (a - x) + (b - y) * (b - y) <= 9)).length / points.length;
+}
+
+test('the rails lie along the line of the finger where there is room, and a ring stays a ring', () => {
+  let [made, rings, drawn, along] = [0, 0, 0, 0];
+  for (let seed = 0; seed < 20; seed++) {
+    const park = inPark(seed, 2);
+    const line = strokeOf(seed);
+    const answer = park.ask({ do: 'train', line }, 0);
+    if (cleanStroke(line).closed) drawn++;
+    if (!answer.ok) continue;
+    made++;
+    along += followed(answer.train, line);
+    if (answer.train.closed && cleanStroke(line).closed) rings++;
+  }
+  assert.ok(made >= 19, `${made} of 20 lines gave rails`);
+  // Strokes over the roads cannot be followed: rails only cross them.
+  assert.ok(along / made >= 0.7, `rails along ${(along / made).toFixed(2)} of each line`);
+  assert.ok(rings >= drawn * 0.7, `${rings} of ${drawn} rings stayed rings`);
+});

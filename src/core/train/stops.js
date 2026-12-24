@@ -1,20 +1,17 @@
 /**
  * @file The places for stops along a line: six straight tiles of rail, a platform of four beside them, and a path
- * that can grow to it. The best ones are taken, well apart, and a line that is no loop gets one at each end.
+ * that can grow to it.
  */
 import { N, TILES } from '../../shared/iso.js';
-import { DIR, HALT, LEAST_STOPS, MOST_STOPS, PLATFORM } from './constants.js';
+import { DIR, HALT, PLATFORM } from './constants.js';
 import { LIE, PATH, crossable, open } from './ground.js';
-import { roomy } from './route.js';
 
 /** A path grows at most this far to a platform. */
 const LANE = 12;
-/** A stop for about every so many tiles of rail. */
-const EVERY = 24;
 
 /**
  * @typedef {{
- *   s: number, dir: number, side: 1|-1, rails: number[], platform: number[], cost: number, gate?: number, lane?: number[],
+ *   s: number, off: number, dir: number, side: 1|-1, rails: number[], platform: number[], cost: number, gate?: number, lane?: number[],
  *   keep?: number[],
  * }} Spot `s`: the place along the line; `lane`: the new path tiles, from the gate on; `keep`: what it holds
  */
@@ -165,18 +162,12 @@ export function* allSpots(ground, points, closed, gates, how) {
           if ((closed || s > 9) && !leads(ground, spot.rails[0] - a - b * N, dir)) continue;
           if ((closed || s < n - 10) && !leads(ground, spot.rails[HALT - 1] + a + b * N, dir)) continue;
           const cost = off * 0.8 + (1 - fit) * 9 + lane * 0.35 - near(spot.rails[2]) * 1.3;
-          found.push({ s, dir, side, ...spot, cost });
+          found.push({ s, off, dir, side, ...spot, cost });
         }
       }
     }
   }
   return found.sort((p, q) => p.cost - q.cost || p.s - q.s);
-}
-
-/** Whether rails can leave a stop at the ends where the line goes on. */
-function leaves(ground, spot, used, before, after) {
-  const [first, last] = [spot.rails[0], spot.rails[HALT - 1]];
-  return (!before || roomy(ground, used, first, (spot.dir + 4) % 8)) && (!after || roomy(ground, used, last, spot.dir));
 }
 
 /** Gives a spot its path and what it holds, when nothing of it is in `taken`. */
@@ -197,52 +188,4 @@ export function settle(ground, spot, taken) {
   spot.lane = best.lane;
   spot.keep = [...spot.rails, ...spot.platform, ...best.lane, best.gate];
   return true;
-}
-
-/**
- * The stops of a line, in the order along it. `pins`: places where a stop stood, which are kept where they can.
- * @param {Uint8Array} ground @param {Spot[]} all sorted by cost @param {number} n the length of the line
- * @param {boolean} closed
- * @param {[number, number][]} pins
- * @param {number} most
- * @returns {Spot[]} at least two, or none
- */
-export function pickStops(ground, all, n, closed, pins = [], most = MOST_STOPS) {
-  const want = Math.max(LEAST_STOPS, Math.min(most, Math.floor(n / EVERY + 0.5)));
-  const picked = [];
-  const taken = new Set();
-  const gap = Math.max(11, (n / want) * 0.62);
-  const apart = (a, b) => {
-    const d = Math.abs(a - b);
-    return closed ? Math.min(d, n - d) : d;
-  };
-  const used = new Uint8Array(TILES);
-  const take = (spot) => {
-    if (picked.some((other) => apart(other.s, spot.s) < gap) || !settle(ground, spot, taken)) return false;
-    const mine = [...spot.rails, ...spot.platform];
-    for (const tile of mine) used[tile] = 1;
-    if (!leaves(ground, spot, used, closed || spot.s > 9, closed || spot.s < n - 10)) {
-      for (const tile of mine) used[tile] = 0;
-      return false;
-    }
-    picked.push(spot);
-    for (const tile of spot.keep) taken.add(tile);
-    return true;
-  };
-  for (const [x, y] of pins) {
-    const off = (spot) => Math.abs((spot.rails[2] % N) - x) + Math.abs(Math.floor(spot.rails[2] / N) - y);
-    all.filter((spot) => off(spot) < 8).sort((p, q) => off(p) - off(q) || p.cost - q.cost).slice(0, 40).some(take);
-  }
-  if (!closed) {
-    for (const end of [0, n - 1]) {
-      if (picked.some((spot) => Math.abs(spot.s - end) < 10)) continue;
-      all.filter((spot) => Math.abs(spot.s - end) < 9).map((spot) => ({ spot, cost: spot.cost + Math.abs(spot.s - end) * 0.5 }))
-        .sort((p, q) => p.cost - q.cost).slice(0, 60).some((entry) => take(entry.spot));
-    }
-  }
-  for (const spot of all) {
-    if (picked.length >= want) break;
-    take(spot);
-  }
-  return picked.length < LEAST_STOPS ? [] : picked.sort((a, b) => a.s - b.s);
 }

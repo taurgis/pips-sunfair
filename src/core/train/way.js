@@ -87,3 +87,9 @@ export function straightAt({ way, closed }, at) {
   const last = closed || at + HALT < n ? HALT : HALT - 1;
   return dir % 2 === 0 && Array.from({ length: last }, (_, k) => dirIn(way[(at + k + 1) % n])).every((d) => d === dir);
 }
+
+/** The last place in a list that passes, or -1. */
+export function lastIndex(list, passes) {
+  for (let k = list.length - 1; k >= 0; k--) if (passes(list[k])) return k;
+  return -1;
+}

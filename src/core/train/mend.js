@@ -4,7 +4,7 @@
  */
 import { N, TILES } from '../../shared/iso.js';
 import { HALT, LEAST_STOPS, MOST_STOPS } from './constants.js';
-import { leg } from './design.js';
+import { leg } from './leg.js';
 import { LIE, PATH, markCrossings } from './ground.js';
 import { CORRIDOR, WIDE, searchRoom } from './route.js';
 import { settle, spotAt } from './stops.js';
@@ -145,13 +145,13 @@ function* grow(input, pieces, stops, platforms, points, from, goal, straight) {
   for (const own of owns) for (const tile of own.corners) used[tile] = 2;
   for (const tile of [...owns.flatMap((own) => own.rails), ...platforms]) used[tile] = 1;
   const barred = [...input.barred, ...stops.map((stop) => stop.gate)];
-  const map = { ground: crossed(input.ground, barred), used, end: -1, hold: 0.3, within: 1 };
+  const map = { ground: crossed(input.ground, barred), used, end: -1, hold: 0.3, within: 1, pass: 1.6 };
   const room = searchRoom();
   const at = { tile: tileIn(from), dir: dirIn(from), straight };
   const aim = goal === null ? null : { tile: tileIn(goal), dir: dirIn(goal) };
   let steps = null;
-  for (const [reach, piece] of TRIES) {
-    steps = yield* leg(map, room, points, at, aim, reach, piece);
+  for (const [reach, every] of TRIES) {
+    steps = yield* leg(map, room, points, at, aim, reach, [every]);
     if (steps) break;
   }
   return steps && steps.map(([, dir, tile]) => entry(tile, dir));
