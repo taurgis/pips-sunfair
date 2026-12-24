@@ -31,7 +31,7 @@ export { makeField } from './field.js';
 const MENDS = 4; // how often a curve is mended before it is given up
 const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
 const PLACES = 14; // how many places and sizes of the curve are looked at for a station
-const LIKE = 2.2; // tiles: a curve that has gone further than this from the line, on average, is not that line
+const LIKE = 2; // tiles: a curve that has gone further than this from the line, on average, is not that line
 const NEAR = 3; // tiles from the middle of the line to the middle of a plain round
 const TRIES = 40; // how many plain rounds are built before there is no room
 
@@ -177,7 +177,10 @@ function* optionsFor(base, field, notes) {
     const wanted = liftFor(lengthOf(ring, true));
     const stations = yield* stationsOn(ring, field, TOP_MIN, 3);
     if (!stations.length) notes.push('no-station');
-    for (const station of stations) options.push({ ring, shape, wanted, station, rank: station.score + place.cost * 3 });
+    // a child sees at once that the coaster is smaller than the line: that counts for more than a place to the side
+    const size = place.times < 1 ? (1 - place.times) * 40 : (place.times - 1) * 20;
+    const away = (Math.abs(place.dx) + Math.abs(place.dy)) * 0.6;
+    for (const station of stations) options.push({ ring, shape, wanted, station, rank: station.score + place.cost * 3 + size + away });
     yield;
   }
   return options.sort((a, b) => a.rank - b.rank);

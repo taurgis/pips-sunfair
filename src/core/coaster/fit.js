@@ -279,14 +279,18 @@ export function* stationed(ring, station) {
   return yield* rounded(out, pinned);
 }
 
-/** How far a curve has gone from the shape it should have: the middle of the distances, both moved together. */
-export function unlike(curve, shape) {
-  const [ax, ay] = middleOf(curve);
-  const [bx, by] = middleOf(shape);
-  const far = shape.map(([x, y]) => {
+/** The mean distance from each place of one line to the nearest place of another, both about their middles. */
+function meanFar(from, to) {
+  const [ax, ay] = middleOf(from);
+  const [bx, by] = middleOf(to);
+  let sum = 0;
+  for (const [x, y] of from) {
     let least = Infinity;
-    for (const [u, v] of curve) least = Math.min(least, length(u - ax - (x - bx), v - ay - (y - by)));
-    return least;
-  });
-  return far.reduce((sum, d) => sum + d, 0) / far.length;
+    for (const [u, v] of to) least = Math.min(least, length(u - bx - (x - ax), v - by - (y - ay)));
+    sum += least;
+  }
+  return sum / from.length;
 }
+
+/** How far a curve has gone from the shape it should have, both moved together: no part of either may be missing. */
+export const unlike = (curve, shape) => Math.max(meanFar(shape, curve), meanFar(curve, shape));
