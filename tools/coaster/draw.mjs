@@ -89,7 +89,7 @@ function cases(seeds) {
   const tiles = openTiles(empty);
   if (seeds.length) return seeds.map((seed) => ({ name: `seed-${seed}`, park: empty, drawn: stroke(seed, tiles) }));
   const all = KINDS.map((kind, i) => ({ name: kind, park: empty, drawn: stroke(i + 3, tiles, kind) }));
-  all.push({ name: 'half-full-park', park: half, drawn: stroke(102, openTiles(half), 'blob') });
+  all.push({ name: 'half-full-park', park: half, drawn: stroke(113, openTiles(half), 'blob') });
   all.push({ name: 'hill-pulled-up', park: empty, drawn: stroke(3, tiles, 'oval'), high: [1.5] });
   return all;
 }

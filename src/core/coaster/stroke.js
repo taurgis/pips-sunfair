@@ -140,20 +140,3 @@ function loopOf(line, site) {
   const back = line.slice().reverse().map(([x, y]) => ashore([x + nx * 6, y + ny * 6], site));
   return resample([...line, ...back], 0.5);
 }
-
-/** A round in the shape of a running track over the same ground, for when the drawn line cannot be followed. */
-export function ovalOf(line, site, turn = 1) {
-  const xs = line.map((p) => p[0]);
-  const ys = line.map((p) => p[1]);
-  const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
-  const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-  const half = clamp((Math.max(...xs) - Math.min(...xs)) / 2, 8, 14);
-  const deep = clamp((Math.max(...ys) - Math.min(...ys)) / 2, 3, 8);
-  const corner = Math.min(deep, 3);
-  const points = [
-    [cx - half + corner, cy - deep], [cx + half - corner, cy - deep], [cx + half, cy - deep + corner], [cx + half, cy + deep - corner],
-    [cx + half - corner, cy + deep], [cx - half + corner, cy + deep], [cx - half, cy + deep - corner], [cx - half, cy - deep + corner],
-  ];
-  if (turn < 0) points.reverse();
-  return resample([...points, points[0]].map((p) => ashore(p, site)), 0.5);
-}
