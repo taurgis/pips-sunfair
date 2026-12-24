@@ -1,6 +1,6 @@
 /**
  * @file One drawing for each need. They differ by shape, so they are told apart without colour and at 40 px:
- * a cone, a drop, a bowl with a tank, a crumpled ball, a thermometer, a cloud, an hourglass, a face.
+ * a cone, a drop, a bowl with a tank, an empty cup on its side, a thermometer, a cloud, an hourglass, a face.
  */
 export default {
   hungry: '<path d="M13 22l11 23 11-23z" fill="#f0b566"/><path d="M18 30l9 7M30 29l-10 9"/>'
@@ -9,8 +9,8 @@ export default {
     + '<path d="M16 31c0 5 3 8 8 9" stroke="#fff" stroke-width="3.5"/>',
   toilet: '<path d="M6 4h13v21H6z" fill="#fff"/><path d="M10 10h5"/><path d="M6 24h36c0 10-7 15-14 15l2 6H15l1-8c-6-2-10-7-10-13z" fill="#fff"/>'
     + '<path d="M19 24v-3h22v3"/>',
-  paper: '<path d="M11 13l9-6 10 3 10 7-3 10 5 8-11 9-10-4-11-2 1-10-5-7z" fill="#fff"/>'
-    + '<path d="M14 19l11 5 5-10M25 24l-5 13M25 24l13 5"/>',
+  paper: '<g transform="rotate(8 24 30)"><path d="M13 18l26 4v14l-26 4z" fill="#fff"/><path d="M22 19.500v19M30 21v16" stroke="#f0584a" stroke-width="3.5"/>'
+    + '<ellipse cx="13" cy="29" rx="5" ry="11" fill="#c9d8de"/></g><path d="M12 30L3 11M4 44h40"/>',
   hot: '<circle cx="12" cy="13" r="6.5" fill="#ffd23e"/><path d="M12 2v2M2 13h2M5 6l2 2M19 6l-2 2M5 20l2-2"/>'
     + '<path d="M28 9a5.5 5.5 0 0 1 11 0v21a9.5 9.5 0 1 1-11 0z" fill="#fff"/><path d="M33.500 17v17" stroke="#e8462f" stroke-width="4.5"/>'
     + '<circle cx="33.5" cy="37" r="4.6" fill="#e8462f" stroke="none"/><path d="M39 14h4M39 21h4"/>',

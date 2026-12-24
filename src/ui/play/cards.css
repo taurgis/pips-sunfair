@@ -15,8 +15,10 @@
 .play-say { flex-wrap: wrap; }
 .play .play-read { flex: none; box-shadow: none; }
 /* The yes has a row of its own, as wide as the words. */
-.play .play-offer { order: 1; flex: 1 0 100%; background: var(--sun); gap: 8px; margin-bottom: 6px; }
-.play-offer-art .play-picture { width: 32px; height: 32px; }
+.play .play-offer { order: 1; flex: 1 0 100%; flex-wrap: wrap; background: var(--sun); gap: 4px 10px; margin-bottom: 6px; }
+.play-offer-art { display: flex; align-items: center; gap: 4px; }
+.play-offer-art .play-picture { width: 34px; height: 34px; }
+.play .play-offer .play-label { white-space: normal; font-size: 15px; }
 
 .play-hand { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 3; }
 .play-hand .play-icon {

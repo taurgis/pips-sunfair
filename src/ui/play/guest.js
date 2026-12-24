@@ -10,6 +10,15 @@ import { picture, PICTURES } from './pictures/index.js';
 /** The picture of one line of a book: a need, or a ride or thing. */
 export const bookPicture = (entry) => (PICTURES[`need-${entry}`] ? `need-${entry}` : entry);
 
+/**
+ * A visitor without a name: the animal it is, and what it wears when the game knows.
+ * @param {{ animal?: string, wears?: import('../../contracts.js').Line }} card
+ */
+function called({ animal, wears }) {
+  if (!animal) return t('play.visitor');
+  return t('play.dressed', { animal: t(`names.${animal}`), wears: wears ? t(wears.key, wears.vars) : '' }).trim();
+}
+
 /** @param {import('../../contracts.js').PlayCallbacks} callbacks */
 export function createGuestCard(callbacks) {
   const node = el('section', { class: 'card play-guest', hidden: '' });
@@ -20,7 +29,7 @@ export function createGuestCard(callbacks) {
   function draw() {
     node.hidden = !card;
     if (!card) return;
-    const name = card.name ?? t('play.visitor', { n: card.n + 1 });
+    const name = card.name ?? called(card);
     const stop = el('button', { class: 'btn btn--small play-close', 'data-key': 'follow', 'aria-label': t('play.followStop') }, [
       icon('close', 'play'),
     ]);

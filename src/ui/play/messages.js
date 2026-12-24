@@ -21,12 +21,13 @@ export default {
     balloon: '{need}, {count} keer. Draai de zon terug.',
     newBalloon: 'Nieuwe ballon: {need}, {count} keer',
     read: 'Lees voor',
-    move: 'Vriendje verhuizen',
+    move: 'Verhuis een vriendje',
     book: 'Boekje: {done} van {total} gedaan',
     need: {
       hungry: 'Honger', thirsty: 'Dorst', toilet: 'Plassen', paper: 'Papiertje', hot: 'Te warm', wet: 'Nat', waiting: 'Lang wachten', afraid: 'Bang',
     },
-    visitor: 'Bezoeker {n}',
+    visitor: 'Een bezoeker',
+    dressed: '{animal} {wears}',
     evening: {
       title: 'Het is avond',
       happy: '{happy} van de {visitors} dieren zijn blij.',
@@ -83,7 +84,8 @@ export default {
     need: {
       hungry: 'Hungry', thirsty: 'Thirsty', toilet: 'Toilet', paper: 'Paper', hot: 'Too hot', wet: 'Wet', waiting: 'Long wait', afraid: 'Afraid',
     },
-    visitor: 'Visitor {n}',
+    visitor: 'A visitor',
+    dressed: '{animal} {wears}',
     evening: {
       title: 'It is evening',
       happy: '{happy} of the {visitors} animals are happy.',

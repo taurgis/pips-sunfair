@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setLocale, t } from '../../../src/i18n/index.js';
+import { ANIMALS } from '../../../src/shared/animals.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { coachLine } from '../../../src/ui/play/coach.js';
 import messages from '../../../src/ui/play/messages.js';
@@ -35,6 +36,11 @@ test('every ride and thing has a drawing and a name', () => {
     assert.ok(PICTURES[kind], `a drawing for ${kind}`);
     assert.ok(hasMessage(`names.${kind}`), `a name for ${kind}`);
   }
+});
+
+test('every kind of visitor has a name', () => {
+  installPlayDom();
+  for (const animal of ANIMALS) assert.ok(hasMessage(`names.${animal}`), `a name for ${animal}`);
 });
 
 test('every line Pip can say has its words and its drawing', () => {

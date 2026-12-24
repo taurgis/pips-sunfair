@@ -39,7 +39,8 @@ export function createSay(callbacks, root) {
   const words = el('p', { role: 'status', 'aria-live': 'polite' });
   const again = el('button', { class: 'btn btn--small play-read', 'data-key': 'read', hidden: '' }, [icon('soundOn', 'play')]);
   const offerArt = el('span', { class: 'play-offer-art' });
-  const offer = el('button', { class: 'btn play-offer', 'data-key': 'offer', hidden: '' }, [offerArt, icon('tick', 'play')]);
+  const offerWords = el('span', { class: 'play-label' });
+  const offer = el('button', { class: 'btn play-offer', 'data-key': 'offer', hidden: '' }, [offerArt, offerWords]);
   const bubble = el('div', { class: 'card play-say', hidden: '' }, [art, words, offer, again]);
   const hand = el('span', { class: 'play-hand', 'aria-hidden': 'true', hidden: '' }, [icon('hand', 'play')]);
 
@@ -79,8 +80,9 @@ export function createSay(callbacks, root) {
     again.setAttribute('aria-label', t('play.read'));
     offer.hidden = !options.offer;
     if (options.offer) {
-      offerArt.replaceChildren(picture(options.offer.kind));
-      offer.setAttribute('aria-label', t('play.move'));
+      // Who goes where, for who cannot read: a friend, an arrow, the stall.
+      offerArt.replaceChildren(picture('friend'), icon('next', 'play'), picture(options.offer.kind));
+      offerWords.textContent = t('play.move');
     }
     point();
   }

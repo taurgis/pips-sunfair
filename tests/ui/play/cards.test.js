@@ -1,6 +1,7 @@
 /** Pip's words, the evening card and the card of a visitor. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { registerMessages } from '../../../src/i18n/index.js';
 import { createEveningCard } from '../../../src/ui/play/evening.js';
 import { createGuestCard } from '../../../src/ui/play/guest.js';
 import { createSay } from '../../../src/ui/play/say.js';
@@ -58,7 +59,7 @@ test('the card of a visitor shows its book, and can be closed', () => {
   const { asked, callbacks } = recorder();
   const { node, show, along } = createGuestCard(callbacks);
   show({ n: 3, book: ['carousel', 'hungry', 'teacups'], done: 1, now: { key: 'play.say.watching' } });
-  assert.match(node.getAttribute('aria-label'), /Bezoeker 4/);
+  assert.equal(node.getAttribute('aria-label'), 'Een bezoeker');
   assert.deepEqual(drawings(classed(node, 'play-book')), ['carousel', 'need-hungry', 'teacups']);
   assert.equal(under(node).filter((one) => one.className.includes('play-page--done')).length, 1);
   assert.equal(keyed(node, 'guest-along'), null);
@@ -67,6 +68,19 @@ test('the card of a visitor shows its book, and can be closed', () => {
   keyed(node, 'guest-photo').click();
   keyed(node, 'follow').click();
   assert.deepEqual(asked, [['onAlong'], ['onPhoto'], ['onFollow', null]]);
+});
+
+test('a visitor without a name is called by the animal and what it wears', () => {
+  installPlayDom();
+  registerMessages('demo', { nl: { cap: 'met de rode pet' } });
+  const { node, show } = createGuestCard(recorder().callbacks);
+  const visit = { n: 0, book: [], done: 0, now: { key: 'play.say.watching' } };
+  show({ ...visit, animal: 'rabbit' });
+  assert.equal(node.getAttribute('aria-label'), 'Konijn');
+  show({ ...visit, animal: 'rabbit', wears: { key: 'demo.cap' } });
+  assert.equal(node.getAttribute('aria-label'), 'Konijn met de rode pet');
+  show({ ...visit, animal: 'rabbit', name: 'Mo' });
+  assert.equal(node.getAttribute('aria-label'), 'Mo');
 });
 
 function say(extra) {
@@ -95,6 +109,9 @@ test('without a voice there is no button to read, and a yes does what was offere
   let yes = 0;
   show({ key: 'play.refuse.no-friend' }, { offer: { kind: 'icecream', onYes: () => { yes += 1; } } });
   assert.equal(keyed(bubble, 'read').hidden, true);
+  // A friend, an arrow and the stall, with words.
+  assert.deepEqual(drawings(keyed(bubble, 'offer')), ['friend', 'icecream']);
+  assert.ok(under(keyed(bubble, 'offer')).some((one) => one.textContent === 'Verhuis een vriendje'));
   keyed(bubble, 'offer').click();
   assert.equal(yes, 1);
   assert.ok(bubble.classList.contains('play-say--up'));

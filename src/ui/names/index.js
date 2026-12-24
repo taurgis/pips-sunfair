@@ -1,5 +1,5 @@
 /**
- * @file The name of every ride and thing, as messages `names.<kind>`. One line for each kind.
+ * @file The name of every ride, thing and animal, as messages `names.<kind>`. One line for each kind.
  */
 import { registerMessages } from '../../i18n/index.js';
 import bench from './bench.js';
@@ -10,14 +10,20 @@ import caterpillarTrain from './caterpillar-train.js';
 import chips from './chips.js';
 import coaster from './coaster.js';
 import drinks from './drinks.js';
+import duck from './duck.js';
 import elephant from './elephant.js';
 import fence from './fence.js';
 import flag from './flag.js';
 import giraffeSlide from './giraffe-slide.js';
+import hedgehog from './hedgehog.js';
 import icecream from './icecream.js';
 import lamp from './lamp.js';
+import mole from './mole.js';
+import mouse from './mouse.js';
 import parasol from './parasol.js';
+import penguin from './penguin.js';
 import pink from './pink.js';
+import rabbit from './rabbit.js';
 import rock from './rock.js';
 import shelter from './shelter.js';
 import shroom from './shroom.js';
@@ -39,14 +45,20 @@ const NAMES = {
   chips,
   coaster,
   drinks,
+  duck,
   elephant,
   fence,
   flag,
   'giraffe-slide': giraffeSlide,
+  hedgehog,
   icecream,
   lamp,
+  mole,
+  mouse,
   parasol,
+  penguin,
   pink,
+  rabbit,
   rock,
   shelter,
   shroom,

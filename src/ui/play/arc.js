@@ -12,18 +12,18 @@ const DAY = 1200;
 const PAD = 24;
 /** How far one press of a key goes, in ticks: a quarter of an hour, and an hour. */
 const STEPS = { ArrowRight: 25, ArrowUp: 25, ArrowLeft: -25, ArrowDown: -25, PageUp: 100, PageDown: -100 };
-/** Marks closer together than this share one. */
-const SLOT = 100;
+/** At most this many marks on the arc: one for each hour of the day. A short arc has fewer. */
+const MOST_MARKS = 12;
 
 /** The hour as a child of the arc reads it, 8 to 20. */
 export const hourOf = (tick) => Math.floor(tick / 100) + 8;
 const clamp = (tick) => Math.max(0, Math.min(DAY, Math.round(tick)));
 
-/** One mark for each stretch of the day: the need that happened most in it. */
-export function cluster(marks) {
+/** One mark for each of so many stretches of the day: the need that happened most in it. */
+export function cluster(marks, stretches = MOST_MARKS) {
   const slots = new Map();
   for (const { tick, need } of marks) {
-    const slot = Math.min(Math.floor(tick / SLOT), DAY / SLOT - 1);
+    const slot = Math.min(Math.floor((tick * stretches) / DAY), stretches - 1);
     const needs = slots.get(slot) ?? new Map();
     const found = needs.get(need) ?? { count: 0, sum: 0 };
     found.count += 1;
@@ -42,6 +42,35 @@ export function pointOn(tick, width, height) {
   const low = height * 0.66;
   const high = height * 0.36;
   return [PAD + f * Math.max(0, width - 2 * PAD), low - (low - high) * 4 * f * (1 - f)];
+}
+
+/**
+ * Where the marks stand, so that none is half hidden: beside the sun and beside each other, in the order of the day.
+ * Where one side of the sun has no room for all of its marks, those nearest to it go to the other side.
+ *
+ * @param {number[]} xs where each would stand, from left to right
+ * @param {number} sun the middle of the sun
+ * @param {{ sun: number, mark: number, width: number }} sizes
+ */
+export function apart(xs, sun, { sun: sunSize, mark, width }) {
+  const keep = (sunSize + mark) / 2 + 1;
+  const step = mark + 1;
+  const room = (space) => (space < 0 ? 0 : Math.floor(space / step) + 1);
+  const lowest = mark / 2;
+  const highest = width - mark / 2;
+  let before = xs.filter((x) => x < sun).length;
+  before = Math.min(before, room(sun - keep - lowest));
+  before = Math.max(before, xs.length - room(highest - sun - keep));
+  const out = [...xs];
+  for (let i = before - 1, limit = sun - keep; i >= 0; i -= 1, limit -= step) {
+    out[i] = Math.max(Math.min(out[i], limit), lowest + i * step);
+    limit = out[i];
+  }
+  for (let i = before, limit = sun + keep; i < out.length; i += 1, limit += step) {
+    out[i] = Math.min(Math.max(out[i], limit), highest - (out.length - 1 - i) * step);
+    limit = out[i];
+  }
+  return out;
 }
 
 /** @param {import('../../contracts.js').PlayCallbacks} callbacks */
@@ -65,10 +94,14 @@ export function createArc(callbacks) {
   let held = false;
   let marks = [];
   let marksKey = '';
+  let shownMarks = [];
+  let sunSize = 40;
+  let markSize = 24;
 
   function measure() {
     width = node.clientWidth || width;
     height = node.clientHeight || height;
+    sunSize = orb.offsetWidth || sunSize;
   }
 
   /** Puts the sun, the hour and the slider at `tick`. */
@@ -80,16 +113,29 @@ export function createArc(callbacks) {
     if (hourNode.textContent !== hour) hourNode.textContent = hour;
     range.value = String(tick);
     range.setAttribute('aria-valuetext', t('play.hour', { hour }));
+    spread();
+  }
+
+  /** The marks make way for the sun, in the same frame as it moves. */
+  function spread() {
+    if (!shownMarks.length) return;
+    const sizes = { sun: sunSize, mark: markSize, width };
+    const xs = apart(shownMarks.map(({ at }) => pointOn(at, width, height)[0]), pointOn(tick, width, height)[0], sizes);
+    shownMarks.forEach((mark, i) => {
+      // On the curve, at the height that belongs to where it now stands.
+      const day = clamp(((xs[i] - PAD) / Math.max(1, width - 2 * PAD)) * DAY);
+      const to = `translate(${xs[i]}px, ${pointOn(day, width, height)[1]}px)`;
+      if (mark.node.style.transform !== to) mark.node.style.transform = to;
+    });
   }
 
   function drawMarks() {
-    const list = cluster(marks);
-    marksNode.replaceChildren(...list.map(({ need, tick: at }) => {
-      const [x, y] = pointOn(at, width, height);
-      const mark = el('i', { class: 'play-mark' }, [picture(`need-${need}`)]);
-      mark.style.transform = `translate(${x}px, ${y}px)`;
-      return mark;
-    }));
+    // As many as fit beside the sun on an arc of this length.
+    const fit = width ? Math.max(1, Math.min(MOST_MARKS, Math.floor((width - sunSize - markSize) / (markSize + 1)))) : MOST_MARKS;
+    shownMarks = cluster(marks, fit).map(({ need, tick: at }) => ({ at, node: el('i', { class: 'play-mark' }, [picture(`need-${need}`)]) }));
+    marksNode.replaceChildren(...shownMarks.map((mark) => mark.node));
+    markSize = shownMarks[0]?.node.offsetWidth || markSize;
+    spread();
   }
 
   function layout() {

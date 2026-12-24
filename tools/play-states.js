@@ -3,7 +3,7 @@
  * screen with made-up data over a picture of the park. `?state=<name>` shows one, `&grey=1` in grey, `&lang=en`.
  */
 import '../src/ui/base/index.css';
-import { setLocale, t } from '../src/i18n/index.js';
+import { registerMessages, setLocale, t } from '../src/i18n/index.js';
 import { createPlayUi } from '../src/ui/play/index.js';
 import { nameKey } from '../src/ui/names/index.js';
 import { picture } from '../src/ui/play/pictures/index.js';
@@ -89,7 +89,12 @@ export const STATES = {
   },
   guest: (ui) => {
     ui.buttons([...ALL, 'along', 'follow']);
-    ui.guest({ n: 3, book: ['carousel', 'hungry', 'teacups', 'swan-pond'], done: 2, now: { key: 'play.say.watching' } });
+    // What a visitor wears comes with the drawn animals; here are words to see the card with.
+    registerMessages('demo', { nl: { cap: 'met de rode pet' }, en: { cap: 'with the red cap' } });
+    ui.guest({
+      n: 3, animal: 'rabbit', wears: { key: 'demo.cap' }, book: ['carousel', 'hungry', 'teacups', 'swan-pond'], done: 2,
+      now: { key: 'play.say.watching' },
+    });
   },
 };
 
