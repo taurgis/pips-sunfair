@@ -149,3 +149,23 @@ test('paths stay darker than the snow beside them, also in grey', () => {
   assert.ok(mean(snow) - mean(stones) > 0.1, `${mean(snow)} against ${mean(stones)}`);
   assert.ok(Math.min(...snow) - light(land.edge) > 0.25, 'and the line between them is dark');
 });
+
+test('snow falls over a dressed park, and nothing falls in calm motion', () => {
+  const { painter } = noting();
+  const falls = [];
+  painter.frame = (camera, light, seconds, extra) => falls.push(extra?.fall);
+  const themes = createThemes(painter);
+  const park = lookPark();
+  const view = themes.view(/** @type {any} */ ({ setPark: () => Promise.resolve(), changed: () => {}, draw: () => {} }));
+  view.setPark(park);
+  dress(park, { theme: 'christmas' });
+  view.changed();
+  const light = /** @type {any} */ ({ sky: [1, 1, 1], sun: [1, 1, 1], dir: [0, 1, 0], night: 0, along: 0, wet: 0 });
+  const frame = (calm) => {
+    view.draw(0, /** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), 0, calm);
+    themes.painter.frame(/** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), light, 1);
+    return falls.at(-1);
+  };
+  assert.ok(frame(false), 'snow');
+  assert.equal(frame(true), undefined, 'calm: nothing');
+});

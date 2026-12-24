@@ -69,7 +69,7 @@ export function createDressing(desk) {
     /** A tap on the park while the strip is open. @returns {boolean} false when it is meant for somebody who walks there */
     tap(sx, sy) {
       const at = find.under(sx, sy);
-      if (at && 'body' in at) return false;
+      if (at && ('body' in at || 'train' in at)) return false;
       if (!chosen) return false;
       if (at && 'id' in at) dress({ id: at.id });
       else {

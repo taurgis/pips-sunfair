@@ -8,7 +8,7 @@ import christmas from './christmas.js';
 
 export const THEMES = /** @type {Readonly<Record<string, Theme>>} */ (Object.freeze({ christmas }));
 
-/** The first of the rows of colours that themes take (shared/palette.js): four each, the last for the land and the pieces. */
+/** The first of the rows of colours that themes take (shared/palette.js). */
 export const THEME_ROW = 200;
 /**
  * The rows of one theme: two for what is built, one for what grows (+2), one for the land and the pieces (+3), and one
