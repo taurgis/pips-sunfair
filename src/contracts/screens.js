@@ -12,7 +12,7 @@
 /**
  * @typedef {{
  *   root: HTMLElement,
- *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean): void,
+ *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean, shower?: [Tick, Tick]|null): void,
  *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
  *   strip(tab: Tab|null, items: StripItem[], chosen: string|null): void, bench(free: number, all: number): void,
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
