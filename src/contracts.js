@@ -189,12 +189,13 @@
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
 /**
  * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `train`: the
- * railway as it will lie, for the ghost under the finger. `where`: what is in the way. `instead`: for a train that has no
- * room, a line in tiles that does give one, to offer in its place (asked as `{ do: 'train', line: instead }`).
+ * railway as it will lie, for the ghost under the finger. `where`: what is in the way, x, y and, for rails that go over
+ * it, their height. `instead`: for a train that has no room, a line in tiles that does give one, to offer in its place
+ * (asked as `{ do: 'train', line: instead }`).
  */
 /**
  * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number }, train?: Train } |
- *   { ok: false, why: Refusal, where?: [number, number], instead?: [number, number][] }} Answer
+ *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][] }} Answer
  */
 /** The rails of a train before its stops are made, for a ghost that is there at once. */
 /** @typedef {{ rough: { way: number[], closed: boolean } }} Rough */
