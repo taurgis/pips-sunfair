@@ -22,7 +22,7 @@ export const mouse = {
   leg: { upper: 0.074, lower: 0.078, bend: 1, sole: 0.022, thick: 0.025, colour: FUR },
   neck: [0, 0.14, 0.008],
   shoulder: [0.086, 0.122, 0.012],
-  face: { c: [0, 0.092, 0.006], r: [0.122, 0.108, 0.11], y: 0.106, apart: 39, cheek: '#ff9dbb' },
+  face: { c: [0, 0.092, 0.006], r: [0.122, 0.108, 0.11], y: 0.106, apart: 39, cheek: '#ff9dbb', round: 30, low: 0.004 },
 
   walk: (phase) => patter(mouse, phase),
   // where the paws go to eat and to the belly: [to the side, height, ahead]

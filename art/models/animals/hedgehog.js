@@ -27,7 +27,7 @@ export const hedgehog = {
   leg: { upper: 0.074, lower: 0.078, bend: 1, sole: 0.024, thick: 0.031, colour: LIMB },
   neck: [0, 0.15, 0.012],
   shoulder: [0.1, 0.128, 0.022],
-  face: { c: [0, 0.088, 0.014], r: [0.118, 0.106, 0.11], y: 0.108, apart: 38, cheek: '#ff9dbb' },
+  face: { c: [0, 0.088, 0.014], r: [0.118, 0.106, 0.11], y: 0.108, apart: 38, cheek: '#ff9dbb', round: 30, low: 0.004 },
 
   walk: (phase) => trundle(hedgehog, phase),
   // where the paws go to eat and to the belly: [to the side, height, ahead]

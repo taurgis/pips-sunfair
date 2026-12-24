@@ -24,7 +24,7 @@ export const penguin = {
   toeIn: -0.25,
   neck: [0, 0.19, 0.004],
   shoulder: [0.094, 0.164, 0],
-  face: { c: [0, 0.074, 0.004], r: [0.114, 0.108, 0.108], y: 0.092, apart: 36, cheek: '#ff9dbb' },
+  face: { c: [0, 0.074, 0.004], r: [0.114, 0.108, 0.108], y: 0.092, apart: 36, cheek: '#ff9dbb', round: 28, low: 0.006 },
 
   walk: (phase) => rock(penguin, phase),
   // where the flipper tips go to eat and to the belly: [to the side, height, ahead]

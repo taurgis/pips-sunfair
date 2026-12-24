@@ -23,7 +23,7 @@ export const mole = {
   toeIn: -0.3,
   neck: [0, 0.128, 0.008],
   shoulder: [0.092, 0.122, 0.036],
-  face: { c: [0, 0.078, 0.002], r: [0.126, 0.104, 0.108], y: 0.104, apart: 30, cheek: '#ff9dbb' },
+  face: { c: [0, 0.078, 0.002], r: [0.126, 0.104, 0.108], y: 0.104, apart: 30, cheek: '#ff9dbb', round: 32, low: -0.014 },
 
   walk: (phase) => trot(mole, phase),
   // where the paws go to eat and to the belly: [to the side, height, ahead]
