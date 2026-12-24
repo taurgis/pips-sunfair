@@ -82,3 +82,26 @@ test('a rider walks on, sits while it moves, and is at the exit when their turn 
     assert.equal(show.rider(n, round, movingOf(round)[1])[4], 0, `seat ${n} is still sat on when it stops`);
   }
 });
+
+test('a ride may bring its own way to a seat, which the way out walks backwards', () => {
+  const asked = [];
+  const path = (side, seat, n) => {
+    asked.push([side, n]);
+    const gate = side === 'in' ? lotOf(spec).door : lotOf(spec).exit;
+    return {
+      length: 2,
+      at: (u, out) => {
+        for (let i = 0; i < 3; i++) out[i] = [gate[0], gate[1], 0][i] + (seat[i] - [gate[0], gate[1], 0][i]) * u;
+        out[3] = 0.25;
+        return out;
+      },
+    };
+  };
+  const show = rideShow({ kind: 'x', speed: () => 1, parts: () => [], seat: () => [0.5, 0.5, 0.3, 0], way: { spec, path } });
+  const round = { from: 0, to: 16 + GET_ON + 40 + GET_OFF, seats: Int16Array.from([0, 1, 2, 3, 4, 5, 6, 7]) };
+  near(show.rider(3, round, 7)[0], lotOf(spec).door[0]);
+  const leaving = show.rider(3, round, round.to + 3).slice();
+  near(leaving[0], lotOf(spec).exit[0]);
+  near(leaving[3], 0.75);
+  assert.deepEqual(asked, [['in', 3], ['out', 3]]);
+});

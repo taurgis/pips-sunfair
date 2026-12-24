@@ -167,13 +167,24 @@ export function friendPart(part, lot, k, calm) {
 }
 
 /**
+ * Another way to a seat than round a ring, such as along the bank of a pond. It goes from the gate to the seat
+ * for both sides: the way out is walked from its end to its start.
+ * @callback WayTo
+ * @param {'in'|'out'} side from the entrance, or to the exit (`lotOf` says where both are)
+ * @param {number[]} seat x, y, height, turn
+ * @param {number} n which seat
+ * @returns {{ length: number, at(u: number, out: number[]): number[] }} as `walk`
+ */
+
+/**
  * A `RideShow` (src/contracts/picture.js) out of what is the ride's own.
  * @param {{
  *   kind: string, still?: string, speed(k: number): number,
  *   parts(k: number, round: number, calm: boolean, t: number): RidePart[],
  *   seat(seat: number, k: number, round: number, calm: boolean, t: number): number[],
- *   way: { spec: RideSpec, ring: number, floor: number, avoid?: number },
- * }} own `seat`: where its seat is, x, y, height, turn; a new list or one that it uses again
+ *   way: { spec: RideSpec, ring?: number, floor?: number, avoid?: number, path?: WayTo },
+ * }} own `seat`: where its seat is, x, y, height, turn; a new list or one that it uses again. `way`: `walk` with
+ * `ring`, `floor` and `avoid`, or `path` instead
  * @returns {RideShow}
  */
 export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
@@ -185,7 +196,8 @@ export function rideShow({ kind, still = 'e', speed, parts, seat, way }) {
   function walkOf(side, n, at) {
     const old = made[side][n];
     if (old && old.x === at[0] && old.y === at[1]) return old.path;
-    const path = walk(ways[side], at.slice(0, 4));
+    const to = at.slice(0, 4);
+    const path = way.path ? way.path(side, to, n) : walk(/** @type {Parameters<typeof walk>[0]} */ (ways[side]), to);
     made[side][n] = { x: at[0], y: at[1], path };
     return path;
   }
