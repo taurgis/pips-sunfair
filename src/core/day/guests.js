@@ -86,7 +86,8 @@ function boards(run, t, far) {
 function rides(sim, v, t, from, kind, fits = () => true) {
   return ridesOfKind(sim, t, kind)
     .filter((run) => sim.fields(run.goal, t)[from] < FAR && run.line.count < run.line.length && fits(run, sim.fields(run.goal, t)[from]))
-    .map((run) => ({ goal: rideGoal(sim, run, 'wish'), far: sim.fields(run.goal, t)[from] }))
+    /* Patient, as for the bench and the stall of a wish: a wild ride's line has few gaps to slip into. */
+    .map((run) => ({ goal: { ...rideGoal(sim, run, 'wish'), tries: 30 }, far: sim.fields(run.goal, t)[from] }))
     .filter(({ goal, far }) => goal.inTime(t + 2 + far, v.until))
     .sort((a, b) => a.far - b.far)
     .map(({ goal }) => goal);

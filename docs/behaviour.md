@@ -87,7 +87,7 @@ Each visitor lies at most 0.45 from the middle of its kind. So a park of only ca
 - Before a moment (noon, the lamps, the fireworks) it starts no ride that would still hold it then. The rabbit keeps away from a ride that her wish is about until the moment is there. The mouse goes by way of puddles in a shower.
 - With nothing else to do it joins a line or takes a seat, so that it does not go home early.
 - Whether a wish came true is read from the finished day: which ride, which bench, when, in the shade or not. Nothing is kept beside it. It counts from the next morning.
-- **Measured** in 20 parks as a child might have them (`tests/core/wishes/`): a program grants each of the nine wishes in 20 of 20, with at most seven changes. By itself: the mouse's puddles in 5, the mole's noon by the pond in 4, his fireworks in 4, the other six in none. The mole gets his shade with up to five parasols around a bench by the gate.
+- **Measured** in 20 parks as a child might have them (`tests/core/wishes/`): a program grants each of the nine wishes in 20 of 20, with at most seven changes. By itself: the mouse's puddles in 5, the mole's noon by the pond in 4, his fireworks in 5, the other six in none. The mole gets his shade with up to five parasols around a bench by the gate.
 
 ## 5. The line
 - A yard in front of each ride. Way in at one end of the front, way out at the other. Behind the front runs a strip of path as wide as the lot, so that who comes and who goes never meet. A yard holds at least one and a half rounds.

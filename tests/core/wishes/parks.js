@@ -102,7 +102,8 @@ export function editor(input) {
           if (!free(u, v) || !fits(u, v)) continue;
           /* Who is served stands on a tile of their own, between the stall and the path. */
           if (spec.serves && !free(u, v + 1)) continue;
-          const beside = spec.serves ? [[u, v + 2]] : [[u, v + 1], [u - 1, v], [u + 1, v], [u, v - 1], [u, v + 2]];
+          /* As the game places it (core/park/place.js): a stall's path is beyond who is served, the rest lies beside. */
+          const beside = spec.serves ? [[u, v + 2]] : [[u, v + 1], [u - 1, v], [u + 1, v], [u, v - 1]];
           const gate = beside.map(([a, b]) => tile(a, b)).find(walk);
           if (gate === undefined && spec.on !== 'grass') continue;
           found.push({ u, v, gate, far: Math.abs(u - x) + Math.abs(v - y) });
@@ -251,7 +252,8 @@ export const GRANT = {
       const at = day.where(guestIn(day, 'mole'), 960 - 20 * attempt, /** @type {any} */ ({})) ?? { x: GATE[0], y: GATE[1] };
       const around = createAround(edit.park, world);
       const open = (u, v) => openSky(around, { tile: tile(u, v) });
-      edit.put('bench', Math.floor(at.x), Math.floor(at.y), open);
+      /* Others like to sit there too: a bench more every time. */
+      for (let i = 0; i <= attempt; i++) edit.put('bench', Math.floor(at.x), Math.floor(at.y), open);
     },
   ],
 };

@@ -25,9 +25,9 @@ also likes two rides more than others do, and picks them first for its book.
 
 - **Each of the nine wishes comes true in a park where a program tries to grant it within ten changes, in 20 of 20.**
   `tests/core/wishes/wishes.test.js`, parks and program in `parks.js`. The most changes needed: watch 2, ice cream 3,
-  coaster with Pip 6, sea 3, puddles 5, lamps 7, shade 5, pond 3, fireworks 1.
+  coaster with Pip 2, sea 3, puddles 5, lamps 7, shade 5, pond 3, fireworks 2.
 - **Seldom true by itself.** In the same 20 parks: the mouse's puddles in 5, the mole's noon by the pond in 4, his
-  fireworks in 4, the other six in none. The test fails above 6 of 20.
+  fireworks in 5, the other six in none. The test fails above 6 of 20.
 - **A guest never stands in the way of a test of DY.** Without `DayInput.guests` the day is worked out as before, so DY's
   tests run unchanged. `tests/core/wishes/clip.test.js` runs its two measurements with all three in the park: nobody
   through anybody or anything, nobody pushes in, and what was put down for a wish during the day changes nothing before
@@ -67,6 +67,8 @@ also likes two rides more than others do, and picks them first for its book.
 - **The app:** `app/game.js`; `ui/play/pictures/index.js`.
 - **Rides:** `tests/render/rides/caterpillar-fit.test.js` asks only for the looks that an animal has.
 - **A0:** `tools/quick.mjs`: the two long test files of GU are in `LONG`.
+- **The budget:** all shapes may be 10.5 MB in place of 10 (`tests/tools/pack/pack.test.js`, architecture.md section 8), decided
+  by the coordinator of the build. Back to 10 when the sets of areas that version 1 does not have are out of the download.
 
 ## For the other Pip games
 
