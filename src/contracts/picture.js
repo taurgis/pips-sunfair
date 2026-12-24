@@ -16,7 +16,10 @@
  * art/baked/<set>/<name>.json, beside `<name>.png` and, when it is seen from a ride, `<name>.shape.bin`.
  * The picture has three channels and no alpha. Red: the number of a colour in the palette, 0 is nothing. Green: how
  * it takes light (0 a lamp and nothing else, 1 an ink line, others a direction it faces). Blue: how far to the front, 128 is the middle.
- *   `frames`: the names of its pictures, each with its three cuts.
+ *   `frames`: the names of its pictures, each with its three cuts. `e` stands still. `e1`, `e2` are other versions of the same
+ *   thing: the picture takes one by its tile, so that neighbours differ. `0` to n-1 are a round that plays while it stands
+ *   (calm: `e`). A fence or hedge: `e` runs along x, `n` along y, `ne`, `se`, `sw`, `nw` turn a corner between
+ *   those two sides (north is -y, east +x), and `x` is where three or four meet.
  *   `floor`: a flat part that others walk or stand on, drawn before everybody.
  *   `casts`: the shadow of a large thing, for 13 places of the sun.
  *   `seats`: for each frame and each seat, where somebody sits: x, y (tiles from the middle), height, turn 0 to 1, and the
@@ -84,8 +87,11 @@
 /** @typedef {{ x: number, y: number, zoom: number }} Camera */
 /** From render/sky/, for one moment of the day. `dir`: to the sun. `night` 0 to 1: how much the lamps count. */
 /** @typedef {{ sky: number[], sun: number[], dir: number[], night: number, along: number, wet: number }} Light */
-/** Bits of `how`: in the shade, picked out, without light, throws no shadow, half away (every other pixel). */
-/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16 }} How */
+/**
+ * Bits of `how`: in the shade, picked out, without light, throws no shadow, half away (every other pixel), and moving a little
+ * in the wind, the more the higher above the ground (for a thing with `sways`).
+ */
+/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, sways: 128 }} How */
 
 /**
  * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle

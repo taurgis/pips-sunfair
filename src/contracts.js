@@ -71,9 +71,10 @@
 /**
  * `serves`: the need that a stall takes away; a friend from the bench stands in it. `spots`: so many can
  * stand in front of it. `reach`: for a bin, tree or roof, how far it helps, in tiles. `free`: may be put down without end.
+ * `sways`: it moves a little in the wind, only to look at.
  * @typedef {{
  *   kind: ThingKind, area?: AreaName, serves?: Need, friend?: true, spots?: number, reach?: number, helps?: Need[],
- *   free?: true, on?: 'path'|'beside'|'grass',
+ *   free?: true, on?: 'path'|'beside'|'grass', sways?: true,
  * }} ThingSpec
  */
 
