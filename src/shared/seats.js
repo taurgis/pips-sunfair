@@ -7,12 +7,13 @@
 
 /**
  * Astride. Its legs go round something at most `2 * girth` wide and end in the feet. Both paws hold a pole that
- * stands `reach` ahead. Everything of the head, muzzle included, stays behind `reach - pole`.
+ * stands `reach` ahead, at the height of the chest, so that the arms do not cross the face. Everything of the head,
+ * muzzle included, stays behind `reach - pole`.
  */
 export const STRADDLE = Object.freeze({
   girth: 0.1,
   foot: Object.freeze({ aside: 0.135, up: -0.17, ahead: 0.04 }),
-  paw: Object.freeze({ aside: 0.054, up: 0.27, ahead: 0.215 }),
+  paw: Object.freeze({ aside: 0.054, up: 0.15, ahead: 0.215 }),
   reach: 0.22,
   pole: 0.022,
 });
