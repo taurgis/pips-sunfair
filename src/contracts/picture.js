@@ -178,7 +178,8 @@
  * `on`: the place in the list of `parts` of the part that the rider of a seat sits on, for `RidePart.on` while they sit.
  * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
- * `riders`, after it in `parts`: as in `RideStand`.
+ * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
+ * with the legs ahead.
  * @typedef {{
  *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
  *   time?(round: import('../contracts.js').Round, t: Tick): number,
@@ -187,6 +188,7 @@
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean): number[],
  *   on?(seat: number): number,
+ *   sits?: SitName,
  * }} RideShow
  */
 
