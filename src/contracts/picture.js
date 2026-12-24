@@ -138,7 +138,10 @@
  * }} RideShow
  */
 
-/** What a finger found. The nearest that is meant: a body first, then a stall or ride, then the ground. */
+/**
+ * What a finger found. The nearest that is meant: a body first, then a stall or ride, then the ground.
+ * `n`: the number of a visitor or friend, or the id of a ride, thing or giant.
+ */
 /** @typedef {{ kind: 'visitor'|'friend'|'ride'|'thing'|'giant'|'pip'|'cloud'|'ground', n?: number, x: number, y: number }} Hit */
 
 /**

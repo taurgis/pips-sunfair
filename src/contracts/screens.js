@@ -52,10 +52,16 @@
  * @typedef {{ mode(m: 'look'|'place'|'draw'): void, setEnabled(on: boolean): void, dispose(): void }} Fingers
  */
 /**
+ * `dragged`: the finger moved since it landed, so it was no tap. `onHold`: a long press. `onKey`: the keyboard on the park
+ * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape' or 'remove'.
+ */
+/**
  * @typedef {{
- *   onTap(sx: number, sy: number): void, onHover(sx: number, sy: number): void, onPlace(sx: number, sy: number): void,
+ *   onTap(sx: number, sy: number): void, onHover(sx: number, sy: number, dragged?: boolean): void,
+ *   onPlace(sx: number, sy: number, dragged?: boolean): void,
  *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
+ *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
  * }} FingerCallbacks
  */
 
