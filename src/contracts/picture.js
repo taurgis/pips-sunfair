@@ -33,15 +33,19 @@
 /**
  * Named points for decoration, baked like the seats: x, y (tiles from the middle), height, and last the turn, 0 to 1, of the
  * side that it faces. `rim`: rows of points along an edge (roof, awning, fence); a string hangs from each to the next.
- * `top`: the highest points; here the last number is the width that is free there. `post`: on poles. `foot`: on the ground, inside
+ * The ring of a wheel is a rim too when it looks the same after any turn: a ring of lights then stands still while it turns.
+ * `top`: the highest points; here the last number is the width that is free there. `post`: on poles. `front`: on something
+ * upright that is seen from the front, such as the hub of a wheel or the middle of a gate. `foot`: on the ground, inside
  * the closed outline or fence of the thing itself, never in the yard, on the way to the door or on a path.
- * @typedef {{ rim?: Point[][], top?: Point[], post?: Point[], foot?: Point[] }} Hang
+ * @typedef {{ rim?: Point[][], top?: Point[], post?: Point[], front?: Point[], foot?: Point[] }} Hang
  */
 /** @typedef {[number, number, number, number]} Point */
 /**
  * What may change colour uses a number of the palette with a role, the same in every model (shared/palette.js). Another row
- * of the palette then gives other colours: paint, or a theme. Skin, wood, metal and food keep numbers of their own.
- * @typedef {'roof1'|'roof2'|'trim'|'post'|'base'|'car1'|'car2'|'cloth'} ColourRole
+ * of the palette then gives other colours: paint, or a theme. A role is a short run of numbers: the colour, lighter, darker, and
+ * its ink line. `leaf`: crowns, bushes, stems. `bloom`: blossom and petals, those of the sunflower wheel too. Skin, wood,
+ * metal and food keep numbers of their own.
+ * @typedef {'roof1'|'roof2'|'trim'|'post'|'base'|'car1'|'car2'|'cloth'|'leaf'|'bloom'} ColourRole
  */
 /** `none`: this ride shows its visitors itself, inside. */
 /** @typedef {'sit'|'straddle'|'stand'|'slide'|'none'} SitName */
