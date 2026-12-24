@@ -21,12 +21,27 @@
  *   `casts`: the shadow of a large thing, for 13 places of the sun.
  *   `seats`: for each frame and each seat, where somebody sits: x, y (tiles from the middle), height, turn 0 to 1, and the
  *   way they sit. `outline`: points at the height of a visitor, for the test that nobody walks into it.
+ *   `hang`: where a theme can hang or put something, on the part that stands still. See `Hang`.
+ *   `head`: for a body, for each frame, where a hat goes: x, y, height, turn.
  *   `source`: a number made from the shapes and colours, so that a test finds a picture that is out of date.
  * @typedef {{
  *   name: string, set: string, source: string, frames: Record<string, [Cut, Cut, Cut]>, floor?: [Cut, Cut, Cut], casts?: Cut[],
  *   seats?: Record<string, [number, number, number, number, SitName][]>, lamps?: [number, number, number, number][],
- *   outline: [number, number][], tall: number, triangles?: number,
+ *   outline: [number, number][], tall: number, triangles?: number, hang?: Hang, head?: Record<string, [number, number, number, number]>,
  * }} BakedModel
+ */
+/**
+ * Named points for decoration, baked like the seats: x, y (tiles from the middle), height, and last the turn, 0 to 1, of the
+ * side that it faces. `rim`: rows of points along an edge (roof, awning, fence); a string hangs from each to the next.
+ * `top`: the highest points; here the last number is the width that is free there. `post`: on poles. `foot`: on the ground, inside
+ * the closed outline or fence of the thing itself, never in the yard, on the way to the door or on a path.
+ * @typedef {{ rim?: Point[][], top?: Point[], post?: Point[], foot?: Point[] }} Hang
+ */
+/** @typedef {[number, number, number, number]} Point */
+/**
+ * What may change colour uses a number of the palette with a role, the same in every model (shared/palette.js). Another row
+ * of the palette then gives other colours: paint, or a theme. Skin, wood, metal and food keep numbers of their own.
+ * @typedef {'roof1'|'roof2'|'trim'|'post'|'base'|'car1'|'car2'|'cloth'} ColourRole
  */
 /** `none`: this ride shows its visitors itself, inside. */
 /** @typedef {'sit'|'straddle'|'stand'|'slide'|'none'} SitName */
@@ -43,14 +58,16 @@
 /**
  * WebGL2 without a library (render/gl/). It knows pictures and places, nothing of parks.
  * What stands still is given once for each block of 16 by 16 tiles, and is drawn only when that block is in view. What moves is given
- * anew each frame through `put`. `load` brings the sheets of a set to the graphics chip and `drop` takes them away.
+ * anew each frame through `put`. An item of `still` is the same seven numbers as `put`, paint included. `paint`: a row of the
+ * palette, 0 to 255. `map`: the land, with the row that its grass, ground and paths take their colours from. `load` brings the sheets of a
+ * set to the graphics chip and `drop` takes them away.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
  *   id(model: string, frame?: string): number,
  *   still(block: number, items: Float32Array, count: number): void,
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
- *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array): void,
+ *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: number): void,
  *   frame(camera: Camera, light: Light, seconds: number, extra?: { brush?: number[], rain?: number }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,

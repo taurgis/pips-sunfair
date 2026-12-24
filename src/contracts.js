@@ -82,9 +82,16 @@
  * Everything a child puts down has the ticks from and to which it is there today: `opens` (0 for what stood
  * there this morning) and `until`. Who decides something at tick t knows only what is there at t. That is
  * why nothing before a change ever moves (docs/architecture.md section 3).
- * `paint`: the row of colours that it wears (shared/palette.js).
+ * `paint`: the row of colours that it wears (shared/palette.js). `theme`: how it is dressed up; without it as the park
+ * is, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
  */
-/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number }} Stay */
+/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName }} Stay */
+/**
+ * The name of a theme, such as a feast. There are none yet; this is the room for them (docs/architecture.md section 4).
+ * A theme is only something to look at: no visitor knows of it. A name that this version does not know is drawn plain and
+ * saved unchanged.
+ */
+/** @typedef {string} ThemeName */
 /** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
 /** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, track?: TrackData }} Ride */
 /** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. */
@@ -102,13 +109,14 @@
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: Map<Tile, { opens: Tick, until?: Tick }>,
  *   hearts: number, counted: number, cart: number, known: RideKind[], next: DayKind, wishes: Record<string, number>,
+ *   theme?: ThemeName,
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
  * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
  * `next`: what the child chose for tomorrow.
  */
 
-/** What a finger can ask for. `at` is the tick the sun shows. */
+/** What a finger can ask for. `at` is the tick the sun shows. `theme` without an id is for the whole park; null takes it off. */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number } |
@@ -118,6 +126,7 @@
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
+ *   { do: 'theme', theme: ThemeName|null, id?: number } |
  *   { do: 'open', area: AreaName }
  * )} Ask
  */
@@ -145,7 +154,10 @@
 /** Later: 'trip', 'bold', 'shy', 'hungry'. */
 /** @typedef {'plain'|'warm'|'rain'|'trip'|'bold'|'shy'|'bears'} DayKind */
 
-/** Everything the day depends on. Plain data: it goes to a worker. The same input gives the same day, on every device. */
+/**
+ * Everything the day depends on. Plain data: it goes to a worker. The same input gives the same day, on every device.
+ * `paint` and `theme` are left out, because no visitor may know of them.
+ */
 /**
  * @typedef {{
  *   island: IslandName, day: number, kind: DayKind, open: AreaName[], rides: Ride[], things: Thing[],
