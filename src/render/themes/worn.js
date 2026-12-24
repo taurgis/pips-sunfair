@@ -1,14 +1,18 @@
 /**
- * @file Hats: on visitors and Pip on foot, on riders, and on the elephant. Each is a piece of the theme at the top of a
- * head, a picture on foot and a part of its own on a ride (`RidePart`), in its front so that it covers no ear.
+ * @file What a theme puts on what moves. Hats on visitors and Pip on foot, on riders and on the elephant: each a piece of
+ * the theme at the top of a head, a picture on foot and a part of its own on a ride (`RidePart`), in its front so that it
+ * covers no ear. And lights along a moving part that carries points for them (`RidePart.hang`), such as a basket of the
+ * train: they go where it goes.
  */
-import { ROWS_A_THEME, THEME_ROW } from '../../shared/themes/index.js';
+import { ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
 import { ELEPHANT, HEADS, hatAt, onPart, PIP, wears } from './hats.js';
 import { NAMES } from './tiles.js';
 
 /** Bits of `how`: in the shade and picked out, as whoever wears it, and throwing no shadow of its own. */
 const KEPT = 1 | 2;
 const NO_SHADOW = 8;
+/** On a moving part a light every so far, with no cord: it is drawn from its shape every time, so it stays light. */
+const APART = 0.2;
 /** The rows of a theme (`index.js`): the first two are what is built, the last is for hats, which catch no snow. */
 const builtRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME;
 const hatRow = (t) => builtRow(t) + 3;
@@ -43,6 +47,31 @@ export function createWorn(painter, { kinds, dry }) {
     return part;
   }
 
+  /** The lights and the star of part `i`, after `count` pieces. @returns {number} how many pieces there are now */
+  function strung(t, part, i, count) {
+    const { lights } = THEMES[NAMES[t - 1]].string;
+    let lit = 0;
+    const add = (piece, x, ahead, height, turn) => {
+      onPart(part, x, height, ahead, at);
+      list.push(hat(count++, t, piece, at[0], at[1], at[2], turn, i));
+    };
+    for (const row of part.hang.rim ?? []) {
+      let next = APART / 2;
+      for (let k = 0; k + 1 < row.length; k++) {
+        const [a, b] = [row[k], row[k + 1]];
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+        for (; next < long; next += APART) {
+          const u = next / long;
+          add(lights[lit++ % lights.length], a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - 0.05, part.turn);
+        }
+        next -= long;
+      }
+    }
+    // A star looks at the child, however the part is turned.
+    for (const [x, ahead, height] of part.hang.top ?? []) add('top', x, ahead, height, 0);
+    return count;
+  }
+
   return {
     /** A hat for who was just put at [x, height, y], if they are a visitor or Pip. */
     onFoot(t, id, x, height, y, how, paint) {
@@ -72,6 +101,7 @@ export function createWorn(painter, { kinds, dry }) {
       }
       for (let i = 0; i < count; i++) {
         const part = parts[i];
+        if (part.hang) worn = strung(t, part, i, worn);
         if (part.model === ELEPHANT.model && part.frame === ELEPHANT.frame) {
           const [hx, hy, hz] = ELEPHANT.at;
           onPart(part, hx, hy, hz, at);

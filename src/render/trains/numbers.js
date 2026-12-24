@@ -38,12 +38,18 @@ export const BENCH = Object.freeze([
 ]);
 
 /**
- * Points to hang decoration on, for a theme: [x, ahead, height]. A live part has no baked points, so they stand here.
+ * Points to hang decoration on, for a theme (`RidePart.hang`): [x, ahead, height]. A live part has no baked points, so
+ * they stand here. Along both long sides of a basket's cloth, over every head, and along the bow of the kettle; nothing
+ * on the face of the kettle.
  */
 export const HANG = Object.freeze({
   basket: Object.freeze({
-    rim: Object.freeze([[0.41, -0.4, 1.17], [0.41, -0.2, 1.17], [0.41, 0, 1.17], [0.41, 0.2, 1.17], [0.41, 0.4, 1.17]]),
-    top: Object.freeze([[0, 0, 1.31]]),
+    rim: Object.freeze([0.43, -0.43].map((x) => Object.freeze([Object.freeze([x, -0.4, 1.2]), Object.freeze([x, 0.4, 1.2])]))),
   }),
-  engine: Object.freeze({ top: Object.freeze([[0, -0.2, 1.46]]), front: Object.freeze([[0, 0.72, 0.2]]) }),
+  engine: Object.freeze({
+    rim: Object.freeze([Object.freeze([
+      [0, 0.33, 1.2], [0, 0.1, 1.38], [0, -0.23, 1.43], [0, -0.53, 1.38], [0, -0.73, 1.12],
+    ].map((point) => Object.freeze(point)))]),
+    top: Object.freeze([Object.freeze([0, -0.23, 1.47])]),
+  }),
 });

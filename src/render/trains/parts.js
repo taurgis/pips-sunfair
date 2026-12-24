@@ -3,7 +3,7 @@
  * rods, and three baskets on wheels of their own. The same list and objects are used in every frame.
  */
 import { passes } from '../../core/train/index.js';
-import { TRAIN, BENCH } from './numbers.js';
+import { TRAIN, BENCH, HANG } from './numbers.js';
 import { AXLES, RAIL, onLine, place, rolled, turnOf, unitAt } from './way.js';
 
 const TAU = Math.PI * 2;
@@ -45,6 +45,7 @@ export function createPartList() {
       part.paint = undefined;
       part.on = undefined;
       part.joins = undefined;
+      part.hang = undefined;
       return part;
     },
   };
@@ -108,7 +109,7 @@ export function addTrain(parts, rails, at, seconds, soon, calm, units) {
     const turn = turnOf(UNIT.dx, UNIT.dy);
     const on = parts.count;
     units[n] = on;
-    parts.add(n ? 'train-basket' : 'train-kettle', n ? BASKETS[n - 1] : 'e', UNIT.x, UNIT.y, RAIL, turn);
+    parts.add(n ? 'train-basket' : 'train-kettle', n ? BASKETS[n - 1] : 'e', UNIT.x, UNIT.y, RAIL, turn).hang = n ? HANG.basket : HANG.engine;
     axles(parts, line, at.far, UNIT, n, on);
     if (n) continue;
     rods(parts, UNIT, at.far, on);

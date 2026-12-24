@@ -9,6 +9,8 @@ import { AFTER, SAMPLES, readTrain, timetable, trainAt } from '../../../src/core
 import { addGates, shutAt } from '../../../src/render/trains/air.js';
 import { TRAIN } from '../../../src/render/trains/numbers.js';
 import { addTrain, createPartList, crossingTimes, seatOf } from '../../../src/render/trains/parts.js';
+import { createKinds } from '../../../src/render/themes/kinds.js';
+import { createWorn } from '../../../src/render/themes/worn.js';
 import { gatesOf, layRails } from '../../../src/render/trains/track.js';
 import { createTris } from '../../../src/render/trains/tris.js';
 import { RAIL } from '../../../src/render/trains/way.js';
@@ -143,6 +145,32 @@ test('twelve riders touch neither each other nor their basket', () => {
         const near = cubes(shifted(a[0], seats[i][0], 0, seats[i][1]));
         for (const b of bodies) assert.ok(gap(shifted(b[0], seats[j][0], 0, seats[j][1]), near) > 0.008, `seats ${i} and ${j} touch`);
       }
+    }
+  }
+});
+
+test('a feast hangs its lights on every unit, where they go along and stand before nobody', () => {
+  let drawn = [];
+  const painter = /** @type {any} */ ({ facts: () => null, headOf: () => null, id: () => 1, live: (x, y, how, paint, list) => (drawn = [...list]) });
+  const worn = createWorn(painter, { kinds: createKinds(), dry: () => true });
+  for (const railway of RAILWAYS) {
+    for (const t of [3, 17.3, 40.1]) {
+      const { parts, units } = partsAt(railway, t);
+      worn.live(1, 0, 0, 0, 200, parts, parts.length);
+      const hung = drawn.slice(parts.length);
+      for (const [n, unit] of units.entries()) {
+        const lights = hung.filter((piece) => piece.on === unit);
+        assert.ok(lights.length >= 5, `unit ${n} of ${railway.name} carries ${lights.length}`);
+        if (!n) continue;
+        const { x, y, turn } = parts[unit];
+        const [dx, dy] = [Math.sin(turn * Math.PI * 2), Math.cos(turn * Math.PI * 2)];
+        // At the sides of the cloth, further out than any rider sits.
+        for (const light of lights) {
+          const across = Math.abs((light.x - x) * dy - (light.y - y) * dx);
+          assert.ok(across > 0.39, `a light ${across.toFixed(2)} from the middle of basket ${n}`);
+        }
+      }
+      assert.equal(hung.filter((piece) => piece.model.endsWith('-top')).length, 1, 'one star, on the kettle');
     }
   }
 });
