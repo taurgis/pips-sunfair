@@ -1,0 +1,12 @@
+{
+  "name": "train-axle",
+  "set": "train",
+  "source": "cc66f5d07b77e7ee",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.1,
+  "live": true,
+  "triangles": 52
+}

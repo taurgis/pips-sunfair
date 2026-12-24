@@ -1,0 +1,12 @@
+{
+  "name": "train-arm",
+  "set": "train",
+  "source": "422377fac67cee9d",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.04,
+  "live": true,
+  "triangles": 30
+}

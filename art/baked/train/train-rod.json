@@ -1,0 +1,12 @@
+{
+  "name": "train-rod",
+  "set": "train",
+  "source": "46424b2dd20c1c48",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.02,
+  "live": true,
+  "triangles": 10
+}
