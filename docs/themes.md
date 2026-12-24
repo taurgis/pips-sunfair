@@ -30,9 +30,9 @@ Three layers, so that a new ride gets every theme without extra work.
 - A tree: lights in a spiral on the side we see, or three lanterns.
 - Everything on the ground stands inside the outline of the thing itself, so nobody's way changes.
 
-**Snow has no pictures.** The shader makes what grows white where it faces up. What is built has snow only along the top of its outline, so that stripes stay whole and a floor under a roof stays as it is. Snow drifts over the edges of the paths.
+**Snow has no pictures.** The shader makes what grows white where it faces up. What is built has snow only along the top of its outline, so that stripes stay whole and a floor under a roof stays as it is. Snow drifts over the edges of the paths. A feast without snow lets petals or leaves lie along the paths in the same way.
 
-**Light.** Only when the whole park wears the theme, the light changes colour: by day a breath (at most 5%), in the evening of Christmas a deeper, bluer dark on the snow (red down to two thirds), so that the lamps and strings win. The pieces of a theme may also glow further and stronger (`glow`). The sun stays the sun of the game.
+**Light.** Only when the whole park wears the theme, the light changes colour: by day a breath, in the evening a dark of its own, so that the lamps and strings win: blue on the snow at Christmas, plum for Chinese New Year, violet with the glow of a moon for Halloween. The pieces of a theme may also glow further and stronger (`glow`). The sun stays the sun of the game.
 
 ## 3. The first three
 
@@ -45,12 +45,14 @@ Three layers, so that a new ride gets every theme without extra work.
 | On the ground | Fir tree, presents, snowman | Mandarin tree in a pot, lantern on a stand | Pumpkins, friendly ghost |
 | Middle of the park | Tall fir with presents | Blossom tree with lanterns | Large laughing pumpkin with a hat |
 | Visitors, about half | Red hat | Small lantern in the paw | Pointed hat |
+| Pip and the elephant | A hat each | A lantern on Pip's flagpole and a big one on the elephant's tower; nothing on their heads | A hat each |
 | Falls | Snow | Blossom, a little | Leaves, a little |
+| Rises in the evening | Nothing | Sky lanterns | Little ghosts |
 | Fireworks | White, red, green, gold | Red, gold, pink | Orange, purple, green |
 
-In calm mode nothing falls.
+In calm mode nothing falls and nothing rises.
 
-**Readable without colour.** In grey the three differ by shape: star and fir tree, round lantern and pot, pumpkin and pointed hat.
+**Readable without colour.** In grey the three differ by shape: star and fir tree, round lantern and blossom tree, pumpkin and pointed hat. In each, the paths stay apart from the ground in grey (test).
 
 ### The evening
 The evening is where a feast shines, so light gets the most care. All of this also suits an ordinary evening.
@@ -59,13 +61,13 @@ The evening is where a feast shines, so light gets the most care. All of this al
 - **Lanterns and pumpkins light from inside:** a lamp picture is a little warmer in its middle.
 - **The great piece in the middle is the brightest thing in the park.** In Christmas the glow on the snow is held back a little for it; snow makes every lamp twice as bright.
 - Halloween's grass gets bluer green in the evening. With the light of the evening it became flat brown.
-- **Fireworks:** two of three rockets open into the shape of the feast: a star, a golden chrysanthemum with long tails, a laughing pumpkin. The others, and those of an ordinary evening, are two rings. The shape stands still for a moment, then the sparks fall, twinkle and fade, each at its own time. The sky over the park gets 30% darker beforehand, slowly, or the sparks are lost against the light.
+- **Fireworks:** two of three rockets open into the shape of the feast: a star, a blossom, a laughing pumpkin. The others, and those of an ordinary evening, are two rings. The shape stands still for a moment, then the sparks fall, twinkle and fade, each at its own time. The sky over the park gets 30% darker beforehand, slowly, or the sparks are lost against the light.
 - A rocket follows from the tick alone, so the sun can be turned back through it (checked: the same picture). At most 11% of the picture gets more than 20% brighter within a third of a second (measured on a film of 9 seconds per theme; the limit is a quarter).
 
 ### Rules for a feast that belongs to people
 1. Take what the people who celebrate it put up themselves, and look up what it means: red lanterns (happiness), mandarin or kumquat trees (wealth and luck), plum and cherry blossom (spring, a new beginning), red and gold.
 2. **No writing that we cannot check.** So no characters on banners. If the owner knows someone who reads it, that can come later.
-3. **No costume that makes somebody's looks a joke.** In this theme nobody wears a hat or a dress; they carry a lantern.
+3. **No costume that makes somebody's looks a joke.** In this theme nobody wears a dress or anything on the head; visitors carry a lantern.
 4. White is the colour of mourning in Chinese tradition, so no white decoration.
 5. The name: "Chinees Nieuwjaar", as the owner says it. Lunar New Year is the wider word; Vietnamese Tet and Korean Seollal look different and are not in this theme, so that wider name would promise too much. Have it looked at by somebody who celebrates it before it goes live.
 6. No animal of the year: it would make the theme wrong after a year.
@@ -96,7 +98,7 @@ Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 
 - Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 49 to 52, of which 3 for the halo. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
 - Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad; the game dresses one block of the island a frame, and a whole area or park goes over from the middle of the screen in under a second (calm: at once).
 - The game loads only the themes that are in the park. Allow **at most three at once**, next to paint: 2.4 MB. A fourth: the least used goes plain for the eye, not in the save. Or simply allow all and measure first; five is about 4 MB.
-- Colour rows: in the game five per theme from row 200: two for what is built, one for what grows, one for the land and the pieces, one for flower beds (a cap of snow on their tops).
+- Colour rows: in the game seven per theme from row 200: two for what is built, two for trees, one for other things that grow, one for flower beds (a cap of snow on their tops), one for the land and the pieces.
 - The pieces are drawn only where the camera looks if the list is cut in blocks like the land. The sketch does not do that yet (it draws all 7,837). Do this in the game: a pad of 2014 does not need the back of the island.
 
 ## 6. Riding along in 3D
@@ -116,7 +118,7 @@ Nothing of this has been made or heard yet.
 **Later, with the parties of version 2** ([lasting.md](lasting.md)): things that stand alone, such as a string between two lamps, a small dance floor and a party stall. They are ordinary things to put down, dressed by the theme they stand in.
 
 ## 9. Not checked
-An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Riders in a ride have no hat. Of the giants only the elephant is dressed. Pip's lantern is hidden behind the gate where Pip stands. How the halo runs on an old iPad: it reads the whole drawn park once more for each picture, which is the first thing to measure there. While a child drags the picture, halos of single small lamps may shimmer a little; not looked at in motion. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
+An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Of the giants only the elephant is dressed. How the halo runs on an old iPad: it reads the whole drawn park once more for each picture, which is the first thing to measure there. While a child drags the picture, halos of single small lamps may shimmer a little; not looked at in motion. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
 
 ## 10. Looked at
 How parks do it: strings of small lights on trees and roof lines, decorated stalls, one great piece in the middle, and a quick change between Halloween and Christmas.

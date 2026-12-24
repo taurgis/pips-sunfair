@@ -10,7 +10,7 @@ import { createSpread } from '../../../src/render/themes/spread.js';
 import { fillTiles } from '../../../src/render/themes/tiles.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { tileOf } from '../../../src/shared/iso.js';
-import christmas from '../../../src/shared/themes/christmas.js';
+import { THEMES } from '../../../src/shared/themes/index.js';
 
 const N = 64;
 const dress = (park, what) => assert.equal(park.ask({ do: 'theme', ...what }, 0).ok, true);
@@ -121,9 +121,14 @@ test('what stands and moves is dressed, a ghost is not, and it all comes off aga
   themes.painter.still(block, given, 1);
   assert.deepEqual(told.still.get(block), [Array.from(given)]);
 
+  dress(park, { theme: 'lunar' });
+  view.changed();
+  for (let frame = 0; frame < 4; frame++) themes.painter.frame(/** @type {any} */ ({ x, y, zoom: 1 }), /** @type {any} */ (null), frame / 10);
+  assert.ok(told.still.get(block).slice(1).every((item) => ids[item[0] - 1].startsWith('lunar-')), 'each theme its own pieces');
+
   dress(park, { theme: 'christmas' });
   view.changed();
-  for (let frame = 0; frame < 40; frame++) themes.painter.frame(/** @type {any} */ ({ x, y, zoom: 1 }), /** @type {any} */ (null), frame / 10);
+  for (let frame = 4; frame < 40; frame++) themes.painter.frame(/** @type {any} */ ({ x, y, zoom: 1 }), /** @type {any} */ (null), frame / 10);
   const dressed = told.still.get(block);
   assert.ok(dressed.length > 1, 'pieces hang on it');
   assert.ok(dressed[0][6] >= 200, 'in the colours of the theme');
@@ -139,33 +144,38 @@ test('what stands and moves is dressed, a ghost is not, and it all comes off aga
   assert.deepEqual(told.still.get(block), [Array.from(given)]);
 });
 
-test('paths stay darker than the snow beside them, also in grey', () => {
+test('in every theme a path is told from the ground beside it, also in grey', () => {
   const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-  const { land } = christmas;
-  const snow = ['meadow', 'meadowMid', 'garden', 'gardenMid'].map((name) => light(land[name]));
-  const stones = ['stone', 'stoneMid', 'stoneDark'].map((name) => light(land[name]));
   const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
-  assert.ok(mean(snow) - mean(stones) > 0.1, `${mean(snow)} against ${mean(stones)}`);
-  assert.ok(Math.min(...snow) - light(land.edge) > 0.25, 'and the line between them is dark');
+  for (const [name, { land, snow }] of Object.entries(THEMES)) {
+    const ground = ['meadow', 'meadowMid', 'garden', 'gardenMid'].map((key) => light(land[key]));
+    const stones = ['stone', 'stoneMid', 'stoneDark'].map((key) => light(land[key]));
+    // paths are darker than snow and lighter than grass
+    const apart = (mean(ground) - mean(stones)) * (snow ? 1 : -1);
+    assert.ok(apart > 0.1, `${name}: ${mean(ground)} against ${mean(stones)}`);
+    assert.ok(Math.min(...ground) - light(land.edge) > 0.25, `${name}: the line between them is dark`);
+  }
 });
 
-test('snow falls over a dressed park, and nothing falls in calm motion', () => {
-  const { painter } = noting();
-  const falls = [];
-  painter.frame = (camera, light, seconds, extra) => falls.push(extra?.fall);
-  const themes = createThemes(painter);
-  const park = lookPark();
-  const view = themes.view(/** @type {any} */ ({ setPark: () => Promise.resolve(), changed: () => {}, draw: () => {} }));
-  view.setPark(park);
-  dress(park, { theme: 'christmas' });
-  view.changed();
-  const light = /** @type {any} */ ({ sky: [1, 1, 1], sun: [1, 1, 1], dir: [0, 1, 0], night: 0, along: 0, wet: 0 });
-  const frame = (calm) => {
-    view.draw(0, /** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), 0, calm);
-    themes.painter.frame(/** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), light, 1);
-    return falls.at(-1);
-  };
-  assert.ok(frame(false), 'snow');
-  assert.equal(frame(true), undefined, 'calm: nothing');
+test('something falls over every dressed park, and nothing falls or rises in calm motion', () => {
+  for (const name of Object.keys(THEMES)) {
+    const { painter } = noting();
+    const falls = [];
+    painter.frame = (camera, light, seconds, extra) => falls.push(extra?.fall);
+    const themes = createThemes(painter);
+    const park = lookPark();
+    const view = themes.view(/** @type {any} */ ({ setPark: () => Promise.resolve(), changed: () => {}, draw: () => {} }));
+    view.setPark(park);
+    dress(park, { theme: name });
+    view.changed();
+    const light = /** @type {any} */ ({ sky: [1, 1, 1], sun: [1, 1, 1], dir: [0, 1, 0], night: 0, along: 0, wet: 0 });
+    const frame = (calm) => {
+      view.draw(0, /** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), 0, calm);
+      themes.painter.frame(/** @type {any} */ ({ x: 32, y: 52, zoom: 1 }), light, 1);
+      return falls.at(-1);
+    };
+    assert.ok(frame(false), `${name}: something falls`);
+    assert.equal(frame(true), undefined, `${name}, calm: nothing`);
+  }
 });

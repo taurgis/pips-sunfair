@@ -1,11 +1,12 @@
 /**
  * @file What a theme puts on what moves. Hats on visitors and Pip on foot, on riders and on the elephant: each a piece of
  * the theme at the top of a head, a picture on foot and a part of its own on a ride (`RidePart`), in its front so that it
- * covers no ear. And lights along a moving part that carries points for them (`RidePart.hang`), such as a basket of the
- * train: they go where it goes.
+ * covers no ear. A theme may give lanterns instead: at the paw of those who walk, on the pole of Pip's flag and on the
+ * roof of the elephant's tower; nobody then wears anything on their head. And lights along a moving part that carries
+ * points for them (`RidePart.hang`), such as a basket of the train: they go where it goes.
  */
-import { ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
-import { ELEPHANT, HEADS, hatAt, onPart, PIP, wears } from './hats.js';
+import { landRow, ROW, ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
+import { carries, ELEPHANT, HANDS, HEADS, hatAt, heldAt, onPart, PIP, poleAt, ROOF, wears } from './hats.js';
 import { NAMES } from './tiles.js';
 
 /** Bits of `how`: in the shade and picked out, as whoever wears it, and throwing no shadow of its own. */
@@ -13,9 +14,10 @@ const KEPT = 1 | 2;
 const NO_SHADOW = 8;
 /** On a moving part a light every so far, with no cord: it is drawn from its shape every time, so it stays light. */
 const APART = 0.2;
-/** The rows of a theme (`index.js`): the first two are what is built, the last is for hats, which catch no snow. */
-const builtRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME;
-const hatRow = (t) => builtRow(t) + 3;
+/** The rows of a theme (`shared/themes/`): what is built, and the land's for hats, which catch no snow. */
+const builtRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME + ROW.built;
+const hatRow = landRow;
+const lanterns = (t) => THEMES[NAMES[t - 1]].wear === 'lantern';
 
 /**
  * @param {import('../../contracts.js').Painter} painter
@@ -73,18 +75,29 @@ export function createWorn(painter, { kinds, dry }) {
   }
 
   return {
-    /** A hat for who was just put at [x, height, y], if they are a visitor or Pip. */
+    /** A hat or lantern for who was just put at [x, height, y], if they are a visitor or Pip, or the flag of Pip. */
     onFoot(t, id, x, height, y, how, paint) {
       const model = kinds.modelOf(id);
       const frame = kinds.frameOf(id);
-      const isPip = model === 'pip' && !frame.startsWith('flag');
-      if (!isPip && !(wears(model, frame, paint) && dry())) return;
-      const head = painter.facts?.(model)?.head?.[frame];
-      if (!head) return;
-      const piece = idOf(`${NAMES[t - 1]}-${isPip ? 'pip' : 'hat'}`);
+      const flag = model === 'pip' && frame.startsWith('flag');
+      const inPaw = lanterns(t);
+      if (model === 'pip') {
+        // a hat sits on his head; a lantern stands on top of the pole of his flag
+        if (flag !== inPaw) return;
+      } else if (!((inPaw ? carries : wears)(model, frame, paint) && dry())) return;
+      const head = flag ? null : painter.facts?.(model)?.head?.[frame];
+      if (!flag && !head) return;
+      const piece = idOf(`${NAMES[t - 1]}-${model === 'pip' ? 'pip' : 'hat'}`);
       if (!piece) return;
-      hatAt(head, isPip ? PIP : HEADS[model], at);
-      painter.put(piece, x + at[0], height + at[2], y + at[1], 0, (how & KEPT) | NO_SHADOW, hatRow(t));
+      const off = (how & KEPT) | NO_SHADOW;
+      if (flag) poleAt(x, y, frame, at);
+      else if (inPaw) heldAt(x, y, head[3], HANDS[model], at);
+      else {
+        hatAt(head, model === 'pip' ? PIP : HEADS[model], at);
+        at[0] += x;
+        at[1] += y;
+      }
+      painter.put(piece, at[0], height + at[2], at[1], 0, off, hatRow(t));
     },
 
     /**
@@ -103,10 +116,14 @@ export function createWorn(painter, { kinds, dry }) {
         const part = parts[i];
         if (part.hang) worn = strung(t, part, i, worn);
         if (part.model === ELEPHANT.model && part.frame === ELEPHANT.frame) {
-          const [hx, hy, hz] = ELEPHANT.at;
-          onPart(part, hx, hy, hz, at);
-          list.push(hat(worn++, t, 'giant', at[0], at[1], at[2], part.turn, part.on ?? i));
-        } else if (dry() && wears(part.model, part.frame, part.paint ?? paint)) {
+          const [rx, ry, rz] = ROOF;
+          if (lanterns(t)) list.push(hat(worn++, t, 'giant', rx, ry, rz, 0, undefined));
+          else {
+            const [hx, hy, hz] = ELEPHANT.at;
+            onPart(part, hx, hy, hz, at);
+            list.push(hat(worn++, t, 'giant', at[0], at[1], at[2], part.turn, part.on ?? i));
+          }
+        } else if (!lanterns(t) && dry() && wears(part.model, part.frame, part.paint ?? paint)) {
           const head = painter.headOf?.(part.model, part.frame);
           if (!head) continue;
           hatAt(head, HEADS[part.model], from);

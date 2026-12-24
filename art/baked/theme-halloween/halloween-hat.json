@@ -1,0 +1,11 @@
+{
+  "name": "halloween-hat",
+  "set": "theme-halloween",
+  "source": "970e5830fc32a554",
+  "frames": {
+    "e": [{"x":0,"y":0,"w":8,"h":6,"ax":4,"ay":4},{"x":8,"y":0,"w":4,"h":4,"ax":2,"ay":2},{"x":12,"y":0,"w":1,"h":1,"ax":4,"ay":4}]
+  },
+  "outline": [],
+  "tall": 0.1,
+  "triangles": 192
+}

@@ -1,0 +1,11 @@
+{
+  "name": "halloween-wonder",
+  "set": "theme-halloween",
+  "source": "d4319ff4b0f16be3",
+  "frames": {
+    "e": [{"x":0,"y":0,"w":145,"h":142,"ax":73,"ay":109},{"x":145,"y":0,"w":74,"h":72,"ax":37,"ay":55},{"x":219,"y":0,"w":36,"h":35,"ax":18,"ay":27}]
+  },
+  "outline": [],
+  "tall": 3.09,
+  "triangles": 30512
+}

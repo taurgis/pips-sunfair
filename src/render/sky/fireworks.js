@@ -9,13 +9,14 @@
  */
 import { rnd } from '../../core/world/noise.js';
 import { HEIGHT_PX, TILE_W } from '../../shared/iso.js';
-import { COLOURS, PROGRAMME, SHAPES, SIZES } from './fireworks-look.js';
+import { COLOURS, FEAST_SHAPES, PROGRAMME, SHAPES, SIZES } from './fireworks-look.js';
 
 /** @typedef {import('./specks.js').Specks} Specks */
 /** @typedef {{ x: number, y: number, zoom: number, width: number, height: number }} Seen  the camera and the screen */
 /**
- * What a feast changes (shared/themes/): its colours, taken in turn, and the shape of the special rockets.
- * @typedef {{ colours?: number[][], shape?: keyof typeof SHAPES }} Feast
+ * What a feast changes (shared/themes/): its colours, taken in turn, the shape of the special rockets and, where that
+ * shape has colours of its own, those (of its parts 0, 1 and 2). `middle`: the heart of a burst in place of white.
+ * @typedef {{ colours?: number[][], shape?: keyof typeof SHAPES | keyof typeof FEAST_SHAPES, shapeColours?: number[][], middle?: number[] }} Feast
  */
 
 export const ROCKETS = PROGRAMME.length;
@@ -66,15 +67,19 @@ const place = { x: 0, y: 0, height: 0, unit: 1, zoom: 1, dot: 8 };
 /** The feast of the frame that is being drawn, if there is one. */
 let feast = /** @type {Feast|undefined} */ (undefined);
 
+/** Rockets that open into a shape, which a feast may change. */
+const special = (k) => PROGRAMME[k].shape === 'heart' || PROGRAMME[k].shape === 'star';
+
 /** The first or second colour of rocket `k`, or white for 2. */
 function colourOf(k, which) {
-  if (which === 2) return COLOURS.white;
+  if (feast?.shapeColours && special(k)) return feast.shapeColours[which];
+  if (which === 2) return feast?.middle ?? COLOURS.white;
   return feast?.colours?.length ? feast.colours[(k + which) % feast.colours.length] : COLOURS[PROGRAMME[k].colours[which]];
 }
 
 function shapeOf(k) {
-  const { shape } = PROGRAMME[k];
-  return SHAPES[((shape === 'heart' || shape === 'star') && feast?.shape) || shape];
+  const name = (special(k) && feast?.shape) || PROGRAMME[k].shape;
+  return SHAPES[name] ?? FEAST_SHAPES[name];
 }
 
 function centre(seen, at) {
@@ -136,7 +141,7 @@ function burst(specks, k, v, size, t) {
     }
     dot(specks, a * out, b * out - fall, head, colour, Math.min(1, left * 3));
     // White in the middle while it is young.
-    if (v < 0.3) dot(specks, a * out, b * out - fall, head * 0.5, COLOURS.white, (0.3 - v) * 3);
+    if (v < 0.3) dot(specks, a * out, b * out - fall, head * 0.5, feast?.middle ?? COLOURS.white, (0.3 - v) * 3);
   }
 }
 

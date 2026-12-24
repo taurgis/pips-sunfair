@@ -5,11 +5,15 @@
  */
 import { N } from '../../shared/iso.js';
 import { GROUNDS } from '../../shared/catalog/index.js';
-import { THEME_ROW } from '../../shared/themes/index.js';
+import { landRow, THEMES } from '../../shared/themes/index.js';
 import { FULL, TABLE } from './glsl.js';
 import { LAND_NAMES } from './land-colours.js';
 
 const G = Object.fromEntries(GROUNDS.map((name, i) => [name, i]));
+/** Whether a tile wears a theme in which this lies on the ground (shared/themes/, `ground`). */
+const lies = (what) => Object.values(THEMES).map((theme, i) => (theme.ground === what ? `row == ${landRow(i + 1)}` : ''))
+  .filter(Boolean).join(' || ') || 'false';
+
 const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, ivec2(${i}, row), 0).rgb`).join('\n');
 
 const LAND = `${TABLE} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush; uniform sampler2D uMap, uShade, uLand; out vec4 o;
@@ -90,7 +94,7 @@ void main(){
   }
   else if (p > 0.40) {
     if (p < 0.47) c = g == ${G.snow} ? c_snowEdge : c_edge;
-    else if (row >= ${THEME_ROW} && row < ${THEME_ROW + 40} && p < 0.47 + 0.13 * smoothstep(0.34, 0.7, noise(iso / 11.0 + 5.0)))
+    else if ((${lies('drifts')}) && p < 0.47 + 0.13 * smoothstep(0.34, 0.7, noise(iso / 11.0 + 5.0)))
       c = c_meadow; // a path of a dressed park: snow drifts over its edges
     else {
       vec2 v = iso / vec2(15.0, 15.0); vec2 vi = floor(v), vf = v - vi; float d1 = 9.0, d2 = 9.0; float id = 0.0;
@@ -111,6 +115,20 @@ void main(){
     }
   } else if (g != ${G.sea} && g != ${G.sand} && p > 0.28 && h > 0.6) { // grass beside a busy path is trodden to earth
     if (wearAt(wj + 0.45) + wearAt(wj - 0.45) > 0.9) c = c_wornDark;
+  }
+  // what a feast leaves lying: fallen leaves, or petals and scraps of red paper, most of all along the edges of the paths
+  bool leaves = ${lies('leaves')}, petals = ${lies('petals')};
+  if ((leaves || petals) && g != ${G.sea} && g != ${G.snow} && !yardAt(w)) {
+    vec2 lc = floor(s0 / vec2(8.0, 6.0)); float lh = hash(lc + 41.0); float thick = smoothstep(0.35, 0.65, noise(iso / 34.0 + 17.0));
+    float many = p > 0.40 && p < 0.60 ? 0.62 : p > 0.28 && p < 0.72 ? 0.3 : p > 0.40 ? 0.03 : 0.04 + 0.2 * thick;
+    if (lh < many) {
+      vec2 lq = s0 - lc * vec2(8.0, 6.0) - 1.0 - floor(vec2(hash(lc + 7.0) * 4.0, hash(lc + 13.0) * 3.0));
+      bool flip = hash(lc + 23.0) > 0.5; if (flip) lq.x = 2.0 - lq.x;
+      bool shape = leaves ? (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 3.0) || (lq.y == 1.0 && lq.x >= 1.0 && lq.x < 3.0) || (lq.y == -1.0 && lq.x == 0.0)
+        : (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 2.0) || (lq.y == 1.0 && lq.x == 1.0);
+      float kind = hash(lc + 31.0);
+      if (shape) c = kind < 0.45 ? c_petalPink : kind < 0.75 ? c_petalYellow : c_petalWhite;
+    }
   }
   if (uWet > 0.0 && g != ${G.sea}) { // the ground gets darker, and in the low places of the paths puddles grow and dry up again
     c *= mix(vec3(1.0), vec3(0.88, 0.91, 0.95), min(1.0, uWet * 1.5));

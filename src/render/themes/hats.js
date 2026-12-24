@@ -13,6 +13,68 @@ export const HEADS = Object.freeze({
 });
 /** Pip's is larger and sits between his ears. */
 export const PIP = Object.freeze([0.15, -0.03]);
+
+/**
+ * In a theme with lanterns instead of hats: where the paw that holds one is, from where the animal stands: how far to
+ * the front, to the side, and how high (tests/render/themes/hats.test.js measures that the lantern goes through nothing).
+ */
+export const HANDS = Object.freeze({
+  rabbit: [0.11, 0.18, 0.18], hedgehog: [0.11, 0.18, 0.18], penguin: [0.11, 0.18, 0.18], mouse: [0.08, 0.18, 0.18],
+  duck: [0.11, 0.165, 0.2],
+});
+/** Postures in which the paws are busy or wave about, or somebody sits: no lantern then. The mole holds none: too round. */
+const BUSY = /\.(sit|straddle|slide|hold|up|eat|cheer|wiggle|hot|shake|want|sad)/;
+
+/**
+ * Whether this visitor carries a lantern: about half of them, always the same ones, and only with their paws free.
+ * @param {string} model @param {string} frame @param {number} paint
+ */
+export function carries(model, frame, paint) {
+  if (!(model in HANDS) || BUSY.test(frame)) return false;
+  return (model.charCodeAt(0) * 7 + model.length * 3 + Number(frame[0]) * 5 + paint * 11) % 2 === 0;
+}
+
+/**
+ * The place of a paw for somebody at [x, y] who looks to `turn`, as [x, y, height]. It is the paw towards the child,
+ * who looks from between +x and +y, so that the lantern is never hidden behind whoever holds it.
+ * @param {number} x @param {number} y @param {number} turn @param {readonly number[]} offset
+ */
+export function heldAt(x, y, turn, [forward, side, up], into) {
+  const sin = Math.sin(turn * TAU);
+  const cos = Math.cos(turn * TAU);
+  const s = cos - sin >= 0 ? 1 : -1;
+  into[0] = x + sin * forward + cos * s * side;
+  into[1] = y + cos * forward - sin * s * side;
+  into[2] = up;
+  return into;
+}
+
+/**
+ * Pip and the elephant wear nothing on their heads in a theme with lanterns: a lantern stands on the pole of Pip's flag
+ * and a great one on the roof of the elephant's tower. These are the knob of the pole, in every way that he holds it (how
+ * far behind where he stands, by the middle of the frame's name, and how high) and of the one large flag seen from far.
+ */
+export const POLE = Object.freeze({ up: [-0.248, 2.27], sit: [-0.207, 2.27], rear: [-0.182, 2.27], wave: [-0.207, 2.27], far: [0, 3.77] });
+/** The four ways along the paths, by the number in a frame, as turns from +y; the others look at the child. */
+const WAYS = [0.25, 0, 0.75, 0.5];
+
+/** The knob of the pole of the flag `frame` (`flag.up.2`, `flag.wave`) of a Pip at [x, y], as [x, y, height]. */
+export function poleAt(x, y, frame, into) {
+  const [, how, way] = frame.split('.');
+  const [behind, height] = POLE[how];
+  const turn = (way === undefined ? 0.125 : WAYS[way]) * TAU;
+  into[0] = x + Math.sin(turn) * behind;
+  into[1] = y + Math.cos(turn) * behind;
+  into[2] = height;
+  return into;
+}
+
+/**
+ * The roof of the tower beside the elephant, in the numbers of her ride: x, y, height (tests/render/themes/worn.test.js
+ * holds them to the tower of render/rides/elephant.js).
+ */
+export const ROOF = Object.freeze([1.3, -2.575, 5.24]);
+
 /** On the head of the elephant, in the numbers of its shape: x, height, to the front. */
 export const ELEPHANT = Object.freeze({ model: 'elephant-parts', frame: 'head', at: [0, 1.18, 0.5] });
 

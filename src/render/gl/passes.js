@@ -283,6 +283,10 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform1f(u.uRain, rain);
       const fall = extra?.fall;
       gl.uniform4f(u.uFall, fall?.[0] ?? 0, fall?.[1] ?? 0, fall?.[2] ?? 0, fall?.[3] ?? 0);
+      gl.uniform4f(u.uMore, fall?.[5] ?? 0, fall?.[6] ?? 0, fall?.[7] ?? 0, fall?.[4] ?? 0);
+      gl.uniform1f(u.uRise, fall?.[8] ?? 0);
+      const pool = extra?.pool;
+      gl.uniform3f(u.uPool, pool?.[0] ?? 1.02, pool?.[1] ?? 0.83, pool?.[2] ?? 0.56);
       gl.uniform2f(u.uOrg, out.left, out.top);
       full();
     }

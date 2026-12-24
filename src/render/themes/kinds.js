@@ -14,6 +14,10 @@ const TREES = new Set(['tree', 'tree2', 'pink', 'willow', 'spruce', 'stonepine',
 /** What stands in the land besides the catalog, and takes snow like what grows. */
 const LAND = new Set(['bigtree', 'bigflower', 'arch', 'mountain', 'lighthouse', 'post', 'fountain']);
 
+/** Flowers and bushes that are no bed, tree or wild thing. */
+const FLOWERS = new Set(['bush', 'bunch', 'daisies', 'foxglove', 'hedge', 'hydrangea', 'planter', 'pond', 'shroom']);
+const TALL_LAND = new Set(['bigtree', 'bigflower']);
+
 /**
  * How a model is dressed: 'ride', 'roofed', 'tree', 'edged', 'bed', 'gate', 'lamp', 'wonder', 'other' (only its
  * colours), or null for who keeps their own.
@@ -30,8 +34,17 @@ export function kindOf(model) {
   return TREES.has(model) ? 'tree' : 'other';
 }
 
-/** Whether it takes the row of what grows: leaves, frost, and snow on slopes too. @param {string} model */
-export const grows = (model) => LAND.has(model) || model in WILD || (model in THINGS && !THINGS[model].serves && !ROOFED.has(model));
+/**
+ * Which rows of a theme it takes: 'tree', 'bed', 'green' for what else grows, or '' for what is built. Where snow lies,
+ * everything that is out in the open takes a row of what grows, so that the snow lies on whatever looks up.
+ * @param {string} model @param {boolean} snow
+ */
+export function grows(model, snow) {
+  if (BEDS.has(model)) return 'bed';
+  if (TREES.has(model) || TALL_LAND.has(model)) return 'tree';
+  if (LAND.has(model) || FLOWERS.has(model) || (model in WILD && !ROOFED.has(model))) return 'green';
+  return snow && model in THINGS && !THINGS[model].serves && !ROOFED.has(model) ? 'green' : '';
+}
 
 /** The models and frames behind the numbers that the painter gave. */
 export function createKinds() {

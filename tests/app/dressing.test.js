@@ -33,7 +33,7 @@ test('a theme, then a ride, grass, or the whole park', () => {
   const at = desk();
   const dressing = createDressing(/** @type {any} */ (at));
   dressing.show();
-  assert.deepEqual(at.strips.at(-1), ['feast', ['christmas', 'undressed', 'whole'], null]);
+  assert.deepEqual(at.strips.at(-1), ['feast', ['christmas', 'lunar', 'halloween', 'undressed', 'whole'], null]);
   assert.equal(dressing.tap(29 * 64, 53 * 64), false, 'nothing chosen: the tap is for something else');
 
   dressing.item('christmas');

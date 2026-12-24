@@ -3,18 +3,35 @@
  * set of pieces `theme-<name>` with the models `<name>-<piece>`. No ride or thing knows of any.
  */
 import christmas from './christmas.js';
+import halloween from './halloween.js';
+import lunar from './lunar.js';
 
-/** @typedef {typeof christmas} Theme */
+/**
+ * `ground`: what lies on the paths and in the grass. `rise`: what floats up in the evening. `wear`: what visitors have on.
+ * @typedef {{
+ *   built: Record<string, string>[], trees: Record<string, string>[], plant: Record<string, string>, bed: Record<string, string>,
+ *   snow: boolean, ground: 'drifts'|'petals'|'leaves', land: Record<string, string>,
+ *   tint: { day: number[], dusk: number[] }, pool: number[], glow: number[],
+ *   fall: { shape: 'flakes'|'petals'|'leaves', colours: number[][], much: number }, rise: 'lanterns'|'ghosts'|null,
+ *   wear: 'hat'|'lantern',
+ *   string: { step: number, sag: number, lights: string[], every: number, hook: number },
+ *   fireworks: { colours: number[][], shape: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
+ * }} Theme
+ */
 
-export const THEMES = /** @type {Readonly<Record<string, Theme>>} */ (Object.freeze({ christmas }));
+export const THEMES = /** @type {Readonly<Record<string, Theme>>} */ (Object.freeze({ christmas, lunar, halloween }));
 
 /** The first of the rows of colours that themes take (shared/palette.js). */
 export const THEME_ROW = 200;
 /**
- * The rows of one theme: two for what is built, one for what grows (+2), one for the land and the pieces (+3), and one
- * for flower beds (+4), which wear the colours of what grows with a cap of snow on their tops.
+ * The rows of one theme, counted from its first: two for what is built, two for trees, one for what else grows, one for
+ * flower beds, and one for the land, the pieces and the hats.
  */
-export const ROWS_A_THEME = 5;
+export const ROW = Object.freeze({ built: 0, trees: 2, plant: 4, bed: 5, land: 6 });
+export const ROWS_A_THEME = 7;
+
+/** The row of the land of theme number `t`, from 1. */
+export const landRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME + ROW.land;
 
 /** The pieces that every theme has, as `<name>-<piece>`. */
 export const PIECES = Object.freeze([

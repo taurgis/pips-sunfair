@@ -36,6 +36,23 @@ const star = (f) => {
   return [a[0] + (b[0] - a[0]) * (f * 10 - side), a[1] + (b[1] - a[1]) * (f * 10 - side)];
 };
 
+/** A blossom of five round petals: far out in the middle of a petal, close in between two. */
+const blossom = (f) => {
+  const a = f * TAU;
+  const r = 0.46 + 0.64 * Math.abs(Math.sin(a * 2.5)) ** 0.6;
+  return [Math.sin(a) * r, Math.cos(a) * r];
+};
+/** A pumpkin: a wide round with its ribs, two happy eyes, a laughing mouth and a stem. Colour 0 the skin, 1 the face. */
+const pumpkin = [
+  ...around(78, (f) => [Math.sin(f * TAU) * 1.12, Math.cos(f * TAU) * (0.86 - 0.07 * Math.exp(-(((Math.min(f, 1 - f)) * 14) ** 2)))], 1, 0, 0.02),
+  ...[-0.45, 0.45].flatMap((x) => around(26, (f) => [(x + Math.sin(f * TAU) * 0.12) / 1, Math.cos(f * TAU) * 0.82], 1, 0, 0.01)
+    .filter(([a, b]) => Math.abs(a) < 1.1 && Math.abs(b) < 0.8)),
+  ...[-1, 1].flatMap((s) => Array.from({ length: 9 }, (_, i) => [s * 0.4 + (i - 4) * 0.05, 0.16 + 0.2 * (1 - ((i - 4) / 4) ** 2), 1])),
+  ...Array.from({ length: 17 }, (_, i) => [(i - 8) * 0.078, -0.46 + 0.3 * ((i - 8) / 8) ** 2, 1]),
+  ...Array.from({ length: 11 }, (_, i) => [(i - 5) * 0.11, -0.19 - 0.06 * (1 - ((i - 5) / 5) ** 2), 1]),
+  ...Array.from({ length: 8 }, (_, i) => [0.04 * i * (i / 8), 0.88 + i * 0.05, 2]),
+];
+
 /** The white middle of every burst. Colour 2 is white. */
 const middle = (n, at, far) => around(n, at, far, 2, 0.35);
 
@@ -45,6 +62,15 @@ export const SHAPES = Object.freeze({
   willow: { sparks: [...around(48, circle, 0.9, 0, 0.12), ...around(30, circle, 0.6, 1, 0.2), ...middle(16, circle, 0.25)], fall: 1.25, tail: 6, apart: 0.028 },
   heart: { sparks: [...around(84, heart, 1, 0, 0.02), ...around(44, heart, 0.62, 1, 0.02), ...middle(14, heart, 0.22)], fall: 0.22, tail: 1, apart: 0.02 },
   star: { sparks: [...around(100, star, 1, 0, 0.02), ...around(36, circle, 0.34, 1, 0.02), ...middle(12, circle, 0.14)], fall: 0.22, tail: 1, apart: 0.02 },
+});
+
+/** The shapes that only a feast has, for its special rockets (shared/themes/). */
+export const FEAST_SHAPES = Object.freeze({
+  blossom: {
+    sparks: [...around(96, blossom, 1, 0, 0.02), ...around(40, blossom, 0.55, 1, 0.03), ...middle(20, circle, 0.2)],
+    fall: 0.22, tail: 1, apart: 0.02,
+  },
+  pumpkin: { sparks: pumpkin, fall: 0.16, tail: 1, apart: 0.02 },
 });
 
 /** How far a burst reaches, as a part of the shorter side of the screen. */

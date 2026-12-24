@@ -1,0 +1,11 @@
+{
+  "name": "lunar-cord",
+  "set": "theme-lunar",
+  "source": "dd823e2e897c9ff1",
+  "frames": {
+    "e": [{"x":0,"y":0,"w":4,"h":4,"ax":2,"ay":2},{"x":4,"y":0,"w":1,"h":1,"ax":4,"ay":4},{"x":4,"y":0,"w":1,"h":1,"ax":4,"ay":4}]
+  },
+  "outline": [],
+  "tall": 0.02,
+  "triangles": 90
+}

@@ -167,7 +167,7 @@ export function lamp(into, facts, x, y) {
   into.glows.push(x, 0.5, y, 1.7, 0.5);
 }
 
-/** The tall fir in the middle of the park. */
+/** The great thing in the middle of the park. */
 export function wonder(into, x, y) {
   into.glows.push(x + 1.4, 0.4, y + 1.4, 3, 0.8, x, 2.4, y, 3.6, 0.7, x - 1, 1.2, y + 1.2, 2.6, 0.6, x + 1.2, 1.2, y - 1, 2.6, 0.6);
 }
