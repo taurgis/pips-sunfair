@@ -192,7 +192,7 @@ const pond = () => group(
 
 export default {
   name: 'swan-pond',
-  ride: { big: 3 },
+  ride: { big: 2.4 },
   set: 'garden',
   casts: true,
   frames: { e: pond },
