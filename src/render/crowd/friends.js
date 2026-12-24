@@ -1,8 +1,9 @@
 /**
  * @file The friends of Pip at their stalls, and everything of a stall that moves: the gate that lets a friend through,
  * the shutter, the lamps, steam and bubbles, the turning cone, the doors of the toilet, and what is handed over. The
- * stalls themselves stand still and are put by whoever draws the things (their frame `e`). All of it follows from the
- * day and the tick, so it is right with the sun going back too.
+ * stalls themselves stand still and are put by whoever draws the things (their frame `e`). The friends who have no
+ * stall that day walk about with a broom. All of it follows from the day and the tick, so it is right with the sun
+ * going back too.
  */
 import { THINGS } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
@@ -34,6 +35,9 @@ const GRIP = 0.085;
 const BUYER = { up: 0.17, aside: 0.15, ahead: 0.03 };
 /** Where the tip of the turning cone stands. */
 const CONE_TIP = 1.47;
+/** So many ticks one stroke of the broom lasts, and so many with less movement. */
+const STROKE = 2;
+const CALM_STROKE = 8;
 /** So long without anybody, and a friend yawns: it tells that this friend may move (docs/behaviour.md section 7). */
 const BORED = 100;
 
@@ -110,9 +114,8 @@ function idle(t, since, calm, seed) {
   return 'stand.1';
 }
 
-/** @type {import('../../contracts.js').LegKind} */
-const WALKING = 'walk';
-const spot = { x: 0, y: 0, turn: 0, far: 0, doing: WALKING, k: 0, why: null, mood: null, ride: -1, seat: -1, round: -1 };
+const DOING = /** @type {import('../../contracts.js').LegKind} */ ('walk');
+const spot = { x: 0, y: 0, turn: 0, far: 0, doing: DOING, k: 0, why: null, mood: null, ride: -1, seat: -1, round: -1 };
 const before = { ...spot };
 
 /**
@@ -131,6 +134,8 @@ export function createStallShow(plan, paintOf = () => 0) {
     const last = list.length ? list[list.length - 1].to : 0;
     return { thing, x: x + 0.5, y: y + 0.5, friend, list, from, to, shuts: Math.max(last + 3, T - 14), since: null, at: -1, heard: null };
   });
+
+  const round = plan.friends.filter((friend) => friend.at === undefined);
 
   /** Where the friend of a stall is at `t`, and whether they stand behind the counter. */
   function friendAt(stall, t) {
@@ -223,11 +228,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     const back = counter ? STAND_BACK * inside : 0;
     const put = (frame, px, py) => painter.put(painter.id(model, frame), px, 0, py - back, 0, 0, 0);
     if (!home) {
-      const way = ((Math.round(where.turn * 4) % 4) + 4) % 4;
-      const { x, y, far } = where;
-      const moving = plan.friendAt(stall.friend.n, t - 0.05, before) && Math.hypot(before.x - x, before.y - y) > 0.001;
-      const { stride, frames } = WALK[animal];
-      put(moving ? `walk.${way}.${Math.floor((far / stride) * frames) % frames}` : `stand.${way}`, x, y);
+      put(gait(stall.friend, where, t), where.x, where.y);
       return;
     }
     const { x, y } = where;
@@ -247,6 +248,23 @@ export function createStallShow(plan, paintOf = () => 0) {
     if (step === 'h' && side === 'm') step = 'r';
     put(`serve.${side}.${step}`, x, y);
     handOver(painter, stall, { k, step, side, spotX, x, y: y - back });
+  }
+
+  /** A step or a stand, on the way somewhere. */
+  function gait(friend, { turn, x, y, far }, t) {
+    const way = ((Math.round(turn * 4) % 4) + 4) % 4;
+    const moving = plan.friendAt(friend.n, t - 0.05, before) && Math.hypot(before.x - x, before.y - y) > 0.001;
+    const { stride, frames } = WALK[friend.animal];
+    return moving ? `walk.${way}.${Math.floor((far / stride) * frames) % frames}` : `stand.${way}`;
+  }
+
+  /** Those who have no stall walk about, and sweep (core/day/sweep.js). */
+  function drawRound(painter, t, calm, inView) {
+    for (const friend of round) {
+      if (!plan.friendAt(friend.n, t, spot) || (inView && !inView.foot(spot.x, spot.y))) continue;
+      const frame = spot.doing === 'sweep' ? `sweep.${Math.floor(t / (calm ? CALM_STROKE : STROKE)) % 2}` : gait(friend, spot, t);
+      painter.put(painter.id(`friend-${friend.animal}`, frame), spot.x, 0, spot.y, 0, 0, 0);
+    }
   }
 
   /** What is sold: it comes up in the friend's paws and goes over the counter into those of who buys. */
@@ -290,6 +308,7 @@ export function createStallShow(plan, paintOf = () => 0) {
         const at = friendAt(stall, t);
         if (at && (!inView || inView.foot(at.where.x, at.where.y))) drawFriend(painter, stall, at, undefined, t, calm);
       }
+      drawRound(painter, t, calm, inView);
     },
   };
 }

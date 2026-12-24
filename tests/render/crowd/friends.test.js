@@ -88,6 +88,23 @@ test('a friend serves in order: bends down, scoops, holds out', () => {
   assert.ok(at('d') < at('s') && at('s') < at('o'), steps.join(' '));
 });
 
+test('a friend without a stall walks about and sweeps, with pictures that exist, and only where one can see', () => {
+  const untidy = planDay(makePark({ rides: 5, things: { icecream: 3 }, day: 8 })).result();
+  assert.ok(untidy.friends.some((friend) => friend.at === undefined), 'nobody is free');
+  const show = createStallShow(untidy);
+  const nothing = { foot: () => false };
+  const seen = new Set();
+  for (let t = 0; t < 1200; t += 0.5) {
+    const open = recorder();
+    show.draw(open.painter, t, { calm: t % 2 === 0 });
+    for (const { id } of open.put) seen.add(id.split(' ')[1].split('.')[0]);
+    const shut = recorder();
+    show.draw(shut.painter, t, { inView: nothing });
+    assert.equal(shut.put.length, 0);
+  }
+  assert.ok(seen.has('sweep') && seen.has('walk'), [...seen].join(' '));
+});
+
 test('the small things have the pictures that are asked for', () => {
   for (const gate of [N, 1, -N, -1]) assert.ok(frames.get('bench').has(benchFrame({ kind: 'bench', tile: 500, gate: 500 + gate })));
   for (let s = 0; s < 40; s += 0.1) assert.ok(frames.get('bin').has(binFrame(s, false, 7)));
