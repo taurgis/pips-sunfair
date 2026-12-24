@@ -1,14 +1,18 @@
 /**
  * @file The clouds over the areas that are closed: three shapes, so that a sky full of them is not a pattern, each in three
  * sizes for a cloud that drifts apart. A cloud is one skin round its puffs, so that no ink line runs through it: the bumps
- * show by their light. White on top, bluer below, round all the way, and flat underneath.
+ * show by their light. White on top, bluer below, round all the way, and flat underneath. The side that the evening sun
+ * stands on has a colour of its own: white by day, and pink at dusk (render/land/mist.js).
  */
-import { BufferAttribute, SphereGeometry, Vector3 } from 'three';
+import { BufferAttribute, Color, SphereGeometry, Vector3 } from 'three';
 import { group, mesh } from '../../kit/index.js';
 
-const TOP = [1, 1, 1];
-const SIDE = [0xf2 / 255, 0xf8 / 255, 0xfc / 255];
-const UNDER = [0xe3 / 255, 0xec / 255, 0xf2 / 255];
+const TOP = '#ffffff';
+const SIDE = '#f2f8fc';
+const UNDER = '#e3ecf2';
+const EDGE = '#ffe6ee';
+/** A surface that looks this way, to the left on the screen and a little up, is the edge on the side of the low sun. */
+const SUNWARD = new Vector3(-0.66, 0.34, 0.67).normalize();
 
 /** The middle that the skin is drawn round, and the flat bottom, both inside the biggest puff. */
 const MIDDLE = new Vector3(0, 0.42, 0);
@@ -54,6 +58,7 @@ const skin = (puffs) => {
   const normal = geometry.getAttribute('normal');
   const colour = new Float32Array(position.count * 3);
   const to = new Vector3();
+  const paint = new Color();
   for (let i = 0; i < position.count; i++) {
     to.fromBufferAttribute(position, i).normalize();
     let best = { far: 0.2, normal: to.clone() };
@@ -68,7 +73,8 @@ const skin = (puffs) => {
     }
     position.setXYZ(i, at.x, at.y, at.z);
     normal.setXYZ(i, best.normal.x, best.normal.y, best.normal.z);
-    colour.set(at.y < 0.34 ? UNDER : best.normal.y > 0.6 ? TOP : SIDE, i * 3);
+    paint.set(best.normal.dot(SUNWARD) > 0.9 && at.y > 0.34 ? EDGE : at.y < 0.34 ? UNDER : best.normal.y > 0.6 ? TOP : SIDE);
+    colour.set([paint.r, paint.g, paint.b], i * 3);
   }
   geometry.setAttribute('color', new BufferAttribute(colour, 3));
   return geometry;

@@ -111,6 +111,7 @@ test('a new path comes tile after tile, and is worn where it leads somewhere', a
   const answer = park.ask({ do: 'path', tiles: way.map(([x, y]) => y * 64 + x) }, 250);
   assert.ok(answer.ok);
   land.changed();
+  land.frame(250, 9.9);
   land.frame(250, 10);
   assert.equal(paths(), before, 'not yet at once');
   for (let i = 1; i < 30; i++) land.frame(250, 10 + i * 0.05);

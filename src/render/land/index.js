@@ -9,7 +9,8 @@ import { TILES } from '../../shared/iso.js';
 import { createBlow } from './blow.js';
 import { SHAPES, SIZES, cloudsOf } from './clouds.js';
 import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
-import { MIST, sendMist } from './mist.js';
+import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
+import { lightAt } from '../sky/index.js';
 import { BLOCKS, blocksOf, createBlocks, giantPlace, growsAt, howOf, inLot, lampsAlong, paintOf, pictureOf } from './scenery.js';
 
 /** Seconds between one tile of a new path and the next. */
@@ -29,6 +30,8 @@ export function createLand(painter) {
   /** How many changes of the ground lie before the tick that is drawn, or -1 to build it again. */
   let step = -1;
   let changed = false;
+  /** True while `wild` and `ticks` are of before the last change. */
+  let stale = false;
   let now = 0;
   let calm = false;
   let lastTick = 0;
@@ -50,11 +53,23 @@ export function createLand(painter) {
   let asleep = [];
   /** Where something is being held over the park: what grows there is left out. */
   let lot = null;
+  /** The step of dusk that the colours of the clouds were sent for, and the tick that was looked at for it. */
+  let dusk = -1;
+  let dusked = -1;
   /** The blocks whose list has to be made again for it. */
   let moved = 0;
+  /** True when the ground is new and what stands on it follows in the next frame. */
+  let pending = false;
+  /** 1 for an open area, looked up once: it is asked for every tile. */
+  const opened = new Uint8Array(AREAS.length);
+  const had = new Uint8Array(TILES);
 
-  const areaOpen = (i) => park.state.open.includes(AREAS[i].name);
-  const blowing = (i) => blows.find((entry) => entry.blow.area === i)?.blow;
+  function look() {
+    const names = park.state.open;
+    for (let i = 0; i < AREAS.length; i++) opened[i] = names.includes(AREAS[i].name) ? 1 : 0;
+  }
+  const areaOpen = (i) => opened[i] === 1;
+  const blowing = (i) => (blows.length ? blows.find((entry) => entry.blow.area === i)?.blow : undefined);
   /** Is a tile without cloud, for what grows and stands there? */
   const open = (tile) => areaOpen(world.area[tile]) && (blowing(world.area[tile])?.shows(tile) ?? true);
 
@@ -66,6 +81,13 @@ export function createLand(painter) {
     ground.set(world.ground);
     fillGround(ground, { world, paths, yards, wear, hidden: growing.size ? (tile) => growing.has(tile) : undefined });
     painter.map(ground, rows);
+  }
+
+  /** What grows and when the ground changes, of the park as it is now. */
+  function read() {
+    wild = standingWild(world, park.state);
+    ticks = changesOf(park.state);
+    stale = false;
   }
 
   /** The new tiles come one after the other, from where there already was a path. */
@@ -84,17 +106,27 @@ export function createLand(painter) {
     }
   }
 
+  /**
+   * The ground anew, and what stands on it. After a change in a running park, that follows one frame later, so that no
+   * frame does both.
+   * @returns {number} the blocks that changed
+   */
   function rebuild(t) {
-    const before = changed ? Uint8Array.from(paths, (path, tile) => (path || yards[tile] ? 1 : 0)) : null;
+    const later = changed;
     changed = false;
+    if (later) for (let tile = 0; tile < TILES; tile++) had[tile] = paths[tile] || yards[tile] ? 1 : 0;
+    look();
     const state = park.state;
     pathsAt(world, state, t, paths);
     yardsAt(state, t, yards);
     wear = wearOf(paths, world.gates, goalsAt(state, t));
     growing.clear();
-    if (before) grow(before);
+    if (later) grow(had);
     sendMap();
+    pending = later;
+    if (later) return 0;
     standing(t);
+    return ALL;
   }
 
   function standing(t) {
@@ -123,7 +155,7 @@ export function createLand(painter) {
     }
     for (const cloud of clouds) {
       if (areaOpen(cloud.area) || blowing(cloud.area)) continue;
-      blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8);
+      blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8, CLOUD);
     }
     glows = new Float32Array(glow);
   }
@@ -177,6 +209,7 @@ export function createLand(painter) {
       ready = false;
       park = next;
       world = park.world;
+      look();
       asleep = world.giants.map((giant) => {
         const [x, y] = giantPlace(giant);
         return { kind: giant.kind, area: AREAS.findIndex((area) => area.name === giant.area), x, y };
@@ -185,20 +218,23 @@ export function createLand(painter) {
         && (!areaOpen(giant.area) || VERSION_AREAS.includes(AREAS[giant.area].name)));
       await Promise.all([painter.load('common'), ...pictured.map((giant) => painter.load(`${giant.kind}-asleep`))]);
       sendMist(painter);
+      dusk = -1;
+      dusked = -1;
       clouds = cloudsOf(world);
       blows = [];
+      pending = false;
       growing.clear();
       paths.fill(0);
       yards.fill(0);
       ready = true;
       land.changed();
+      read();
       changed = false;
     },
     /** Something was put down, moved or taken away, an area opened or a new day began. */
     changed() {
       if (!ready) return;
-      wild = standingWild(world, park.state);
-      ticks = changesOf(park.state);
+      stale = true;
       step = -1;
       changed = true;
     },
@@ -213,14 +249,27 @@ export function createLand(painter) {
       const turned = calm !== still;
       calm = still;
       lastTick = t;
+      if (t !== dusked) {
+        dusked = t;
+        const level = duskOf(lightAt(t));
+        if (level !== dusk) sendCloud(painter, (dusk = level));
+      }
       let dirty = 0;
-      let low = 0;
-      while (low < ticks.length && ticks[low] <= t) low++;
-      if (low !== step) {
-        step = low;
-        rebuild(t);
+      if (pending) {
+        pending = false;
+        standing(t);
         dirty = ALL;
-      } else if (growing.size && reachGrowing()) sendMap();
+      }
+      // After a change, one frame reads the park, the next draws the ground and the one after places what stands on it.
+      if (stale) read();
+      else {
+        let low = 0;
+        while (low < ticks.length && ticks[low] <= t) low++;
+        if (low !== step) {
+          step = low;
+          dirty |= rebuild(t);
+        } else if (growing.size && reachGrowing()) sendMap();
+      }
       const blown = blowOn();
       if (blown || turned || moved) {
         standing(t);
@@ -247,6 +296,8 @@ export function createLand(painter) {
     blow(name) {
       const area = AREAS.findIndex((other) => other.name === name);
       if (!ready || area < 0 || blowing(area)) return;
+      if (stale) read();
+      look();
       const giant = asleep.find((other) => other.area === area);
       const blow = createBlow({
         world, area, calm, middle: giant ? [giant.x, giant.y] : AREAS[area].middle,

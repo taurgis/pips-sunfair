@@ -1,6 +1,6 @@
 /**
- * @file The rows of colours of what lies under a cloud: the land and what grows there, paler and bluer. When the cloud goes,
- * each tile goes from misty over half misty to row 0.
+ * @file The rows of colours that the land has of its own. Under a cloud the land and what grows there are paler and bluer,
+ * and go from misty over half misty to row 0 when the cloud leaves. The clouds themselves turn dusky in the evening.
  */
 import { PALETTE } from '../../shared/palette.js';
 import { LAND_COLOURS } from '../gl/land-colours.js';
@@ -8,6 +8,15 @@ import { LAND_COLOURS } from '../gl/land-colours.js';
 /** The rows of the palette that the land takes (248 to 255 are its own). */
 export const MIST = 248;
 export const HALF_MIST = 249;
+export const CLOUD = 250;
+
+/** What the colours of a cloud are multiplied by at dusk: mauve, so that it does not shine brighter than the park. */
+const DUSK = [0.66, 0.72, 0.94];
+/** The number in the palette of the side of a cloud that faces the evening sun (art/models/land/cloud.js). */
+const EDGE = PALETTE.indexOf('#ffe6ee');
+const PINK = [216, 184, 224];
+/** Steps from day to dusk. The colours are only sent when the step changes. */
+export const DUSK_STEPS = 8;
 
 const TOWARDS = [228, 236, 248];
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -22,4 +31,21 @@ export function sendMist(painter) {
       land: Object.fromEntries(Object.entries(LAND_COLOURS).map(([name, hex]) => [name, paled(hex, much)])),
     });
   }
+}
+
+/**
+ * How far the clouds are into their evening colour, 0 to `DUSK_STEPS`: with a low red sun, and still a good part at night.
+ * @param {{ sun: number[], night: number }} light
+ */
+export function duskOf(light) {
+  const red = Math.max(0, Math.min(1, (light.sun[0] - light.sun[2] - 0.24) / 0.14));
+  return Math.round(Math.max(red, 0.7 * light.night) * DUSK_STEPS);
+}
+
+/** Gives the painter the row of the clouds for one step of dusk. */
+export function sendCloud(painter, step) {
+  const much = step / DUSK_STEPS;
+  const palette = PALETTE.map((hex) => hexOf(channels(hex).map((v, i) => v * (1 - (1 - DUSK[i]) * much))));
+  palette[EDGE] = hexOf(PINK.map((v, i) => 255 + (v - 255) * much));
+  painter.colours?.(CLOUD, { palette });
 }

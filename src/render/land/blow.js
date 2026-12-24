@@ -5,7 +5,7 @@
 import { rnd } from '../../core/world/noise.js';
 import { N, TILES, xyOf } from '../../shared/iso.js';
 import { BLOW_SECONDS, CALM_SECONDS, SHAPES, SIZES, createWind } from './clouds.js';
-import { HALF_MIST, MIST } from './mist.js';
+import { CLOUD, HALF_MIST, MIST } from './mist.js';
 
 const ROWS = [MIST, HALF_MIST, 0];
 /** Specks rise from so many of the tiles that get their colour back. */
@@ -14,12 +14,12 @@ const SPECKS = 0.2;
 const GOLD = [[1, 0.74, 0.1], [1, 0.74, 0.1], [1, 0.42, 0.62], [0.24, 0.66, 1]];
 const RISE = 1.4;
 /** Before the first cloud leaves, so many stars whirl up round the middle, for so many seconds. */
-const WHIRL = 40;
+const WHIRL = 72;
 const WHIRL_SECONDS = 2.8;
 /** The squares of a star with four points: how far across the screen and up, and how big, beside the middle one. */
 const ARMS = [[0, 0, 1], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([a, u]) => [[a * 1.5, u * 1.5, 0.55], [a * 2.4, u * 2.4, 0.3]])];
 /** The biggest middle square of a star, in pixels at the nearest zoom. */
-const STAR = 7;
+const STAR = 11;
 
 /** A star into `sparks` from `at`. @returns {number} where the next one goes */
 function twinkle(sparks, at, x, height, y, size, colour) {
@@ -86,7 +86,7 @@ export function createBlow({ world, area, middle, clouds, grows, calm }) {
       for (const cloud of clouds) {
         if (!wind.cloud(cloud, time, calm, into)) continue;
         const id = painter.id(SHAPES[cloud.shape], SIZES[into.size]);
-        painter.put(id, into.x, into.h, into.y, -0.8, 8 | (into.sheer ? 16 : 0), 0);
+        painter.put(id, into.x, into.h, into.y, -0.8, 8 | (into.sheer ? 16 : 0), CLOUD);
       }
     },
     /**
