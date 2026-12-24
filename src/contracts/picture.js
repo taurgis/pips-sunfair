@@ -126,7 +126,9 @@
  * them again. `live`: what moves on one ride, riders too, drawn from the shapes of its parts into the same pixels as the pictures.
  * Given anew each frame, as `put`; `paint` is for the parts that do not have their own.
  * `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls. `fall`: something small
- * comes down over the whole picture, such as snow: red, green, blue (0 to 1) and how much. Not given in calm motion.
+ * comes down over the whole picture, such as snow: red, green, blue (0 to 1) and how much; after that, and without it
+ * snow, its shape (0 flakes, 1 petals, 2 leaves), a second red, green and blue, and what rises in the evening (0 nothing,
+ * 1 sky lanterns, 2 little ghosts). Not given in calm motion. `pool`: the colour that lamp light gives what it falls on.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -135,12 +137,12 @@
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
  *   frame(camera: Camera, light: Light, seconds: number,
- *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[] }): void,
+ *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[], pool?: number[] }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
  *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
  *   facts?(model: string): BakedModel|null, headOf?(model: string, shape: string): [number, number, number, number]|null,
- *   feast?: { colours?: number[][], shape?: 'star' },
+ *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][] },
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
