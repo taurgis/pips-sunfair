@@ -8,6 +8,7 @@
 import { RIDES, THINGS, WILD } from '../../src/shared/catalog/index.js';
 import { DEEP } from '../../src/shared/animals.js';
 import { N } from '../../src/shared/iso.js';
+import { CAR, ENGINE, readTrain, trainAt } from '../../src/core/train/index.js';
 import { standingWild } from '../../src/core/park/wild.js';
 import { worldOf } from '../../src/core/world/index.js';
 
@@ -40,8 +41,8 @@ function bodiesAt(plan, there, t, out, list, later) {
   list.length = 0;
   for (let n = 0; n < plan.count; n++) {
     const [from, to, deep] = there[n];
-    if (t < from || t > to || !plan.where(n, t, out) || out.doing === 'ride') continue;
-    list.push({ x: out.x, y: out.y, n, at: -1, order: order(plan, n, t, out, later), deep });
+    if (t < from || t > to || !plan.where(n, t, out) || out.doing === 'ride' || out.doing === 'train') continue;
+    list.push({ x: out.x, y: out.y, n, at: -1, order: order(plan, n, t, out, later), deep, doing: out.doing });
   }
   plan.friends.forEach((friend, n) => {
     if (plan.friendAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + n, at: friend.at });
@@ -49,6 +50,32 @@ function bodiesAt(plan, there, t, out, list, later) {
   /* Pip is the last. He sees to the bins, so he may stand on a bin's tile. */
   if (plan.pip?.(t, out)) list.push({ x: out.x, y: out.y, n: plan.count + plan.friends.length, at: 'bins' });
   return list;
+}
+
+/** Somebody so near beside the middle of a train, or ahead of its end, touches it: half a body, beside also half its width. */
+const BESIDE = 0.5;
+const AHEAD = 0.14;
+
+/** Each train of the day, with where it is at tick t written into `at`. */
+function trainsOf(plan) {
+  const paths = new Set(plan.input.paths.map(([tile]) => tile));
+  const { road } = worldOf(plan.input.island);
+  return (plan.input.trains ?? []).flatMap((train) => {
+    const day = plan.train(train.id);
+    return day ? [{ rails: readTrain(train, { has: (tile) => paths.has(tile) || Boolean(road[tile]) }), day, at: {} }] : [];
+  });
+}
+
+/** Whether a body is in the engine or a basket. Beside a train that stands, people get on and off. */
+function struck(trains, body, t) {
+  return trains.some(({ rails, day, at }) => {
+    const found = trainAt(rails, day, t, at);
+    if (!found || (found.stop >= 0 && body.doing === 'platform')) return false;
+    return found.parts.some(({ x, y, dx, dy }, p) => {
+      const half = (p ? CAR : ENGINE) / 2;
+      return Math.abs((body.x - x) * dx + (body.y - y) * dy) < half + AHEAD && Math.abs((body.y - y) * dx - (body.x - x) * dy) < BESIDE;
+    });
+  });
 }
 
 /** What nobody may be inside of: boxes and rounds, each with the ticks for which it is there. */
@@ -96,6 +123,7 @@ export function measure(plan, first = 0, last = DAY) {
   const list = [];
   const was = new Map();
   const there = stays(plan);
+  const trains = trainsOf(plan);
   for (let q = first * 4; q <= last * 4; q++) {
     const t = q / 4;
     bodiesAt(plan, there, t, out, list, later);
@@ -124,6 +152,7 @@ export function measure(plan, first = 0, last = DAY) {
     });
     for (const at of used) head[at] = -1;
     used.length = 0;
+    for (const body of list) if (struck(trains, body, t)) note(found, 'inside', `${body.n} at ${t} in a train at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
     if (q % 4) continue;
     for (const body of list) {
       for (const b of boxes) {

@@ -10,6 +10,7 @@ import { rnd } from './rnd.js';
 import { rideGoal, visible } from './rides.js';
 import { benchGoal, sells, stallGoal } from './serve.js';
 import { waitsForFood } from './needs.js';
+import { trainGoals } from './trains.js';
 
 const STALL_NEEDS = [['toilet', 'toilet'], ['hungry', 'food'], ['thirsty', 'drink']];
 
@@ -112,6 +113,8 @@ export function choose(sim, v, t) {
       const way = sim.fields(run.goal, t)[from];
       if (goal.inTime(t + 2 + way, v.until)) goals.push(goal);
     }
+    // A train comes after what they have in mind, and before any other ride.
+    if (why === 'book') goals.push(...trainGoals(sim, v, t, from));
   }
   if (!goals.length && v.came && v.sat !== t) goals.push(...benches(sim, v, t, from));
   return goals;

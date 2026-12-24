@@ -38,6 +38,7 @@ export function readPlan(data) {
   const stands = new Map(data.stands);
   const lies = new Map(data.lies);
   const late = new Map(data.late);
+  const trains = new Map(data.trains);
   const whole = /** @type {[number, number]} */ ([0, T]);
   return {
     packed: data,
@@ -55,6 +56,7 @@ export function readPlan(data) {
     where: (n, t, out) => (n >= 0 && n < count ? where(n, t, out) : null),
     friendAt: (n, t, out) => (n >= 0 && n < friends.length ? where(count + n, t, out) : null),
     pip: (t, out) => where(count + friends.length, t, out),
+    train: (id) => trains.get(id) ?? null,
     rounds: (ride) => data.rounds.filter((round) => round.ride === ride).sort((a, b) => a.from - b.from),
     troubles,
     balloons: (most) => balloonsOf(troubles, data.visitors, most),

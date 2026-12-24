@@ -1,6 +1,6 @@
 /** @file The words of a plan, as numbers, for packing. */
-export const KINDS = ['walk', 'wait', 'queue', 'ride', 'stall', 'look', 'sit', 'play', 'bin', 'wave'];
-export const WHYS = ['food', 'drink', 'toilet', 'bin', 'shade', 'dry', 'new', 'book', 'room', 'again', 'look', 'wish', 'home'];
+export const KINDS = ['walk', 'wait', 'queue', 'ride', 'stall', 'look', 'sit', 'play', 'bin', 'wave', 'platform', 'train'];
+export const WHYS = ['food', 'drink', 'toilet', 'bin', 'shade', 'dry', 'new', 'book', 'room', 'again', 'look', 'wish', 'home', 'train'];
 export const MOODS = ['hungry', 'thirsty', 'toilet', 'paper', 'hot', 'wet', 'waiting', 'afraid', 'glad'];
 /** Numbers in the table of a leg and of a body. */
 export const LEG = 14;

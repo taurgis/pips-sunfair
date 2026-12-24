@@ -36,7 +36,9 @@ test('a long test file runs a part, unless what it measures, the file or a helpe
   const park = ['tests/core/park/random.test.js', 'tests/core/park/gifts.test.js'];
   for (const dir of ['park', 'coaster']) assert.deepEqual(whole(`src/core/${dir}/index.js`), [...park, 'tests/core/train/park.test.js'], dir);
   const rails = 'tests/core/train/park.test.js';
-  assert.deepEqual(whole('src/core/train/index.js'), [...park, rails, 'tests/render/trains/train.test.js']);
+  const day = 'tests/core/train/day.test.js';
+  assert.deepEqual(whole('src/core/day/index.js'), [day]);
+  assert.deepEqual(whole('src/core/train/index.js'), [...park, day, rails, 'tests/render/trains/train.test.js']);
   assert.deepEqual(whole('tests/core/park/parks.js'), park);
   assert.deepEqual(whole('tests/core/park/random.test.js'), ['tests/core/park/random.test.js']);
   assert.deepEqual(whole('tests/core/park/park.test.js'), []);

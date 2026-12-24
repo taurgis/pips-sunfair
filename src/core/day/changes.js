@@ -62,7 +62,7 @@ export function reroute(sim, tile, t) {
 /** When each ride and stall is really there, and each path tile that goes. */
 export function reallyThere(sim) {
   const stands = new Map();
-  for (const run of [sim.rides, sim.stalls, sim.benches, sim.bins, sim.props].flat()) {
+  for (const run of [sim.rides, sim.stalls, sim.benches, sim.bins, sim.props, sim.trains].flat()) {
     const from = Math.max(run.opens, ...run.after.map((old) => old.clearAt));
     const to = run.until < T ? Math.max(run.until, run.clearAt < T ? run.clearAt : T) : T;
     const before = stands.get(run.id);

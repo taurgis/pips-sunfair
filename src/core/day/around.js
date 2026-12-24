@@ -5,6 +5,7 @@
 import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
 import { rideTiles, thingTiles } from '../park/stays.js';
 import { N } from '../../shared/iso.js';
+import { tilesOf } from '../train/way.js';
 import { T } from './constants.js';
 import { rnd } from './rnd.js';
 
@@ -34,6 +35,7 @@ function treesOf(input, world) {
     for (const tile of [...rideTiles(ride.kind, ride.x, ride.y).lot, ...(ride.track?.low ?? [])]) cover(tile, ride.opens);
   }
   for (const thing of input.things) if (THINGS[thing.kind]) for (const tile of thingTiles(thing.kind, thing.tile)) cover(tile, thing.opens);
+  for (const train of input.trains ?? []) for (const tile of Object.values(tilesOf(train)).flat()) cover(tile, train.opens);
   for (const [tile, opens] of input.paths) cover(tile, opens);
   return [...world.wild].map(([tile, { kind, x, y }]) => ({ kind, x, y, tile, until: covered.get(tile) ?? Infinity })).filter((tree) => tree.until > 0);
 }

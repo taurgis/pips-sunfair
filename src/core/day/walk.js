@@ -7,10 +7,14 @@ import { onward, round } from './cells.js';
 import { FAR } from './fields.js';
 
 const LONGEST = 600;
+/** So many ticks of one way somebody waits at most before a closed crossing. */
+const PATIENCE = 24;
 
 /** @param {ReturnType<import('./lanes.js').createLanes>} lanes */
 export function createWalker(lanes) {
   const way = new Uint16Array(LONGEST);
+  /** What is closed for a train: before that one stands and waits. */
+  let barrier = null;
   /* A long body needs a quarter from the tick before to the tick after: nobody comes within two quarters of it. */
   const free = (c, t, long) => !lanes.taken(c, t) && (!long || (!lanes.taken(c, t - 1) && !lanes.taken(c, t + 1)));
   const set = (c, t, long) => {
@@ -26,6 +30,7 @@ export function createWalker(lanes) {
     if (field[c] > FAR) return null;
     way[0] = c;
     let length = 1;
+    let patience = PATIENCE;
     while (field[c] > 0) {
       t++;
       if (t >= LAST - 2 || length >= LONGEST) return null;
@@ -34,7 +39,10 @@ export function createWalker(lanes) {
       const dr = field[r];
       const dn = o < 0 ? 32001 : field[o];
       let next = dr < dn || (dr === dn && ((n + t) & 1)) ? r : o;
-      if (next < 0 || field[next] > FAR || !free(next, t, long)) {
+      if (patience && next >= 0 && field[next] <= FAR && barrier?.(next, t) && free(c, t, long)) {
+        patience--;
+        next = c;
+      } else if (next < 0 || field[next] > FAR || !free(next, t, long)) {
         next = next === r ? o : r;
         if (next < 0 || field[next] > (dr < dn ? dr : dn) + 4 || !free(next, t, long)) return null;
       }
@@ -47,6 +55,8 @@ export function createWalker(lanes) {
   return {
     free,
     straight,
+    /** @param {(c: number, t: number) => number} closed */
+    crossings(closed) { barrier = closed; },
     /** One more tick on a quarter: whoever steps on or off a path from the side needs it that long. */
     hold: (c, t) => lanes.set(c, t),
     letGo: (c, t) => lanes.clear(c, t),

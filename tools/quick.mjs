@@ -19,12 +19,14 @@ const ALWAYS = 'tests/tooling/';
  * always run all of them.
  */
 const PARK = ['src/core/park/', 'src/core/coaster/', 'src/core/train/'];
+const DAY = ['src/core/day/', 'src/core/train/', 'tools/clip/', 'tools/train/'];
 const RIDE = ['src/render/rides/form', 'art/kit/', 'art/models/rides/form', 'tools/bake/'];
 const BAKE = ['tools/bake/', 'art/kit/', 'art/models/animals/'];
 const FLOWER = [...RIDE, 'src/render/rides/moonflower', 'src/shared/catalog/rides/moonflower', 'art/models/rides/mo', 'art/baked/garden/mo'];
 export const LONG = [
   ['tests/core/park/random.test.js', PARK],
   ['tests/core/park/gifts.test.js', PARK],
+  ['tests/core/train/day.test.js', DAY],
   ['tests/core/train/park.test.js', PARK],
   ['tests/render/rides/carousel.test.js', [...RIDE, 'src/render/rides/carousel', 'src/shared/catalog/rides/carousel', 'src/shared/seats',
     'art/models/rides/carousel', 'art/models/animals/', 'tools/ride-sheet/']],

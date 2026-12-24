@@ -39,6 +39,12 @@ export function createChecks(sim) {
 
   /** Paper from what they ate goes into a bin that they pass in a while, or onto the ground. */
   function paper(v, t) {
+    // Nobody drops paper from a train or a platform: it waits until they are off.
+    const doing = v.body.legs[v.body.legs.length - 1].kind;
+    if (doing === 'train' || doing === 'platform') {
+      sim.push(t + 20, CHECKS, v.n, (now) => here(v, now) && paper(v, now));
+      return;
+    }
     for (let s = t - 30; s <= t; s += 2) {
       posAt(v.body, s, at);
       if (sim.around.binned(at.x, at.y, s)) return;

@@ -2,6 +2,9 @@
 import { xOf, yOf } from './cells.js';
 import { BODY, KEY, KINDS, LEG, MOODS, WHYS } from './words.js';
 
+/** How high a platform is, in tiles. */
+const DECK = 0.12;
+
 /** 0 to 1 round: 0 looks to +x, 0.25 to +y. Even enough for looking, and the same everywhere. */
 function turnOf(dx, dy) {
   const sum = Math.abs(dx) + Math.abs(dy);
@@ -108,10 +111,11 @@ export function createReader(data) {
     out.k = to > from ? Math.min(1, (t - from) / (to - from)) : 1;
     out.why = legs[row + 3] < 0 ? null : /** @type {import('../../contracts.js').Why} */ (WHYS[legs[row + 3]]);
     out.mood = /** @type {import('../../contracts.js').Whereabouts['mood']} */ (moodAt(n, t));
-    out.ride = kind === 'ride' ? legs[row + 4] : -1;
-    out.seat = kind === 'ride' ? legs[row + 6] : -1;
+    out.ride = kind === 'ride' || kind === 'train' ? legs[row + 4] : -1;
+    out.seat = kind === 'ride' || kind === 'train' ? legs[row + 6] : -1;
     out.round = kind === 'ride' ? legs[row + 5] : -1;
     out.turn = 0;
+    out.height = kind === 'platform' ? DECK : 0;
     if (legs[row + 10] && t >= legs[row + 13]) onPath(row, t, out);
     else {
       const moving = offPath(row, t, out);

@@ -20,7 +20,9 @@ import { closeRide, createRide, visible } from './rides.js';
 import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.js';
 import { keepOff, reroute, turnAway } from './changes.js';
 import { createPip, pipCell } from './pip.js';
-import { decide, think, turn } from './visit.js';
+import { createTrains } from './trains.js';
+import { tilesOf } from '../train/way.js';
+import { decide, detour, think, turn } from './visit.js';
 
 /** @param {import('../../contracts.js').DayInput} input */
 export function createSim(input) {
@@ -36,7 +38,7 @@ export function createSim(input) {
     fields: createFields(ground),
     rain: rainOf(input),
     around: createAround(input, world),
-    rides: [], stalls: [], benches: [], bins: [], props: [], visitors: [], friends: [], troubles: [], litter: [],
+    rides: [], stalls: [], benches: [], bins: [], props: [], trains: [], visitors: [], friends: [], troubles: [], litter: [],
     now: 0,
     push(t, rank, n, run) {
       if (t < LAST) heap.push({ t: Math.max(t, sim.now), rank, n, run });
@@ -45,6 +47,7 @@ export function createSim(input) {
     homeField: (t) => sim.fields(home, t),
     decide: (v, t) => decide(sim, v, t),
     turn: (v, t, same) => turn(sim, v, t, same),
+    detour: (v, t) => detour(sim, v, t),
     think: (v, t) => think(sim, v, t),
   };
   const checks = createChecks(sim);
@@ -96,6 +99,7 @@ export function createSim(input) {
     }
   });
 
+  createTrains(sim, stays);
   for (const [tile, until] of ground.removals()) sim.push(until, CHANGES, stays.length + tile, (t) => reroute(sim, tile, t));
 
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
@@ -165,6 +169,7 @@ function waitingSpots(sim) {
   /* Only what stands in the morning: what comes later may not move anybody who waited before. */
   const early = (stay) => stay.opens === 0;
   for (const stay of sim.input.things.filter(early)) used.add(stay.tile).add(stay.front ?? -1);
+  for (const train of (sim.input.trains ?? []).filter(early)) for (const tile of Object.values(tilesOf(train)).flat()) used.add(tile);
   for (const ride of sim.input.rides.filter(early)) {
     const spec = RIDES[ride.kind];
     for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) used.add((ride.y + v) * N + ride.x + u);

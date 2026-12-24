@@ -38,6 +38,9 @@ function go(sim, v, goal, t) {
   return true;
 }
 
+/** Another way to where they are going, when there is one; else they walk on as before. */
+export const detour = (sim, v, t) => go(sim, v, v.goal, t);
+
 /** Somebody on the way chooses again at tick t: for `same` goal by another way, or for another one. */
 export function turn(sim, v, t, same) {
   const goals = same ? [same, ...choose(sim, v, t)] : choose(sim, v, t);
