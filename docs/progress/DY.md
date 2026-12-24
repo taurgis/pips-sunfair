@@ -94,6 +94,8 @@ Needed from others:
 
 - D1 or PC: a browser test that plans twelve parks in WebKit and compares them with Node (`tests/e2e/`).
 - BH: section 1.
+- GL: on GitHub, "no visitor flickers in webkit" (`tests/e2e/shade.e2e.mjs`) ran out of time while loading in the
+  last two finished runs, so nothing was published from them.
 
 ## 6. For the other Pip games
 
