@@ -60,7 +60,7 @@ The points for a theme are read from the frame `e` and belong on what stands sti
 The bake also writes `<name>.shape.bin`: the same model with fewer triangles in three sizes, with the same numbers of colours (`ShapeHead` in the contract). The park draws live parts and riders from it, in its own pixels (near 64, middle 32, far 16 to a tile), and the ride along shows everything with it. `tools/pack` puts the shapes of a set together in `<set>.shapes.bin` (`SetSheet.shapes`).
 
 - A model that needs more than one shape lists them in `shapes`: a part that moves by itself, a body that sits and stands.
-- A visitor has a shape to stand, `<look>.stand`, and for the ways of sitting `<look>.sit` and `<look>.straddle`. A slide has no posture of its own yet.
+- A visitor has a shape to stand, `<look>.stand`, and for the ways of sitting `<look>.sit`, `<look>.straddle` and `<look>.slide`.
 - A mesh with `userData.part = n` is a part that the ride can move alone, such as a foot.
 - A small live part keeps at least 400, 200 and 60 triangles, so that legs and poles stay; a body 600, 300 and 90. Eyes and mouths (`INK`) stay at every size.
 - A body with `head()` has that point in its shapes too, for a hat. Colours that have a role keep their number, so paint reaches them.

@@ -33,7 +33,7 @@ it costs. How to make a model: [how-to.md](../how-to.md).
 ## Which sheets are loaded together
 
 Since rides move as shapes, **everything of version 1 is loaded together** and nothing is thrown away while playing
-(architecture.md section 8). Measured today: 31.5 MB of pictures and 5.4 MB of shapes, besides what the painter draws
+(architecture.md section 8). Measured today: 31.5 MB of pictures and 7.0 MB of shapes, besides what the painter draws
 into. What may come and go: the themes (at most three at once, 1 MB each), and the picture for live rides, which is given
 back while riding along.
 
@@ -53,8 +53,7 @@ near (most of the 30.8 MB of colours), and the foot of the mountain that clouds 
 
 ## What is needed from others
 
-- **V1:** the posture `slide` for visitors. The shapes have `stand`, `sit` and `straddle`.
-- **Shapes:** their files are 5.4 MB and may be 8. What they take on the graphics chip is GL's limit of 4 MB
+- **Shapes:** their files are 7.0 MB and may be 8. What they take on the graphics chip is GL's limit of 4 MB
   (architecture.md section 8).
 - **The first download** counts as it is sent, and GitHub Pages compresses the shapes: 10.0 MB of files are 6.2 MB
   sent. 1.2 MB of that are sets of later versions, which D2 takes out.
