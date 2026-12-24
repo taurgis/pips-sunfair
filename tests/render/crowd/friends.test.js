@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { benchFrame, binFrame, createStallShow, HANDED, shelterDrips, stepOf } from '../../../src/render/crowd/friends.js';
+import { planDay } from '../../../src/core/day/index.js';
+import { N } from '../../../src/shared/iso.js';
+import { makePark } from '../../../tools/clip/parks.mjs';
+
+/** The names of the pictures of every baked model. */
+const frames = new Map();
+const baked = new URL('../../../art/baked/', import.meta.url);
+for (const set of readdirSync(baked)) {
+  for (const file of readdirSync(new URL(`${set}/`, baked)).filter((f) => f.endsWith('.json'))) {
+    const model = JSON.parse(readFileSync(new URL(`${set}/${file}`, baked), 'utf8'));
+    frames.set(model.name, new Set(Object.keys(model.frames)));
+  }
+}
+
+/** A painter that only writes down what it is given, and refuses a picture that does not exist. */
+function recorder() {
+  const put = [];
+  const live = [];
+  return {
+    put, live,
+    painter: /** @type {any} */ ({
+      id(model, frame) {
+        assert.ok(frames.get(model)?.has(frame), `no picture ${model} ${frame}`);
+        return `${model} ${frame}`;
+      },
+      put: (id, x, height, y) => put.push({ id, x, height, y }),
+      live: (x, y, how, paint, parts) => live.push(parts[0].model),
+    }),
+  };
+}
+
+const plan = planDay(makePark({ rides: 5, things: { icecream: 1, chips: 1, drinks: 1, toilet: 1 }, day: 3, seed: 1 })).result();
+
+test('through a whole day every picture that the stalls ask for exists', () => {
+  const show = createStallShow(plan);
+  const seen = new Set();
+  const sounds = [];
+  for (let t = 0; t < 1200; t += 0.25) {
+    const { painter, put } = recorder();
+    show.draw(painter, t, { seconds: t * 0.6, sfx: (name) => sounds.push(name) });
+    for (const { id } of put) seen.add(id);
+  }
+  const has = (start) => [...seen].some((id) => id.startsWith(start));
+  for (const thing of plan.input.things) if (thing.kind !== 'toilet') assert.ok(has(`${thing.kind} gate0`) && has(`${thing.kind} lit`), thing.kind);
+  for (const what of Object.values(HANDED)) assert.ok(has(`carried ${what}`), `${what} is never handed over`);
+  assert.ok([...seen].some((id) => id.includes(' serve.')));
+  // the warm light is there while a stall is open, and out when all have shut
+  assert.ok(has('stall-light e'));
+  const late = recorder();
+  show.draw(late.painter, 1199, { seconds: 719 });
+  assert.ok(!late.put.some(({ id }) => id.startsWith('stall-light')));
+  assert.ok(sounds.includes('icecream') && sounds.includes('chips') && sounds.includes('drink'), sounds.join(' '));
+});
+
+test('a friend hands over once to each who buys, and the cone turns on the ice cream stall', () => {
+  const show = createStallShow(plan);
+  const stalls = plan.input.things.filter((thing) => thing.kind === 'icecream');
+  const served = [];
+  for (let n = 0; n < plan.count; n++) for (const leg of plan.visitor(n).legs) if (leg.kind === 'stall' && leg.at === stalls[0].id) served.push(leg);
+  let count = 0;
+  for (let t = 0; t < 1200; t += 0.2) {
+    const { painter, live } = recorder();
+    show.draw(painter, t, { seconds: t * 0.6, sfx: (name) => { if (name === 'icecream') count++; } });
+    if (t > 1 && t < 1000) assert.ok(live.includes('icecream-cone'));
+  }
+  assert.ok(served.length > 5);
+  assert.ok(count >= served.length * 0.7 && count <= served.length, `${count} hand overs for ${served.length} who bought`);
+});
+
+test('after the sun is dragged nothing is heard at once', () => {
+  const show = createStallShow(plan);
+  let heard = 0;
+  for (const t of [100, 600, 250, 900, 30]) show.draw(recorder().painter, t, { sfx: () => heard++ });
+  assert.equal(heard, 0);
+});
+
+test('a friend serves in order: bends down, scoops, holds out', () => {
+  const steps = [];
+  for (let k = 0; k < 1; k += 0.01) {
+    const step = stepOf(k, 14);
+    if (steps.at(-1) !== step) steps.push(step);
+  }
+  const at = (step) => steps.indexOf(step);
+  assert.ok(at('d') < at('s') && at('s') < at('o'), steps.join(' '));
+});
+
+test('the small things have the pictures that are asked for', () => {
+  for (const gate of [N, 1, -N, -1]) assert.ok(frames.get('bench').has(benchFrame({ kind: 'bench', tile: 500, gate: 500 + gate })));
+  for (let s = 0; s < 40; s += 0.1) assert.ok(frames.get('bin').has(binFrame(s, false, 7)));
+  assert.equal(binFrame(3, true), 'e');
+  for (let s = 0; s < 2; s += 0.1) assert.ok(frames.get('shelter').has(shelterDrips(s, false)));
+});
