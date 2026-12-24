@@ -1,6 +1,7 @@
 # PK The park moves
 
-Status: the park is on the screen and moves; four things of the "Done when" list are open, named below.
+Status: the park is on the screen and moves. **Missing: the speed budget** (the first "Done when" line); everything else of
+the list is checked, with the limits named below.
 
 The park of the day plan is drawn at any moment, forwards and back. It opens with `#look` at the end of the address, until D1:
 twelve rides, stalls and green from a list (`src/app/look.js`), on an early day on which visitors only get hungry. Nothing of
@@ -15,10 +16,20 @@ it is saved.
 ## The "Done when" lines
 
 - **420 visitors: 4 ms of our work on average and never over 16 at six times slower, 80 drawings at most, no garbage while
-  the sun is dragged.** **Open, only partly measured.** With `#look` (212 visitors, not 420), in Chromium with graphics
-  in software: our own JavaScript about 1.5 ms a frame at 1024x768 and 1.2 ms at 375x667, **not slowed**, and 14 drawing
-  calls. Taken before the stalls came in. **Not measured:** six times slower, the longest frame, 420 visitors. **Not met:**
-  no garbage. Drawing alone, run in Node with the sun going to and fro, makes about 48 KB a frame.
+  the sun is dragged.** **Not met, but for the drawings.** With `#look` (212 visitors, not 420), in Chromium with graphics
+  in software, the whole time of a frame's callback at six times slower (graphics calls included, which in software are a
+  part of it that a real device does otherwise):
+
+  | | mean | longest |
+  | --- | --- | --- |
+  | 1024x768, the day runs | 14.4 ms | 25 ms |
+  | 1024x768, the sun dragged | 19.2 ms | 71 ms |
+  | 375x667, the day runs | 12.9 ms | 27 ms |
+  | 375x667, the sun dragged | 14.3 ms | 50 ms |
+
+  At most 22 drawing calls. Drawing alone, run in Node with the sun going to and fro, makes about 48 KB of garbage a frame.
+  Of our own JavaScript while dragging the largest single function is the sun on the arc (`ui/play/index.js`, 6%); then
+  `core/day/where.js`, `render/gl/live.js` and the shows of the rides, 5 to 7% each.
 - **What is drawn is held against the plan for 1,000 moments** (`tests/render/park/drawn.test.js`, forwards and then
   anywhere): everybody at their place, friends at their stalls, riders of a ride with its own show exactly where that show
   puts them and drawn with the ride, riders of the others in a baked seat, walking pictures that follow the ground.
@@ -26,6 +37,7 @@ it is saved.
   (`park/feet.js` measures that from the places the ride's show gives). Who waits at a door or on a bank stands; no
   distance is no step, tested. A rabbit and a duck slide at most 0.016 tile a step; **not measured** for the other four.
 - **After putting something down nobody on screen moves further than one step:** in the same test.
+- **At the last tick of the day everything still stands,** under the evening card: in the same test.
 - **The sun dragged over the whole day shows every frame right:** every place and picture follows from the tick alone, and the
   test jumps to and fro.
 - **First look judged:** pictures beside the sketch and two films were made for it, and the coordinator looked at them.
@@ -43,17 +55,16 @@ it is saved.
 
 - No real phone or iPad, no iOS 15, no WebKit. The build machine has no graphics chip.
 - Sounds were not heard. Grey screenshots of the live carousel only, not of every ride.
-- Live shows when this was written: carousel, caterpillar train, teacups, giraffe slide, elephant. The other rides still
-  step about four times a second.
+- Every ride in the list but the coaster had a live show when this was written.
 
 ## Changes needed in files of others
 
 - **D1:** give `createGame` an `onParkLeft(island, picture)` and keep the picture for the start screen (H1.md part 5,
   point 3), call `home.live(true)`, and take away `src/app/look.js` with `#look`.
-- **ON:** `tab-track` comes into `desk.buttons` with the day of the coaster.
-- **V1 and V2:** the sit and straddle pictures can go only when every ride has a live show.
-- **DY, T1, the ride packages:** what is made anew on every frame (first line above): `core/day/where.js` `offPath`,
-  `crowd/friends.js` `drawStall` and `drawFriend`, `parts` and `seatAt` of the live shows.
+- **V1 and V2:** the sit and straddle pictures are still drawn for the visitor who is followed, who stays a picture.
+- **DY, T1, U1, GL, the ride packages:** what is made anew on every frame (first line above): `core/day/where.js`
+  `offPath`, `crowd/friends.js` `drawStall` and `drawFriend`, `parts` and `seatAt` of the live shows; and what costs the
+  most time: the sun of the arc (U1), `where.js` (DY), `gl/live.js` (GL), `rides/form.js`.
 - **CR:** a track is not drawn yet.
 - **U1:** `src/ui/play/balloons.js` changed here: at an edge the hand keeps clear of the side buttons too. `StripItem.picture`
   from a baked model is not built.
