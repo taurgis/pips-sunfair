@@ -4,7 +4,7 @@
  */
 import { t } from '../i18n/index.js';
 import { createDayAir } from './day-air.js';
-import { clampTick, isEvening } from '../shared/clock.js';
+import { DAY_TICKS, clampTick, isEvening } from '../shared/clock.js';
 import { isCalm } from '../ui/base/calm.js';
 import { createAlbum } from '../ui/album/index.js';
 import { createPlayUi } from '../ui/play/index.js';
@@ -26,6 +26,7 @@ import { createIslands } from './islands.js';
 import { createNoises } from './noises.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
+import { createVisit } from './visit.js';
 
 /**
  * What the parts of the game share. Only `game.js` makes it.
@@ -117,8 +118,12 @@ export function createGame({
     if (state().save.readAloud) onReadAloud(words);
     audio.pipSay?.(words);
   };
-  desk.keep = (extra) => {
+  const store = (extra) => {
     if (!looking) islands.keep(desk.island.n, desk.island.free, desk.park, extra);
+  };
+  const visit = createVisit(desk, { keep: store });
+  desk.keep = (extra) => {
+    store({ ...visit.now(), ...extra });
     desk.buttons();
   };
   desk.buttons = () => desk.ui.buttons([
@@ -131,7 +136,7 @@ export function createGame({
     input.guests = guests.today();
     asked += 1;
     const mine = asked;
-    dayMaker.ask(input, later).then((plan) => {
+    return dayMaker.ask(input, later).then((plan) => {
       if (mine !== asked || !isOpen) return;
       desk.plan = plan;
       view.show(plan);
@@ -232,11 +237,25 @@ export function createGame({
   /** A grown-up can switch the balloons off; on the free island they are off until switched on. */
   const wanted = () => (desk.island.free ? state().save.freeBalloons === true : state().save.balloons !== false);
 
+  /** The balloons of this park that have been heard coming up. @type {Set<string>} */
+  const heardBalloons = new Set();
+
+  /** A new one that comes up while the day goes by is heard. */
+  function sound(list) {
+    for (const balloon of list) {
+      const key = `${balloon.need} ${balloon.first}`;
+      if (!heardBalloons.has(key) && desk.sun.running) audio.sfx('balloon');
+      heardBalloons.add(key);
+    }
+  }
+
   /** Each balloon over its place, or at the edge with a hand pointing to it. */
   function drawBalloons() {
     const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging;
     const list = quiet ? [] : hanging().filter((balloon) => balloon.first <= desk.t);
-    desk.ui.balloons(coach.balloons(list, quiet).map((balloon) => {
+    const shown = coach.balloons(list, quiet);
+    sound(shown);
+    desk.ui.balloons(shown.map((balloon) => {
       const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
       const inside = [
         Math.max(EDGE.side, Math.min(window.innerWidth - EDGE.side, x)),
@@ -246,8 +265,8 @@ export function createGame({
     }));
   }
 
-  /** Put a park on the screen, at eight in the morning. @param {import('../contracts.js').Park} park */
-  function load(park) {
+  /** Put a park on the screen, the sun where it stood. @param {import('../contracts.js').Park} park @param {number} at */
+  function load(park, at) {
     desk.park = park;
     desk.plan = null;
     shownSun.plan = undefined;
@@ -256,10 +275,16 @@ export function createGame({
     help.reset();
     coach.reset();
     desk.sun.restart();
+    desk.t = at;
+    desk.seen = at;
+    heardBalloons.clear();
     desk.building.close();
     dressing.close();
-    return view.setPark(park).then(() => {
-      if (isOpen) desk.replan();
+    return view.setPark(park).then(async () => {
+      if (!isOpen) return;
+      await desk.replan();
+      // A day that was left at its end shows its card again.
+      if (isOpen && desk.t >= DAY_TICKS) evening.reach();
     }, report);
   }
 
@@ -269,10 +294,17 @@ export function createGame({
     desk.island = island;
     desk.ui.root.hidden = false;
     camera.home(window.innerWidth);
-    const shown = load(park());
+    const shown = load(park(), looking ? 0 : visit.sun(island));
     desk.fingers.setEnabled(true);
     audio.scene('park');
     return shown;
+  }
+
+  function stow() {
+    if (!isOpen || looking) return;
+    visit.keep();
+    // How the park looks, for the start screen to show. Nothing is drawn unless somebody asks for it.
+    if (desk.plan) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
   }
 
   return {
@@ -296,10 +328,11 @@ export function createGame({
       desk.hush();
       desk.sun.turn(at.tick);
     },
+    /** The game is left or hidden: what a later visit needs is kept. */
+    stow,
     close() {
       if (!isOpen) return;
-      // How the park looked, for the start screen to show. Nothing is drawn unless somebody asks for it.
-      if (!looking && desk.plan) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
+      stow();
       isOpen = false;
       asked += 1;
       desk.sun.restart();
@@ -313,7 +346,7 @@ export function createGame({
     /** Another tab, a restore or a reset changed the save: show what it holds now. */
     reload() {
       if (!isOpen || looking) return;
-      load(islands.load(desk.island.n, desk.island.free));
+      load(islands.load(desk.island.n, desk.island.free), visit.sun(desk.island));
       coach.open({ quiet: true });
     },
     /** On every frame of the screen. @param {number} dt seconds */
@@ -321,6 +354,7 @@ export function createGame({
       if (!isOpen) return;
       playTime.add(dt);
       desk.sun.step(dt);
+      visit.step(dt);
       follow.step();
       camera.step(dt);
       noises.step();
@@ -340,7 +374,7 @@ export function createGame({
     /** For the browser tests. */
     peek: () => ({
       island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
-      things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan),
+      things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
       screenOf: (x, y) => painter.toScreen(x, y),
       // For the films of the park that is only looked at.
       look: looking ? {

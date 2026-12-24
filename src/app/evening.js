@@ -51,13 +51,15 @@ export function createEvening(desk, { dayDone, onLimit }) {
     },
     /** @param {import('../contracts.js').DayKind} kind */
     letter(kind) {
-      const yesterday = packPark(desk.park.state);
+      // What the park of the game falls back on. A morning on the free island leaves it alone.
+      const before = desk.island.free ? {} : { yesterday: packPark(desk.park.state) };
       desk.park.morning(kind);
+      desk.audio.sfx('letter');
       desk.audio.sfx('morning');
       hide();
       desk.sun.restart();
       desk.view.changed();
-      desk.keep({ yesterday });
+      desk.keep(before);
       desk.building.close();
       desk.replan();
       const rest = dayDone();
