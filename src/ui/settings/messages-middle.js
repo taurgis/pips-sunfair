@@ -71,6 +71,10 @@ export default {
     dangerHelp: 'Uwaga: tego nie da się cofnąć.', soundHelp: 'Muzyka, efekty i odgłosy Pipa.',
     calmHelp: 'Bez podskoków, konfetti i kołysania.', readAloudHelp: 'Pokazuje lub ukrywa przyciski „Przeczytaj”.',
     leftHandHelp: 'Przenosi przyciski na drugą stronę ekranu.',
+    balloons: 'Baloniki',
+    balloonsHelp: 'Balonik pokazuje, czego brakuje zwierzakowi. Wył.: spokojne budowanie.',
+    newerSave: 'Są tu postępy z nowszej wersji gry i zostają zachowane. Zamknij grę i otwórz ją ponownie z internetem. Do '
+      + 'tego czasu nic nie jest zapisywane.',
   },
   tr: {
     title: 'Ayarlar', back: 'Geri', language: 'Dil', chosen: 'Seçili',
@@ -139,6 +143,10 @@ export default {
     dangerHelp: 'Dikkat: bu geri alınamaz.', soundHelp: 'Müzik, efektler ve Pip’in sesleri.',
     calmHelp: 'Zıplama, konfeti ve sallanma olmaz.', readAloudHelp: '“Bana oku” düğmelerini gösterir ya da gizler.',
     leftHandHelp: 'Düğmeleri ekranın öbür tarafına taşır.',
+    balloons: 'Balonlar',
+    balloonsHelp: 'Balon, bir hayvanın neye ihtiyacı olduğunu gösterir. Kapalı: huzurla inşa et.',
+    newerSave: 'Burada oyunun daha yeni bir sürümünden ilerleme var ve korunuyor. Oyunu kapatıp internetle yeniden açın. O '
+      + 'zamana kadar hiçbir şey kaydedilmez.',
   },
   id: {
     title: 'Pengaturan', back: 'Kembali', language: 'Bahasa', chosen: 'Dipilih',
@@ -209,6 +217,10 @@ export default {
     calmHelp: 'Tanpa lompatan, konfeti, atau goyangan.',
     readAloudHelp: 'Menampilkan atau menyembunyikan tombol “Bacakan”.',
     leftHandHelp: 'Memindahkan tombol ke sisi lain layar.',
+    balloons: 'Balon',
+    balloonsHelp: 'Balon menunjukkan apa yang kurang bagi seekor hewan. Mati: membangun dengan tenang.',
+    newerSave: 'Di sini ada progres dari versi game yang lebih baru, dan itu tetap disimpan. Tutup game lalu buka lagi dengan '
+      + 'internet. Sampai saat itu tidak ada yang disimpan.',
   },
   ru: {
     title: 'Настройки', back: 'Назад', language: 'Язык', chosen: 'Выбран',
@@ -281,6 +293,10 @@ export default {
     calmHelp: 'Без прыжков, конфетти и покачиваний.',
     readAloudHelp: 'Показывает или скрывает кнопки «Прочитай мне».',
     leftHandHelp: 'Переносит кнопки на другую сторону экрана.',
+    balloons: 'Шарики',
+    balloonsHelp: 'Шарик показывает, чего не хватает зверьку. Выкл.: можно спокойно строить.',
+    newerSave: 'Здесь есть прогресс из более новой версии игры, и он сохраняется. Закройте игру и откройте её снова с '
+      + 'интернетом. До тех пор ничего не сохраняется.',
   },
   ar: {
     title: 'الإعدادات', back: 'رجوع', language: 'اللغة', chosen: 'مختارة',
@@ -352,5 +368,8 @@ export default {
     danger: 'منطقة الخطر', dangerHelp: 'تنبيه: لا يمكن التراجع عن هذا.', soundHelp: 'الموسيقى والمؤثرات وأصوات بيب.',
     calmHelp: 'بلا قفزات أو قصاصات ملوّنة أو تمايل.', readAloudHelp: 'يُظهر أزرار «اقرأ لي» أو يخفيها.',
     leftHandHelp: 'ينقل الأزرار إلى الجهة الأخرى من الشاشة.',
+    balloons: 'البالونات',
+    balloonsHelp: 'يُظهر البالون ما ينقص أحد الحيوانات. متوقف: ابنِ بهدوء.',
+    newerSave: 'يوجد هنا تقدّم من إصدار أحدث من اللعبة، وهو محفوظ كما هو. أغلق اللعبة وافتحها من جديد مع الإنترنت. لن يُحفظ شيء حتى ذلك الحين.',
   },
 };

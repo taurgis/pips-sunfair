@@ -5,7 +5,7 @@ import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
 import { setUp } from './harness.js';
 
 const reachable = (ui) => ui.all().map((node) => node.getAttribute('data-key')).filter(Boolean);
-const FIRST_PAGE = ['sound', 'readAloud', 'volume', 'calm', 'leftHanded', 'language', 'grownups'];
+const FIRST_PAGE = ['sound', 'readAloud', 'volume', 'calm', 'leftHanded', 'balloons', 'language', 'grownups'];
 
 test('the crash switch cannot be reached without the sum', async () => {
   const ui = setUp();

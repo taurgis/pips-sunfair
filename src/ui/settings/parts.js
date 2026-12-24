@@ -3,6 +3,9 @@
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 
+/** A drawing by its name, or one that the caller made itself. */
+const drawn = (drawing) => (typeof drawing === 'string' ? icon(drawing, 'settings') : drawing);
+
 /**
  * A button. `key` names it, so that the focus stays on it when the screen is
  * drawn again. It shows `text`, or `children` in its place.
@@ -23,7 +26,7 @@ export function button({ key, text, onClick, className = '', children = null, ..
  * An on/off tile with a drawing: the word On or Off says the state, not only
  * the colour.
  *
- * @param {{ key: string, drawing: import('../base/icons.js').IconName, label: string, on: boolean, state: string,
+ * @param {{ key: string, drawing: import('../base/icons.js').IconName|SVGElement, label: string, on: boolean, state: string,
  *           onToggle(): void, fixed?: boolean }} options `fixed` cannot be changed here
  */
 export function toggle({ key, drawing, label, on, state, onToggle, fixed = false }) {
@@ -34,7 +37,7 @@ export function toggle({ key, drawing, label, on, state, onToggle, fixed = false
     'aria-checked': String(on),
     onClick: onToggle,
     children: [
-      icon(drawing, 'settings'),
+      drawn(drawing),
       el('span', { class: 'settings-toggle-label', text: label }),
       el('span', { class: 'settings-pill', text: state }),
     ],
@@ -82,7 +85,7 @@ export function switchRow({ key, drawing, label, on, state, onToggle, fixed = fa
     ...(does ? { 'aria-describedby': id } : {}),
     onClick: onToggle,
     children: [
-      icon(drawing, 'settings'),
+      drawn(drawing),
       el('span', { class: 'settings-row-label' }, [
         el('span', { text: label }),
         ...about,

@@ -4,6 +4,10 @@
  */
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** An island that was not there yet: the same as `state.island()` starts one with. */
+export const NEW_ISLAND = Object.freeze({
+  park: '', yesterday: null, free: null, album: Object.freeze([]), help: Object.freeze({}), guests: Object.freeze({}), face: 0,
+});
 const NOTHING = Object.freeze({ seconds: 0, bonus: 0, days: 0, sinceBreak: 0 });
 
 /** Today's counters: what both tabs counted adds up. */
@@ -30,15 +34,30 @@ function mergeAlbum(base, ours, theirs) {
   return [...kept, ...ours.filter((photo) => !before.has(photo.id) && !there.has(photo.id))].slice(-30);
 }
 
-/** One of the three islands. The park of the tab that changed it stands. */
-function mergeIsland(base, ours, theirs) {
+/** Counts by name, such as the wishes that came true: each name that changed here lies on top. */
+function mergeCounts(base = {}, ours = {}, theirs = {}) {
+  const merged = { ...theirs };
+  for (const [name, value] of Object.entries(ours)) {
+    if (value !== base[name]) merged[name] = value;
+  }
+  return merged;
+}
+
+/**
+ * One of the three islands. Each field that changed here stands, also one that this version does not know;
+ * the photos of both stay.
+ */
+export function mergeIsland(base, ours, theirs) {
   if (same(ours, base)) return theirs;
-  if (!ours || !theirs || !base || same(theirs, base)) return ours;
+  if (!ours || !theirs || same(theirs, base)) return ours;
+  const from = base ?? NEW_ISLAND;
   const merged = { ...theirs };
   for (const [field, value] of Object.entries(ours)) {
-    if (!same(value, base[field])) merged[field] = value;
+    if (!same(value, from[field])) merged[field] = value;
   }
-  merged.album = mergeAlbum(base.album, ours.album, theirs.album);
+  merged.album = mergeAlbum(from.album, ours.album, theirs.album);
+  merged.help = mergeCounts(from.help, ours.help, theirs.help);
+  merged.guests = mergeCounts(from.guests, ours.guests, theirs.guests);
   return merged;
 }
 

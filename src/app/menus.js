@@ -2,7 +2,7 @@
 
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
-import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { exportSave, importSave, newerSave, resetProgress, storageWorks } from '../platform/store.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
@@ -31,6 +31,8 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
   /** A crash that no grown-up has been asked about yet. */
   let crashed = false;
   let leaveSettings = () => {};
+  /** The island that is played, or was until the start screen came back. */
+  let played = null;
 
   const prompts = screens.createPrompts({
     onLayer: back.push,
@@ -80,12 +82,18 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
     });
   }
 
+  /** A card that says so, with the way to more time behind the sum. */
+  function tired(island, free) {
+    prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(island, free) })) });
+  }
+
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
   function play(island, free) {
     if (limitReached(state().save)) {
-      prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(island, free) })) });
+      tired(island, free);
       return;
     }
+    played = { island, free };
     home.close();
     onPlay(island, free);
   }
@@ -125,6 +133,7 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
       return restored.status;
     },
     storageWorks,
+    newerSave,
     hasVoice: () => reader.hasVoice(),
     onVoices: (listener) => reader.onVoices(listener),
     onSfx: sfx,
@@ -146,7 +155,11 @@ export function createMenus({ root, back, reader, install, state, onPlay, playin
     openSettings,
     showHome() {
       home.open();
-      askAboutCrash();
+      // Back from a park with today's time used up, such as after the last day: say why it ended.
+      const left = played;
+      played = null;
+      if (left && limitReached(state().save)) tired(left.island, left.free);
+      else askAboutCrash();
     },
     /** A choice was applied, maybe one that the start screen shows. */
     applied() {

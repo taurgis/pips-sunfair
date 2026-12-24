@@ -6,7 +6,7 @@ import { installDom } from './fake-dom.js';
 
 export const freshSave = () => ({
   solved: [1, 2], muted: true, soundChosen: false, mix: { master: 1, music: 1, sfx: 0.8 },
-  locale: 'en', localeChosen: false, quality: 'auto', calm: null, readAloud: true, leftHanded: false,
+  locale: 'en', localeChosen: false, quality: 'auto', calm: null, readAloud: true, leftHanded: false, balloons: true,
   parental: { limitMin: 0, breakEvery: 0 }, playToday: { day: '', seconds: 0, bonus: 0, days: 0, sinceBreak: 0 },
   crashReports: false, crashPromptDismissed: false,
 });
@@ -39,7 +39,7 @@ export function typeSum(document, typed) {
 
 export function setUp({
   save = freshSave(), crash = true, locale = 'en', dom = {}, imports = true, stores = true, voice = true,
-  way = 'browser', offline = false, privacy = '',
+  way = 'browser', offline = false, privacy = '', newer = false,
 } = {}) {
   const document = installDom(dom);
   setLocale(locale);
@@ -60,6 +60,7 @@ export function setUp({
       return stores ? 'ok' : 'storage_failed';
     },
     storageWorks: () => stores,
+    newerSave: () => newer,
     hasVoice: () => app.voice,
     onVoices(listener) { voicesArrive = listener; },
     onSfx(name) { app.sounds.push(name); },

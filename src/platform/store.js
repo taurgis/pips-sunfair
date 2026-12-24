@@ -1,131 +1,29 @@
 /**
  * @file The save, kept in the browser under one key with a backup copy.
- * The only file that touches browser storage.
+ * The only file that touches `localStorage`.
  * The other Pip games live on the same origin: only the two keys below are ever
  * read or written, and storage is never cleared.
  *
- * A field that is not listed in `sanitize()` is not stored.
+ * What a save holds is in `save-shape.js`, how the parks of the photos are written small in `save-text.js`.
+ * A save that a newer version of the game wrote is never written over.
  */
 
-import { LOCALE_IDS } from '../i18n/index.js';
-import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
-import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
+import { ISLANDS, VERSION, isObject, sanitize } from './save-shape.js';
+import { packAlbums, unpackAlbums } from './save-text.js';
+
+export { ISLANDS, MOST_PHOTOS } from './save-shape.js';
 
 const KEY = 'pip-sunfair.v1';
 const BACKUP_KEY = 'pip-sunfair.v1.backup';
 /** In every copy, and part of its checksum: a copy of another Pip game is refused here, and ours there. */
 const GAME = 'pips-sunfair';
-/** Never raise it on its own: docs/architecture.md, "The save". */
-const VERSION = 1;
-export const ISLANDS = 3;
-export const MOST_PHOTOS = 30;
-/** Far above a full park (6 KB), so that a newer one is not cut off. */
-const LONGEST_PARK = 100_000;
-/** The name of an idea or a guest. Any such name is kept, also one of a newer version. */
-const NAME = /^[a-z][a-zA-Z0-9-]{0,23}$/;
-const HIGHEST_COUNT = 9;
+/** The most characters under the key: all Pip games share about 5 MB, and this one is stored twice. */
+const LONGEST_SAVE = 290_000;
 
 /** @typedef {import('../contracts.js').Save} Save */
 
 /** A save that could not be written, so that export still holds this visit's progress. */
 let unwritten = null;
-
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
-
-/** A park as `packPark` wrote it. It is never cut: half a park is none. */
-const parkText = (value) => (typeof value === 'string' && value !== '' && value.length <= LONGEST_PARK ? value : null);
-
-function mix(input) {
-  const raw = isObject(input) ? input : {};
-  const out = /** @type {Record<string, number>} */ ({});
-  for (const [name, fallback] of Object.entries(DEFAULT_VOLUMES)) {
-    out[name] = Number.isFinite(raw[name]) ? Math.max(0, Math.min(1, raw[name])) : fallback;
-  }
-  return out;
-}
-
-function parental(input) {
-  const raw = isObject(input) ? input : {};
-  return {
-    limitMin: LIMIT_CHOICES.includes(raw.limitMin) ? raw.limitMin : 0,
-    breakEvery: BREAK_CHOICES.includes(raw.breakEvery) ? raw.breakEvery : 0,
-  };
-}
-
-function playToday(input) {
-  const raw = isObject(input) ? input : {};
-  return {
-    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '',
-    seconds: count(raw.seconds, 86400),
-    bonus: count(raw.bonus, 1440),
-    days: count(raw.days, 9999),
-    sinceBreak: count(raw.sinceBreak, 9999),
-  };
-}
-
-function counts(input) {
-  const raw = isObject(input) ? input : {};
-  return Object.fromEntries(Object.entries(raw)
-    .filter(([name, times]) => NAME.test(name) && Number.isFinite(times))
-    .map(([name, times]) => [name, count(times, HIGHEST_COUNT)]));
-}
-
-function camera(input) {
-  const raw = isObject(input) ? input : {};
-  const number = (value, fallback) => (Number.isFinite(value) ? value : fallback);
-  return { x: number(raw.x, 32), y: number(raw.y, 32), zoom: number(raw.zoom, 0.5) };
-}
-
-/** A photo, or null when it could not lead back to its moment. */
-function photo(input) {
-  if (!isObject(input) || typeof input.id !== 'string' || !input.id || input.id.length > 40 || !parkText(input.park)) return null;
-  const out = { id: input.id, day: count(input.day, 99999), t: count(input.t, 1200), camera: camera(input.camera), park: input.park };
-  if (Number.isInteger(input.visitor) && input.visitor >= 0) out.visitor = input.visitor;
-  if (typeof input.guest === 'string' && NAME.test(input.guest)) out.guest = input.guest;
-  return out;
-}
-
-/** @returns {import('../contracts.js').IslandSave|null} null: this island is still empty */
-function island(input) {
-  if (!isObject(input) || !parkText(input.park)) return null;
-  const album = Array.isArray(input.album) ? input.album.map(photo).filter(Boolean) : [];
-  return {
-    park: input.park,
-    yesterday: parkText(input.yesterday),
-    free: parkText(input.free),
-    album: album.slice(-MOST_PHOTOS),
-    help: counts(input.help),
-    guests: counts(input.guests),
-    face: count(input.face, 99),
-  };
-}
-
-/** Any value in, a complete and safe save out. A bad field falls back on its own. @returns {Save} */
-function sanitize(input) {
-  const raw = isObject(input) ? input : {};
-  const islands = Array.isArray(raw.islands) ? raw.islands : [];
-  const chosen = raw.localeChosen === true && LOCALE_IDS.includes(raw.locale);
-  return {
-    version: VERSION,
-    islands: Array.from({ length: ISLANDS }, (_, n) => island(islands[n])),
-    last: count(raw.last, ISLANDS - 1),
-    muted: raw.soundChosen === true ? raw.muted === true : true,
-    soundChosen: raw.soundChosen === true,
-    mix: mix(raw.mix),
-    locale: chosen ? raw.locale : 'en',
-    localeChosen: chosen,
-    quality: QUALITY_CHOICES.includes(raw.quality) ? raw.quality : 'auto',
-    calm: typeof raw.calm === 'boolean' ? raw.calm : null,
-    readAloud: raw.readAloud !== false,
-    leftHanded: raw.leftHanded === true,
-    parental: parental(raw.parental),
-    playToday: playToday(raw.playToday),
-    crashReports: raw.crashReports === true,
-    crashPromptDismissed: raw.crashPromptDismissed === true,
-  };
-}
 
 /** FNV-1a. It notices a half-written or damaged save; it is not for security. */
 function checksum(text) {
@@ -139,22 +37,77 @@ function checksum(text) {
 
 const seal = (data) => checksum(`${GAME}:${JSON.stringify(data)}`);
 
+/** More than a photo takes: so many characters too many, so many photos go at a time. */
+const PHOTO_AT_MOST = 8000;
+
+/**
+ * Takes the oldest photos, each time of the island that has the most.
+ *
+ * @param {Save} save @param {number} many @returns {boolean} false when there was none left
+ */
+function dropPhotos(save, many) {
+  let dropped = false;
+  for (let n = 0; n < many; n += 1) {
+    const [fullest] = save.islands.filter((island) => island?.album.length)
+      .sort((a, b) => b.album.length - a.album.length);
+    if (!fullest) break;
+    fullest.album.shift();
+    dropped = true;
+  }
+  return dropped;
+}
+
+/** The last texts that were read or written: checking and unpacking 300 KB is not done twice. */
+const opened = new Map();
+
+/** @param {string} text @param {{ data: object|null, newer: boolean }} found */
+function remember(text, found) {
+  if (opened.size >= 3) opened.delete(opened.keys().next().value);
+  opened.set(text, found);
+}
+
 function envelope(save) {
-  const data = sanitize(save);
-  return JSON.stringify({ game: GAME, version: VERSION, checksum: seal(data), data });
+  const clean = sanitize(save);
+  for (;;) {
+    const data = packAlbums(clean);
+    const text = JSON.stringify({ game: GAME, version: VERSION, checksum: seal(data), data });
+    const over = text.length - LONGEST_SAVE;
+    // Only photos of parks with nothing in common get this far: the oldest go, the parks stay.
+    if (over <= 0 || !dropPhotos(clean, Math.ceil(over / PHOTO_AT_MOST))) {
+      remember(text, { data: clean, newer: false });
+      return text;
+    }
+  }
+}
+
+/** @returns {{ data: object|null, newer: boolean }} `data` is null when the text cannot be trusted */
+function open(text) {
+  const known = opened.get(text);
+  if (known) return known;
+  let found = { data: null, newer: false };
+  try {
+    const parsed = JSON.parse(text);
+    if (isObject(parsed) && parsed.game === GAME) {
+      if (parsed.version > VERSION) found = { data: null, newer: true };
+      else if (parsed.version === VERSION && isObject(parsed.data) && parsed.checksum === seal(parsed.data)) {
+        found = { data: unpackAlbums(parsed.data), newer: false };
+      }
+    }
+  } catch {
+    // Half a text, or no text of ours.
+  }
+  remember(text, found);
+  return found;
 }
 
 /** @returns {Save|null} null when the text cannot be trusted. */
 function parse(text) {
   if (typeof text !== 'string' || text === '') return null;
-  try {
-    const parsed = JSON.parse(text);
-    if (!isObject(parsed) || parsed.game !== GAME || parsed.version !== VERSION || !isObject(parsed.data)) return null;
-    return parsed.checksum === seal(parsed.data) ? sanitize(parsed.data) : null;
-  } catch {
-    return null;
-  }
+  const { data } = open(text);
+  return data ? sanitize(data) : null;
 }
+
+const isNewer = (text) => typeof text === 'string' && text !== '' && open(text).newer;
 
 function read(key) {
   try {
@@ -180,6 +133,9 @@ export function readStored() {
   return { text, save: parse(text) };
 }
 
+/** A newer version of the game saved here, so this one only reads. */
+export const newerSave = () => isNewer(read(KEY));
+
 /** Call `onWrite` when another tab may have stored a save. */
 export function watchStore(onWrite) {
   window.addEventListener('storage', (event) => {
@@ -195,12 +151,16 @@ export function watchStore(onWrite) {
  * The previous save becomes the backup, but only when it is sound, so a damaged
  * save never replaces a good backup.
  *
- * @returns {boolean} false when the browser would not store it
+ * @returns {boolean} false when it was not stored: the browser would not, or a newer save is there
  */
 export function saveStore(save) {
   const text = envelope(save);
   try {
     const previous = window.localStorage.getItem(KEY);
+    if (isNewer(previous)) {
+      unwritten = save;
+      return false;
+    }
     if (parse(previous)) {
       try {
         window.localStorage.setItem(BACKUP_KEY, previous);
@@ -218,13 +178,13 @@ export function saveStore(save) {
 }
 
 /**
- * False when this browser does not keep the progress: the last write failed, or
- * a write fails now. The write puts back what is there, so it changes nothing.
- * With no save under the key it stores what `loadStore()` gives: an empty one
- * there would hide the backup.
+ * False when this browser does not keep the progress: the last write failed, a
+ * write fails now, or a newer save is in the way. The write puts back what is
+ * there, so it changes nothing. With no save under the key it stores what
+ * `loadStore()` gives: an empty one there would hide the backup.
  */
 export function storageWorks() {
-  if (unwritten) return false;
+  if (unwritten || newerSave()) return false;
   try {
     window.localStorage.setItem(KEY, window.localStorage.getItem(KEY) ?? envelope(loadStore()));
     return true;
@@ -243,7 +203,7 @@ export function exportSave(save = unwritten ?? loadStore()) {
  *
  * @returns {{ status: 'ok', save: Save } | { status: 'invalid'|'storage_failed' }}
  *   `invalid`: the text is not a copy of this game. `storage_failed`: it is, but
- *   the browser would not store it, so nothing changes
+ *   it could not be stored, so nothing changes
  */
 export function importSave(text) {
   const imported = parse(text);
@@ -261,4 +221,17 @@ export function resetProgress(save) {
   const next = { ...save, islands: Array(ISLANDS).fill(null), last: 0 };
   saveStore(next);
   return next;
+}
+
+/**
+ * The photos that the save or its backup still names, so that no other picture has to be kept.
+ *
+ * @returns {Set<string>|null} null when the save cannot be read: then nothing may be thrown away
+ */
+export function photoIds() {
+  const current = parse(read(KEY));
+  if (!current) return null;
+  const saves = [current, parse(read(BACKUP_KEY))];
+  return new Set(saves.flatMap((save) => (save ? save.islands : []))
+    .flatMap((island) => island?.album.map((photo) => photo.id) ?? []));
 }

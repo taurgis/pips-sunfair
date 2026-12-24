@@ -136,3 +136,42 @@ test('a text that cannot be trusted is not taken over', () => {
   assert.equal(importSave(backup).status, 'ok');
   assert.equal(saveStore(here.state.save), true);
 });
+
+const snapshot = (id) => ({ id, day: 1, t: 1, camera: { x: 1, y: 1, zoom: 1 }, park: 'p' });
+const album = () => loadStore().islands[0].album.map((photo) => photo.id);
+
+test('a photo taken in another tab of the same island is not lost, also before that tab is heard', () => {
+  installBrowser();
+  const here = openTab();
+  here.state.island(0, { park: 'a' });
+  const there = openTab();
+  there.state.island(0, { album: [snapshot('there')] });
+  here.state.island(0, { park: 'b', album: [snapshot('here')] });
+  assert.deepEqual(album(), ['there', 'here']);
+  assert.equal(loadStore().islands[0].park, 'b');
+  assert.ok(here.seen.takenOver > 0, 'the screens are told');
+});
+
+test('a tab that only looked takes the other tab\u2019s park and writes nothing over it', () => {
+  installBrowser();
+  const here = openTab();
+  here.state.island(0, { park: 'a' });
+  const there = openTab();
+  there.state.island(0, { park: 'built there' });
+  here.state.island(0, { park: 'a' });
+  assert.equal(loadStore().islands[0].park, 'built there');
+});
+
+test('a park goes through two tabs and a backup byte for byte, whatever it holds', () => {
+  const browser = installBrowser();
+  const park = '{"theme":"winter","themes":{"meadow":"feast"},"since":4,"kept":["~;sled","~0:9;"]}';
+  const here = openTab();
+  const there = openTab();
+  here.state.island(0, { park });
+  tellTab(browser);
+  there.state.island(1, { park: 'other' });
+  tellTab(browser);
+  assert.equal(loadStore().islands[0].park, park);
+  browser.storage.setItem('pip-sunfair.v1', 'half');
+  assert.equal(loadStore().islands[0].park, park, 'from the backup');
+});

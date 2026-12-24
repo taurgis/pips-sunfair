@@ -73,6 +73,19 @@ test('a used-up day gives the card about resting instead of the park', () => {
   assert.deepEqual(seen.played, []);
 });
 
+test('back from a park with the time used up, the card says why; the start screen alone does not', () => {
+  const { menus, home, seen, state } = setUp({ parental: { limitMin: 15 }, soundChosen: true });
+  home().onPlay(0, false);
+  menus.showHome();
+  assert.equal(seen.tired, 0, 'there is still time');
+  home().onPlay(0, false);
+  state.keep({ playToday: { ...today({}, new Date()), seconds: 20 * 60 } });
+  menus.showHome();
+  assert.equal(seen.tired, 1);
+  menus.showHome();
+  assert.equal(seen.tired, 1, 'said once');
+});
+
 test('starting again in the settings stores the empty islands and tells the game', () => {
   const { settings, seen, state } = setUp({ islands: [{ park: 'p' }, null, null] });
   settings().onReset();

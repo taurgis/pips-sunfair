@@ -93,6 +93,10 @@ export default {
     dangerHelp: 'Pas op: dit kan niet ongedaan worden gemaakt.', soundHelp: 'Muziek, effecten en Pips geluidjes.',
     calmHelp: 'Geen sprongetjes, confetti of gewiebel.', readAloudHelp: 'Toont of verbergt de knoppen “Lees voor”.',
     leftHandHelp: 'Zet de knoppen aan de andere kant van het scherm.',
+    balloons: 'Ballonnen',
+    balloonsHelp: 'Een ballon wijst wat een dier mist. Uit: gewoon rustig bouwen.',
+    newerSave: 'Hier staat voortgang van een nieuwere versie van het spel, en die blijft staan. Sluit het spel en open het '
+      + 'opnieuw, met internet. Tot dan wordt niets bewaard.',
   },
   en: {
     title: 'Settings',
@@ -180,6 +184,10 @@ export default {
     dangerHelp: 'Careful: this cannot be undone.', soundHelp: 'Music, effects and Pip’s chirps.',
     calmHelp: 'No hopping, confetti or swaying.', readAloudHelp: 'Shows or hides the “Read to me” buttons.',
     leftHandHelp: 'Moves the buttons to the other side of the screen.',
+    balloons: 'Balloons',
+    balloonsHelp: 'A balloon shows what an animal is missing. Off: just build in peace.',
+    newerSave: 'There is progress from a newer version of the game here, and it stays. Close the game and open it again, with '
+      + 'internet. Until then nothing is saved.',
   },
   ...west,
   ...middle,

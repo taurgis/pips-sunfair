@@ -42,3 +42,23 @@ test('a break reminder given here starts the count again', () => {
   assert.equal(mergeSaves(at(2, 2), at(0, 3), at(2, 4)).playToday.sinceBreak, 0);
   assert.equal(mergeSaves(at(2, 2), at(0, 3), at(2, 4)).playToday.days, 5);
 });
+
+test('counts are merged name by name, and what a later version added comes through', () => {
+  const at = (more) => save({ islands: [island('a', more), null, null] });
+  const base = at({ help: { sun: 2, ride: 1 }, guests: { mole: 1 } });
+  const ours = at({ help: { sun: 1, ride: 1 }, guests: { mole: 1 }, themes: { meadow: 'winter' } });
+  const theirs = at({ help: { sun: 2, ride: 2 }, guests: { mole: 1, mouse: 1 }, visits: 3 });
+  const merged = mergeSaves(base, { ...ours, seasons: 1 }, { ...theirs, feasts: 2 });
+  assert.deepEqual(merged.islands[0].help, { sun: 1, ride: 2 });
+  assert.deepEqual(merged.islands[0].guests, { mole: 1, mouse: 1 });
+  assert.deepEqual([merged.islands[0].themes, merged.islands[0].visits], [{ meadow: 'winter' }, 3]);
+  assert.deepEqual([merged.seasons, merged.feasts], [1, 2]);
+});
+
+test('both tabs began the same empty island: the photos of both stay', () => {
+  const ours = save({ islands: [island('mine', { album: photos('1') }), null, null] });
+  const theirs = save({ islands: [island('theirs', { free: 'f', album: photos('2') }), null, null] });
+  const merged = mergeSaves(save(), ours, theirs).islands[0];
+  assert.deepEqual([merged.park, merged.free], ['mine', 'f']);
+  assert.deepEqual(merged.album.map((photo) => photo.id), ['2', '1']);
+});

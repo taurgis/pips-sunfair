@@ -9,7 +9,7 @@ import { LOCALES } from '../../i18n/locale-list.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { endonym } from './language.js';
-import { button, toggle } from './parts.js';
+import { button, switchRow, toggle } from './parts.js';
 import { childSwitches } from './switches.js';
 
 /**
@@ -61,6 +61,7 @@ export function childView(screen) {
     ]),
     group('comfort', t('settings.comfortGroup'), [
       el('div', { class: 'settings-grid' }, [tile('calm'), tile('leftHanded')]),
+      switchRow(switches.balloons),
     ]),
     row({
       key: 'language',

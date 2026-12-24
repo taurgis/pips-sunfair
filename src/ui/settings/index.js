@@ -67,6 +67,7 @@ export function createSettings(_root, callbacks) {
     exportSave: () => callbacks.onExport(),
     importSave: (text) => callbacks.onImport(text),
     storageWorks: () => callbacks.storageWorks(),
+    newerSave: () => callbacks.newerSave?.() ?? false,
     reset: () => callbacks.onReset(),
     extraTime() {
       callbacks.onExtraTime();

@@ -4,9 +4,10 @@
  * Another tab may store it too: its save is taken over, never written over.
  */
 
-import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
+import { tidyPictures } from '../platform/pictures.js';
+import { loadStore, photoIds, readStored, saveStore, watchStore } from '../platform/store.js';
 import { connectCrashReports } from './crash.js';
-import { mergeSaves } from './merge-saves.js';
+import { NEW_ISLAND, mergeIsland, mergeSaves } from './merge-saves.js';
 import { applyPreferences } from './preferences.js';
 
 /**
@@ -74,22 +75,29 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
   watchStore(() => {
     if (catchUp()) takeOver();
   });
+  // Pictures that no photo names any more are thrown away, once a visit.
+  tidyPictures(photoIds);
 
   return {
     get save() { return save; },
     apply,
     change,
     /**
-     * Store the park of an island and what goes with it. Another tab's other islands are kept.
+     * Store the park of an island and what goes with it. What another tab stored meanwhile is kept: its
+     * other islands, and of this one its photos and whatever was not changed here.
      *
      * @param {number} n which of the three
      * @param {Partial<import('../contracts.js').IslandSave>} patch a new island needs `park`
      */
     island(n, patch) {
-      if (catchUp()) takeOver();
-      const fresh = { park: '', yesterday: null, free: null, album: [], help: {}, guests: {}, face: 0 };
-      const islands = save.islands.map((island, i) => (i === n ? { ...fresh, ...island, ...patch } : island));
-      change({ islands, last: n });
+      const before = save.islands[n];
+      const tookOver = catchUp();
+      if (tookOver) takeOver();
+      const now = save.islands[n];
+      const changed = tookOver && now
+        ? mergeIsland(before, { ...NEW_ISLAND, ...before, ...patch }, now)
+        : { ...NEW_ISLAND, ...now, ...patch };
+      change({ islands: save.islands.map((island, i) => (i === n ? changed : island)), last: n });
     },
     /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
     keep(patch) {

@@ -8,7 +8,7 @@ import { freshSave, setUp } from './harness.js';
 test('every setting survives a reload', () => {
   const ui = setUp();
   ui.settings.open('settings');
-  for (const key of ['sound', 'calm', 'readAloud', 'leftHanded', 'language']) ui.press(key);
+  for (const key of ['sound', 'calm', 'readAloud', 'leftHanded', 'balloons', 'language']) ui.press(key);
   ui.press('lang-de');
   ui.press('volume');
   const music = ui.find('vol-music');
@@ -26,7 +26,7 @@ test('every setting survives a reload', () => {
   saveStore(ui.app.save);
   const next = loadStore();
   const chosen = {
-    muted: false, soundChosen: true, calm: true, readAloud: false, leftHanded: true,
+    muted: false, soundChosen: true, calm: true, readAloud: false, leftHanded: true, balloons: false,
     locale: 'de', localeChosen: true, quality: 'middle', crashReports: true, crashPromptDismissed: true,
     mix: { master: 1, music: 0.4, sfx: 0.8 },
     parental: { limitMin: 45, breakEvery: 3 },

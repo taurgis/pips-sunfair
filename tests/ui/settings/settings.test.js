@@ -5,7 +5,7 @@ import { LOCALE_IDS } from '../../../src/i18n/locale-list.js';
 import { localDay } from '../../../src/shared/play-time.js';
 import { freshSave, setUp } from './harness.js';
 
-test('the four switches change the save at once and show it in a word', () => {
+test('the five switches change the save at once and show it in a word', () => {
   const ui = setUp();
   ui.settings.open('settings');
   const expected = {
@@ -13,6 +13,7 @@ test('the four switches change the save at once and show it in a word', () => {
     calm: { calm: true },
     readAloud: { readAloud: false },
     leftHanded: { leftHanded: true },
+    balloons: { balloons: false },
   };
   for (const [key, patch] of Object.entries(expected)) {
     const before = ui.find(key).getAttribute('aria-checked');
@@ -184,12 +185,12 @@ test('the corner has five parts, one open at a time', async () => {
   assert.deepEqual(chosen(), ['tab-time']);
 });
 
-test('accessibility holds the same four switches, each with what it does', () => {
+test('accessibility holds the same five switches, each with what it does', () => {
   const ui = setUp({ voice: false });
   ui.settings.open('settings');
   ui.enterCorner('access');
   const switches = ui.all().filter((node) => node.getAttribute('role') === 'switch');
-  assert.deepEqual(switches.map((node) => node.getAttribute('data-key')), ['sound', 'readAloud', 'calm', 'leftHanded']);
+  assert.deepEqual(switches.map((node) => node.getAttribute('data-key')), ['sound', 'readAloud', 'calm', 'leftHanded', 'balloons']);
   assert.match(ui.text(), /no voice for this language/);
   assert.ok(ui.find('readAloud').disabled);
   ui.press('leftHanded');
@@ -299,4 +300,13 @@ test('installed: no steps, only that it plays without internet once it does', ()
   ui.installChanged();
   assert.match(ui.text(), /App on this device .*Ready to play offline/);
   assert.equal(ui.find('install'), null);
+});
+
+test('saves say when a newer version of the game is in the way', () => {
+  const ui = setUp({ stores: false, newer: true });
+  ui.settings.open('settings');
+  ui.enterCorner();
+  ui.press('tab-saves');
+  const warning = ui.all().find((node) => node.className === 'settings-warning');
+  assert.match(warning.textContent, /newer version/);
 });

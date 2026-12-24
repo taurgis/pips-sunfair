@@ -155,10 +155,11 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 
 **The save.** Key `pip-sunfair.v1`, with `pip-sunfair.v1.backup`. The types are in `contracts/screens.js`.
 - **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved. What a version does not know is kept and written back.
-- **All Pip games share about 5 MB** on `taurgis.github.io`. The whole save of this game stays under 300 KB, with a test.
-- **Photos** (320 by 240) lie in IndexedDB, in `platform/pictures.js`. A photo without its picture still leads to its moment.
-- One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow.
-- A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
+- **All Pip games share about 5 MB** on `taurgis.github.io`. The whole save of this game stays under 300 KB, with a test. Ninety photos each with their park would take 540 KB, so in the stored text the park of a photo is what it shares with the one before it (`platform/save-text.js`). Only parks with nothing in common can still pass the limit; then the oldest photos go, never a park.
+- **Photos** (320 by 240) lie in IndexedDB, in `platform/pictures.js`. A photo without its picture still leads to its moment. Without a database the picture is kept for the visit. Pictures that neither the save nor its backup names are thrown away at the next start.
+- One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow. A save with a higher `version` is never written over, and the grown-ups corner says so.
+- **A field that a version does not know is kept** and written back, at every level of the save (`platform/save-shape.js`), so a tab with an older version never throws away what a newer one added.
+- A new field gets a line in `sanitize()` (`platform/save-shape.js`) and a test. `merge-saves.js` and `resetProgress()` take any field as it is; add a line there only when both tabs' values have to be put together, or when starting again has to clear it.
 
 ## 7. Folders and import rules
 

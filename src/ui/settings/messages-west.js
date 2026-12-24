@@ -67,6 +67,10 @@ export default {
     dangerHelp: 'Vorsicht: Das lässt sich nicht rückgängig machen.', soundHelp: 'Musik, Effekte und Pips Piepsen.',
     calmHelp: 'Kein Hüpfen, Konfetti oder Schaukeln.', readAloudHelp: 'Zeigt oder versteckt die „Vorlesen“-Tasten.',
     leftHandHelp: 'Legt die Knöpfe auf die andere Seite des Bildschirms.',
+    balloons: 'Ballons',
+    balloonsHelp: 'Ein Ballon zeigt, was einem Tier fehlt. Aus: einfach in Ruhe bauen.',
+    newerSave: 'Hier liegt ein Spielstand einer neueren Version des Spiels, und er bleibt erhalten. Schließe das Spiel und '
+      + 'öffne es erneut mit Internet. Bis dahin wird nichts gespeichert.',
   },
   fr: {
     title: 'Réglages', back: 'Retour', language: 'Langue', chosen: 'Choisie',
@@ -138,6 +142,10 @@ export default {
     calmHelp: 'Ni sauts, ni confettis, ni balancements.',
     readAloudHelp: 'Affiche ou masque les boutons « Lis-moi ».',
     leftHandHelp: 'Place les boutons de l’autre côté de l’écran.',
+    balloons: 'Ballons',
+    balloonsHelp: 'Un ballon montre ce qui manque à un animal. Non : on construit tranquillement.',
+    newerSave: 'Il y a ici une progression d’une version plus récente du jeu, et elle est conservée. Fermez le jeu et '
+      + 'rouvrez-le avec internet. D’ici là, rien n’est enregistré.',
   },
   es: {
     title: 'Ajustes', back: 'Atrás', language: 'Idioma', chosen: 'Elegido',
@@ -206,6 +214,10 @@ export default {
     dangerHelp: 'Cuidado: esto no se puede deshacer.', soundHelp: 'La música, los efectos y los ruiditos de Pip.',
     calmHelp: 'Sin saltitos, confeti ni balanceos.', readAloudHelp: 'Muestra u oculta los botones “Léemelo”.',
     leftHandHelp: 'Pone los botones al otro lado de la pantalla.',
+    balloons: 'Globos',
+    balloonsHelp: 'Un globo muestra lo que le falta a un animal. No: a construir con calma.',
+    newerSave: 'Aquí hay progreso de una versión más nueva del juego, y se conserva. Cierra el juego y ábrelo otra vez con '
+      + 'internet. Hasta entonces no se guarda nada.',
   },
   pt: {
     title: 'Ajustes', back: 'Voltar', language: 'Idioma', chosen: 'Escolhido',
@@ -274,6 +286,9 @@ export default {
     dangerHelp: 'Cuidado: isto não pode ser desfeito.', soundHelp: 'A música, os efeitos e os barulhinhos do Pip.',
     calmHelp: 'Sem pulinhos, confete nem balanço.', readAloudHelp: 'Mostra ou esconde os botões “Ler para mim”.',
     leftHandHelp: 'Muda os botões para o outro lado da tela.',
+    balloons: 'Balões',
+    balloonsHelp: 'Um balão mostra o que falta a um animal. Não: é só construir com calma.',
+    newerSave: 'Há aqui um progresso de uma versão mais nova do jogo, e ele é mantido. Feche o jogo e abra de novo com internet. Até lá, nada é salvo.',
   },
   it: {
     title: 'Impostazioni', back: 'Indietro', language: 'Lingua', chosen: 'Scelta',
@@ -344,5 +359,9 @@ export default {
     calmHelp: 'Niente saltelli, coriandoli o dondolii.',
     readAloudHelp: 'Mostra o nasconde i pulsanti «Leggimelo».',
     leftHandHelp: 'Sposta i pulsanti dall’altro lato dello schermo.',
+    balloons: 'Palloncini',
+    balloonsHelp: 'Un palloncino mostra che cosa manca a un animale. No: si costruisce in pace.',
+    newerSave: 'Qui ci sono progressi di una versione più nuova del gioco, e restano. Chiudi il gioco e riaprilo con '
+      + 'internet. Fino ad allora non viene salvato nulla.',
   },
 };

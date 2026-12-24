@@ -5,12 +5,13 @@ import { el } from '../base/dom.js';
 import { button, help, subheading } from './parts.js';
 
 /**
- * @param {{ storageWorks(): boolean, open(view: string): void, openReset(): void }} screen
+ * @param {{ storageWorks(): boolean, newerSave(): boolean, open(view: string): void, openReset(): void }} screen
  */
 export function savesPart(screen) {
+  const warning = screen.newerSave() ? 'settings.newerSave' : 'settings.storageSessionOnly';
   return [
     ...(screen.storageWorks() ? [] : [
-      el('p', { class: 'settings-warning', role: 'status', text: t('settings.storageSessionOnly') }),
+      el('p', { class: 'settings-warning', role: 'status', text: t(warning) }),
     ]),
     help(t('settings.savesHelp')),
     button({ key: 'backup', text: t('settings.backup'), onClick: () => screen.open('backup') }),
