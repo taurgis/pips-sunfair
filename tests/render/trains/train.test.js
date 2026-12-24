@@ -12,7 +12,7 @@ import { addTrain, createPartList, crossingTimes, seatOf } from '../../../src/re
 import { createKinds } from '../../../src/render/themes/kinds.js';
 import { createWorn } from '../../../src/render/themes/worn.js';
 import { gatesOf, layRails } from '../../../src/render/trains/track.js';
-import { createTris } from '../../../src/render/trains/tris.js';
+import { createTris } from '../../../src/render/gl/tris.js';
 import { RAIL } from '../../../src/render/trains/way.js';
 import { partOnly } from '../../helpers/part.mjs';
 

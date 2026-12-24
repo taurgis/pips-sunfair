@@ -132,8 +132,16 @@ export function pointAt(track, s) {
  * the ride stands still. `rise`: how much the car climbs for a tile; `bank`: how much it leans.
  */
 export function trainAt(track, k) {
+  const front = frontAt(track, k);
+  return Array.from({ length: CARS }, (_, i) => pointAt(track, front - i * CAR_GAP));
+}
+
+/** How far along the track the first car is at `k` of a round (as in `trainAt`). */
+export function frontAt(track, k) {
   const moving = (track.data.round - WAIT - HOME) * TICK;
   const gone = k < 0 ? 0 : clamp((k * track.data.round - WAIT) * TICK, 0, moving);
-  const middle = middleAt(track, gone / moving * track.seconds);
-  return Array.from({ length: CARS }, (_, i) => pointAt(track, middle + MIDDLE - i * CAR_GAP));
+  return frontAfter(track, gone / moving);
 }
+
+/** How far along the track the first car is after the share `u`, 0 to 1, of the time that the train is under way. */
+export const frontAfter = (track, u) => middleAt(track, clamp(u, 0, 1) * track.seconds) + MIDDLE;

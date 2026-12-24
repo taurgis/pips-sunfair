@@ -15,7 +15,7 @@ const AHEAD = 0.05;
  * the round, not through the whole ride: a sun that is dragged to any moment has little to measure then.
  */
 const EARLY = 4;
-const LATE = 24;
+const LATE = 40;
 /** Less than this between now and a moment later is standing. */
 const STILL = 0.002;
 

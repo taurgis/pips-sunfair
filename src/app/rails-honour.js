@@ -22,14 +22,18 @@ const WHISTLE = 600;
 /** While a finger draws, the sun waits this much longer, in ms. */
 const LATER = 500;
 
-/** The middle of these rails in the flat picture, and how close the view may be so that all of them are in it. */
+/**
+ * The middle of these rails in the flat picture, and how close the view may be so that all of them are in it. Rails
+ * with heights of their own (a coaster's) count with those.
+ */
 export function viewOf({ line }, width, height, zoom) {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let k = 0; k <= line.n; k++) {
-    const [x, y] = toPixel(line.x[k], line.y[k]);
+    const i = k % line.x.length;
+    const [x, y] = toPixel(line.x[i], line.y[i]);
     left = Math.min(left, x);
     right = Math.max(right, x);
-    top = Math.min(top, y - TALL * HEIGHT_PX);
+    top = Math.min(top, y - (line.h ? line.h[i] + 1 : TALL) * HEIGHT_PX);
     bottom = Math.max(bottom, y);
   }
   const fits = Math.min((width - 2 * SIDE) / Math.max(1, right - left), (height - 2 * BARS) / Math.max(1, bottom - top));
@@ -96,14 +100,17 @@ export function createHonour(desk, { close, busy }) {
 
   return {
     see,
-    /** @param {import('../contracts.js').Train} train the one that was just laid */
-    show(train) {
+    /**
+     * @param {{ id: number }} made the train or coaster that was just laid
+     * @param {{ rails?: any, sound?: any }} [how] `rails`: where it lies, for a coaster; `sound`: as it sets off
+     */
+    show(made, { rails = readTrain(/** @type {any} */ (made), desk.park.state.paths), sound = 'train-whistle' } = {}) {
       drop();
       close();
-      const seconds = desk.view.lap?.(train.id) ?? 0;
+      const seconds = desk.view.lap?.(made.id) ?? 0;
       if (!seconds) return;
-      see(readTrain(train, desk.park.state.paths));
-      whistle = window.setTimeout(() => desk.audio.sfx('train-whistle'), WHISTLE);
+      see(rails);
+      if (sound) whistle = window.setTimeout(() => desk.audio.sfx(sound), WHISTLE);
       if (desk.sun.running) {
         desk.sun.run(false);
         owed = desk.t;

@@ -21,12 +21,12 @@ export { standingWild } from './wild.js';
 /** @typedef {import('../../contracts.js').Ask} Ask */
 
 const HOW = {
-  ride: build.ride, thing: build.thing, track: build.track, move: edit.move, remove: edit.remove,
+  ride: build.ride, thing: build.thing, move: edit.move, remove: edit.remove,
   path: edit.path, unpath: edit.unpath, paint: edit.paint, theme: edit.theme, open: edit.open,
 };
 
 /** What takes long is worked out in small steps (`Park.trying`). */
-const STEPPED = { train: rails.draw, stop: rails.pull };
+const STEPPED = { train: rails.draw, stop: rails.pull, track: build.drawTrack };
 
 function atOnce(steps) {
   for (;;) {
@@ -77,7 +77,7 @@ export function createPark(start) {
   /** Works out an answer on a copy of the state. */
   function tried(what, at) {
     const draft = draftOf(state);
-    if (STEPPED[what.do]) return { draft, answer: atOnce(STEPPED[what.do]({ draft, world }, what, at)) };
+    if (STEPPED[what.do]) return { draft, answer: atOnce(STEPPED[what.do]({ draft, world, park }, what, at)) };
     const answer = HOW[what.do] ? HOW[what.do]({ draft, world, park }, what, at) : build.no('no-room');
     return { draft, answer };
   }
@@ -122,7 +122,7 @@ export function createPark(start) {
     },
     *trying(what) {
       if (!STEPPED[what.do]) return park.can(what);
-      return told(yield* STEPPED[what.do]({ draft: draftOf(state), world }, what, 1200));
+      return told(yield* STEPPED[what.do]({ draft: draftOf(state), world, park }, what, 1200));
     },
     undo() {
       const step = history.pop();

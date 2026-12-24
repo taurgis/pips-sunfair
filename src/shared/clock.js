@@ -11,3 +11,6 @@ export const clampTick = (t) => Math.max(0, Math.min(DAY_TICKS, t));
 export const hourOf = (t) => FIRST_HOUR + t / TICKS_PER_HOUR;
 export const tickOf = (hour) => clampTick((hour - FIRST_HOUR) * TICKS_PER_HOUR);
 export const isEvening = (t) => t >= DAY_TICKS;
+
+/** The tick at which something goes; what stays to the end of the day (tick 1200) never does. */
+export const lasting = (to) => ((to ?? DAY_TICKS) >= DAY_TICKS ? DAY_TICKS + 1 : to);

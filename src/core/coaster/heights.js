@@ -1,12 +1,15 @@
 /**
- * @file The hills. After the lift the train only rolls, so every next hill is lower. The wanted shape is laid
- * first; then it is bent until it clears paths and things, no slope is too steep, and track over track has room.
+ * @file The hills. After the lift the train only rolls, so every next hill is lower: few of them, long and high,
+ * so that each reads as a hill after a real drop. The wanted shape is laid first; then it is bent until it clears
+ * paths and things, no slope is too steep, and track over track has room.
  */
 import { clamp, length } from './maths.js';
 import { liftAt, liftLength, ramp } from './profile.js';
 import { APART, CEILING, DROP, LEVEL_IN, LOWEST, NEAR, RAIL, STATION, STEP, WALK } from './rules.js';
 
 const FAR = 3.5; // closer along the track than this is the same piece of track
+const HILL_LONG = 11; // tiles of track for one hill after the first drop
+const HILL_HIGH = 0.82; // of the way from a valley to the top, for the first of those hills
 
 /** The pairs of places, on different pieces of the track, that lie on top of each other. */
 export function crossings(xs, ys) {
@@ -38,11 +41,11 @@ function knots(from, to, top, pulls, valley) {
   const rest = to - low;
   if (rest < 0.5) return null;
   const out = [[from, top], [low, valley]];
-  const hills = clamp(Math.floor(rest / 8.5), 0, 4);
+  const hills = clamp(Math.floor(rest / HILL_LONG), rest > 7 ? 1 : 0, 3);
   let last = top;
   for (let k = 1; k <= hills; k++) {
     const long = rest / (hills + 0.15);
-    const wanted = valley + (top - valley) * (0.74 - 0.17 * (k - 1)) + (pulls[k] ?? 0);
+    const wanted = valley + (top - valley) * (HILL_HIGH - 0.17 * (k - 1)) + (pulls[k] ?? 0);
     const peak = clamp(wanted, valley + 0.4, Math.min(last - 0.25, valley + long * 0.5 * DROP / 1.45));
     out.push([low + (k - 0.5) * long, peak], [low + k * long, valley]);
     last = peak;
@@ -134,13 +137,12 @@ function bend(h, lo, hi, fixed, over, free) {
   const rise = DROP * STEP;
   for (let i = free.from; i < free.to; i++) h[i] = clamp(h[i], h[i - 1] - rise, h[i - 1] + rise);
   for (let i = free.to - 1; i >= free.from; i--) h[i] = clamp(h[i], h[i + 1] - rise, h[i + 1] + rise);
-  for (let r = 0; r < 2; r++) {
-    let before = h[free.from - 1];
-    for (let i = free.from; i < free.to; i++) {
-      const here = h[i];
-      h[i] = (before + 2 * here + h[i + 1]) / 4;
-      before = here;
-    }
+  // once only: more of it wears the drops and the hills flat over the many passes
+  let before = h[free.from - 1];
+  for (let i = free.from; i < free.to; i++) {
+    const here = h[i];
+    h[i] = (before + 2 * here + h[i + 1]) / 4;
+    before = here;
   }
   for (let i = 0; i < h.length; i++) bound(i);
 }

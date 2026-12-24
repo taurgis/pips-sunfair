@@ -1,0 +1,12 @@
+{
+  "name": "coaster-car",
+  "set": "coaster",
+  "source": "847599090b4cbc52",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.46,
+  "live": true,
+  "triangles": 15230
+}

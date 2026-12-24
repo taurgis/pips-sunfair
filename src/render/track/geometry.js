@@ -1,0 +1,232 @@
+/**
+ * @file The triangles of one coaster's track (docs/rides/coaster.md): two bright rails, the thick spine under them
+ * with the ties in a V, the chain in the lift and the fins of the brakes, the supports from `supportsOf`, a walk
+ * with a rail beside the lift, flags on top of it and lamps along it. In pieces of two tiles from the station on,
+ * so that a track can be seen being laid.
+ */
+import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../core/coaster/shape.js';
+import { createTris } from '../gl/tris.js';
+import { cornersOf, frameAt } from './frame.js';
+import { add, createBrush } from './ribbon.js';
+
+/** Tiles of track in one piece. */
+const PIECE = 2;
+const TIE_EVERY = 0.5;
+/** The walk beside the lift: how far from the middle line it begins and ends, and its rail. */
+const WALK_FROM = 0.45;
+const WALK_TO = 0.66;
+
+const CHAIN = 0.17;
+const FIN = 0.3;
+const LAMP_EVERY = 1.3;
+/** Posts from this height on are tied to their neighbour, if it stands no further than this. */
+const HIGH = 3;
+const BRACE_SPAN = 3.2;
+
+/** The posts of `supportsOf` as rods. */
+function support(brush, post, c) {
+  const { tris } = brush;
+  const top = [post.x, post.top, post.y];
+  const rod = (a, b, half = 0.034) => brush.rod([a, b], half, c.post, c.postInk);
+  const stone = ([x, y]) => tris.box([x, y], [1, 0], 0.17, 0.17, 0, 0.09, c.stone);
+  if (post.kind === 'block') {
+    tris.box([post.x, post.y], [1, 0], 0.2, 0.2, 0, Math.max(0.06, post.top), c.stone);
+    return;
+  }
+  const feet = post.feet.map(([x, y]) => [x, 0.07, y]);
+  post.feet.forEach(stone);
+  if (post.kind === 'column') {
+    const [foot] = feet;
+    const head = [foot[0], post.top, foot[2]];
+    rod(foot, head, 0.042);
+    if (Math.hypot(foot[0] - post.x, foot[2] - post.y) > 0.01) {
+      rod(head, top, 0.028);
+      rod([foot[0], post.top * 0.6, foot[2]], add(head, [top[0] - head[0], 0, top[2] - head[2]], 0.7), 0.014);
+    }
+    return;
+  }
+  if (post.kind === 'portal') {
+    for (const foot of feet) rod(foot, [foot[0], post.top, foot[2]], 0.042);
+    rod([feet[0][0], post.top - 0.02, feet[0][2]], [feet[1][0], post.top - 0.02, feet[1][2]], 0.034);
+    return;
+  }
+  const part = (foot, k) => add(foot, [top[0] - foot[0], top[1] - foot[1], top[2] - foot[2]], k);
+  for (const foot of feet) rod(foot, top);
+  const rungs = post.top > 2.6 ? [0.36, 0.68] : [0.5];
+  for (const k of rungs) rod(part(feet[0], k), part(feet[1], k), 0.016);
+  brush.rod([part(feet[0], 0.04), part(feet[1], rungs[0])], 0.012, c.iron);
+}
+
+/** True when a slanting rod from `a` to `b` stays clear of what stands there and of the rails above and beside it. */
+function open(track, a, b, clear) {
+  for (let k = 0; k <= 12; k++) {
+    const [x, h, y] = add(a, [b[0] - a[0], b[1] - a[1], b[2] - a[2]], k / 12);
+    if (!clear(x, y, h)) return false;
+    for (let i = 0; i < track.n; i++) {
+      if (Math.hypot(track.x[i] - x, track.y[i] - y) < 0.4 && track.h[i] > h - 0.6 && track.h[i] < h + 0.45) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Between two posts that stand high and near each other: one slanting rod and one level one, so that they read as
+ * one frame and not as two sticks. Left out where something stands under them.
+ */
+function braces(brush, track, a, b, c, clear) {
+  if (Math.min(a.top, b.top) < HIGH || a.kind === 'block' || b.kind === 'block') return;
+  const near = (from, to) => from.feet.map(([x, y]) => [x, y])
+    .sort((p, q) => Math.hypot(p[0] - to.x, p[1] - to.y) - Math.hypot(q[0] - to.x, q[1] - to.y))[0];
+  const [p, q] = [near(a, b), near(b, a)];
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) > BRACE_SPAN) return;
+  /* A post that is one upright is the same all the way up; a leg of an A-frame leans in to the rail. */
+  const at = (post, foot, height) => {
+    const lean = post.kind === 'aframe' ? Math.max(0, height / post.top) : 0;
+    return [foot[0] + (post.x - foot[0]) * lean, height, foot[1] + (post.y - foot[1]) * lean];
+  };
+  const low = Math.min(a.top, b.top) * 0.45;
+  const high = Math.min(a.top, b.top) * 0.82;
+  for (const [from, to] of [[at(a, p, low), at(b, q, high)], [at(a, p, high), at(b, q, high)]]) {
+    if (open(track, from, to, clear)) brush.rod([from, to], 0.016, c.post, c.postInk);
+  }
+}
+
+/** The side of the lift that faces away from the rest of the track. */
+function outerSide(track) {
+  let [cx, cy] = [0, 0];
+  for (let i = 0; i < track.n; i++) {
+    cx += track.x[i] / track.n;
+    cy += track.y[i] / track.n;
+  }
+  const middle = frameAt(track, (track.lift.from + track.lift.to) / 2);
+  return (middle.p[0] - cx) * middle.flat[0] + (middle.p[2] - cy) * middle.flat[2] >= 0 ? 1 : -1;
+}
+
+/** No other piece of the track comes where somebody on the walk at `p` would be. */
+function walkable(track, s, at) {
+  const [x, h, y] = at;
+  for (let i = 0; i < track.n; i++) {
+    const far = Math.abs(i * track.step - s);
+    if (Math.min(far, track.length - far) < 3) continue;
+    if (Math.hypot(track.x[i] - x, track.y[i] - y) < 0.55 && track.h[i] > h - 0.5 && track.h[i] < h + 0.9) return false;
+  }
+  return true;
+}
+
+/** Planks and hand rail beside the lift, with a lamp now and then. */
+function walk(brush, track, from, to, side, c, lamps) {
+  const lift = track.lift;
+  const rail = [];
+  const flush = () => {
+    if (rail.length > 1) brush.rod(rail.splice(0), 0.012, c.trim, c.trimInk);
+    rail.length = 0;
+  };
+  const step = 0.16;
+  for (let k = Math.ceil((from - lift.from) / step); lift.from + k * step < Math.min(to, lift.to); k++) {
+    const s = lift.from + k * step;
+    const f = frameAt(track, s);
+    const out = (w, up = 0) => add([f.p[0], f.p[1] + up, f.p[2]], f.flat, w * side);
+    if (!walkable(track, s, out(WALK_TO))) {
+      flush();
+      continue;
+    }
+    const next = (w) => add(out(w, -0.015), [f.along[0], 0, f.along[2]], step * 0.72);
+    brush.face(out(WALK_FROM, -0.015), out(WALK_TO, -0.015), next(WALK_TO), next(WALK_FROM), c.deck);
+    brush.rod([out(WALK_TO, -0.04), next(WALK_TO)], 0.014, c.deckDark);
+    rail.push(out(WALK_TO, 0.3));
+    if (k % 4 === 0) brush.rod([out(WALK_TO), out(WALK_TO, 0.3)], 0.012, c.post, c.postInk);
+    if (k % Math.round(LAMP_EVERY / step) === 2) {
+      const bulb = out(WALK_TO, 0.38);
+      brush.rod([add(bulb, [0, 0.035, 0]), add(bulb, [0, -0.035, 0])], 0.035, '#ffd84d', c.trimInk);
+      lamps.push(bulb);
+    }
+  }
+  // the rail of this piece reaches the first post of the next
+  if (rail.length && to < lift.to) {
+    const f = frameAt(track, to);
+    rail.push(add([f.p[0], f.p[1] + 0.3, f.p[2]], f.flat, WALK_TO * side));
+  }
+  flush();
+}
+
+/** Two flags where the lift is at its highest. */
+function flags(brush, track, c) {
+  const f = frameAt(track, track.lift.to);
+  for (const side of [1, -1]) {
+    const foot = add(add(f.p, f.flat, 0.46 * side), [0, -0.12, 0]);
+    const head = add(foot, [0, 0.82, 0]);
+    brush.rod([foot, head], 0.014, c.post, c.postInk);
+    const hue = side > 0 ? c.flag : c.trim;
+    const low = add(head, [0, -0.22, 0]);
+    const tip = add(add(head, [0, -0.11, 0]), [f.along[0], 0, f.along[2]], -0.34);
+    brush.face(head, head, tip, low, hue, [0.2, 1, 0.3]);
+  }
+}
+
+/** The ties: from the spine to the inner side of both rails. */
+function ties(brush, track, from, to, c) {
+  for (let k = Math.ceil(from / TIE_EVERY - 1e-6); k * TIE_EVERY < to - 1e-6; k++) {
+    const f = frameAt(track, k * TIE_EVERY);
+    const low = add(f.p, f.up, -SPINE_UNDER);
+    for (const side of [1, -1]) brush.rod([low, add(add(f.p, f.right, (GAUGE - 0.02) * side), f.up, -0.012)], 0.016, c.spine, c.spineInk);
+  }
+}
+
+/** What lies between the rails: the chain of the lift, and the fins of the brakes. */
+function between(brush, track, from, to, c) {
+  const along = (start, end, every, draw) => {
+    for (let k = Math.ceil((Math.max(from, start) - start) / every - 1e-6); start + k * every < Math.min(to, end) - 1e-6; k++) {
+      draw(frameAt(track, start + k * every));
+    }
+  };
+  along(track.lift.from, track.lift.to, CHAIN, (f) => {
+    const p = add(f.p, f.up, -0.02);
+    brush.rod([p, add(p, f.along, CHAIN * 0.55)], 0.02, c.ironInk);
+  });
+  along(track.brakes.from + 0.1, track.brakes.to, FIN, (f) => {
+    const corner = (a, u) => add(add(f.p, f.along, a), f.up, u);
+    brush.face(corner(-0.1, -0.06), corner(0.1, -0.06), corner(0.07, 0.05), corner(-0.07, 0.05), c.trim, [f.flat[0], 0.4, f.flat[2]]);
+    brush.rod([corner(-0.07, 0.05), corner(0.07, 0.05)], 0.008, c.trimInk);
+  });
+}
+
+/**
+ * @param {import('../../contracts.js').Track} track
+ * @param {ReturnType<typeof import('../../core/coaster/index.js').supportsOf>} posts
+ * @param {ReturnType<typeof import('./colours.js').coloursOf>} c
+ * @param {{ bare?: boolean, clear?: (x: number, y: number, height: number) => boolean }} [how] `bare`: rails, ties and
+ * spine only, as for a track that is not built yet; `clear`: is there room for a brace at this place
+ * @returns `data`: for `Painter.lines`; `ends`: how many of its numbers make the first pieces; `lamps`: their
+ * places, each with how far along the track it hangs
+ */
+export function layTrack(track, posts, c, { bare = false, clear = () => true } = {}) {
+  const tris = createTris();
+  const brush = createBrush(tris);
+  const side = outerSide(track);
+  const ends = [];
+  const lamps = [];
+  const pieces = Math.ceil(track.length / PIECE);
+  for (let i = 0; i < pieces; i++) {
+    const [from, to] = [i * PIECE, Math.min(track.length, (i + 1) * PIECE)];
+    if (!bare) {
+      // the station stands on its own posts
+      for (let k = 0; k < posts.length; k++) {
+        const post = posts[k];
+        if (post.s < from || post.s >= to || post.s <= track.lift.from) continue;
+        support(brush, post, c);
+        if (k && posts[k - 1].s > track.lift.from) braces(brush, track, posts[k - 1], post, c, clear);
+      }
+      const own = [];
+      walk(brush, track, from, to, side, c, own);
+      lamps.push(...own.map(([x, h, y]) => ({ x, h, y, s: from })));
+    }
+    ties(brush, track, from, to, c);
+    const corners = cornersOf(track, from, to);
+    brush.rod(corners.map((f) => add(f.p, f.up, -SPINE_UNDER)), SPINE_HALF, c.spine, c.spineInk);
+    if (!bare) between(brush, track, from, to, c);
+    for (const side2 of [-1, 1]) brush.rod(corners.map((f) => add(f.p, f.right, GAUGE * side2)), RAIL_HALF, c.rail, c.railInk);
+    if (!bare && from <= track.lift.to && track.lift.to < to) flags(brush, track, c);
+    ends.push(tris.count * 36);
+  }
+  return { data: tris.data(), ends, lamps };
+}

@@ -3,8 +3,9 @@
  * lets go. What takes long to work out is worked out in small steps (`Park.trying`), a little in each picture.
  */
 import { trainsCome } from '../core/park/index.js';
-import { thinned, tilesAlong } from '../input/line.js';
+import { tilesAlong } from '../input/line.js';
 import { N } from '../shared/iso.js';
+import { createCoasterLine } from './coaster-line.js';
 import { createRails } from './rails.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -13,6 +14,8 @@ import { createRails } from './rails.js';
 
 /** The time of each picture that goes to what a line would give, in ms. */
 const SLICE = 4;
+/** And once the finger let go: nothing follows it any more, and what it drew should be there soon. */
+const LAST = 10;
 
 /**
  * One question to the park at a time. While one is worked out, the newest one waits, so that there is always an answer
@@ -40,7 +43,7 @@ export function createSteps(desk, {
   function step(all) {
     const job = running;
     job.work ??= desk.park.trying(job.what);
-    const until = all ? Infinity : now() + SLICE;
+    const until = all ? Infinity : now() + (job.final ? LAST : SLICE);
     let got;
     do {
       got = job.work.next();
@@ -79,11 +82,14 @@ export function createSteps(desk, {
      * @param {Ask} what @param {Tell} tell @param {(rough: any) => void} [rough]
      */
     finish(what, tell, rough) {
+      // What was worked out for this line under the finger goes on, not from the start again.
+      const line = JSON.stringify(what);
+      const going = [running, next].find((job) => job && !job.final && JSON.stringify(job.what) === line);
       // Two strokes in a row: the one before is done first, at once.
       if (running?.final) step(true);
       running = null;
       next = null;
-      put({ what, tell, rough, final: true });
+      put(Object.assign(going ?? { what }, { tell, rough, final: true }));
     },
     /** Nothing under the finger any more. What was let go still comes, unless `all`. */
     stop(all = false) {
@@ -107,6 +113,10 @@ export function createSteps(desk, {
 export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close }) {
   const steps = createSteps(desk);
   const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
+  const coaster = createCoasterLine(desk, { steps, ask, pause, resume, dark, close });
+  // One tap goes to whichever offer is there, then to the trains.
+  const { tap, drop } = trains;
+  Object.assign(trains, { tap: (sx, sy) => coaster.tap(sx, sy) || tap(sx, sy), drop: () => { coaster.drop(); drop(); } });
   /** What a line draws among the rails: a coaster, or a train once that has come. */
   let rail = 'coaster';
 
@@ -117,18 +127,21 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
       trains.stroke(spots, done);
       return;
     }
+    if (!path) {
+      coaster.stroke(spots, done);
+      return;
+    }
     // What stands there is not dug up, so the light leaves it out as letting go does.
-    const tiles = path ? tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
-      && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5)) : [];
-    const line = /** @type {[number, number][]} */ (path ? tiles.map((tile) => [(tile % N) + 0.5, Math.floor(tile / N) + 0.5]) : thinned(spots));
+    const tiles = tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
+      && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5));
+    const line = /** @type {[number, number][]} */ (tiles.map((tile) => [(tile % N) + 0.5, Math.floor(tile / N) + 0.5]));
     if (!done) {
       pause();
       desk.view.ghost({ line });
       return;
     }
     dark();
-    if (!path) ask({ do: 'track', line });
-    else if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
+    if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
     resume();
   }
 
@@ -149,6 +162,7 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
     reset() {
       rail = 'coaster';
       trains.reset();
+      coaster.reset();
       steps.stop(true);
     },
   };

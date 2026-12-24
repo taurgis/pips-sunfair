@@ -6,18 +6,18 @@ import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
 import { createCrowd } from '../crowd/index.js';
-import { tickOf } from '../../shared/clock.js';
+import { lasting, tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
 import { createPip } from '../pip/index.js';
 import { createSky, lightAt } from '../sky/index.js';
-import { createTrack } from '../track/index.js';
+import { LAYING, createTrack } from '../track/index.js';
 import { TRAIN_MODELS, createTrains } from '../trains/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
 import { createHit } from './hit.js';
 import { createModels } from './models.js';
-import { createRideDrawing, lasting } from './rides.js';
+import { createRideDrawing } from './rides.js';
 import { createStalls } from './stalls.js';
 import { createInView } from './view.js';
 
@@ -79,7 +79,8 @@ export function createParkView(painter, { sound } = {}) {
   const rides = createRideDrawing(painter, models);
   const trains = createTrains(painter);
   const giants = createGiants(painter, { sound });
-  const extras = [giants, createPip(painter), createTrack(painter)];
+  const track = createTrack(painter);
+  const extras = [giants, createPip(painter), track];
   const stalls = createStalls(painter, sound);
   /** How the extras are asked to draw; one object for every frame. `ghost`: the tile that a finger holds something over. */
   const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
@@ -228,11 +229,13 @@ export function createParkView(painter, { sound } = {}) {
       seen.plan = null;
       stalls.show(null);
       sky.forget();
+      rides.rest();
       lightTick = -1;
       dust.reset(park);
       await land.setPark(park);
       standing();
       trains.setPark(park);
+      track.setPark(park);
       await pictures();
     },
     changed() {
@@ -240,6 +243,7 @@ export function createParkView(painter, { sound } = {}) {
       standing();
       rides.show(/** @type {Park} */ (seen.park), seen.plan);
       trains.changed(seen.park);
+      track.changed(seen.park);
       land.changed();
       // Something new may be of a set that was not needed yet.
       pictures().catch((error) => console.warn('Some pictures did not come', error));
@@ -268,7 +272,7 @@ export function createParkView(painter, { sound } = {}) {
       manner.calm = calm;
       manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
-      rides.put(t, calm, undefined, giants.waking(), inView);
+      rides.put(t, calm, undefined, giants.waking(), inView, seconds);
       if (plan) trains.put(plan, t, seconds, calm);
       seenNow.x = camera.x;
       seenNow.y = camera.y;
@@ -285,7 +289,7 @@ export function createParkView(painter, { sound } = {}) {
       drawGhost();
       const own = land.extra();
       more.sparks = dust.specks(seconds, calm, own.sparks);
-      more.glows = both(own.glows, trains.glows(rides.glows()));
+      more.glows = both(own.glows, track.glows(trains.glows(rides.glows()), t));
       const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
       const last = followed === null ? null : crowd.drawn();
@@ -296,10 +300,14 @@ export function createParkView(painter, { sound } = {}) {
       manner.ghost = what && 'kind' in what ? { x: what.x, y: what.y } : null;
       dust.line(what && 'line' in what ? what.line : null);
       trains.ghost(what && 'train' in what ? what.train : null);
+      track.ghost(what && 'coaster' in what ? what.coaster : null);
       aside();
     },
     hit,
-    lap: (id) => trains.lap(id),
+    lap(id) {
+      const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
+      return ride ? rides.lap(ride, calmNow ? 0 : LAYING) : trains.lap(id);
+    },
     spotOf: spot,
     follow(n) {
       followed = n;

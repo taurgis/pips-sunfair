@@ -8,7 +8,7 @@ import { TRAIN } from './numbers.js';
 import { DECK, RAIL, onLine } from './way.js';
 
 /** @typedef {ReturnType<typeof import('../../core/train/index.js').readTrain>} Rails */
-/** @typedef {ReturnType<typeof import('./tris.js').createTris>} Tris */
+/** @typedef {ReturnType<typeof import('../gl/tris.js').createTris>} Tris */
 
 /** Samples of the line between two sleepers. */
 const SLEEPER = 2;

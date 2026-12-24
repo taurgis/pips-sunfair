@@ -1,7 +1,7 @@
 /** @file Putting down: a ride, a stall or small thing, and a coaster from a drawn line. */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf } from '../../shared/iso.js';
-import { trackOf } from '../coaster/index.js';
+import { trackOf, trackWork } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
@@ -74,6 +74,16 @@ export function thing({ draft, world }, { kind, x, y, from }, at) {
 function stationOf(drawn) {
   if (drawn.station) return [drawn.station.x, drawn.station.y];
   return [Math.round(drawn.points[0] / 16) - 2, Math.floor(drawn.points[1] / 16) - 1];
+}
+
+/**
+ * The same in small steps, for the ghost under the finger: the answer also has the track as it will lie.
+ * @yields {void}
+ */
+export function* drawTrack(park, what, at) {
+  const drawn = /** @type {any} */ (yield* trackWork(what.line, park.park, what.high));
+  const answer = track(park, what, at);
+  return answer.ok ? { ...answer, coaster: drawn.track } : answer;
 }
 
 /** A coaster from a line that a finger drew. */

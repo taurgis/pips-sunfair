@@ -2,8 +2,8 @@
  * @file What holds the track up. Low: the ties lie on blocks. Higher: one column under the spine. Higher still,
  * and along the whole lift: an A-frame across the track. A low stretch over a path gets one too, astride it, and
  * where that is too narrow a portal: two upright posts further out and a beam between them under the spine. No
- * foot stands on a path or a yard, and no leg comes where a car of another piece of the track passes. Then the
- * neighbours take over, at most three tiles apart.
+ * foot stands on a path or a yard, no leg goes through the roof of a ride or a stall, and no leg comes where a car
+ * of another piece of the track passes. Then the neighbours take over, at most three tiles apart.
  */
 import { clamp, length } from './maths.js';
 import { curvature, pointAt } from './ride.js';
@@ -56,6 +56,21 @@ function freeLeg(track, cells, own, [ax, ay, ah], [bx, by, bh]) {
   return true;
 }
 
+/** True when a leg or a beam from `a` to `b`, both [x, y, height], stays out of everything that stands there. */
+function pastSolids(solids, a, b) {
+  for (const box of solids) {
+    if (Math.min(a[2], b[2]) >= box.top || Math.abs((a[0] + b[0]) / 2 - box.x) > box.w + Math.abs(a[0] - b[0]) / 2
+      || Math.abs((a[1] + b[1]) / 2 - box.y) > box.h + Math.abs(a[1] - b[1]) / 2) continue;
+    const steps = Math.floor(Math.max(Math.abs(b[2] - a[2]), length(b[0] - a[0], b[1] - a[1])) / 0.15) + 2;
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps;
+      if (a[2] + (b[2] - a[2]) * f < box.top && Math.abs(a[0] + (b[0] - a[0]) * f - box.x) < box.w
+        && Math.abs(a[1] + (b[1] - a[1]) * f - box.y) < box.h) return false;
+    }
+  }
+  return true;
+}
+
 /** A support at sample `i`, or null when none can stand there. */
 function postAt(track, cells, bends, i, ground) {
   const { n, x, y, h, lift } = track;
@@ -70,7 +85,8 @@ function postAt(track, cells, bends, i, ground) {
   // the deck of the station stands on its own posts
   if (s <= STATION) return { ...at, kind: 'column', feet: [[x[i], y[i]]] };
   const onGround = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1]);
-  const stands = (foot) => onGround(foot) && freeLeg(track, cells, i, [...foot, 0], [x[i], y[i], spine]);
+  const free = (a, b) => freeLeg(track, cells, i, a, b) && pastSolids(ground.site?.solid ?? [], a, b);
+  const stands = (foot) => onGround(foot) && free([...foot, 0], [x[i], y[i], spine]);
   const aframe = () => {
     for (const wide of [0.5 + 0.05 * height, 0.85, 0.35]) {
       const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
@@ -93,8 +109,8 @@ function postAt(track, cells, bends, i, ground) {
   // where paths and yards are wider than that: two posts further out, and a beam across
   for (const wide of [1.3, 1.8]) {
     const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
-    const posts = feet.every((foot) => onGround(foot) && freeLeg(track, cells, i, [...foot, 0], [...foot, spine]));
-    if (posts && freeLeg(track, cells, i, [...feet[0], spine], [...feet[1], spine])) return { ...at, kind: 'portal', feet };
+    const posts = feet.every((foot) => onGround(foot) && free([...foot, 0], [...foot, spine]));
+    if (posts && free([...feet[0], spine], [...feet[1], spine])) return { ...at, kind: 'portal', feet };
   }
   return null;
 }

@@ -2,6 +2,7 @@
 
 import carousel from './carousel.js';
 import caterpillarTrain from './caterpillar-train.js';
+import coaster from './coaster.js';
 import { elephant } from './elephant.js';
 import { giraffeSlide } from './giraffe-slide.js';
 import moonflower from './moonflower.js';
@@ -14,6 +15,7 @@ import teacups from './teacups.js';
 export const SHOWS = Object.freeze({
   carousel,
   'caterpillar-train': caterpillarTrain,
+  coaster,
   elephant,
   'giraffe-slide': giraffeSlide,
   moonflower,

@@ -1,6 +1,7 @@
 /**
- * @file A line that finds no room while another would do (core/train offers it in the answer): that other line lies
- * there as a ghost with a button, "it fits like this", and a tap on the button or on the ghost lays just that.
+ * @file A line that finds no room while another would do (core/train offers it in the answer; for a coaster other
+ * places are tried one by one): that other line lies there as a ghost with a button, "it fits like this", and a tap on
+ * the button or on the ghost lays just that.
  */
 import { readTrain } from '../core/train/index.js';
 import { t } from '../i18n/index.js';
@@ -39,10 +40,16 @@ function button() {
 /**
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
- *   light: (train: any) => void, lay: (line: [number, number][]) => void, see: (rails: any) => void }} hands
- *   `light`: shows these rails as the ghost, or none; `see`: brings all of them into view
+ *   light: (rails: any) => void, lay: (line: [number, number][]) => void, see: (rails: any) => void,
+ *   what?: (line: [number, number][]) => import('../contracts.js').Ask,
+ *   found?: (answer: any) => any, read?: (rails: any) => any }} hands `light`: shows these rails as the ghost, or none;
+ *   `see`: brings all of them into view; `what`: the question for a line; `found`: the rails in its answer; `read`:
+ *   where they lie (`line`, with `x`, `y`, `n` and for a coaster `h`). Without those three it is the little train.
  */
-export function createOffer(desk, { steps, light, lay, see }) {
+export function createOffer(desk, {
+  steps, light, lay, see, what = (line) => ({ do: 'train', line }), found = (answer) => answer.ok && answer.train,
+  read = (train) => readTrain(train, desk.park.state.paths),
+}) {
   /** @type {{ line: [number, number][], rails: any, node: any, near: [number, number], k: number, age: number }|null} */
   let shown = null;
   let waiting = false;
@@ -50,7 +57,8 @@ export function createOffer(desk, { steps, light, lay, see }) {
 
   /** Where the button would stand by point `k` of the offered line, inside the clear part of the screen. */
   function beside(k, half) {
-    const [x, y] = desk.painter.toScreen(shown.rails.line.x[k], shown.rails.line.y[k]);
+    const { line } = shown.rails;
+    const [x, y] = desk.painter.toScreen(line.x[k % line.x.length], line.y[k % line.x.length], line.h?.[k % line.x.length] ?? 0);
     const left = clamp(x, EDGE.left + half, window.innerWidth - EDGE.right - half);
     const top = clamp(y - ABOVE, EDGE.top, Math.max(EDGE.top, window.innerHeight - EDGE.bottom));
     return { left, top, off: Math.hypot(left - x, top - (y - ABOVE)) };
@@ -108,21 +116,24 @@ export function createOffer(desk, { steps, light, lay, see }) {
      * Works out the rails of this line and offers them, if they can be.
      * @param {[number, number][]} line @param {[number, number]} near where the child drew, in tiles
      * @param {(offered: boolean) => void} told
+     * @param {[number, number][][]} [more] lines to try after this one, if it cannot be
      */
-    make(line, near, told) {
+    make(line, near, told, more = []) {
       waiting = true;
-      steps.want({ do: 'train', line }, (answer) => {
+      steps.want(what(line), (answer) => {
         if (!waiting) return;
         waiting = false;
-        if (!answer.ok || !answer.train) {
-          told(false);
+        const rails = found(answer);
+        if (!rails) {
+          if (more.length) this.make(more[0], near, told, more.slice(1));
+          else told(false);
           return;
         }
         const node = button();
         node.addEventListener('click', take);
         desk.ui.root?.append?.(node);
-        shown = { line, rails: readTrain(answer.train, desk.park.state.paths), node, near, k: 0, age: 0 };
-        light(answer.train);
+        shown = { line, rails: read(rails), node, near, k: 0, age: 0 };
+        light(rails);
         see(shown.rails);
         told(true);
         follow();

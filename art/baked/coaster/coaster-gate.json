@@ -1,0 +1,12 @@
+{
+  "name": "coaster-gate",
+  "set": "coaster",
+  "source": "09181c6a5cfd0568",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.01,
+  "live": true,
+  "triangles": 2940
+}

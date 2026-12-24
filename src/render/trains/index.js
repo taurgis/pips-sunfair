@@ -10,7 +10,7 @@ import { addGates, addLapSteam, addSteam } from './air.js';
 import { PAUSE, lapOf, peopleOn, secondsFor } from './lap.js';
 import { TRAIN_MODELS, addTrain, createPartList, crossingTimes, seatOf, whistling } from './parts.js';
 import { EDGE, WIDE, gatesOf, layRails, platformOf } from './track.js';
-import { createTris } from './tris.js';
+import { createTris } from '../gl/tris.js';
 import { onLine, unitAt } from './way.js';
 
 export { TRAIN_MODELS };

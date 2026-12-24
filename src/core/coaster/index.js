@@ -24,7 +24,7 @@ import { fromLine, fromPoints } from './track.js';
 import { BELOW, CEILING, LIFT_ROUND, RAIL, SHORTEST_STROKE, STATION, STEP, TAN28, TOP_MAX, TOP_MIN } from './rules.js';
 
 export { fromPoints as readTrack };
-export { pointAt, trainAt } from './ride.js';
+export { frontAfter, frontAt, pointAt, trainAt } from './ride.js';
 export { longSpans, supportsOf } from './supports.js';
 export { makeField } from './field.js';
 
@@ -312,10 +312,23 @@ let asked = { key: '', answer: /** @type {any} */ (null) };
  */
 export function trackOf(stroke, park, high = []) {
   if (!('state' in park)) return whole(trackSteps(stroke, park, high));
-  // The park asks first whether a line can be built and then builds it: the same question twice in a row.
-  const { island, open, rides, things, paths } = park.state;
-  const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths]]);
-  if (key !== asked.key) asked = { key, answer: whole(trackSteps(stroke, siteOf(park), high)) };
+  return whole(trackWork(stroke, park, high));
+}
+
+/**
+ * The same as `trackOf` for a park, in small steps. The answer is kept: the park asks first whether a line can be
+ * built and then builds it, the same question twice in a row.
+ * @param {[number, number][]} stroke @param {import('../../contracts.js').Park} park @param {number[]} [high]
+ * @returns {Generator<void, import('../../contracts.js').Tracked>}
+ * @yields {void}
+ */
+export function* trackWork(stroke, park, high = []) {
+  const { island, open, rides, things, paths, trains } = park.state;
+  const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths], trains ?? []]);
+  if (key !== asked.key) {
+    const answer = yield* trackSteps(stroke, siteOf(park), high);
+    asked = { key, answer };
+  }
   return asked.answer;
 }
 
