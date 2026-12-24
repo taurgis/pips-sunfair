@@ -36,7 +36,7 @@ export const mole = {
   cheerHop: 1,
   seated: { hip: 0.03, ankle: [0.078, 0.042, 0.1] },
   astride: { hip: 0, spread: 0.042, lean: 0, ankle: [0.15, -0.126, 0.028], knee: [1, 0.3, 0.6] },
-  reach: { upper: 0.13, lower: 0.13, thick: 0.03, paw: 0.038, colour: VELVET, hand: HAND },
+  reach: { upper: 0.12, lower: 0.12, thick: 0.03, paw: 0.038, colour: VELVET, hand: HAND },
 
   torso: () => [
     ball([0, 0.056, -0.01], [0.128, 0.102, 0.112], VELVET),
