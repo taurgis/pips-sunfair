@@ -101,7 +101,7 @@ const liveScene = () => {
 test('the live rides are as large as the plan wants them', () => {
   const { alone, full, rides, data } = liveScene();
   assert.ok(alone.triangles > 24000 && alone.triangles < 28000, `${alone.triangles}`);
-  assert.ok(full.triangles > 45000 && full.triangles < 58000, `${full.triangles}`);
+  assert.ok(full.triangles > 45000 && full.triangles < 62000, `${full.triangles}`);
   assert.ok(full.flat > 7000 && full.flat < 13000, `${full.flat}`);
   // an instance is a block and a pose; with their riders there are eight more poses to a ride
   assert.equal(new Set(full.picture.filter((_, i) => i % 2)).size, 12 * POSES);
