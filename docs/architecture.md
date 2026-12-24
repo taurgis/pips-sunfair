@@ -229,30 +229,30 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 
 | Set | What | Now | At most | Whose |
 | --- | --- | --- | --- | --- |
-| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.6, and T1 adds about 0.5 | **4** | T1, T2, WE |
+| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.9 | **4** | T1, T2, WE |
 | `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.7 | **5** | LA |
 | `pip` | Pip in his park | 0.2 | **2** | PP |
-| `visitors` | Six animals, every walk and posture | 1.3 | **8** | V1, V2 |
+| `visitors` | Six animals, every walk and posture | 2.5 | **8** | V1, V2 |
 | `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 2.4 | **4** | R1, R2, R3, SC |
 | `garden` | Wheel 1, pond 1.5, slide 1.5, Moonflower 0.5 | 4.6 | **5** | R4, R5, R6, MF |
 | `coaster` | The station in its directions. Cars are live | 0.7 | **2** | CR |
-| `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 1.8 and 6.3 | **1.5 and 4** | EL |
+| `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.8 and 1.6 | **1 and 2** | EL |
 | The other giants asleep | As they lie under their clouds | 2.3 together | **4** together | LA |
 | `theme-<name>` | At most three in memory at once | | **1** each, 3 together | TH1, TH2 |
 | `secrets` | | | **1** | SE |
 | Shapes of live parts and riders | | 4.0 with all that riding along needs | **4** | AR |
 | Pictures that are drawn into | Of which 7 for live rides: 1024 by 1024 samples with depth, 512 by 512 pixels | | **25** | GL |
-| **Version 1, everything on one island** | | | **72.5** | |
+| **Version 1, everything on one island** | | | **70** | |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
 | Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.4 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
-| **The whole game, everything on one island** | | | **94.5** | |
+| **The whole game, everything on one island** | | | **92** | |
 
 - "Now" is measured on `develop` on 24 December 2026, with models of the sketch in places where a package is still at work: colours 4 bytes a pixel, shadows 1, pages as full as they can be.
 - **How it is counted:** `tests/tools/pack` adds up each set and refuses more than its share. A package that makes a set smaller puts the new limit there in its last push, so nobody is held to a number before the work for it is done. A new set adds a line here and there.
-- **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 94.5 + 10 - 7 is just under 100.
+- **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 92 + 10 - 7 is 95.
 - **On a phone** the limit is 70. The pictures that are drawn into follow the size of the screen, so there they should take clearly less than 25; that is an estimate, and PC measures it.
-- **What is left over,** 5.5 of the 100, is for the animals of later areas and for what nobody has thought of yet.
+- **What is left over,** 8 of the 100, is for the animals of later areas and for what nobody has thought of yet.
 - **What stands still is not drawn live** to save its picture. It would cost triangles in every frame, and the picture for live rides has room for what moves only.
 - If a giant's waking needs many pictures, they are a set of their own that is loaded for that moment and dropped after it.
 
@@ -260,8 +260,8 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 
 | Step | Saves | Who |
 | --- | --- | --- |
-| **Shadows as bits.** A baked shadow is black or white and takes a byte for each pixel. Eight of them fit in one byte: `tools/pack` lays them in the bits, the shader looks at one bit | 4.7 becomes 0.6, over all sets | AR and GL, when their other work is done |
-| **The mountain without its foot.** In versions 1 and 2 clouds hide it. The whole mountain then comes with its own area | Up to half of 2.6 | LA |
+| **Shadows as bits.** A baked shadow is black or white and takes a byte for each pixel. Eight of them fit in one byte: `tools/pack` lays them in the bits, the shader looks at one bit | 4.4 becomes 0.5, over all sets | AR and GL, when their other work is done |
+| **The mountain without its foot.** In versions 1 and 2 clouds hide it. The whole mountain then comes with its own area | Up to half of 1.8 | LA |
 | **The largest size on pages of its own,** loaded only for the sets that are near. It is 24.5 of the 33.4 MB of colours | About 70% of every set that is far away | AR and GL, only when the old iPad closes the page at 100 MB (M0). It is the step "Memory" of section 5 |
 
 **No step blocks for more than 50 ms.** Loading a set goes in pieces of at most 1024 by 512 pixels a frame. Shader programs are made behind the start screen.

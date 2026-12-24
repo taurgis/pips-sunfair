@@ -341,7 +341,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** R1's first push. **Files.** `art/models/giants/elephant.js`, `src/render/giants/`, her facts, name, voice and trick.
 **Read.** [rides/elephant.md](rides/elephant.md), research/movement.md, the elephant of the sketch.
 **Build.** Asleep under her cloud: breathing, an ear. Waking slowly, as a real one does, for the moment the clouds go. As a ride: basket with railing, stairs, fourteen seats. Her trick: spraying water; it stays cool round her. Head, ears, trunk and tail apart from the body, as live parts where they turn or bend, so that it costs less and **moves smoothly by the rule of architecture.md section 4:** no point more than 2 pixels between two pictures.
-**Done when.** Her sheet. Film of waking, and in calm motion. Asleep at most 1.5 MB, awake 4 (the sketch took about 16 in the old way): the body that stands still is a picture, what moves is live. The trick is in the day as `deeds`, and passes all checks of DY.
+**Done when.** Her sheet. Film of waking, and in calm motion. Asleep at most 1 MB, awake 2 (the sketch took about 16 in the old way): the body that stands still is a picture, what moves is live. The trick is in the day as `deeds`, and passes all checks of DY.
 
 ### WE Weather and evening
 **Goal.** Weather and evening on the screen. What they do to visitors is in DY.
