@@ -209,11 +209,13 @@
 /**
  * The whole day, worked out ahead. In memory and between threads it is packed in typed arrays (core/day/pack.js);
  * these are the calls to read it. `where` writes into `out`, so that 420 visitors a frame make no garbage.
+ * `stands`, `lies`: from and to when a thing or a path tile is really there. What goes stays until its yard or tile is empty, and
+ * what comes on that spot waits for it. The picture follows these, not `opens` and `until`.
  * @typedef {{
  *   readonly input: DayInput, readonly count: number, visitor(n: number): Visitor, readonly friends: Friend[],
  *   where(n: number, t: number, out: Whereabouts): Whereabouts|null, friendAt(n: number, t: number, out: Whereabouts): Whereabouts|null,
  *   rounds(ride: number): Round[], troubles: Trouble[], balloons(most: number): Balloon[], litter: { tick: Tick, x: number, y: number, gone?: Tick }[],
- *   score(): Score,
+ *   score(): Score, stands?(id: number): [Tick, Tick], lies?(tile: Tile): [Tick, Tick],
  * }} DayPlan
  */
 /**
