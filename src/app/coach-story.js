@@ -19,6 +19,8 @@ const EARLY = 4;
 const HOLD = 12;
 /** So long the view stays close to the animal that got hungry, in seconds. */
 const ASKS = 8;
+/** So long it looks at the first who ride, while there is nothing to do yet. */
+const LOOKS = 7;
 
 /**
  * @param {Desk} desk
@@ -50,6 +52,21 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   /** The animal of the story, where it is now. */
   const animal = () => first.balloon();
   const there = () => desk.plan?.where(first.pick.n, desk.t, /** @type {any} */ ({})) ?? null;
+
+  /** All three rides stand and nothing is asked yet: close to the first who go round, once. */
+  let looked = false;
+  function looks() {
+    if (looked || !desk.plan || desk.park.state.cart !== 0 || desk.building.chosen || desk.sun.dragging || walking()) return;
+    const spot = /** @type {any} */ ({});
+    for (let n = 0; n < desk.plan.count; n++) {
+      if (!desk.plan.where(n, desk.t, spot) || spot.doing !== 'ride') continue;
+      const ride = { x: spot.x, y: spot.y };
+      looked = true;
+      asking = LOOKS;
+      gaze.look(() => ride);
+      return;
+    }
+  }
 
   /** It got hungry: close to it for a moment, with the ring that stays on it until it has eaten. */
   function asks() {
@@ -142,6 +159,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       gaze.reset();
       asking = 0;
       seen = false;
+      looked = false;
       eating = false;
       fed = false;
       helped = 0;
@@ -155,6 +173,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       first.step();
       if (!first.pick) return;
       if (!first.shown) {
+        looks();
         // A stall that stands already: the child knew, so the lines are skipped.
         if (foodStands(desk)) {
           mark('balloon');

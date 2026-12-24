@@ -206,6 +206,25 @@ test('the view comes close to the animal as it gets hungry and as it eats, and k
   assert.ok(Math.abs(look() - pinched) < 0.01, 'back to what the child chose');
 });
 
+test('once all three rides stand, the view goes to the first who ride, and out again', async () => {
+  const kid = await child();
+  const zoom = () => {
+    kid.park.game.draw(0);
+    return kid.park.calls.view.findLast((call) => call[0] === 'draw')?.[2].zoom;
+  };
+  const home = zoom();
+  const random = numbers(11);
+  for (let n = 0; n < 3; n++) {
+    for (let attempt = 0; attempt < 40 && kid.park.game.peek().rides === n; attempt++) await kid.ride(n, 18 + random(28), 36 + random(22));
+  }
+  await kid.play(60, () => zoom() > home + 0.2);
+  assert.ok(zoom() > home + 0.2, 'close to a ride');
+  await kid.play(15);
+  assert.ok(Math.abs(zoom() - home) < 0.01, 'and out again');
+  await kid.play(30);
+  assert.ok(Math.abs(zoom() - home) < 0.01, 'only once');
+});
+
 test('in calm motion the view cuts to the animal, in one frame', async () => {
   const kid = await child();
   kid.park.state.change({ calm: true });

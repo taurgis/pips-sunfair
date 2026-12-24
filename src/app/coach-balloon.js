@@ -17,6 +17,22 @@ const MOST = 4;
 /** How far before the trouble the sun goes back, in ticks, and how far further the animal walks on. */
 const BACK = [30, 80];
 const AHEAD = [0, 40, 80, 120];
+/** Among those who miss their food within so many ticks of the first, one who stands free is taken. */
+const SOON = 60;
+/** So near, in tiles, the ring would hold somebody else too. */
+const BY = 0.9;
+
+/** How badly somebody is hidden at the tick of their trouble: the others close by, and more for a line. */
+function crowded(plan, { visitor: n, tick }) {
+  const me = plan.where(n, tick, /** @type {any} */ ({}));
+  if (!me) return Infinity;
+  let by = plan.visitor(n).legs.some((leg) => leg.kind === 'queue' && leg.from <= tick && tick < leg.to) ? 100 : 0;
+  const other = /** @type {any} */ ({});
+  for (let k = 0; k < plan.count; k++) {
+    if (k !== n && plan.where(k, tick, other) && Math.hypot(other.x - me.x, other.y - me.y) < BY) by++;
+  }
+  return by;
+}
 
 /**
  * Looks for a hungry one and a place for the ice cream where it gets one. Every `yield` gives the frame back.
@@ -26,7 +42,9 @@ const AHEAD = [0, 40, 80, 120];
 function* search(park, plan, only = null) {
   const hungry = plan.troubles.filter((trouble) => trouble.need === 'hungry' && (only === null || trouble.visitor === only));
   const rabbits = hungry.filter((trouble) => plan.visitor(trouble.visitor).animal === 'rabbit');
-  const list = (rabbits.length ? rabbits : hungry).slice(0, MOST);
+  const pool = rabbits.length ? rabbits : hungry;
+  const soon = pool.filter((trouble) => trouble.tick <= pool[0].tick + SOON).map((trouble) => ({ trouble, by: crowded(plan, trouble) }));
+  const list = soon.sort((a, b) => a.by - b.by).slice(0, MOST).map(({ trouble }) => trouble);
   let fallback = null;
   for (const trouble of list) {
     for (const back of BACK) {
