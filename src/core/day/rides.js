@@ -22,7 +22,8 @@ export function createRide(sim, ride, spec, index) {
     until: ride.until ?? T,
     wild: spec.wild,
     mid: [ride.x + spec.cx, ride.y + spec.cy],
-    line: createLine(yard.places, yard.door),
+    /* The last stretch goes from the strip straight up to the last place. */
+    line: createLine(yard.places, yard.door, yard.enter[2][1] - yard.places[yard.places.length - 1][1] < 0.385 ? 2 : 1),
     cycle: spec.round + 2 * spec.seats + 4,
     exitFree: 0,
     rounds: [],

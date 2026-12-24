@@ -5,8 +5,12 @@
  */
 import { key } from './trail.js';
 
-/** `places`: head first. `door`: where the head steps onto the ride. */
-export function createLine(places, door) {
+/**
+ * `places`: head first. `door`: where the head steps onto the ride. `lead`: for how many ticks the last place has
+ * to be free before somebody gets there; two where the way up to it is so short that who comes would else stand
+ * close below whoever is still there.
+ */
+export function createLine(places, door, lead = 1) {
   const length = places.length;
   /** Head first: { pos, target, leg }. A target of -1 is the ride. */
   let members = [];
@@ -50,6 +54,7 @@ export function createLine(places, door) {
    * end can hold that up, so only then is it played through.
    */
   function feasible(t) {
+    if (lead > 1 && t <= clock + 1) return false;
     const end = members.length ? members[members.length - 1].pos : 0;
     if (end < length - 4 && waits + pending.length < length - 4) return true;
     let size = 0;
@@ -60,18 +65,20 @@ export function createLine(places, door) {
     const due = pending.concat(t).sort((a, b) => a - b);
     let count = waits;
     let taken = false;
+    let earlier = false;
     for (let tick = clock, next = 0; next < due.length; tick++) {
       let now = false;
       let ahead = -9;
       let moved = false;
       for (let i = 0; i < size; i++) if (pos[i] === length - 1) now = true;
       if (tick >= due[next]) {
-        if (due[next] >= t && (now || taken)) return false;
+        if (due[next] >= t && (now || taken || (lead > 1 && earlier))) return false;
         pos[size] = length - 1;
         aim[size++] = count++;
         next++;
         moved = true;
       }
+      earlier = taken;
       taken = now;
       for (let i = 0; i < size; i++) {
         const before = pos[i];
@@ -82,7 +89,7 @@ export function createLine(places, door) {
         ahead = before;
       }
       /* Nothing moves any more: the rest of the ticks until the next one comes are all the same. */
-      if (!moved && next < due.length && due[next] > tick + 1) tick = due[next] - 2;
+      if (!moved && next < due.length && due[next] > tick + 1 + lead) tick = due[next] - 1 - lead;
     }
     return true;
   }
