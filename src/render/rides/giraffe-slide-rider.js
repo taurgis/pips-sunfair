@@ -60,7 +60,7 @@ function path(points) {
       let left = Math.max(0, Math.min(length, far));
       let i = 0;
       while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
-      const [a, b] = [points[i], points[i + 1]];
+      const a = points[i], b = points[i + 1];
       const s = lengths[i] ? left / lengths[i] : 1;
       out[0] = a[0] + (b[0] - a[0]) * s;
       out[1] = a[1] + (b[1] - a[1]) * s;

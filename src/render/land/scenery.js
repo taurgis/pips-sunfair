@@ -5,6 +5,7 @@
 import { GIANTS, RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
 import { rideTiles, thingTiles } from '../../core/park/stays.js';
 import { N, TILES, tileOf } from '../../shared/iso.js';
+import { createRows, ITEM } from '../gl/instances.js';
 import { MIST } from './mist.js';
 
 const BLOCK = 16;
@@ -14,17 +15,17 @@ export const BLOCKS = ACROSS * ACROSS;
 export const blockOf = (x, y) => Math.max(0, Math.min(ACROSS - 1, Math.floor(y / BLOCK))) * ACROSS
   + Math.max(0, Math.min(ACROSS - 1, Math.floor(x / BLOCK)));
 
-/** Items of seven numbers, one list for each block. */
+/** Items of seven numbers, one list for each block. The lists keep their room, to be filled again. */
 export function createBlocks() {
-  const lists = Array.from({ length: BLOCKS }, () => []);
+  const lists = Array.from({ length: BLOCKS }, () => createRows(8));
   return {
     add(id, x, height, y, front = 0, how = 0, paint = 0) {
-      if (id) lists[blockOf(x, y)].push(id, x, height, y, front, how, paint);
+      if (id) lists[blockOf(x, y)].add(id, x, height, y, front, how, paint);
     },
-    /** @returns {Float32Array} */
-    take: (block) => new Float32Array(lists[block]),
+    /** @returns {Float32Array} a copy */
+    take: (block) => lists[block].data.slice(0, lists[block].count * ITEM),
     clear() {
-      for (const list of lists) list.length = 0;
+      for (const list of lists) list.clear();
     },
   };
 }

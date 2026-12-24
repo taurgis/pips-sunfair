@@ -42,10 +42,17 @@ export function duskOf(light) {
   return Math.round(Math.max(red, 0.7 * light.night) * DUSK_STEPS);
 }
 
+/** The row of the clouds for each step of dusk, worked out when first asked: while the sun is dragged, the step changes all the time. */
+const dusky = [];
+
 /** Gives the painter the row of the clouds for one step of dusk. */
 export function sendCloud(painter, step) {
+  painter.colours?.(CLOUD, { palette: (dusky[step] ??= cloudRow(step)) });
+}
+
+function cloudRow(step) {
   const much = step / DUSK_STEPS;
   const palette = PALETTE.map((hex) => hexOf(channels(hex).map((v, i) => v * (1 - (1 - DUSK[i]) * much))));
   palette[EDGE] = hexOf(PINK.map((v) => 255 + (v - 255) * much));
-  painter.colours?.(CLOUD, { palette });
+  return palette;
 }

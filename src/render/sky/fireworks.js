@@ -120,7 +120,7 @@ function burst(specks, k, v, size, t) {
   const fall = size * shape.fall * v * v * v;
   const head = place.dot * (v < 0.25 ? 1.25 : 1);
   for (let i = 0; i < shape.sparks.length; i++) {
-    const [a, b, which] = shape.sparks[i];
+    const { 0: a, 1: b, 2: which } = shape.sparks[i]; // by number: this runs for every spark in every frame
     const colour = colourOf(k, which);
     // The white heart goes out first.
     const end = which === 2 ? 0.3 + rnd(i, k, 8) * 0.15 : 0.68 + rnd(i, k, 8) * 0.32;
