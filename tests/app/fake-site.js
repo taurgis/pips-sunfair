@@ -1,0 +1,110 @@
+/**
+ * The park under a finger: the real fingers, the real building and the real rules of the park. The picture is a
+ * flat projection at half size with nobody in it, and the marks only write down what they would show.
+ */
+import { createBuilding } from '../../src/app/building.js';
+import { createCamera } from '../../src/app/camera.js';
+import { createPark } from '../../src/core/park/index.js';
+import { createFingers } from '../../src/input/index.js';
+import { fromPixel, toPixel, xyOf } from '../../src/shared/iso.js';
+import { sizeOf } from '../../src/app/building-find.js';
+import { fakeGlass } from '../input/fake-glass.js';
+
+export function openSite() {
+  globalThis.document ??= /** @type {any} */ ({ querySelector: () => null });
+  globalThis.window ??= /** @type {any} */ ({ innerWidth: 375, innerHeight: 667 });
+  const glass = fakeGlass();
+  const camera = createCamera();
+  camera.home(375);
+  const view = () => [toPixel(camera.value.x, camera.value.y), camera.value.zoom];
+  const painter = {
+    toScreen(x, y, height = 0) {
+      const [[cx, cy], zoom] = view();
+      const [px, py] = toPixel(x, y, height);
+      return [187.5 + (px - cx) * zoom, 333.5 + (py - cy) * zoom];
+    },
+    toTile(sx, sy) {
+      const [[cx, cy], zoom] = view();
+      return fromPixel(cx + (sx - 187.5) / zoom, cy + (sy - 333.5) / zoom);
+    },
+  };
+
+  const site = {
+    glass,
+    park: createPark(),
+    /** What is lit now. @type {any} */
+    ghost: null,
+    /** Whether somebody stands under every finger. */
+    body: false,
+    sounds: /** @type {string[]} */ ([]),
+    said: /** @type {{ line: any, options: any }[]} */ ([]),
+    sun: { running: false, run(on) { this.running = on; } },
+    marks: {
+      shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null) },
+      cursor(at) { this.shown.cursor = at ?? null; },
+      bin(what) { this.shown.bin = what ?? null; },
+      dispose() {},
+    },
+    get rides() { return this.park.state.rides.filter((ride) => ride.until === undefined); },
+    screen: (x, y) => painter.toScreen(x, y),
+    cornerOf: (stay) => ('tile' in stay ? xyOf(stay.tile) : [stay.x, stay.y]),
+    /** The middle of a ride or thing on the screen. */
+    middle(stay) {
+      const [x, y] = this.cornerOf(stay);
+      const [w, h] = sizeOf(stay.kind);
+      return painter.toScreen(x + w / 2, y + h / 2);
+    },
+    tap(sx, sy) {
+      glass.finger(1).down(sx, sy).up();
+    },
+    long(sx, sy) {
+      const finger = glass.finger(1).down(sx, sy);
+      glass.wait(600);
+      finger.up();
+    },
+  };
+
+  const desk = {
+    painter,
+    camera,
+    plan: null,
+    t: 0,
+    sun: site.sun,
+    view: { ghost: (what) => { site.ghost = what; }, changed() {}, hit: () => ({ kind: site.body ? 'visitor' : 'ground', n: 0 }) },
+    ui: { root: null, strip() {}, bench() {}, say: (line, options) => site.said.push({ line, options }) },
+    audio: { sfx: (name) => site.sounds.push(name) },
+    say: (event, why) => site.said.push({ line: why ?? event, options: undefined }),
+    hush() {},
+    keep() {},
+    replan() {},
+    get park() { return site.park; },
+  };
+  const building = createBuilding(/** @type {any} */ (desk), site.marks);
+  const fingers = createFingers(/** @type {any} */ (glass.canvas), /** @type {any} */ ({
+    onTap: (sx, sy) => building.tap(sx, sy),
+    onHover: (sx, sy, dragged) => building.hover(sx, sy, dragged),
+    onPlace: (sx, sy, dragged) => building.place(sx, sy, dragged),
+    onHold: (sx, sy) => building.hold(sx, sy),
+    onKey: (name) => building.key(name),
+    onPan: (dx, dy) => camera.pan(dx, dy),
+    onZoom: (factor, sx, sy) => camera.zoom(factor, sx - 187.5, sy - 333.5),
+    onGlide() {},
+    onLine: (points, done) => building.line(points, done),
+    onCancel: () => building.cancel(),
+  }), { clock: glass.clock, over: () => true, page: /** @type {any} */ (glass.page) });
+  /** @type {any} */ (desk).fingers = fingers;
+
+  return Object.assign(site, {
+    building,
+    fingers,
+    /** Puts one down with a tap and gives it back. */
+    put(tab, kind, x, y) {
+      building.tab(tab);
+      building.item(kind);
+      this.tap(...this.screen(x, y));
+      building.close();
+      const all = [...this.park.state.rides, ...this.park.state.things].filter((stay) => stay.kind === kind && stay.until === undefined);
+      return all[all.length - 1];
+    },
+  });
+}

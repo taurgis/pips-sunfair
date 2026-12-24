@@ -1,6 +1,8 @@
-/** @file What a finger means: the ride, thing or path under it, and which stall has the least to do. */
+/** @file What there is to build and what a finger means: the strip, what lies under the finger, and the bench. */
+import { t } from '../i18n/index.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
+import { nameKey } from '../ui/names/index.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** A ride or thing that stands there, or one path tile. */
@@ -60,7 +62,25 @@ export function createFind(desk) {
     return stall ? found(stall, false) : null;
   }
 
+  /** The cards of the strip. @param {import('../contracts.js').Tab} tab */
+  function items(tab) {
+    const { state } = desk.park;
+    const home = state.island === 'home';
+    if (tab === 'rides') {
+      return state.known.filter((kind) => kind !== 'coaster').map((kind) => ({
+        kind, name: t(nameKey(kind)), picture: '', ...(home ? { left: state.cart } : {}), ready: !home || state.cart > 0,
+      }));
+    }
+    if (tab !== 'stalls' && tab !== 'green') return [];
+    // A stall without a friend can still be chosen: Pip then offers to move one.
+    const friend = !home || desk.park.friends().free > 0;
+    return Object.values(THINGS).filter((spec) => Boolean(spec.friend) === (tab === 'stalls')).map((spec) => ({
+      kind: spec.kind, name: t(nameKey(spec.kind)), picture: '', ready: !spec.friend || friend,
+    }));
+  }
+
   return {
+    items,
     stayOf,
     covers,
     under,

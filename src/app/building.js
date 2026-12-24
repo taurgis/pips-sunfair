@@ -11,7 +11,6 @@ import { clampTick } from '../shared/clock.js';
 import { N, tileOf } from '../shared/iso.js';
 import { thinned, tilesAlong } from '../input/line.js';
 import { createMarks } from '../input/marks.js';
-import { nameKey } from '../ui/names/index.js';
 import { cornerOf, createFind, sizeOf } from './building-find.js';
 import { createKeyboard } from './building-keys.js';
 
@@ -33,31 +32,16 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   let held = null;
   /** @type {Found|null} */
   let doomed = null;
-  /** What letting go would do. @type {{ ask: Ask|null }|null} */
+  /** What letting go would do, and the middle of the place that it would take. @type {{ ask: Ask|null, middle?: [number, number] }|null} */
   let lit = null;
   /** When building stopped a sun that ran: the tick at which it stood. */
   let paused = null;
   const drawing = () => tab === 'path' || tab === 'track';
-  const home = () => desk.park.state.island === 'home';
 
   /* ---------------------------------------------------------------- the strip */
 
-  function items() {
-    const { state } = desk.park;
-    if (tab === 'rides') {
-      return state.known.filter((kind) => kind !== 'coaster').map((kind) => ({
-        kind, name: t(nameKey(kind)), picture: '', ...(home() ? { left: state.cart } : {}), ready: !home() || state.cart > 0,
-      }));
-    }
-    if (tab !== 'stalls' && tab !== 'green') return [];
-    const help = !home() || desk.park.friends().free > 0 || find.lender() !== undefined;
-    return Object.values(THINGS).filter((spec) => Boolean(spec.friend) === (tab === 'stalls')).map((spec) => ({
-      kind: spec.kind, name: t(nameKey(spec.kind)), picture: '', ready: !spec.friend || help,
-    }));
-  }
-
   function draw() {
-    desk.ui.strip(tab, tab ? items() : [], chosen);
+    desk.ui.strip(tab, tab ? find.items(tab) : [], chosen);
     const { all, free } = tab === 'stalls' ? desk.park.friends() : { all: 0, free: 0 };
     desk.ui.bench(free, all);
   }
@@ -98,21 +82,29 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   function question(tx, ty) {
     if (held) return { do: 'move', id: held.id, x: tx, y: ty };
     if (RIDES[chosen]) return { do: 'ride', kind: chosen, x: tx, y: ty };
-    const from = THINGS[chosen]?.friend ? find.lender() : undefined;
-    return { do: 'thing', kind: chosen, x: tx, y: ty, ...(from === undefined ? {} : { from }) };
+    return { do: 'thing', kind: chosen, x: tx, y: ty };
+  }
+
+  /** What `what` would do with the friend of the least busy stall moving over, when the bench is empty. */
+  function withFriend(what) {
+    const from = what.do === 'thing' ? find.lender() : undefined;
+    return from === undefined ? null : { ...what, from };
   }
 
   /** Lights the place where it would come. @param {number} tx in tiles @param {number} ty */
   function light(tx, ty) {
     const what = question(tx, ty);
     const kind = held?.kind ?? chosen;
-    const answer = desk.park.can(what);
+    let answer = desk.park.can(what);
+    // Without a friend the place is still shown: letting go asks whether one may move over.
+    if (answer.ok === false && answer.why === 'no-friend') answer = desk.park.can(withFriend(what) ?? what);
     if (answer.ok && answer.lot) showGhost(kind, answer.lot.x, answer.lot.y, true);
     else {
       const [w, h] = sizeOf(kind);
       showGhost(kind, Math.round(tx - w / 2), Math.round(ty - h / 2), answer.ok);
     }
-    lit = { ask: what };
+    const lot = answer.ok ? answer.lot : undefined;
+    lit = { ask: what, ...(lot ? { middle: /** @type {[number, number]} */ ([lot.x + lot.w / 2, lot.y + lot.h / 2]) } : {}) };
   }
 
   /* ---------------------------------------------------------------- doing it */
@@ -162,11 +154,13 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       return;
     }
     const moving = held;
-    if (!ask(lit.ask)) {
+    const what = lit.ask;
+    if (!ask(what)) {
       // It stays in the hand, so that another place can be tried.
       desk.view.ghost(null);
       lit = null;
       lightHeld();
+      offerFriend(what);
       return;
     }
     desk.view.ghost(null);
@@ -174,6 +168,21 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     // Flowers, trees and the like are without end: they stay in the hand for the next one.
     if (moving) drop();
     else if (!THINGS[chosen]?.free) choose(null);
+  }
+
+  /** An empty bench: Pip offers the friend with the least to do, with a yes beside his words. */
+  function offerFriend(what) {
+    const moved = withFriend(what);
+    const from = moved && desk.park.state.things.find((thing) => thing.id === moved.from);
+    if (!from || desk.park.can(what).ok || !desk.park.can(moved).ok) return;
+    desk.ui.say({ key: 'play.refuse.no-friend' }, {
+      offer: {
+        kind: from.kind,
+        onYes() {
+          if (chosen === what.kind && ask(moved)) choose(null);
+        },
+      },
+    });
   }
 
   /** Picks up a ride or thing. A giant stays where she is. */
@@ -272,13 +281,17 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       if (doomed) drop();
       if (chosen || held) light(tx, ty);
     },
+    /** @returns {[number, number]|undefined} where it came, so that the marker can stand on it */
     putAt(tx, ty) {
       // Back on the spot it came from, and nothing was lit elsewhere: it is let go.
-      if (held && !lit?.ask && onHeld(tx, ty)) drop();
-      else {
-        light(tx, ty);
-        commit();
+      if (held && !lit?.ask && onHeld(tx, ty)) {
+        drop();
+        return undefined;
       }
+      light(tx, ty);
+      const { middle } = lit;
+      commit();
+      return middle;
     },
     /** @param {boolean} line whether a line was being drawn */
     letGo(line) {

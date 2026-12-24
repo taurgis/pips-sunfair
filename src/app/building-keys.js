@@ -62,7 +62,14 @@ export function createKeyboard(desk, marks, hands) {
   function enter() {
     if (!cursor) walk(0, 0);
     else if (hands.doomed()) hands.remove();
-    else if (hands.inHand()) hands.putAt(...middle());
+    else if (hands.inHand()) {
+      const at = hands.putAt(...middle());
+      // The nearest place may be beside the marker: it walks there, so that Enter picks up what was put down.
+      if (at && !hands.inHand()) {
+        cursor = [Math.floor(at[0]), Math.floor(at[1])];
+        show();
+      }
+    }
     else if (hands.drawing()) draw();
     else {
       const at = hands.under(...onScreen());
