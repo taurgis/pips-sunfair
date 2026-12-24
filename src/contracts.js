@@ -136,6 +136,13 @@
  *   wild?: { x: number, y: number, tile: Tile, reach: number, top: number }[],
  * }} TrackSite
  */
+/**
+ * A small train and the rails that a child drew for it (core/train/, docs/rides/park-train.md): whole numbers only. `way`: the tiles of
+ * the rails in the order in which it drives, each `tile << 3 | direction`, 0 to +x and then by eighths of a turn towards +y.
+ * `closed`: a loop; else it goes to and fro. `stops`, in that order: `at` is the place in `way` of the first of its six straight tiles, the
+ * platform lies to the right (1) or left (-1) of the first four, and `gate` is the path tile from which somebody steps onto it.
+ * @typedef {Stay & { way: number[], closed?: true, stops: { at: number, side: 1|-1, gate: Tile }[] }} Train
+ */
 /** The answer of `trackOf`: the whole numbers to save, the station, and the track that follows from them. */
 /** @typedef {(TrackData & { ok: true, station: Station, track: Track }) | { ok: false, why: 'too-short'|'no-room' }} Tracked */
 
@@ -144,7 +151,7 @@
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: Map<Tile, { opens: Tick, until?: Tick, before?: [Tick, Tick][] }>,
  *   hearts: number, counted: number, cart: number, known: RideKind[], kind: DayKind, wishes: Record<string, number>,
- *   crowd?: Crowd, theme?: ThemeName, themes?: Partial<Record<AreaName, ThemeName>>, kept?: string[],
+ *   crowd?: Crowd, theme?: ThemeName, themes?: Partial<Record<AreaName, ThemeName>>, trains?: Train[], kept?: string[],
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
  * `paths`: `before` holds the earlier stretches of a tile that was path, taken away and laid again on the same day.
@@ -158,12 +165,17 @@
  * nearest place where it fits. `from`: the stall whose friend moves over to the new one, when nobody is on the bench.
  * `theme`: for one thing (`id`), one area, or without both for the whole park; null takes it off. The largest wins last: for an
  * area or the park it also takes away every choice of a theme under it, and one undo brings all of them back.
+ * `train`: rails along this line. A line that begins and ends on the rails of a train changes that piece of them, and one from an end
+ * makes them longer; any other line is a new train. `stop`: this stop of a train goes to the place on its rails nearest to the point.
+ * `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
  */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[] } |
+ *   { do: 'train', line: [number, number][] } |
+ *   { do: 'stop', id: number, stop: number, x: number, y: number } |
  *   { do: 'move', id: number, x: number, y: number } |
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
@@ -174,16 +186,20 @@
  */
 /** Why something cannot be done. Each has words of Pip; none is a buzzer. */
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
-/** `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. */
-/** @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number } } | { ok: false, why: Refusal }} Answer */
+/** `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `where`: what is in the way. */
+/**
+ * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number } } |
+ *   { ok: false, why: Refusal, where?: [number, number] }} Answer
+ */
 
 /**
  * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone.
  * `turnedTo(t)`: the child let the sun go at t. What was put down later today is carried along: it is there
  * from t on. Gives true when that changed anything, so that the day has to be worked out again.
+ * `trying`: the answer of `can` in small steps, for what takes long, such as rails while the finger draws: `next()` until `done`.
  * @typedef {{
  *   readonly state: ParkState, readonly world: World,
- *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer,
+ *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer, trying?(what: Ask): Iterator<void, Answer>,
  *   undo(): boolean, readonly canUndo: boolean,
  *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
  *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind, crowd?: Crowd): void,
@@ -206,21 +222,22 @@
  * @typedef {{
  *   island: IslandName, day: number, kind: DayKind, crowd?: Crowd, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: [Tile, Tick, Tick][], guests: string[], deeds: { kind: string, x: number, y: number, at: Tick }[],
+ *   trains?: Train[],
  * }} DayInput
  * `guests`: the regular guests who come today. `deeds`: when a giant does its trick. Later also something that happens at a place and a tick, such as a parade.
  */
 
 /**
  * What somebody does, one after the other without a gap. `look`: stands and watches a ride. `sit`: on a bench.
- * Later ideas add their own.
+ * `platform`: at a stop of a train, from the path to the seat or back. `train`: sits in it. Later ideas add their own.
  */
 /** `bin` and `wave` are Pip's alone. */
-/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'} LegKind */
+/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'|'platform'|'train'} LegKind */
 /** The one reason for a walk. It is the picture above somebody's head, so it is always true. */
-/** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'home'} Why */
+/** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'train'|'home'} Why */
 
 /**
- * One leg, unpacked. `at`: the ride or thing. `place`: which place in the line, seat, spot at the stall or on the
+ * One leg, unpacked. `at`: the ride, thing or train. `place`: which place in the line, seat, spot at the stall or on the
  * bench. In a queue somebody moves up: `steps` says when, and to which place. `cells`: one a tick while walking.
  * @typedef {{
  *   kind: LegKind, from: Tick, to: Tick, why?: Why, at?: number, round?: number, place?: number,
@@ -237,6 +254,12 @@
 /** @typedef {{ need: Need, x: number, y: number, count: number, first: Tick, lead: Tick, visitors: number[] }} Balloon */
 /** `missed`: visitors who missed something. `happy`: who rode and missed nothing. */
 /** @typedef {{ visitors: number, rode: number, happy: number, hearts: number, wishes: string[] }} Score */
+/**
+ * A train on this day. It is there from `from` to `to`: a new one waits at its first stop until nobody who was already on the way
+ * comes over its crossings, and one that is taken away drives on until everybody has got off. `visits`: at which stop it
+ * stands and when, one after the other; between two it drives. Where it is at any tick follows from these (core/train/).
+ * @typedef {{ from: Tick, to: Tick, visits: { stop: number, from: Tick, to: Tick }[] }} TrainDay
+ */
 /** A round of a ride: from getting on to getting off, and who sits where. */
 /** @typedef {{ from: Tick, to: Tick, seats: Int16Array }} Round */
 
@@ -250,16 +273,16 @@
  *   where(n: number, t: number, out: Whereabouts): Whereabouts|null, friendAt(n: number, t: number, out: Whereabouts): Whereabouts|null,
  *   pip?(t: number, out: Whereabouts): Whereabouts|null,
  *   rounds(ride: number): Round[], troubles: Trouble[], balloons(most: number): Balloon[], litter: { tick: Tick, x: number, y: number, gone?: Tick }[],
- *   score(): Score, stands?(id: number): [Tick, Tick], lies?(tile: Tile): [Tick, Tick],
+ *   score(): Score, stands?(id: number): [Tick, Tick], lies?(tile: Tile): [Tick, Tick], train?(id: number): TrainDay|null,
  * }} DayPlan
  */
 /**
  * Where a body is between two ticks. `x`, `y` in tiles, `turn` 0 to 1 round (0 looks to +x, 0.25 to +y). `far`: the ground
  * covered since the leg began, in tiles, so that feet follow the ground and never slide. `mood`: what it misses or feels.
- * `ride` and `seat` while it rides; then x and y are those of the ride.
+ * `ride` and `seat` while it rides, also in a train; then x and y are those of the ride. `height`: how high the ground is there, as on a platform.
  * @typedef {{
  *   x: number, y: number, turn: number, far: number, doing: LegKind, k: number, why: Why|null, mood: Need|'glad'|null,
- *   ride: number, seat: number, round: number,
+ *   ride: number, seat: number, round: number, height?: number,
  * }} Whereabouts
  */
 

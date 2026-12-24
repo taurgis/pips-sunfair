@@ -190,9 +190,9 @@
 
 /**
  * What a finger found. The nearest that is meant: a body first, then a stall or ride, then the ground.
- * `n`: the number of a visitor or friend, or the id of a ride, thing or giant.
+ * `n`: the number of a visitor or friend, or the id of a ride, thing, giant or train.
  */
-/** @typedef {{ kind: 'visitor'|'friend'|'ride'|'thing'|'giant'|'pip'|'cloud'|'ground', n?: number, x: number, y: number }} Hit */
+/** @typedef {{ kind: 'visitor'|'friend'|'ride'|'thing'|'giant'|'train'|'pip'|'cloud'|'ground', n?: number, x: number, y: number }} Hit */
 
 /**
  * The park on the screen (render/park/). It draws the plan at a moment; it decides nothing.
@@ -202,7 +202,8 @@
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
- *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] }): void,
+ *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] } |
+ *     { train: import('../contracts.js').Train }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number]|null, follow(n: number|null): void,
  *   blow(area: string): void, picture(width: number, height: number, midday?: boolean): Promise<Blob>, stir(seconds: number): void, dispose(): void,
  * }} ParkView
