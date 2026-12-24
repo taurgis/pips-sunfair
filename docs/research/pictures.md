@@ -1,6 +1,6 @@
 # Pixels with light, and the ride in 3D: what was tried and measured
 
-24 December 2026. **Nothing here was measured on an iPad.** Times are from a browser without a graphics chip, with the processor slowed down six times: they say something about our own work for a frame, and nothing about drawing.
+24 December 2026. **Only what stands under "The measuring page" was measured on an iPad.** Times are from a browser without a graphics chip, with the processor slowed down six times: they say something about our own work for a frame, and nothing about drawing.
 
 ## Why this look
 Five looks were drawn, and two of them became a park to play in: live 3D and pixels. The owner chose the park in pixels and riding along in live 3D.
@@ -66,7 +66,7 @@ Built and measured in the real pixel park, on three fixed coasters and three dra
 
 ## The measuring page
 <https://taurgis.github.io/pips-sunfair/measure/> runs the park, the rides drawn live in it, the ride, the new format, memory, the day and the music on a real device and gives one
-text to copy. Which number asks for which step is in [`../progress/M0.md`](../progress/M0.md). **No iPad has run it yet.**
+text to copy. Which number asks for which step, and what the first old iPad said (24 December, iPadOS 15), is in [`../progress/M0.md`](../progress/M0.md). In short: the park of the sketch runs at 30 to 40 pictures a second, live rides with 96 riders add about 9 to 11 ms, the new format reads exactly, 200 MB of pictures stayed open, and a day of 420 visitors takes 0.8 s.
 
 One thing it showed already, without a chip and in WebKit: a sheet of the sketch turned into the new format on the page, and drawn beside the old one by
 day, differs by 2.2 of 255 on average, and 4.5 in 100 pixels by more than 16. The colours are not it (0.14): a shade changes its step on round things.

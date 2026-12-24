@@ -184,6 +184,6 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 
 ## 13. What is not proven
 
-No child has played this. No real iPad has been measured. That a wish holds a child longer than a balloon is an expectation. In the child test we look at five things: does a child see that the sun can go back and that an animal then does something else? Does it help somebody by itself, or would it rather build? Does it follow an animal, and go back to a photo? Are two rides a day too few? What does it want to return to on day three?
+No child has played this. One old iPad has been measured, with the park of the sketch and not the game ([progress/M0.md](progress/M0.md)). That a wish holds a child longer than a balloon is an expectation. In the child test we look at five things: does a child see that the sun can go back and that an animal then does something else? Does it help somebody by itself, or would it rather build? Does it follow an animal, and go back to a photo? Are two rides a day too few? What does it want to return to on day three?
 
 **What was dropped,** and why: stalls that move at noon (at most 1 in 100 visitors happier), money, prices and paying staff (sums, little joy at 7), things that break, thieves, pushing in (not Pip), turning the view (four times the picture memory).

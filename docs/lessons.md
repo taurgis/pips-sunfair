@@ -23,6 +23,7 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | --- | --- |
 | **Every earlier sketch was too heavy, and it showed late.** Here too: 112 MB of pictures. Memory and drawings are counted in a test from the first day, for each set | AR, GL, all that bake |
 | **The build machine has no graphics chip.** It counts our own work, drawings and long steps, and says nothing about frames per second. Only M0 on a real iPad does | M0, GL, PK, RA |
+| **Six times slower is not slow enough for computing.** The first old iPad took 774 ms for a day that a build machine at six times slower does in 440, and Chromium's slowing does not reach a worker | M0, DY, PK, RA, MU |
 | **The first screen of a visit stuttered on an old iPad.** Make every shader program and the first of each set behind the start screen, one a frame, and the reverb in small steps | A0, GL, H1, D1 |
 | Long steps came from loading: 80 to 126 ms on a slowed processor. Pieces of a set, a few a frame | GL, PK, RA |
 | 420 visitors a frame may not make garbage. `where` writes into an object that is there already | DY, PK |

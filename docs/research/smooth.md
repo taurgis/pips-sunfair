@@ -38,4 +38,4 @@ The first plan, parts baked in 16 directions and moved over a still picture, men
 | A blue cap would turn red on a ride with red paint (found by V1) | Every rider brings their own row of paint |
 
 ## Not known
-What it costs on the graphics chip of an old iPad: 45,000 small triangles and about a million samples. The ride along was planned with as many. The measuring page has it as a step of its own.
+What it costs on the graphics chip of an old iPad: 45,000 small triangles and about a million samples. The ride along was planned with as many. The measuring page has it as a step of its own. Measured on an old iPad on 24 December: 11 ms for the four drawings with 57,780 triangles, 6 ms with 27,636.
