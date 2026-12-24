@@ -25,6 +25,7 @@ const FLOWER = [...RIDE, 'src/render/rides/moonflower', 'src/shared/catalog/ride
 export const LONG = [
   ['tests/core/park/random.test.js', PARK],
   ['tests/core/park/gifts.test.js', PARK],
+  ['tests/core/train/park.test.js', PARK],
   ['tests/render/rides/carousel.test.js', [...RIDE, 'src/render/rides/carousel', 'src/shared/catalog/rides/carousel', 'src/shared/seats',
     'art/models/rides/carousel', 'art/models/animals/', 'tools/ride-sheet/']],
   ['tests/render/rides/moonflower-fit.test.js', FLOWER],

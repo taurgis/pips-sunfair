@@ -33,13 +33,14 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 ![The train from the side and from ahead, a stop and a crossing from above, in tiles](drawings/park-train.svg)
 
 ## Laying the track
-- **One stroke of the finger.** The rails lie along it on the tiles, with bends of half a corner. They already lie there while the finger moves; letting go gives exactly that.
-- Ends near each other: a loop. If not, or if one side has no room: a line, and the train goes to and fro.
+- **One stroke of the finger.** The rails lie along it on the tiles, with bends of half a corner. They already lie there while the finger moves; letting go gives exactly that. Where the line runs over a path, the rails lie beside it: they only cross a path, never run along it.
+- Ends near each other: a loop. A ring that does not fit is tried further out, round the rides and along the beach, before it becomes a line. If the ends are apart, or no loop fits: a line, and the train goes to and fro.
+- **No room is never the end:** the answer says where the line is shut in (`where`) and gives a line that does fit, a ring round the island or half of one (`instead`), to show as a ghost. A bend that goes round nothing is taken out.
 - Two to five stops come by themselves, about one in 24 tiles, where the line passes a ride. A path grows to each.
 - Straight over a path: a crossing. Along the beach over at most 3 tiles of sea: a low wooden bridge. Under the coaster where its rail is 1.95 tiles high or more. Round rides, stalls and stations.
 - No rails into the clouds. When an area opens, the child draws a piece into it from rail to rail.
 - **Changing:** a new stroke from rail to rail replaces that piece. Tap the train: every stop has a bell to pull along the rails, and there are buttons to take it all away and to ride along. Undo works for all.
-- **Worked out in small steps** (`designing` in the sketch): each picture gives it 4 ms. When the finger is further by then, the answer still comes, so there is always a ghost to see, and then the newest line is taken. After letting go the last line is finished in the same steps, and then just that is laid. The park as it was at the start is kept aside, so nothing that changes meanwhile gets into the answer.
+- **Worked out in small steps** (`designing` in the sketch): each picture gives it 4 ms. A step on the way gives the rails before their stops (`rough`), so that something lies there at once. When the finger is further by then, the answer still comes, so there is always a ghost to see, and then the newest line is taken. After letting go the last line is finished in the same steps, and then just that is laid. The park as it was at the start is kept aside, so nothing that changes meanwhile gets into the answer.
 - The planner that follows a drawn line and the ghost are the same gesture as for the coaster and the path. A child learns it once.
 
 ## In the game

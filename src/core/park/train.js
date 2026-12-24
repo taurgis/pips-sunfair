@@ -139,8 +139,8 @@ function relaid(draft, old, made, at) {
  * The ask `train`: rails along the line of a finger.
  * @param {{ draft: import('../../contracts.js').ParkState, world: import('../../contracts.js').World }} park
  * @param {{ line: [number, number][] }} what
- * @yields {void}
- * @returns {Generator<void, import('../../contracts.js').Answer>}
+ * @yields {import('../../contracts.js').Rough|void}
+ * @returns {Generator<import('../../contracts.js').Rough|void, import('../../contracts.js').Answer>}
  */
 export function* draw({ draft, world }, { line }, at) {
   if (!trainsCome(draft)) return no('clouds');
@@ -153,7 +153,7 @@ export function* draw({ draft, world }, { line }, at) {
   }
   if (liveTrains(draft).length >= MOST_TRAINS) return no('no-room');
   const found = yield* design({ ...inputOf(draft, world), line });
-  if (found.ok === false) return no(found.why, found.where);
+  if (found.ok === false) return { ...no(found.why, found.where), ...(found.instead ? { instead: found.instead } : {}) };
   const made = {
     id: nextId(draft), way: found.way, stops: found.stops, ...(found.closed ? { closed: /** @type {const} */ (true) } : {}),
     opens: at, since: draft.day,

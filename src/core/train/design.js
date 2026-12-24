@@ -10,8 +10,11 @@ import { HALT, LEAST_STOPS, MOST_STOPS } from './constants.js';
 import { markCrossings } from './ground.js';
 import { guide } from './guide.js';
 import { halted } from './halts.js';
+import { openNear } from './leg.js';
+import { OUT, outward, rim } from './outer.js';
 import { searchRoom } from './route.js';
 import { shuttle } from './shuttle.js';
+import { smooth } from './smooth.js';
 import { allSpots } from './stops.js';
 import { cleanStroke } from './stroke.js';
 import { entry, lastIndex } from './way.js';
@@ -21,12 +24,17 @@ import { entry, lastIndex } from './way.js';
 /**
  * The railway as it is saved, without its number and ticks, with the new path tiles that lead to its platforms.
  * @typedef {{ ok: true, way: number[], closed: boolean, stops: { at: number, side: 1|-1, gate: number }[], ways: number[] } |
- *   { ok: false, why: 'too-short'|'no-room', where?: [number, number] }} Designed
+ *   { ok: false, why: 'too-short'|'no-room', where?: [number, number], instead?: [number, number][] }} Designed
  */
+
+/** @typedef {{ laid: Laid, stops: Spot[] }} Made */
+/** @typedef {{ rough: { way: number[], closed: boolean } }} Rough What a ghost can show while the stops are looked for. */
 
 /** A stop for about every so many tiles of rail, and two of them at least so far apart. */
 const EVERY = 24;
 const APART = 11;
+/** From where round the island a half ring is offered. */
+const HALVES = [0, 0.25, 0.5, 0.75];
 /** Where stops are looked for: beside the rails and along them, then further off. */
 const LOOKS = [{ reach: 3, fit: 0.7 }, { reach: 8, fit: 0.7 }, { reach: 16, fit: 0 }];
 /** A line that is no loop may lose so much of itself beyond its outer stops and no more. */
@@ -111,13 +119,15 @@ function kept({ rails, closed }) {
 }
 
 /**
- * Rails along the line with their stops, or null.
- * @yields {void}
- * @returns {Generator<void, { laid: Laid, stops: Spot[] }|null>}
+ * Rails along the line with their stops, or null. Before the stops are made it gives what there is as `rough`, for a
+ * ghost that is there at once.
+ * @yields {Rough|void}
+ * @returns {Generator<Rough|void, Made|null>}
  */
 function* along(input, ground, room, drawn, loose) {
   const led = yield* guide(ground, room, drawn, loose);
   if (!led || led.way.length < HALT * 2) return null;
+  yield { rough: { way: led.way.map(([tile, dir]) => entry(tile, dir)), closed: led.closed } };
   const rails = { rails: led.way.map(([tile, dir]) => ({ tile, dir, halt: null })), closed: led.closed };
   const made = yield* withStops({ ...input, ground }, room, rails);
   if (made.stops.length >= LEAST_STOPS && kept(made.laid) >= led.way.length * ENOUGH) return made;
@@ -129,11 +139,61 @@ function* along(input, ground, room, drawn, loose) {
 }
 
 /**
+ * A ring that was drawn and does not fit is tried further out: round the rides and along the beach.
+ * @yields {Rough|void}
+ * @returns {Generator<Rough|void, Made|null>}
+ */
+function* widened(input, ground, room, drawn) {
+  for (const extra of OUT) {
+    const outer = outward(ground, drawn.points, extra);
+    if (!outer?.closed) continue;
+    const made = yield* along(input, ground, room, outer, false);
+    if (made?.laid.closed) return made;
+  }
+  return null;
+}
+
+/**
+ * The railway along the line as well as it goes, or null.
+ * @yields {Rough|void}
+ * @returns {Generator<Rough|void, Made|null>}
+ */
+function* best(input, ground, room, drawn) {
+  // Close along the line first; further from it when that gives no railway.
+  let made = yield* along(input, ground, room, drawn, false);
+  made ??= yield* along(input, ground, room, drawn, true);
+  // A train that goes round is more fun than one that goes to and fro on a part of the ring.
+  if (drawn.closed && !made?.laid.closed) made = (yield* widened(input, ground, room, drawn)) ?? made;
+  made ??= yield* shuttle(ground, room, drawn.points, input.gates);
+  // A stub of rails in a corner of a long line is not what was drawn.
+  return made && kept(made.laid) * STUB >= drawn.points.length ? made : null;
+}
+
+/**
+ * A line that does give a railway, for when the drawn one gives none: a ring round the island, or else half of it.
+ * @yields {Rough|void}
+ * @returns {Generator<Rough|void, [number, number][]|null>}
+ */
+function* another(input, ground, room) {
+  const ring = rim(ground);
+  if (!ring) return null;
+  if (yield* best(input, ground, room, ring)) return ring.points;
+  const n = ring.points.length;
+  for (const share of HALVES) {
+    const points = Array.from({ length: n >> 1 }, (_, k) => ring.points[(Math.floor(share * n) + k) % n]);
+    // As it will be read when it is asked for: its points may move a little, so that is what is tried.
+    const line = cleanStroke(points);
+    if (line && (yield* best(input, ground, room, line))) return points;
+  }
+  return null;
+}
+
+/**
  * @param {{ ground: Uint8Array, barred: number[], gates: number[], line: [number, number][], pins?: [number, number][] }} input
  *   `ground`: the bits of ground.js; `barred`: tiles where rails may not cross a path; `gates`: of the rides;
  *   `pins`: where stops stood before
- * @yields {void}
- * @returns {Generator<void, Designed>}
+ * @yields {Rough|void}
+ * @returns {Generator<Rough|void, Designed>}
  */
 export function* design(input) {
   const drawn = cleanStroke(input.line);
@@ -141,22 +201,32 @@ export function* design(input) {
   const ground = input.ground.slice();
   markCrossings(ground, input.barred);
   const room = searchRoom();
-  // Close along the line first; further from it when that gives no railway.
-  let made = yield* along(input, ground, room, drawn, false);
-  made ??= yield* along(input, ground, room, drawn, true);
-  made ??= yield* shuttle(ground, room, drawn.points, input.gates);
-  // A stub of rails in a corner of a long line is not what was drawn: better to say that there is no room.
-  if (!made || kept(made.laid) * STUB < drawn.points.length) {
-    return { ok: false, why: 'no-room', where: drawn.points[Math.floor(drawn.points.length / 2)] };
+  const made = yield* best(input, ground, room, drawn);
+  if (!made) {
+    const instead = yield* another(input, ground, room);
+    return { ok: false, why: 'no-room', where: shutAt(ground, drawn.points), ...(instead ? { instead } : {}) };
   }
-  const { laid, stops } = made;
-  let { rails } = laid;
+  const { stops } = made;
+  const smoothed = yield* smooth(ground, room, made.laid, drawn.points);
+  const { closed } = smoothed;
+  let { rails } = smoothed;
   // A line that is no loop ends at its outer stops.
-  if (!laid.closed) rails = rails.slice(rails.findIndex((rail) => rail.halt), lastIndex(rails, (rail) => rail.halt) + 1);
+  if (!closed) rails = rails.slice(rails.findIndex((rail) => rail.halt), lastIndex(rails, (rail) => rail.halt) + 1);
   return {
-    ok: true, way: rails.map((rail) => entry(rail.tile, rail.dir)), closed: laid.closed,
+    ok: true, way: rails.map((rail) => entry(rail.tile, rail.dir)), closed,
     ways: [...new Set(stops.flatMap((stop) => stop.lane))],
     stops: stops.map((stop) => ({ at: rails.findIndex((rail) => rail.halt === stop), side: stop.side, gate: stop.gate }))
       .sort((a, b) => a.at - b.at),
   };
+}
+
+/** The middle of the longest piece of the line with nowhere for rails near it: what stands in the way. */
+function shutAt(ground, points) {
+  let [from, most, at] = [0, 0, Math.floor(points.length / 2)];
+  for (let k = 0; k <= points.length; k++) {
+    if (k < points.length && openNear(ground, points[k]) < 0) continue;
+    if (k - from > most) [most, at] = [k - from, Math.floor((from + k) / 2)];
+    from = k + 1;
+  }
+  return points[at];
 }

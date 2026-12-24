@@ -11,9 +11,15 @@ import { MOST_TRAINS, UNDER } from '../../../src/core/train/constants.js';
 import { crossingPlaces, straightAt, tileIn, tilesOf } from '../../../src/core/train/way.js';
 import { N, xyOf } from '../../../src/shared/iso.js';
 import { chance, richState } from '../park/parks.js';
+import { partOnly } from '../../helpers/part.mjs';
 import { broken, parkWith, railsOf, strokeOf } from './strokes.js';
 
 const DAY = 8;
+/** `npm run quick` takes fewer of the random games while nothing that they measure changed. */
+const PART = partOnly(import.meta.url);
+const GAMES = PART ? 2 : 10;
+/** So many lines that a full park refuses are looked at. */
+const REFUSALS = PART ? 1 : 3;
 const inPark = (seed, rides) => createPark({ ...parkWith(seed, rides).state, day: DAY });
 const live = (park) => (park.state.trains ?? []).filter((train) => train.until === undefined);
 const middle = (tile) => /** @type {[number, number]} */ ([xyOf(tile)[0] + 0.5, xyOf(tile)[1] + 0.5]);
@@ -213,7 +219,7 @@ test('a train that something stands on is left out, never the park', () => {
 test('a thousand asks with trains between the others: nothing on the rails, no park lost', () => {
   const pick = chance(91);
   let drawn = 0;
-  for (let game = 0; game < 10; game++) {
+  for (let game = 0; game < GAMES; game++) {
     const park = createPark({ ...richState(), day: DAY });
     for (let i = 0; i < 100; i++) {
       const at = i * 11;
@@ -300,4 +306,29 @@ test('the rails lie along the line of the finger where there is room, and a ring
   // Strokes over the roads cannot be followed: rails only cross them.
   assert.ok(along / made >= 0.7, `rails along ${(along / made).toFixed(2)} of each line`);
   assert.ok(rings >= drawn * 0.7, `${rings} of ${drawn} rings stayed rings`);
+});
+
+test('a full park never leaves the child with nothing: a line that does fit is offered, and rails lie there on the way', () => {
+  let [refused, offered] = [0, 0];
+  for (let seed = 0; seed < 30 && refused < REFUSALS; seed++) {
+    const park = inPark(seed, 16);
+    const answer = park.ask({ do: 'train', line: strokeOf(seed) }, 0);
+    if (answer.ok) continue;
+    refused++;
+    assert.ok(answer.where, 'it says where');
+    if (!answer.instead) continue;
+    offered++;
+    const steps = park.trying({ do: 'train', line: answer.instead });
+    let rough = null;
+    for (let step = steps.next(); ; step = steps.next()) {
+      if (step.done) {
+        assert.ok(step.value.ok, 'the line that was offered gives rails');
+        break;
+      }
+      rough ??= step.value?.rough ?? null;
+    }
+    assert.ok(rough?.way.length > 0, 'rails lie there before the answer');
+  }
+  assert.ok(refused > 0, 'a full park refuses a line now and then');
+  assert.equal(offered, refused);
 });

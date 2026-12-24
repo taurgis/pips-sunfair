@@ -41,7 +41,7 @@ function nearestOn(rails, tile) {
  * What these rails, their bends and their platforms take, or null when they cross themselves. `gap`: the place that no
  * step leads into, where two runs of rails are put after one another.
  */
-function takenBy(rails, closed, gap = -1) {
+export function takenBy(rails, closed, gap = -1) {
   const used = new Uint8Array(TILES);
   for (const rail of rails) {
     if (used[rail.tile] === 1) return null;
