@@ -31,7 +31,9 @@ function buildOwn() {
     const [x, y] = xyOf(thing.tile);
     if (THINGS[thing.kind] && thing.until === undefined) add(thing.kind, x + 0.5, y + 0.5);
   }
-  for (const giant of uncovered) add(`${giant.kind}-asleep`, ...giantPlace(giant));
+  // The sleeping elephant is render/giants/' to draw where shapes are drawn live; here her picture stands in.
+  const sleeping = park.world.giants.filter((giant) => giant.kind === 'elephant' && !park.state.open.includes(giant.area));
+  for (const giant of [...sleeping, ...uncovered]) add(`${giant.kind}-asleep`, ...giantPlace(giant));
 }
 
 function still(mask) {
@@ -46,7 +48,7 @@ function still(mask) {
 }
 
 async function load() {
-  await Promise.all(['meadow', 'garden', 'common', 'elephant-awake'].map((set) => painter.load(set)));
+  await Promise.all(['meadow', 'garden', 'common', 'elephant-awake', 'elephant-asleep'].map((set) => painter.load(set)));
   await land.setPark(park);
   uncovered = [];
   buildOwn();
@@ -77,7 +79,7 @@ window['land'] = {
     const mask = land.frame(t, seconds, calm);
     buildOwn();
     // All blocks: this page does not keep track of which of its own things moved.
-    if (mask || uncovered.length) still(65535);
+    if (mask || own.length) still(65535);
     const { sparks, glows } = land.extra();
     painter.frame(camera, lightAt(t), seconds, { sparks, glows });
   },
