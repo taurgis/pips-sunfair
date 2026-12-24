@@ -88,7 +88,7 @@ const made = (puffs, scale) => () => {
 
 export default Object.entries(SHAPES).map(([name, puffs]) => ({
   name,
-  set: 'common',
+  set: 'land',
   outline: false,
   ride: { big: 0.5 },
   frames: Object.fromEntries(Object.entries(SIZES).map(([frame, scale]) => [frame, made(puffs, scale)])),

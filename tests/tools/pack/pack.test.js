@@ -69,7 +69,8 @@ test('the shapes of a set lie in one file, each where the sheet says', () => {
 test('each set keeps to its share of the picture memory', () => {
   const awake = [...sets.keys()].filter((s) => s.endsWith('-awake'));
   const asleep = [...sets.keys()].filter((s) => s.endsWith('-asleep'));
-  assert.ok(size('common') <= 8, `common ${size('common')}`);
+  assert.ok(size('common') <= 4, `common ${size('common')}`);
+  assert.ok(size('land') <= 5, `land ${size('land')}`);
   assert.ok(size('visitors') <= 8, `visitors ${size('visitors')}`);
   assert.ok(size('coaster') <= 4, `coaster ${size('coaster')}`);
   for (const set of ['meadow', 'garden', 'beach', 'forest']) assert.ok(size(set) <= 10, `${set} ${size(set)}`);

@@ -6,7 +6,7 @@ const make = () => mesh([cyl(0.05, 0.06, 1, '#fff3dc', [0, 0.5, 0], 7)]);
 export default {
   name: 'post',
   ride: { keep: 200 },
-  set: 'common',
+  set: 'land',
   sketch: true,
   frames: { e: make },
 };

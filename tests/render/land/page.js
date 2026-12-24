@@ -48,7 +48,7 @@ function still(mask) {
 }
 
 async function load() {
-  await Promise.all(['meadow', 'garden', 'common', 'elephant-awake', 'elephant-asleep'].map((set) => painter.load(set)));
+  await Promise.all(['meadow', 'garden', 'common', 'land', 'elephant-awake', 'elephant-asleep'].map((set) => painter.load(set)));
   await land.setPark(park);
   uncovered = [];
   buildOwn();

@@ -43,7 +43,7 @@ function make() {
 export default {
   name: 'bigflower',
   ride: { big: 6 },
-  set: 'common',
+  set: 'land',
   sketch: true,
   casts: true,
   frames: { e: make },

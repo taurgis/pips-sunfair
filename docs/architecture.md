@@ -230,7 +230,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Set | What | Now | At most | Whose |
 | --- | --- | --- | --- | --- |
 | `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.6, and T1 adds about 0.5 | **4** | T1, T2, WE |
-| `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 5.2, of which the mountain 2.6 | **5** | LA |
+| `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.7 | **5** | LA |
 | `pip` | Pip in his park | 0.2 | **2** | PP |
 | `visitors` | Six animals, every walk and posture | 1.3 | **8** | V1, V2 |
 | `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 2.4 | **4** | R1, R2, R3, SC |

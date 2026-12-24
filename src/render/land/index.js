@@ -217,7 +217,7 @@ export function createLand(painter) {
       });
       const pictured = asleep.filter((giant) => !(giant.kind === 'elephant' && painter.live)
         && (!areaOpen(giant.area) || VERSION_AREAS.includes(AREAS[giant.area].name)));
-      await Promise.all([painter.load('common'), ...pictured.map((giant) => painter.load(`${giant.kind}-asleep`))]);
+      await Promise.all([painter.load('common'), painter.load('land'), ...pictured.map((giant) => painter.load(`${giant.kind}-asleep`))]);
       sendMist(painter);
       dusk = -1;
       dusked = -1;

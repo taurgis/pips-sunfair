@@ -86,7 +86,7 @@ const make = () => {
 
 export default {
   name: 'gate',
-  set: 'common',
+  set: 'land',
   casts: true,
   ride: { big: 6, keep: 900 },
   frames: { e: make },
