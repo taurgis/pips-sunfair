@@ -124,9 +124,10 @@ void main(){
     if (lh < many) {
       vec2 lq = s0 - lc * vec2(8.0, 6.0) - 1.0 - floor(vec2(hash(lc + 7.0) * 4.0, hash(lc + 13.0) * 3.0));
       bool flip = hash(lc + 23.0) > 0.5; if (flip) lq.x = 2.0 - lq.x;
-      bool shape = leaves ? (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 3.0) || (lq.y == 1.0 && lq.x >= 1.0 && lq.x < 3.0) || (lq.y == -1.0 && lq.x == 0.0)
-        : (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 2.0) || (lq.y == 1.0 && lq.x == 1.0);
       float kind = hash(lc + 31.0);
+      bool scrap = petals && kind >= 0.45 && kind < 0.75; // red paper: a square scrap, so that it is no petal
+      bool shape = leaves ? (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 3.0) || (lq.y == 1.0 && lq.x >= 1.0 && lq.x < 3.0) || (lq.y == -1.0 && lq.x == 0.0)
+        : (lq.y == 0.0 && lq.x >= 0.0 && lq.x < 2.0) || (lq.y == 1.0 && (lq.x == 1.0 || (scrap && lq.x == 0.0)));
       if (shape) c = kind < 0.45 ? c_petalPink : kind < 0.75 ? c_petalYellow : c_petalWhite;
     }
   }

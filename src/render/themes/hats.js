@@ -84,6 +84,11 @@ export const ROOF = Object.freeze([1.3, -2.575, 5.24]);
 export const ELEPHANT = Object.freeze({ model: 'elephant-parts', frame: 'head', at: [0, 1.18, 0.5] });
 
 /**
+ * Whether this is a visitor who wears their own cap. @param {string} model @param {string} frame such as `0.walk.0.3`
+ */
+export const capped = (model, frame) => model in HEADS && frame[0] === CAP;
+
+/**
  * Whether this visitor wears a hat: always the same one, on foot and on a ride.
  * @param {string} model @param {string} frame such as `1.walk.0.3` @param {number} paint their row of colours
  */

@@ -8,12 +8,14 @@ import lunar from './lunar.js';
 
 /**
  * `ground`: what lies on the paths and in the grass. `rise`: what floats up in the evening. `wear`: what visitors have on.
+ * `caps`: a row of colours of visitors' caps that this feast does not show, and the row that they wear then; with it, the
+ * friends at their stalls wear the theme's own colours.
  * @typedef {{
  *   built: Record<string, string>[], trees: Record<string, string>[], plant: Record<string, string>, bed: Record<string, string>,
  *   snow: boolean, ground: 'drifts'|'petals'|'leaves', land: Record<string, string>,
  *   tint: { day: number[], dusk: number[] }, pool: number[], glow: number[],
  *   fall: { shape: 'flakes'|'petals'|'leaves', colours: number[][], much: number }, rise: 'lanterns'|'ghosts'|null,
- *   wear: 'hat'|'lantern',
+ *   wear: 'hat'|'lantern', caps?: Record<number, number>,
  *   string: { step: number, sag: number, lights: string[], every: number, hook: number },
  *   fireworks: { colours: number[][], shape: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
  * }} Theme

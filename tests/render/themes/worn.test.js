@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ELEPHANT, ROOF } from '../../../src/render/themes/hats.js';
+import { landRow } from '../../../src/shared/themes/index.js';
 import { createFlag, TOP } from '../../../src/render/pip/flag.js';
 import { PIVOT } from '../../../src/render/pip/frames.js';
 import { TOWER } from '../../../src/render/rides/elephant.js';
@@ -59,4 +60,18 @@ test('with lanterns no rider wears a hat, and the great one stands on the roof o
   live.length = 0;
   on.live(theme('halloween'), 0, 0, 0, 0, parts, parts.length);
   assert.deepEqual(live.slice(parts.length).map((part) => part.model), ['halloween-giant', 'halloween-hat']);
+});
+
+test('no green cap at Chinese New Year: red instead, on foot and on a ride, and the friends wear the colours of the feast', () => {
+  const { live, on } = worn();
+  const [red, blue, green] = [0, 1, 2];
+  assert.equal(on.coat(theme('lunar'), 'rabbit', '0.walk.0.3', green), red);
+  assert.equal(on.coat(theme('lunar'), 'rabbit', '1.walk.0.3', green), green, 'a green scarf stays');
+  assert.equal(on.coat(theme('lunar'), 'rabbit', '0.walk.0.3', blue), blue);
+  assert.equal(on.coat(theme('lunar'), 'friend-rabbit', 'stand.1', red), landRow(theme('lunar')));
+  for (const name of ['christmas', 'halloween']) assert.equal(on.coat(theme(name), 'rabbit', '0.walk.0.3', green), green, name);
+  const rider = { model: 'mouse', frame: '0.sit', x: 0, y: 0, height: 0, turn: 0, paint: green };
+  on.live(theme('lunar'), 0, 0, 0, 0, [rider], 1);
+  assert.equal(live[0].paint, red);
+  assert.equal(rider.paint, green, 'their own part is not touched');
 });

@@ -164,13 +164,25 @@ function cloud([x, y, z], r, i) {
     const q = Math.sqrt(1 - up * up) * r * 1.06;
     return nub([x + Math.sin(a) * q, y + up * r * 0.66, z + Math.cos(a) * q], [0.05, 0.05, 0.05], k % 3 ? '#ffd9e4' : '#ffd23e');
   });
-  return [ball([x, y, z], [r * 0.8, r * 0.62, r * 0.8], PINKS[i % PINKS.length]), ...bumps, ...flowers];
+  /* A few small pointed leaves, as a peach has beside its flowers and a cherry in blossom has not. */
+  const leaves = Array.from({ length: 4 }, (_, k) => {
+    const a = FACE - 1.0 + ((k * 0.61 + i * 0.29) % 2.0);
+    const up = 0.55 - ((k * 0.43 + i * 0.11) % 0.8);
+    const q = Math.sqrt(1 - up * up) * r * 1.1;
+    return nub([x + Math.sin(a) * q, y + up * r * 0.66, z + Math.cos(a) * q], [0.07, 0.032, 0.04], k % 2 ? '#5fb552' : '#4d9a3f');
+  });
+  return [ball([x, y, z], [r * 0.8, r * 0.62, r * 0.8], PINKS[i % PINKS.length]), ...bumps, ...flowers, ...leaves];
 }
 
 /** Where the clouds of the crown sit: [x, y, z, r]. */
 const CROWN = [
   [0, 3.0, 0, 0.66], [-0.72, 2.5, 0.2, 0.52], [0.62, 2.62, -0.34, 0.54], [0.56, 2.36, 0.62, 0.48], [-0.34, 2.42, -0.66, 0.48],
   [-0.2, 2.26, 0.74, 0.42], [0.96, 2.18, 0.1, 0.4], [-0.98, 2.1, -0.28, 0.4],
+];
+/** Ribbons that hang from the crown: [how far round, how far out, height]. */
+const RIBBONS = [
+  [0.05, 0.9, 1.9], [0.75, 1.14, 2.02], [1.5, 1.12, 2.0], [2.3, 0.8, 1.9], [3.0, 1.1, 1.96], [3.9, 0.95, 1.86], [-0.95, 1.16, 1.86],
+  [-1.75, 0.9, 1.98],
 ];
 /** Lanterns that hang under the crown: [how far round, how far out, height, r]. */
 const LANTERNS = [
@@ -195,12 +207,12 @@ function greatTree() {
     ...[[-1.0, 0.3], [0.95, 0.15], [0.2, -0.9]].map(([x, z]) => rod([[0, 1.5, 0], [x * 0.55, 2.0, z * 0.55], [x, 2.1, z]], 0.05, bark, 8)),
     ...CROWN.flatMap(([x, y, z, r], i) => cloud([x, y, z], r, i)),
     ...LANTERNS.flatMap(([a, far, y, r]) => lantern(r, y, { string: 2.25 - y - r, ribs: 3 }).map((g) => g.translate(Math.sin(a) * far, 0, Math.cos(a) * far))),
-    /* Red ribbons for a wish, with no writing on them. */
-    ...[[0.05, 0.9, 1.9], [1.5, 1.12, 2.0], [-0.95, 1.16, 1.86], [2.3, 0.8, 1.9]].flatMap(([a, far, y]) => [
+    /* Red ribbons with no writing on them: eight, never four, which sounds like the word for death. Six mandarin trees. */
+    ...RIBBONS.flatMap(([a, far, y]) => [
       box(0.07, 0.34, 0.012, 0.004, RED, [0, y - 0.17, 0]).rotateY(a).translate(Math.sin(a) * far, 0, Math.cos(a) * far),
       nub([Math.sin(a) * far, y, Math.cos(a) * far], [0.03, 0.03, 0.03], GOLD),
     ]),
-  ]), ...[-0.75, 0.15, 1.6, 2.3].map((a) => {
+  ]), ...[-0.75, 0.15, 1.6, 2.3, 3.5, 4.6].map((a) => {
     const pot = mandarin();
     pot.scale.setScalar(1.25);
     pot.position.set(Math.sin(a) * 1.08, 0.25, Math.cos(a) * 1.08);

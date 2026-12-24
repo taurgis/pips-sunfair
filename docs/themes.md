@@ -47,7 +47,7 @@ Three layers, so that a new ride gets every theme without extra work.
 | Visitors, about half | Red hat | Small lantern in the paw | Pointed hat |
 | Pip and the elephant | A hat each | A lantern on Pip's flagpole and a big one on the elephant's tower; nothing on their heads | A hat each |
 | Falls | Snow | Blossom, a little | Leaves, a little |
-| Rises in the evening | Nothing | Sky lanterns | Little ghosts |
+| Rises in the evening | Nothing | Nothing | Little ghosts |
 | Fireworks | White, red, green, gold | Red, gold, pink | Orange, purple, green |
 
 In calm mode nothing falls and nothing rises.
@@ -65,12 +65,12 @@ The evening is where a feast shines, so light gets the most care. All of this al
 - A rocket follows from the tick alone, so the sun can be turned back through it (checked: the same picture). At most 11% of the picture gets more than 20% brighter within a third of a second (measured on a film of 9 seconds per theme; the limit is a quarter).
 
 ### Rules for a feast that belongs to people
-1. Take what the people who celebrate it put up themselves, and look up what it means: red lanterns (happiness), mandarin or kumquat trees (wealth and luck), plum and cherry blossom (spring, a new beginning), red and gold.
+1. Take what the people who celebrate it put up themselves, and look up what it means: red lanterns (happiness), mandarin or kumquat trees (wealth and luck), plum and peach blossom (spring, a new beginning; not cherry), red and gold.
 2. **No writing that we cannot check.** So no characters on banners. If the owner knows someone who reads it, that can come later.
 3. **No costume that makes somebody's looks a joke.** In this theme nobody wears a dress or anything on the head; visitors carry a lantern.
 4. White is the colour of mourning in Chinese tradition, so no white decoration.
-5. The name: "Chinees Nieuwjaar", as the owner says it. Lunar New Year is the wider word; Vietnamese Tet and Korean Seollal look different and are not in this theme, so that wider name would promise too much. Have it looked at by somebody who celebrates it before it goes live.
-6. No animal of the year: it would make the theme wrong after a year.
+5. The name: "Chinees Nieuwjaar", as the owner says it. Lunar New Year is the wider word; Vietnamese Tet and Korean Seollal look different and are not in this theme, so that wider name would promise too much. Have it looked at by somebody who celebrates it before it goes live. What we found on the web, with the names in all sixteen languages: [research/chinese-new-year.md](research/chinese-new-year.md).
+6. No animal of the year: it would make the theme wrong after a year. No green caps (an insult in Chinese: a visitor with one wears red), nothing in fours, no sky lanterns (banned in many places, harmful to animals).
 7. Christmas is trees, snow, lights and presents, no scenes from a church.
 8. Halloween for a seven-year-old: laughing pumpkins, friendly ghosts, warm light. No blood, bones, teeth, spiders on faces, screams or sudden movement.
 

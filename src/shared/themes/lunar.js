@@ -34,10 +34,15 @@ export default Object.freeze({
   tint: { day: [1.03, 1, 0.96], dusk: [0.84, 0.6, 0.8] },
   pool: [1.14, 0.66, 0.46],
   glow: [1.45, 1.3],
-  /* Petals of blossom come down, and in the evening sky lanterns rise, as at the Lantern Festival that ends the feast. */
-  fall: { shape: 'petals', colours: [[1, 0.66, 0.76], [1, 0.84, 0.88]], much: 0.2 },
-  rise: 'lanterns',
+  /*
+   * A few petals of blossom come down. No sky lanterns rise: they are banned in many places and harm animals, and a
+   * child should not learn to copy them (docs/research/chinese-new-year.md).
+   */
+  fall: { shape: 'petals', colours: [[1, 0.66, 0.76], [1, 0.84, 0.88]], much: 0.12 },
+  rise: null,
   wear: 'lantern',
+  /* No green caps: a green hat is an insult in Chinese. A visitor with one wears red instead (rows of shared/palette.js). */
+  caps: { 2: 0 },
   /* A golden cord with a red lantern from every point, and a small gold light now and then. */
   string: { step: 0.1, sag: 0.06, lights: ['light0', 'light1'], every: 3, hook: 1 },
   /* Gold, red and pink; two of three rockets open into a blossom. */

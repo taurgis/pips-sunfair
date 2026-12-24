@@ -6,7 +6,7 @@
  * points for them (`RidePart.hang`), such as a basket of the train: they go where it goes.
  */
 import { landRow, ROW, ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
-import { carries, DROP, ELEPHANT, FAR_KNOB, HANDS, HEADS, hatAt, heldAt, knobOf, onPart, PIP, ROOF, wears } from './hats.js';
+import { capped, carries, DROP, ELEPHANT, FAR_KNOB, HANDS, HEADS, hatAt, heldAt, knobOf, onPart, PIP, ROOF, wears } from './hats.js';
 import { NAMES } from './tiles.js';
 
 /** Bits of `how`: in the shade and picked out, as whoever wears it, and throwing no shadow of its own. */
@@ -14,6 +14,8 @@ const KEPT = 1 | 2;
 const NO_SHADOW = 8;
 /** On a moving part a light every so far, with no cord: it is drawn from its shape every time, so it stays light. */
 const APART = 0.2;
+/** A copy of a part is used again for another part: nothing of the old one may stay on it. */
+const BLANK = Object.freeze({ on: undefined, joins: undefined, pitch: undefined, roll: undefined, live: undefined, hang: undefined, far: undefined });
 /** The rows of a theme (`shared/themes/`): what is built, and the land's for hats, which catch no snow. */
 const builtRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME + ROW.built;
 const hatRow = landRow;
@@ -74,7 +76,19 @@ export function createWorn(painter, { kinds, dry }) {
     return count;
   }
 
+  /**
+   * The row of colours of somebody in theme `t`, mostly their own. A feast may not show some colour of cap, and then
+   * dresses Pip's friends in its own colours too, whose bands are otherwise green.
+   */
+  function coat(t, model, frame, paint) {
+    const { caps } = THEMES[NAMES[t - 1]];
+    if (!caps) return paint;
+    if (model.startsWith('friend-')) return hatRow(t);
+    return capped(model, frame) ? caps[paint] ?? paint : paint;
+  }
+
   return {
+    coat,
     /** A hat or lantern for who was just put at [x, height, y], if they are a visitor or Pip, or the flag of Pip. */
     onFoot(t, id, x, height, y, how, paint) {
       const model = kinds.modelOf(id);
@@ -105,15 +119,22 @@ export function createWorn(painter, { kinds, dry }) {
 
     /**
      * The parts of one ride with the hats of its riders, in the row of the ride's theme. A part with a paint of its own,
-     * such as one cabin of a wheel, takes one of the two rows of what is built; riders keep their own colours.
+     * such as one cabin of a wheel, takes one of the two rows of what is built; riders keep their own colours, but for
+     * what `coat` changes.
      */
     live(t, x, y, how, paint, parts, count) {
       let worn = 0;
       list.length = 0;
       for (let i = 0; i < count; i++) {
         const part = parts[i];
-        if (part.paint === undefined || part.paint >= 16 || !kinds.kindOf(part.model)) list.push(part);
-        else list.push(Object.assign((copies[i] ??= {}), part, { paint: builtRow(t) + (part.paint & 1) }));
+        let to = part.paint;
+        if (to !== undefined && to < 16) to = kinds.kindOf(part.model) ? builtRow(t) + (to & 1) : coat(t, part.model, part.frame, to);
+        if (to === part.paint) list.push(part);
+        else {
+          const copy = Object.assign((copies[i] ??= {}), BLANK, part);
+          copy.paint = to;
+          list.push(copy);
+        }
       }
       for (let i = 0; i < count; i++) {
         const part = parts[i];

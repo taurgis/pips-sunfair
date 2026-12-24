@@ -258,7 +258,8 @@ export function createThemes(painter) {
         stale.add(blockOf(x, y));
       }
       if (kind === 'wonder' && painter.has(`theme-${NAMES[t - 1]}`)) painter.put(pieceId(t, 'wonder'), x, height, y, front, how, baseOf(t) + ROW.built);
-      else painter.put(id, x, height, y, front, how, kind && paint < 16 && kind !== 'lamp' ? rowFor(t, grown(t, model), x, y) : paint);
+      else if (!kind) painter.put(id, x, height, y, front, how, paint < 16 ? worn.coat(t, model, kinds.frameOf(id), paint) : paint);
+      else painter.put(id, x, height, y, front, how, paint < 16 && kind !== 'lamp' ? rowFor(t, grown(t, model), x, y) : paint);
       if (!kind) worn.onFoot(t, id, x, height, y, how, paint);
     },
     live(x, y, how, paint, parts, count) {
