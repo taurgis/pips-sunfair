@@ -8,7 +8,7 @@
  * hops over the empty seat and walks ahead.
  */
 import { GET_OFF, GET_ON, WALK, friendPart, livePart, lotOf, movingOf, partList, rideShow, soft, speedOf, turn01 } from './form.js';
-import { BANK_LENGTH, LAP, RESTS, SEAT, bankAt, bankNear, headingAt, heightAt, wayAt } from './swan-pond-ground.js';
+import { BANK_LENGTH, LAP, RESTS, SEAT, bankAt, bankNear, headingAt, heightAt, roundedByDoor, wayAt } from './swan-pond-ground.js';
 import spec from '../../shared/catalog/rides/swan-pond.js';
 
 const TAU = Math.PI * 2;
@@ -107,6 +107,7 @@ function route(n, side) {
   const points = [[gate[0], gate[1]]];
   for (let s = 0; s < long; s += 0.1) points.push([...bankAt(from + (side === 'in' ? way : -way) * s)]);
   points.push([...bankAt(spotOf(n))]);
+  if (side === 'out') points.forEach((point, i) => i && (points[i] = roundedByDoor(point)));
   const gone = [0];
   for (let i = 1; i < points.length; i++) gone.push(gone[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   return { points, gone, length: gone.at(-1) };
@@ -145,7 +146,7 @@ function gettingOn(n, t, round, sat) {
   const path = ROUTES[n].in;
   const since = t - (round.from + 2 * n + 1);
   /* Everybody has at least these ticks: the ride starts 2 * riders + GET_ON after the round does. */
-  const pace = Math.max(WALK, path.length / (11 - HOP - 0.2));
+  const pace = Math.max(WALK, path.length / (11 - HOP - 0.01));
   const walking = path.length / pace;
   if (since >= walking + HOP) return null;
   if (since <= walking) return onRoute(path, Math.max(0, since) * pace, walker);
@@ -156,8 +157,8 @@ function gettingOn(n, t, round, sat) {
 /** When somebody hops out and when they set off, so as to be at the exit at `to + n`. */
 function leaving(n, round) {
   const path = ROUTES[n].out;
-  /* A bit brisker than on the way in: who leaves one tick after another is then 0.6 tile behind, also round a corner. */
-  const pace = Math.max(0.6, path.length / (GET_OFF + n + 1.5));
+  /* The park moves their legs for WALK tiles a tick (render/park/rides.js): at any other pace their feet slide. */
+  const pace = Math.max(WALK, path.length / (GET_OFF + n + 1.5));
   const sets = round.to + n - path.length / pace;
   if (isNear(n)) {
     /* Out before the one in the far seat, who hops over this seat. */

@@ -116,6 +116,16 @@ function bankLine() {
   return line;
 }
 
+/**
+ * The corner by the door, rounded off for who walks out: a tick apart, two would come too near each other in a square one.
+ * Who walks in keeps it square and so keeps clear of the gate's post.
+ */
+export function roundedByDoor([x, y], round = 0.3) {
+  const [cx, cy] = [BANK.right - round, BANK.front - round];
+  const far = x > cx && y > cy ? Math.hypot(x - cx, y - cy) : 0;
+  return far > round ? [cx + ((x - cx) * round) / far, cy + ((y - cy) * round) / far] : [x, y];
+}
+
 const bank = bankLine();
 const gone = [0];
 for (let i = 1; i < bank.length; i++) gone.push(gone[i - 1] + Math.hypot(bank[i][0] - bank[i - 1][0], bank[i][1] - bank[i - 1][1]));
