@@ -81,17 +81,13 @@ function heap() {
   };
 }
 
-/** The room that one search needs, kept from one leg to the next; it grows with the number of points to pass. */
-export const searchRoom = () => ({
-  cost: new Float64Array(STATES), from: new Int32Array(STATES), seen: new Int32Array(STATES), round: 0, field: new Float32Array(TILES),
-});
+/**
+ * The room that one search needs, kept from one leg to the next: a layer for each number of points passed, made when a
+ * search first gets there, so that no step has all of them to make. `looked` counts places over all searches.
+ */
+export const searchRoom = () => ({ layers: [], round: 0, looked: 0, field: new Float32Array(TILES) });
 
-function grow(room, size) {
-  if (room.cost.length >= size) return;
-  room.cost = new Float64Array(size);
-  room.from = new Int32Array(size);
-  room.seen = new Int32Array(size);
-}
+const layerOf = (room, q) => (room.layers[q] ??= { cost: new Float64Array(STATES), from: new Int32Array(STATES), seen: new Int32Array(STATES) });
 
 /**
  * Whether a step from `tile` in direction `dir` may be taken, and what it costs beside its length; -1 if not.
@@ -119,7 +115,7 @@ const octile = (a, b) => {
 /** The states of the way back to the start, from the first on. */
 function back(room, state) {
   const out = [];
-  for (let s = state; s >= 0; s = room.from[s]) out.push([Math.floor(s / 16) % TILES, Math.floor(s / 2) % 8]);
+  for (let s = state; s >= 0; s = room.layers[Math.floor(s / STATES)].from[s % STATES]) out.push([Math.floor(s / 16) % TILES, Math.floor(s / 2) % 8]);
   return out.reverse();
 }
 
@@ -173,8 +169,6 @@ export function* route(map, room, start, goal) {
   const { field } = room;
   const via = goal.via ?? [];
   const count = via.length;
-  grow(room, (count + 1) * STATES);
-  const { cost, from, seen } = room;
   const round = ++room.round;
   const exact = 'tile' in goal;
   const target = exact ? goal.tile : goal.near;
@@ -184,9 +178,10 @@ export function* route(map, room, start, goal) {
   map.end = exact ? goal.tile : -1;
   const list = heap();
   const first = start.tile * 16 + start.dir * 2;
-  cost[first] = 0;
-  from[first] = -1;
-  seen[first] = round;
+  const begun = layerOf(room, 0);
+  begun.cost[first] = 0;
+  begun.from[first] = -1;
+  begun.seen[first] = round;
   list.add(left(start.tile, 0), first);
   const offer = (next, spot, q, whole, state) => {
     // Arriving pays for the points that are still to come, which are then left out.
@@ -195,19 +190,19 @@ export function* route(map, room, start, goal) {
       whole += (count - q) * SKIP;
       q = count;
     }
-    const to = q * STATES + spot;
+    const layer = layerOf(room, q);
     const h = left(next, q);
-    if (seen[to] === round && cost[to] <= whole) return;
-    seen[to] = round;
-    cost[to] = whole;
-    from[to] = state;
-    list.add(whole + h, to);
+    if (layer.seen[spot] === round && layer.cost[spot] <= whole) return;
+    layer.seen[spot] = round;
+    layer.cost[spot] = whole;
+    layer.from[spot] = state;
+    list.add(whole + h, q * STATES + spot);
   };
   // The furthest along the line that any rails came, for `map.partial`.
   let furthest = -1;
   let reached = 0;
   for (let looked = 0; list.size && looked < (map.most ?? MOST); looked++) {
-    if (looked % BREATH === BREATH - 1) yield;
+    if (++room.looked % BREATH === 0) yield;
     const state = list.pop();
     const turned = state % 2;
     const dir = Math.floor(state / 2) % 8;
@@ -234,7 +229,7 @@ export function* route(map, room, start, goal) {
       if (extra < 0 || (exact && next === goal.tile && e !== goal.dir)) continue;
       if (turn) extra += turned ? 3 : 1.2;
       const long = e % 2 ? 1.414 : 1;
-      const whole = cost[state] + long * (1 + (map.hold ?? HOLD) * f * f) * (map.ground[next] & 2 ? 1.15 : 1) + extra;
+      const whole = room.layers[m].cost[state - m * STATES] + long * (1 + (map.hold ?? HOLD) * f * f) * (map.ground[next] & 2 ? 1.15 : 1) + extra;
       const spot = next * 16 + e * 2 + (turn ? 1 : 0);
       for (const [q, price] of passed(via, next, m, pass)) offer(next, spot, q, whole + price, state);
     }
