@@ -136,6 +136,7 @@ export function createPacker(sim) {
         input: sim.input,
         count: sim.visitors.length,
         friends: sim.friends.map((friend) => friend.at),
+        books: sim.visitors.map((v) => v.book),
         rain: sim.rain,
         ...reallyThere(sim),
         ...(sim.trains.length ? { trains: sim.trains.flatMap((run) => (run.day ? [[run.id, run.day]] : [])) } : {}),

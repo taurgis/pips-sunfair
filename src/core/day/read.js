@@ -51,7 +51,7 @@ export function readPlan(data) {
     visitor(n) {
       const row = n * BODY;
       return /** @type {any} */ ({
-        n, ...body(data, n), look: table[row + 1], party: table[row + 2], umbrella: table[row + 3] === 1, missed: missed(n),
+        n, ...body(data, n), look: table[row + 1], party: table[row + 2], umbrella: table[row + 3] === 1, missed: missed(n), book: data.books[n],
       });
     },
     where: (n, t, out) => (n >= 0 && n < count ? where(n, t, out) : null),

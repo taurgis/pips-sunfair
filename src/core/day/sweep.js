@@ -8,9 +8,9 @@ import { THINGS } from '../../shared/catalog/index.js';
 import { ANIMALS } from '../../shared/animals.js';
 import { N } from '../../shared/iso.js';
 import { FRIEND, FRIENDS, T } from './constants.js';
-import { BROOM, RETRY, SIGHT } from './rules.js';
+import { BROOM, RETRY } from './rules.js';
 import { cellAt, xOf, yOf } from './cells.js';
-import { goalOf } from './fields.js';
+import { FAR, goalOf } from './fields.js';
 import { findWay, setOff, turnWalk } from './move.js';
 import { visible } from './rides.js';
 import { rnd } from './rnd.js';
@@ -126,8 +126,10 @@ function come(sim, crew, t) {
   const n = sim.friends.length;
   /* Every way of theirs ends at the gate, where their day is over: so the packed day ends their last leg there. */
   const w = { n, animal: ANIMALS[(n * 5 + 3) % ANIMALS.length], body: newBody(), place: { cell: sim.gate(n), points: null }, gone: true, leaving: false };
-  const sights = sim.rides.filter((run) => visible(run, t) && sim.fields(run.goal, t)[w.place.cell] <= SIGHT);
-  if (!sights.length || !send(sim, w, t, { field: sim.fields(sights[0].goal, t), ticks: 1, code: -1 }, 'look')) return;
+  /* First to the ride nearest the gate, however far that is. */
+  const far = (run) => sim.fields(run.goal, t)[w.place.cell];
+  const [sight] = sim.rides.filter((run) => visible(run, t) && far(run) < FAR).sort((a, b) => far(a) - far(b) || a.id - b.id);
+  if (!sight || !send(sim, w, t, { field: sim.fields(sight.goal, t), ticks: 1, code: -1 }, 'look')) return;
   sim.friends.push(w);
   crew.walking.push(w);
   sim.push(w.body.legs[0].cellsAt + 1, FRIENDS, FRIEND + n, (now) => think(sim, crew, w, now));
