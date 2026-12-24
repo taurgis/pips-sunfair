@@ -166,6 +166,7 @@
  * `carry`: where somebody in a seat is: x, y (tiles from the middle), height, turn, and 0. `rider`: the same for the
  * rider of a seat at any tick of their round, on the way from the door too and to the exit, with 1 for the last
  * number while they walk. A seat that leans adds its pitch and its roll as a sixth and seventh number. Both use the list again.
+ * `on`: the place in the list of `parts` of the part that the rider of a seat sits on, for `RidePart.on` while they sit.
  * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
  * @typedef {{
@@ -175,6 +176,7 @@
  *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean): number[],
+ *   on?(seat: number): number,
  * }} RideShow
  */
 
