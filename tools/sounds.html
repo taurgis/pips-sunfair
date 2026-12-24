@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geluiden van Pip's Sunfair</title>
+  <style>
+    body { margin: 0; padding: 16px 16px 48px; max-width: 640px; margin-inline: auto; font: 16px/1.45 system-ui, sans-serif;
+      background: #20453f; color: #fff6dc; }
+    h1 { font-size: 24px; margin: 8px 0; }
+    h2 { margin: 24px 0 8px; font-size: 18px; }
+    p { margin: 6px 0; }
+    button { min-height: 48px; margin: 0 6px 8px 0; padding: 0 16px; font: inherit; border: 2px solid #fff6dc; border-radius: 12px;
+      background: #2f6257; color: inherit; }
+    button[aria-pressed="true"] { background: #ffc53d; border-color: #ffc53d; color: #33240a; }
+    label { display: block; margin: 8px 0; }
+    input[type="range"] { display: block; width: 100%; min-height: 40px; accent-color: #ffc53d; }
+  </style>
+</head>
+<body>
+  <h1>Geluiden van Pip's Sunfair</h1>
+  <p>Alles wordt door de code zelf gemaakt, er zijn geen opnames. Tik op een knop om te luisteren.
+    Geen geluid op een iPhone of iPad? Zet de stille stand uit.</p>
+
+  <h2>Een dag in het park (40 seconden)</h2>
+  <div id="day"></div>
+  <p id="now" aria-live="polite"></p>
+
+  <h2>Bouwen</h2>
+  <div id="build"></div>
+
+  <h2>In het park</h2>
+  <div id="park"></div>
+  <label>De zon slepen <input type="range" id="sun" min="0" max="1200" step="10" value="300"></label>
+
+  <h2>Kraampjes en vuilbak</h2>
+  <div id="stalls"></div>
+
+  <h2>Dieren (tik op een bezoeker)</h2>
+  <div id="animals"></div>
+
+  <h2>De olifant</h2>
+  <div id="giant"></div>
+
+  <h2>Attracties dichtbij (aan en uit)</h2>
+  <p>Alleen de drie dichtste maken geluid. De muziek komt van een ander onderdeel en zit hier nog niet in.</p>
+  <div id="rides"></div>
+
+  <h2>Rondom (aan en uit)</h2>
+  <div id="round"></div>
+
+  <h2>Meerijden</h2>
+  <div id="along"></div>
+  <label>Snelheid <input type="range" id="speed" min="0" max="1" step="0.05" value="0.6"></label>
+
+  <h2>Pip</h2>
+  <div id="pip"></div>
+
+  <h2>Volume</h2>
+  <label>Alles <input type="range" id="master" min="0" max="1" step="0.1"></label>
+  <label>Effecten en park <input type="range" id="sfx" min="0" max="1" step="0.1"></label>
+  <div id="music"></div>
+
+  <script type="module" src="./sounds.js"></script>
+</body>
+</html>
