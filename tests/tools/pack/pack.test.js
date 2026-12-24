@@ -55,4 +55,6 @@ test('each set keeps to its share of the picture memory', () => {
   for (const set of awake) assert.ok(size(set) <= 8, `${set} ${size(set)}`);
   const sleeping = asleep.reduce((sum, set) => sum + size(set), 0);
   assert.ok(sleeping <= 5, `the sleeping giants ${sleeping}`);
+  // A theme has a set of its own, `theme-<name>`. At most three are in memory at once: 3 MB together, 1 each.
+  for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 1, `${set} ${size(set)}`);
 });
