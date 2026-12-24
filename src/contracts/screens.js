@@ -144,11 +144,14 @@
 /**
  * `islands`: which of the three holds a park. `onPlay`: the island that was tapped, and whether its free island.
  * `picture`: how the park of an island looked when it was left, for behind the start screen; without it, or with null,
- * the screen paints its own island.
+ * the screen paints its own island. `free`: for each island whether its free island is offered ('new': not visited yet),
+ * null or left out for not yet.
  */
 /**
  * @typedef {{
- *   getState(): { islands: boolean[], last: number, muted: boolean, soundChosen: boolean, updateReady: boolean },
+ *   getState(): {
+ *     islands: boolean[], last: number, muted: boolean, soundChosen: boolean, updateReady: boolean, free?: ('new'|'seen'|null)[],
+ *   },
  *   onPlay(island: number, free: boolean): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: string): void, onLayer(kind: string, onBack: () => void): () => void,
  *   picture?(island: number): Promise<Blob|null>,
@@ -194,6 +197,8 @@
  * `islands`: three, for brothers and sisters. `free`: the free island that goes with each. `yesterday`: this morning's park.
  * `balloons`: visitors hang balloons on the island of the game (left out means yes); `freeBalloons`: on the free island too
  * (left out means no). A field that a version does not know is kept and written back (platform/save-shape.js).
+ * `unread`, `freeUnread`: a park or free island that could not be read, kept until it can be and then put back. `spare`,
+ * `freeSpare`: one that stood in such a place meanwhile. Nothing in these four is ever thrown away (app/islands.js).
  * @typedef {{
  *   version: 1, islands: (IslandSave|null)[], last: number,
  *   muted: boolean, soundChosen: boolean, mix: Record<string, number>, locale: string, localeChosen: boolean, quality: string, calm: boolean|null,
@@ -205,6 +210,7 @@
  * @typedef {{
  *   park: string, yesterday: string|null, free: string|null, album: Snapshot[], help: Record<string, number>,
  *   guests: Record<string, number>, face: number, sun?: Tick, freeSun?: Tick,
+ *   unread?: string, spare?: string, freeUnread?: string, freeSpare?: string,
  * }} IslandSave
  */
 
