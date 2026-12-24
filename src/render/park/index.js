@@ -1,151 +1,207 @@
 /**
- * @file The park on the screen. A stand-in until package PK: coloured diamonds for the land and coloured dots
- * for everybody, on a canvas of its own above the park's canvas.
+ * @file The park on the screen (`ParkView` in contracts/picture.js): loads the pictures, and on every frame puts the
+ * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
-import { RIDES } from '../../shared/catalog/index.js';
-import { N, xyOf } from '../../shared/iso.js';
-import { GHOST_FITS, GHOST_FULL, GROUND, INK, PATH, RIDE, STALL, TROUBLE, VISITOR, YARD } from './colours.js';
+import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { xyOf } from '../../shared/iso.js';
+import { createCrowd } from '../crowd/index.js';
+import { createGiants } from '../giants/index.js';
+import { createLand } from '../land/index.js';
+import { createPip } from '../pip/index.js';
+import { lightAt } from '../sky/index.js';
+import { createTrack } from '../track/index.js';
+import { createBlocks } from './blocks.js';
+import { createDust } from './dust.js';
+import { createHit } from './hit.js';
+import { createModels } from './models.js';
+import { createRideDrawing } from './rides.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
+/** @typedef {import('../../contracts.js').Park} Park */
+
+const ALWAYS = ['booth-friend', 'balloons', 'carried', 'pip', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
+/** Bits of `how`: a ghost. */
+const GHOST = 16;
+const PICKED = 2;
+/** Where Pip stands until PP gives him a life: beside the avenue. */
+const PIP = [29.6, 60.2];
+
+/** The middle of what is on a canvas, at another size, as a picture file. */
+function snapshot(from, width, height) {
+  const to = document.createElement('canvas');
+  to.width = width || from.width;
+  to.height = height || from.height;
+  const scale = Math.max(to.width / from.width, to.height / from.height);
+  const [w, h] = [to.width / scale, to.height / scale];
+  to.getContext('2d')?.drawImage(from, (from.width - w) / 2, (from.height - h) / 2, w, h, 0, 0, to.width, to.height);
+  return /** @type {Promise<Blob>} */ (new Promise((resolve) => to.toBlob((blob) => resolve(blob ?? new Blob()), 'image/png')));
+}
 
 /**
  * @param {import('../../contracts.js').Painter} painter
  * @returns {import('../../contracts.js').ParkView}
  */
 export function createParkView(painter) {
-  const under = /** @type {HTMLCanvasElement|null} */ (document.getElementById('scene'));
-  const canvas = document.createElement('canvas');
-  canvas.className = 'park-stub';
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none';
-  under?.after(canvas);
-  const ctx = canvas.getContext('2d');
-  let park = null;
-  /** @type {DayPlan|null} */
-  let plan = null;
-  let ghost = null;
-  let followed = null;
-  let now = 0;
+  const models = createModels(painter);
+  const land = createLand(painter);
+  const crowd = createCrowd(painter);
+  const rides = createRideDrawing(painter, models);
+  const extras = [createGiants(painter), createPip(painter), createTrack(painter)];
+  const blocks = createBlocks(painter);
+  const dust = createDust();
+  const extra = { sparks: new Float32Array(0), glows: new Float32Array(0) };
+  const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
+  const hit = createHit(painter, seen);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
+  const camera = { x: 32, y: 40, zoom: 0.5 };
+  const size = { width: 0, height: 0, ratio: 0 };
+  let ghost = /** @type {any} */ (null);
+  let calmNow = false;
+  let seconds = 0;
+  /** The light changes slowly: it is made again only for another quarter of a tick. */
+  let light = null;
+  let lightKey = '';
+  let lightTick = -1;
 
   function fit() {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      painter.resize(width, height, ratio);
-    }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return [width, height];
+    const ratio = window.devicePixelRatio || 1;
+    if (width === size.width && height === size.height && ratio === size.ratio) return;
+    Object.assign(size, { width, height, ratio });
+    painter.resize(width, height, ratio);
   }
 
-  function diamond(x, y, w, h, colour) {
-    const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([u, v]) => painter.toScreen(u, v));
-    ctx.beginPath();
-    corners.forEach(([sx, sy], i) => (i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy)));
-    ctx.closePath();
-    ctx.fillStyle = colour;
-    ctx.fill();
-  }
-
-  function dot(x, y, radius, colour, height = 0.3) {
-    const [sx, sy] = painter.toScreen(x, y, height);
-    ctx.beginPath();
-    ctx.arc(sx, sy, radius, 0, 7);
-    ctx.fillStyle = colour;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = INK;
-    ctx.stroke();
-  }
-
-  function land() {
-    const { ground, road } = park.world;
-    for (let y = 0; y < N; y++) {
-      for (let x = 0; x < N; x++) diamond(x, y, 1.02, 1.02, road[y * N + x] ? PATH : GROUND[ground[y * N + x]] ?? GROUND[0]);
-    }
-    for (const tile of park.state.paths.keys()) diamond(...xyOf(tile), 1.02, 1.02, PATH);
-  }
-
-  function standing(zoom) {
-    for (const ride of park.state.rides) {
-      const spec = RIDES[ride.kind];
-      if (!spec || ride.opens > now || (ride.until ?? 1201) <= now) continue;
-      diamond(ride.x, ride.y, spec.w, spec.h, YARD);
-      diamond(ride.x + 0.2, ride.y + 0.2, spec.w - 0.4, spec.front - 0.4, RIDE);
-      dot(ride.x + spec.cx, ride.y + spec.cy, 14 * zoom, VISITOR, spec.tall);
-    }
-    for (const thing of park.state.things) {
-      if (thing.opens > now || (thing.until ?? 1201) <= now) continue;
+  /** Everything that stands still today: stalls and things. */
+  function standing() {
+    const { park, plan } = seen;
+    const items = [];
+    for (const thing of park?.state.things ?? []) {
+      const spec = THINGS[thing.kind];
+      if (!spec) continue;
+      const known = plan?.stands && plan.input.things.some((other) => other.id === thing.id) ? plan.stands(thing.id) : null;
       const [x, y] = xyOf(thing.tile);
-      diamond(x + 0.1, y + 0.1, 0.8, 0.8, STALL);
-      dot(x + 0.5, y + 0.5, 6 * zoom, STALL, 1);
+      items.push({
+        model: thing.kind, x: x + 0.5, y: y + 0.5, height: 0, how: 0, paint: thing.paint ?? 0,
+        from: known?.[0] ?? thing.opens, to: known?.[1] ?? thing.until ?? 1200,
+      });
     }
+    blocks.set(items);
   }
 
-  function crowd(t, zoom) {
-    const count = plan?.count ?? 0;
-    for (let n = 0; n < count; n++) {
-      if (!plan.where(n, t, where)) continue;
-      dot(where.x, where.y, (n === followed ? 12 : 8) * zoom + 2, where.mood ? TROUBLE : VISITOR);
-    }
+  /** The pictures that this park needs, then everything that hangs on their numbers. */
+  async function pictures() {
+    const park = /** @type {Park} */ (seen.park);
+    const names = [...ALWAYS, ...park.state.rides.map((ride) => ride.kind),
+      ...park.state.things.map((thing) => thing.kind), ...park.state.known];
+    await models.need(names);
+    rides.forget();
+    rides.show(park, seen.plan);
+    blocks.touch(0xffff);
+    land.changed();
   }
 
-  function outline() {
+  const rider = (at, t) => rides.rider(at, t, calmNow);
+
+  /** What grows steps aside for the ghost (when the land can do that). */
+  function aside() {
+    if (!ghost || 'line' in ghost) return /** @type {any} */ (land).aside?.(null);
+    const ride = RIDES[ghost.kind];
+    const deep = THINGS[ghost.kind]?.serves ? 2 : 1;
+    return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w: ride?.w ?? 1, h: ride?.h ?? deep });
+  }
+
+  function drawGhost() {
     if (!ghost || 'line' in ghost) return;
-    const spec = RIDES[ghost.kind];
-    diamond(ghost.x, ghost.y, spec?.w ?? 1, spec?.h ?? 2, ghost.fits ? GHOST_FITS : GHOST_FULL);
+    const ride = RIDES[ghost.kind];
+    const id = painter.id(ghost.kind, 'e');
+    if (!id) return;
+    const how = GHOST | (ghost.fits ? PICKED : 0);
+    painter.put(id, ghost.x + (ride?.cx ?? 0.5), 0, ghost.y + (ride?.cy ?? 0.5), 0.5, how, 0);
   }
 
-  const view = /** @type {import('../../contracts.js').ParkView} */ ({
-    async setPark(next) {
-      park = next;
+  function lightOf(t) {
+    const kind = seen.park?.state.kind ?? 'plain';
+    const tick = Math.round(t * 4);
+    if (tick !== lightTick || kind !== lightKey) {
+      lightTick = tick;
+      lightKey = kind;
+      light = lightAt(tick / 4, kind);
+    }
+    return light;
+  }
+
+  /** @type {import('../../contracts.js').ParkView} */
+  const view = {
+    async setPark(park) {
+      seen.park = park;
+      seen.plan = null;
+      dust.reset(park);
+      await land.setPark(park);
+      standing();
+      await pictures();
     },
-    changed() {},
-    show(next) {
-      plan = next;
+    changed() {
+      dust.changed(/** @type {Park} */ (seen.park), seconds);
+      standing();
+      rides.show(/** @type {Park} */ (seen.park), seen.plan);
+      land.changed();
+      // Something new may be of a set that was not needed yet.
+      pictures().catch((error) => console.warn('Some pictures did not come', error));
     },
-    draw(t, camera) {
+    show(plan) {
+      seen.plan = plan;
+      standing();
+      rides.show(/** @type {Park} */ (seen.park), plan);
+      crowd.show(plan);
+      land.changed();
+    },
+    draw(t, next, time, calm) {
+      const { park, plan } = seen;
       if (!park) return;
-      now = t;
-      const [width, height] = fit();
-      painter.frame(camera, /** @type {any} */ (null), 0);
-      ctx.fillStyle = GROUND[0];
-      ctx.fillRect(0, 0, width, height);
-      land();
-      standing(camera.zoom);
-      outline();
-      crowd(t, camera.zoom);
+      fit();
+      Object.assign(camera, next);
+      seen.t = t;
+      seconds = time;
+      calmNow = calm;
+      blocks.touch(land.frame(t, seconds, calm));
+      blocks.update(t, land.standing);
+      rides.put(t, calm);
+      crowd.put(t, rider, park.state.kind === 'rain', calm);
+      for (const part of extras) if (plan) part.put(plan, t);
+      const pip = painter.id('pip', calm ? 'idle0' : `idle${Math.floor(seconds * 2.2) % 6}`);
+      if (pip) painter.put(pip, PIP[0], 0, PIP[1], 0, 0, 0);
+      drawGhost();
+      const own = land.extra();
+      extra.sparks = dust.specks(seconds, calm, own.sparks);
+      extra.glows = own.glows;
+      painter.frame(camera, lightOf(t), seconds, extra);
     },
     ghost(what) {
       ghost = what;
+      dust.line(what && 'line' in what ? what.line : null);
+      aside();
     },
-    hit(sx, sy) {
-      const [x, y] = painter.toTile(sx, sy);
-      const count = plan?.count ?? 0;
-      for (let n = 0; n < count; n++) {
-        if (plan.where(n, now, where) && Math.abs(where.x - x) < 0.8 && Math.abs(where.y - y) < 0.8) {
-          return { kind: 'visitor', n, x: where.x, y: where.y };
-        }
-      }
-      const ride = park?.state.rides.find((other) => {
-        const spec = RIDES[other.kind];
-        return x >= other.x && x < other.x + spec.w && y >= other.y && y < other.y + spec.h;
-      });
-      return ride ? { kind: 'ride', n: ride.id, x, y } : { kind: 'ground', x, y };
-    },
-    spotOf: (n, t) => (plan?.where(n, t, where) ? [where.x, where.y] : null),
+    hit,
+    spotOf: (n, t) => (seen.plan?.where(n, t, where) ? [where.x, where.y] : null),
     follow(n) {
-      followed = n;
+      crowd.follow(n);
     },
-    blow() {},
-    picture: () => new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? new Blob()), 'image/png')),
+    blow(area) {
+      land.blow(area);
+    },
+    picture(width, height) {
+      // The drawn frame is gone after it was shown: draw it again and take it at once.
+      view.draw(seen.t, camera, seconds, calmNow);
+      return snapshot(/** @type {HTMLCanvasElement} */ (painter.gl.canvas), width, height);
+    },
     stir() {},
     dispose() {
-      canvas.remove();
+      crowd.dispose();
+      rides.forget();
+      land.dispose();
+      for (const part of extras) part.dispose();
     },
-  });
+  };
   return view;
 }

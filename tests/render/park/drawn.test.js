@@ -1,0 +1,123 @@
+/**
+ * What is drawn against the plan, for a thousand moments of the day in the park of `#look`: everybody at their
+ * place, everybody who rides in a seat, walking that follows the ground.
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { lookPark } from '../../../src/app/look.js';
+import { planDay } from '../../../src/core/day/index.js';
+import { STRIDE, stepAt } from '../../../src/render/crowd/frames.js';
+import { createCrowd } from '../../../src/render/crowd/index.js';
+import { createRideDrawing } from '../../../src/render/park/rides.js';
+import { ANIMALS } from '../../../src/shared/animals.js';
+import { RIDES } from '../../../src/shared/catalog/index.js';
+import { MODELS, fakePainter } from './fake.js';
+
+const park = lookPark();
+const plan = planDay(park.dayInput()).result();
+const painter = fakePainter();
+const rides = createRideDrawing(/** @type {any} */ (painter), /** @type {any} */ ({ of: (name) => MODELS.get(name) }));
+rides.show(park, plan);
+const crowd = createCrowd(/** @type {any} */ (painter));
+crowd.show(plan);
+
+/** A thousand moments, between ticks, forwards and then anywhere, as a dragged sun goes. */
+const MOMENTS = Array.from({ length: 1000 }, (_, i) => (i < 600 ? i * 2 + 0.37 : ((i * 733) % 1200) + 0.61));
+
+/** The animals that were drawn, one for each, in the order of the visitors and then the friends. */
+function animals() {
+  return painter.puts.filter((put) => ANIMALS.includes(put.model));
+}
+
+/** Who is where at t: every visitor who is in the park, then every friend. */
+function expected(t) {
+  const out = [];
+  const where = /** @type {any} */ ({});
+  for (let n = 0; n < plan.count; n++) if (plan.where(n, t, where)) out.push({ ...where, n });
+  for (let n = 0; n < plan.friends.length; n++) if (plan.friendAt(n, t, where)) out.push({ ...where, n: -1 });
+  return out;
+}
+
+/** Puts everybody at t, in calm motion when `calm`, and returns what was drawn of them. */
+function drawn(t, calm) {
+  painter.clear();
+  crowd.put(t, (where, at) => rides.rider(where, at, calm), false, calm);
+  return animals();
+}
+
+/** The places of the seats of a ride, in every picture of it. */
+const seatsOf = (kind) => Object.values(MODELS.get(kind)?.seats ?? {}).flat();
+
+test('a thousand moments: everybody is drawn at their place, and riders are in a seat or on their way', () => {
+  let people = 0;
+  let seated = 0;
+  for (const t of MOMENTS) {
+    const wanted = expected(t);
+    const shown = drawn(t, true);
+    assert.equal(shown.length, wanted.length, `everybody is drawn at ${t}`);
+    for (let i = 0; i < wanted.length; i++) {
+      const who = wanted[i];
+      const put = shown[i];
+      if (who.doing !== 'ride') {
+        assert.ok(Math.abs(put.x - who.x) < 1e-6 && Math.abs(put.y - who.y) < 1e-6, `${who.n} stands where the plan says at ${t}`);
+        people++;
+        continue;
+      }
+      const ride = park.state.rides.find((other) => other.id === who.ride);
+      const spec = RIDES[ride.kind];
+      const [x, y] = [put.x - ride.x - spec.cx, put.y - ride.y - spec.cy];
+      if (/sit|straddle/.test(put.frame)) {
+        // Beside the baked seat when two share one picture of a seat.
+        const near = seatsOf(ride.kind).some((seat) => Math.hypot(seat[0] - x, seat[1] - y) < 0.2 && Math.abs(seat[2] - put.height) < 1e-6);
+        assert.ok(near, `rider ${who.n} of ${ride.kind} sits in a seat at ${t}`);
+        seated++;
+      } else {
+        assert.ok(x > -spec.cx - 0.5 && x < spec.w - spec.cx + 0.5 && y > -spec.cy - 0.5 && y < spec.h - spec.cy + 0.5,
+          `${who.n} walks on the lot of the ${ride.kind} at ${t}`);
+      }
+    }
+  }
+  assert.ok(people > 20000 && seated > 2000, `${people} on foot and ${seated} seated were looked at`);
+});
+
+test('every ride shows a picture that there is, at every moment', () => {
+  for (const t of MOMENTS) {
+    painter.clear();
+    rides.put(t, false);
+    for (const put of painter.puts) assert.ok(put.model, `a picture at ${t}`);
+    assert.ok(painter.puts.length >= park.state.rides.length, `every ride stands at ${t}`);
+  }
+});
+
+test('the steps follow the ground, not the clock', () => {
+  const order = [0.1, 0.35, 0.6, 0.85].map((part) => stepAt(STRIDE * part));
+  assert.equal(new Set(order).size, 4);
+  assert.equal(stepAt(STRIDE * 1.1), stepAt(STRIDE * 0.1));
+  assert.equal(stepAt(STRIDE * 7.3), stepAt(STRIDE * 0.3));
+});
+
+test('a hop or a waddle stays close to the plan, and there is none in calm motion', () => {
+  for (const t of MOMENTS.filter((_, i) => i % 25 === 0)) {
+    const calm = drawn(t, true).map((put) => [put.x, put.y, put.height]);
+    drawn(t, false).forEach((put, i) => {
+      if (/sit|straddle/.test(put.frame)) return;
+      assert.ok(Math.hypot(put.x - calm[i][0], put.y - calm[i][1]) <= 0.03, `no further than 0.03 tile aside at ${t}`);
+      assert.ok(put.height - calm[i][2] <= 0.1, `no higher than a hop at ${t}`);
+    });
+  }
+});
+
+test('putting something down moves nobody at that moment', () => {
+  const at = 400;
+  const before = drawn(at, true).map((put) => [put.x, put.y]);
+  const other = lookPark();
+  assert.ok(other.ask({ do: 'thing', kind: 'icecream', x: 33, y: 52 }, at).ok);
+  const next = planDay(other.dayInput()).result();
+  crowd.show(next);
+  rides.show(other, next);
+  const after = drawn(at, true).map((put) => [put.x, put.y]);
+  crowd.show(plan);
+  rides.show(park, plan);
+  // The friend who opens the new stall may be new; everybody who was there is where they were.
+  for (const [x, y] of before) assert.ok(after.some(([u, v]) => Math.hypot(u - x, v - y) < 0.3), `somebody left [${x}, ${y}]`);
+});

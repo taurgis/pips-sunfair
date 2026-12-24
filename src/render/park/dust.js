@@ -1,0 +1,110 @@
+/**
+ * @file A cloud of dust where something was put down, moved or taken away, so that it never just flashes into being;
+ * and the dots of a line that a finger draws.
+ */
+import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { xyOf } from '../../shared/iso.js';
+
+/** Numbers of one speck in `painter.frame`'s sparks. */
+const SPECK = 8;
+const MOST = 700;
+/** Seconds that a cloud of dust lasts. */
+const LASTS = 0.9;
+const SAND = [0.93, 0.84, 0.62];
+
+/** Where each ride and thing stands now: id → x, y, width, depth. */
+function lotsOf(park) {
+  const lots = new Map();
+  for (const ride of park.state.rides) {
+    const spec = RIDES[ride.kind];
+    if (spec) lots.set(ride.id, { x: ride.x, y: ride.y, w: spec.w, h: spec.h, until: ride.until });
+  }
+  for (const thing of park.state.things) {
+    if (!THINGS[thing.kind]) continue;
+    const [x, y] = xyOf(thing.tile);
+    lots.set(thing.id, { x, y, w: 1, h: thing.front === undefined ? 1 : 2, until: thing.until });
+  }
+  return lots;
+}
+
+const same = (a, b) => a.x === b.x && a.y === b.y && a.until === b.until;
+
+export function createDust() {
+  let lots = new Map();
+  let puffs = [];
+  let line = null;
+  const data = new Float32Array(MOST * SPECK);
+  let count = 0;
+
+  function speck(x, height, y, size, colour, much) {
+    if (count >= MOST) return;
+    const i = count++ * SPECK;
+    data[i] = x;
+    data[i + 1] = height;
+    data[i + 2] = y;
+    data[i + 3] = size;
+    data[i + 4] = colour[0];
+    data[i + 5] = colour[1];
+    data[i + 6] = colour[2];
+    data[i + 7] = much;
+  }
+
+  const WHITE = [1, 1, 1];
+
+  return {
+    /** A new park: nothing was put down. */
+    reset(park) {
+      lots = lotsOf(park);
+      puffs = [];
+      line = null;
+    },
+    /** Something was put down, moved or taken away. @param {number} seconds the clock of the screen */
+    changed(park, seconds) {
+      const next = lotsOf(park);
+      for (const [id, lot] of next) {
+        const old = lots.get(id);
+        if (!old || !same(old, lot)) puffs.push({ ...lot, born: seconds });
+        if (old && !same(old, lot) && (old.x !== lot.x || old.y !== lot.y)) puffs.push({ ...old, born: seconds });
+      }
+      for (const [id, lot] of lots) if (!next.has(id)) puffs.push({ ...lot, born: seconds });
+      lots = next;
+    },
+    /** @param {[number, number][]|null} points */
+    line(points) {
+      line = points;
+    },
+    /**
+     * The specks of this moment behind those of the land, for `painter.frame`.
+     * @param {number} seconds @param {boolean} calm @param {Float32Array} [others]
+     */
+    specks(seconds, calm, others) {
+      count = 0;
+      if (others?.length) {
+        const room = Math.min(others.length, MOST * SPECK);
+        for (let i = 0; i < room; i++) data[i] = others[i];
+        count = room / SPECK;
+      }
+      for (let p = puffs.length - 1; p >= 0; p--) {
+        const puff = puffs[p];
+        const age = (seconds - puff.born) / LASTS;
+        if (age >= 1 || age < 0) {
+          puffs.splice(p, 1);
+          continue;
+        }
+        // In calm motion nothing flies up: a few specks lie there and fade.
+        const rise = calm ? 0.15 : 0.1 + age * 0.55;
+        const many = Math.min(60, 10 * (puff.w + puff.h));
+        for (let i = 0; i < many; i++) {
+          const along = (i / many) * 2 * (puff.w + puff.h);
+          const out = calm ? 0 : age * 0.35;
+          const onX = along < puff.w * 2;
+          const x = onX ? puff.x + (along % puff.w) : puff.x + (along < puff.w * 2 + puff.h ? -out : puff.w + out);
+          const y = onX ? puff.y + (along < puff.w ? -out : puff.h + out) : puff.y + ((along - puff.w * 2) % puff.h);
+          speck(x, rise * (0.5 + ((i * 7) % 10) / 10), y, 4.5 - age * 2.5, SAND, 1 - age);
+        }
+      }
+      if (line) for (const point of line) speck(point[0], 0.1, point[1], 5, WHITE, 1);
+      return data.subarray(0, count * SPECK);
+    },
+  };
+}

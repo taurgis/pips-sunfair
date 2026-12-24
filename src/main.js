@@ -14,6 +14,7 @@ import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
+import { LOOK_AT, lookPark } from './app/look.js';
 import { guard } from './app/guard.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
@@ -38,6 +39,8 @@ function boot() {
     isEnabled: () => state.save.readAloud,
     isMuted: () => state.save.muted,
   });
+  // For the speaker button beside Pip's words, which also works when reading aloud is off.
+  const asked = createReader({ getLocale, isEnabled: () => true, isMuted: () => state.save.muted });
   const painter = createPainter(canvas);
   const view = createParkView(painter);
   const back = createBackNavigation();
@@ -50,6 +53,7 @@ function boot() {
     state: () => state,
     onLayer: back.push,
     onReadAloud: (line) => reader.speak(line),
+    onReadAsked: (line) => asked.speak(line),
     onHome: () => goHome(),
     onSettings: () => menus.openSettings('settings'),
   });
@@ -80,6 +84,13 @@ function boot() {
   // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
   watchButtons(document, () => audio.sfx('button', { keep: true }));
 
+  /** A park to look at, at the address with `#look`, until the first day is there. */
+  function showLook() {
+    loop.cover('home', false);
+    leavePark = back.push('park', () => goHome());
+    game.look(lookPark(), LOOK_AT);
+  }
+
   function showHome() {
     loop.cover('home', true);
     audio.scene('menu');
@@ -104,7 +115,8 @@ function boot() {
   onSystemCalm(() => state.apply());
 
   state.apply();
-  showHome();
+  if (window.location.hash === '#look') showLook();
+  else showHome();
   loop.start();
   // It fades away, except with calm motion (index.html, ui/base/base.css).
   document.getElementById('loading')?.classList.add('is-done');

@@ -15,11 +15,13 @@ import { createBuilding } from './building.js';
 import { createCamera } from './camera.js';
 import { createCoach } from './coach.js';
 import { createEvening } from './evening.js';
+import { createFlight } from './flight.js';
 import { createFollow } from './follow.js';
 import { createGuests } from './guests.js';
 import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
+import { createNoises } from './noises.js';
 import { createSun } from './sun.js';
 
 /**
@@ -58,24 +60,32 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {Desk['state']} deps.state
  * @param {(kind: string, onBack: () => void) => () => void} deps.onLayer
  * @param {(line: string) => void} deps.onReadAloud
+ * @param {(line: string) => void} [deps.onReadAsked] the speaker button: said also when reading aloud is off
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onSettings
  * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
  * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
  */
 export function createGame({
-  root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onHome, onSettings, playTime,
+  root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onReadAsked = onReadAloud, onHome,
+  onSettings, playTime,
   screens = { createPlayUi, createAlbum, createFingers },
 }) {
   const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
   let isOpen = false;
   let seconds = 0;
   let shownSun = '';
+  /** A park that is only looked at (`#look`) is never saved. */
+  let looking = false;
   /** Counts the questions to the day maker: only the answer to the last one is taken. */
   let asked = 0;
 
   const islands = createIslands(state);
-  const camera = createCamera();
+  const camera = createFlight(createCamera(), {
+    calm: isCalm,
+    // A soft change instead of a flight.
+    fade: () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400),
+  });
   // MU takes what it needs of these: the rides near the middle of the picture are heard.
   const heard = { audio, park: () => desk.park, plan: () => desk.plan };
   const around = createAround(heard);
@@ -89,6 +99,7 @@ export function createGame({
   const along = createAlongRide(desk);
   const photos = createPhotos(desk);
   const guests = createGuests(desk);
+  const noises = createNoises(desk);
 
   desk.say = (event, why) => coach.say(event, why);
   desk.hush = () => coach.hush();
@@ -99,7 +110,7 @@ export function createGame({
     audio.pipSay?.(words);
   };
   desk.keep = (extra) => {
-    islands.keep(desk.island.n, desk.island.free, desk.park, extra);
+    if (!looking) islands.keep(desk.island.n, desk.island.free, desk.park, extra);
     desk.buttons();
   };
   desk.buttons = () => desk.ui.buttons([
@@ -133,6 +144,7 @@ export function createGame({
     onPhoto: () => photos.photo(),
     onAlong: () => along.start(),
     onAlbum: () => photos.open(),
+    onRead: (line) => onReadAsked(t(line.key, line.vars)),
     onHome,
     onSettings,
   });
@@ -176,9 +188,12 @@ export function createGame({
     desk.ui.sun(tick, marks, isEvening(tick));
   }
 
+  /** A grown-up can switch the balloons off; on the free island they are off until switched on. */
+  const wanted = () => (desk.island.free ? state().save.freeBalloons === true : state().save.balloons !== false);
+
   /** Each balloon over its place, or at the edge with a hand pointing to it. */
   function drawBalloons() {
-    const quiet = evening.showing || Boolean(desk.building.chosen) || desk.sun.dragging;
+    const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen) || desk.sun.dragging;
     const list = quiet || !desk.plan ? [] : desk.plan.balloons(mostBalloons()).filter((balloon) => balloon.first <= desk.t);
     desk.ui.balloons(list.map((balloon) => {
       const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
@@ -190,9 +205,9 @@ export function createGame({
     }));
   }
 
-  /** Put the park of the island on the screen, at eight in the morning. */
-  function load() {
-    desk.park = islands.load(desk.island.n, desk.island.free);
+  /** Put a park on the screen, at eight in the morning. @param {import('../contracts.js').Park} park */
+  function load(park) {
+    desk.park = park;
     desk.plan = null;
     shownSun = '';
     evening.hide();
@@ -200,25 +215,44 @@ export function createGame({
     help.reset();
     desk.sun.restart();
     desk.building.close();
-    view.setPark(desk.park).then(() => {
+    return view.setPark(park).then(() => {
       if (isOpen) desk.replan();
     }, report);
+  }
+
+  /** Show the play screen with a park. @param {Desk['island']} island @param {() => import('../contracts.js').Park} park */
+  function enter(island, park) {
+    isOpen = true;
+    desk.island = island;
+    desk.ui.root.hidden = false;
+    camera.home(window.innerWidth);
+    const shown = load(park());
+    desk.fingers.setEnabled(true);
+    audio.scene('park');
+    return shown;
   }
 
   return {
     get isOpen() { return isOpen; },
     /** @param {number} n which island @param {boolean} [free] its free one */
     open(n, free = false) {
-      isOpen = true;
-      desk.island = { n, free };
-      desk.ui.root.hidden = false;
-      camera.home(window.innerWidth);
-      load();
+      looking = false;
+      enter({ n, free }, () => islands.load(n, free));
       desk.keep();
-      desk.fingers.setEnabled(true);
       if (!desk.park.state.rides.length) desk.say('welcome');
       else desk.hush();
-      audio.scene('park');
+    },
+    /**
+     * A park to look at, of which nothing is saved. @param {import('../contracts.js').Park} park
+     * @param {{ x: number, y: number, tick: number }} at
+     */
+    look(park, at) {
+      looking = true;
+      enter({ n: 0, free: false }, () => park);
+      Object.assign(camera.value, { x: at.x, y: at.y });
+      desk.buttons();
+      desk.hush();
+      desk.sun.turn(at.tick);
     },
     close() {
       if (!isOpen) return;
@@ -233,7 +267,7 @@ export function createGame({
     },
     /** Another tab, a restore or a reset changed the save: show what it holds now. */
     reload() {
-      if (isOpen) load();
+      if (isOpen && !looking) load(islands.load(desk.island.n, desk.island.free));
     },
     /** On every frame of the screen. @param {number} dt seconds */
     update(dt) {
@@ -241,6 +275,8 @@ export function createGame({
       playTime.add(dt);
       desk.sun.step(dt);
       follow.step();
+      camera.step(dt);
+      noises.step();
       coach.step(dt);
       drawSun();
       drawBalloons();
@@ -258,6 +294,10 @@ export function createGame({
       island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
       things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan),
       screenOf: (x, y) => painter.toScreen(x, y),
+      // For the films of the park that is only looked at.
+      look: looking ? {
+        turn: (tick) => desk.sun.turn(tick), run: (on) => desk.sun.run(on), camera: camera.value, stats: painter.stats,
+      } : null,
     }),
   };
 }
