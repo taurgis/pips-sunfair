@@ -32,10 +32,15 @@ void main(){ if (uFlat.z > 0.0) { o = vec4(1.0); return; }
   if (uGhost > 0.0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
   o = vec4(sunlit(vC, normalize(vN), 1.0), 0.0); }`;
 
-/** Little squares before everything: a firework, what falls. `aPos` x, height, y, size in pixels; `aCol` colour and how much. */
-const SPARKS = `${PLACE} ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC;
-void main(){ float r = max(1.0, floor(aPos.w * uScale + 0.5)); vC = aCol; gl_Position = clip(onScreen(aPos.xyz) + corner() * r, 136.0); }`;
-const sparkColour = `in vec4 vC; out vec4 o; void main(){ o = vC; }`;
+/**
+ * Little squares before everything: a firework, what falls. `aPos` x, height, y, size in pixels; `aCol` colour and how much.
+ * A negative size is a soft light instead: an ellipse that wide and half as high, centred, faint towards its edge in steps.
+ */
+const SPARKS = `${PLACE} ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC; out vec2 vP; flat out float vSoft;
+void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 1.0; float r = max(1.0, floor(abs(aPos.w) * uScale + 0.5));
+  gl_Position = clip(onScreen(aPos.xyz) + (vSoft > 0.0 ? vP * vec2(r * 0.5, r * 0.25) : corner() * r), 136.0); }`;
+const sparkColour = `in vec4 vC; in vec2 vP; flat in float vSoft; out vec4 o;
+void main(){ o = vC; if (vSoft > 0.0) { float d = 1.0 - length(vP); if (d <= 0.0) discard; o.a *= floor(min(1.0, d * 1.6) * 6.0 + 0.5) / 6.0; } }`;
 
 /** Keeps of the drawn park only the lamps that shine (alpha 0.5), at a quarter of the size. */
 const keepColour = `uniform sampler2D uWorld; uniform float uGain; out vec4 o;

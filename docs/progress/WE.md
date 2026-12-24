@@ -1,6 +1,6 @@
 # WE Weather and evening
 
-Status: the shower is done; the fireworks are being made larger after review.
+Status: done.
 
 ## What is there
 
@@ -8,15 +8,15 @@ Status: the shower is done; the fireworks are being made larger after review.
 - **Umbrellas** (`art/models/things/umbrella.js`, `src/render/sky/walkers.js`): about as wide as a head with the ears folded, in several colours from paint. Ducks and penguins take none. An umbrella goes high, goes half in or folds when somebody comes within reach (`brollies.js`, `awnings.js` for stalls, parasols and lamp posts).
 - **Puddles:** ducks stamp in them, penguins hop with both feet. Their colour is in `src/render/gl/land-shader.js`, changed with the leave of GL.
 - **Warm air and glints**, **hearts** that drift to the next closed area, a **rainbow** for a short while after the shower.
-- **Evening:** the lamps of the land come on one after the other, then 22 rockets in four forms (ball, gold willow, heart, star), the last four together. They burst above what the child looks at, clear of the arc and the buttons.
+- **Evening:** the lamps of the land come on one after the other, then the fireworks, about 80 seconds after the sun has set the lamps going: one glowing trail, single rockets, pairs, and a bouquet of seven. Balls and gold willows, with a heart and a star in between, each with a white heart, a tail and a soft light in its colour on the park below. They burst above what the child looks at, clear of the arc and the buttons. Shapes, colours and order are lists in `fireworks-look.js`; a feast passes other colours and a shape for the special rockets to `fireworks()` (TH1 wires it). The light under a burst is a soft spark, a spark with a negative size, drawn by a few lines in `src/render/gl/effect-shaders.js`, changed with the leave of TH1.
 
 ## Done when
 
 1. **Rain, shade and puddles are where the plan has it.** `tests/render/sky/weather.test.js`: the rain falls only in the hours of the day, on every rainy day; the puddles that walkers like are the ones that are drawn; the shade falls left in the morning and right in the evening.
-2. **Budgets on a rainy evening.** In the park of `#look`, with rain: 15 to 16 drawings of the 80 (20 at the start of a dry evening), about 41 MB of picture memory on a tablet. The work of the sky for 399 visitors in the rain: 0.3 to 0.4 ms a frame against 0.1 ms without it, in Node on a fast machine. The umbrella keeps `common` within its share (the pack test).
+2. **Budgets on a rainy evening.** In the park of `#look`, with rain: 15 to 16 drawings of the 80 (20 at the start of a dry evening), about 41 MB of picture memory on a tablet. The work of the sky for 399 visitors in the rain: 0.3 to 0.4 ms a frame against 0.1 ms without it, in Node on a fast machine. The fireworks at their fullest are 4,000 squares in one drawing, 0.2 ms a frame to work out. The umbrella keeps `common` within its share (the pack test).
 3. **Calm motion.** Fireworks come as soft shapes that do not fly, umbrellas open without easing, the duck's stamp is a quiet ring. Looked at with reduced motion.
-4. **No flash.** Measured on the two films: at most 3.5% of the picture gets more than 20% brighter within a third of a second (limit 25%). `evening.test.js` holds the size of the sparks.
-5. **A film from morning to night:** two films, the whole shower and the evening, shown in the conversation. They run about twice as fast as the game.
+4. **No flash.** Measured on the films: at most 10% of the picture gets more than 20% brighter within a third of a second, in the fireworks (limit 25%). `evening.test.js` holds the size of the sparks and the strength of the light under them.
+5. **A film from morning to night:** two films, the whole shower and the evening, shown in the conversation. They run about twice as fast as the game; the film of the fireworks runs at its speed.
 
 ## Lessons
 

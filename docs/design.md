@@ -169,7 +169,7 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 - **Animals:** look up first how the real one moves. Feet never slide. A visitor's mood shows in its ears and posture. Rabbits hop, ducks and penguins waddle, hedgehogs take short steps. They walk upright, as in the pictures the owner chose, with the rhythm of their own kind.
 - **Pace:** the owner found motion too fast in earlier games. Start on the slow side.
 - **Weather:** warm air, a shower that can be seen coming (a small cloud on the arc of the sun, dark clouds over the sea), umbrellas in all colours that make way for each other, puddles in which ducks paddle and penguins hop, everything a little darker after rain, and then a rainbow for a short while.
-- **Evening:** lamps one after the other, a small fireworks without flashes in four shapes, over what the child looks at, hearts that drift to the clouds.
+- **Evening:** lamps one after the other, then the fireworks, without flashes: one rocket, then single ones, pairs and a bouquet, over what the child looks at, lighting the park under them; hearts that drift to the clouds.
 - **Sound:** each ride plays its own voice of the same tune, and you hear the park round the place you look at. Every sound tells something. Sound is off the first time, with one friendly invitation; off means off, also for reading aloud.
 - **Calm motion** (the system's setting or the game's own switch): no flying picture, no shaking, no flashing. Everybody still walks and rides, because that shows what happens.
 

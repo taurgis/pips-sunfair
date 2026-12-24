@@ -4,7 +4,8 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { burstAt, burstsBetween, fireworks, FIRST, LAST_TICK, ROCKETS, SHAPES } from '../../../src/render/sky/fireworks.js';
+import { PROGRAMME, SHAPES } from '../../../src/render/sky/fireworks-look.js';
+import { burstAt, burstsBetween, fireworks, FIRST, LAST_TICK, ROCKETS } from '../../../src/render/sky/fireworks.js';
 import { rainbow, rainbowAt } from '../../../src/render/sky/rainbow.js';
 import { createSpecks } from '../../../src/render/sky/specks.js';
 
@@ -42,8 +43,21 @@ test('it follows from the tick alone, starts in the evening and is over before t
   }
 });
 
-test('four shapes one after the other, all four at the end, and a sound for each rocket', () => {
-  assert.equal(new Set(SHAPES.map((shape) => shape.name)).size, 4);
+test('a build-up: one rocket, then single ones, then pairs, then a bouquet; a sound for each', () => {
+  const groups = [];
+  for (const rocket of PROGRAMME) {
+    const last = groups.at(-1);
+    if (last && rocket.at - last.at(-1).at < 3) last.push(rocket);
+    else groups.push([rocket]);
+  }
+  const sizes = groups.map((group) => group.length);
+  assert.deepEqual(sizes.slice(0, -1), [...sizes.slice(0, -1)].sort(), `${sizes}`);
+  assert.equal(sizes[0], 1);
+  assert.ok(sizes.includes(2));
+  assert.ok(sizes.at(-1) >= 6 && sizes.at(-1) <= 7, `${sizes}`);
+  assert.equal(Object.keys(SHAPES).length, 4);
+  const special = PROGRAMME.filter((rocket) => rocket.shape === 'heart' || rocket.shape === 'star');
+  assert.ok(special.length >= 3 && special.length < PROGRAMME.length / 3);
   let bursts = 0;
   for (let t = FIRST - 1; t < 1200; t += 1) bursts += burstsBetween(t, t + 1);
   assert.equal(bursts, ROCKETS);
@@ -62,19 +76,41 @@ test('every burst is under the arc and beside the buttons, on a tablet and on a 
   }
 });
 
-test('no flash: the squares together cover little of the screen, also at the end; calm shapes come softly', () => {
+test('no flash: the squares cover little of the screen, the light under them stays faint; calm blooms come softly', () => {
   for (const seen of SCREENS) {
     for (const calm of [false, true]) {
-      let before = 0;
-      for (let t = FIRST; t <= LAST_TICK + 1; t += 1 / 1.8 / 3) {
-        const covered = drawn(sky(t, seen, calm), seen).reduce((sum, dot) => sum + dot.size * dot.size * dot.much, 0);
+      const before = [];
+      for (let t = FIRST; t <= LAST_TICK + 1; t += 1 / 1.8 / 6) {
+        const dots = drawn(sky(t, seen, calm), seen);
+        const covered = dots.reduce((sum, dot) => sum + (dot.size > 0 ? dot.size * dot.size * dot.much : 0), 0);
         const part = covered / (seen.width * seen.height);
-        assert.ok(part < 0.1, `${part} at ${t}`);
-        assert.ok(part - before < 0.05, `${part - before} in a ninth of a second at ${t}`);
-        before = part;
+        assert.ok(part < 0.2, `${part} at ${t}`);
+        // A third of a second is two steps back: what came since covers far less than a quarter of the picture.
+        if (before.length >= 2) assert.ok(part - before.at(-2) < 0.1, `${part - before.at(-2)} in a third of a second at ${t}`);
+        before.push(part);
+        // The big soft lights under the bursts: all together no stronger than one.
+        const light = dots.filter((dot) => -dot.size > 100).reduce((sum, dot) => sum + dot.much, 0);
+        assert.ok(light <= 0.2, `${light} at ${t}`);
       }
     }
   }
+});
+
+test('a feast gives its colours, and its shape to the special rockets only', () => {
+  const seen = SCREENS[0];
+  const colours = (t, feast) => {
+    const specks = createSpecks();
+    fireworks(specks, t, seen, false, feast);
+    const all = specks.with(undefined);
+    return { count: specks.count, seen: new Set(Array.from({ length: specks.count }, (_, i) => all[i * 8 + 4].toFixed(2))) };
+  };
+  const green = { colours: [[0.2, 1, 0.3]] };
+  // The feast's green, and the white heart while it lasts: no gold, rose or orange.
+  assert.ok([...colours(1117, green).seen].every((red) => red === '0.20' || red === '1.00'));
+  assert.ok(colours(1117, green).seen.has('0.20') && !colours(1117, undefined).seen.has('0.20'));
+  // At 1117 a ball is open and no special one; at 1131 the heart is.
+  assert.equal(colours(1117, { shape: 'star' }).count, colours(1117, undefined).count);
+  assert.notEqual(colours(1131, { shape: 'star' }).count, colours(1131, undefined).count);
 });
 
 test('the rainbow comes softly after the shower, stays clear of the arc and goes again', () => {
