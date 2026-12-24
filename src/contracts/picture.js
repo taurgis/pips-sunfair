@@ -187,10 +187,11 @@
  * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
  * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
- * with the legs ahead.
+ * with the legs ahead. `tune`: for a show with a tune of its own, how many seconds into it `t` is; below 0 outside it.
  * @typedef {{
  *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
  *   time?(round: import('../contracts.js').Round, t: Tick): number,
+ *   tune?(round: import('../contracts.js').Round, t: Tick): number,
  *   parts?(k: number, round: number, calm: boolean, t: Tick, riders?: number): RidePart[],
  *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
