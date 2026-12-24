@@ -212,12 +212,14 @@
  * `show(plan)` takes over from the plan before. `changed()`: something was put down or taken away. `ghost`: what a finger
  * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go. `picture`: what is on the screen
  * as a PNG; `midday` draws it in the light of noon, for a park that is left and will be shown again.
+ * `lap`: this train was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
  *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] } |
  *     { train: import('../contracts.js').Train }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number]|null, follow(n: number|null): void,
+ *   lap?(id: number): number,
  *   blow(area: string): void, picture(width: number, height: number, midday?: boolean): Promise<Blob>, stir(seconds: number): void, dispose(): void,
  * }} ParkView
  */
