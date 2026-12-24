@@ -24,6 +24,15 @@ export function limitsOf(total, { big = 1, keep = 0 } = {}) {
   return SIZES.map(([share, most]) => Math.round(Math.min(total, Math.max(keep, 24 * big, Math.min(total * share, most * big)))));
 }
 
+/**
+ * The colour of a triangle: that of most of its corners. Their mean would give a third colour along every edge between
+ * two colours, such as round a white muzzle.
+ */
+function colourOf(colour, t) {
+  const [a, b, c] = [0, 1, 2].map((k) => numberOf(...colour.subarray(t * 9 + k * 3, t * 9 + k * 3 + 3)));
+  return b === c ? b : a;
+}
+
 /** The points that lie together become one, and every triangle says what kind it is. */
 function weld(mesh, sketch) {
   const at = new Map();
@@ -32,8 +41,7 @@ function weld(mesh, sketch) {
   const normals = [];
   const triangles = [];
   for (let t = 0; t < mesh.flags.length; t++) {
-    let number = mesh.slot[t];
-    if (!number) number = numberOf(...[0, 1, 2].map((k) => (mesh.colour[t * 9 + k] + mesh.colour[t * 9 + 3 + k] + mesh.colour[t * 9 + 6 + k]) / 3));
+    const number = mesh.slot[t] || colourOf(mesh.colour, t);
     const lamp = mesh.flags[t] & LAMP || (sketch && sketchShines(number)) ? 1 : 0;
     const key = `${number},${lamp},${mesh.part[t]}`;
     const own = [];

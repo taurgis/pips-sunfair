@@ -66,6 +66,8 @@ npm run dev                 # packs the sheets and starts the game
 ```
 With `npm run dev` running, open **`/tools/gallery.html`** and pick the model. It shows it large from four sides, as the ride shows it (drag to turn), and all its frames, floor and shadows, with the memory and triangles that it takes. Look in grey too. Switch on the points to see where a theme hangs things and where a hat goes, and the loud colours: what does not turn loud keeps its colour under paint and themes. "Old beside new" shows the pictures of the first pixel park beside ours.
 
+A change in `tools/bake/` or in the palette makes every baked file stale: then bake all of them again, after your rebase.
+
 A picture has no colours of its own: red is the number of a colour, green how it takes light, blue how near it is (`BakedModel` in `src/contracts/picture.js`). `npm test` adds up the memory of each set ([`architecture.md`](architecture.md) section 8).
 
 ## How to make a ride

@@ -87,6 +87,6 @@ export default {
   sketch: true,
   outline: false,
   frames,
-  // For the ride: the open car of the child, and the three cars with their riders, all level and looking at +z.
+  // For the ride: the open car of the child, and the three cars, level and looking at +z. Riders sit on the seats of `<colour>.0.0`.
   shapes: { open: openCar, ...Object.fromEntries([0, 1, 2].map((c) => [`${c}`, () => car(c, 0, 0)])) },
 };
