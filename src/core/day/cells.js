@@ -24,16 +24,14 @@ export function onward(c) {
   return x < 0 || y < 0 || x >= N || y >= N ? -1 : ((y * N + x) << 2) | INTO[q];
 }
 
-/** The quarters from which one step leads to this one. */
-export function intoFrom(c) {
-  const q = c & 3;
+/** The quarter of the tile behind from which one step leads to this one, or -1. */
+export const behind = new Int32Array(CELLS).map((_, c) => {
+  const before = (c + 3) & 3;
   const tile = c >> 2;
-  const before = (q + 3) & 3;
   const x = (tile % N) - DX[before];
   const y = ((tile / N) | 0) - DY[before];
-  const same = (tile << 2) | before;
-  return x < 0 || y < 0 || x >= N || y >= N ? [same, -1] : [same, ((y * N + x) << 2) | before];
-}
+  return x < 0 || y < 0 || x >= N || y >= N ? -1 : ((y * N + x) << 2) | before;
+});
 
 const spots = new Float32Array(CELLS * 2);
 for (let c = 0; c < CELLS; c++) {
