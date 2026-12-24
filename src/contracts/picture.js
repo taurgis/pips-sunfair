@@ -96,9 +96,9 @@
 /** @typedef {{ sky: number[], sun: number[], dir: number[], night: number, along: number, wet: number }} Light */
 /**
  * Bits of `how`: in the shade, picked out, without light, throws no shadow, half away (every other pixel), and moving a little
- * in the wind, the more the higher above the ground (for a thing with `sways`).
+ * in the wind, the more the higher above the ground (for a thing with `sways`). `mirror`: x and y changed places, for what looks east.
  */
-/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, sways: 128 }} How */
+/** @typedef {{ shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, sways: 128, mirror: 256 }} How */
 
 /**
  * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle
@@ -218,7 +218,7 @@
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
- *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean } | { line: [number, number][] } |
+ *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean, face?: 0|1 } | { line: [number, number][] } |
  *     { train: import('../contracts.js').Train }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number]|null, follow(n: number|null): void,
  *   lap?(id: number): number,
