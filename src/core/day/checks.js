@@ -5,7 +5,7 @@
 import { CHECKS, FORGET, GRACE, T } from './constants.js';
 import { HOT } from './around.js';
 import { posAt } from './move.js';
-import { needsOn, firstWishes, toiletAfter } from './needs.js';
+import { needsOn, firstWishes, toiletAfter, comesHungry, missedBy } from './needs.js';
 
 export function createChecks(sim) {
   const needs = needsOn(sim.input.day, sim.input.island);
@@ -53,6 +53,11 @@ export function createChecks(sim) {
     came(v) {
       const first = firstWishes(v, sim.input, needs);
       for (const need of Object.keys(first)) wish(v, need, first[need]);
+      if (needs.has('hungry') && comesHungry(v, sim.input)) {
+        sim.push(missedBy(v), CHECKS, v.n, (now) => {
+          if (v.wish.hungry !== undefined && v.goal?.need !== 'hungry' && here(v, now)) miss(v, 'hungry', now);
+        });
+      }
     },
     /**
      * Somebody sets off at tick t for something else than what they have been thinking of for a while. Who

@@ -86,13 +86,13 @@ test('a ride that is put down during the day changes nothing before that moment'
   }
 });
 
-test('on the first day one stall keeps most of them happy, and a rabbit gets hungry in the morning', () => {
+test('on the first day one stall keeps most of them happy, and a rabbit has soon missed its food', () => {
   for (const seed of [0, 1]) {
     const first = (stalls) => planDay(makePark({ rides: 3, things: { icecream: stalls }, day: 1, seed })).result();
     const rabbit = (day) => day.troubles.find((t) => t.need === 'hungry' && day.visitor(t.visitor).animal === 'rabbit');
     const none = first(0);
     const tick = rabbit(none)?.tick ?? 0;
-    assert.ok(tick >= 250 && tick <= 450, `a rabbit at ${tick}`);
+    assert.ok(tick >= 60 && tick <= 130, `a rabbit at ${tick}`);
     const one = first(1);
     assert.ok(one.score().happy >= 0.8 * one.count, `${one.score().happy} of ${one.count} happy`);
   }

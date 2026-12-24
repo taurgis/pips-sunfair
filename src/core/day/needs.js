@@ -14,17 +14,28 @@ export function needsOn(day, island = 'home') {
 
 /**
  * The first day asks for one stall and nothing else (docs/onboarding.md section 1), so only so many get hungry
- * that one stall by the rides can feed most of them. The rabbits who come first always do: one of them is the
- * animal of the story (section 2).
+ * that one stall by the rides can feed most of them. The rabbits who come first are hungry early, and one who
+ * finds no food has soon missed it, whatever it does then: one of them is the animal of the story (section 2),
+ * and its balloon hangs soon after the rides stand.
  */
 const FIRST_DAY_EATS = 0.3;
 const EARLY_RABBIT = 150;
+/** When such a rabbit gets hungry, and when it has missed its food at the latest (or so long after coming). */
+const EARLY_HUNGER = 50;
+const EARLY_MISS = 90;
+export const missedBy = ({ from }) => Math.max(EARLY_MISS, from + 40);
+
+const firstDay = (input) => input.island !== 'free' && input.day <= 1;
+
+/** A rabbit that comes early on the first day. */
+export const comesHungry = ({ animal, from }, input) => firstDay(input) && animal === 'rabbit' && from < EARLY_RABBIT;
 
 /** The tick from which somebody is hungry, or nothing. */
-function hungerOf({ n, from, animal }, input) {
+function hungerOf(person, input) {
+  const { n, from } = person;
   const hunger = from + 130 + Math.floor(rnd(n, 4, input.day) * 300);
-  if (input.island === 'free' || input.day > 1) return hunger;
-  if (animal === 'rabbit' && from < EARLY_RABBIT) return 250;
+  if (!firstDay(input)) return hunger;
+  if (comesHungry(person, input)) return Math.max(EARLY_HUNGER, from);
   return rnd(n, 12, input.day) < FIRST_DAY_EATS ? Math.max(250, hunger) : undefined;
 }
 
