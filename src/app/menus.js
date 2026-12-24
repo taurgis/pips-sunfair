@@ -19,7 +19,8 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {import('../contracts.js').Reader} deps.reader
  * @param {ReturnType<typeof import('../platform/install.js').createInstall>} deps.install
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
- * @param {(island: number, free: boolean) => void} deps.onPlay
+ * @param {(island: number, free: boolean) => void|Promise<void>} deps.onPlay a promise when the park goes up a moment
+ *   later: the start screen stays until then
  * @param {() => boolean} deps.playing a park is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onForget progress was reset or restored
@@ -90,15 +91,27 @@ export function createMenus({
     prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(island, free) })) });
   }
 
+  /** A park is on its way: a second tap on Play does nothing. */
+  let going = false;
+
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
   function play(island, free) {
+    if (going) return;
     if (limitReached(state().save)) {
       tired(island, free);
       return;
     }
     played = { island, free };
-    home.close();
-    onPlay(island, free);
+    const later = onPlay(island, free);
+    if (!(later instanceof Promise)) {
+      home.close();
+      return;
+    }
+    going = true;
+    later.finally(() => {
+      going = false;
+      home.close();
+    });
   }
 
   const home = screens.createHome(root, {

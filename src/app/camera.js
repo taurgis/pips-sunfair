@@ -39,8 +39,9 @@ export function createCamera(land = null) {
     /** A new visit starts at the same place, closer on a tablet. @param {number} width @param {number} [height] */
     home(width, height = 0) {
       Object.assign(screen, { width, height });
-      value.zoom = width < 700 ? 0.7 : 1.1;
-      centre(...this.framed(START.x, START.y));
+      // A wide screen comes closer, so that it shows no more of the clouds round the meadow.
+      value.zoom = width < 700 ? 0.7 : Math.min(1.5, Math.max(1.1, width / 930));
+      centre(START.x, START.y);
     },
     /** A finger pushes the park: what was under it stays under it. */
     pan(dx, dy) {

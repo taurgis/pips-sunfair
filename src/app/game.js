@@ -21,6 +21,7 @@ import { createFlight } from './flight.js';
 import { openLand } from './framing.js';
 import { createFollow } from './follow.js';
 import { createGuests } from './guests.js';
+import { createHanging } from './hanging.js';
 import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
@@ -46,11 +47,6 @@ import { createVisit } from './visit.js';
  * }} Desk
  */
 
-/** Balloons at once: fewer on a phone. */
-const mostBalloons = () => (Math.min(window.innerWidth, window.innerHeight) < 600 ? 2 : 3);
-/** Room a balloon keeps from the edges of the screen, in pixels: left and right, top, bottom. */
-const EDGE = { side: 48, top: 150, bottom: 190 };
-
 /** Every finger call is guarded: one that fails leaves the game going. */
 const guarded = (calls) => Object.fromEntries(Object.entries(calls)
   .map(([name, call]) => [name, (...args) => guard(() => call(...args))]));
@@ -71,12 +67,13 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {(n: number, picture: () => Promise<Blob>) => void} [deps.onParkLeft] a park is left: its picture at midday,
  * made only when asked for
  * @param {() => void} deps.onSettings
+ * @param {() => Promise<unknown>} [deps.pause] a turn of its own, so that putting up a park is not one long step
  * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
  * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
  */
 export function createGame({
   root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onReadAsked = onReadAloud, onHome,
-  onSettings, playTime, onParkLeft = () => {},
+  onSettings, playTime, onParkLeft = () => {}, pause = () => Promise.resolve(),
   screens = { createPlayUi, createAlbum, createFingers },
 }) {
   const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
@@ -116,6 +113,10 @@ export function createGame({
   const guests = createGuests(desk);
   const noises = createNoises(desk);
   const air = createDayAir(desk);
+  const balloons = createHanging(desk, {
+    quiet: () => evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging,
+    pick: (list, hidden) => coach.balloons(list, hidden),
+  });
 
   desk.say = (event, why) => coach.say(event, why);
   desk.hush = () => coach.hush();
@@ -237,48 +238,13 @@ export function createGame({
     desk.ui.sun(tick, onArc.list, isEvening(tick), air.shower);
   }
 
-  /** The balloons of the plan, gathered once for each plan and size of screen: gathering them goes through every trouble. */
-  const gathered = { plan: /** @type {Desk['plan']} */ (null), most: 0, list: /** @type {import('../contracts.js').Balloon[]} */ ([]) };
-  function hanging() {
-    const most = mostBalloons();
-    if (gathered.plan !== desk.plan || gathered.most !== most) {
-      Object.assign(gathered, { plan: desk.plan, most, list: desk.plan?.balloons(most) ?? [] });
-    }
-    return gathered.list;
-  }
+  /** Counts the parks that were put up: one that was overtaken is dropped. */
+  let loads = 0;
 
-  /** A grown-up can switch the balloons off; on the free island they are off until switched on. */
-  const wanted = () => (desk.island.free ? state().save.freeBalloons === true : state().save.balloons !== false);
-
-  /** The balloons of this park that have been heard coming up. @type {Set<string>} */
-  const heardBalloons = new Set();
-
-  /** A new one that comes up while the day goes by is heard. */
-  function sound(list) {
-    for (const balloon of list) {
-      const key = `${balloon.need} ${balloon.first}`;
-      if (!heardBalloons.has(key) && desk.sun.running) audio.sfx('balloon');
-      heardBalloons.add(key);
-    }
-  }
-
-  /** Each balloon over its place, or at the edge with a hand pointing to it. */
-  function drawBalloons() {
-    const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging;
-    const list = quiet ? [] : hanging().filter((balloon) => balloon.first <= desk.t);
-    const shown = coach.balloons(list, quiet);
-    sound(shown);
-    desk.ui.balloons(shown.map((balloon) => {
-      const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
-      const inside = [
-        Math.max(EDGE.side, Math.min(window.innerWidth - EDGE.side, x)),
-        Math.max(EDGE.top, Math.min(window.innerHeight - EDGE.bottom, y)),
-      ];
-      return { balloon, at: /** @type {[number, number]} */ (inside), edge: inside[0] !== x || inside[1] !== y };
-    }));
-  }
-
-  /** Put a park on the screen, the sun where it stood. @param {import('../contracts.js').Park} park @param {number} at */
+  /**
+   * Put a park on the screen, the sun where it stood. The promise is kept once its land is there to be seen.
+   * @param {import('../contracts.js').Park} park @param {number} at
+   */
   function load(park, at) {
     desk.park = park;
     desk.plan = null;
@@ -290,15 +256,18 @@ export function createGame({
     desk.sun.restart();
     desk.t = at;
     desk.seen = at;
-    heardBalloons.clear();
+    balloons.forget();
     desk.building.close();
     dressing.close();
-    return view.setPark(park).then(async () => {
-      if (!isOpen) return;
+    const mine = ++loads;
+    const placed = pause().then(() => (mine === loads && isOpen ? view.setPark(park) : undefined));
+    placed.then(async () => {
+      if (mine !== loads || !isOpen) return;
       await desk.replan();
       // A day that was left at its end shows its card again.
       if (isOpen && desk.t >= DAY_TICKS) evening.reach();
     }, report);
+    return placed.catch(() => {});
   }
 
   /** Show the play screen with a park. @param {Desk['island']} island @param {() => import('../contracts.js').Park} park */
@@ -325,9 +294,10 @@ export function createGame({
     /** @param {number} n which island @param {boolean} [free] its free one */
     open(n, free = false) {
       looking = false;
-      enter({ n, free }, () => islands.load(n, free));
+      const shown = enter({ n, free }, () => islands.load(n, free));
       desk.keep();
       coach.open();
+      return shown;
     },
     /**
      * A park to look at, of which nothing is saved. @param {import('../contracts.js').Park} park
@@ -375,7 +345,7 @@ export function createGame({
       noises.step();
       coach.step(dt);
       drawSun();
-      drawBalloons();
+      balloons.draw();
       mark.step(evening.showing || Boolean(desk.building.chosen) || follow.who !== null);
       air.sound();
       around.update(camera.value, desk.t);

@@ -61,6 +61,7 @@ function boot() {
     onReadAsked: (line) => asked.speak(line),
     onHome: () => goHome(),
     onParkLeft: pictures.left,
+    pause: () => new Promise((done) => setTimeout(done)),
     onSettings: () => menus.openSettings('settings'),
   });
 
@@ -80,11 +81,18 @@ function boot() {
     state: () => state,
     playing: () => game.isOpen,
     onForget: () => game.reload(),
-    onPlay(island, free) {
-      loop.cover('home', false);
-      leavePark = back.push('park', () => goHome());
-      game.open(island, free);
-    },
+    // The tap is seen first. The start screen stays in front until the land of the park is there.
+    onPlay: (island, free) => new Promise((done) => {
+      window.requestAnimationFrame(() => setTimeout(() => {
+        let shown;
+        guard(() => {
+          loop.cover('home', false);
+          leavePark = back.push('park', () => goHome());
+          shown = game.open(island, free);
+        });
+        done(shown);
+      }));
+    }),
     onUpdate: () => pwa?.applyUpdate(),
     sfx: (name) => audio.sfx(name, { keep: true }),
   });
