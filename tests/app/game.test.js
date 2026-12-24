@@ -1,6 +1,7 @@
 /** A park from the first look to the next morning, on the stubs. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readPark } from '../../src/core/park/index.js';
 import { DAY_TICKS } from '../../src/shared/clock.js';
 import { openGame, settle } from './fake-game.js';
 
@@ -29,7 +30,7 @@ test('a ride goes where the finger lets go, is kept, and the day is worked out a
   assert.equal(park.questions[1].input.rides.length, 1);
   assert.ok(park.sounds().includes('build'));
   assert.deepEqual(park.last('fingers', 'mode'), ['look']);
-  assert.match(park.state.save.islands[0].park, /"rides":\[\{/);
+  assert.equal(readPark(park.state.save.islands[0].park).rides.length, 1);
 });
 
 test('a finger never has to aim: on a taken place the ride goes beside it', async () => {
@@ -80,7 +81,7 @@ test('dragging the sun to the end brings the evening, and a letter the next morn
   assert.equal(park.game.peek().t, 0);
   assert.equal(park.game.peek().rides, 1, 'what was put down stays');
   assert.equal(park.last('ui', 'evening')[0], null);
-  assert.equal(park.state.save.islands[0].yesterday.includes('"day":1'), true);
+  assert.equal(readPark(park.state.save.islands[0].yesterday).day, 1);
   assert.equal(park.questions.at(-1).input.day, 2);
 });
 

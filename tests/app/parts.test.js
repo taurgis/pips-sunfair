@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createCamera } from '../../src/app/camera.js';
 import { createGuests } from '../../src/app/guests.js';
 import { createIslands } from '../../src/app/islands.js';
-import { newState, packPark } from '../../src/core/park/index.js';
+import { newState, packPark, readPark } from '../../src/core/park/index.js';
 import { toPixel } from '../../src/shared/iso.js';
 import { openGame, settle } from './fake-game.js';
 
@@ -53,8 +53,8 @@ test('the free island is kept beside the park of the game', () => {
   const state = fakeState();
   const islands = createIslands(state);
   islands.keep(2, true, islands.load(2, true));
-  assert.match(state().save.islands[2].free, /"island":"free"/);
-  assert.match(state().save.islands[2].park, /"island":"home"/);
+  assert.equal(readPark(state().save.islands[2].free).island, 'free');
+  assert.equal(readPark(state().save.islands[2].park).island, 'home');
 });
 
 test('no guest comes before package GU', () => {
