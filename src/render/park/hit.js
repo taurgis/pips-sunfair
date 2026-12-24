@@ -10,8 +10,9 @@ const ROOM = 24;
 /**
  * @param {import('../../contracts.js').Painter} painter
  * @param {{ park: any, plan: any, t: number, land: any }} seen what is on the screen
+ * @param {{ hit(x: number, y: number): number|null }} [trains]
  */
-export function createHit(painter, seen) {
+export function createHit(painter, seen, trains) {
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
 
   /** The visitor or friend nearest to the finger, within its width. */
@@ -27,7 +28,7 @@ export function createHit(painter, seen) {
         best = { kind, n, x: where.x, y: where.y };
       }
     };
-    for (let n = 0; n < (plan?.count ?? 0); n++) if (plan.where(n, t, where) && where.doing !== 'ride') look('visitor', n);
+    for (let n = 0; n < (plan?.count ?? 0); n++) if (plan.where(n, t, where) && where.doing !== 'ride' && where.doing !== 'train') look('visitor', n);
     for (let n = 0; n < (plan?.friends.length ?? 0); n++) if (plan.friendAt(n, t, where)) look('friend', n);
     return best;
   }
@@ -37,6 +38,8 @@ export function createHit(painter, seen) {
     if (found) return found;
     const [x, y] = painter.toTile(sx, sy);
     const { park, land } = seen;
+    const train = trains?.hit(x, y) ?? null;
+    if (train !== null) return { kind: 'train', n: train, x, y };
     for (const ride of park?.state.rides ?? []) {
       const spec = RIDES[ride.kind];
       if (!spec) continue;

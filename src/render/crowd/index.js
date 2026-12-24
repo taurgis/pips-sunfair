@@ -166,7 +166,7 @@ export function createCrowd(painter, sky) {
       for (let n = 0; n < plan.count; n++) {
         if (!plan.where(n, t, now)) continue;
         const set = all[kind[n]];
-        const riding = now.doing === 'ride';
+        const riding = now.doing === 'ride' || now.doing === 'train';
         if (riding) {
           // Who is followed stays a picture, which can stand out.
           const at = rider(now, t, n === followed ? null : who[n]);
@@ -178,7 +178,7 @@ export function createCrowd(painter, sky) {
           place.id = standing(set, t, n, moving, calm);
           place.x = now.x;
           place.y = now.y;
-          place.height = now.doing === 'sit' && !moving ? BENCH : 0;
+          place.height = now.doing === 'sit' && !moving ? BENCH : now.height ?? 0;
         }
         if (!riding) place.height += sky?.outdoors((kind[n] / HATS) | 0, n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
         const { x, y, height, id } = place;

@@ -12,6 +12,7 @@ import { createLand } from '../land/index.js';
 import { createPip } from '../pip/index.js';
 import { createSky, lightAt } from '../sky/index.js';
 import { createTrack } from '../track/index.js';
+import { TRAIN_MODELS, createTrains } from '../trains/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
 import { createHit } from './hit.js';
@@ -64,6 +65,7 @@ export function createParkView(painter, { sound } = {}) {
   const sky = createSky(painter);
   const crowd = createCrowd(painter, sky);
   const rides = createRideDrawing(painter, models);
+  const trains = createTrains(painter);
   const giants = createGiants(painter, { sound });
   const extras = [giants, createPip(painter), createTrack(painter)];
   const stalls = createStalls(painter, sound);
@@ -72,7 +74,7 @@ export function createParkView(painter, { sound } = {}) {
   const blocks = createBlocks(painter);
   const dust = createDust();
   const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
-  const hit = createHit(painter, seen);
+  const hit = createHit(painter, seen, trains);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
   const camera = { x: 32, y: 40, zoom: 0.5 };
   const size = { width: 0, height: 0, ratio: 0 };
@@ -123,7 +125,7 @@ export function createParkView(painter, { sound } = {}) {
   async function pictures() {
     const park = /** @type {Park} */ (seen.park);
     const names = [...ALWAYS, ...park.state.rides.map((ride) => ride.kind),
-      ...park.state.things.map((thing) => thing.kind), ...park.state.known];
+      ...park.state.things.map((thing) => thing.kind), ...park.state.known, ...(park.state.trains?.length ? TRAIN_MODELS : [])];
     await models.need(names);
     rides.forget();
     rides.show(park, seen.plan);
@@ -131,7 +133,10 @@ export function createParkView(painter, { sound } = {}) {
     land.changed();
   }
 
-  const rider = (at, t, who) => rides.rider(at, t, calmNow, who);
+  const rider = (at, t, who) => {
+    const seated = trains.rider(at, who);
+    return seated === undefined ? rides.rider(at, t, calmNow, who) : seated;
+  };
 
   /** What grows steps aside for the ghost (when the land can do that). */
   function aside() {
@@ -181,12 +186,14 @@ export function createParkView(painter, { sound } = {}) {
       dust.reset(park);
       await land.setPark(park);
       standing();
+      trains.setPark(park);
       await pictures();
     },
     changed() {
       dust.changed(/** @type {Park} */ (seen.park), seconds);
       standing();
       rides.show(/** @type {Park} */ (seen.park), seen.plan);
+      trains.changed(seen.park);
       land.changed();
       // Something new may be of a set that was not needed yet.
       pictures().catch((error) => console.warn('Some pictures did not come', error));
@@ -214,21 +221,24 @@ export function createParkView(painter, { sound } = {}) {
       manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
       rides.put(t, calm, undefined, giants.waking());
+      if (plan) trains.put(plan, t, seconds, calm);
       sky.frame(plan, t, seconds, calm, { ...camera, width: size.width, height: size.height });
       crowd.put(t, rider, sky.raining, calm);
       sky.finish(land.lamps());
       rides.flush();
+      trains.flush();
       stalls.put(t, seconds, calm, sky.raining);
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
-      const air = sky.extra({ sparks: dust.specks(seconds, calm, own.sparks), glows: both(own.glows, rides.glows()) });
+      const air = sky.extra({ sparks: dust.specks(seconds, calm, own.sparks), glows: both(own.glows, trains.glows(rides.glows())) });
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
     },
     ghost(what) {
       ghost = what;
       manner.ghost = what && 'kind' in what ? { x: what.x, y: what.y } : null;
       dust.line(what && 'line' in what ? what.line : null);
+      trains.ghost(what && 'train' in what ? what.train : null);
       aside();
     },
     hit,
@@ -249,6 +259,7 @@ export function createParkView(painter, { sound } = {}) {
     stir() {},
     dispose() {
       crowd.dispose();
+      trains.dispose();
       rides.forget();
       land.dispose();
       for (const part of extras) part.dispose();
