@@ -3,6 +3,7 @@
  * screen and the fingers to them. Each part is a small file beside this one.
  */
 import { t } from '../i18n/index.js';
+import { createDayAir } from './day-air.js';
 import { clampTick, isEvening } from '../shared/clock.js';
 import { isCalm } from '../ui/base/calm.js';
 import { createAlbum } from '../ui/album/index.js';
@@ -102,6 +103,7 @@ export function createGame({
   const photos = createPhotos(desk);
   const guests = createGuests(desk);
   const noises = createNoises(desk);
+  const air = createDayAir(desk);
 
   desk.say = (event, why) => coach.say(event, why);
   desk.hush = () => coach.hush();
@@ -193,7 +195,7 @@ export function createGame({
     const key = `${tick} ${marks.length} ${t('play.sun')}`;
     if (key === shownSun) return;
     shownSun = key;
-    desk.ui.sun(tick, marks, isEvening(tick));
+    desk.ui.sun(tick, marks, isEvening(tick), air.shower);
   }
 
   /** A grown-up can switch the balloons off; on the free island they are off until switched on. */
@@ -290,7 +292,7 @@ export function createGame({
       coach.step(dt);
       drawSun();
       drawBalloons();
-      audio.day(desk.t, desk.park.state.kind);
+      air.sound();
       around.update(camera.value, desk.t);
     },
     /** When the park is drawn. @param {number} dt seconds since the last time */

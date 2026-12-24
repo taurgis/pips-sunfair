@@ -32,8 +32,11 @@ const BOUGHT = Object.freeze({ aside: 0.15, up: 0.085, ahead: -0.03 });
 /** The ways of sitting that a ride can ask for (`RideShow.sits`), and riding astride. */
 const WAYS_OF_SITTING = Object.freeze(/** @type {const} */ (['sit', 'straddle', 'slide', 'hold', 'up']));
 
-/** @param {import('../../contracts.js').Painter} painter */
-export function createCrowd(painter) {
+/**
+ * @param {import('../../contracts.js').Painter} painter
+ * @param {Pick<ReturnType<import('../sky/index.js').createSky>, 'outdoors'>} [sky] what the weather does with somebody on foot
+ */
+export function createCrowd(painter, sky) {
   const frames = createFrames(painter);
   /** @type {DayPlan|null} */
   let plan = null;
@@ -89,6 +92,12 @@ export function createCrowd(painter) {
     }
   }
 
+  /** The stall visit whose purchase visitor `n` has in their paw at t, or -1. */
+  function eating(n, t) {
+    const which = t >= fed[n * 2 + 1] ? n * 2 + 1 : n * 2;
+    return t >= fed[which] && t < fed[which] + EATING ? which : -1;
+  }
+
   /** Brings `told` up to t. The troubles are in order of time; turning back starts again. */
   function listen(t) {
     if (t < last) {
@@ -106,10 +115,7 @@ export function createCrowd(painter) {
   function carried() {
     if (held || !painter.id('carried', 'cone')) return held;
     for (const [need, frame] of Object.entries(BUBBLES)) bubbles[need] = painter.id('balloons', frame);
-    held = {
-      bought: Object.values(HANDED).map((what) => painter.id('carried', what)), paper: painter.id('carried', 'paper'),
-      umbrellas: [painter.id('carried', 'brolr'), painter.id('carried', 'brolb')],
-    };
+    held = { bought: Object.values(HANDED).map((what) => painter.id('carried', what)), paper: painter.id('carried', 'paper') };
     return held;
   }
 
@@ -171,18 +177,13 @@ export function createCrowd(painter) {
           place.y = now.y;
           place.height = now.doing === 'sit' && !moving ? BENCH : 0;
         }
+        if (!riding) place.height += sky?.outdoors((kind[n] / HATS) | 0, n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
         const { x, y, height, id } = place;
         if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
         if (!things) continue;
-        if (!riding) {
-          if (rain && umbrella[n]) painter.put(things.umbrellas[n & 1], x, 0.36, y, 0.35, HELD, 0);
-          else {
-            const which = t >= fed[n * 2 + 1] ? n * 2 + 1 : n * 2;
-            if (t >= fed[which] && t < fed[which] + EATING) {
-              painter.put(things.bought[got[which]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
-            }
-          }
-        }
+        // Who holds an umbrella up has no paw left for what they bought.
+        const bought = riding || (rain && umbrella[n]) ? -1 : eating(n, t);
+        if (bought >= 0) painter.put(things.bought[got[bought]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
         if (now.mood && now.mood !== 'glad' && t - told[n] < TOLD) painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
       }
       if (!things) return;

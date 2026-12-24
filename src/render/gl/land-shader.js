@@ -117,11 +117,13 @@ void main(){
       float edge = 1.02 - 0.72 * uWet;
       if (b > edge) {
         c = b < edge + 0.09 ? c * vec3(0.72, 0.76, 0.84)
-          : mix(vec3(0.62, 0.76, 0.84), vec3(0.80, 0.91, 0.96), step(0.62, noise(vec2(iso.x / 13.0, iso.y / 5.0 + uTime * 0.4))));
+          // water that lets the stones under it shine through, with the sky in a few streaks
+          : mix(c * vec3(0.78, 0.9, 1.06), mix(vec3(0.52, 0.68, 0.82), vec3(0.68, 0.82, 0.92),
+            step(0.62, noise(vec2(iso.x / 13.0, iso.y / 5.0 + uTime * 0.4)))), 0.55);
         if (uRain > 0.1 && b > edge + 0.09) {
           vec2 rc = floor(iso / 14.0); float ph = fract(uTime * 0.9 + hash(rc) * 5.0);
           vec2 rq = fract(iso / 14.0) - 0.5 - (vec2(hash(rc + 4.0), hash(rc + 9.0)) - 0.5) * 0.4;
-          if (abs(length(rq) - ph * 0.42) < 0.05) c = vec3(0.95, 0.99, 1.0);
+          if (abs(length(rq) - ph * 0.42) < 0.05) c = mix(c, vec3(0.95, 0.99, 1.0), 0.8);
         }
         sh = max(sh, 0.6);
       }

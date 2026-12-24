@@ -10,7 +10,7 @@ import { tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
 import { createPip } from '../pip/index.js';
-import { lightAt } from '../sky/index.js';
+import { createSky, lightAt } from '../sky/index.js';
 import { createTrack } from '../track/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
@@ -61,7 +61,8 @@ function snapshot(from, width, height) {
 export function createParkView(painter, { sound } = {}) {
   const models = createModels(painter);
   const land = createLand(painter);
-  const crowd = createCrowd(painter);
+  const sky = createSky(painter);
+  const crowd = createCrowd(painter, sky);
   const rides = createRideDrawing(painter, models);
   const giants = createGiants(painter, { sound });
   const extras = [giants, createPip(painter), createTrack(painter)];
@@ -70,7 +71,6 @@ export function createParkView(painter, { sound } = {}) {
   const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
   const blocks = createBlocks(painter);
   const dust = createDust();
-  const extra = { sparks: new Float32Array(0), glows: new Float32Array(0) };
   const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
   const hit = createHit(painter, seen);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
@@ -165,7 +165,7 @@ export function createParkView(painter, { sound } = {}) {
     if (tick !== lightTick || kind !== lightKey) {
       lightTick = tick;
       lightKey = kind;
-      light = lightAt(tick / 4, kind);
+      light = lightAt(tick / 4, kind, seen.plan ? sky.weather(tick / 4) : undefined);
     }
     return light;
   }
@@ -176,6 +176,8 @@ export function createParkView(painter, { sound } = {}) {
       seen.park = park;
       seen.plan = null;
       stalls.show(null);
+      sky.forget();
+      lightTick = -1;
       dust.reset(park);
       await land.setPark(park);
       standing();
@@ -194,6 +196,7 @@ export function createParkView(painter, { sound } = {}) {
       standing();
       rides.show(/** @type {Park} */ (seen.park), plan);
       crowd.show(plan);
+      lightTick = -1;
       stalls.show(plan);
       land.changed();
     },
@@ -211,15 +214,16 @@ export function createParkView(painter, { sound } = {}) {
       manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
       rides.put(t, calm, undefined, giants.waking());
-      crowd.put(t, rider, park.state.kind === 'rain', calm);
+      sky.frame(plan, t, seconds, calm, { ...camera, width: size.width, height: size.height });
+      crowd.put(t, rider, sky.raining, calm);
+      sky.finish(land.lamps());
       rides.flush();
-      stalls.put(t, seconds, calm, park.state.kind === 'rain');
+      stalls.put(t, seconds, calm, sky.raining);
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
-      extra.sparks = dust.specks(seconds, calm, own.sparks);
-      extra.glows = both(own.glows, rides.glows());
-      painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, extra);
+      const air = sky.extra({ sparks: dust.specks(seconds, calm, own.sparks), glows: both(own.glows, rides.glows()) });
+      painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
     },
     ghost(what) {
       ghost = what;

@@ -7,6 +7,7 @@
  * 'tab-green', 'tab-path' and 'tab-track'. Home, settings, the sun, rides and stalls are always there.
  */
 import './play.css';
+import './shower.css';
 import './dock.css';
 import './cards.css';
 import './layout.css';
@@ -124,11 +125,11 @@ export function createPlayUi(parent, callbacks) {
   /** @type {PlayUi} */
   return {
     root,
-    sun(tick, marks, night) {
+    sun(tick, marks, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
       if (root.clientWidth && !column) settle();
       root.classList.toggle('play--night', night);
-      arc.update(tick, marks, night);
+      arc.update(tick, marks, night, shower);
     },
     balloons(list) {
       balloons.show(list);

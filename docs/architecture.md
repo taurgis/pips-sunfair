@@ -42,7 +42,7 @@ flowchart LR
 | `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)` |
 | `worker/index.js` | `createDayMaker()` → `DayMaker`: in a worker, or in small steps on the page |
 | `render/gl/index.js` | `createPainter(canvas)` → `Painter` |
-| `render/sky/index.js` | `lightAt(t, kind)` → `Light`; rain, puddles, fireworks |
+| `render/sky/index.js` | `lightAt(t, kind, weather?)` → `Light`; `createSky(painter)` → the clouds, umbrellas, splashes, fireworks and rainbow of a frame; `showerOf`, `weatherAt`, `lampPaint`, `lampGlow`, `lampStep`, `burstsBetween` |
 | `render/{land,crowd,rides,track,trains,giants,pip}/` | What each puts in the picture. Rides: one `RideShow` for each kind |
 | `render/park/index.js` | `createParkView(painter)` → `ParkView` |
 | `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody gets on |

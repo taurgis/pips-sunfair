@@ -10,7 +10,7 @@ import { createBlow } from './blow.js';
 import { SHAPES, SIZES, cloudsOf, makeRoom } from './clouds.js';
 import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
-import { lightAt } from '../sky/index.js';
+import { lampGlow, lampPaint, lampStep, lightAt } from '../sky/index.js';
 import { BLOCKS, blocksOf, createBlocks, giantPlace, growsAt, howOf, inLot, lampsAlong, paintOf, pictureOf } from './scenery.js';
 
 /** Seconds between one tile of a new path and the next. */
@@ -33,6 +33,8 @@ export function createLand(painter) {
   let now = 0;
   let calm = false;
   let lastTick = 0;
+  /** `lampStep` of the lamps as they were placed. */
+  let lit = 0;
   let ready = false;
   const blocks = createBlocks();
   const ground = new Uint8Array(TILES);
@@ -149,8 +151,9 @@ export function createLand(painter) {
     lamps = lampsAlong(world, paths, yards, wild.filter((grows) => growsAt(grows, t, open)), state, open);
     for (const [x, y] of lamps) {
       if (inLot(lot, x, y)) continue;
-      blocks.add(painter.id('lamp'), x, 0, y);
-      glow.push(x + 0.18, 0.4, y + 0.18, 2.5, 1);
+      blocks.add(painter.id('lamp'), x, 0, y, 0, 0, lampPaint(x, y, t));
+      const much = lampGlow(x, y, t);
+      if (much > 0) glow.push(x + 0.18, 0.4, y + 0.18, 2.5, much);
     }
     for (const cloud of clouds) {
       if (areaOpen(cloud.area) || blowing(cloud.area)) continue;
@@ -261,6 +264,11 @@ export function createLand(painter) {
         } else if (growing.size && reachGrowing()) sendMap();
       }
       const blown = blowOn();
+      // The lamps come on one after the other at dusk.
+      if (lampStep(t) !== lit) {
+        lit = lampStep(t);
+        for (const [x, y] of lamps) moved |= blocksOf({ x: Math.floor(x), y: Math.floor(y), w: 1, h: 1 });
+      }
       if (blown || turned || moved) {
         standing(t);
         dirty |= blown || turned ? ALL : moved;
@@ -279,6 +287,8 @@ export function createLand(painter) {
     },
     /** The seven numbers of `painter.still` for one block. @param {number} block */
     standing: (block) => blocks.take(block),
+    /** Where the posts of the path lamps stand, for who walks past with an umbrella. */
+    lamps: () => lamps,
     /** The specks of this frame and the soft light beside the paths, for `painter.frame`. */
     extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows }),
     /** The clouds of an area blow away. @param {string} name */

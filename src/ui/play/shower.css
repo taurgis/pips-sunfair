@@ -1,0 +1,9 @@
+/* The shower on the arc of the sun (shower.js). Under the marks and the sun, and no touch ends on it. */
+.play-shower-track { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: none; stroke: #4c5d8c; stroke-width: 6;
+  stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.play-shower-cloud { position: absolute; top: -8px; left: -10px; width: 20px; height: 16px; pointer-events: none; }
+.play-shower-body { fill: #e3e8f4; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.play-shower-drops { fill: none; stroke: #2f4f9e; stroke-width: 2.2; stroke-linecap: round; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .play-shower-cloud { top: -12px; left: -15px; width: 30px; height: 24px; }
+}
