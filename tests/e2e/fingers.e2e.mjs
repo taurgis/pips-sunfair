@@ -1,6 +1,6 @@
 /**
  * Building in a real browser, at the size of a small phone and of a tablet: by touch, by mouse and by keyboard,
- * while the day stands and while it runs, when a new day is asked for after every step. The tabs of green, paths
+ * while the day runs, when a new day is asked for after every step, and before it has run. The tabs of green, paths
  * and coasters come later in the game, so the test shows their buttons itself, and it starts from a park in which
  * a coaster is known already.
  */
@@ -174,9 +174,9 @@ for (const size of SIZES) {
           await keys(...row.keys);
         },
       };
+      // The day runs, and each step asks for a new one, so the next step comes while that is worked out.
+      await page.click('[data-key="run"]');
       for (const [way, build] of Object.entries(ways)) {
-        // The day stands for the finger and runs for the other two: each step asks for a new day.
-        if (way === 'mouse') await page.click('[data-key="run"]');
         for (const row of tabs) {
           const before = (await standing())[row.counts];
           await build(row);
