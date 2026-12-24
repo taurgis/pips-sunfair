@@ -5,7 +5,7 @@
 import { AREAS, RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, TILES } from '../../shared/iso.js';
 import { readTrack } from '../coaster/index.js';
-import { FIRST_DAY, MOST_TRAINS } from '../train/constants.js';
+import { FIRST_DAY, MOST_TRAINS, UNDER } from '../train/constants.js';
 import { design } from '../train/design.js';
 import { LIE, PATH, SEA, markCrossings } from '../train/ground.js';
 import { ON_RAILS, change, extend, onRails, shift } from '../train/mend.js';
@@ -16,8 +16,6 @@ import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
 import { liveRides, liveThings, liveTrains, nextId, rideTiles } from './stays.js';
 
-/** Rails pass under a coaster whose rail is at least so high, in tiles. */
-const UNDER = 1.95;
 /** A bridge stands at most so far from land. */
 const BRIDGE = 3;
 
@@ -25,6 +23,12 @@ const BRIDGE = 3;
 const others = (state, own) => liveTrains(state).filter((train) => train.id !== own);
 /** A line from rail to rail changes a piece of at least so many tiles; a shorter one is a slip of the finger. */
 const PIECE_LEAST = 3;
+
+/** Whether the rail of a coaster stays high enough over every train that is there. */
+export function clearsTrains(state, track) {
+  const covered = new Set(liveTrains(state).flatMap((train) => Object.values(tilesOf(train)).flat()));
+  return !covered.size || [...readTrack(track.points).room].every(([tile, height]) => height >= UNDER || !covered.has(tile));
+}
 
 /** Sea near land of an area that is open. */
 function shallow(world, open, tile) {

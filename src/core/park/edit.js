@@ -8,6 +8,7 @@ import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
 import { rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { areaOf, beside, liveRides, liveThings, nextId, rideTiles } from './stays.js';
+import { clearsTrains } from './train.js';
 import { wayTo } from './ways.js';
 
 const done = (more = {}) => ({ ok: /** @type {const} */ (true), made: /** @type {number[]} */ ([]), ways: /** @type {number[]} */ ([]), ...more });
@@ -31,7 +32,7 @@ function shift(track, dx, dy) {
 }
 
 /** The nearest place for a coaster as a whole: its track moves along with its station. */
-function coasterNear(grid, net, ride, px, py) {
+function coasterNear(state, grid, net, ride, px, py) {
   const { w, h } = RIDES[ride.kind];
   const offsets = [];
   for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) offsets.push([a, b]);
@@ -42,7 +43,7 @@ function coasterNear(grid, net, ride, px, py) {
     const inside = ride.track.low.every((tile) => inIsland((tile % N) + dx, Math.floor(tile / N) + dy));
     const track = inside ? shift(ride.track, dx, dy) : null;
     const found = track && rideAt(grid, net, ride.kind, x, y, track.low);
-    if (found) return { ...found, track };
+    if (found && clearsTrains(state, track)) return { ...found, track };
   }
   return null;
 }
@@ -57,7 +58,7 @@ export function move({ draft, world }, { id, x, y }, at) {
   const net = grid.network();
   let place;
   if (!isRide) place = thingNear(grid, net, stay.kind, x, y);
-  else place = stay.track ? coasterNear(grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
+  else place = stay.track ? coasterNear(draft, grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
   if (!place) return no(whyNot(grid, stay.kind, x, y));
   const { ways, ...where } = place;
   const size = RIDES[stay.kind] ?? { w: 1, h: THINGS[stay.kind].friend ? 2 : 1 };

@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { createPark, newState, packPark, readPark, standingWild } from '../../../src/core/park/index.js';
 import { gridOf } from '../../../src/core/park/grid.js';
 import { rideTiles, thingTiles } from '../../../src/core/park/stays.js';
+import { readTrack } from '../../../src/core/coaster/index.js';
 import { onRails } from '../../../src/core/train/mend.js';
-import { MOST_TRAINS } from '../../../src/core/train/constants.js';
+import { MOST_TRAINS, UNDER } from '../../../src/core/train/constants.js';
 import { crossingPlaces, straightAt, tileIn, tilesOf } from '../../../src/core/train/way.js';
 import { N, xyOf } from '../../../src/shared/iso.js';
 import { chance, richState } from '../park/parks.js';
@@ -245,3 +246,32 @@ test('a thousand asks with trains between the others: nothing on the rails, no p
   }
   assert.ok(drawn > 30, `${drawn} railways`);
 });
+
+test('a coaster passes high over the rails, also when it is moved', () => {
+  let over = 0;
+  for (let row = 36; row <= 52; row += 4) {
+    const park = createPark({ ...richState(), day: DAY });
+    const first = park.ask({ do: 'train', line: oval(32, 45, 9, 11) }, 0);
+    assert.ok(first.ok);
+    const rails = new Set(Object.values(tilesOf(first.train)).flat());
+    const high = () => {
+      for (const ride of park.state.rides) {
+        if (!ride.track) continue;
+        for (const [tile, height] of readTrack(ride.track.points).room) {
+          if (!rails.has(tile)) continue;
+          assert.ok(height >= UNDER, `${height} over the rails at ${tile}`);
+          over++;
+        }
+      }
+    };
+    const answer = park.ask({ do: 'track', line: oval(36, row, 9, 5) }, 0);
+    if (!answer.ok) continue;
+    high();
+    const coaster = park.state.rides.find((ride) => ride.kind === 'coaster');
+    assert.ok(coaster);
+    for (const [dx, dy] of [[3, 0], [-3, 0], [0, 4], [0, -4]]) park.ask({ do: 'move', id: coaster.id, x: coaster.x + dx, y: coaster.y + dy }, 0);
+    high();
+  }
+  assert.ok(over > 0, 'no coaster came over the rails');
+});
+

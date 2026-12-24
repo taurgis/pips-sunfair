@@ -38,3 +38,6 @@ export const MOST_TRAINS = 3;
 export const FIRST_DAY = 8;
 export const LEAST_STOPS = 2;
 export const MOST_STOPS = 5;
+
+/** A coaster passes over the rails and platforms of a train at least so high, in tiles. */
+export const UNDER = 1.95;

@@ -6,10 +6,12 @@ import { RIDES, THINGS, WONDERS } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf, xyOf } from '../../shared/iso.js';
 import { gridOf } from '../park/grid.js';
 import { rideAt } from '../park/place.js';
-import { liveRides, liveThings } from '../park/stays.js';
+import { liveRides, liveThings, liveTrains } from '../park/stays.js';
 import { standingWild } from '../park/wild.js';
+import { UNDER } from '../train/constants.js';
+import { tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
-import { SIDE } from './rules.js';
+import { BELOW, SIDE } from './rules.js';
 import { unpack } from './curve.js';
 
 /** How high things are, in tiles; what is not named is low. The rides say it themselves (`tall`). */
@@ -55,6 +57,11 @@ function solidsOf(state, world) {
     const [x, y] = xyOf(thing.tile);
     const half = THINGS[thing.kind].friend ? 0.5 : 0.25;
     solid.push(box(x + 0.5 - half, y + 0.5 - half, x + 0.5 + half, y + 0.5 + half, THING_HIGH[thing.kind] ?? LOW_THING));
+  }
+  // Over the rails of a train and its platforms a coaster goes high, and no post stands on them.
+  for (const tile of liveTrains(state).flatMap((train) => Object.values(tilesOf(train)).flat())) {
+    const [x, y] = xyOf(tile);
+    solid.push(box(x, y, x + 1, y + 1, UNDER - BELOW));
   }
   for (const { kind, lot: [x0, y0, x1, y1] } of WONDERS) solid.push(box(x0, y0, x1, y1, WONDER_HIGH[kind] ?? GIANT_HIGH));
   for (const giant of world.giants) {
