@@ -16,13 +16,13 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
       const context = await browser.newContext({ viewport: SIZES[name] });
       const url = new URL('measure/?kort', server.resolvedUrls.local[0]).href;
       const problems = [];
-      const open = async () => {
+      const open = async (address = url) => {
         const page = await context.newPage();
         page.on('pageerror', (error) => problems.push(error.message));
         page.on('request', (request) => {
           if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) problems.push(request.url());
         });
-        await page.goto(url);
+        await page.goto(address);
         await page.waitForSelector('#go:not([hidden])');
         return page;
       };
@@ -34,8 +34,12 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
       // When iOS ends a page for its memory, the page hears nothing of it. So it may not hear of this closing either: a page that
       // was told it went to the background measures the section again, which is what closing it by hand should do.
       await first.evaluate(() => window.addEventListener('visibilitychange', (event) => event.stopImmediatePropagation(), true));
+      // What was measured is in two places. iOS opens the same address again, which holds it. Somebody who closes the tab and
+      // taps the link once more gets it from the Cache API; in Playwright's WebKit a new page did not have that, so only Chromium does this.
+      const address = first.url();
+      assert.match(address, /#kept=/);
       await first.close();
-      const page = await open();
+      const page = await open(name === 'webkit' ? address : url);
       assert.match(await page.textContent('#result'), /\[device\]\nscreen [\s\S]*PAGE CLOSED while measuring "park"/);
       await page.click('#go');
       await page.waitForFunction(() => document.getElementById('result').textContent.endsWith('END'), null, { timeout: 420_000 });
