@@ -41,6 +41,25 @@ test('a finger that stays is a long press, once, and no tap when it leaves', () 
   assert.deepEqual(of('onTap'), []);
 });
 
+test('on a busy page the time that a finger stayed decides, not which comes first, the timer or the release', () => {
+  const late = setup();
+  const stayed = late.glass.finger(1).down(100, 100);
+  late.glass.busy(800);
+  stayed.up(100, 100, 0);
+  assert.deepEqual(late.of('onHold'), [[100, 100]], 'held, though the timer never ran');
+  assert.deepEqual(late.of('onTap'), []);
+
+  const early = setup();
+  const short = early.glass.finger(1).down(100, 100);
+  // The timer rings, but the release, made long before, was waiting and is heard before the next frame.
+  early.glass.ring(700);
+  early.glass.send('pointerup', { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100, timeStamp: 100, isPrimary: true });
+  early.glass.wait(16);
+  assert.deepEqual(early.of('onHold'), []);
+  assert.deepEqual(early.of('onTap'), [[100, 100]]);
+  short.cancel();
+});
+
 test('a push moves the park by what the finger moved, from where it landed', () => {
   const { glass, of } = setup({ calm: () => true });
   glass.finger(1).down(100, 100).move(105, 100).move(130, 110).move(160, 115).up();

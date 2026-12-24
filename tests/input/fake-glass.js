@@ -44,9 +44,19 @@ export function fakeGlass({ width = 375, height = 667 } = {}) {
     },
   };
 
-  function wait(ms) {
+  /** Time passes without the page getting to its timers, as when it is busy. */
+  function busy(ms) {
     now += ms;
+  }
+
+  /** Time passes and the timers run, but no frame comes. */
+  function ring(ms) {
+    busy(ms);
     for (const [id, timer] of [...timers]) if (timer.at <= now && timers.delete(id)) timer.run();
+  }
+
+  function wait(ms) {
+    ring(ms);
     const due = [...frames.values()];
     frames.clear();
     for (const run of due) run();
@@ -57,7 +67,7 @@ export function fakeGlass({ width = 375, height = 667 } = {}) {
   function finger(id, pointerType = 'touch') {
     let at = [0, 0];
     const event = (x, y, more = {}) => ({
-      pointerId: id, pointerType, clientX: x, clientY: y, isPrimary: down.values().next().value === id, ...more,
+      pointerId: id, pointerType, clientX: x, clientY: y, timeStamp: now, isPrimary: down.values().next().value === id, ...more,
     });
     const api = {
       down(x, y) {
@@ -92,6 +102,8 @@ export function fakeGlass({ width = 375, height = 667 } = {}) {
     page,
     clock,
     wait,
+    busy,
+    ring,
     finger,
     /** An event of the canvas. */
     send: (type, detail) => send(listeners, type, detail),

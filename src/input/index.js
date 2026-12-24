@@ -88,12 +88,16 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   }
 
   function begin(event, { x, y }) {
-    gesture = { type: 'one', id: event.pointerId, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
+    gesture = { type: 'one', id: event.pointerId, at: event.timeStamp, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
     if (mode === 'place') {
       // What the mouse lit already stays lit while the button goes down.
       if (lit && distance(lit.x, lit.y, x, y) <= STEADY) [gesture.sx, gesture.sy] = [lit.x, lit.y];
       else callbacks.onHover(x, y, false);
-    } else gesture.timer = clock.later(hold, HOLD_MS);
+    } else {
+      const g = gesture;
+      // A busy page runs a timer before a release that is waiting already: that one is heard first, then the hold.
+      g.timer = clock.later(() => (g.timer = clock.frame(hold)), HOLD_MS);
+    }
     lit = null;
   }
 
@@ -197,6 +201,8 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       return;
     }
     const g = gesture;
+    // And the other way round: a release that is heard before the timer of a finger that stayed long enough.
+    if (g.timer && !g.held && event.timeStamp - g.at >= HOLD_MS) hold();
     endOne();
     gesture = null;
     // Slid off the park, onto the strip or past the edge: a finger that changed its mind.
