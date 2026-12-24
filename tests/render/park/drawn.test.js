@@ -7,8 +7,10 @@ import { test } from 'node:test';
 import { lookPark } from '../../../src/app/look.js';
 import { planDay } from '../../../src/core/day/index.js';
 import { WALK } from '../../../src/render/crowd/looks.js';
+import { STAND_BACK } from '../../../src/render/crowd/friends.js';
 import { createCrowd } from '../../../src/render/crowd/index.js';
 import { createRideDrawing } from '../../../src/render/park/rides.js';
+import { createStalls } from '../../../src/render/park/stalls.js';
 import { SHOWS } from '../../../src/render/rides/index.js';
 import { ANIMALS } from '../../../src/shared/animals.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
@@ -30,12 +32,11 @@ function animals() {
   return painter.puts.filter((put) => ANIMALS.includes(put.model));
 }
 
-/** Who is where at t: every visitor who is in the park, then every friend. */
+/** Who is where at t: every visitor who is in the park. */
 function expected(t) {
   const out = [];
   const where = /** @type {any} */ ({});
   for (let n = 0; n < plan.count; n++) if (plan.where(n, t, where)) out.push({ ...where, n });
-  for (let n = 0; n < plan.friends.length; n++) if (plan.friendAt(n, t, where)) out.push({ ...where, n: -1 });
   return out;
 }
 
@@ -174,4 +175,26 @@ test('a ride that is about to be put down is drawn whole, with what turns', () =
     assert.equal(draws.puts.filter((put) => put.live).length, turns, `${kind} without what turns`);
   }
   assert.equal(held.hold('pine', 10, 20, 2, false), false, 'what is no ride is left to the park view');
+});
+
+test('every friend who is about is drawn by the stalls, once, near where the plan has them', () => {
+  const stalls = createStalls(/** @type {any} */ (painter));
+  stalls.show(plan);
+  const where = /** @type {any} */ ({});
+  let friends = 0;
+  for (const t of MOMENTS) {
+    painter.clear();
+    stalls.put(t, 0, true, false);
+    const shown = painter.puts.filter((put) => put.model?.startsWith('friend-'));
+    let wanted = 0;
+    for (let n = 0; n < plan.friends.length; n++) {
+      if (!plan.friendAt(n, t, where)) continue;
+      wanted++;
+      // At the counter they stand a little back, so that a bent head stays behind it.
+      assert.ok(shown.some((put) => Math.hypot(put.x - where.x, put.y - where.y) <= STAND_BACK + 1e-6), `friend ${n} at ${t}`);
+    }
+    assert.equal(shown.length, wanted, `as many friends as there are at ${t}`);
+    friends += wanted;
+  }
+  assert.ok(friends > 2000, `${friends} friends were looked at`);
 });

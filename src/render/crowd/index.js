@@ -1,8 +1,9 @@
 /**
- * @file Everybody in the park: visitors and friends, where the plan says they are at this very moment, walking in step
- * with the ground, waiting, sitting or riding, with what they carry and what they miss.
+ * @file The visitors, where the plan says they are at this very moment, walking in step with the ground, waiting,
+ * sitting or riding, with what they carry and what they miss. The friends at their stalls are drawn by friends.js.
  */
 import { ANIMALS } from '../../shared/animals.js';
+import { HANDED } from './friends.js';
 import { HATS, createFrames, fromModel, quarterOf, stepOf } from './frames.js';
 import { paintOf, pictureAt } from './looks.js';
 
@@ -16,7 +17,7 @@ const PICKED = 2;
 const WADDLE = 0.16;
 const SHEER_ABOVE = 4 | 8;
 const HELD = 1 | 8;
-/** Ticks that an ice cream or something to drink lasts. */
+/** Ticks that an ice cream, a bag of chips or something to drink lasts. */
 const EATING = 26;
 /** Looking this far ahead tells who moves. */
 const AHEAD = 0.2;
@@ -27,7 +28,9 @@ const BUBBLES = {
 /** So long after somebody missed something the picture of it stays over their head. Their posture stays longer. */
 const TOLD = 70;
 /** Height of a bench's seat above the ground, in tiles. */
-const BENCH = 0.16;
+const BENCH = 0.075;
+/** Where who bought holds it, from where they stand: where the friend's paws left it (friends.js). */
+const BOUGHT = Object.freeze({ aside: 0.15, up: 0.085, ahead: -0.03 });
 /** The shapes of somebody in a seat, for each look. */
 const SIT = Object.freeze(['0.sit', '1.sit', '2.sit']);
 const STRADDLE = Object.freeze(['0.straddle', '1.straddle', '2.straddle']);
@@ -38,14 +41,14 @@ export function createCrowd(painter) {
   /** @type {DayPlan|null} */
   let plan = null;
   let kind = new Uint8Array(0);
-  let friendKind = new Uint8Array(0);
   /** The row of the palette of what each wears. */
   let row = new Uint8Array(0);
   let umbrella = new Uint8Array(0);
   /** Who each is when a ride draws them from their shape. */
   let who = [];
-  /** For each visitor the ticks at which they got something to eat or drink, two at most. */
+  /** For each visitor the ticks at which they got something to eat or drink, two at most, and what it was. */
   let fed = new Float32Array(0);
+  let got = new Uint8Array(0);
   /** For each visitor the tick of their latest trouble before now, filled as the sun goes. */
   let told = new Float32Array(0);
   let heard = 0;
@@ -66,12 +69,14 @@ export function createCrowd(painter) {
     umbrella = new Uint8Array(count);
     row = new Uint8Array(count);
     fed = new Float32Array(count * 2).fill(-1e6);
+    got = new Uint8Array(count * 2);
     told = new Float32Array(count).fill(-1e6);
     heard = 0;
     last = 0;
     who = [];
-    const food = new Set(next.input.things.filter((thing) => thing.kind === 'icecream' || thing.kind === 'drinks')
-      .map((thing) => thing.id));
+    /** stall → which of the things that are sold it sells */
+    const sells = new Map(next.input.things.filter((thing) => HANDED[thing.kind])
+      .map((thing) => [thing.id, Object.keys(HANDED).indexOf(thing.kind)]));
     for (let n = 0; n < count; n++) {
       const visitor = next.visitor(n);
       kind[n] = Math.max(0, ANIMALS.indexOf(visitor.animal)) * HATS + (visitor.look % HATS);
@@ -80,10 +85,11 @@ export function createCrowd(painter) {
       who[n] = { model: visitor.animal, sit: SIT[visitor.look % HATS], straddle: STRADDLE[visitor.look % HATS], paint: row[n] };
       let had = 0;
       for (const leg of visitor.legs) {
-        if (leg.kind === 'stall' && food.has(leg.at) && had < 2) fed[n * 2 + had++] = leg.to;
+        if (leg.kind !== 'stall' || !sells.has(leg.at) || had >= 2) continue;
+        got[n * 2 + had] = sells.get(leg.at);
+        fed[n * 2 + had++] = leg.to;
       }
     }
-    friendKind = Uint8Array.from(next.friends, (friend, n) => Math.max(0, ANIMALS.indexOf(friend.animal)) * HATS + (n % HATS));
   }
 
   /** Brings `told` up to t. The troubles are in order of time; turning back starts again. */
@@ -104,7 +110,7 @@ export function createCrowd(painter) {
     if (held || !painter.id('carried', 'cone')) return held;
     for (const [need, frame] of Object.entries(BUBBLES)) bubbles[need] = painter.id('balloons', frame);
     held = {
-      cone: painter.id('carried', 'cone'), paper: painter.id('carried', 'paper'),
+      bought: Object.values(HANDED).map((what) => painter.id('carried', what)), paper: painter.id('carried', 'paper'),
       umbrellas: [painter.id('carried', 'brolr'), painter.id('carried', 'brolb')],
     };
     return held;
@@ -192,27 +198,14 @@ export function createCrowd(painter) {
         if (!things) continue;
         if (!riding) {
           if (rain && umbrella[n]) painter.put(things.umbrellas[n & 1], x, 0.36, y, 0.35, HELD, 0);
-          else if ((t >= fed[n * 2] && t < fed[n * 2] + EATING) || (t >= fed[n * 2 + 1] && t < fed[n * 2 + 1] + EATING)) {
-            painter.put(things.cone, x + 0.12, 0.2, y + 0.12, 0.3, HELD, 0);
+          else {
+            const which = t >= fed[n * 2 + 1] ? n * 2 + 1 : n * 2;
+            if (t >= fed[which] && t < fed[which] + EATING) {
+              painter.put(things.bought[got[which]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
+            }
           }
         }
         if (now.mood && now.mood !== 'glad' && t - told[n] < TOLD) painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
-      }
-      for (let n = 0; n < plan.friends.length; n++) {
-        if (!plan.friendAt(n, t, now)) continue;
-        const moving = Boolean(plan.friendAt(n, t + AHEAD, soon))
-          && (Math.abs(soon.x - now.x) > 0.004 || Math.abs(soon.y - now.y) > 0.004);
-        const set = all[friendKind[n]];
-        let x = now.x;
-        let y = now.y;
-        let height = 0;
-        if (moving && !set.walk) {
-          gaitOf(now.turn, now.far, calm);
-          x += gait[0];
-          height = gait[1];
-          y += gait[2];
-        }
-        painter.put(standing(set, t, n, moving, calm), x, height, y, 0, SHADED, 0);
       }
       if (!things) return;
       const litter = plan.litter;

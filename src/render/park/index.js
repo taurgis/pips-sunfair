@@ -4,6 +4,7 @@
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
+import { benchFrame } from '../crowd/friends.js';
 import { createCrowd } from '../crowd/index.js';
 import { tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
@@ -16,11 +17,12 @@ import { createDust } from './dust.js';
 import { createHit } from './hit.js';
 import { createModels } from './models.js';
 import { createRideDrawing } from './rides.js';
+import { createStalls } from './stalls.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../../contracts.js').Park} Park */
 
-const ALWAYS = ['booth-friend', 'balloons', 'carried', 'pip', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
+const ALWAYS = ['booth-friend', 'balloons', 'carried', 'stall-light', 'icecream-cone', 'pip', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
 /** Bits of `how`: a ghost. */
 const GHOST = 16;
 const PICKED = 2;
@@ -30,8 +32,6 @@ const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
 /** The hour in whose light the picture of a park is taken when it is left. */
 const MIDDAY = tickOf(12);
-/** Where Pip stands until PP gives him a life: beside the avenue. */
-const PIP = [29.6, 60.2];
 
 /** The bytes of a `data:` address as a file. */
 function fileOf(address) {
@@ -65,8 +65,9 @@ export function createParkView(painter, { sound } = {}) {
   const rides = createRideDrawing(painter, models);
   const giants = createGiants(painter, { sound });
   const extras = [giants, createPip(painter), createTrack(painter)];
-  /** How the extras are asked to draw; one object for every frame. */
-  const manner = { how: 0, calm: false };
+  const stalls = createStalls(painter, sound);
+  /** How the extras are asked to draw; one object for every frame. `ghost`: the tile that a finger holds something over. */
+  const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
   const blocks = createBlocks(painter);
   const dust = createDust();
   const extra = { sparks: new Float32Array(0), glows: new Float32Array(0) };
@@ -98,16 +99,21 @@ export function createParkView(painter, { sound } = {}) {
   function standing() {
     const { park, plan } = seen;
     const items = [];
+    stalls.clear();
     for (const thing of park?.state.things ?? []) {
       const spec = THINGS[thing.kind];
       if (!spec) continue;
       const known = plan?.stands && plan.input.things.some((other) => other.id === thing.id) ? plan.stands(thing.id) : null;
+      const [from, to] = [known?.[0] ?? thing.opens, known?.[1] ?? thing.until ?? 1200];
+      stalls.add(thing, from, to);
+      // A bin chews: it is drawn anew on every frame (stalls.js).
+      if (thing.kind === 'bin') continue;
       const [x, y] = xyOf(thing.tile);
       items.push({
-        // Neighbours differ: a kind that has other versions takes one by its tile.
-        model: thing.kind, frame: VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
-        x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0,
-        from: known?.[0] ?? thing.opens, to: known?.[1] ?? thing.until ?? 1200,
+        // Neighbours differ: a kind that has other versions takes one by its tile. A bench turns to its path.
+        model: thing.kind,
+        frame: thing.kind === 'bench' ? benchFrame(thing) : VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
+        x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0, from, to,
       });
     }
     blocks.set(items);
@@ -129,14 +135,14 @@ export function createParkView(painter, { sound } = {}) {
 
   /** What grows steps aside for the ghost (when the land can do that). */
   function aside() {
-    if (!ghost || 'line' in ghost) return /** @type {any} */ (land).aside?.(null);
+    if (!ghost || !('kind' in ghost)) return /** @type {any} */ (land).aside?.(null);
     const ride = RIDES[ghost.kind];
     const deep = THINGS[ghost.kind]?.serves ? 2 : 1;
     return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w: ride?.w ?? 1, h: ride?.h ?? deep });
   }
 
   function drawGhost() {
-    if (!ghost || 'line' in ghost) return;
+    if (!ghost || !('kind' in ghost)) return;
     // Where it fits it is there for sure: whole, picked out and without a shadow. Where not, half away.
     const how = ghost.fits ? PICKED | NO_SHADOW : GHOST;
     if (rides.hold(ghost.kind, ghost.x, ghost.y, how, calmNow)) return;
@@ -169,6 +175,7 @@ export function createParkView(painter, { sound } = {}) {
     async setPark(park) {
       seen.park = park;
       seen.plan = null;
+      stalls.show(null);
       dust.reset(park);
       await land.setPark(park);
       standing();
@@ -187,6 +194,7 @@ export function createParkView(painter, { sound } = {}) {
       standing();
       rides.show(/** @type {Park} */ (seen.park), plan);
       crowd.show(plan);
+      stalls.show(plan);
       land.changed();
     },
     draw(t, next, time, calm) {
@@ -200,13 +208,13 @@ export function createParkView(painter, { sound } = {}) {
       blocks.touch(land.frame(t, seconds, calm));
       blocks.update(t, land.standing);
       manner.calm = calm;
+      manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
       rides.put(t, calm, undefined, giants.waking());
       crowd.put(t, rider, park.state.kind === 'rain', calm);
       rides.flush();
+      stalls.put(t, seconds, calm, park.state.kind === 'rain');
       for (const part of extras) if (plan) part.put(plan, t, manner);
-      const pip = painter.id('pip', calm ? 'idle0' : `idle${Math.floor(seconds * 2.2) % 6}`);
-      if (pip) painter.put(pip, PIP[0], 0, PIP[1], 0, 0, 0);
       drawGhost();
       const own = land.extra();
       extra.sparks = dust.specks(seconds, calm, own.sparks);
@@ -215,6 +223,7 @@ export function createParkView(painter, { sound } = {}) {
     },
     ghost(what) {
       ghost = what;
+      manner.ghost = what && 'kind' in what ? { x: what.x, y: what.y } : null;
       dust.line(what && 'line' in what ? what.line : null);
       aside();
     },
