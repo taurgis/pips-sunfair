@@ -19,6 +19,7 @@ import { LOOK_AT, lookPark } from './app/look.js';
 import { guard } from './app/guard.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
+import { createParkPictures } from './app/park-picture.js';
 import { createPlayTime } from './app/play-time.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
@@ -48,6 +49,7 @@ function boot() {
   const view = themes.view(createParkView(painter, { sound: (name) => audio.sfx(name) }));
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
+  const pictures = createParkPictures();
   let leavePark = () => {};
 
   const game = createGame({
@@ -58,6 +60,7 @@ function boot() {
     onReadAloud: (line) => reader.speak(line),
     onReadAsked: (line) => asked.speak(line),
     onHome: () => goHome(),
+    onParkLeft: pictures.left,
     onSettings: () => menus.openSettings('settings'),
   });
 
@@ -66,13 +69,14 @@ function boot() {
     always: (dt) => guard(() => game.update(dt)),
     onHidden: () => {
       audio.suspend?.();
+      guard(() => game.stow());
       playTime.store();
     },
     onVisible: () => audio.resume?.(),
   });
 
   const menus = createMenus({
-    root, back, reader, install,
+    root, back, reader, install, pictures,
     state: () => state,
     playing: () => game.isOpen,
     onForget: () => game.reload(),
@@ -87,7 +91,7 @@ function boot() {
   // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
   watchButtons(document, () => audio.sfx('button', { keep: true }));
 
-  /** A park to look at, at the address with `#look`, until the first day is there. */
+  /** A park to look at, at the address with `#look`: for films and pictures on the developer's machine only. */
   function showLook() {
     loop.cover('home', false);
     leavePark = back.push('park', () => goHome());
@@ -118,7 +122,7 @@ function boot() {
   onSystemCalm(() => state.apply());
 
   state.apply();
-  if (window.location.hash === '#look') showLook();
+  if (import.meta.env.DEV && window.location.hash === '#look') showLook();
   else showHome();
   loop.start();
   // It fades away, except with calm motion (index.html, ui/base/base.css).

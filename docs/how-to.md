@@ -103,3 +103,14 @@ A ride is a set of files with its name ([`architecture.md`](architecture.md) sec
 **Its page.** `node tools/ride-sheet.mjs <kind>` puts the ride beside its sheet on one page (`dist/ride-sheet/<kind>/`): from four sides, a round, from a seat, level beside the drawing, and every point of the sheet with a yes or a reason, which you write in `tools/ride-sheet/<kind>.js`. How its seats sit stands in `POSTURES` of `tools/ride-sheet/scene.mjs`. `--film` films a round with the painter of the game, by day and in the evening (needs ffmpeg); it reads the postures from the `seat()` marks of the still model, which the park reads too.
 
 **Themes.** The still model carries the points to hang things from: `ringRim` round the roof, `topPoint`, `postPoint`, `footPoint`. Colours that paint and themes change are roles.
+
+## Running and testing the whole game
+| What | How |
+| --- | --- |
+| Play it | `npm run dev`. The build as it goes online: `npm run build && npm run preview` |
+| A full park to look at | `#look` at the end of the address, with `npm run dev` only. Nothing of it is saved |
+| All checks | `npm run verify`; in the browser `npm run e2e` (WebKit runs on GitHub) |
+| Drive the game from a test | Set `window.__PIP_TEST__` before the page loads; it gets `peek()`: tick, rides, `screenOf(x, y)`, what the painter counted |
+| A whole day in seconds | Step `performance.now` and `requestAnimationFrame` by hand and leave out the draw calls: `tests/e2e/first-day.e2e.mjs` |
+| The budget of a first day | `tests/e2e/budget.e2e.mjs` prints drawings, triangles, picture memory and what is sent |
+| The child test | [playtest.md](playtest.md) |

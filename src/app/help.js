@@ -132,7 +132,7 @@ export function createHelp(desk) {
     reset: forget,
     /** A tap on a balloon: the sun goes back to just before it, so there is time to help. */
     balloon(balloon) {
-      desk.audio.sfx('balloon');
+      desk.audio.sfx('balloonTap');
       desk.camera.centre(balloon.x, balloon.y);
       desk.sun.turn(clampTick(balloon.lead));
     },
