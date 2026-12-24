@@ -2,9 +2,9 @@
  * @file Where the station comes: near the drawn line, along x, with a lot that is free, room behind it for the
  * brakes and room in front of it for a straight lift.
  */
-import { length, nearest } from './maths.js';
+import { PI, cos, length, nearest, sin } from './maths.js';
 import { liftAt, liftLength } from './profile.js';
-import { RAIL, STATION, TOP_MIN } from './rules.js';
+import { BEND_HIGH, BEND_LOW, HIGH, LEVEL_IN, RAIL, STATION, TOP_MIN, WALK } from './rules.js';
 
 /** Where the rail of a station starts, and the way it goes. */
 export const stationStart = ({ x, y, dir }) => ({ x: dir > 0 ? x : x + STATION, y: y + 1 });
@@ -41,6 +41,23 @@ function cramped(lot, field) {
   return blocked;
 }
 
+/** True when the track can turn right round behind the station and beyond the top of the lift, to one side each. */
+function turns(lot, field) {
+  const from = stationStart(lot);
+  const r = lot.top > HIGH - 0.05 ? BEND_HIGH : BEND_LOW;
+  const room = (u0, way, height, level) => [1, -1].some((side) => {
+    for (let k = 1; k <= 6; k++) {
+      const a = PI * k / 6;
+      const x = from.x + lot.dir * (u0 + way * r * sin(a));
+      const y = from.y + side * r * (1 - cos(a));
+      // the first tiles behind the station are where the train comes home, level with it
+      if (!(r * a <= level ? field.clear(x, y, RAIL) : field.passable(x, y, height))) return false;
+    }
+    return true;
+  });
+  return room(-1, -1, WALK, LEVEL_IN - 1) && room(STATION + liftLength(lot.top) + 0.75, 1, lot.top, 0);
+}
+
 /** The free lot nearest to (x, y) for one way of driving, searched in rings. */
 function lotNear(x, y, dir, field, wanted, most) {
   const x0 = nearest(x - STATION / 2);
@@ -52,7 +69,7 @@ function lotNear(x, y, dir, field, wanted, most) {
         const lot = { x: x0 + u, y: y0 + v, dir };
         if (!field.site.lot(lot.x, lot.y)) continue;
         const top = fits(lot, field, wanted);
-        if (top) return { ...lot, top, off: length(u, v) };
+        if (top && turns({ ...lot, top }, field)) return { ...lot, top, off: length(u, v) };
       }
     }
   }

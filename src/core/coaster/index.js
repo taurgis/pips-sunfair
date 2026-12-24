@@ -80,6 +80,8 @@ function waysFrom(station, line, field, top, straightIn = BRAKE) {
     }
   }
   const marks = marksOf(round.slice(first), field);
+  // a mark close by the brakes leaves no room to come in
+  while (marks.length > 1 && length(marks[marks.length - 1][0] - goal.x, marks[marks.length - 1][1] - goal.y) < 9) marks.pop();
   const radius = top > HIGH - 0.05 ? BEND_HIGH : BEND_LOW;
   const ceiling = (part) => top * (1 - 0.4 * part) - 0.55;
   return steer({ start, goal, marks, field, radius, history, ceiling }).map((way) => [...own, [start.x, start.y], ...way, ...brake]);
@@ -106,6 +108,7 @@ function fitsPark(track, station, site) {
 
 /** The first track over these ways that passes, or null. */
 function built(ways, station, top, field, pulls) {
+  if (!ways.length) globalThis.T?.('noway');
   for (const way of ways) {
     const line = evenly(way, STEP);
     const xs = line.map((p) => p[0]);
@@ -214,7 +217,7 @@ function followed(line, field, high) {
         if (!roomBehind(station, field, straightIn)) continue;
         if (tries++ >= STEERED) return null;
         const track = built(waysFrom(station, shape.line, field, top, straightIn), station, top, field, []);
-        if (track) return pulled(track, station, field, top, high, (other) => waysFrom(station, shape.line, field, other));
+        if (track) return globalThis.T?.('FOLLOWED'), pulled(track, station, field, top, high, (other) => waysFrom(station, shape.line, field, other));
       }
     }
   }
