@@ -11,7 +11,7 @@ In the oldest tree of the meadow lives a clock that does not count hours but ani
 - A small tower ride for families, such as [this one with six pairs of seats](https://api.zamperla.com/resource/33328). **The machine**, here with two cabins that balance each other.
 
 ## How a real one is built
-- Two cabins, each on a cable of its own from a wheel under the eaves, so it cannot swing: one motor in the house moves both, as two weights of one clock.
+- Two cabins, each on a cable of its own from a wheel under the eaves, so it cannot swing: one motor in the house moves both, as two weights of one clock. Those who get on take the two in turn, so that it hangs in balance with half its riders too.
 - Pendulum and hands are for show, each with its own motor. The animals stand on a turntable behind the door with thirteen places.
 
 ## Size

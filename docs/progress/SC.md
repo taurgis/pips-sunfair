@@ -3,7 +3,7 @@
 Status: done. Gifts and the clock are on `develop`.
 
 A house on a tree trunk with a red roof and a sun for a dial. Two cabins shaped as pine cones hang from the eaves, four
-riders in each. They go up, look in at the balcony, rock one up and one down, and come down. A yellow pendulum swings,
+riders in each, who take them in turn, so that a half full round is half full on both sides. They go up, look in at the balcony, rock one up and one down, and come down. A yellow pendulum swings,
 a small bird calls on every hour and half hour, and on every hour from 8 to 20 one of thirteen animals comes out of the
 left door, walks, hops or flies along the balcony, shows itself in the middle and goes in at the right. Everything but
 the cabins follows the tick of the day alone, so it runs back when the sun is turned back.
@@ -92,6 +92,12 @@ uses them too.
 - One on an island, a gift on the morning of day 3: **yes**.
 
 **What it costs, left out, done when:** as above. No numbers and no carved leaves of the traditional clock.
+
+## Dressed for Christmas
+
+Looked at by day and in the evening: green roof with a string of lights along it and along the balcony, a wreath with a
+star before the pendulum, snow in the crowns, hats on the riders; the animals keep their own colours. One thing was
+wrong: the star for the top sat in the middle of the ridge, behind the roof. Its point is now on the front end.
 
 ## What I did not check
 

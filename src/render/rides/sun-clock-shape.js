@@ -54,16 +54,18 @@ export const SEAT_UP = BENCH.height + 0.044;
 export const SEAT = { aside: 0.26, along: 0.21 };
 
 /*
- * Seats 0 to 3 are in the left cabin, which is entered from the +x side and left to -x; 4 to 7 in the right one,
- * entered from the front and left to -x. In the order of their numbers riders come in to the far seats first and
- * leave the near seats first, so that nobody walks through somebody who sits.
+ * The even seats are in the left cabin, which is entered from the +x side and left to -x; the odd ones in the right one,
+ * entered from the front and left to -x. So those who get on take the two in turn and they hang in balance. In each, in
+ * the order of their numbers, riders come in to the far seats first and leave the near seats first, so that nobody walks
+ * through somebody who sits.
  */
-const PLACES = [[-1, 1], [-1, -1], [1, 1], [1, -1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+const PLACES = [[[-1, 1], [-1, -1], [1, 1], [1, -1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]]];
 
 /** Seat `n`: which cabin, its place from the middle of that cabin and the way it looks (to the other bench). */
 export const seatPlace = (n) => {
-  const [side, along] = PLACES[n % 8];
-  return { cabin: n < 4 ? 0 : 1, dx: side * SEAT.aside, dy: along * SEAT.along, turn: side < 0 ? 0.25 : 0.75 };
+  const cabin = n % 2;
+  const [side, along] = PLACES[cabin][(n % 8) >> 1];
+  return { cabin, dx: side * SEAT.aside, dy: along * SEAT.along, turn: side < 0 ? 0.25 : 0.75 };
 };
 
 /* ------------------------------------------------------------------ the walk */

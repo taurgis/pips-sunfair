@@ -100,7 +100,8 @@ function roof() {
     ]),
     rim([[-ROOF_HALF, EAVE - 0.05, ROOF.front], [-ROOF_HALF / 2, (RIDGE + EAVE) / 2 - 0.1, ROOF.front], [0, RIDGE - 0.2, ROOF.front],
       [ROOF_HALF / 2, (RIDGE + EAVE) / 2 - 0.1, ROOF.front], [ROOF_HALF, EAVE - 0.05, ROOF.front]]),
-    topPoint(0, RIDGE, 0, 0.3),
+    // on the front end of the ridge, where a theme's star is seen
+    topPoint(0, RIDGE + 0.04, ROOF.front + 0.04, 0.3),
   );
 }
 
