@@ -40,8 +40,9 @@
  * lamp (uint8, 0 or 1). Indices are uint16. `lods` are three sizes, the finest first: where the points begin, how many,
  * where the indices begin, how many. A shape stands as its model does, and looks at +z.
  *   Which shapes there are: a thing, ride or giant has one, called `e` or as its first frame. Visitors: `<hat>.stand`
- *   (parts 1 and 2 are the feet) and `<hat>.sit`. car: `open` (the child's own) and `0` to `2`. pip: `idle` and `friend`
- *   (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried: as its frames. Flat drawings have none.
+ *   (parts 1 and 2 are the feet) and `<hat>.sit`, and `<hat>.straddle` for those that have it. car: `open` (the child's
+ *   own) and `0` to `2`. pip: `idle` and `friend` (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried:
+ *   as its frames. Flat drawings have none.
  * @typedef {{
  *   name: string,
  *   shapes: Record<string, { centre: [number, number, number], radius: number, lods: [number, number, number, number][] }>,
