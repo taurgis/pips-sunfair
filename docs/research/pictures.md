@@ -64,6 +64,13 @@ Built and measured in the real pixel park, on three fixed coasters and three dra
 
 **The slow frame on getting on:** prepare while the child follows the train, spread over frames: shapes, then each program with one drawing out of sight, then the shadow of what stands still. "Ride along" waits for it.
 
+## The measuring page
+<https://taurgis.github.io/pips-sunfair/measure/> runs the park, the ride, the new format, memory, the day and the music on a real device and gives one
+text to copy. Which number asks for which step is in [`../progress/M0.md`](../progress/M0.md). **No iPad has run it yet.**
+
+One thing it showed already, without a chip and in WebKit: a sheet of the sketch turned into the new format on the page, and drawn beside the old one by
+day, differs by 2.2 of 255 on average, and 4.5 in 100 pixels by more than 16. The colours are not it (0.14): a shade changes its step on round things.
+
 ## Old tablets
 - The chip of an iPad Air 2 wants: closed shapes first, little that is see-through, fixed things together in one drawing, few changes ([PowerVR](https://powervr-graphics.github.io/WebGL_SDK/WebGL_SDK/Documentation/Architecture%20Guides/PowerVR%20Performance%20Recommendations.The%20Golden%20Rules.pdf)).
 - **Writing the depth for each pixel** switches off a shortcut that this chip is good at (ours, from the same document). That is the greatest risk of this way of drawing, and M0 measures it apart.
