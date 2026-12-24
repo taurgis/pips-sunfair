@@ -52,3 +52,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 - **Picture memory,** measured in a full park at 1024x768: 4 MB more in a turned view that is far out, 8 MB close by, and 15 to 20 MB more during the second that it turns. **It fits:** the finished sets had kept 10 MB more than they use ([architecture.md](architecture.md) section 8). The pictures of the other sides may take 8 MB, and a turn 12 more while the picture of live rides (7 MB) is given back: 90 of 100 MB standing, 95 in a turn. The prototype does not give that picture back yet.
 - **Work:** about 1 ms or less for each picture that is made, spread out over frames; in a full park 0.8 to 1.2 ms a frame, the same as from the front. 20 drawings a frame instead of 14, 27 instead of 21 in the evening.
 - **Not known:** the graphics chip of an old iPad. That decides whether the turn runs at 60 or 30 frames. If it cannot reach 25, that device gets the fade of calm motion.
+
+## 5. For who takes the prototype over
+
+`src/render/gl/` went on after it was made. `live-cull.js` leaves out parts and shadows beyond the edge of the screen, and works with the straight view. In a turned view it has to be given what is seen: the poses after `seenPose`, the middle of the ride through `view.seen`, and the fall of the shadow (`fallX`, `fallY` of `live.prepare`) turned as well. Else parts at the edge go missing. Pictures for another side (`live.print`) have no edge of the screen. To look at: a full park in every view and halfway, zoomed in, with long evening shadows.
