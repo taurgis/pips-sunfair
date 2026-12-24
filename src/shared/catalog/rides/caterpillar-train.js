@@ -1,4 +1,4 @@
-/** @file The caterpillar train (docs/rides/caterpillar-train.md): 8 seats, three laps in 34 s. */
+/** @file The caterpillar train (docs/rides/caterpillar-train.md): 8 seats, two laps a round. */
 import { yard } from '../yard.js';
 
 /** @type {import('../../../contracts.js').RideSpec} */

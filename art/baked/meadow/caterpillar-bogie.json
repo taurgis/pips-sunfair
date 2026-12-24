@@ -1,12 +1,12 @@
 {
   "name": "caterpillar-bogie",
   "set": "meadow",
-  "source": "8d6656bbe3e28230",
+  "source": "bb1c4debb9456aa9",
   "frames": {
 
   },
   "outline": [],
-  "tall": 0.26,
+  "tall": 0.23,
   "live": true,
-  "triangles": 164
+  "triangles": 60
 }

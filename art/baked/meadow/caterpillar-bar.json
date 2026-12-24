@@ -1,12 +1,12 @@
 {
   "name": "caterpillar-bar",
   "set": "meadow",
-  "source": "2d1c729cee070e2b",
+  "source": "0168cbc4f1a7ce49",
   "frames": {
 
   },
   "outline": [],
-  "tall": 0.06,
+  "tall": 0.03,
   "live": true,
-  "triangles": 44
+  "triangles": 36
 }

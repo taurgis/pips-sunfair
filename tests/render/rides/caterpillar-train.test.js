@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { readShape } from '../../../tools/bake/shapes.mjs';
 
 import show, {
   CALM_LAPS, HALF_WAGON, HEAD, LAPS, NECK, SEAT, WAGONS, barUp, ring, travelled, wave,
@@ -289,4 +291,17 @@ test('at 60 pictures a second it moves smoothly: no jump, no step in a turn, no 
       before = now;
     }
   }
+});
+
+/** The triangles of one shape at normal zoom, as the bake wrote it. */
+function triangles(file, key) {
+  const baked = new URL(`../../../art/baked/${file}.shape.bin`, import.meta.url);
+  return readShape(readFileSync(baked)).head.shapes[key].lods[1][3] / 3;
+}
+
+test('the train with a rider in every seat has at most 4,500 triangles at normal zoom', () => {
+  const train = show.parts(0, 0, false, 0).filter((p) => p.live).reduce((sum, p) => sum + triangles(`meadow/${p.model}`, p.frame), 0);
+  const visitors = readdirSync(new URL('../../../art/baked/visitors/', import.meta.url)).filter((file) => file.endsWith('.shape.bin'));
+  const rider = Math.max(...visitors.map((file) => triangles(`visitors/${file.replace('.shape.bin', '')}`, '0.sit')));
+  assert.ok(train + spec.seats * rider <= 4500, `${train} of the train and ${spec.seats} riders of ${rider}`);
 });

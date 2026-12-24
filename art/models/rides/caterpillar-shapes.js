@@ -41,6 +41,10 @@ export function pea(c, r, colour, detail = 1) {
   return paintFlat(g.scale(...r).translate(...c), colour);
 }
 
+/** A flat board seen from above: 2 triangles. */
+export const plank = (w, d, colour, [x, y, z]) =>
+  paintFlat(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z), colour);
+
 /** A block with sharp edges: 12 triangles. */
 export const block = (w, h, d, colour, p) => paintFlat(new THREE.BoxGeometry(w, h, d).translate(...p), colour);
 

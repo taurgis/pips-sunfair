@@ -34,17 +34,19 @@ No photo of a powered caterpillar train was found. These come nearest:
 ## Our drawing
 ![Front and side with measurements in tiles](drawings/caterpillar-train.svg)
 
-## Movement in one round (34 s, ours)
-| Seconds | What |
-|---|---|
-| 0 to 5 | Pulls away from the station |
-| 5 to 28 | A lap in 10 s, 1.2 m a second, like the real one |
-| 28 to 34 | Slows down, stops in the station |
+## Movement in one round (ours)
+A round is 33 s and a second longer for each rider. 6 s are for getting off, about 6 to 15 s for getting on, and the train moves for 21 s:
 
-- Three laps, counterclockwise. One low hump of 0.2 tile, so the back goes up and down.
+| Seconds of the 21 | What |
+|---|---|
+| 0 to 3.5 | Pulls away from the station |
+| 3.5 to 17 | About 1.1 tiles a second, as fast as the real one |
+| 17 to 21 | Slows down, stops in the station |
+
+- Two laps, counterclockwise (one in calm motion). Three would not fit at that speed. One low hump of 0.2 tile, so the back goes up and down.
 - **It crawls like a caterpillar:** a small wave runs from the tail to the head, 0.05 tile high, once in 2 s. In a real caterpillar the steps also run [in waves from back to front](https://now.tufts.edu/2010/07/22/unique-means-animal-locomotion-reported-first-time).
 - Wagons turn one after the other in the bend, each in its own direction.
-- Repeat: a whole lap. So the track is a picture, and the head and a wagon are live parts. The wave is a small shift up and down.
+- The track is a picture. Head, neck, wagons, bogies and lap bars are live parts, drawn from their shapes. The wave is a small shift up and down.
 
 ## Seats
 Two side by side, facing forward, sunk into the wagon to the waist, with a bar. On and off at the side of the station, never on the inside.
@@ -66,13 +68,8 @@ The tips of the feelers, the eyes, and a lamp on every wagon. A soft rattle and 
 ## Left out
 Chain lift, drops and figure of eight. No big apple and no apple tunnel: that belongs to the well-known coaster.
 
-## Faults now
-1. The rails are 0.28 tile apart at the short ends and 0.15 at the long sides, because the oval was scaled. Move both rails sideways from the middle line instead.
-2. Riders stand on closed balls. They need an opening and a seat.
-3. No station, platform, fence or gate.
-4. Four riders drawn while the ride takes eight.
-5. Wagons touch the rail with one loose orange foot. No wheels, no coupling.
-6. The head is a plain ball without a neck or mouth parts, and the ride is very low, so it disappears between trees.
+## Faults of the sketch
+All mended: two rails at one distance, open wagons with seats, a station with platform, fence and gate, eight riders, wheels and couplings, and a head with a neck and a mouth that stands above the train.
 
 ## Done when
 A row of pictures of one lap: equal rail distance, nobody through a wagon, all wagons on the rails, also in the bend.

@@ -1,12 +1,12 @@
 {
   "name": "caterpillar-car-pale",
   "set": "meadow",
-  "source": "49f7a613d76b90b7",
+  "source": "5d84a5d236310a24",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.83,
   "live": true,
-  "triangles": 248
+  "triangles": 204
 }
