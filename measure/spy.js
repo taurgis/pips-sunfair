@@ -32,6 +32,7 @@ export function spy(gl) {
   };
   let made = 0, learning = true, current = null, afterLand = false, variant = null, flat = false, layer = null, around = false;
   let world = null; // the framebuffer of the park's picture, seen when the land is drawn into it
+  let shade = null; // that of its shadows, seen when a shadow is drawn into it; at night there is none
   const state = { step: null, times: 1, repeated: 0 };
   gl.createProgram = () => {
     const program = real.createProgram();
@@ -88,9 +89,20 @@ export function spy(gl) {
     }
     if (swap) real.useProgram(programs.sprite);
   };
+  /** The sketch's way from a tile to the picture: the start of its sprite program. */
+  const placeOf = () => {
+    const [vertex] = sources.get(programs.sprite);
+    return vertex.slice(0, vertex.indexOf('layout(location=0)'));
+  };
   const wrap = (name) => (...args) => {
     if (!around || current !== 'show') {
-      if (around && current === 'land') world = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      if (around && current === 'lean') shade = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      if (around && current === 'land') {
+        world = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+        // Once the shadows are drawn and before the land reads them: a layer may add its own.
+        layer.before?.({ land: programs.land, shade, place: placeOf() });
+        shade = null;
+      }
       return draw(name, args);
     }
     // A layer does its own drawings first and then asks for this one.
@@ -99,10 +111,8 @@ export function spy(gl) {
       draw(name, args);
     };
     const source = sources.get(programs.show);
-    const [vertex] = sources.get(programs.sprite);
-    const place = vertex.slice(0, vertex.indexOf('layout(location=0)')); // the sketch's way from a tile to the picture
     around = false;
-    layer.draw({ drawIt, show: programs.show, sprite: programs.sprite, source, place, world, copyValues });
+    layer.draw({ drawIt, show: programs.show, sprite: programs.sprite, source, place: placeOf(), world, copyValues });
     around = true;
   };
   gl.drawArrays = wrap('drawArrays');
@@ -115,7 +125,7 @@ export function spy(gl) {
       learning = false;
       if (made !== NAMES.length) throw new Error(`the sketch makes ${made} programs, expected ${NAMES.length}`);
     },
-    /** Lays something (halo.js, turning.js) over every picture from now on, before it is enlarged; null takes it away. */
+    /** Lays something (halo.js, live.js) over every picture from now on, before it is enlarged; null takes it away. */
     lay(what) {
       layer = what;
       around = !!what;

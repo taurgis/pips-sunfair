@@ -8,7 +8,7 @@ import { DUSK } from './sketch.js';
 
 export const cost = (once, four) => Math.max(0, (four - once) / 3);
 
-/** Times a picture with one step done 1, 2 and 4 times, and notes what one time of that step costs. */
+/** Times a picture with one step done 1, 2 and 4 times, and notes what one time of that step costs, which it also gives. */
 export function stepSeries(S, note, size) {
   const { state } = S.hook;
   const time = async (step, times) => {
@@ -25,7 +25,9 @@ export function stepSeries(S, note, size) {
   };
   return async (step, label) => {
     const once = await time(null, 1), twice = await time(step, 2), four = await time(step, 4);
-    note(`${label}: ${ms(cost(once, four))} each time (${drawings(step)} drawings; whole picture 1x ${ms(once)}, 2x ${ms(twice)}, 4x ${ms(four)})`);
+    const each = cost(once, four);
+    note(`${label}: ${ms(each)} each time (${drawings(step)} drawings; whole picture 1x ${ms(once)}, 2x ${ms(twice)}, 4x ${ms(four)})`);
+    return each;
   };
 }
 

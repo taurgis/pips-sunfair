@@ -9,7 +9,9 @@ import { png, webp } from '../../measure/encode.js';
 import { haloSources, withHalo } from '../../measure/halo-sources.js';
 import { PATTERN, valueAt } from '../../measure/pattern.js';
 import { onePictureDepth, stepOf } from '../../measure/spy.js';
-import { readShape } from '../../measure/shape.js';
+import { readShapes } from '../../measure/shape.js';
+import { BLOCK, blocksOf, DEPTH, parkDepth, poses, POSES, shadersOf, VALUES } from '../../measure/live-data.js';
+import { places, RIDER, RIDES, sceneOf } from '../../measure/turning.js';
 import { quantile } from '../../measure/frames.js';
 import { cost } from '../../measure/steps.js';
 import { root } from '../helpers/files.mjs';
@@ -86,13 +88,51 @@ test('the halo is cut out of the themes sketch and fits the enlarging of the par
   assert.ok(made.includes('uniform sampler2D uWorld, uGlow, uHalo;') && made.includes(source.lines));
 });
 
-test('the four shapes of the turning rides hold about 26,000 triangles three times over', () => {
-  let triangles = 0;
-  for (const path of ['beach/octopus-ride', 'forest/turtle-ride', 'forest/frog-tower', 'garden/swan-pond']) {
-    const file = readFileSync(join(root, `art/baked/${path}.shape.bin`));
-    const shape = readShape(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
-    assert.ok(Math.max(...shape.corners) * 12 < shape.points.length, path);
-    triangles += shape.corners.length;
-  }
-  assert.ok(triangles > 20000 && triangles < 32000, `${triangles}`);
+const shapesOf = (path) => {
+  const file = readFileSync(join(root, `art/baked/${path}.shape.bin`));
+  return readShapes(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+};
+const liveScene = () => {
+  const areas = { 'octopus-ride': 'beach', 'turtle-ride': 'forest', 'frog-tower': 'forest', 'swan-pond': 'garden' };
+  const shapes = RIDES.map((name) => Object.values(shapesOf(`${areas[name]}/${name}`))[0]);
+  return sceneOf(shapes, shapesOf(`visitors/${RIDER.file}`)[RIDER.shape], places(-144, 1144));
+};
+
+test('the live rides are as large as the plan wants them', () => {
+  const { alone, full, rides, data } = liveScene();
+  assert.ok(alone.triangles > 24000 && alone.triangles < 28000, `${alone.triangles}`);
+  assert.ok(full.triangles > 45000 && full.triangles < 56000, `${full.triangles}`);
+  assert.ok(full.flat > 7000 && full.flat < 9500, `${full.flat}`);
+  // an instance is a block and a pose; with their riders there are eight more poses to a ride
+  assert.equal(new Set(full.picture.filter((_, i) => i % 2)).size, 12 * POSES);
+  assert.equal(new Set(alone.picture.filter((_, i) => i % 2)).size, 12);
+  assert.ok(Math.max(...full.picture.filter((_, i) => i % 2 === 0)) < data.length / 8 / BLOCK);
+  for (const { cell } of rides) assert.ok(cell.x >= 0 && cell.y >= 0 && cell.x + cell.w <= 512 && cell.y + cell.h <= 512);
+  const out = new Float32Array(128 * 4 * 4);
+  poses(out, rides, 0.5, 1);
+  // the middle of a ride stays on its foot while it turns
+  const [x, , z] = rides[0].centre;
+  assert.ok(Math.abs(out[0] * x + out[2] * z + out[3]) < 1e-5 && Math.abs(out[8] * x + out[10] * z + out[11]) < 1e-5);
+});
+
+test('a block holds 32 triangles, and what is left of the last one has no size', () => {
+  const points = new Uint8Array(3 * 12);
+  new DataView(points.buffer).setInt16(12, 2000, true);
+  points[7] = 9;
+  const { data, at } = blocksOf([{ points, corners: Uint16Array.of(0, 1, 2) }]);
+  assert.deepEqual(at, [{ from: 0, blocks: 1, triangles: 1 }]);
+  assert.equal(data.length, BLOCK * 8);
+  assert.equal(data[8], 2000);
+  assert.equal(data[3], 9);
+  assert.ok(data.subarray(24).every((v) => v === 0));
+});
+
+test('the programs of the live rides are taken from the reference as they are written there', () => {
+  const text = readFileSync(join(root, 'docs/reference/live/site/t.js'), 'utf8');
+  const { tri, res, pic } = shadersOf(text, VALUES);
+  assert.ok(tri[0].includes('uniform isampler2D uVert') && tri[0].includes(`int(aChunk.x) * ${BLOCK}`));
+  assert.ok(res[0].includes('uniform sampler2D uBig') && pic[0].includes('layout(location=1) in vec4 aAt'));
+  assert.ok(VALUES["D.palette.indexOf('#173f45')"] >= 0);
+  assert.ok(![...tri, ...res, ...pic].some((s) => s.includes('${')));
+  assert.ok(parkDepth(pic[1]).includes(DEPTH[1]));
 });
