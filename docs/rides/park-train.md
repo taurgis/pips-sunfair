@@ -54,7 +54,8 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 
 ## Nobody walks through the train
 - The timetable is known before the first visitor walks. The tiles of a crossing are taken from 5 ticks before the train to 1.6 ticks after it, as if somebody stood there. So nobody plans a step on them, and nobody stands on the rails when the arms come down.
-- In a bend a car swings out over the tile beside the rails. The quarters of a path that it can reach are taken in the same way, one by one (`core/train/swing.js`).
+- In a bend a car swings out over the tile beside the rails. The quarters of a path that it can reach are taken in the same way, one by one (`core/train/swing.js`). On the way on and off a platform only where a car really reaches: the train passes that way again just after it has stood there.
+- What a train shuts stays shut when another train that shut the same moments is taken away.
 - A new train waits until the yard of a ride that goes, over whose lot its rails lie, is empty: who has left the ride still walks there.
 - Four posts with striped arms and a blinking lamp. They close 3.6 ticks before the train, when the crossing is empty.
 - On the platform there are three lanes: getting off at 0.15 tile from the edge by the train, waiting at 0.45, coming in at 0.75. So nobody comes nearer than a quarter tile to the far edge or an end, where somebody may stand behind a stall.
@@ -64,7 +65,7 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 A visitor always has a place where they may stand: on the path a quarter tile that is theirs, on the platform a place in the row, in the train a seat. They only leave it when the way to the next one is free.
 1. **Two quarters at the gate.** The path tile at the end of a platform is entered from the quarter at the back and left by the quarter at the edge. Who steps between path and platform holds that quarter one tick longer: before stepping on it, and after stepping off it.
 2. **Nobody walks to a stop in vain.** The way there, the seat and the moment of stepping in are found together, or not at all.
-3. **Getting off goes the other way round:** first the way on over the path from the gate, then the walk along the edge that ends there at that tick, then the moment to stand up. Until then they stay seated. When the train must go and the path is still full, they wait in the row, at the place of their own seat, until it is free, at the latest when the next train comes.
+3. **Getting off goes the other way round:** first the way on over the path from the gate, then the walk along the edge that ends there at that tick, then the moment to stand up. Until then they stay seated. Somebody who has to be out before the train goes, and finds the path not yet free, waits at the end of the platform. Who cannot get out in time rides on to the next stop.
 4. **One door for each basket, in its middle,** 0.24 tile clear all round. A step from the row to the door takes 1 tick, from the door to the seat 0.8. One by one, and who gets on goes as late as possible, so first most get off.
 5. **A seat is never left and taken at the same stop.** So nobody trades places in a door, and who really cannot get off always keeps the seat to the next stop. That is no disaster but another piece of the ride.
 
