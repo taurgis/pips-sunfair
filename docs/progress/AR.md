@@ -59,6 +59,9 @@ near (most of the 30.8 MB of colours), and the foot of the mountain that clouds 
 - **The first download** counts as it is sent, and GitHub Pages compresses the shapes: 10.0 MB of files are 6.2 MB
   sent. 1.2 MB of that are sets of later versions, which D2 takes out.
 - **Sets over their share:** none. `garden` (4.86 of 5) may still go up to 5.1 until its rides are in.
+- **Open, mine:** a live part keeps at least 60 triangles far out, so a ride of many small parts stays heavy there. A
+  field in the model for a lower floor is a small change, but it makes every baked file stale. Do it when the rides are
+  in, or when the measurement on the old iPad asks for it. Until then: what moves together is one model.
 - **Everyone who bakes:** a change in `tools/bake/` or in the palette makes all baked files stale. After a rebase with a
   conflict in `art/baked`, take theirs, run `npm run bake` and add `art/baked`.
 
