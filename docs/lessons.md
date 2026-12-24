@@ -2,7 +2,7 @@
 
 Every new Pip game took the repairs of the one before as requirements, and that worked. **The lists of [Burrow](https://github.com/taurgis/pips-burrow/blob/develop/docs/lessons.md), [Penguins](https://github.com/taurgis/pips-penguins/blob/main/docs/lessons.md), [Starfish](https://github.com/taurgis/pips-starfish/blob/main/docs/lessons.md) and [Fireflies](https://github.com/taurgis/pips-fireflies/blob/main/docs/lessons.md) still count here.** Most of it arrives with the copied code. Do not take it out while adapting.
 
-Below is what counts most, what Burrow taught, and what this game asks for itself. The last column says which package of [plan.md](plan.md) has to meet it. A package reads the lines with its name before it starts, and its report says how it met them. "Rides" are R1 to R6, CR and EL. "Animals" are V1, V2, PP, EL and T1's friends.
+Below is what counts most, what Burrow taught, and what this game asks for itself. The last column says which package of [plan.md](plan.md) has to meet it. A package reads the lines with its name before it starts, and its report says how it met them. "Rides" are R1 to R6, SC, MF, TN2, CR and EL. "Animals" are V1, V2, PP, EL and T1's friends.
 
 ## Animals and movement
 

@@ -38,11 +38,12 @@ flowchart LR
 | `core/park/index.js` | `createPark(state?)` → `Park`; `packPark(state)`, `readPark(text)` |
 | `core/day/index.js` | `planDay(input)` → a maker with `step()`, `end()` and `result()` → `DayPlan`; `pack`, `unpack` |
 | `core/coaster/index.js` | `trackOf(line, park, high?)` → `Tracked`: the whole numbers to save, the station and the `Track`; `readTrack(points)` → `Track`; `trainAt(track, k)`, `supportsOf(track, ground)` |
+| `core/train/index.js` | `readTrain(train, paths)` → where the rails lie, the stops and the crossings; `trainAt(rails, day, t)`; from a line to a `Train` in small steps (`Park.trying`) |
 | `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)` |
 | `worker/index.js` | `createDayMaker()` → `DayMaker`: in a worker, or in small steps on the page |
 | `render/gl/index.js` | `createPainter(canvas)` → `Painter` |
 | `render/sky/index.js` | `lightAt(t, kind)` → `Light`; rain, puddles, fireworks |
-| `render/{land,crowd,rides,track,giants,pip}/` | What each puts in the picture. Rides: one `RideShow` for each kind |
+| `render/{land,crowd,rides,track,trains,giants,pip}/` | What each puts in the picture. Rides: one `RideShow` for each kind |
 | `render/park/index.js` | `createParkView(painter)` → `ParkView` |
 | `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody gets on |
 | `ui/play/index.js`, `ui/{home,album,settings}/index.js` | `createPlayUi`, `createHome`, `createAlbum`, `createSettings` |
@@ -64,13 +65,15 @@ The heart of the game, in `core/day/`. A first version that passes its check is 
 - No rule may look ahead: not at a stall that opens later, not at a wish, not at the end of the day.
 - The number of visitors of a day is settled in the morning. A ride put down later brings more of them, who arrive after it.
 
+**A train is an event that knows its whole day.** As soon as it is there, its timetable is fixed, and the tiles of its crossings are reserved for every time it passes, as if somebody stood there. So everybody who decides later walks round those moments. A train that is new at t may not disturb who decided before t: it leaves its first stop only when none of them comes over its crossings any more ([rides/park-train.md](rides/park-train.md)).
+
 **The line is a real line.** A visitor who chooses a ride reserves a place in its yard, not a seat. Who comes first gets on first. The ride is an event of its own: each round it takes the first ones in the line, and the others move up. A full yard means choosing something else. (Measured: booking seats ahead let visitors overtake each other up to once a day each. A real line has none of that, and waiting falls from about 59 to 40 ticks.)
 
 **Nobody ever holds a way that ends on a path.** It ends in a yard, at a stall, on a bench or at the gate; who only strolls holds the way on to the gate too. Before this rule up to 34 visitors in six parks stood where somebody else came by; with it none in 144 days ([behaviour.md](behaviour.md) section 6).
 
 **Choosing goes by short rules in a fixed order,** not by a sum of points. Each walk carries its one reason (`why`), and that is the picture above the head. Later kinds of days, wishes and families add rules, not weights.
 
-**Paths open and close during a day** (`opens`, `until`). A way is searched over the tiles that are there at the moment of deciding. When a tile goes, whoever still had to cross it decides again from where it stands; everybody else keeps their way. What goes is still there until its yard or tile is empty: a ride at most about 60 ticks, a path 4. `stands` and `lies` of the plan say so, and the picture follows those.
+**Paths open and close during a day** (`opens`, `until`). A way is searched over the tiles that are there at the moment of deciding. When a tile goes, whoever still had to cross it decides again from where it stands; everybody else keeps their way. What goes is still there until its yard or tile is empty: a ride at most about 60 ticks, a path 4, a train until everybody has got off. `stands` and `lies` of the plan say so, and the picture follows those.
 
 **No function that differs between devices.** Only `+ - * /`, comparisons, `Math.floor`, `Math.sqrt`, `Math.abs`, `Math.min` and `Math.max`, and whole numbers. `Math.sin`, `Math.cos`, `Math.pow`, `Math.exp`, `Math.hypot` and `**` may give another last digit in another browser, and then a photo leads to another day. A lint rule refuses them in `core/`. What a coaster means for the day is worked out once and saved as whole numbers.
 
@@ -171,7 +174,7 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 **Riding along** (`render/along/`, from [`reference/park/site/ride/`](reference/park/README.md)). The same WebGL2, other shaders: real perspective, drawn at the pixel size of the park. The coaster's own track, the visitors where the plan puts them, the light of that moment. One camera goes from the slanted picture to the seat without a cut, and back at any moment. The picture never tilts. The pixel park is not drawn meanwhile. Code and shapes are loaded when a train is followed, and dropped afterwards. Small plants and stalls are joined for each block of land, or there are far too many drawings.
 
 **The save.** Key `pip-sunfair.v1`, with `pip-sunfair.v1.backup`. The types are in `contracts/screens.js`.
-- **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved. What a version does not know is kept and written back.
+- **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved. What a version does not know is kept and written back. The trains get the letter `L` there. A park with trains that an older version changed may have something on the rails: then that train is left out, never the park.
 - **All Pip games share about 5 MB** on `taurgis.github.io`. The whole save of this game stays under 300 KB, with a test. Ninety photos each with their park would take 540 KB, so in the stored text the park of a photo is what it shares with the one before it (`platform/save-text.js`). Only parks with nothing in common can still pass the limit; then the oldest photos go, never a park.
 - **Photos** (320 by 240) lie in IndexedDB, in `platform/pictures.js`. A photo without its picture still leads to its moment. Without a database the picture is kept for the visit. Pictures that neither the save nor its backup names are thrown away at the next start.
 - One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow. A save with a higher `version` is never written over, and the grown-ups corner says so.
@@ -229,26 +232,28 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 
 | Set | What | Now | At most | Whose |
 | --- | --- | --- | --- | --- |
-| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.9 | **4** | T1, T2, WE |
-| `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.7 | **5** | LA |
+| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.7 | **3** | T1, T2, WE |
+| `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.0 | **4.5** | LA |
 | `pip` | Pip in his park | 0.2 | **2** | PP |
 | `visitors` | Six animals, every walk and posture | 2.5 | **8** | V1, V2 |
-| `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 2.4 | **4** | R1, R2, R3, SC |
-| `garden` | Wheel 1, pond 1.5, slide 1.5, Moonflower 0.5 | 4.6 | **5** | R4, R5, R6, MF |
+| `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 1.4 | **4** | R1, R2, R3, SC |
+| `garden` | Wheel 1, pond 1.5, slide 1.5, Moonflower 0.5 | 4.9 | **5** | R4, R5, R6, MF |
 | `coaster` | The station in its directions. Cars are live | 0.7 | **2** | CR |
-| `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.8 and 1.6 | **1 and 2** | EL |
-| The other giants asleep | As they lie under their clouds | 2.3 together | **4** together | LA |
+| `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.7 and 1.3 | **1 and 2** | EL |
+| The other giants asleep | As they lie under their clouds | 1.8 together | **2.5** together | LA |
+| `train` | The stop of the park train, and small things. The train itself is live | | **1** | TN2 |
+| Rails of the park train | Triangles that lie still (`lines`): 64 a tile, 144 bytes each, for about 220 tiles in all | | **2** | TN2 |
 | `theme-<name>` | At most three in memory at once | | **1** each, 3 together | TH1, TH2 |
 | `secrets` | | | **1** | SE |
 | Shapes of live parts and riders, on the graphics chip | As the painter lays them there, not as files | 2.7 for riders and elephant, once every size was seen | **4** | GL |
 | Pictures that are drawn into | Of which 7 for live rides: 1024 by 1024 samples with depth, 512 by 512 pixels | | **25** | GL |
 | **Version 1, everything on one island** | | | **70** | |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
-| Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.4 for two | **4** each | |
+| Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.3 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
 | **The whole game, everything on one island** | | | **92** | |
 
-- "Now" is measured on `develop` on 24 December 2026, with models of the sketch in places where a package is still at work: colours 4 bytes a pixel, shadows 1, pages as full as they can be.
+- "Now" is measured on `develop` on 24 December 2026, since shadows are bits, with models of the sketch in places where a package is still at work: colours 4 bytes a pixel, shadows 1 bit, pages as full as they can be.
 - **How it is counted:** `tests/tools/pack` adds up each set and refuses more than its share. A package that makes a set smaller puts the new limit there in its last push, so nobody is held to a number before the work for it is done. A new set adds a line here and there.
 - **While riding along** the park is not drawn. Once the whole game is there, the picture of live rides (7) is given back for the time of the ride: 92 + 10 - 7 is 95.
 - **On a phone** the limit is 70. The pictures that are drawn into follow the size of the screen, so there they should take clearly less than 25; that is an estimate, and PC measures it.

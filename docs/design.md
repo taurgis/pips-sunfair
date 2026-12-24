@@ -55,6 +55,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 | --- | --- |
 | **Rides** | The cart holds three on the first day (carousel, caterpillar train, teacups), and every morning two more. The child chooses which, from the kinds it knows, when it puts one down. What stays on the cart is there tomorrow. The same kind may stand there twice. At most 40 rides on the island. Then the cart is full for good, around day 20; in version 2 it brings parts for rides of one's own instead ([lasting.md](lasting.md)) |
 | **One of a kind** | The [Sun Clock](rides/sun-clock.md) and the [Moonflower](rides/moonflower.md): one of each on an island, a gift that costs no place on the cart. Both look at the hour, so turning the sun shows more of them. Each later area brings one of its own |
+| **The train** | From day 8: one stroke lays rails through the whole park, with stops and crossings by themselves ([park-train.md](rides/park-train.md)). Free, at most three. A calm ride with a view more than a way to get somewhere, because the park is small |
 | **Friends on the bench** | Each ride brings two friends of Pip. A stall for food, drink or a toilet opens when a friend stands in it. When the bench is empty, a friend can be moved: the one with the least to do is offered |
 | **Without end** | Trees, parasols, benches, bins, flowers, lamps, flags, fences and paths |
 | **Changing** | Anything can be picked up and put elsewhere, as often as the child likes. Throwing away asks for a long press and a second tap; a ride goes back on the cart |
@@ -118,7 +119,7 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 ![Left the park in pixels, right the same place from the first car](pictures/park-and-ride.jpg)
 
-**Riding along.** Pip sits in the first car and waves. A tap, and the picture sinks from above to the car behind his ears, and the child rides through its own park, in the same pixels, among its own visitors. It can look round and get off at any moment. The ride starts slowly. In calm motion the picture only fades, and nothing shakes. Version 1 rides along on the coaster, in the Sun Clock and in the Moonflower. Wheel, boat and giants may follow.
+**Riding along.** Pip sits in the first car and waves. A tap, and the picture sinks from above to the car behind his ears, and the child rides through its own park, in the same pixels, among its own visitors. It can look round and get off at any moment. The ride starts slowly. In calm motion the picture only fades, and nothing shakes. Version 1 rides along on the coaster, in the train, in the Sun Clock and in the Moonflower. Wheel, boat and giants may follow.
 
 ## 8. Following, photos and regular guests
 
@@ -176,7 +177,7 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 
 | Version | What is in it | Done when |
 | --- | --- | --- |
-| **1. Meadow and garden** | Six rides, the coaster, the Sun Clock and the Moonflower. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning the sun, following, album, riding along in 3D, on the coaster and in those two. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
+| **1. Meadow and garden** | Six rides, the coaster, a train through the park, the Sun Clock and the Moonflower. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning the sun, following, album, riding along in 3D, on the coaster, in the train and in those two. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
 | **2. Beach and forest** | First what the child makes itself: parties, rides of one's own, a park that grows, tours, hide and seek ([lasting.md](lasting.md)). Then six rides, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
 | **3. Rocks and mountain** | Islands with a question. Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
 | Later | More themes, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |

@@ -38,7 +38,8 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | 5 | **Three letters:** ordinary, warm or rain tomorrow. Shade and shelter | The first evening card with letters. If warm: Pip taps on a tree on the next day. If rain: on a parasol |
 | 6 | Toilet. The first regular guest | Somebody at the gate waves, with a wish in its book |
 | 7 | **Themes:** the button "Feest" ([themes.md](themes.md)) | The button wiggles once. Pip wears a hat. On the free island it was there from the start |
-| 8 | Nothing new | A day to play |
+| 8 | **The train** through the park ([park-train.md](rides/park-train.md)) | It stands beside the coaster in the strip and wiggles once. The hand draws a round, once. On the free island it was there from the start |
+| 9 | Nothing new | A day to play |
 
 - **Two gifts,** one of a kind: the [Sun Clock](rides/sun-clock.md) on the morning of day 3, the [Moonflower](rides/moonflower.md) on the first morning after the clouds over the flower garden have gone, from day 4 on. Never two on one morning. They stand in front in the strip with a bow, and cost no place on the cart. **A gift is no lesson:** no hand, no balloon, nothing asked, so it may come on a day with something new. It waits as long as the child likes.
 - **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the strip, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
@@ -71,6 +72,9 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | Day 5, evening | Wat voor dag wordt het morgen? · *What will tomorrow be like?* |
 | Day 5, warm · rain | In de schaduw is het koel. · Straks regent het. Waar kunnen ze schuilen? · *It's cool in the shade. · Rain is coming. Where can they shelter?* |
 | Day 6 | Iemand moet heel nodig. · *Somebody really needs to go.* |
+| Day 8 | Teken waar de trein mag rijden. · *Draw where the train may go.* |
+| It has its rails | Tuut! Daar gaat hij. · *Toot! Off it goes.* |
+| No room for rails | Hier kan de trein niet door. Teken er eens omheen. · *The train can't get through here. Try drawing around it.* |
 | A regular guest | Ken jij dat konijntje al? · *Have you met that little rabbit?* |
 | Themes | Zullen we het park versieren? · *Shall we dress up the park?* |
 | Back after a pause | Hier waren we aan het bouwen. · *This is where we were building.* |

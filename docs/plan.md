@@ -34,11 +34,13 @@ flowchart LR
   D1 --> FO[FO Follow, album] & FR[FR Free island] & GU[GU Regular guests] & BR[BR Icon, name]
   CR & PK --> RA[RA Riding along]
   A2 --> MU[MU Music] --> D1
+  BD & DY --> TN1[TN1 Rails, train in the day] --> TN2[TN2 Train on the screen]
+  PK --> TN2 --> RS
   GL & LA & T2 & R1 & T1 & PK --> TH1[TH1 Themes, Christmas] --> TH2[TH2 Two more themes]
   TH1 & RA & MU --> TH3[TH3 Themes in the ride]
   D1 --> SE[SE Small secrets]
   RA & SC & MF --> RS[RS Along from a seat] --> TH3
-  FO & FR & GU & RA & R & SC & MF & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
+  FO & FR & GU & RA & R & SC & MF & TN2 & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
   D2 & BR & TH3 --> PC[PC Version 1 checked]
 ```
 
@@ -52,6 +54,7 @@ A package can start when what it needs is done, or has made the push that is nam
 | | T1 | AR's first push, V1's first push |
 | | FI | A0, BD's first push |
 | | BH | DY |
+| | TN1 | BD done. Its last part: DY done, beside BH |
 | 4 | **PK** | The first pushes of GL, DY, BD and AR |
 | | LA | GL's and BD's first push |
 | | WE | The first pushes of GL and PK |
@@ -62,15 +65,16 @@ A package can start when what it needs is done, or has made the push that is nam
 | **First look** | The coordinator and the owner see it move | PK's first push |
 | 5 | ON | U1, FI, PK's first push |
 | | CR | CO, R1's and PK's first push |
+| | TN2 | TN1's first push, PK's first push |
 | | TH1 | GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1 |
 | 6 | **D1** | A2, H1, LA, MU, ON, PP, R1, S1, T1, V1 |
 | 7 | Child test (people) | D1 |
 | | FO, FR, GU, BR, SE | D1. FR also H1, GU also BH |
 | | TH2 | TH1 |
 | | RA | CR, PK, V1 |
-| 8 | RS | RA, SC, MF |
+| 8 | RS | RA, SC, MF, TN2 |
 | | TH3 | TH1, RA, MU, RS |
-| | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, SE, T2, TH2, V2 |
+| | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
 | 9 | PC | D2, BR, TH3 |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
@@ -91,11 +95,13 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC |
 | The other files of `src/app/` | The package that names them |
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
-| `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU, `passers.js` to SE |
+| `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
 | `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour |
 | `src/render/along/` | RA, RS, then TH3 |
-| `src/core/park/` | BD, then SC for gifts only |
+| `src/core/park/` | BD, then SC for gifts only, and TN1 for trains only |
+| `src/core/coaster/site.js` | CO, then TN1 for the rails of the train |
+| `src/app/building*.js` | FI, then SC for gifts, CR and TN2, each for its own line of the finger |
 | `src/audio/` | A2, MU, then TH3 |
 | `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
 | Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
@@ -106,9 +112,9 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, CR, PK, RA, RS, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, TN2, CR, PK, RA, RS, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
-**Every ride package** (R1 to R6, SC, MF, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
+**Every ride package** (R1 to R6, SC, MF, TN2, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
 ## 2. Foundation (wave 1 and 2)
 
@@ -245,7 +251,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** The first pushes of GL and BD. **Files.** `src/render/land/`, `art/models/land/`.
 **Read.** design.md sections 6 and 11, the land in the sketch.
 **Build.** Six kinds of ground with their edges, paths that grow and look worn, sea with waves and foam, the gate with turnstiles, clouds over closed areas with something sticking out, and the moment they blow away. Grass, ground and paths take their colours from a row of the palette, never from the shader. The gate has points to hang decoration. What grows by itself makes way.
-**Done when.** **A set of its own, `land`,** for gate, posts, clouds, mountain, arch, lighthouse, big tree and big flower, loaded beside `common`: at most 5 MB (architecture.md section 8). Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
+**Done when.** **A set of its own, `land`,** for gate, posts, clouds, mountain, arch, lighthouse, big tree and big flower, loaded beside `common`: at most 4.5 MB (architecture.md section 8). Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
 
 ### PK The park moves
 **Goal.** The plan on the screen, at any moment, forwards and back.
@@ -337,6 +343,17 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Build.** Drops of at most 40 degrees by CO, and a car as a live part with its exact turn, slope and lean, so that the wheels stand on the rail in both views. Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof, in two directions as pictures; cars have no pictures any more. Together at most 2 MB. A train of six cars that follows the slope and leans with the track, in the park and in the ride. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
 **Done when.** Every point of the sheet, with a row of pictures over the top of the lift. Wheels on the rail, measured. Three coasters cost at most 12 drawings. The track follows a finger without a step over 16 ms at six times slower.
 
+### TN2 The train on the screen
+**Goal.** The whistling kettle goes through the park of the child, on rails that lie where the finger went.
+**Needs.** The first pushes of TN1 and PK. The models can start before that. **Files.** `src/render/trains/`, `art/models/train/`, `src/app/rails.js`, its pictures (set `train`), name, noise and texts; in turn the lines for the rails in `src/app/building*.js` (CR has the same gesture: whoever is first makes it for both).
+**Read.** [rides/park-train.md](rides/park-train.md) with its drawing; [`reference/train/`](reference/train/README.md); architecture.md section 4, "What moves on a ride" and "Room for themes".
+**Build.**
+1. **First the kettle and one basket, standing, from four sides, for the coordinator.** Then wheels and rods that turn as far as it goes, the lid, the mouse who drives, baskets that each turn on their own wheels, riders with their own paint and `on`. All of it live, with points to hang decoration and colours with a role.
+2. Rails, sleepers, bridge, planks, platform and barriers, given once and only again when they change. **One name of `lines` for the rails of all trains,** at most 64 triangles a tile. Lamps on the platform, in each basket and ahead of the engine; steam that stays where it came out.
+3. The finger: the rails lie there as a ghost while it draws, and letting go gives just that. A tap on the train: a bell to push for each stop, and buttons to ride along and to take away. In the strip beside the coaster. Everything by keyboard too.
+4. The whistle of a kettle, the rattle over planks and the bell of a stop, by the engine of A2; silent while the sun is dragged.
+**Done when.** Points 3, 6, 7 and 8 of the sheet. Every wheel on the rail in every bend, measured. The movement test of R1 for the train, at every place of a loop. What is drawn against the plan at 1,000 moments: everybody in their seat, nobody in the train or a barrier. Three trains cost at most 6 drawings and no step over 8 ms at six times slower. `clip` with the real outlines. A film: drawing, a stop, a crossing, the evening. Pictures at phone and tablet size, and in grey.
+
 ### EL The elephant
 **Needs.** R1's first push. **Files.** `art/models/giants/elephant.js`, `src/render/giants/`, her facts, name, voice and trick.
 **Read.** [rides/elephant.md](rides/elephant.md), research/movement.md, the elephant of the sketch.
@@ -348,6 +365,17 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** The first pushes of GL and PK. **Files.** `src/render/sky/` except `light.js`, which is GL's.
 **Build.** Warm air; a shower that can be seen coming on the arc and over the sea; umbrellas, puddles that ducks and penguins like; wet that is darker and shinier; lamps one after the other; a small fireworks, whose sparks fly out, stand still for a moment, fall and fade, as in [`reference/themes/`](reference/themes/README.md), and which follows from the tick, so that the sun can go back through it; hearts that drift.
 **Done when.** What a child sees of rain, shade and puddles is where the plan has it, with a test. Inside GL's and PK's budgets on a rainy evening, the heaviest moment. In calm motion too. No flash: nothing gets brighter by more than 20% within a third of a second over a quarter of the picture. A film from morning to night.
+
+### TN1 Rails, and the train in the day
+**Goal.** One stroke of a finger becomes a small railway, and visitors take the train without anybody ever being in its way.
+**Needs.** BD done. For step 4 also DY done. **Files.** `src/core/train/`, `src/core/day/trains.js`, `tools/train/`. For trains only, in small commits: `src/core/park/`, `src/core/coaster/site.js` when CO is done, and the lines of `src/core/day/` that call `trains.js`. Who works in the same file is told first.
+**Read.** [rides/park-train.md](rides/park-train.md), which leads; [`reference/train/`](reference/train/README.md); architecture.md section 3; `Train`, `TrainDay`, `trying` and the asks `train` and `stop` in the contract.
+**Build.**
+1. **First push, so that TN2 can draw:** `readTrain` and `trainAt`, with three railways from a list: a loop, a line, and one with crossings and a bridge. Lengths by `Math.sqrt`, nothing that differs between devices.
+2. From a stroke to rails, stops and paths, **in steps of at most 4 ms**, so that the ghost follows the finger. A stroke from rail to rail changes that piece, and a stop is pushed along the rails. What does not fit says where.
+3. In the park: `ask`, `can`, `trying` and undo; saved under `L`; removing; at most three; from day 8 on, and on the free island from the start. Everything under "In the game" of the sheet: paths that cross later, rides that keep off, a coaster above.
+4. In the day: the timetable, crossings reserved, three lanes on the platform, a place on the path before somebody gets off. Who takes it: mostly the shy ones, for the view; as a way only when it is faster. As one rule in the order of BH, with its own `why`. Trains in the random parks of `npm run clip` and `npm run days`.
+**Done when.** Points 1 to 5 of the sheet, and: 2,000 strokes on empty and full islands, each railway that is given back keeps every rule of the sheet, and the same stroke gives the same bytes in Node, Chromium and WebKit. 1,000 random days with trains laid, changed and taken away between other asks, with undo and saving: nothing on the rails, no park lost. **A park without a train gives byte for byte the day of before.** With a train a new day still stays within 0.5 s on the build machine at six times slower. A train is at most 200 characters in the save.
 
 ### BH How guests and staff behave
 **Goal.** Visitors who look alive, and choose in a way that a child can follow.
@@ -383,15 +411,15 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride, Pip's raised paws included. No step over 50 ms at six times slower on getting on. At most 60 drawings and 45,000 triangles in the middle, with shadows. Pip covers at most a quarter of the picture at any moment, on those 100 tracks. The giants at the change, from close by, beside the pixel park. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
 
 ### RS Riding along from a seat
-**Goal.** Sitting in the Moonflower while she opens, and in a pine cone when the animal of the hour walks past.
-**Needs.** RA, SC, MF. **Files.** In turn `src/render/along/`, `src/app/along.js`; `src/render/along/veins.js`.
-**Read.** Both sheets, "Riding along"; RA's report.
-**Build.** The eyes follow `carry` of the ride instead of a track, next to a real visitor who has that seat. Getting on waits for the next round, or asks the sun to go there. The bud from the inside: deep purple above, warm below, veins of light that climb the petals (about 3,000 triangles, only while it is shut), fireflies between the faces, then the sky through the first crack. **The disc leans, the horizon stays level.** Built for any ride with `carry`, so that wheel and boat can follow when children ask for it.
-**Done when.** RA's budgets and its test at the change, for both rides. The picture turns at most 45 degrees a second: disc and leaf turn together, so measure the sum. The eyes never in or behind a petal, a rope or a neighbour. The moth passes over the head and never through the picture. The round cross is there all the time, and brings the child back within a second to the same moment. Calm: views with a veil. A film of each.
+**Goal.** Sitting in the Moonflower while she opens, in a pine cone when the animal of the hour walks past, and in the front basket of the train.
+**Needs.** RA, SC, MF, TN2. **Files.** In turn `src/render/along/`, `src/app/along.js`; `src/render/along/veins.js`.
+**Read.** The three sheets, "Riding along"; RA's report; `ride-rail.js` of [`reference/train/`](reference/train/README.md).
+**Build.** The eyes follow `carry` of the ride instead of a track, next to a real visitor who has that seat. Getting on waits for the next round, or asks the sun to go there. The bud from the inside: deep purple above, warm below, veins of light that climb the petals (about 3,000 triangles, only while it is shut), fireflies between the faces, then the sky through the first crack. **The disc leans, the horizon stays level.** Built for any ride with `carry`, so that wheel and boat can follow when children ask for it. **In the train** the child sits on the back bench of the front basket, with Pip on the bench ahead who points at what comes by, and looks half sideways to the inside of the park.
+**Done when.** RA's budgets and its test at the change, for all three. `ride-room` finds nothing that touches the basket or the eyes on 100 railways of TN1's program: tree, platform, sign, barrier or the rails of a coaster above. The picture turns at most 45 degrees a second: disc and leaf turn together, so measure the sum. The eyes never in or behind a petal, a rope or a neighbour. The moth passes over the head and never through the picture. The round cross is there all the time, and brings the child back within a second to the same moment. Calm: views with a veil; the train starts without a dive. A film of each.
 
 ### FR The free island
 **Needs.** D1, H1. **Files.** `src/app/islands.js`, its part of H1's screen.
-**Build.** A second island for each park, without cart or bench, every area that exists open from the start (the clouds over later areas stay, with their giants asleep, as `newState('free')` has it); balloons off until they are turned on; changing between the two. **Done when.** Forty rides, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
+**Build.** A second island for each park, without cart or bench, every area that exists open from the start (the clouds over later areas stay, with their giants asleep, as `newState('free')` has it); balloons off until they are turned on; changing between the two. **Done when.** Forty rides, three trains, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
 
 ### GU Three regular guests
 **Needs.** D1, BH. **Files.** `src/core/wishes/`, `src/core/day/guests.js`, `src/app/guests.js`, `src/ui/guest/`, what they wear in `art/models/animals/`.
@@ -429,9 +457,9 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Build.** Three to five icons for the owner to choose from, with Pip, on a ground that no other Pip game has (taken: `#173f45 #8fd0c2 #353c82 #1d6f91 #c6e9fb #ffc53d`). The name in the letters of the series with something of its own. The tool from Burrow. **Done when.** The owner chose. Readable at 40 px and in grey. Everything made by one command.
 
 ### D2 The first week
-**Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, T2, V2. **Files.** The shared files.
-**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
-**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
+**Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
+**Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
+**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. A park saved before day 8 and one saved before there were trains both get the train. All budgets hold in a full island in version 1, with three trains on it. The moment the elephant wakes is on film.
 
 ### PC Version 1 checked
 **Needs.** D2, BR. **Files.** Everything, with small repairs.
