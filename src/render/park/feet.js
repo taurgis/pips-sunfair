@@ -32,8 +32,8 @@ export function createFeet() {
     let walk = walks.get(key);
     if (walk) return walk;
     const base = off ? movingOf(round)[1] : round.from - EARLY;
-    const [x, y, height, , on] = rider(look, seat, round, base, nth, calm);
-    walk = { base, sum: new Float32Array(Math.ceil((round.to + LATE - base) / STEP) + 1), upto: 0, x, y, height, on };
+    const at = rider(look, seat, round, base, nth, calm);
+    walk = { base, sum: new Float32Array(Math.ceil((round.to + LATE - base) / STEP) + 1), upto: 0, x: at[0], y: at[1], height: at[2], on: at[4] };
     walks.set(key, walk);
     return walk;
   }
@@ -42,7 +42,12 @@ export function createFeet() {
   function measure(walk, last, look, seat, round, nth, calm) {
     while (walk.upto < last) {
       const k = ++walk.upto;
-      const [x, y, height, , on] = rider(look, seat, round, walk.base + k * STEP, nth, calm);
+      // By number, not taken apart into names: that would make something new for every sample.
+      const at = rider(look, seat, round, walk.base + k * STEP, nth, calm);
+      const x = at[0];
+      const y = at[1];
+      const height = at[2];
+      const on = at[4];
       walk.sum[k] = walk.sum[k - 1] + (on || walk.on ? Math.hypot(x - walk.x, y - walk.y, height - walk.height) : 0);
       walk.x = x;
       walk.y = y;

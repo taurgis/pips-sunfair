@@ -77,6 +77,9 @@ export function createParkView(painter, { sound } = {}) {
   const hit = createHit(painter, seen, trains);
   const where = /** @type {import('../../contracts.js').Whereabouts} */ ({});
   const camera = { x: 32, y: 40, zoom: 0.5 };
+  // What the sky is given each frame: the same two objects, filled anew.
+  const seenNow = { x: 0, y: 0, zoom: 1, width: 0, height: 0 };
+  const more = { sparks: /** @type {Float32Array|undefined} */ (undefined), glows: /** @type {Float32Array|undefined} */ (undefined) };
   const size = { width: 0, height: 0, ratio: 0 };
   let ghost = /** @type {any} */ (null);
   let calmNow = false;
@@ -222,7 +225,12 @@ export function createParkView(painter, { sound } = {}) {
       // A giant who is getting up is not also in her ride.
       rides.put(t, calm, undefined, giants.waking());
       if (plan) trains.put(plan, t, seconds, calm);
-      sky.frame(plan, t, seconds, calm, { ...camera, width: size.width, height: size.height });
+      seenNow.x = camera.x;
+      seenNow.y = camera.y;
+      seenNow.zoom = camera.zoom;
+      seenNow.width = size.width;
+      seenNow.height = size.height;
+      sky.frame(plan, t, seconds, calm, seenNow);
       crowd.put(t, rider, sky.raining, calm);
       sky.finish(land.lamps());
       rides.flush();
@@ -231,7 +239,9 @@ export function createParkView(painter, { sound } = {}) {
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
-      const air = sky.extra({ sparks: dust.specks(seconds, calm, own.sparks), glows: both(own.glows, trains.glows(rides.glows())) });
+      more.sparks = dust.specks(seconds, calm, own.sparks);
+      more.glows = both(own.glows, trains.glows(rides.glows()));
+      const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
     },
     ghost(what) {

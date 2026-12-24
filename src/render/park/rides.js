@@ -40,6 +40,8 @@ export function createRideDrawing(painter, models) {
   const shows = new Map();
   /** ride id → what is known of that ride, and its live parts of this frame */
   const stands = new Map();
+  /** The same in a list, which a frame goes through without making anything new. */
+  let standing = [];
   /** Where a rider is, for the crowd: see `rider`. */
   const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
@@ -89,6 +91,7 @@ export function createRideDrawing(painter, models) {
         list: [], count: 0, map: [],
       });
     }
+    standing = [...stands.values()];
   }
 
   /** The next free part in the list of a ride; the list and its parts are used again in every frame. */
@@ -174,7 +177,8 @@ export function createRideDrawing(painter, models) {
      */
     put(t, calm, picked, away) {
       count = 0;
-      for (const stand of stands.values()) {
+      for (let n = 0; n < standing.length; n++) {
+        const stand = standing[n];
         const { ride, spec } = stand;
         stand.count = 0;
         if (t < stand.from || t >= stand.to || ride.kind === away) continue;
@@ -203,7 +207,8 @@ export function createRideDrawing(painter, models) {
     },
     /** Sends what was gathered of each ride. Call it after everybody who rides has had `rider`. */
     flush() {
-      for (const stand of stands.values()) {
+      for (let n = 0; n < standing.length; n++) {
+        const stand = standing[n];
         if (stand.count) painter.live?.(stand.x, stand.y, stand.how, stand.paint, stand.list, stand.count);
       }
     },
@@ -242,6 +247,7 @@ export function createRideDrawing(painter, models) {
     forget() {
       shows.clear();
       stands.clear();
+      standing = [];
     },
   };
 }
