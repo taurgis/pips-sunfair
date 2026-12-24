@@ -8,6 +8,7 @@ import { pack, planDay } from '../../../src/core/day/index.js';
 import { makePark } from '../../../tools/clip/parks.mjs';
 import { rig } from '../../../src/shared/elephant/rig.js';
 import { asleep, sleeping, waking, WAKING } from '../../../src/shared/elephant/wake.js';
+import { createGiants } from '../../../src/render/giants/index.js';
 import { SLIDE, TOWER, elephant, movesOf } from '../../../src/render/rides/elephant.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import RIDE from '../../../src/shared/catalog/rides/elephant.js';
@@ -176,6 +177,56 @@ test('her parts on the ride move smoothly, and her trunk goes up once a round', 
     lifted = Math.max(lifted, now.find((p) => p.name === 'trunk7').y);
   }
   assert.ok(lifted > 3.5, `the tip of her trunk gets to ${lifted.toFixed(1)}`);
+});
+
+test('in the morning, while the day stands still, her eyes are open', () => {
+  const eyes = elephant.parts(-1, 0, false, 0).filter((p) => p.live && p.frame.startsWith('eyes')).map((p) => p.frame);
+  assert.deepEqual(eyes, ['eyesOpen']);
+});
+
+/** What `giants` puts in the picture, over looks at parks: `look` says whether it named her ride and whether she was drawn. */
+function watched() {
+  let now = 0;
+  let drawn = 0;
+  const painter = /** @type {any} */ ({ live: () => { drawn++; }, load: () => {} });
+  const giants = createGiants(painter, { clock: () => now });
+  return {
+    look(input, at) {
+      now = at;
+      const away = giants.waking() === 'elephant';
+      const had = drawn;
+      giants.put(/** @type {any} */ ({ input: { deeds: [], ...input } }), 0);
+      return { away, drawn: drawn > had, wakes: giants.waking() === 'elephant' };
+    },
+  };
+}
+const shut = { island: 'home', day: 6, open: ['meadow'], rides: [{ id: 1, kind: 'carousel' }] };
+const opened = { island: 'home', day: 7, open: ['meadow', 'garden'], rides: [{ id: 1, kind: 'carousel' }, { id: 2, kind: 'elephant' }] };
+
+test('from asleep to her ride she is in every frame, and never twice', () => {
+  const park = watched();
+  park.look(shut, 0);
+  /* The first frame of the open garden: her ride is left out while she is drawn lying down. */
+  assert.deepEqual(park.look(opened, 1), { away: true, drawn: true, wakes: true });
+  for (let at = 1 + WAKING - 0.1; at < 1 + WAKING + 0.2; at += 0.016) {
+    const frame = park.look(opened, at);
+    assert.equal(frame.drawn, frame.away, `at ${at.toFixed(2)} s her ride is ${frame.away ? '' : 'not '}left out and she is ${frame.drawn ? '' : 'not '}drawn`);
+  }
+  assert.equal(park.look(opened, 2 + WAKING).away, false);
+});
+
+test('she wakes the morning after a ride was taken away, too', () => {
+  const park = watched();
+  park.look({ ...shut, rides: [...shut.rides, { id: 3, kind: 'teacups', until: 400 }] }, 0);
+  assert.equal(park.look(opened, 1).wakes, true);
+});
+
+test('another park with an open garden does not wake her', () => {
+  for (const other of [{ ...opened, island: 'free', day: 1 }, { ...opened, day: 12 }, { ...opened, rides: [{ id: 5, kind: 'teacups' }] }]) {
+    const park = watched();
+    park.look(shut, 0);
+    assert.equal(park.look(other, 1).wakes, false, JSON.stringify(other));
+  }
 });
 
 test('a day with her trick is planned, the same every time', () => {

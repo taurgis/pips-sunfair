@@ -37,17 +37,27 @@ slide stay clear of her while she sways.
 
 ## Not checked
 
-No real phone or iPad, no WebKit. In the running park she was looked at on the free island, where the garden is open from
-the start (Chromium, graphics in software, 1024x768): the line outside her fence, the riders in the basket, the trunk and
-the water, the slide and the walk under her chin. She has not been seen waking there, which needs an evening that opens the
-garden. The films of the painter come from a page of their own, which draws the riders as the park does but is not the park.
-Her sounds were not heard. `npm run clip` does not measure anything yet, so who passes whom is measured only by the test of
-her ride, not against the rest of a park. From the fixed view her head and ears hide some of the front seats.
+No real phone or iPad, no WebKit, no 375x667 in the running park. Her sounds were not heard. `npm run clip` does not measure
+anything yet, so who passes whom is measured only by the test of her ride, not against the rest of a park. From the fixed view
+her head and ears hide some of the front seats. The tower, stairs and fence are one still picture and are there all at once
+when she stands.
+
+## Seen in the running park
+
+Chromium with graphics in software, 1024x768. On the free island, where the garden is open from the start: the line outside
+her fence, the riders in the basket, the trunk and the water, the slide and the walk under her chin. On the island of the
+game, from a saved park with enough hearts: the cloud that blows away in the evening, her waking the next morning and the
+ride that then stands. That showed three faults, all mended and held by tests: she stood with her eyes shut while the
+morning stood still (tick 0 fell in a blink), she was gone for a frame when the waking ended (and there twice in its first),
+and she woke again on going from an island where she sleeps to one where the garden is open.
 
 ## Changes needed in files of others
 
 - **BD, U1 or FI:** choose the hour of a giant's trick, so that `deeds` of the day is filled
   (`{ kind: 'elephant', x, y, at }`).
+- **Whoever wires the new distance in a line into rides (DY):** it does not apply at rides yet. `shared/catalog/yard.js` still
+  has `GAP = 34` and `ROW = 30`, while at the stalls who waits stands 0.39 back. Her line follows from `yard()`: at 39 her
+  yard would hold 33 places, more than a round and a half.
 - **BD:** `tests/core/park/random.test.js` allows 8 ms for can and ask. Here it takes 7.4 to 8.5, with and without this
   package, so it fails now and then on a developer's machine.
 

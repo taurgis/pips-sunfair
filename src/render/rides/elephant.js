@@ -148,7 +148,8 @@ function posture(k, calm, t, long = 20) {
     breath: 0.3 + 0.4 * (0.5 - 0.5 * Math.cos((t * TAU) / 8)),
     flapLeft: flap(0),
     flapRight: flap(11),
-    lid: t % 17 < 0.5 ? 1 : 0,
+    /* A blink, at the end of its time: the day stands still at tick 0 in the morning, and her eyes are open then. */
+    lid: t % 17 >= 16.5 ? 1 : 0,
     look: 0.22,
     droop: -0.1 * lifted,
     swish: Math.sin((t * TAU) / 11) * (calm ? 0.3 : 1),

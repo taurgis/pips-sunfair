@@ -8,7 +8,7 @@ import { RIDES } from '../../shared/catalog/index.js';
 import { GIANTS } from '../../shared/catalog/land.js';
 import { allShown, deedAt, setDeeds } from '../../shared/elephant/park.js';
 import { rig } from '../../shared/elephant/rig.js';
-import { sleeping, waking } from '../../shared/elephant/wake.js';
+import { WAKING, sleeping, waking } from '../../shared/elephant/wake.js';
 
 /** When in her waking each sound of hers is heard, in seconds. */
 const SOUNDS = /** @type {[number, string][]} */ ([[4.6, 'yawn'], [14.6, 'trumpet']]);
@@ -17,12 +17,24 @@ const lair = GIANTS.find((giant) => giant.kind === 'elephant');
 const PLACE = [lair.x + RIDES.elephant.cx, lair.y + RIDES.elephant.cy];
 
 /**
+ * Is this the park of the last look, gone on: the same kind of island, a day on at most, and every ride that was not
+ * taken away still there? A garden that is open in it opened while we looked. Another park that has it open did not.
+ * @param {import('../../contracts.js').DayInput} was @param {import('../../contracts.js').DayInput} now
+ */
+function goesOn(was, now) {
+  return was.island === now.island && (now.day === was.day || now.day === was.day + 1)
+    && was.rides.every((ride) => ride.until !== undefined || now.rides.some((other) => other.id === ride.id && other.kind === ride.kind));
+}
+
+/**
  * @param {import('../../contracts.js').Painter} painter
  * @param {{ sound?: (name: string) => void, clock?: () => number }} [own] `sound` plays an effect; `clock` in seconds.
  */
 export function createGiants(painter, { sound = () => {}, clock = () => performance.now() / 1000 } = {}) {
   /** Was her area closed at the last look? null before the first. */
   let closed = null;
+  /** What the day of the last look was planned from. */
+  let before = null;
   /** Since when she wakes, and how many of her sounds were heard. */
   let rising = null;
   let loaded = false;
@@ -49,18 +61,18 @@ export function createGiants(painter, { sound = () => {}, clock = () => performa
     }
     if (!rising) return;
     const since = now - rising.from;
-    const posture = waking(since, calm);
-    if (!posture) {
-      rising = null;
-      return;
-    }
     while (rising.heard < SOUNDS.length && since >= SOUNDS[rising.heard][0]) sound(SOUNDS[rising.heard++][1]);
-    draw(posture, how);
+    /* The park view has asked `waking` before this: the frame that ends it still shows her, or she would be gone. */
+    draw(waking(Math.min(since, WAKING - 0.001), calm), how);
+    if (since >= WAKING) rising = null;
   }
 
   return {
-    /** The kind that wakes now, or null: the park view leaves its ride out until she stands. */
-    waking: () => (rising && painter.live ? 'elephant' : null),
+    /**
+     * The kind whose ride the park view leaves out, or null: she sleeps (and has none) or wakes. Named while she still
+     * sleeps, so that in the frame in which her area opens she is not there twice.
+     */
+    waking: () => ((closed || rising) && painter.live ? 'elephant' : null),
     /**
      * In every frame.
      * @param {import('../../contracts.js').DayPlan} plan @param {number} t
@@ -75,14 +87,16 @@ export function createGiants(painter, { sound = () => {}, clock = () => performa
       sprayed = trick ? trick.at : -1;
       const shut = !input.open.includes(/** @type {import('../../contracts.js').AreaName} */ (lair.area));
       /* Opened while we looked, not a park that was saved with her awake: now she wakes. */
-      if (closed && !shut) rising = { from: clock(), heard: 0 };
-      if (shut) rising = null;
+      const same = Boolean(before) && goesOn(before, input);
+      before = input;
+      if (shut || !same) rising = null;
+      if (closed && !shut && same) rising = { from: clock(), heard: 0 };
       closed = shut;
       her(how, calm);
     },
     changed() {},
     dispose() {
-      closed = rising = null;
+      closed = rising = before = null;
       setDeeds([]);
     },
   };
