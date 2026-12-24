@@ -1,7 +1,7 @@
 {
   "name": "christmas-light1",
   "set": "theme-christmas",
-  "source": "ff0ae1da370f999d",
+  "source": "73e5d346abc57a89",
   "frames": {
     "e": [{"x":0,"y":0,"w":4,"h":6,"ax":2,"ay":3},{"x":4,"y":0,"w":4,"h":4,"ax":2,"ay":2},{"x":8,"y":0,"w":1,"h":1,"ax":4,"ay":4}]
   },

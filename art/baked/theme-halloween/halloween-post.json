@@ -1,7 +1,7 @@
 {
   "name": "halloween-post",
   "set": "theme-halloween",
-  "source": "7fa03382023e8cb5",
+  "source": "2d4f824e964e2da3",
   "frames": {
     "e": [{"x":0,"y":0,"w":13,"h":65,"ax":7,"ay":63},{"x":13,"y":0,"w":7,"h":34,"ax":4,"ay":32},{"x":20,"y":0,"w":2,"h":15,"ax":1,"ay":15}]
   },

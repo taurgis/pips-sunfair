@@ -1,7 +1,7 @@
 {
   "name": "topiary",
   "set": "common",
-  "source": "8eb5564e3d9cf669",
+  "source": "a1a0afd4133e626b",
   "frames": {
     "e": [{"x":0,"y":0,"w":32,"h":64,"ax":15,"ay":59},{"x":32,"y":0,"w":17,"h":33,"ax":8,"ay":30},{"x":49,"y":0,"w":7,"h":15,"ax":3,"ay":14}]
   },

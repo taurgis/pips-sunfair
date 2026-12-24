@@ -1,7 +1,7 @@
 {
   "name": "christmas-rim",
   "set": "theme-christmas",
-  "source": "ed755143865b2f90",
+  "source": "48130a4553cf0f69",
   "frames": {
     "e": [{"x":0,"y":0,"w":42,"h":24,"ax":21,"ay":13},{"x":42,"y":0,"w":22,"h":13,"ax":11,"ay":7},{"x":64,"y":0,"w":10,"h":6,"ax":5,"ay":3}]
   },

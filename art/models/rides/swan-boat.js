@@ -256,7 +256,7 @@ export const swan = () => group(
 const boat = {
   name: 'swan-boat',
   set: 'garden',
-  ride: { big: 0.9, keep: 150 },
+  ride: { big: 0.9, keep: 150, cap: [700] },
   live: true,
   outline: false,
   frames: {},

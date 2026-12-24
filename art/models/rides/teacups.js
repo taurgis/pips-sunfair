@@ -232,7 +232,7 @@ const lid = () => group(mesh([
 
 export default [
   { name: 'teacups', set: 'meadow', casts: true, ride: { big: 1.5 }, frames: { e: still }, shapes: { e: plain } },
-  { name: 'teacups-cup', set: 'meadow', outline: false, live: true, ride: { big: 1, keep: 110 }, frames: {}, shapes: cups },
+  { name: 'teacups-cup', set: 'meadow', outline: false, live: true, ride: { big: 1, keep: 110, cap: [500, 180, 80] }, frames: {}, shapes: cups },
   { name: 'teacups-door', set: 'meadow', outline: false, live: true, frames: {}, shapes: doors },
   { name: 'teacups-floor', set: 'meadow', outline: false, live: true, frames: {}, shapes: { e: pattern } },
   { name: 'teacups-lid', set: 'meadow', outline: false, live: true, frames: {}, shapes: { e: lid } },

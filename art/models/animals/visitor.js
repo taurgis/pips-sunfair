@@ -43,5 +43,5 @@ export function visitor(animal) {
     }
   });
   // six kinds with eighteen shapes each are loaded for a ride: each a little coarser than a thing
-  return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.75 } };
+  return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.75, cap: [600] } };
 }

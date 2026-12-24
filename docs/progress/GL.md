@@ -91,3 +91,23 @@ PK's way of measuring (420 visitors, 1024x768, six times slower, software graphi
 
 Bringing a picture to the graphics chip in pieces from an `ImageBitmap`: several times cheaper than from an image, and no
 long step on an old iPad. It matters for a game that uploads large pictures.
+
+## Triangles of live rides in the fullest island
+
+FR's park (`version1` in `tests/app/full-island.js`), counted in the game at twelve places and two times of day, the worst frame.
+In triangles sent for the rides, without their shadows:
+
+| Screen and zoom | Before | After |
+| --- | --- | --- |
+| 1024x768, close (1.6 / 1 / 0.75) | 99,000 / 171,000 / 226,000 | 54,000 / 103,000 / 146,000 |
+| 1024x768, middle (0.5) and far (0.2) | 115,000 and 64,000 | 110,000 and 57,000 |
+| 375x667, close (1.6 / 1 / 0.75) | 61,000 / 119,000 / 132,000 | 29,000 / 47,000 / 76,000 |
+| 375x667, middle (0.5) and far (0.2) | 86,000 and 62,000 | 72,000 and 56,000 |
+
+- **Outside the screen** nothing is sent any more, neither a part nor its shadow (`render/gl/live-cull.js`). Not a pixel differs.
+- **Riders** have 600 triangles close by instead of 1,050. The teacup, the swan boat and the giraffe's head are lighter, and the carousel's horses and pole
+  only at the smallest size. Compared picture by picture: single pixels differ.
+- **45,000 is not met**, and cannot be with this many rides: one size coarser everywhere gives 87,000 on the tablet and is already to be seen, the coarsest
+  about 57,000 and takes feet, ears and rods away.
+- Not tried: blocks of 16 instead of 32 (padding is 3 to 11 %), and drawing the live picture less often.
+- Not measured on an iPad.

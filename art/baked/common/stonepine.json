@@ -1,7 +1,7 @@
 {
   "name": "stonepine",
   "set": "common",
-  "source": "bd43fb2869ab8e55",
+  "source": "fac02dc7dae8f7ff",
   "frames": {
     "e": [{"x":0,"y":0,"w":82,"h":112,"ax":38,"ay":107},{"x":82,"y":0,"w":42,"h":57,"ax":19,"ay":54},{"x":401,"y":0,"w":20,"h":27,"ax":9,"ay":26}]
   },

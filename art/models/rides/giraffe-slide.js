@@ -25,7 +25,7 @@ const leaf = () => mesh([
 export default [
   { name: 'giraffe-slide', set: 'garden', casts: true, ride: { big: 6 }, frames: { e: whole, bare }, shapes: { e: bare } },
   {
-    name: 'giraffe-slide-head', set: 'garden', live: true, outline: false, ride: { big: 2, keep: 600 }, frames: {},
+    name: 'giraffe-slide-head', set: 'garden', live: true, outline: false, ride: { big: 2, keep: 600, cap: [1300, 500] }, frames: {},
     shapes: {
       e: () => headTurned(0),
       shut: () => headTurned(0, { shut: true }),

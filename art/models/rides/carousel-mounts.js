@@ -193,16 +193,17 @@ function pole() {
 }
 
 /**
- * What moves is drawn live from its shape. Each is made within `keep` triangles, so that nothing is thinned out: a
- * running ride with its riders stays within its triangles (docs/architecture.md).
+ * What moves is drawn live from its shape. Each is made within `keep` triangles, so that nothing is thinned out close
+ * by, and within `far` at the smallest size, a quarter as many pixels each way: a running ride with its riders stays
+ * within its triangles (docs/architecture.md).
  */
-const live = (name, big, keep, make) => ({
-  name, set: 'meadow', live: true, outline: false, ride: { big, keep }, frames: {}, shapes: { e: () => group(make()) },
+const live = (name, big, keep, far, make) => ({
+  name, set: 'meadow', live: true, outline: false, ride: { big, keep, cap: [0, 0, far] }, frames: {}, shapes: { e: () => group(make()) },
 });
 
 export default [
-  live('carousel-horse', 0.16, 224, () => horse('#ffffff', '#c98f5a', role('car1'))),
-  live('carousel-horse-cream', 0.16, 224, () => horse('#ffdca8', '#8a5a34', role('roof1'))),
-  live('carousel-chariot', 0.16, 224, chariot),
-  live('carousel-pole', 0.05, 42, pole),
+  live('carousel-horse', 0.16, 224, 120, () => horse('#ffffff', '#c98f5a', role('car1'))),
+  live('carousel-horse-cream', 0.16, 224, 120, () => horse('#ffdca8', '#8a5a34', role('roof1'))),
+  live('carousel-chariot', 0.16, 224, 120, chariot),
+  live('carousel-pole', 0.05, 42, 32, pole),
 ];

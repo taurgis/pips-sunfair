@@ -28,12 +28,14 @@ export const LEAST = { live: [400, 200, 60], body: [600, 300, 90] };
 
 /**
  * How many triangles each size may have. A model says `ride: { big, keep }` when it is large (`big` times as many) or
- * when it falls apart with few (`keep` at least). `kind`: of `LEAST`, for a live part or a body.
+ * when it falls apart with few (`keep` at least), and `cap` when a size has more than its pixels can show: at most so
+ * many for each size, 0 for no bound of its own. `cap` goes before the other two. `kind`: of `LEAST`, for a live part or
+ * a body.
  */
-export function limitsOf(total, { big = 1, keep = 0 } = {}, kind = undefined) {
+export function limitsOf(total, { big = 1, keep = 0, cap = [] } = {}, kind = undefined) {
   return SIZES.map(([share, most], i) => {
     const least = Math.max(keep, 24 * big, LEAST[kind]?.[i] ?? 0);
-    return Math.round(Math.min(total, Math.max(least, Math.min(total * share, most * big))));
+    return Math.round(Math.min(total, Math.max(least, Math.min(total * share, most * big)), cap[i] || Infinity));
   });
 }
 

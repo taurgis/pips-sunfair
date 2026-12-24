@@ -1,7 +1,7 @@
 {
   "name": "halloween-foot1",
   "set": "theme-halloween",
-  "source": "ac9c1a734717dd6a",
+  "source": "c006c1217cdfc253",
   "frames": {
     "e": [{"x":0,"y":0,"w":22,"h":22,"ax":11,"ay":18},{"x":22,"y":0,"w":12,"h":12,"ax":6,"ay":9},{"x":34,"y":0,"w":5,"h":5,"ax":2,"ay":4}]
   },

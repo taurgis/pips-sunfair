@@ -1,7 +1,7 @@
 {
   "name": "christmas-giant",
   "set": "theme-christmas",
-  "source": "cd0ced3cf600bb6a",
+  "source": "d0d13badfd5a5cbb",
   "frames": {
     "e": [{"x":0,"y":0,"w":40,"h":38,"ax":19,"ay":28},{"x":40,"y":0,"w":21,"h":20,"ax":10,"ay":15},{"x":61,"y":0,"w":10,"h":9,"ax":5,"ay":7}]
   },
