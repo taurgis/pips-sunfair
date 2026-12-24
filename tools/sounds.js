@@ -63,7 +63,8 @@ const rides = new Map();
 const state = { t: 300, rain: false, sea: false, animals: false, riding: false, lift: false };
 
 function tell() {
-  const voices = [...rides.keys()].reverse().map((kind, i) => ({ kind, near: 1 - i * 0.15, side: [0, -0.7, 0.7][i % 3], playing: true }));
+  const speed = Number(byId('turn').value);
+  const voices = [...rides.keys()].reverse().map((kind, i) => ({ kind, near: 1 - i * 0.15, side: [0, -0.7, 0.7][i % 3], playing: true, speed }));
   audio.around(voices, { animals: state.animals ? { rabbit: 60, duck: 40, penguin: 30, mouse: 30 } : {}, sea: state.sea ? 1 : 0 });
   audio.day(state.t, state.rain ? 'rain' : 'plain', { rain: state.rain ? 1 : 0 });
   audio.along(state.riding ? Number(byId('speed').value) : null, { lift: state.lift });
@@ -106,6 +107,7 @@ button('along', 'Remmen', () => {
   setTimeout(tell, 600);
 });
 byId('speed').addEventListener('input', tell);
+byId('turn').addEventListener('input', tell);
 
 byId('sun').addEventListener('input', (event) => {
   audio.unlock();

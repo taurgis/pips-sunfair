@@ -7,6 +7,7 @@ import { birdsAt, cricketsAt, PARK_PLANS } from '../../src/audio/round/nature.js
 import { ALONG_PLANS } from '../../src/audio/round/along.js';
 import { createBudget, VOICE_CAP, ROUND_CAP } from '../../src/audio/budget.js';
 import { NOISES } from '../../src/audio/noises/index.js';
+import { stretch } from '../../src/audio/noises/pace.js';
 import { effectPlan, playEffect, stepLength, planLength } from '../../src/audio/effects.js';
 import { THEMES } from '../../src/audio/music/themes.js';
 import { mulberry32 } from '../../src/audio/music/theory.js';
@@ -139,11 +140,12 @@ test('stopping forgets what was planned', () => {
 
 test('every ride noise has a phrase within its length, of one voice a step, at a safe peak', () => {
   for (const [kind, noise] of Object.entries(NOISES)) {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const plan = noise.plan(mulberry32(seed));
+    for (const [seed, speed] of [1, 2, 3, 4, 5].flatMap((seed) => [0, 0.5, 1].map((speed) => [seed, speed]))) {
+      const plan = noise.plan(mulberry32(seed), speed);
+      const period = noise.paced ? noise.period * stretch(speed) : noise.period;
       assert.ok(plan.length > 0 && plan.length <= 24, kind);
       assert.ok(plan.every((step) => step.type !== 'note'), `${kind}: the notes belong to the music`);
-      assert.ok(planLength(plan) <= noise.period + 0.6, `${kind}: ${planLength(plan).toFixed(2)} s in ${noise.period}`);
+      assert.ok(planLength(plan) <= period + 0.6, `${kind}: ${planLength(plan).toFixed(2)} s in ${period}`);
       assert.ok(plan.every((step) => stepLength(step) > 0 && step.peak > 0 && step.peak <= 0.5), kind);
       const ctx = new FakeContext();
       playEffect(ctx, ctx.destination, plan, 0);
@@ -173,4 +175,19 @@ test('every short sound of the park and of a ride along has its length and a saf
       assert.ok(peak >= low && peak <= high, `${name}: ${peak.toFixed(3)}`);
     }
   }
+});
+
+test('the spoons and the slide whistle follow the speed of their ride; left out is full speed', () => {
+  const started = (kind, speed) => {
+    const { heard, run, sources } = park();
+    [heard.t, heard.voices] = [900, [{ ...ride(kind), speed }]]; // no birds, no crickets
+    run(20);
+    return sources().length;
+  };
+  for (const kind of ['teacups', 'giraffe-slide']) {
+    assert.ok(started(kind, 1) > started(kind, 0.2) * 1.3, kind);
+    assert.equal(started(kind, undefined), started(kind, 1), kind);
+  }
+  const top = (speed) => Math.max(...NOISES['giraffe-slide'].plan(mulberry32(1), speed).map((step) => step.to ?? 0));
+  assert.ok(top(1) > top(0.2));
 });

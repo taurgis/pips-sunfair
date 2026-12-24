@@ -1,6 +1,7 @@
 // The rides round the place you look at: the noise of the nearest few that turn, each from its side.
 
 import { noiseOf } from '../noises/index.js';
+import { stretch } from '../noises/pace.js';
 
 /** Only so many rides make a noise at once; the others are only in the music. */
 export const MOST_RIDES = 3;
@@ -67,8 +68,8 @@ export function createRides(ctx, destination, queue, rng) {
         channel.next ??= ctx.currentTime + 0.05 + rng() * 0.3;
         if (channel.next < ctx.currentTime - 0.5) channel.next = ctx.currentTime + 0.05;
         while (channel.next < until) {
-          queue.add(noise.plan(rng), channel.next, channel.place.input, noise.level ?? 1, voice.kind);
-          channel.next += noise.period;
+          queue.add(noise.plan(rng, voice.speed), channel.next, channel.place.input, noise.level ?? 1, voice.kind);
+          channel.next += noise.paced ? noise.period * stretch(voice.speed) : noise.period;
         }
       }
     },
