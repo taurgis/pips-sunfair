@@ -47,7 +47,7 @@ flowchart LR
 | `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody gets on |
 | `ui/play/index.js`, `ui/{home,album,settings}/index.js` | `createPlayUi`, `createHome`, `createAlbum`, `createSettings` |
 | `ui/play/coach.js` | What Pip says and where he points |
-| `input/index.js` | `createFingers(canvas, callbacks)` → `Fingers` |
+| `input/index.js` | `createFingers(canvas, callbacks, { calm })` → `Fingers` |
 | `audio/index.js` | `createAudio()` → `Audio` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Pip's Burrow |
 

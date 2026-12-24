@@ -1,30 +1,51 @@
 /**
  * Building in a real browser, at the size of a small phone and of a tablet: by touch, by mouse and by keyboard,
- * while the day runs and while a new one is being worked out. The tabs of paths and green come later in the game,
- * so the test shows their buttons itself.
+ * while the day stands and while it runs, when a new day is asked for after every step. The tabs of green, paths
+ * and coasters come later in the game, so the test shows their buttons itself, and it starts from a park in which
+ * a coaster is known already.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
-import { readPark } from '../../src/core/park/pack.js';
+import { createPark, newState, packPark, readPark } from '../../src/core/park/index.js';
+import { sanitize } from '../../src/platform/save-shape.js';
+import { exportSave } from '../../src/platform/store.js';
 
 const SIZES = [{ width: 375, height: 667, port: 4181 }, { width: 1024, height: 768, port: 4182 }];
+const KEY = 'pip-sunfair.v1';
+
+/**
+ * A save of the first day in which the coaster is known, so that its tab can be tried, and with a ride out of the
+ * way, right of the avenue, so that there is a friend for a stall.
+ */
+function save() {
+  const state = newState();
+  state.known.push('coaster');
+  const park = createPark(state);
+  assert.ok(park.ask({ do: 'ride', kind: 'carousel', x: 40, y: 44 }, 0).ok);
+  return exportSave(sanitize({ locale: 'en', islands: [{ park: packPark(park.state) }] }));
+}
 
 async function fingers(context, page) {
   const session = await context.newCDPSession(page);
   const send = (type, points) => session.send('Input.dispatchTouchEvent', {
     type, touchPoints: points.map(([x, y], id) => ({ x, y, id })),
   });
+  /** One finger along the points. */
+  const stroke = async (...points) => {
+    await send('touchStart', [points[0]]);
+    for (let p = 1; p < points.length; p++) {
+      const [from, to] = [points[p - 1], points[p]];
+      for (let i = 1; i <= 8; i++) await send('touchMove', [[from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8]]);
+    }
+    await send('touchEnd', []);
+  };
   return {
+    stroke,
     async long(at) {
       await send('touchStart', [at]);
       await page.waitForTimeout(800);
-      await send('touchEnd', []);
-    },
-    async drag(from, to) {
-      await send('touchStart', [from]);
-      for (let i = 1; i <= 8; i++) await send('touchMove', [[from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8]]);
       await send('touchEnd', []);
     },
     async pinch([x, y]) {
@@ -36,102 +57,165 @@ async function fingers(context, page) {
   };
 }
 
-for (const { width, height, port } of SIZES) {
-  test(`building by touch, mouse and keyboard at ${width}x${height}`, { timeout: 120_000 }, async () => {
-    const server = await preview({ preview: { port, strictPort: false } });
-    const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
-    try {
-      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
-      const page = await context.newPage();
-      const problems = [];
-      page.on('pageerror', (error) => problems.push(error.message));
-      page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(message.text());
-      });
-      await page.addInitScript(() => {
-        window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
-      });
-      const time = () => page.evaluate(() => window['__peek']().t);
-      const saved = () => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-sunfair.v1')).data.islands[0].park);
-      /** How many stand there now. What was taken away by day stays in the park as the past. */
-      const standing = async () => {
-        const park = readPark(await saved());
-        assert.ok(park, 'the saved park can be read back');
-        const now = (list) => list.filter((stay) => stay.until === undefined).length;
-        return { rides: now(park.rides), things: now(park.things), paths: now([...park.paths.values()]) };
-      };
-      const count = async (what, n) => {
-        for (let i = 0; i < 50 && (await standing())[what] !== n; i++) await page.waitForTimeout(100);
-        assert.equal((await standing())[what], n, what);
-      };
-      /** Opens a tab; one that the game does not show yet is shown by the test. */
-      const tab = async (name) => {
-        const button = page.locator(`[data-key="tab-${name}"]`);
-        await button.evaluate((node) => { /** @type {HTMLElement} */ (node).hidden = false; });
-        if (await button.getAttribute('aria-pressed') !== 'true') await button.tap();
-        // The click of a tap comes a moment after the finger; a tab that the game does not show yet hides again.
-        await page.waitForSelector(`[data-key="tab-${name}"][aria-pressed="true"]`, { state: 'attached' });
-      };
-      const at = (fx, fy) => /** @type {[number, number]} */ ([Math.round(width * fx), Math.round(height * fy)]);
-      const touch = await fingers(context, page);
+/** The game in a browser of this size, on the park that is played, with what the test asks of it. */
+async function play({ width, height, port }, run) {
+  const server = await preview({ preview: { port, strictPort: false } });
+  const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+  try {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+    const page = await context.newPage();
+    const problems = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    await page.addInitScript(([key, text]) => {
+      window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
+      if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
+    }, [KEY, save()]);
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.waitForSelector('#loading.is-done', { state: 'attached' });
+    await page.tap('[data-key="play"]');
+    await page.waitForFunction(() => window['__peek']().ready);
 
-      await page.goto(server.resolvedUrls.local[0]);
-      await page.waitForSelector('#loading.is-done', { state: 'attached' });
-      await page.tap('[data-key="play"]');
-      await page.waitForFunction(() => window['__peek']().ready);
+    const saved = () => page.evaluate((key) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park, KEY);
+    /** How many stand there now. What was taken away by day stays in the park as the past. */
+    const standing = async () => {
+      const park = readPark(await saved());
+      assert.ok(park, 'the saved park can be read back');
+      const now = (list) => list.filter((stay) => stay.until === undefined).length;
+      return { rides: now(park.rides), things: now(park.things), paths: now([...park.paths.values()]) };
+    };
+    const until = async (what, good, why) => {
+      for (let i = 0; i < 50 && !good((await standing())[what]); i++) await page.waitForTimeout(100);
+      const is = (await standing())[what];
+      assert.ok(good(is), `${why}: ${what} is ${is}`);
+    };
+    /** Opens a tab; one that the game does not show yet is shown by the test. */
+    const tab = async (name, how = 'tap') => {
+      const key = `[data-key="tab-${name}"]`;
+      const button = page.locator(key);
+      await button.evaluate((node) => { /** @type {HTMLElement} */ (node).hidden = false; });
+      if (await button.getAttribute('aria-pressed') !== 'true') {
+        if (how === 'press') await button.press('Enter');
+        else await button[how]();
+      }
+      // The click of a tap comes a moment after the finger; a tab that the game does not show yet hides again.
+      await page.waitForSelector(`${key}[aria-pressed="true"]`, { state: 'attached' });
+    };
+    await run({
+      page, saved, standing, until, tab,
+      at: (fx, fy) => /** @type {[number, number]} */ ([Math.round(width * fx), Math.round(height * fy)]),
+      touch: await fingers(context, page),
+      count: (what, n) => until(what, (is) => is === n, `${n} wanted`),
+    });
+    assert.deepEqual(problems, []);
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+}
 
-      // By touch.
+for (const size of SIZES) {
+  const name = `${size.width}x${size.height}`;
+
+  test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 120_000 }, async () => {
+    await play(size, async ({ page, standing, until, tab, at, touch }) => {
+      const spot = at(0.24, 0.52);
+      const line = [at(0.14, 0.5), at(0.4, 0.68)];
+      const round = [at(0.1, 0.5), at(0.25, 0.4), at(0.45, 0.5), at(0.3, 0.64), at(0.12, 0.54)];
+      const keys = async (...names) => {
+        for (const key of names) await page.keyboard.press(key);
+      };
+      // The marker comes up on the tile in the middle of the view, which follows it: from there to the same grass.
+      const toGrass = async () => {
+        const [x, y] = await page.evaluate(() => {
+          const { screenOf } = window['__peek']();
+          const [o, a, b] = [screenOf(0, 0), screenOf(1, 0), screenOf(0, 1)];
+          const [ux, uy, vx, vy] = [a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1]];
+          const [dx, dy] = [window.innerWidth / 2 - o[0], window.innerHeight / 2 - o[1]];
+          const det = ux * vy - vx * uy;
+          return [Math.floor((dx * vy - vx * dy) / det), Math.floor((ux * dy - dx * uy) / det)];
+        });
+        const walk = (by, less, more) => Array(Math.abs(by)).fill(by < 0 ? less : more);
+        await keys('ArrowDown', ...walk(26 - x, 'ArrowLeft', 'ArrowRight'), ...walk(41 - y, 'ArrowUp', 'ArrowDown'));
+      };
+      const tabs = [
+        { tab: 'rides', item: 'teacups', counts: 'rides', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
+        { tab: 'stalls', item: 'icecream', counts: 'things', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
+        { tab: 'green', item: 'tulip', counts: 'things', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
+        { tab: 'path', counts: 'paths', finger: () => touch.stroke(...line), mouse: line, keys: ['Enter', ...Array(5).fill('ArrowDown'), 'Enter'] },
+        {
+          tab: 'track', counts: 'rides', finger: () => touch.stroke(...round), mouse: round,
+          keys: ['Enter', ...Array(5).fill('ArrowLeft'), ...Array(4).fill('ArrowDown'), ...Array(5).fill('ArrowRight'), 'Enter'],
+        },
+      ];
+      const ways = {
+        async touch(row) {
+          await tab(row.tab);
+          if (row.item) await page.tap(`[data-key="item-${row.item}"]`);
+          await row.finger();
+        },
+        async mouse(row) {
+          await tab(row.tab, 'click');
+          if (row.item) await page.click(`[data-key="item-${row.item}"]`);
+          if (row.item) return page.mouse.click(...row.mouse);
+          await page.mouse.move(...row.mouse[0]);
+          await page.mouse.down();
+          for (const point of row.mouse.slice(1)) await page.mouse.move(...point, { steps: 8 });
+          await page.mouse.up();
+        },
+        async keyboard(row) {
+          // Escape before anything is chosen: the marker of the row before is gone.
+          await keys('Escape');
+          await tab(row.tab, 'press');
+          if (row.item) await page.locator(`[data-key="item-${row.item}"]`).press('Enter');
+          await toGrass();
+          await keys(...row.keys);
+        },
+      };
+      for (const [way, build] of Object.entries(ways)) {
+        // The day stands for the finger and runs for the other two: each step asks for a new day.
+        if (way === 'mouse') await page.click('[data-key="run"]');
+        for (const row of tabs) {
+          const before = (await standing())[row.counts];
+          await build(row);
+          await until(row.counts, (is) => is > before, `${row.tab} by ${way}`);
+          await page.click('[data-key="undo"]');
+          await until(row.counts, (is) => is === before, `${row.tab} by ${way}, taken back`);
+        }
+      }
+    });
+  });
+
+  test(`picking up, throwing away and zooming at ${name}`, { timeout: 120_000 }, async () => {
+    await play(size, async ({ page, saved, standing, count, tab, at, touch }) => {
       await tab('rides');
       await page.tap('[data-key="item-carousel"]');
       // Left of the avenue, so that the ride comes under the finger.
       const middle = at(0.22, 0.5);
       await page.touchscreen.tap(...middle);
-      await count('rides', 1);
+      await count('rides', 2);
 
       // A long press brings the bin; the second tap takes away, undo brings back.
       await tab('rides');
       await touch.long(middle);
       await page.tap('[data-key="bin-it"]');
-      await count('rides', 0);
-      await page.tap('[data-key="undo"]');
       await count('rides', 1);
+      await page.tap('[data-key="undo"]');
+      await count('rides', 2);
 
-      // Picked up with a tap, carried elsewhere with a drag.
+      // Picked up with a tap, carried elsewhere with a drag. The tap on a button right after it is not lost.
       const before = await saved();
       await page.touchscreen.tap(...middle);
-      await touch.drag(middle, at(0.78, 0.56));
-      await page.waitForFunction((old) => JSON.parse(window.localStorage.getItem('pip-sunfair.v1')).data.islands[0].park !== old, before);
-      await count('rides', 1);
-
-      // By mouse, while the day runs, and once more while the new day is being worked out.
-      await page.click('[data-key="run"]');
-      await tab('rides');
-      await page.click('[data-key="item-teacups"]');
-      await page.mouse.click(...at(0.2, 0.58));
-      await count('rides', 2);
+      await touch.stroke(middle, at(0.78, 0.56));
       await tab('stalls');
-      await page.click('[data-key="item-icecream"]');
-      await page.mouse.click(...at(0.68, 0.64));
-      await count('things', 1);
-      await page.waitForFunction((t) => window['__peek']().t > t, await time());
-
-      await tab('green');
-      await page.tap('[data-key="item-tulip"]');
-      await page.touchscreen.tap(...at(0.34, 0.45));
-      await page.touchscreen.tap(...at(0.6, 0.47));
-      await count('things', 3);
-
-      const paved = (await standing()).paths;
-      await tab('path');
-      await touch.drag(at(0.5, 0.56), at(0.5, 0.68));
-      await page.waitForTimeout(300);
-      assert.ok((await standing()).paths > paved, 'the finger laid a path');
+      await page.waitForFunction(([key, old]) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park !== old, [KEY, before]);
+      await count('rides', 2);
 
       // By keyboard: choose, walk, put down, throw away.
-      await page.focus('[data-key="tab-rides"]');
-      await page.keyboard.press('Enter');
-      await page.focus('[data-key="item-caterpillar-train"]');
-      await page.keyboard.press('Enter');
+      await tab('rides', 'press');
+      await page.locator('[data-key="item-caterpillar-train"]').press('Enter');
       // Down and then left, to open grass beside the avenue.
       for (const key of ['ArrowDown', 'ArrowDown', ...Array(6).fill('ArrowLeft')]) await page.keyboard.press(key);
       assert.equal(await page.locator('.mark-cursor').count(), 1);
@@ -148,10 +232,6 @@ for (const { width, height, port } of SIZES) {
       const planted = (await standing()).things;
       await touch.pinch(at(0.5, 0.5));
       assert.equal((await standing()).things, planted, 'a pinch puts nothing down');
-      assert.deepEqual(problems, []);
-    } finally {
-      await browser.close();
-      await server.close();
-    }
+    });
   });
 }
