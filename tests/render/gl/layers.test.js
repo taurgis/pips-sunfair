@@ -22,6 +22,14 @@ test('a model with a baked shadow, a floor and a lamp brings all of them', () =>
   assert.deepEqual(got.glow[0].slice(0, 4), [4.5, 1, 5.25, 2]);
 });
 
+test('a lamp glows on the ground and lights what stands near it, upright, but not through a ghost', () => {
+  const [ground, upright] = added(0).glow;
+  assert.equal(ground[5], 0, 'the glow on the ground lies flat');
+  assert.deepEqual(upright.slice(0, 4), [4.5, 0.5, 5.25, 2]);
+  assert.equal(upright[5], 2, 'as high as it is wide');
+  assert.equal(added(HOW.sheer).glow.length, 1);
+});
+
 test('without a shadow and seen through there is no baked shadow', () => {
   assert.equal(added(HOW.noShadow).cast.length, 0);
   assert.equal(added(HOW.sheer).cast.length, 0);

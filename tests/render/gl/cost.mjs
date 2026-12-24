@@ -104,6 +104,32 @@ try {
     console.log(`six times slower, zoom 0.5, t ${at}, ${rides} rides live: ${got.calls} drawings, middle ${got.middle.toFixed(2)} ms, `
       + `95 of 100 under ${got.most.toFixed(2)} ms, ${(got.bytes / MB).toFixed(1)} MB`);
   }
+  // Thirty stalls in view in the evening, each with one lamp, which also lights what stands near it.
+  for (const stalls of [0, 30]) {
+    const got = await page.evaluate(async (count) => {
+      const { painter } = window['park'];
+      const light = window['park'].light(1160);
+      const id = painter.id('lamp', 'e');
+      const spent = [];
+      let calls = 0;
+      for (let frame = 0; frame < 90; frame++) {
+        await new Promise((next) => window.requestAnimationFrame(next));
+        const from = performance.now();
+        for (let n = 0; n < count; n++) {
+          const across = ((n % 6) - 2.5) * 6;
+          const down = (Math.floor(n / 6) - 2) * 7;
+          painter.put(id, 32 + (down + across) / 2, 0, 34 + (down - across) / 2, 0, 0, 0);
+        }
+        painter.frame({ x: 32, y: 34, zoom: 0.5 }, light, frame / 30);
+        spent.push(performance.now() - from);
+        calls = painter.stats.calls;
+      }
+      const times = spent.slice(30).sort((a, b) => a - b);
+      return { calls, middle: times[times.length >> 1], most: times[Math.floor(times.length * 0.95)] };
+    }, stalls);
+    console.log(`six times slower, zoom 0.5, evening, ${stalls} stalls more: ${got.calls} drawings, `
+      + `middle ${got.middle.toFixed(2)} ms, 95 of 100 under ${got.most.toFixed(2)} ms`);
+  }
   await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
   const same = await page.evaluate(async () => {

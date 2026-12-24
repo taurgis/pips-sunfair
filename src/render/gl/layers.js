@@ -10,6 +10,8 @@ import { HOW } from './sprite-shaders.js';
 const BLOCK = 16;
 const BLOCKS = (N / BLOCK) ** 2;
 const KINDS = ['main', 'floor', 'cast', 'glow'];
+/** How strong the warm light of a lamp on what stands near it is: that of a ride is 0.9, and much larger. */
+const WARM = 0.8;
 
 /**
  * One item into its four lists: the seven numbers of `put` from `items`, at `i`.
@@ -25,7 +27,11 @@ export function derive(into, sheets, items, i) {
   into.main.add(x, height, y, front, id, flags, paint);
   if (info.floor) into.floor.add(x, height, y, front, info.floor, how, paint);
   if (casts && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
-  for (const [dx, dy, up, radius] of info.lamps) into.glow.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
+  for (const [dx, dy, up, radius] of info.lamps) {
+    into.glow.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
+    // The same lamp lights what stands near it, upright: the friend at a stall and who is in front.
+    if (!(how & HOW.sheer)) into.glow.add(x + dx, height + up / 2, y + dy, radius, WARM, radius, 0);
+  }
 }
 
 /** The box in large pixels that holds everything of these items. */
