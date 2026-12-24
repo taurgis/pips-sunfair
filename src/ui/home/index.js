@@ -1,15 +1,24 @@
 /**
- * @file The start screen. A stand-in until package H1: the name, Play, the three islands and the way to the settings.
+ * @file The start screen: the top row of the Pip series (language, sound and settings), Pip as the sun over the
+ * island, the name, one large yellow Play that shows which island it opens, and the three islands with a face
+ * each. Behind it the island: empty at sunrise on the first visit, lit up in the evening later, or the last picture
+ * of the park when `app/` gives one.
  */
 import './home.css';
-import { registerMessages, t } from '../../i18n/index.js';
+import { getLocale, registerMessages, t } from '../../i18n/index.js';
+import { LOCALES } from '../../i18n/locale-list.js';
 import '../base/register.js';
 import { pipEmblem, wordmark } from '../base/brand.js';
+import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { createBackdrop } from './backdrop.js';
+import { freePicture, islandPicture } from './faces.js';
 import messages from './messages.js';
 
 registerMessages('home', messages);
+
+const ISLANDS = 3;
 
 /**
  * @param {HTMLElement} parent
@@ -17,49 +26,184 @@ registerMessages('home', messages);
  * @returns {import('../../contracts.js').HomeUi}
  */
 export function createHome(parent, callbacks) {
-  const root = el('main', { class: 'home', hidden: '' });
+  const backdrop = createBackdrop();
+  const content = el('div', { class: 'home-content' });
+  const root = el('main', { class: 'home' }, [backdrop.node, content]);
+  root.hidden = true;
   parent.append(root);
+  /** The sun and the room for the island, as they lie on the page now. */
+  let places = null;
+  let listening = false;
+  let waiting = 0;
 
-  const small = (key, label, drawing, onClick) => el('button', {
-    class: 'btn home-small', 'data-key': key, 'aria-label': label, title: label, onClick,
-  }, [icon(drawing, 'home')]);
+  function soundButton() {
+    const button = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
+    const sync = () => {
+      const { muted, soundChosen } = callbacks.getState();
+      button.className = `btn home-sound${soundChosen ? '' : ' is-asking'}`;
+      if (!soundChosen) {
+        button.replaceChildren(icon('soundOn', 'home'), el('span', { text: t('home.askSound') }));
+        return;
+      }
+      // A switch keeps its name; the drawing and `aria-pressed` show how it stands.
+      button.setAttribute('aria-pressed', String(!muted));
+      button.setAttribute('aria-label', t('home.soundOn'));
+      button.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'home'));
+    };
+    button.addEventListener('click', () => {
+      const { muted, soundChosen } = callbacks.getState();
+      // A tap on the question is a yes. The click is heard as a hello.
+      const silent = soundChosen ? !muted : false;
+      callbacks.onSound(silent);
+      if (!silent) callbacks.onSfx('button');
+      sync();
+    });
+    sync();
+    return button;
+  }
+
+  function topRow() {
+    // The language in its own name, so that it is found by someone who reads no other.
+    const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
+    return el('div', { class: 'home-top' }, [
+      el('button', {
+        class: 'btn home-lang', 'data-key': 'language', 'aria-label': `${t('home.language')}: ${language}`,
+        onClick: () => callbacks.onLanguage(),
+      }, [icon('globe', 'home'), el('span', { class: 'home-lang-name', text: language })]),
+      el('div', { class: 'home-tools' }, [
+        soundButton(),
+        el('button', {
+          class: 'btn home-settings', 'data-key': 'settings', 'aria-label': t('home.settings'), onClick: () => callbacks.onSettings(),
+        }, [icon('settings', 'home')]),
+      ]),
+    ]);
+  }
+
+  /** @param {number} n @param {boolean} taken @param {boolean} last it is the one that Play opens */
+  function islandButton(n, taken, last) {
+    return el('button', {
+      class: `btn home-island${last ? ' is-last' : ''}`, 'data-key': `island-${n + 1}`,
+      'aria-label': t(taken ? 'home.island' : 'home.islandNew', { n: n + 1 }),
+      ...(last ? { 'aria-current': 'true' } : {}),
+      onClick: () => callbacks.onPlay(n, false),
+    }, [
+      islandPicture(n),
+      el('span', { class: 'home-island-name', text: t('home.island', { n: n + 1 }) }),
+      ...(taken ? [] : [el('small', { class: 'home-new', text: t('home.empty') })]),
+    ]);
+  }
 
   function draw() {
-    const state = callbacks.getState();
-    const sound = state.muted ? 'home.soundOff' : 'home.soundOn';
-    root.replaceChildren(
-      el('div', { class: 'home-corner' }, [
-        small('sound', t(sound), state.muted ? 'soundOff' : 'soundOn', () => callbacks.onSound(!state.muted)),
-        small('language', t('home.language'), 'globe', () => callbacks.onLanguage()),
-        small('settings', t('home.settings'), 'settings', () => callbacks.onSettings()),
+    const { islands, last, updateReady } = callbacks.getState();
+    const play = el('button', { class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => callbacks.onPlay(last, false) }, [
+      icon('play', 'home'),
+      el('span', { class: 'home-play-text' }, [
+        el('span', { text: t('home.play') }),
+        el('span', { class: 'home-play-island', text: t('home.island', { n: last + 1 }) }),
       ]),
-      pipEmblem(),
-      el('h1', {}, [wordmark()]),
-      el('button', { class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => callbacks.onPlay(state.last, false) }, [
-        icon('play', 'home'), el('span', { text: t('home.play') }),
-      ]),
-      el('div', { class: 'home-islands' }, state.islands.map((taken, n) => el('button', {
-        class: 'btn', 'data-key': `island-${n + 1}`, onClick: () => callbacks.onPlay(n, false),
-      }, [el('span', { text: t('home.island', { n: n + 1 }) }), ...(taken ? [] : [el('small', { text: t('home.empty') })])]))),
-      ...(state.islands[state.last] ? [el('button', {
-        class: 'btn btn--small', 'data-key': 'free', onClick: () => callbacks.onPlay(state.last, true),
-      }, [el('span', { text: t('home.free') })])] : []),
-      ...(state.updateReady ? [el('button', { class: 'btn btn--small', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
-        el('span', { text: t('home.update') }),
+      islandPicture(last),
+    ]);
+    const sun = el('button', {
+      class: 'home-sun', 'data-key': 'pip', 'aria-label': t('home.pip'), onClick: () => callbacks.onSfx('heart'),
+    }, [pipEmblem()]);
+    const room = el('div', { class: 'home-room' });
+    // The free island of the island that Play opens, beside it.
+    const free = islands[last] ? el('button', { class: 'btn home-free', 'data-key': 'free', onClick: () => callbacks.onPlay(last, true) }, [
+      freePicture(), el('span', { text: t('home.free') }),
+    ]) : null;
+    const actions = [
+      el('div', { class: 'home-row' }, [play, ...(free ? [free] : [])]),
+      el('div', { class: 'home-islands' }, Array.from({ length: ISLANDS }, (_, n) => islandButton(n, Boolean(islands[n]), n === last))),
+      ...(updateReady ? [el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
+        icon('restart', 'home'), el('span', { text: t('home.update') }),
       ])] : []),
+    ];
+    content.replaceChildren(
+      topRow(), sun,
+      el('h1', { class: 'home-title', dir: 'ltr' }, [wordmark()]),
+      room,
+      el('div', { class: 'home-actions' }, actions),
     );
+    places = { sun, room };
+    return play;
+  }
+
+  /** A long name is made smaller until its longest word fits. */
+  function fitName() {
+    const title = /** @type {HTMLElement|null} */ (content.querySelector('.home-title'));
+    if (!title?.scrollWidth) return;
+    title.style.fontSize = '';
+    for (let size = parseFloat(window.getComputedStyle(title).fontSize); size > 20 && title.scrollWidth > title.clientWidth; size -= 2) {
+      title.style.fontSize = `${size - 2}px`;
+    }
+  }
+
+  function paint() {
+    if (root.hidden || !places?.room.getBoundingClientRect) return;
+    fitName();
+    const { islands, last } = callbacks.getState();
+    backdrop.paint({
+      mood: islands[last] ? 'evening' : 'sunrise',
+      width: root.clientWidth, height: root.clientHeight, ratio: window.devicePixelRatio || 1,
+      room: places.room.getBoundingClientRect(), sun: places.sun.getBoundingClientRect(),
+    });
+  }
+
+  function listen(on) {
+    if (on === listening || !window.addEventListener) return;
+    listening = on;
+    window[on ? 'addEventListener' : 'removeEventListener']('resize', paint);
+  }
+
+  function stopWaiting() {
+    window.clearTimeout?.(waiting);
+    window.cancelAnimationFrame?.(waiting);
+  }
+
+  /** Paint once the screen has been shown: the buttons come first, and the page is laid out by then. */
+  function paintSoon() {
+    if (!window.requestAnimationFrame) return;
+    stopWaiting();
+    waiting = window.requestAnimationFrame(() => {
+      waiting = window.setTimeout(paint, 0);
+    });
+  }
+
+  function live(on) {
+    backdrop.live(on);
+    root.className = `home${on ? ' is-live' : ''}`;
+  }
+
+  function lastPicture() {
+    const { islands, last } = callbacks.getState();
+    backdrop.picture((islands[last] && callbacks.picture?.(last)) || null);
   }
 
   return {
     open() {
       root.hidden = false;
-      draw();
+      const play = draw();
+      paintSoon();
+      lastPicture();
+      listen(true);
+      // The heading face may come in after the first paint and move things.
+      document.fonts?.ready.then(paintSoon);
+      // Behind a dialog the focus stays where it is.
+      if (!isDialogOpen()) play.focus({ preventScroll: true });
     },
     close() {
       root.hidden = true;
+      stopWaiting();
+      listen(false);
+      backdrop.stop();
+      // The next park is loaded: nothing of it is seen through.
+      live(false);
     },
     refresh() {
-      if (!root.hidden) draw();
+      if (root.hidden) return;
+      draw();
+      paintSoon();
     },
+    live,
   };
 }
