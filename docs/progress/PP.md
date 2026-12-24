@@ -64,6 +64,8 @@ his flag stands at 2.2. So he slips under as an animal does under a fence:
   follows from the plan and the tick (`src/render/pip/under.js`), so turning the sun back shows the same. A rail counts
   from the tick at which its coaster stands.
 - **Sitting, a bin, waving** under a rail: he stands there low instead.
+- **Beside a rail** as low as his ears, where nothing is over him, he neither sits nor waves: he stays on his four paws and
+  does not duck. His ears and paw reach further to the side than he does standing (found by TU, when other parks came up).
 
 **Measured** by `tests/render/pip/under.test.js`: the real figure and flag against the rails of four drawn coasters,
 along straight ways through the places where they are low over a path, walking, waiting, at a bin and waving. Nothing of

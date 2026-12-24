@@ -137,7 +137,7 @@ function walk(day, rails, seen) {
     day.pip(t, here);
     under.over(/** @type {any} */ (day), t, over);
     const moving = here.doing === 'walk';
-    pose(here, { t: 500 + t, seconds: t, calm: false, moving, ghost: null, near: over.near, wide: over.wide }, out);
+    pose(here, { t: 500 + t, seconds: t, calm: false, moving, ghost: null, near: over.near, wide: over.wide, beside: over.beside }, out);
     seen.add(out.kind);
     const found = touches(rails, everything(here, over, out, flag, floor));
     if (found) return { t, kind: out.kind, way: out.way, ...found };
@@ -178,6 +178,23 @@ test('walking, standing, at a bin and waving under the rails, nothing of him or 
   }
   assert.ok(walks >= 12, `${walks} walks under a rail`);
   for (const kind of ['walk', 'half', 'low', 'sit']) assert.ok(seen.has(kind), kind);
+});
+
+test('beside a low rail he neither sits nor waves, and does not duck', () => {
+  // A rail at the height of his ears, straight, 0.44 of a tile to the side of his paw and nowhere over him.
+  const points = [];
+  for (let i = 0; i < 6; i++) points.push((30 + i) * 16, Math.round(54.69 * 16), Math.round(1.63 * 16));
+  const rails = Array.from({ length: 41 }, (_, i) => [31 + i / 16, 54.69, 1.63 - BELOW]);
+  const under = createUnder();
+  const here = /** @type {any} */ ({ x: 32.47, y: 54.25, turn: 0, far: 0, doing: 'wave' });
+  const day = { input: { rides: [{ kind: 'coaster', track: { points }, opens: 0 }] }, pip: (_t, out) => Object.assign(out, here) };
+  const over = under.over(/** @type {any} */ (day), 500, /** @type {any} */ ({}));
+  const out = /** @type {any} */ ({});
+  for (let seconds = 0; seconds < 1.6; seconds += 0.1) {
+    pose(here, { t: 500, seconds, calm: false, moving: false, ghost: null, near: over.near, wide: over.wide, beside: over.beside }, out);
+    assert.equal(out.kind, 'walk');
+    assert.equal(touches(rails, everything(here, over, out, createFlag(), 1.1)), null);
+  }
 });
 
 test('away from rails, and before a coaster stands, he walks upright with his flag high', () => {

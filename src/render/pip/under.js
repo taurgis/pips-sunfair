@@ -12,6 +12,12 @@ const STEP = 0.15;
 /** Near a moment: he walks low. Wider: he is half way down. From and to, in ticks. */
 const NEAR = [-0.6, 0.9];
 const WIDE = [-1.1, 1.7];
+/**
+ * Sitting, pointing or waving, his ears and his paw reach out to the side: all round his place, and down the screen as far
+ * as this along x and along y, whatever way he looks. A rail so near beside him keeps him from it.
+ */
+const PAW = 0.22;
+const REACHES = RAIL_WIDE + 0.24;
 /** He is this long, from the tip of his tail to his nose, and his flag tips back this far, in tiles from his place. */
 const BODY = [-0.7, 0.75];
 const FLAG = [-0.95, 0.1];
@@ -71,8 +77,8 @@ function lowest(grid, t, ax, ay, bx, by, width) {
 
 /**
  * What hangs over him: `near` and `wide` as `pose` takes them, `top` how high the top of his flag may be, and `high` the
- * lowest rail that a tall flag would meet. `any`: there is a coaster at all.
- * @typedef {{ near: number, wide: number, top: number, high: number, any: boolean }} Over
+ * lowest rail that a tall flag would meet. `beside`: the lowest underside within reach of his sides. `any`: there is a coaster at all.
+ * @typedef {{ near: number, wide: number, beside: number, top: number, high: number, any: boolean }} Over
  */
 
 export function createUnder() {
@@ -86,7 +92,10 @@ export function createUnder() {
     const [dx, dy] = AHEAD[way];
     const { x, y } = here;
     const body = lowest(grid, t, x + dx * BODY[0], y + dy * BODY[0], x + dx * BODY[1], y + dy * BODY[1], WIDTH);
-    if (ahead >= NEAR[0] && ahead <= NEAR[1]) out.near = Math.min(out.near, body);
+    if (ahead >= NEAR[0] && ahead <= NEAR[1]) {
+      out.near = Math.min(out.near, body);
+      out.beside = Math.min(out.beside, lowest(grid, t, x, y, x + PAW, y + PAW, REACHES));
+    }
     if (ahead >= WIDE[0] && ahead <= WIDE[1]) out.wide = Math.min(out.wide, body);
     const [ax, ay, bx, by] = [x + dx * FLAG[0], y + dy * FLAG[0], x + dx * FLAG[1], y + dy * FLAG[1]];
     const [nx, ny] = BESIDE[way];
@@ -103,7 +112,7 @@ export function createUnder() {
         of = plan;
         grid = lay(plan.input?.rides ?? []);
       }
-      out.near = out.wide = out.top = out.high = Infinity;
+      out.near = out.wide = out.beside = out.top = out.high = Infinity;
       out.any = Boolean(grid);
       if (!grid || !plan.pip) return out;
       for (let k = -Math.round(REACH / STEP); k <= Math.round(REACH / STEP); k++) {

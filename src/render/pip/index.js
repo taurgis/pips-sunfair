@@ -28,7 +28,7 @@ export function createPip(painter) {
   const at = /** @type {Whereabouts} */ ({});
   const soon = /** @type {Whereabouts} */ ({});
   const still = rest();
-  const now = { t: 0, seconds: 0, calm: false, moving: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), near: 0, wide: 0 };
+  const now = { t: 0, seconds: 0, calm: false, moving: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), near: 0, wide: 0, beside: 0 };
   const under = createUnder();
   const over = /** @type {import('./under.js').Over} */ ({});
   const flag = createFlag();
@@ -96,6 +96,7 @@ export function createPip(painter) {
       const lows = over.any ? lower() : null;
       now.near = over.near;
       now.wide = over.wide;
+      now.beside = over.beside;
       pose(here, now, out);
       let chosen = out.kind === 'half' || out.kind === 'low' ? lows : ids;
       if (!chosen) {

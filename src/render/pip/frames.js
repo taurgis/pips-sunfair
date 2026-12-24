@@ -75,8 +75,8 @@ function towards(x, y, place) {
 /**
  * @param {{ x: number, y: number, turn: number, doing: string, far: number }} at where he is
  * @param {{ t: number, seconds: number, calm: boolean, moving: boolean, ghost: { x: number, y: number }|null,
- * near?: number, wide?: number }} now `t`: the moment of the day; `seconds`: of the screen. `ghost`: what is being put
- * down, at which he points. `near`, `wide`: the rails over him (under.js)
+ * near?: number, wide?: number, beside?: number }} now `t`: the moment of the day; `seconds`: of the screen. `ghost`: what is
+ * being put down, at which he points. `near`, `wide`: the rails over him, `beside`: those at his sides (under.js)
  * @param {Pose} out filled and given back
  */
 export function pose(at, now, out) {
@@ -101,6 +101,11 @@ export function pose(at, now, out) {
     if (at.y >= GATE) out.way = 1;
     // With his back to the child nobody sees him blink, and there is no picture of it.
     out.kind = out.way < 2 && seconds % BLINKS < BLINK ? 'blink' : 'sit';
+  }
+  // With a rail low at his side he stays on his four paws: he does not duck for what is beside him.
+  if (out.kind !== 'walk' && (now.beside ?? Infinity) < TALL[out.kind] + ROOM) {
+    out.kind = 'walk';
+    out.n = stepOf(at.far, STEPS);
   }
   duck(at, now.near ?? Infinity, now.wide ?? Infinity, out);
   return out;
