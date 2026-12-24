@@ -6,23 +6,27 @@
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { CORNER, FULL, PLACE, TABLE } from './glsl.js';
-import { BLOCK, WIDTH } from './shapes.js';
+import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
 
 /** Texels that the pose of one part takes: three rows of a matrix, its place in the small picture, its row of paint. */
 export const POSE = 5;
 export const POSE_WIDTH = POSE * 128;
 
-const INT = 'precision highp isampler2D;';
+const UINT = 'precision highp usampler2D;';
 
 /**
- * An instance is one block of triangles of one part. Finds the corner `a`, `b` and where it is from the middle of the ride,
- * `w`, with the three rows of the part's matrix and the texel `q` of its pose.
+ * An instance is one block of triangles of one part: the block, the pose and where the points of its shape begin. Finds the
+ * corner: its place and colour `a`, its normal and whether it is a lamp `b` (unpacked from the 12 bytes of the file), and
+ * where it is from the middle of the ride, `w`, with the three rows of the part's matrix and the texel `q` of its pose.
  */
-const CORNER_OF_PART = `${INT} layout(location=0) in vec2 aBlock; uniform isampler2D uVert; uniform sampler2D uPose;
+const CORNER_OF_PART = `${UINT} layout(location=0) in vec3 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
 void corner(out ivec4 a, out ivec4 b, out vec3 w, out vec4 X, out vec4 Y, out vec4 Z, out ivec2 q){
-  int t = (int(aBlock.x) * ${BLOCK * 3} + gl_VertexID) * 2;
-  a = texelFetch(uVert, ivec2(t % ${WIDTH}, t / ${WIDTH}), 0); b = texelFetch(uVert, ivec2(t % ${WIDTH} + 1, t / ${WIDTH}), 0);
+  int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
+  int n = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
+  uvec4 d = texelFetch(uPoints, ivec2(n % ${POINTS_WIDE}, n / ${POINTS_WIDE}), 0);
+  a = ivec4(int(d.r << 16) >> 16, int(d.r) >> 16, int(d.g << 16) >> 16, int(d.g >> 24));
+  b = ivec4(int(d.b << 24) >> 24, int(d.b << 16) >> 24, int(d.b << 8) >> 24, int(d.b >> 24));
   int k = int(aBlock.y) * ${POSE}; q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
   X = texelFetch(uPose, q, 0); Y = texelFetch(uPose, q + ivec2(1, 0), 0); Z = texelFetch(uPose, q + ivec2(2, 0), 0);
   vec4 p = vec4(vec3(a.xyz) / 2000.0, 1.0); w = vec3(dot(X, p), dot(Y, p), dot(Z, p)); }`;

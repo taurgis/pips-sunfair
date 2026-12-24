@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createShapes } from '../../../src/render/gl/shapes.js';
+import { cornersOf, createShapes, pointsOf } from '../../../src/render/gl/shapes.js';
+import { createStrip } from '../../../src/render/gl/strip.js';
 
 /** A graphics context that only takes what it is given. */
 const gl = new Proxy({}, { get: () => () => ({}) });
@@ -24,16 +25,41 @@ test('the shapes of a set that keeps them in one file are cut out of it, and the
   const all = new Uint8Array(one.byteLength * 2);
   all.set(new Uint8Array(one), one.byteLength);
   const asked = [];
-  const shapes = createShapes(gl, {
-    shape: async (model) => (asked.push(model), null),
-    file: async (name) => (asked.push(name), all.buffer),
-  });
+  const shapes = createShapes(gl, { file: async (name) => (asked.push(name), all.buffer) });
   await shapes.request('kite');
   assert.equal(shapes.find('kite', 'e'), null, 'nothing is known before the set is loaded');
   shapes.register({ file: 'sky.shapes.bin', at: { kite: [one.byteLength, one.byteLength] } });
   await shapes.request('kite');
   const found = shapes.find('kite', 'e');
   assert.equal(found.radius, 0.5);
-  assert.deepEqual(shapes.size(found, 0), { from: 0, blocks: 1, triangles: 1 });
-  assert.deepEqual(asked, ['kite', 'sky.shapes.bin']);
+  assert.deepEqual(shapes.size(found, 0), { points: 0, from: 0, blocks: 1, triangles: 1 });
+  assert.deepEqual(shapes.size(found, 1), { points: 3, from: 1, blocks: 1, triangles: 1 }, 'each size behind the one before');
+  assert.deepEqual(asked, ['sky.shapes.bin']);
+});
+
+test('a point is its 12 bytes in one texel, and corners fill whole blocks with triangles that are nothing', () => {
+  const bytes = new Uint8Array(3 + 12 + 6);
+  const view = new DataView(bytes.buffer, 3);
+  [-2000, 1000, 500].forEach((value, i) => view.setInt16(i * 2, value, true));
+  bytes.set([2, 37, 127, 0, 0x81, 1], 3 + 6);
+  [0, 0, 0].forEach((n, i) => view.setUint16(12 + i * 2, n, true));
+  const [x, y, z, rest] = pointsOf(bytes, 3, 1);
+  assert.deepEqual([(x << 16) >> 16, x >> 16, (y << 16) >> 16, y >>> 24, rest], [-2000, 1000, 500, 37, 0]);
+  assert.equal(z, 0x0181007f, 'the normal and whether it is a lamp');
+  assert.equal(cornersOf(bytes, 15, 3).length, 96);
+});
+
+test('a strip sends a piece row by row, and everything again when it grows', () => {
+  const sent = [];
+  const record = new Proxy({ texSubImage2D: (...a) => sent.push([a[2], a[3], a[4], a[5], a[9]]) }, { get: (own, name) => own[name] ?? (() => ({})) });
+  const strip = createStrip(record, { width: 8, rows: 2, format: 1, layout: 2, type: 3, numbers: 1, bytes: 2 });
+  assert.equal(strip.add(5, () => new Uint16Array(5)), 0);
+  assert.equal(strip.bytes, 8 * 2 * 2);
+  sent.length = 0;
+  assert.equal(strip.add(10, () => new Uint16Array(10)), 5);
+  assert.deepEqual(sent, [[5, 0, 3, 1, 0], [0, 1, 7, 1, 3]], 'the rest of the row, then the next');
+  sent.length = 0;
+  assert.equal(strip.add(16, () => new Uint16Array(16)), 15);
+  assert.equal(strip.bytes, 8 * 4 * 2);
+  assert.equal(sent.reduce((sum, [, , wide, high]) => sum + wide * high, 0), 31, 'all three pieces');
 });

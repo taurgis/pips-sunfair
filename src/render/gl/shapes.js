@@ -1,42 +1,47 @@
 /**
  * @file The shapes of what moves live, on the graphics chip (`ShapeHead` in contracts/picture.js). A shape is brought when
- * it is first asked for, from the one file of its set once that set was loaded; each of its sizes when it is first drawn:
- * its triangles in blocks of 32, every corner written out, so that one instanced drawing holds every part of every ride.
+ * it is first asked for, from the one file of its set once that set was loaded; each of its sizes when it is first drawn.
+ * Its points are there once, one texel each, and its triangles are the numbers of their corners, in blocks of 32, so that one
+ * instanced drawing holds every part of every ride. Nothing is kept twice: what is sent comes from the file again.
  */
-import { createTexture } from './device.js';
+import { createStrip } from './strip.js';
 
-/** Triangles in a block, and texels a block takes: three corners a triangle, two texels a corner. */
+/** Triangles in a block. */
 export const BLOCK = 32;
-const TEXELS = BLOCK * 6;
-/** Blocks in a row of the picture of corners. */
-const ACROSS = 4;
-export const WIDTH = TEXELS * ACROSS;
+/** Texels in a row of the picture of points, and of that of corners: sixteen blocks. */
+export const POINTS_WIDE = 1024;
+export const CORNERS_WIDE = BLOCK * 3 * 16;
 
-/** The corners of one size written out: x, height, y, colour, then the normal and whether it is a lamp. */
-export function expand(data, [pointsAt, , indicesAt, used]) {
-  const view = new DataView(data);
-  const rows = Math.ceil(used / 3 / BLOCK / ACROSS);
-  const out = new Int16Array(rows * WIDTH * 4);
-  for (let i = 0; i < used; i++) {
-    const at = pointsAt + view.getUint16(indicesAt + i * 2, true) * 12;
-    out.set([view.getInt16(at, true), view.getInt16(at + 2, true), view.getInt16(at + 4, true), view.getUint8(at + 7),
-      view.getInt8(at + 8), view.getInt8(at + 9), view.getInt8(at + 10), view.getUint8(at + 11)], i * 8);
+/** The points of one size as texels: the 12 bytes of the file in three of the four numbers. */
+export function pointsOf(bytes, at, count) {
+  const out = new Uint32Array(count * 4);
+  const view = new DataView(bytes.buffer, bytes.byteOffset + at, count * 12);
+  for (let i = 0; i < count; i++) {
+    for (let k = 0; k < 3; k++) out[i * 4 + k] = view.getUint32(i * 12 + k * 4, true);
   }
-  return { texels: out, rows, blocks: Math.ceil(used / 3 / BLOCK), triangles: used / 3 };
+  return out;
 }
 
-/** The head of a `.shape.bin`, and the bytes to which its offsets count. @param {ArrayBuffer} bytes */
-export function readShape(bytes) {
-  const view = new DataView(bytes);
+/** The corners of one size, three for a triangle, filled up to whole blocks: a triangle of three times point 0 is nothing. */
+export function cornersOf(bytes, at, used) {
+  const out = new Uint16Array(Math.ceil(used / 3 / BLOCK) * BLOCK * 3);
+  const view = new DataView(bytes.buffer, bytes.byteOffset + at, used * 2);
+  for (let i = 0; i < used; i++) out[i] = view.getUint16(i * 2, true);
+  return out;
+}
+
+/** The head of a `.shape.bin`, and the bytes to which its offsets count. @param {Uint8Array} file */
+export function readShape(file) {
+  const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
   if (view.getUint32(0, false) !== 0x50534831) throw new Error('not a shape');
   const length = view.getUint32(4, true);
-  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 8, length)));
-  return { head, data: bytes.slice(8 + length) };
+  const head = JSON.parse(new TextDecoder().decode(file.subarray(8, 8 + length)));
+  return { head, data: file.subarray(8 + length) };
 }
 
 /**
  * @param {WebGL2RenderingContext} gl
- * @param {{ shape(model: string): Promise<ArrayBuffer|null>, file(name: string): Promise<ArrayBuffer|null> }} source
+ * @param {{ file(name: string): Promise<ArrayBuffer|null> }} source
  */
 export function createShapes(gl, source) {
   /** model → { promise, head, data } */
@@ -46,23 +51,19 @@ export function createShapes(gl, source) {
   const whole = new Map();
   /** shape → for each size where it lies, once drawn */
   const placed = new Map();
-  let store = new Int16Array(64 * WIDTH * 4);
-  let used = 0;
-  let texture = null;
-  let height = 0;
-
-  function make() {
-    height = store.length / (WIDTH * 4);
-    texture = createTexture(gl, WIDTH, height, gl.RGBA16I);
-    if (used) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDTH, used, gl.RGBA_INTEGER, gl.SHORT, store);
-  }
+  const points = createStrip(gl, {
+    width: POINTS_WIDE, rows: 16, format: gl.RGBA32UI, layout: gl.RGBA_INTEGER, type: gl.UNSIGNED_INT, numbers: 4, bytes: 16,
+  });
+  const corners = createStrip(gl, {
+    width: CORNERS_WIDE, rows: 64, format: gl.R16UI, layout: gl.RED_INTEGER, type: gl.UNSIGNED_SHORT, numbers: 1, bytes: 2,
+  });
 
   async function bytesOf(model) {
     const found = within.get(model);
-    if (!found) return source.shape(model);
+    if (!found) return null;
     if (!whole.has(found.file)) whole.set(found.file, source.file(found.file));
     const bytes = await whole.get(found.file);
-    return bytes && bytes.slice(found.at, found.at + found.length);
+    return bytes && new Uint8Array(bytes, found.at, found.length);
   }
 
   /**
@@ -90,31 +91,6 @@ export function createShapes(gl, source) {
     return file.promise;
   }
 
-  /** Room for more rows, then the corners go to the graphics chip. */
-  function keep({ texels, rows }) {
-    const top = used;
-    let size = height;
-    while (top + rows > size) size *= 2;
-    if (size !== height) {
-      const next = new Int16Array(size * WIDTH * 4);
-      next.set(store);
-      store = next;
-    }
-    store.set(texels, top * WIDTH * 4);
-    used = top + rows;
-    if (size !== height) {
-      gl.deleteTexture(texture);
-      make();
-    } else {
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, WIDTH, rows, gl.RGBA_INTEGER, gl.SHORT, texels);
-    }
-    return top * ACROSS;
-  }
-
-  make();
-
   return {
     register,
     request,
@@ -131,25 +107,36 @@ export function createShapes(gl, source) {
       if (!entry) placed.set(about, (entry = { centre: about.centre, radius: about.radius, lods: about.lods, data: file.data, sizes: [] }));
       return entry;
     },
-    /** Where the blocks of size `lod` of a shape begin, and how many. */
+    /** Where size `lod` of a shape lies: `from` its first block and how many `blocks`, and the texel of its `points`. */
     size(entry, lod) {
       let size = entry.sizes[lod];
       if (!size) {
-        const made = expand(entry.data, entry.lods[lod]);
-        size = entry.sizes[lod] = { from: keep(made), blocks: made.blocks, triangles: made.triangles };
+        const [pointsAt, count, cornersAt, used] = entry.lods[lod];
+        const blocks = Math.ceil(used / 3 / BLOCK);
+        size = entry.sizes[lod] = {
+          points: points.add(count, () => pointsOf(entry.data, pointsAt, count)),
+          from: corners.add(blocks * BLOCK * 3, () => cornersOf(entry.data, cornersAt, used)) / (BLOCK * 3),
+          blocks,
+          triangles: used / 3,
+        };
       }
       return size;
     },
-    get texture() {
-      return texture;
+    /** The two pictures, to bind. */
+    get textures() {
+      return { points: points.texture, corners: corners.texture };
     },
     get bytes() {
-      return height * WIDTH * 8;
+      return points.bytes + corners.bytes;
     },
     /** After the graphics context came back: what was there is there again. */
-    restore: make,
+    restore() {
+      points.restore();
+      corners.restore();
+    },
     free() {
-      gl.deleteTexture(texture);
+      points.free();
+      corners.free();
     },
   };
 }

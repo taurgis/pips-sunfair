@@ -169,8 +169,9 @@ export function createLive({ gl, programs, source }) {
   /** One instance for each block of a shape at one of its sizes, into `into` from `at`; returns where it ends. */
   function instance(into, at, size, pose) {
     for (let k = 0; k < size.blocks; k++, at++) {
-      into[at * 2] = size.from + k;
-      into[at * 2 + 1] = pose;
+      into[at * 3] = size.from + k;
+      into[at * 3 + 1] = pose;
+      into[at * 3 + 2] = size.points;
     }
     return at;
   }
@@ -207,12 +208,12 @@ export function createLive({ gl, programs, source }) {
         if (!part.shape) continue;
         // Each size of picture has its size of shape; how many triangles that is, is the model's to keep (tools/bake/shapes.mjs).
         const size = shapes.size(part.shape, level);
-        blocks = room(blocks, (block + size.blocks) * 2);
+        blocks = room(blocks, (block + size.blocks) * 3);
         block = instance(blocks, block, size, pose);
         // A shadow needs only the coarsest.
         if (ride.how & HOW.noShadow) continue;
         const flatSize = shapes.size(part.shape, 2);
-        flat = room(flat, (shadow + flatSize.blocks) * 2);
+        flat = room(flat, (shadow + flatSize.blocks) * 3);
         shadow = instance(flat, shadow, flatSize, pose);
       }
       quads = room(quads, (quad + 1) * RIDE);
@@ -246,6 +247,13 @@ export function createLive({ gl, programs, source }) {
 
   let drawn = { quad: 0, shadow: 0, level: 0 };
 
+  /** The points of the shapes and the numbers of their corners, for a program that draws them. */
+  function bindShapes(u) {
+    const textures = shapes.textures;
+    binder.bindTo(u.uPoints, 0, textures.points);
+    binder.bindTo(u.uCorners, 3, textures.corners);
+  }
+
   /**
    * Draws the small picture for the camera of this frame. Leaves the framebuffer, the viewport and the depth test changed.
    * @param {{ scale: number, level: number, left: number, top: number, width: number, height: number }} out
@@ -263,9 +271,9 @@ export function createLive({ gl, programs, source }) {
     sized(width, height);
     sendPoses(filled.pose);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.triangles.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, blocks.subarray(0, filled.block * 2), gl.STREAM_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, blocks.subarray(0, filled.block * 3), gl.STREAM_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.shadows.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flat.subarray(0, filled.shadow * 2), gl.STREAM_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, flat.subarray(0, filled.shadow * 3), gl.STREAM_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.pictures.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, quads.subarray(0, filled.quad * RIDE), gl.STREAM_DRAW);
     drawn = { quad: filled.quad, shadow: filled.shadow, level: out.level };
@@ -286,7 +294,7 @@ export function createLive({ gl, programs, source }) {
     gl.frontFace(gl.CW);
     let { program, u } = programs.liveTriangles;
     gl.useProgram(program);
-    binder.bindTo(u.uVert, 0, shapes.texture);
+    bindShapes(u);
     binder.bindTo(u.uPose, 1, made.pose);
     binder.bindTo(u.uCode, 2, made.code);
     // The small picture is as large as its texture: a cell is found by its place from the top.
@@ -325,7 +333,7 @@ export function createLive({ gl, programs, source }) {
     shadows(u, x, y) {
       if (!drawn.shadow) return 0;
       binder.forget();
-      binder.bindTo(u.uVert, 0, shapes.texture);
+      bindShapes(u);
       binder.bindTo(u.uPose, 1, made.pose);
       gl.uniform2f(u.uFall, x, y);
       gl.bindVertexArray(made.shadows.array);

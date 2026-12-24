@@ -70,10 +70,6 @@ export function webSource(base) {
       }
       return element(`${base}${file}`);
     },
-    /** The shapes of a model that moves live, or null when it has none. @param {string} model @returns {Promise<ArrayBuffer|null>} */
-    async shape(model) {
-      return this.file(`${model}.shape.bin`);
-    },
     /** Any file beside the sheets, as bytes. @param {string} name @returns {Promise<ArrayBuffer|null>} */
     async file(name) {
       const answer = await fetch(`${base}${name}`);

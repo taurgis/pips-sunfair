@@ -32,8 +32,8 @@ export function createLiveBuffers(gl, codes, inks, ride) {
   return {
     code: pixels(64, 64, gl.R8, gl.RED, codes),
     ink: pixels(256, 1, gl.RGBA8, gl.RGBA, inks),
-    triangles: instances([[0, 2, 0]], 2),
-    shadows: instances([[0, 2, 0]], 2),
+    triangles: instances([[0, 3, 0]], 3),
+    shadows: instances([[0, 3, 0]], 3),
     pictures: instances([[0, 4, 0], [1, 4, 4], [2, 3, 8]], ride),
     empty: gl.createVertexArray(),
     glow: createList(gl),
