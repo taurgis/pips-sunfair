@@ -172,8 +172,10 @@
  * the list of the part that it sits on, so that both move by the same whole pixels. `joins`: the place in the list of the part that
  * it is one piece with, such as the pieces of a petal or a trunk: no ink line where the two meet. Name the first piece in all others.
  * `hang`: where a theme may hang things on this part, `[x, ahead, height]` in its own numbers: rows for strings, and tops.
+ * `far`: the model that stands in for this one far out (the smallest drawn size) and for its shadow, with a shape of the
+ * same name; '' for a part that is not seen there and casts no shadow of its own.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
- *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number,
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number, far?: string,
  *   hang?: Readonly<{ rim?: readonly (readonly (readonly number[])[])[], top?: readonly (readonly number[])[] }> }} RidePart
  */
 /**
