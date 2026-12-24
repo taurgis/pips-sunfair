@@ -26,7 +26,7 @@
  *   way they sit. `outline`: points at the height of a visitor, for the test that nobody walks into it.
  *   `hang`: where a theme can hang or put something, on the part that stands still. See `Hang`.
  *   `head`: for a body, for each frame, where a hat goes: x, y, height, turn.
- *   `live`: it moves on a ride, so it has a shape and no pictures (`frames` is empty). See `Painter.live`.
+ *   `live`: it moves on a ride, so it has shapes and no pictures (`frames` is empty, no png). See `Painter.live`.
  *   `lantern`: its lamps are lit from inside, a little warmer in the middle.
  *   `source`: a number made from the shapes and colours, so that a test finds a picture that is out of date.
  * @typedef {{
@@ -43,7 +43,7 @@
  * lamp (uint8, 0 or 1). Indices are uint16. `lods` are three sizes, the finest first: where the points begin, how many,
  * where the indices begin, how many. A shape stands as its model does, and looks at +z.
  *   Which shapes there are: a thing, ride or giant has one, called `e` or as its first frame. Visitors: `<hat>.stand`
- *   (parts 1 and 2 are the feet) and `<hat>.sit`, and `<hat>.straddle` for those that have it. car: `open` (the child's
+ *   (parts 1 and 2 are the feet), `<hat>.sit`, `<hat>.straddle` and `<hat>.slide` (one for each way of `SitName`). car: `open` (the child's
  *   own) and `0` to `2`. pip: `idle` and `friend` (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried:
  *   as its frames. Flat drawings have none.
  *   `head` of a body's shape: where a hat goes, as in `BakedModel`.
@@ -68,7 +68,12 @@
  * What tools/pack makes of a set, public/sheets/<set>.json: every cut says where it lies now, and on which page. `casts` lie
  * on the pages of `shades` (one channel, 255 is shadow), all other cuts on those of `pages` (three channels). Pictures touch
  * each other, so read them pixel by pixel (`texelFetch`). public/sheets/index.json lists the sets, their models and their bytes.
- * @typedef {{ set: string, pages: SheetPage[], shades: SheetPage[], models: Record<string, BakedModel> }} SetSheet
+ *   `shapes`: every `.shape.bin` of the set in one file, one after the other; `at` says for each model where its own begins
+ * and how long it is, both whole fours of bytes. A `live` model is in `models` and `shapes` only.
+ * @typedef {{
+ *   set: string, pages: SheetPage[], shades: SheetPage[], models: Record<string, BakedModel>,
+ *   shapes?: { file: string, at: Record<string, [number, number]> },
+ * }} SetSheet
  */
 /** @typedef {{ file: string, w: number, h: number }} SheetPage */
 /**
