@@ -8,6 +8,7 @@ import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
 import { createLiveBuffers } from './live-buffers.js';
+import { createLiveList, PARTS } from './live-list.js';
 import { codePixels, poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
@@ -17,16 +18,14 @@ import { HOW } from './sprite-shaders.js';
 const PER_TILE = Math.hypot(32, HEIGHT_PX, 32) / Math.SQRT2;
 /** Parts smaller than this, in tiles, stand on whole pixels. */
 const SMALL = 1;
-/** The small picture is 512 or 1024 wide and at most so high; a ride has at most so many parts. */
+/** The small picture is 512 or 1024 wide and at most so high. */
 const HIGHEST = 1024;
-const PARTS = 254;
 /** How far the depth must jump for a line inside, in steps of the depth byte, for each size; none at the smallest. */
 const INSIDE = [4, 7, 0];
 const EYE = PALETTE.indexOf('#173f45');
 /** Numbers of one ride on the graphics chip: its cell, where it stands, and its middle and first pose. */
 const RIDE = 11;
 
-const newPart = () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, paint: 0, on: -1, joins: -1, shape: null });
 
 /**
  * @param {Object} given
@@ -39,11 +38,8 @@ export function createLive({ gl, programs, source }) {
   const inks = inkNumbers();
   const shapes = createShapes(gl, source);
   const binder = createBinder(gl);
-  /** The rides that were given for this frame, and their parts; all used again in the next. */
-  const rides = [];
-  const parts = [];
-  let rideCount = 0;
-  let partCount = 0;
+  const list = createLiveList();
+  const { rides, parts } = list;
   /** The matrix of every part that was given, and then the poses of those that are drawn. */
   let poses = new Float32Array(POSE_WIDTH * 4 * 2);
   let packed = new Float32Array(POSE_WIDTH * 4 * 2);
@@ -74,37 +70,12 @@ export function createLive({ gl, programs, source }) {
     made.small = createTarget(gl, width, h);
   }
 
-  /** What `Painter.live` gives: kept until the frame is drawn, because the caller uses its list again. */
-  function add(x, y, how, paint, list, count) {
-    const ride = (rides[rideCount] ??= { x: 0, y: 0, how: 0, paint: 0, from: 0, count: 0, seen: [] });
-    Object.assign(ride, { x, y, how, paint, from: partCount, count: 0 });
-    const seen = ride.seen;
-    seen.length = 0;
-    for (let i = 0; i < count && ride.count < PARTS; i++) {
-      const given = list[i];
-      seen.push(-1);
-      if (!given.live) continue;
-      const part = (parts[partCount] ??= newPart());
-      const { pitch = 0, roll = 0, paint: row = paint, on = -1, joins = -1 } = given;
-      Object.assign(part, given, { pitch, roll, paint: row, on, joins });
-      seen[i] = ride.count++;
-      partCount++;
-    }
-    for (let k = ride.from; k < partCount; k++) {
-      const part = parts[k];
-      part.on = seen[part.on] ?? -1;
-      part.joins = seen[part.joins] ?? -1;
-    }
-    if (ride.count) rideCount++;
-    else partCount = ride.from;
-  }
-
-  const room = (list, length) => {
-    if (length <= list.length) return list;
-    let size = list.length;
+  const room = (held, length) => {
+    if (length <= held.length) return held;
+    let size = held.length;
     while (size < length) size *= 2;
     const next = new Float32Array(size);
-    next.set(list);
+    next.set(held);
     return next;
   };
 
@@ -139,7 +110,7 @@ export function createLive({ gl, programs, source }) {
   function arrange(out) {
     placed.length = 0;
     let width = 512;
-    for (let n = 0; n < rideCount; n++) {
+    for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
       if (!reach(ride, out.scale)) continue;
       const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
@@ -150,7 +121,13 @@ export function createLive({ gl, programs, source }) {
         || originY + y0 > out.top + out.height || originY + y0 + h < out.top) continue;
       if (w > width) width = 1024;
       const cell = (cells[placed.length] ??= { ride, originX: 0, originY: 0, x0: 0, y0: 0, w: 0, h: 0, x: 0, y: 0 });
-      Object.assign(cell, { ride, originX, originY, x0, y0, w, h });
+      cell.ride = ride;
+      cell.originX = originX;
+      cell.originY = originY;
+      cell.x0 = x0;
+      cell.y0 = y0;
+      cell.w = w;
+      cell.h = h;
       placed.push(cell);
     }
     let x = 0, y = 0, row = 0, fit = 0;
@@ -179,15 +156,13 @@ export function createLive({ gl, programs, source }) {
     }
   }
 
-  /** One instance for each block of a shape at this size, into `list` from `at`; returns the list and where it ends. */
-  function instance(list, at, shape, lod, pose) {
-    const size = shapes.size(shape, lod);
-    const next = room(list, (at + size.blocks) * 2);
+  /** One instance for each block of a shape at one of its sizes, into `into` from `at`; returns where it ends. */
+  function instance(into, at, size, pose) {
     for (let k = 0; k < size.blocks; k++, at++) {
-      next[at * 2] = size.from + k;
-      next[at * 2 + 1] = pose;
+      into[at * 2] = size.from + k;
+      into[at * 2 + 1] = pose;
     }
-    return { next, at };
+    return at;
   }
 
   /** The part that one and all that it is a piece with are named after: no ink line where they meet. */
@@ -211,15 +186,38 @@ export function createLive({ gl, programs, source }) {
         const at = pose * POSE * 4;
         const on = (part.on >= 0 ? part.on : i) * 2;
         for (let k = 0; k < 12; k++) packed[at + k] = poses[(ride.from + i) * POSE * 4 + k];
-        packed.set([ax + shifts[on], ay + shifts[on + 1], scale, i, part.paint, ride.x, ride.y, piece(ride, i)], at + 12);
+        packed[at + 12] = ax + shifts[on];
+        packed[at + 13] = ay + shifts[on + 1];
+        packed[at + 14] = scale;
+        packed[at + 15] = i;
+        packed[at + 16] = part.paint;
+        packed[at + 17] = ride.x;
+        packed[at + 18] = ride.y;
+        packed[at + 19] = piece(ride, i);
         if (!part.shape) continue;
         // Each size of picture has its size of shape; how many triangles that is, is the model's to keep (tools/bake/shapes.mjs).
-        ({ next: blocks, at: block } = instance(blocks, block, part.shape, level, pose));
+        const size = shapes.size(part.shape, level);
+        blocks = room(blocks, (block + size.blocks) * 2);
+        block = instance(blocks, block, size, pose);
         // A shadow needs only the coarsest.
-        if (!(ride.how & HOW.noShadow)) ({ next: flat, at: shadow } = instance(flat, shadow, part.shape, 2, pose));
+        if (ride.how & HOW.noShadow) continue;
+        const flatSize = shapes.size(part.shape, 2);
+        flat = room(flat, (shadow + flatSize.blocks) * 2);
+        shadow = instance(flat, shadow, flatSize, pose);
       }
       quads = room(quads, (quad + 1) * RIDE);
-      quads.set([cell.x, cell.y, cell.w, cell.h, cell.originX, cell.originY, ride.x + ride.y, ride.how, ax, ay, first], quad++ * RIDE);
+      const q = quad++ * RIDE;
+      quads[q] = cell.x;
+      quads[q + 1] = cell.y;
+      quads[q + 2] = cell.w;
+      quads[q + 3] = cell.h;
+      quads[q + 4] = cell.originX;
+      quads[q + 5] = cell.originY;
+      quads[q + 6] = ride.x + ride.y;
+      quads[q + 7] = ride.how;
+      quads[q + 8] = ax;
+      quads[q + 9] = ay;
+      quads[q + 10] = first;
     }
     return { pose, block, shadow, quad };
   }
@@ -246,7 +244,7 @@ export function createLive({ gl, programs, source }) {
   function prepare(out) {
     drawn.quad = 0;
     drawn.shadow = 0;
-    if (!rideCount) return 0;
+    if (!list.count) return 0;
     const { width, height } = arrange(out);
     if (!placed.length) return 0;
     const filled = fill(out.scale, out.level);
@@ -299,7 +297,7 @@ export function createLive({ gl, programs, source }) {
   }
 
   return {
-    add,
+    add: list.add,
     prepare,
     /** Whether there is a picture to put into the park. */
     get pictured() {
@@ -338,8 +336,7 @@ export function createLive({ gl, programs, source }) {
     },
     /** What was given is forgotten after each frame, as what was put. */
     clear() {
-      rideCount = 0;
-      partCount = 0;
+      list.clear();
     },
     /**
      * A set was loaded: notes where its shapes lie and brings those of its live models before they are drawn.

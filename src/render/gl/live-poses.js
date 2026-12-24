@@ -26,18 +26,19 @@ export function codePixels() {
  * the way it looks, then the pitch, then the turn (`RidePart`).
  */
 export function poseOf(into, at, part) {
-  const [ct, st] = [Math.cos(part.turn * TURN), Math.sin(part.turn * TURN)];
-  const [cp, sp] = [Math.cos(part.pitch * TURN), Math.sin(part.pitch * TURN)];
-  const [cr, sr] = [Math.cos(part.roll * TURN), Math.sin(part.roll * TURN)];
-  // Rows of pitch times roll, then turned about the upright.
-  const x = [cr, -sr, 0];
-  const h = [cp * sr, cp * cr, -sp];
-  const z = [sp * sr, sp * cr, cp];
-  for (let k = 0; k < 3; k++) {
-    into[at + k] = ct * x[k] + st * z[k];
-    into[at + 4 + k] = h[k];
-    into[at + 8 + k] = -st * x[k] + ct * z[k];
-  }
+  const ct = Math.cos(part.turn * TURN), st = Math.sin(part.turn * TURN);
+  const cp = part.pitch ? Math.cos(part.pitch * TURN) : 1, sp = part.pitch ? Math.sin(part.pitch * TURN) : 0;
+  const cr = part.roll ? Math.cos(part.roll * TURN) : 1, sr = part.roll ? Math.sin(part.roll * TURN) : 0;
+  // Rows of pitch times roll (x: cr, -sr, 0; z: sp*sr, sp*cr, cp), then turned about the upright. No lists: this runs often.
+  into[at] = ct * cr + st * sp * sr;
+  into[at + 1] = -ct * sr + st * sp * cr;
+  into[at + 2] = st * cp;
+  into[at + 4] = cp * sr;
+  into[at + 5] = cp * cr;
+  into[at + 6] = -sp;
+  into[at + 8] = -st * cr + ct * sp * sr;
+  into[at + 9] = st * sr + ct * sp * cr;
+  into[at + 10] = ct * cp;
   into[at + 3] = part.x;
   into[at + 7] = part.height;
   into[at + 11] = part.y;
