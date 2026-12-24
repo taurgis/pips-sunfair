@@ -43,7 +43,7 @@
  * lamp (uint8, 0 or 1). Indices are uint16. `lods` are three sizes, the finest first: where the points begin, how many,
  * where the indices begin, how many. A shape stands as its model does, and looks at +z.
  *   Which shapes there are: a thing, ride or giant has one, called `e` or as its first frame. Visitors: `<hat>.stand`
- *   (parts 1 and 2 are the feet), `<hat>.sit` and `<hat>.straddle`; `<hat>.slide` once the visitors have that posture. car: `open` (the child's
+ *   (parts 1 and 2 are the feet), `<hat>.sit`, `<hat>.straddle`, `<hat>.slide`, `<hat>.hold` and `<hat>.up`. car: `open` (the child's
  *   own) and `0` to `2`. pip: `idle` and `friend` (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried:
  *   as its frames. Flat drawings have none.
  *   `head` of a body's shape: where a hat goes, as in `BakedModel`.
