@@ -33,4 +33,7 @@ export default {
   elephant: '<path d="M9 14c-8 2-8 21 4 21M39 14c8 2 8 21-4 21" fill="#f7b6c2"/>'
     + '<path d="M12 18c0-19 24-19 24 0v11c0 4-3 6-6 6l1 6c2 5 6 4 7 1 2 1 1 7-5 7s-9-5-9-13c-6 0-12-2-12-7z" fill="#b9c4cf"/>'
     + '<circle cx="18" cy="21" r="2" fill="#173f45"/><circle cx="30" cy="21" r="2" fill="#173f45"/><path d="M17 33l-3 6M31 33l3 5"/>',
+  moonflower: '<path d="M24 38C11 38 3 28 3 17c7 1 12 5 14 11-2-10 1-18 7-25 6 7 9 15 7 25 2-6 7-10 14-11 0 11-8 21-21 21z" fill="#ff9dbb"/>'
+    + '<path d="M11 36h26l-5 9H16z" fill="#8bd36b"/><circle cx="24" cy="31" r="4" fill="#ffd23e"/>'
+    + '<circle cx="9" cy="8" r="1.8" fill="#ffd23e"/><circle cx="39" cy="6" r="1.8" fill="#ffd23e"/>',
 };

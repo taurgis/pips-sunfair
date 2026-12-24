@@ -28,22 +28,25 @@ A flower that is awake at night, when all the others sleep. She closes, it goes 
 ![Bud and flower with measurements in tiles](drawings/moonflower.svg)
 
 ## Movement in one round (49 s, in the evening)
+A round that begins from tick 960 on (half past five) is one of the evening: its show plays while it gets dark, and is over before the day is.
+
 | Seconds | What |
 |---|---|
-| 0 to 3 | Everybody sits, faces to the middle. Quiet music box |
-| 3 to 8.5 | The petals close above you. It gets dark |
-| 5.5 to 12 | Light climbs up the veins of the petals, from the heart to the top. Warm light from below, and the first sixteen fireflies wake up inside |
-| 11.5 to 19 | Ten petals open one after another. The benches turn outward, so you see the park |
-| 14 to 21 | The disc rises 0.95 tile |
+| 0 to 3 | Everybody sits, faces to the middle. She opens wide |
+| 3 to 8.5 | The petals close above you, one after another. It gets dark |
+| 6 to 12 | The first fireflies wake up inside. The bridge swings up and is a leaf against the bud (8.8 to 10.8) |
+| 11.5 to 19 | Ten petals open one after another. The benches turn outward (16 to 22), so you see the park |
+| 16 to 23 | The disc rises 0.95 tile |
 | 20 to 43 | It leans 6 degrees and the lean travels round, like a coin that comes to rest. Fireflies |
-| 25 to 33.5 | The hawkmoth comes down in a wide spiral. The benches have turned back to the middle. She stays above her own lot, and only higher than 8 tiles may she come from further: a clock of 7.4 or a coaster may stand next door |
-| 33.5 to 40 | She hovers and drinks; the disc sinks a little under her. Quiet music |
-| 40 to 49 | She flies off, everything comes to rest on the last note |
+| 25 to 31 | The benches turn back to the middle |
+| 25 to 33.5 | The hawkmoth comes down in a wide spiral and unrolls its tongue. It stays above its own lot, and only higher than 8 tiles does it come from further: a clock of 7.4 or a coaster may stand next door |
+| 33.5 to 40 | It hovers and drinks; the disc sinks a little under it |
+| 40 to 49 | It rolls up its tongue and flies off, everything comes to rest |
 
-- One and a half turns by day, two and a half in the evening. A seat goes 0.45 tile a second at most, about as fast as a visitor walks.
+- One and a half turns by day, two and a half in the evening. By day a seat goes 0.46 tile a second at most, about as fast as a visitor walks; in the evening, while the disc rises and the benches turn, up to 0.95, twice that.
 - The lean is the surprise of the real machine. Six degrees is plenty from a seat.
 - Every wing beat, petal and place on the disc follows from the tick, so the sun can go back through it.
-- **By day** she is half open and keeps her bud shut: a calm turn in a room of petals, with the moth asleep on her stem. A child that looks closely knows already that something is going to happen.
+- **By day** she is half open and keeps her bud shut: a calm turn in a room of petals, with the moth asleep on her cup, beside the bridge. A child that looks closely knows already that something is going to happen.
 - **Calm version** (`moon(u, start, t, true)` in the sketch): no lean, less than half the turns. The bud and its light stay.
 - **Way out:** the round cross stays on the screen all the time, at least 52 px. One tap, or Escape, and within a second the child is back above the park, at the same moment of the day. Nothing is lost and nothing is asked.
 
@@ -56,7 +59,7 @@ Three side by side on a leaf, a bar in front. On and off over the bridge, leaf a
 3. The purple moth above it.
 
 ## Only from close by
-1. The moth asleep under the bridge by day. It is never announced.
+1. The moth asleep by day on her cup, beside the bridge. It is never announced.
 2. The pot of nectar and the stamens in the heart.
 3. Fireflies that come only when she is open.
 
@@ -80,11 +83,12 @@ What moves is drawn live from its shape (`Painter.live`), what stands still is a
 | | |
 |---|---|
 | Pictures | **0.4 MB**: cup, bridge, sleeping moth. As built in the sketch, with 128 pictures of the moth: 3.7 |
-| Live | six leaves, heart, moth and 18 visitors: about 12,600 triangles close by, 4,400 at the middle size. **She alone may have 14,500 and 6,000 with everything,** because there is only one |
+| Live | six leaves, heart, moth and 18 visitors: about 12,600 triangles close by, 4,400 at the middle size. **She alone may have 14,500 and 6,000, without her riders,** because there is only one |
 | Petals and disc | In the sketch 1,700 triangles, bent anew for each picture: 0.9 ms on a fast machine, **too much for an old iPad.** So each petal is **three or four stiff pieces** that turn about each other and lie over each other a little, drawn as one (`joins` in the contract: no ink line between them). The disc is stiff |
 | Her light | The petals have a row of paint of their own, whose colours follow the tick (`Painter.colours`), and soft light on the ground (`glows`). It rises over seconds, never in steps |
 | Riding along | the veins of light: about 3,000 triangles, only while the bud is shut |
 | Risk | The petals move over the heads of visitors on the path: heights were measured, nobody is touched |
+| As built | Ten petals of six stiff pieces each, in three bends so that no shape jumps. The flower itself, without riders: 10,400 triangles close by, 5,300 at normal zoom, 3,300 far out. Pictures 0.3 MB |
 
 ## Left out
 Anything that frightens. The dark lasts eight seconds and glows from the start.

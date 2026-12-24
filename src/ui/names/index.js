@@ -29,6 +29,7 @@ import lantern from './lantern.js';
 import lavender from './lavender.js';
 import lights from './lights.js';
 import mole from './mole.js';
+import moonflower from './moonflower.js';
 import mouse from './mouse.js';
 import parasol from './parasol.js';
 import penguin from './penguin.js';
@@ -87,6 +88,7 @@ const NAMES = {
   lavender,
   lights,
   mole,
+  moonflower,
   mouse,
   parasol,
   penguin,

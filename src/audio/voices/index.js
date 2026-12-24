@@ -20,6 +20,7 @@ import { giantTurtle } from './giant-turtle.js';
 import { giraffeSlide } from './giraffe-slide.js';
 import { icecream } from './icecream.js';
 import { mineTrain } from './mine-train.js';
+import { moonflower } from './moonflower.js';
 import { octopusMill } from './octopus-mill.js';
 import { sledgeRun } from './sledge-run.js';
 import { sunClock } from './sun-clock.js';
@@ -49,6 +50,7 @@ export const MUSIC_VOICES = Object.freeze({
   'giraffe-slide': giraffeSlide,
   icecream,
   'mine-train': mineTrain,
+  moonflower,
   'octopus-mill': octopusMill,
   'sledge-run': sledgeRun,
   'sun-clock': sunClock,

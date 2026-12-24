@@ -35,7 +35,7 @@ function gatePost(x, z, way) {
 }
 
 /** The two posts of a gate, 0.34 apart inside, with their points for a theme. */
-function gate([x], z, way) {
+export function gate([x], z, way) {
   const sides = [x - 0.2, x + 0.2];
   return group(mesh(sides.flatMap((s) => gatePost(s, z, way))), ...sides.map((s) => postPoint(s, 0.46, z)));
 }

@@ -21,11 +21,14 @@ const ALWAYS = 'tests/tooling/';
 const PARK = ['src/core/park/', 'src/core/coaster/', 'src/core/train/'];
 const RIDE = ['src/render/rides/form', 'art/kit/', 'art/models/rides/form', 'tools/bake/'];
 const BAKE = ['tools/bake/', 'art/kit/', 'art/models/animals/'];
+const FLOWER = [...RIDE, 'src/render/rides/moonflower', 'src/shared/catalog/rides/moonflower', 'art/models/rides/mo', 'art/baked/garden/mo'];
 export const LONG = [
   ['tests/core/park/random.test.js', PARK],
   ['tests/core/park/gifts.test.js', PARK],
   ['tests/render/rides/carousel.test.js', [...RIDE, 'src/render/rides/carousel', 'src/shared/catalog/rides/carousel', 'src/shared/seats',
     'art/models/rides/carousel', 'art/models/animals/', 'tools/ride-sheet/']],
+  ['tests/render/rides/moonflower-fit.test.js', FLOWER],
+  ['tests/render/rides/moonflower-smooth.test.js', FLOWER],
   ['tests/render/rides/sunflower-wheel.test.js', [...RIDE, 'src/render/rides/sunflower-wheel', 'src/render/crowd/looks',
     'src/shared/catalog/rides/sunflower', 'art/models/rides/sunflower', 'art/models/animals/']],
   ['tests/render/rides/sun-clock.test.js', [...RIDE, 'src/render/rides/sun-clock', 'src/shared/catalog/rides/sun-clock', 'src/app/noises.js',
