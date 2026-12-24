@@ -26,7 +26,7 @@ export function clipped(tile, dir) {
 }
 
 /** The direction out of the tile at place `k`: into the next one. At the open end it goes straight on. */
-export function outOf(train, k) {
+function outOf(train, k) {
   const next = k + 1 < train.way.length ? k + 1 : train.closed ? 0 : k;
   return dirIn(train.way[next]);
 }
@@ -45,7 +45,7 @@ export function haltOf(train, stop) {
 
 /**
  * Everything on the ground that a railway takes.
- * @param {Pick<Train, 'way'|'closed'|'stops'>} train
+ * @param {{ way: number[], closed?: boolean, stops: Train['stops'] }} train
  * @returns {{ rails: number[], corners: number[], platforms: number[] }} `corners`: what the slanted pieces clip
  */
 export function tilesOf(train) {
@@ -54,4 +54,36 @@ export function tilesOf(train) {
   const n = train.way.length;
   for (let k = train.closed ? 0 : 1; k < n; k++) corners.push(...clipped(rails[(k + n - 1) % n], dirIn(train.way[k])));
   return { rails, corners, platforms: train.stops.flatMap((stop) => haltOf(train, stop).platform) };
+}
+
+/**
+ * The straight pieces of rail that a path may cross, each with the way they run there: 1 along x, 2 along y. Not at a
+ * stop, in a bend, or at an open end.
+ * @param {{ way: number[], closed?: boolean, stops: Train['stops'] }} train
+ * @returns {[number, number][]}
+ */
+export function crossingPlaces(train) {
+  const n = train.way.length;
+  const halted = new Set(train.stops.flatMap((stop) => Array.from({ length: HALT }, (_, k) => (stop.at + k) % n)));
+  const out = /** @type {[number, number][]} */ ([]);
+  for (let k = 0; k < n; k++) {
+    const dir = dirIn(train.way[k]);
+    const end = !train.closed && (k === 0 || k === n - 1);
+    if (dir % 2 || halted.has(k) || end || outOf(train, k) !== dir) continue;
+    out.push([tileIn(train.way[k]), dir % 4 ? 2 : 1]);
+  }
+  return out;
+}
+
+/**
+ * Whether six tiles from place `at` of the way can hold a stop: straight along x or y, and straight on behind them.
+ * @param {{ way: number[], closed?: boolean }} lay
+ */
+export function straightAt({ way, closed }, at) {
+  const n = way.length;
+  if (!closed && at + HALT > n) return false;
+  const dir = dirIn(way[at % n]);
+  // The step behind the sixth tile goes the same way, unless the line ends there.
+  const last = closed || at + HALT < n ? HALT : HALT - 1;
+  return dir % 2 === 0 && Array.from({ length: last }, (_, k) => dirIn(way[(at + k + 1) % n])).every((d) => d === dir);
 }
