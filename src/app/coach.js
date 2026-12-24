@@ -43,6 +43,8 @@ export function createCoach(desk) {
   let left = 0;
   let age = 0;
   let idle = 0;
+  /** A finger lies on the park. */
+  let down = false;
   let day = 0;
   let tab = null;
   /** What the next line among the rails draws. */
@@ -224,6 +226,7 @@ export function createCoach(desk) {
   function touched(event) {
     idle = 0;
     const target = /** @type {any} */ (event?.target);
+    down = target?.id === 'scene';
     if (!active || !target) return;
     story.touched();
     if (target.closest?.('[data-key="along"]')) mark('along');
@@ -232,12 +235,19 @@ export function createCoach(desk) {
     if (target.id === 'scene') {
       // A finger that puts something down is not looking elsewhere.
       if (!desk.building.chosen) story.letGo();
-      // A tap on nothing brings the hand back.
-      if (lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(lesson.hand);
+      // A tap on nothing brings the hand back; a finger that draws sees its own line, not the hand.
+      if (tab === 'track') hand.hide();
+      else if (lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(lesson.hand);
     }
   }
 
+  const lifted = () => {
+    down = false;
+    idle = 0;
+  };
   window.addEventListener?.('pointerdown', touched, true);
+  window.addEventListener?.('pointerup', lifted, true);
+  window.addEventListener?.('pointercancel', lifted, true);
   window.addEventListener?.('keydown', () => {
     idle = 0;
   }, true);
@@ -282,6 +292,11 @@ export function createCoach(desk) {
       // The hand waits until the park is there to point in.
       if (desk.plan) teach();
       flush();
+      // While a line is being drawn no hand comes; it waits until nothing happens for a while.
+      if (down && tab === 'track') {
+        hand.hide();
+        idle = 0;
+      }
       wiggle();
       // Green and the camera come in the afternoon of the first day, also without a stall.
       const now = buttonsOn(['photo'], { day, island: desk.island.free ? 'free' : 'home', t: desk.t, stall: learnt('stall') }).length === 0;

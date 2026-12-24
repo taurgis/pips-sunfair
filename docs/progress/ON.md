@@ -34,6 +34,8 @@ were red on one test that is GL's, "no visitor flickers in webkit".
 - The balloon takes a hungry rabbit that stands free rather than one in a line, so that the ring holds only that one.
 - Day 8: the hand points at the rails, then at the train, then draws a round. The round is one that the park says it can lay,
   with its rails near the line, all of it free of cloud and in sight. Water or rides in the way get the train's own line.
+- Added with the coaster (CR): while a finger draws a line, the example hand and its dotted trail go at once and stay away.
+  They come back only when nothing happens for a while.
 
 ## Lessons
 
