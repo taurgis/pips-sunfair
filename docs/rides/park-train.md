@@ -110,7 +110,7 @@ Tunnels, slopes, switches, a second train on one line, choosing a colour, luggag
 | Visitors against each other on a platform, at its gate and in the doors | 0 times in 10 parks with 819 trips, looked at twice a tick. The nearest two middles come is 0.22 tile (on the path 0.25) |
 | Getting off | Everybody. 44 times somebody stayed seated one stop more |
 | A stroke gives a railway | 214 of 240 in random parks. Best in a quiet park (all 80), worst in a full one (29 of 40) |
-| Working out the rails | 65 ms on average, half of them under 30, 370 at worst, on a fast machine; before 65 to 145 and 490. The same 240 answers as in one go. 999 of 1,000 steps take under 2.1 ms |
+| Working out the rails | 65 ms on average, half of them under 30, 370 at worst, on a fast machine; before 65 to 145 and 490. The same 240 answers as in one go. 999 of 1,000 steps take under 5 ms |
 | The same at six times slower, while a finger draws | half of the pictures lose 5 ms to it, 95 of 100 at most 12. A few lose up to 46: those that show a new ghost. Putting the rails down for good, with the new day, holds one picture up for 0.1 s. After letting go the rails lie there in 2 s |
 | Working out the day | 25 to 70 ms more, 60 in the full park (127 in all). Most of it is looking whether two bodies on a platform come near each other |
 | Rides on the train | 0.3 to 0.8 for each visitor in a small park, 0.1 in the full one |
