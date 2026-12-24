@@ -205,3 +205,20 @@ test('the view comes close to the animal as it gets hungry and as it eats, and k
   await kid.play(30);
   assert.ok(Math.abs(look() - pinched) < 0.01, 'back to what the child chose');
 });
+
+test('in calm motion the view cuts to the animal, in one frame', async () => {
+  const kid = await child();
+  kid.park.state.change({ calm: true });
+  await kid.threeRides(numbers(11));
+  kid.park.game.draw(0);
+  const zoom = () => kid.park.calls.view.findLast((call) => call[0] === 'draw')[2].zoom;
+  const home = zoom();
+  await kid.play(900, () => kid.hanging.length === 1);
+  kid.park.game.update(0.1);
+  kid.park.game.draw(0);
+  const close = zoom();
+  assert.ok(close > home);
+  kid.park.game.update(0.1);
+  kid.park.game.draw(0);
+  assert.equal(zoom(), close, 'no step on the way');
+});
