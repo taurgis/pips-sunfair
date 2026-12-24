@@ -164,11 +164,11 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 | The land | Drawn once for each block into a picture, and again only when the light changes a step |
 | The shadows | At half size, and renewed ten times a second |
 | Depth for each pixel | Depth for each picture, with things cut in two where somebody walks behind them. The last resort: it touches the models |
-| Live rides | Their small picture stays valid until it is drawn anew, so first every other picture (30 a second is still smooth); then the coarser size of the shapes; then the rides nearest to the middle of the screen at full pace and all others ten times a second; then riders of far rides at their coarsest size. Never back to baked rounds: nothing is baked for that, and none is needed |
+| Live rides | First what nobody sees: their shadow ten times a second, and only the part of the small picture that is in use brought down to one pixel. Then the small picture anew every other picture, **but only on a screen that still gets 40 or more pictures a second:** below that rides would jump, and the rule of 20 different pictures a second comes first. Then the coarser size of the shapes; then the rides nearest to the middle of the screen at full pace and all others ten times a second; then riders of far rides at their coarsest size. Never back to baked rounds: nothing is baked for that, and none is needed |
 | The ride | 384 by 288 pixels, half the triangles, shadows renewed once a second |
 | Memory | The largest size only for the sets that are near (section 8, "In reserve"); then fewer frames for giants |
 
-**The first old iPad (24 December, [progress/M0.md](progress/M0.md))** asks for the first step under "Live rides" only: their four drawings took 11 ms with 96 riders, over 6 and under 12.
+**The first old iPad (24 December, [progress/M0.md](progress/M0.md))** asks for the first step under "Live rides": their four drawings took 11 ms with 96 riders, over 6 and under 12, of which the shadow 1.4 and bringing down 2.9. It drew 28 to 40 pictures a second, so **not** every other picture: that would leave 14 to 20 different ones. If more is needed there, the land comes first, the dearest step of all with 8.4 ms, and what that gains goes to the rides. It ran the sketch; nothing beyond the first step is built before the game itself has run on it (M0, second round).
 
 If all of that is not enough on an iPad Air 2, the owner decides whether that device stays the floor.
 
@@ -217,7 +217,7 @@ Checked by a test from A0:
 
 ## 8. Budgets
 
-The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measured in a browser slowed down six times, with 420 visitors; its graphics chip says nothing about an iPad.
+The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measured in a browser slowed down six times, with 420 visitors; its graphics chip says nothing about an iPad. **For computing, twelve times slower is that iPad, not six:** measure a new day, a planner and loading so. Where a package asks for something "at six times slower", that number stays for what is finished; what is still being made aims at half of it.
 
 | What | Limit | Sketch | Old iPad |
 | --- | --- | --- | --- |
