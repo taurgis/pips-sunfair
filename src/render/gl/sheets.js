@@ -1,0 +1,252 @@
+/**
+ * @file The sheets of pictures on the graphics chip (tools/pack/ makes them, `SetSheet` in contracts/picture.js). A set comes
+ * in pieces and can be dropped. Every picture of every model has a number that stays the same, loaded or not.
+ */
+import { createTexture } from './device.js';
+
+/** @typedef {import('../../contracts/picture.js').SetSheet} SetSheet */
+/** @typedef {import('../../contracts/picture.js').Cut} Cut */
+
+/** A piece of a picture brought over in one step: at most this many pixels. */
+const PIECE = 512 * 1024;
+const RECT_ROWS = 32;
+const CAST_ROWS = 4;
+
+/** The sheets as they are served, from `base`. */
+export function webSource(base) {
+  return {
+    /** @param {string} set @returns {Promise<SetSheet>} */
+    async sheet(set) {
+      const answer = await fetch(`${base}${set}.json`);
+      if (!answer.ok) throw new Error(`no sheet for ${set}: ${answer.status}`);
+      return answer.json();
+    },
+    /** @param {string} file @returns {Promise<HTMLImageElement>} */
+    image(file) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+          // Decoded before the first piece is asked for, so that no step has to wait for it.
+          const ready = () => resolve(image);
+          if (image.decode) image.decode().then(ready, ready);
+          else ready();
+        };
+        image.onerror = () => reject(new Error(`no picture ${file}`));
+        image.src = `${base}${file}`;
+      });
+    },
+  };
+}
+
+/**
+ * @param {WebGL2RenderingContext} gl
+ * @param {{ add(run: () => unknown): Promise<unknown> }} jobs
+ * @param {ReturnType<typeof webSource>} source
+ */
+export function createSheets(gl, jobs, source) {
+  /** name → { floor: number, frames: Map<string, number>, first: string, cast: number, lamps: number[][], lantern: boolean, set: string } */
+  const models = new Map();
+  /** number → the model that it is a picture of; 0 is nothing. */
+  const owners = [null];
+  /** number → how far it reaches round its foot, in large pixels: left, right, up, down. */
+  const reaches = [[0, 0, 0, 0]];
+  let casting = 0;
+  /** set → { promise, pages, shades, sheet, bytes, gone } */
+  const sets = new Map();
+  /** slot → the picture that is bound there, or null. */
+  const colour = [];
+  const shade = [];
+  const rects = new Float32Array(1024 * RECT_ROWS * 4);
+  const casts = new Float32Array(1024 * CAST_ROWS * 4);
+  let tables = null;
+
+  function makeTables() {
+    tables = { rect: createTexture(gl, 1024, RECT_ROWS, gl.RGBA32F), cast: createTexture(gl, 1024, CAST_ROWS, gl.RGBA32F) };
+    sendTables();
+  }
+
+  function sendTables() {
+    for (const [texture, data, rows] of [[tables.rect, rects, RECT_ROWS], [tables.cast, casts, CAST_ROWS]]) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, /** @type {WebGLTexture} */ (texture));
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, Number(rows), gl.RGBA, gl.FLOAT, /** @type {Float32Array} */ (data));
+    }
+  }
+
+  function register(set, name, model) {
+    if (models.has(name)) return models.get(name);
+    const names = Object.keys(model.frames);
+    const info = {
+      set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
+      cast: model.casts ? casting++ : -1, lamps: model.lamps ?? [], lantern: Boolean(model.lantern),
+    };
+    for (const frame of names) {
+      info.frames.set(frame, owners.length);
+      owners.push(info);
+    }
+    if (model.floor) {
+      info.floor = owners.length;
+      owners.push(info);
+    }
+    if (owners.length * 6 > 1024 * RECT_ROWS || casting * 26 > 1024 * CAST_ROWS) throw new Error('too many pictures');
+    models.set(name, info);
+    return info;
+  }
+
+  /** Six numbers of a cut into a table, at cut number `at` (two texels each). */
+  function write(table, at, cut, slot) {
+    table.set([cut.x, cut.y, cut.w, cut.h, cut.ax, cut.ay, slot, 0], at * 8);
+  }
+
+  /** The places of all pictures of a loaded set into the tables; without `entry.pages` they are emptied. */
+  function place(entry) {
+    for (const [name, model] of Object.entries(entry.sheet.models)) {
+      const info = models.get(name);
+      const all = [...Object.entries(model.frames).map(([frame, cuts]) => [info.frames.get(frame), cuts]),
+        ...(model.floor ? [[info.floor, model.floor]] : [])];
+      for (const [id, cuts] of all) {
+        const [big] = cuts;
+        reaches[id] = [big.ax, big.w - big.ax, big.ay, big.h - big.ay];
+        cuts.forEach((cut, level) => {
+          if (entry.gone) rects.fill(0, (id * 3 + level) * 8, (id * 3 + level + 1) * 8);
+          else write(rects, id * 3 + level, cut, entry.pages[cut.page ?? 0].slot);
+        });
+      }
+      // A baked shadow is half the large size, and belongs to every picture of its model.
+      for (const cut of model.casts ?? []) {
+        const shadow = [cut.ax * 2, (cut.w - cut.ax) * 2, cut.ay * 2, (cut.h - cut.ay) * 2];
+        for (const id of info.frames.values()) reaches[id] = reaches[id].map((v, i) => Math.max(v, shadow[i]));
+      }
+      (model.casts ?? []).forEach((cut, step) => {
+        const at = info.cast * 13 + step;
+        if (entry.gone) casts.fill(0, at * 8, at * 8 + 8);
+        else write(casts, at, cut, entry.shades[cut.page ?? 0].slot);
+      });
+    }
+    sendTables();
+  }
+
+  function takeSlot(slots, texture) {
+    let slot = slots.indexOf(null);
+    if (slot < 0) slot = slots.length;
+    slots[slot] = texture;
+    return slot;
+  }
+
+  /** Brings the pictures of one page over, a piece a step. */
+  async function upload(entry, page, slots, format, layout) {
+    const image = await source.image(page.file);
+    if (entry.gone) return null;
+    const texture = createTexture(gl, page.w, page.h, format);
+    const placed = { slot: takeSlot(slots, texture), texture, w: page.w, h: page.h };
+    (slots === colour ? entry.pages : entry.shades).push(placed);
+    const rows = Math.max(16, Math.floor(PIECE / page.w));
+    const steps = [];
+    for (let top = 0; top < page.h; top += rows) {
+      steps.push(jobs.add(() => {
+        if (entry.gone) return;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, top);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, page.w, Math.min(rows, page.h - top), layout, gl.UNSIGNED_BYTE, image);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+      }));
+    }
+    await Promise.all(steps);
+    return placed;
+  }
+
+  async function bring(set, entry) {
+    entry.sheet = await source.sheet(set);
+    const { sheet } = entry;
+    // Pages are placed in the order of the sheet, whichever picture arrives first.
+    const colours = [];
+    for (const page of sheet.pages) colours.push(await upload(entry, page, colour, gl.RGB8, gl.RGB));
+    const shades = [];
+    for (const page of sheet.shades) shades.push(await upload(entry, page, shade, gl.R8, gl.RED));
+    await jobs.add(() => {
+      if (entry.gone) return;
+      entry.pages = colours;
+      entry.shades = shades;
+      for (const [name, model] of Object.entries(sheet.models)) register(set, name, model);
+      place(entry);
+      entry.ready = true;
+    });
+  }
+
+  function load(set) {
+    const known = sets.get(set);
+    if (known) return known.promise;
+    const entry = { pages: [], shades: [], sheet: null, ready: false, gone: false, promise: null };
+    sets.set(set, entry);
+    entry.promise = bring(set, entry).catch((error) => {
+      // It may be tried again.
+      drop(set);
+      throw error;
+    });
+    return entry.promise;
+  }
+
+  function drop(set) {
+    const entry = sets.get(set);
+    if (!entry) return;
+    entry.gone = true;
+    sets.delete(set);
+    if (entry.ready) place(entry);
+    for (const [list, slots] of [[entry.pages, colour], [entry.shades, shade]]) {
+      for (const placed of list) {
+        gl.deleteTexture(placed.texture);
+        slots[placed.slot] = null;
+      }
+    }
+  }
+
+  /** After the graphics context came back: everything that was there is brought again. Numbers stay. */
+  function restore() {
+    const names = [...sets.keys()];
+    for (const entry of sets.values()) entry.gone = true;
+    sets.clear();
+    colour.length = 0;
+    shade.length = 0;
+    rects.fill(0);
+    casts.fill(0);
+    makeTables();
+    return Promise.all(names.map(load));
+  }
+
+  makeTables();
+
+  return {
+    load,
+    drop,
+    restore,
+    /** @param {string} set */
+    has: (set) => Boolean(sets.get(set)?.ready),
+    /** The number of a picture, or 0 for one that no loaded set ever had. @param {string} model @param {string} [frame] */
+    id(model, frame) {
+      const info = models.get(model);
+      return info?.frames.get(frame ?? info.first) ?? 0;
+    },
+    /** What the picture with this number belongs to. */
+    of: (id) => owners[id] ?? null,
+    reach: (id) => reaches[id] ?? reaches[0],
+    colour,
+    shade,
+    get tables() {
+      return tables;
+    },
+    get names() {
+      return [...sets.keys()];
+    },
+    get bytes() {
+      let total = (RECT_ROWS + CAST_ROWS) * 1024 * 16;
+      for (const entry of sets.values()) {
+        for (const page of entry.pages) total += page.w * page.h * 4;
+        for (const page of entry.shades) total += page.w * page.h;
+      }
+      return total;
+    },
+  };
+}

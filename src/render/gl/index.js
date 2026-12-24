@@ -1,48 +1,201 @@
 /**
- * @file The painter. A stand-in until package GL: it keeps the size and knows where a tile is on the screen,
- * and paints nothing. The stand-in park view draws for itself.
+ * @file The painter (`Painter` in contracts/picture.js): WebGL2 without a library. It knows pictures and places, nothing of
+ * parks. The park is drawn at the size of its pixels with a depth for each pixel, so nothing is sorted, and enlarged.
  */
-import { fromPixel, toPixel } from '../../shared/iso.js';
+import { TILES, N } from '../../shared/iso.js';
+import { createProgram, createTexture } from './device.js';
+import { EFFECT_PROGRAMS } from './effect-shaders.js';
+import { createJobs } from './jobs.js';
+import { LAND_PROGRAMS } from './land-shader.js';
+import { createLayers } from './layers.js';
+import { CODES, fillLight } from './light-table.js';
+import { createLines, createSparks } from './lines.js';
+import { createList } from './instances.js';
+import { createPasses } from './passes.js';
+import { createColourRows } from './rows.js';
+import { createSheets, webSource } from './sheets.js';
+import { SPRITE_PROGRAMS } from './sprite-shaders.js';
+import { createView, QUALITIES } from './view.js';
+
+const SHADERS = { ...SPRITE_PROGRAMS, ...LAND_PROGRAMS, ...EFFECT_PROGRAMS };
+const NONE = new Float32Array(0);
+/** Bits of a byte of `map` (contracts/picture.js, `GroundByte`). */
+const KIND = 7;
+const PATH = 8;
+const PUDDLE = 16;
+
+/** The map as the land reads it: kind, path, puddle and row of colours for each tile. */
+function mapPixels(into, ground, paint) {
+  for (let i = 0; i < TILES; i++) {
+    into[i * 4] = ground[i] & KIND;
+    into[i * 4 + 1] = ground[i] & PATH ? 255 : 0;
+    into[i * 4 + 2] = ground[i] & PUDDLE ? 255 : 0;
+    into[i * 4 + 3] = paint?.[i] ?? 0;
+  }
+}
 
 /**
  * @param {HTMLCanvasElement} canvas
+ * @param {{ source?: ReturnType<typeof webSource> }} [options] where the sheets come from
  * @returns {import('../../contracts.js').Painter}
  */
-export function createPainter(canvas) {
-  const view = { x: 32, y: 40, zoom: 0.5 };
-  let size = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
-  const stats = { calls: 0, sprites: 0, blocks: 0, bytes: 0, pixels: 0 };
+export function createPainter(canvas, options = {}) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'default' });
+  if (!gl) throw new Error('webgl2');
+  const view = createView();
+  const jobs = createJobs();
+  const source = options.source ?? webSource(new URL('sheets/', document.baseURI).href);
+  const mapData = new Uint8Array(TILES * 4);
+  const lightData = new Uint8Array(CODES * 2 * 4);
+  let quality = /** @type {import('../../contracts/picture.js').Quality} */ ('high');
+  let lost = false;
+  let ratio = 1;
+  /** @type {Record<string, ReturnType<typeof createProgram>>} */
+  const programs = {};
+  const textures = { none: null, map: null, light: null };
 
-  const toScreen = (x, y, height = 0) => {
-    const [px, py] = toPixel(x, y, height);
-    const [cx, cy] = toPixel(view.x, view.y);
-    return /** @type {[number, number]} */ ([size.width / 2 + (px - cx) * view.zoom, size.height / 2 + (py - cy) * view.zoom]);
+  function makeTextures() {
+    textures.none = createTexture(gl, 1, 1, gl.RGBA8);
+    textures.map = createTexture(gl, N, N, gl.RGBA8);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);
+    textures.light = createTexture(gl, CODES, 2, gl.RGBA8);
+  }
+
+  const build = (name) => {
+    programs[name] ??= createProgram(gl, name, SHADERS[name][0], SHADERS[name][1]);
   };
+  /** One program a frame, behind the start screen. */
+  const compile = () => Promise.all(Object.keys(SHADERS).map((name) => jobs.add(() => build(name))));
+  let compiled = compile();
+  compiled.catch(() => {}); // whoever loads or draws hears of it
+
+  makeTextures();
+  const sheets = createSheets(gl, jobs, source);
+  const rows = createColourRows(gl);
+  const lines = createLines(gl);
+  const sparks = createSparks(gl);
+  const layers = createLayers(gl, sheets);
+  let glowList = createList(gl);
+  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, textures });
+  let passes = makePasses();
+
+  /** The soft lights that are given for this frame only. @param {Float32Array} glows */
+  function fillGlows(glows) {
+    glowList.rows.clear();
+    for (let i = 0; i + 4 < glows.length; i += 5) {
+      glowList.rows.add(glows[i], glows[i + 1], glows[i + 2], glows[i + 3], glows[i + 4], 0, 0);
+    }
+    glowList.send();
+  }
+
+  function resize(width, height, deviceRatio) {
+    ratio = deviceRatio;
+    const used = Math.min(deviceRatio, QUALITIES[quality].ratio);
+    Object.assign(view.size, { width: width || 1, height: height || 1, ratio: used });
+    canvas.width = Math.round(view.size.width * used);
+    canvas.height = Math.round(view.size.height * used);
+  }
+  resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
+
+  const onLost = (event) => {
+    event.preventDefault();
+    lost = true;
+  };
+  const onRestored = () => {
+    lost = false;
+    for (const name of Object.keys(programs)) delete programs[name];
+    compiled = compile();
+    compiled.catch(() => {});
+    makeTextures();
+    rows.restore();
+    lines.restore();
+    sparks.restore();
+    layers.restore();
+    glowList = createList(gl);
+    passes = makePasses();
+    sheets.restore().catch((error) => console.warn('The pictures did not come back', error));
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+
+  /** @param {import('../../contracts.js').Light} light @param {number} seconds @param {any} extra */
+  function draw(light, seconds, extra) {
+    for (const name of Object.keys(SHADERS)) build(name);
+    const out = view.aim(quality);
+    layers.prepare(out.left / out.scale, out.top / out.scale, (out.left + out.width) / out.scale, (out.top + out.height) / out.scale);
+    fillLight(lightData, light);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, textures.light);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, 2, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
+    fillGlows(extra?.glows ?? NONE);
+    passes.render(out, view.camera, view.size, light, seconds, extra && { ...extra, glowList });
+  }
 
   return {
-    gl: /** @type {any} */ (null),
-    load: () => Promise.resolve(),
-    drop() {},
-    has: () => true,
-    id: () => 0,
-    still() {},
-    put() {},
-    lines() {},
-    map() {},
-    frame(camera) {
-      Object.assign(view, camera);
+    gl,
+    load: (set) => compiled.then(() => sheets.load(set)),
+    drop: (set) => sheets.drop(set),
+    has: (set) => sheets.has(set),
+    id: (model, frame) => sheets.id(model, frame),
+    still(block, items, count) {
+      layers.still(block, items, count);
     },
-    toScreen,
-    toTile(sx, sy) {
-      const [cx, cy] = toPixel(view.x, view.y);
-      return fromPixel(cx + (sx - size.width / 2) / view.zoom, cy + (sy - size.height / 2) / view.zoom);
+    put(id, x, height, y, front, how, paint) {
+      layers.put(id, x, height, y, front, how, paint);
     },
-    resize(width, height) {
-      size = { width, height };
+    lines: (name, triangles) => lines.set(name, triangles),
+    turn: (name, middle, axis, angle) => lines.turn(name, middle, axis, angle),
+    colours: (row, colours) => rows.set(row, colours),
+    map(ground, paint) {
+      mapPixels(mapData, ground, paint);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, textures.map);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);
     },
-    setQuality() {},
-    stats,
-    lose() {},
-    dispose() {},
+    frame(camera, light, seconds, extra) {
+      Object.assign(view.camera, camera);
+      // Without a light there is nothing to see by: only the camera is taken over.
+      if (light && !lost) draw(light, seconds, extra);
+      layers.done();
+    },
+    toScreen: view.toScreen,
+    toTile: view.toTile,
+    resize,
+    setQuality(next) {
+      quality = next;
+      resize(view.size.width, view.size.height, ratio);
+    },
+    stats: {
+      get calls() {
+        return passes.stats.calls;
+      },
+      get sprites() {
+        return passes.stats.sprites;
+      },
+      get blocks() {
+        return layers.stats.blocks;
+      },
+      get bytes() {
+        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + mapData.length + lightData.length;
+      },
+      get pixels() {
+        return view.out.width * view.out.height;
+      },
+    },
+    lose() {
+      const extension = gl.getExtension('WEBGL_lose_context');
+      extension?.loseContext();
+      window.setTimeout(() => extension?.restoreContext(), 200);
+    },
+    dispose() {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+      for (const set of sheets.names) sheets.drop(set);
+      passes.free();
+      layers.free();
+      lines.free();
+      sparks.free();
+      glowList.free();
+    },
   };
 }

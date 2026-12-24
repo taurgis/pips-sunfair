@@ -1,0 +1,92 @@
+/**
+ * @file The shaders of the little pictures: standing ones with a depth for each pixel, floors, shadows leaned over and
+ * shadows that were baked. An instance is (x, height, y, front) and (number of the picture, how, row of paint).
+ */
+import { CORNER, CUT, PAGES, PLACE, TABLE, pageReader } from './glsl.js';
+
+/** Bits of `how` (contracts/picture.js, `How`), and two that the painter adds itself. */
+export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64 };
+
+const INPUT = `layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;`;
+const NOWHERE = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;';
+
+/** Finds the cut of an instance. Pictures of another group of pages, and pictures that are not loaded, are left out. */
+const FIND = `
+  vec4 r, a; cutAt(uRect, int(aId.x) * 6 + uLv * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
+  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }`;
+
+const STANDING = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect, uShade; uniform int uLv, uGroup;
+out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int vRow; flat out float vNear; flat out float vShade;
+void main(){ ${FIND}
+  vec2 c = corner(); vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
+  vPage = page; vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
+  vShade = (vHow & ${HOW.shaded}) != 0
+    ? 1.0 - texelFetch(uShade, ivec2(clamp(vec2(foot.x, uCam.w - 1.0 - foot.y - 7.0 * uScale), vec2(0.0), uCam.zw - 1.0)), 0).r : 1.0;
+  gl_Position = clip(p, 0.0); }`;
+
+const PAINTED = `uniform sampler2D uPalette; uniform float uNight;
+in vec2 vUv; flat in int vPage; flat in int vHow; flat in int vRow; out vec4 o;
+bool sieved(){ return (vHow & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0; }`;
+
+/**
+ * Alpha says what a pixel is, for the lamps: 0 a lit thing, 0.5 a lamp that shines now, 1 something without light.
+ */
+const standingColour = `${TABLE} ${pageReader('uPage')} ${PAINTED}
+in vec2 vMid; flat in float vNear; flat in float vShade;
+void main(){
+  vec3 t = page_uPage(vPage, ivec2(vUv)).rgb; int number = int(t.r * 255.0 + 0.5);
+  if (number == 0 || sieved()) discard;
+  gl_FragDepth = 1.0 - (vNear + (t.b - 0.5) * 16.0 + 8.0) / 150.0;
+  vec3 c = texelFetch(uPalette, ivec2(number, vRow), 0).rgb; int code = int(t.g * 255.0 + 0.5);
+  if ((vHow & ${HOW.plain}) != 0) { o = vec4(c, 1.0); return; }
+  if (code == 0) {
+    vec3 warm = (vHow & ${HOW.lantern}) != 0 ? max(0.0, 1.0 - length(vMid * vec2(1.25, 1.1))) * vec3(0.32, 0.17, 0.05) : vec3(0.0);
+    o = vec4(mix(lit(c, 1, vShade), c * vec3(1.05, 1.0, 0.86) + warm, uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
+  o = vec4(lit(c, code, vShade), 0.0);
+  if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+
+const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup;
+out vec2 vUv; flat out int vPage; flat out int vHow; flat out int vRow;
+void main(){ ${FIND}
+  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page; vHow = int(aId.y); vRow = int(aId.z);
+  gl_Position = clip(onScreen(aPos.xyz) - a.xy + c * r.zw, 0.0); }`;
+
+/** A floor takes the shadow that lies on each of its pixels. */
+const floorColour = `${TABLE} ${pageReader('uPage')} ${PAINTED} uniform sampler2D uShade;
+void main(){
+  vec3 t = page_uPage(vPage, ivec2(vUv)).rgb; int number = int(t.r * 255.0 + 0.5);
+  if (number == 0 || sieved()) discard;
+  vec3 c = texelFetch(uPalette, ivec2(number, vRow), 0).rgb; int code = int(t.g * 255.0 + 0.5);
+  o = vec4(lit(c, max(code, 1), 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r), 0.0);
+  if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+
+/** A small thing throws its own picture over, away from the sun. `uLean`: how far a pixel of height goes. */
+const LEAN = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup; uniform vec2 uLean;
+out vec2 vUv; flat out int vPage;
+void main(){ ${FIND}
+  if ((int(aId.y) & ${HOW.noShadow | HOW.casts}) != 0) { ${NOWHERE} }
+  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page; vec2 l = c * r.zw - a.xy; float h = max(0.0, -l.y);
+  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + vec2(l.x, max(0.0, l.y)) + h * uLean, 0.0); }`;
+
+const leanColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
+void main(){ if (page_uPage(vPage, ivec2(vUv)).r == 0.0) discard; o = vec4(1.0); }`;
+
+/** A large thing has its shadow baked for 13 places of the sun, at half the large size. */
+const CAST = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uCast; uniform int uStep, uGroup;
+out vec2 vUv; flat out int vPage;
+void main(){
+  vec4 r, a; cutAt(uCast, (int(aId.x) * 13 + uStep) * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
+  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }
+  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page;
+  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + (c * r.zw - a.xy) * 2.0 * uScale, 0.0); }`;
+
+const castColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
+void main(){ if (page_uPage(vPage, ivec2(vUv)).r < 0.5) discard; o = vec4(1.0); }`;
+
+/** name to vertex and fragment shader */
+export const SPRITE_PROGRAMS = {
+  sprite: [STANDING, standingColour],
+  floor: [FLOOR, floorColour],
+  lean: [LEAN, leanColour],
+  cast: [CAST, castColour],
+};

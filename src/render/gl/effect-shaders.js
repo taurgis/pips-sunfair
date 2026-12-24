@@ -1,0 +1,71 @@
+/**
+ * @file The shaders round the pictures: the light of lamps on the ground, triangles (a coaster's track), sparks, the halo
+ * round every lamp and the enlarging to the screen. Taken over from the first pixel park and its feasts
+ * (docs/reference/park/site/js/draw.js, docs/reference/themes/site/js/draw.js).
+ */
+import { CORNER, FULL, PLACE, SUN } from './glsl.js';
+
+/** A soft round glow on the ground: `aPos` x, height, y and radius in tiles, `aId.x` how strong. */
+const GLOW = `${PLACE} ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId; out vec2 vC; flat out float vPower;
+void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; float r = aPos.w * 32.0 * uScale;
+  gl_Position = clip(onScreen(aPos.xyz) + vC * vec2(r, r * 0.62), 0.0); }`;
+const glowColour = `in vec2 vC; flat in float vPower; out vec4 o;
+void main(){ float d = 1.0 - length(vC); if (d <= 0.0) discard; o = vec4(vec3(1.0, 0.72, 0.36) * floor(d * d * vPower * 6.0 + 0.5) / 6.0, 1.0); }`;
+
+/**
+ * Triangles in the park: for each corner the place, an offset that grows when zoomed far out, a colour and a direction.
+ * `uTurn` turns them about the point `uAbout`. `uFlat.z` above 0 lays them flat on the ground as their shadow.
+ */
+const LINES = `${PLACE} layout(location=0) in vec3 aPos; layout(location=1) in vec3 aOff; layout(location=2) in vec3 aCol;
+layout(location=3) in vec3 aNor; uniform float uThick; uniform vec3 uFlat, uAbout; uniform mat3 uTurn; out vec3 vC; out vec3 vN;
+void main(){ vec3 w = uAbout + uTurn * (aPos - uAbout) + uTurn * aOff * uThick; vC = aCol; vN = uTurn * aNor;
+  if (uFlat.z > 0.0) { w.x += w.y * uFlat.x; w.z += w.y * uFlat.y; w.y = 0.0; }
+  gl_Position = clip(onScreen(w), w.x + w.z); }`;
+const lineColour = `${SUN} uniform vec3 uFlat; uniform float uGhost; in vec3 vC; in vec3 vN; out vec4 o;
+void main(){ if (uFlat.z > 0.0) { o = vec4(1.0); return; }
+  if (uGhost > 0.0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
+  o = vec4(sunlit(vC, normalize(vN), 1.0), 0.0); }`;
+
+/** Little squares before everything: a firework, what falls. `aPos` x, height, y, size in pixels; `aCol` colour and how much. */
+const SPARKS = `${PLACE} ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC;
+void main(){ float r = max(1.0, floor(aPos.w * uScale + 0.5)); vC = aCol; gl_Position = clip(onScreen(aPos.xyz) + corner() * r, 136.0); }`;
+const sparkColour = `in vec4 vC; out vec4 o; void main(){ o = vC; }`;
+
+/** Keeps of the drawn park only the lamps that shine (alpha 0.5), at a quarter of the size. */
+const keepColour = `uniform sampler2D uWorld; uniform float uGain; out vec4 o;
+void main(){ ivec2 q = ivec2(gl_FragCoord.xy) * 4; vec3 s = vec3(0.0);
+  for (int i = 0; i < 16; i++) { vec4 c = texelFetch(uWorld, q + ivec2(i & 3, i >> 2), 0); if (c.a > 0.3 && c.a < 0.95) s += c.rgb * c.rgb; }
+  o = vec4(1.0 - exp(-s * uGain), 1.0); }`;
+
+const softColour = `uniform sampler2D uPic; uniform vec2 uStep; uniform float uWide; out vec4 o;
+void main(){ vec2 p = gl_FragCoord.xy / vec2(textureSize(uPic, 0)); vec3 s = texture(uPic, p).rgb * 0.30;
+  for (int i = 1; i < 4; i++) { vec2 d = uStep * (float(i) * 1.6 - 0.4) * uWide; float w = i == 1 ? 0.21 : i == 2 ? 0.10 : 0.04;
+    s += (texture(uPic, p + d).rgb + texture(uPic, p - d).rgb) * w; }
+  o = vec4(s, 1.0); }`;
+
+/** Enlarged to the screen with sharp edges, the glows added, and rain over all of it. */
+const SHOW = `out vec2 vP; void main(){ vP = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(vP * 2.0 - 1.0, 0.0, 1.0); }`;
+const showColour = `uniform sampler2D uWorld, uGlow, uHalo; uniform vec4 uWin; uniform vec2 uSize;
+uniform float uSoft, uNight, uRain, uTime; in vec2 vP; out vec4 o;
+void main(){ vec2 t = vec2(uWin.x + vP.x * uWin.z, uWin.y + (1.0 - vP.y) * uWin.w); vec2 q = floor(t) + 0.5; vec2 f = t - q;
+  vec2 uv = q + clamp((abs(f) - 0.5 + uSoft * 0.5) / uSoft, 0.0, 0.5) * sign(f); uv.y = uSize.y - uv.y;
+  vec4 c = texture(uWorld, uv / uSize); vec3 r = c.rgb;
+  if (uNight > 0.02) {
+    vec3 g = texture(uGlow, uv / uSize).rgb; r += r * g * 2.3 * uNight * (1.0 - c.a) + g * 0.10 * uNight;
+    vec3 l = texture(uHalo, vec2(q.x, uSize.y - q.y) / uSize).rgb; l = 1.0 - exp(-l * 2.2); l = floor(l * 16.0 + 0.5) / 16.0;
+    r += l * max(vec3(0.0), 1.0 - 0.75 * r) * (c.a > 0.3 ? 0.28 : 0.80) * uNight;
+  }
+  if (uRain > 0.0) { vec2 p = floor(t); float col = floor((p.x + p.y * 0.25) / 7.0); float h = fract(sin(col * 91.7) * 4375.5);
+    float y = fract(p.y / 90.0 - uTime * (0.8 + h * 0.3) + h * 7.0);
+    if (y > 0.90 && mod(floor(p.x + p.y * 0.25), 7.0) < 1.0 && h > 0.35) r = mix(r, vec3(0.78, 0.90, 1.0), 0.55 * uRain); }
+  o = vec4(r, 1.0); }`;
+
+export const EFFECT_PROGRAMS = {
+  glow: [GLOW, glowColour],
+  lines: [LINES, lineColour],
+  sparks: [SPARKS, sparkColour],
+  keep: [FULL, keepColour],
+  soft: [FULL, softColour],
+  show: [SHOW, showColour],
+};

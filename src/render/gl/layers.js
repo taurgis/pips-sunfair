@@ -1,0 +1,128 @@
+/**
+ * @file What stands in the park and what moves, each as four lists: the pictures, their floors, their baked shadows and
+ * the glow of their lamps. What stands still is kept for each block of 16 by 16 tiles, and only blocks in view are sent.
+ */
+import { N, toPixel } from '../../shared/iso.js';
+import { createList, createRows, ITEM } from './instances.js';
+import { HOW } from './sprite-shaders.js';
+
+/** Tiles along one side of a block. */
+const BLOCK = 16;
+const BLOCKS = (N / BLOCK) ** 2;
+const KINDS = ['main', 'floor', 'cast', 'glow'];
+
+/**
+ * One item into its four lists: the seven numbers of `put` from `items`, at `i`.
+ * @param {Record<string, { add: Function }>} into @param {{ of(id: number): any }} sheets @param {Float32Array} items
+ */
+export function derive(into, sheets, items, i) {
+  const id = items[i], x = items[i + 1], height = items[i + 2], y = items[i + 3], front = items[i + 4], how = items[i + 5];
+  const paint = items[i + 6];
+  const info = sheets.of(id);
+  if (!info) return;
+  const casts = info.cast >= 0;
+  const flags = how | (casts ? HOW.casts : 0) | (info.lantern ? HOW.lantern : 0);
+  into.main.add(x, height, y, front, id, flags, paint);
+  if (info.floor) into.floor.add(x, height, y, front, info.floor, how, paint);
+  if (casts && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
+  for (const [dx, dy, up, radius] of info.lamps) into.glow.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
+}
+
+/** The box in large pixels that holds everything of these items. */
+function boxOf(items, count, sheets) {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < count * ITEM; i += ITEM) {
+    const [px, py] = toPixel(items[i + 1], items[i + 3], items[i + 2]);
+    const [left, right, up, down] = sheets.reach(items[i]);
+    box[0] = Math.min(box[0], px - left);
+    box[1] = Math.min(box[1], py - up);
+    box[2] = Math.max(box[2], px + right);
+    box[3] = Math.max(box[3], py + down);
+  }
+  return box;
+}
+
+/** @param {any} sheets from createSheets */
+export function createLayers(gl, sheets) {
+  /** What was given for each block, kept to build the lists again. */
+  const blocks = Array.from({ length: BLOCKS }, () => null);
+  const make = () => Object.fromEntries(KINDS.map((kind) => [kind, createList(gl)]));
+  let still = make();
+  let live = make();
+  const rowsOf = (lists) => Object.fromEntries(KINDS.map((kind) => [kind, lists[kind].rows]));
+  let liveRows = rowsOf(live);
+  let shown = -1;
+  const one = new Float32Array(ITEM);
+  const stats = { blocks: 0 };
+
+  return {
+    stats,
+    /** `items`: `count` times (number, x, height, y, front, how, paint), as `put` takes them. */
+    still(block, items, count) {
+      if (!count) {
+        blocks[block] = null;
+      } else {
+        const rows = Object.fromEntries(KINDS.map((kind) => [kind, createRows(kind === 'main' ? count : 4)]));
+        for (let i = 0; i < count * ITEM; i += ITEM) derive(rows, sheets, items, i);
+        blocks[block] = {
+          box: boxOf(items, count, sheets),
+          ...Object.fromEntries(KINDS.map((kind) => [kind, rows[kind].data.slice(0, rows[kind].count * ITEM)])),
+        };
+      }
+      shown = -1;
+    },
+    put(id, x, height, y, front, how, paint) {
+      one[0] = id;
+      one[1] = x;
+      one[2] = height;
+      one[3] = y;
+      one[4] = front;
+      one[5] = how;
+      one[6] = paint;
+      derive(liveRows, sheets, one, 0);
+    },
+    /** Sends what is in view. `x0`..`y1`: the view in large pixels. */
+    prepare(x0, y0, x1, y1) {
+      let mask = 0;
+      let count = 0;
+      for (let i = 0; i < BLOCKS; i++) {
+        const block = blocks[i];
+        if (!block || block.box[2] < x0 || block.box[0] > x1 || block.box[3] < y0 || block.box[1] > y1) continue;
+        mask |= 1 << i;
+        count++;
+      }
+      stats.blocks = count;
+      if (mask !== shown) {
+        for (const kind of KINDS) {
+          still[kind].rows.clear();
+          for (let i = 0; i < BLOCKS; i++) if (mask & (1 << i)) still[kind].rows.append(blocks[i][kind]);
+          still[kind].send();
+        }
+        shown = mask;
+      }
+      for (const kind of KINDS) live[kind].send();
+    },
+    /** The frame is drawn: what moves is given anew for the next one. */
+    done() {
+      for (const kind of KINDS) live[kind].rows.clear();
+    },
+    /** Both lists of a kind, what stands first. */
+    of: (kind) => [still[kind], live[kind]],
+    /** After the graphics context came back. */
+    restore() {
+      still = make();
+      live = make();
+      liveRows = rowsOf(live);
+      shown = -1;
+    },
+    get bytes() {
+      return KINDS.reduce((sum, kind) => sum + still[kind].bytes + live[kind].bytes, 0);
+    },
+    free() {
+      for (const kind of KINDS) {
+        still[kind].free();
+        live[kind].free();
+      }
+    },
+  };
+}

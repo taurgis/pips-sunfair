@@ -1,0 +1,63 @@
+/**
+ * @file The rows of colours, on the graphics chip: for what stands and moves (shared/palette.js, paint) and for the land.
+ * Row 0 is how things were made. Rows 1 to 5 are the paints a child can choose. A theme adds rows of its own.
+ */
+import { paletteRow, PAINTS } from '../../shared/palette.js';
+import { createTexture } from './device.js';
+import { LAND_COLOURS, LAND_NAMES } from './land-colours.js';
+
+export const ROWS = 256;
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** @param {string[]} colours `#rrggbb` @param {Uint8Array} into @param {number} row @param {number} width of a row */
+function writeRow(into, row, width, colours) {
+  colours.forEach((hex, i) => into.set([...channels(hex), 255], (row * width + i) * 4));
+}
+
+/** @param {WebGL2RenderingContext} gl */
+export function createColourRows(gl) {
+  const palette = new Uint8Array(256 * ROWS * 4);
+  const land = new Uint8Array(LAND_NAMES.length * ROWS * 4);
+  const plainLand = LAND_NAMES.map((name) => LAND_COLOURS[name]);
+  for (let row = 0; row < ROWS; row++) {
+    writeRow(palette, row, 256, paletteRow(PAINTS[row] ?? {}));
+    writeRow(land, row, LAND_NAMES.length, plainLand);
+  }
+  let textures = null;
+
+  function send() {
+    for (const [texture, data, width] of [[textures.palette, palette, 256], [textures.land, land, LAND_NAMES.length]]) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, /** @type {WebGLTexture} */ (texture));
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, Number(width), ROWS, gl.RGBA, gl.UNSIGNED_BYTE, /** @type {Uint8Array} */ (data));
+    }
+  }
+
+  function make() {
+    textures = { palette: createTexture(gl, 256, ROWS, gl.RGBA8), land: createTexture(gl, LAND_NAMES.length, ROWS, gl.RGBA8) };
+    send();
+  }
+
+  make();
+
+  return {
+    get palette() {
+      return textures.palette;
+    },
+    get land() {
+      return textures.land;
+    },
+    /**
+     * Other colours for one row. `palette`: a whole list as `paletteRow` gives it. `land`: some colours of the land by name.
+     * @param {number} row 0 to 255 @param {{ palette?: string[], land?: Record<string, string> }} colours
+     */
+    set(row, colours) {
+      if (colours.palette) writeRow(palette, row, 256, colours.palette);
+      if (colours.land) writeRow(land, row, LAND_NAMES.length, LAND_NAMES.map((name) => colours.land[name] ?? LAND_COLOURS[name]));
+      send();
+    },
+    restore: make,
+    bytes: (256 + LAND_NAMES.length) * ROWS * 4,
+  };
+}
