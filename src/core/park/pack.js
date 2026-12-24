@@ -2,13 +2,18 @@
  * @file A park as a short text (docs/architecture.md section 6). The land is never saved. What this version does
  * not know, a part, a kind of ride or thing, or a field, is skipped in the park and written back when saving
  * (`ParkState.kept`), so that an older version never throws away something newer.
+ *
+ * What looks another way than south stands in lists of its own (`FR`, `FT`, with `F` for the day they were written),
+ * by the names of the kinds: a version that knows no turning keeps these keys as they are. Read where it would not know
+ * it, a ride that looks east would lie across its neighbour, and the whole park would be refused.
  */
 import { AREAS, RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, TILES } from '../../shared/iso.js';
 import { stayOf } from './paths.js';
 import { worldOf } from '../world/index.js';
 import { from, packRecord, readRecord, tickFrom } from './record.js';
-import { beside, block, isLive, rideTiles, thingTiles } from './stays.js';
+import { tilesOf } from '../train/way.js';
+import { aroundOf, beside, frontOf, isLive, liveTrains, nextId, rideTiles, thingTiles } from './stays.js';
 import { packTrains, readTrains } from './train-save.js';
 
 /** @typedef {import('../../contracts.js').ParkState} ParkState */
@@ -21,25 +26,23 @@ const PLAIN = [
 const KINDS = ['plain', 'warm', 'rain'];
 
 /** The fields of a ride or thing that are not written, because they follow from the rest. */
-function usual(state, kind, tile, isRide) {
+function usual(state, kind, tile, isRide, face) {
   if (isRide) {
-    const { gate, out } = RIDES[kind] ? rideTiles(kind, tile % N, Math.floor(tile / N)) : { gate: undefined, out: undefined };
+    const { gate, out } = RIDES[kind] ? rideTiles({ kind, x: tile % N, y: Math.floor(tile / N), face }) : { gate: undefined, out: undefined };
     return { opens: 0, gate, out };
   }
   if (!THINGS[kind]) return { opens: 0 };
-  const front = THINGS[kind].friend ? tile + N : undefined;
-  const around = THINGS[kind].friend ? beside(front).filter((next) => next !== tile) : beside(tile);
+  const front = THINGS[kind].friend ? frontOf(tile, face) : undefined;
+  const around = THINGS[kind].friend ? aroundOf(tile, face) : beside(tile);
   return { opens: 0, front, gate: THINGS[kind].on === 'grass' ? undefined : around.find((next) => state.paths.has(next)) };
 }
 
 /** Records of one list, sorted by number. */
-function packList(state, list, isRide, dictionary) {
+function packList(state, list, isRide, codeOf) {
   const last = { id: 0, since: 1 };
   return [...list].sort((a, b) => a.id - b.id).map((stay) => {
     const tile = isRide ? stay.y * N + stay.x : stay.tile;
-    let kind = dictionary.indexOf(stay.kind);
-    if (kind < 0) kind = dictionary.push(stay.kind) - 1;
-    const text = `${kind.toString(36)},${packRecord(stay, tile, usual(state, stay.kind, tile, isRide), last)}`;
+    const text = `${codeOf(stay.kind)},${packRecord(stay, tile, usual(state, stay.kind, tile, isRide, stay.face), last)}`;
     last.id = stay.id;
     last.since = stay.since;
     return text;
@@ -68,19 +71,29 @@ export function packPark(state) {
   const data = /** @type {Record<string, any>} */ ({ v: 1 });
   for (const [short, name] of PLAIN) if (state[name] !== undefined) data[short] = state[name];
   const dictionary = [];
-  const rides = packList(state, state.rides, true, dictionary);
-  const things = packList(state, state.things, false, dictionary);
+  const codeOf = (name) => {
+    let kind = dictionary.indexOf(name);
+    if (kind < 0) kind = dictionary.push(name) - 1;
+    return kind.toString(36);
+  };
+  const asItIs = (name) => name;
+  const rides = packList(state, state.rides.filter((stay) => !stay.face), true, codeOf);
+  const things = packList(state, state.things.filter((stay) => !stay.face), false, codeOf);
+  const lists = {
+    R: { out: rides, codeOf }, T: { out: things, codeOf },
+    FR: { out: packList(state, state.rides.filter((stay) => stay.face), true, asItIs), codeOf: asItIs },
+    FT: { out: packList(state, state.things.filter((stay) => stay.face), false, asItIs), codeOf: asItIs },
+  };
   for (const text of state.kept ?? []) {
     const [list, name, value] = JSON.parse(text);
-    if (list === 'R' || list === 'T') {
-      let kind = dictionary.indexOf(name);
-      if (kind < 0) kind = dictionary.push(name) - 1;
-      (list === 'R' ? rides : things).push(`${kind.toString(36)},${value}`);
-    } else if (name === 'kind') data.w = value;
+    if (lists[list]) lists[list].out.push(`${lists[list].codeOf(name)},${value}`);
+    else if (name === 'kind') data.w = value;
     else data[name] = value;
   }
   const trains = state.trains?.length ? { L: packTrains(state.trains) } : {};
-  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths), ...trains });
+  const { FR, FT } = lists;
+  const turned = FR.out.length || FT.out.length ? { F: state.day, FR: FR.out.join(';'), FT: FT.out.join(';') } : {};
+  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths), ...trains, ...turned });
 }
 
 const whole = (n, least, most) => Number.isInteger(n) && n >= least && n <= most;
@@ -122,33 +135,70 @@ function readPaths(text) {
   return paths;
 }
 
-/** Reads the records of one list into the state, and checks that nothing stands in anything. */
-function readList(state, text, isRide, dictionary, used) {
+/**
+ * Reads the records of one list into the state, and checks that nothing stands in anything.
+ * @param {{ list: string, nameOf: (code: string) => unknown, used: Set<number>, morning?: boolean }} how
+ *   `list` FR and FT: what looks another way. One of these that finds something in its place is not put there, and waits in
+ *   the text: a version that knows no turning may have built where it stands. `morning`: a day has passed since it was written
+ */
+function readList(state, text, how) {
+  const { list, nameOf, used, morning } = how;
+  const isRide = list.endsWith('R');
+  const turned = list.startsWith('F');
   const last = { id: 0, since: 1 };
   for (const record of text ? text.split(';') : []) {
     const comma = record.indexOf(',');
-    const kind = dictionary[from(record.slice(0, comma))];
+    const kind = /** @type {string} */ (nameOf(record.slice(0, comma)));
     const { tile, fields } = readRecord(record.slice(comma + 1), last);
     must(typeof kind === 'string' && whole(tile, 0, TILES - 1) && whole(fields.id, 1, 1e9));
-    if (!(isRide ? RIDES : THINGS)[kind]) {
-      // Kept with its number and day written out, so that it can stand anywhere in the list next time.
+    // Kept with its number and day written out, so that it can stand anywhere in the list next time.
+    const keep = () => {
       const rest = record.slice(comma + 1).split(',').filter((field, i) => !i || !/^[is]/.test(field));
       rest.push(`i${fields.id.toString(36)}`, `s${fields.since?.toString(36) ?? ''}`);
-      state.kept.push(JSON.stringify([isRide ? 'R' : 'T', kind, rest.join(',')]));
+      state.kept.push(JSON.stringify([list, kind, rest.join(',')]));
+    };
+    if (!(isRide ? RIDES : THINGS)[kind]) {
+      keep();
       continue;
     }
-    const stay = { ...usual(state, kind, tile, isRide), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }) };
+    must(orNone(fields.face, turned ? 1 : 0, turned ? 3 : 0));
+    const stay = {
+      ...usual(state, kind, tile, isRide, fields.face), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }),
+    };
     for (const key of Object.keys(stay)) if (stay[key] === undefined) delete stay[key];
     // There and gone between two ticks: it was never there.
     if (stay.until <= stay.opens && /,[ou][0-9a-z]+\./.test(record)) continue;
     must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255));
     must(orNone(stay.gate, 0, TILES - 1) && orNone(stay.out, 0, TILES - 1) && orNone(stay.front, 0, TILES - 1));
+    must((stay.grew ?? []).every((t) => whole(t, 0, TILES - 1)));
     const track = stay.track;
     if (track) must([...track.points, ...track.low, track.round].every(Number.isInteger) && track.points.length % 3 === 0);
-    const taken = isRide ? block(stay.x, stay.y, RIDES[kind].w, RIDES[kind].h) : thingTiles(kind, tile);
-    must(taken.every((t) => t >= 0 && t < TILES && (!isLive(stay) || !used.has(t))));
+    if (morning) {
+      if (stay.until !== undefined) continue;
+      stay.opens = 0;
+    }
+    const taken = isRide ? rideTiles(/** @type {any} */ (stay)).lot : thingTiles(/** @type {any} */ (stay));
+    const fits = taken.every((t) => t >= 0 && t < TILES && (!isLive(stay) || !used.has(t)));
+    if (!fits) {
+      must(turned);
+      keep();
+      continue;
+    }
     if (isLive(stay)) for (const t of taken) used.add(t);
     (isRide ? state.rides : state.things).push(stay);
+  }
+}
+
+/** What was built by a version that did not see the turned ones may have taken their numbers. */
+function renumber(state) {
+  const seen = new Set((state.trains ?? []).map((train) => train.id));
+  for (const list of [state.rides, state.things]) {
+    // Those that look south come first: they keep theirs.
+    for (const stay of list) {
+      if (seen.has(stay.id)) stay.id = nextId(state);
+      seen.add(stay.id);
+    }
+    list.sort((a, b) => a.id - b.id);
   }
 }
 
@@ -158,7 +208,7 @@ function readList(state, text, isRide, dictionary, used) {
  */
 export function readPark(text) {
   try {
-    const { v, K: dictionary, R: rides, T: things, P: paths, L: trains, ...rest } = JSON.parse(text);
+    const { v, K: dictionary, R: rides, T: things, P: paths, L: trains, F: written, FR = '', FT = '', ...rest } = JSON.parse(text);
     must(v === 1 && names(dictionary) && typeof rides === 'string' && typeof things === 'string' && typeof paths === 'string');
     const state = /** @type {any} */ ({ rides: [], things: [], paths: readPaths(paths), kept: [] });
     for (const [key, value] of Object.entries(rest)) {
@@ -178,9 +228,19 @@ export function readPark(text) {
       state.kind = 'plain';
     }
     const used = new Set();
-    readList(state, rides, true, dictionary, used);
-    readList(state, things, false, dictionary, used);
+    const nameOf = (code) => dictionary[from(code)];
+    readList(state, rides, { list: 'R', nameOf, used });
+    readList(state, things, { list: 'T', nameOf, used });
     readTrains(state, trains, worldOf(state.island).ground);
+    must(typeof FR === 'string' && typeof FT === 'string');
+    if (FR || FT) {
+      for (const train of liveTrains(state)) for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) used.add(tile);
+      for (const [tile, stay] of state.paths) if (stay.until === undefined) used.add(tile);
+      const how = { nameOf: (name) => name, used, morning: written !== state.day };
+      readList(state, FR, { ...how, list: 'FR' });
+      readList(state, FT, { ...how, list: 'FT' });
+      renumber(state);
+    }
     if (!state.kept.length) delete state.kept;
     return state;
   } catch {

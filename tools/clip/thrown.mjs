@@ -1,11 +1,13 @@
 /**
  * @file Parks thrown together: asked of the park itself, at random, and then changed at random moments of the
- * day, as a child would who drags the sun and puts down, moves and takes away.
+ * day, as a child would who drags the sun and puts down, turns, moves and takes away. Half of what is put down is asked
+ * to look some way, and half of the moves are turns where something stands.
  */
 import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { N } from '../../src/shared/iso.js';
 import { rnd } from '../../src/core/day/rnd.js';
 import { createPark, newState } from '../../src/core/park/index.js';
+import { turnOnSpot } from '../../src/core/park/stays.js';
 
 const RIDE_KINDS = Object.keys(RIDES);
 const THING_KINDS = Object.keys(THINGS);
@@ -18,15 +20,26 @@ export function throwPark(seed) {
   const next = (below) => (rnd(seed, turn++, 77) * below) | 0;
   const pick = (list) => list[next(list.length)];
   const here = () => ({ x: 17 + next(30), y: 26 + next(30) });
+  const facing = () => (next(2) ? { face: /** @type {0|1|2|3} */ (next(4)) } : {});
 
   function add(at) {
     const what = next(10);
-    if (what < 4) park.ask({ do: 'ride', kind: pick(RIDE_KINDS), ...here() }, at);
-    else if (what < 9) park.ask({ do: 'thing', kind: what < 7 ? pick(OFTEN) : pick(THING_KINDS), ...here() }, at);
+    if (what < 4) park.ask({ do: 'ride', kind: pick(RIDE_KINDS), ...here(), ...facing() }, at);
+    else if (what < 9) park.ask({ do: 'thing', kind: what < 7 ? pick(OFTEN) : pick(THING_KINDS), ...here(), ...facing() }, at);
     else {
       const { x, y } = here();
       const across = next(2);
       park.ask({ do: 'path', tiles: Array.from({ length: 3 + next(8) }, (_, i) => (y + (across ? 0 : i)) * N + x + (across ? i : 0)) }, at);
+    }
+  }
+
+  /** Somewhere else, or turned where it stands. */
+  function move(stay, at) {
+    if (next(2)) park.ask({ do: 'move', id: stay.id, ...here() }, at);
+    else {
+      const face = /** @type {0|1|2|3} */ (((stay.face ?? 0) + 1 + next(3)) % 4);
+      const [x, y] = turnOnSpot(stay, face);
+      park.ask({ do: 'move', id: stay.id, x, y, face }, at);
     }
   }
 
@@ -36,7 +49,7 @@ export function throwPark(seed) {
     const stays = [...rides, ...things];
     if (what < 4 || !stays.length) add(at);
     else if (what < 6) park.ask({ do: 'remove', id: pick(stays).id }, at);
-    else if (what < 8) park.ask({ do: 'move', id: pick(stays).id, ...here() }, at);
+    else if (what < 8) move(pick(stays), at);
     else {
       const tiles = [...paths.keys()];
       if (tiles.length) park.ask({ do: 'unpath', tiles: [pick(tiles), pick(tiles)] }, at);

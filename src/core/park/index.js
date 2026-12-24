@@ -50,7 +50,7 @@ const stepOf = (state) => ({
 
 /** What a day depends on of one ride or thing: nothing that is only there to look at. */
 function forDay(stay) {
-  const { paint: _paint, theme: _theme, since: _since, kept: _kept, ...rest } = stay;
+  const { paint: _paint, theme: _theme, since: _since, grew: _grew, kept: _kept, ...rest } = stay;
   return rest;
 }
 

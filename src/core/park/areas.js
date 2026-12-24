@@ -17,7 +17,7 @@ export function openArea(draft, world, area, at, id) {
   const lies = world.giants.find((other) => other.area === area);
   const spec = lies && RIDES[lies.kind];
   if (!spec || draft.rides.some((ride) => ride.kind === lies.kind)) return { giant: null, ways: [] };
-  const { lot, row, gate, out } = rideTiles(lies.kind, lies.x, lies.y);
+  const { lot, row, gate, out } = rideTiles(lies);
   const grid = gridOf(draft, world);
   const net = grid.network();
   const barred = new Set(lot);

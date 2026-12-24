@@ -2,6 +2,7 @@
  * @file The rides of a day: their rounds, who boards, and what happens when one goes. A round starts at a
  * multiple of its cycle. The first in the line get on first.
  */
+import { specOf } from '../../shared/catalog/index.js';
 import { APART, ARRIVALS, CHANGES, DECIDES, ROUNDS, T } from './constants.js';
 import { createLine } from './line.js';
 import { goalOf } from './fields.js';
@@ -14,10 +15,11 @@ const DOORS = 11;
 /**
  * @param {any} sim
  * @param {import('../../contracts.js').Ride} ride
- * @param {import('../../contracts.js').RideSpec} spec
+ * @param {import('../../contracts.js').RideSpec} spec as it looks south
  */
 export function createRide(sim, ride, spec, index) {
   const yard = yardOf(spec, ride);
+  const lies = specOf(ride);
   /* A ride with a track takes as long as its train is under way, and the doors; every other has its own time. */
   const length = ride.track ? ride.track.round + DOORS : spec.round;
   const run = {
@@ -26,9 +28,9 @@ export function createRide(sim, ride, spec, index) {
     opens: ride.opens,
     until: ride.until ?? T,
     wild: spec.wild,
-    mid: [ride.x + spec.cx, ride.y + spec.cy],
+    mid: [ride.x + lies.cx, ride.y + lies.cy],
     /* The last stretch goes from the strip straight up to the last place. */
-    line: createLine(yard.places, yard.door, yard.enter[2][1] - yard.places[yard.places.length - 1][1] < 0.385 ? 2 : 1),
+    line: createLine(yard.places, yard.door, yard.lead < 0.385 ? 2 : 1),
     /* From when the last one is on until the first gets off, and from one start to the next. */
     length,
     cycle: length + 2 * spec.seats + 4,

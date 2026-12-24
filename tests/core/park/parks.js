@@ -1,5 +1,6 @@
 /** @file Parks for tests: the meadow and the garden of the sketch, and parks thrown together. */
 import { createPark, newState } from '../../../src/core/park/index.js';
+import { turnOnSpot } from '../../../src/core/park/stays.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { rnd } from '../../../src/core/world/noise.js';
 
@@ -63,10 +64,20 @@ export function randomAsk(park, pick) {
     return Array.from({ length: 1 + pick(12) }, (_, i) => from + i * step).filter((t) => t >= 0 && t < 4096);
   };
   const drawn = () => Array.from({ length: 6 + pick(8) }, (_, i) => /** @type {[number, number]} */ ([x + i, y + (i % 3)]));
+  /** Half of what is put down or moved is asked to look some way. */
+  const facing = () => (pick(2) ? { face: /** @type {0|1|2|3} */ (pick(4)) } : {});
+  /** A turn where something stands. */
+  const turn = () => {
+    const stay = stays.find((other) => other.id === id);
+    if (!stay) return { do: 'move', id, x, y };
+    const face = /** @type {0|1|2|3} */ (((stay.face ?? 0) + 1 + pick(3)) % 4);
+    const [px, py] = turnOnSpot(stay, face);
+    return { do: 'move', id, x: px, y: py, face };
+  };
   switch (pick(16)) {
-    case 0: case 1: case 2: return { do: 'ride', kind: some(RIDE_KINDS), x, y };
-    case 3: case 4: case 5: return { do: 'thing', kind: some(KINDS), x, y, ...(pick(2) && things.length ? { from: some(things).id } : {}) };
-    case 6: return { do: 'move', id, x, y };
+    case 0: case 1: case 2: return { do: 'ride', kind: some(RIDE_KINDS), x, y, ...facing() };
+    case 3: case 4: case 5: return { do: 'thing', kind: some(KINDS), x, y, ...facing(), ...(pick(2) && things.length ? { from: some(things).id } : {}) };
+    case 6: return pick(2) ? { do: 'move', id, x, y, ...facing() } : turn();
     case 7: case 8: return { do: 'remove', id };
     case 9: return { do: 'path', tiles: line() };
     case 10: return { do: 'unpath', tiles: paths.size && pick(4) ? [some([...paths.keys()])] : line() };

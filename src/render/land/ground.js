@@ -48,7 +48,7 @@ export function yardsAt(state, t, out = new Uint8Array(TILES)) {
     const spec = RIDES[ride.kind];
     if (!spec || !there(ride, t)) continue;
     const from = ride.y + Math.min(spec.h - 1, Math.floor(spec.front + 0.1));
-    for (const tile of rideTiles(ride.kind, ride.x, ride.y).lot) if (tile >= 0 && Math.floor(tile / N) >= from) out[tile] = 1;
+    for (const tile of rideTiles(ride).lot) if (tile >= 0 && Math.floor(tile / N) >= from) out[tile] = 1;
   }
   for (const thing of state.things) if (THINGS[thing.kind] && thing.front !== undefined && there(thing, t)) out[thing.front] = 1;
   return out;

@@ -25,6 +25,7 @@ import { createPip, pipCell } from './pip.js';
 import { createTrains } from './trains.js';
 import { createPassers } from './passers.js';
 import { tilesOf } from '../train/way.js';
+import { lotOf, rideTiles } from '../park/stays.js';
 import { decide, detour, think, turn } from './visit.js';
 import { createCalls } from './calls.js';
 import { createSweepers } from './sweep.js';
@@ -72,28 +73,28 @@ export function* buildSim(input) {
     if (!spec) return;
     const run = createRide(sim, ride, spec, sim.rides.length);
     sim.rides.push(run);
-    stays.push({ run, x: ride.x, y: ride.y, w: spec.w, h: spec.h, close: closeRide });
+    stays.push({ run, ...lotOf(ride), close: closeRide });
   });
   input.things.forEach((thing) => {
     const spec = THINGS[thing.kind];
     if (spec?.serves) {
       const run = createStallRun(sim, thing, spec, sim.stalls.length);
       sim.stalls.push(run);
-      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 2, close: closeStall });
+      stays.push({ run, ...lotOf(thing), close: closeStall });
     } else if (thing.kind === 'bench') {
       const run = createBenchRun(sim, thing, sim.benches.length);
       sim.benches.push(run);
-      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: closeBench });
+      stays.push({ run, ...lotOf(thing), close: closeBench });
     } else if (thing.kind === 'bin') {
       /* Only Pip stands at one, on the side of the path. */
       const run = createBenchRun(sim, thing, sim.bins.length);
       sim.bins.push(run);
-      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: closeBench });
+      stays.push({ run, ...lotOf(thing), close: closeBench });
     } else if (spec) {
       /* Nobody is ever in it, so it is gone when it goes; but it too waits for what was there before. */
       const run = { id: thing.id, opens: thing.opens, until: thing.until ?? T, after: [], clearAt: thing.until ?? T };
       sim.props.push(run);
-      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: () => {} });
+      stays.push({ run, ...lotOf(thing), close: () => {} });
     }
   });
   /** What goes is closed at its moment; what comes onto the same ground waits until that is empty. */
@@ -191,10 +192,7 @@ function waitingSpots(sim, wanted) {
   const early = (stay) => stay.opens === 0;
   for (const stay of sim.input.things.filter(early)) used.add(stay.tile).add(stay.front ?? -1);
   for (const train of (sim.input.trains ?? []).filter(early)) for (const tile of Object.values(tilesOf(train)).flat()) used.add(tile);
-  for (const ride of sim.input.rides.filter(early)) {
-    const spec = RIDES[ride.kind];
-    for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) used.add((ride.y + v) * N + ride.x + u);
-  }
+  for (const ride of sim.input.rides.filter(early)) if (RIDES[ride.kind]) for (const tile of rideTiles(ride).lot) used.add(tile);
   const spots = [];
   const pips = pipCell(sim.input);
   const sides = [[gates[0], -1, 3, 0], [gates[gates.length - 1], 1, 2, 1]];

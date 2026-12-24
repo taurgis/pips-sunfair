@@ -35,7 +35,7 @@ export function fillTiles(park, themes, colours) {
       colours[tile] = 1 + (stay.id & 1);
     }
   };
-  for (const ride of state.rides) if (RIDES[ride.kind]) lay(rideTiles(ride.kind, ride.x, ride.y).lot, ride);
-  for (const thing of state.things) lay(thingTiles(thing.kind, thing.tile), thing);
+  for (const ride of state.rides) if (RIDES[ride.kind]) lay(rideTiles(ride).lot, ride);
+  for (const thing of state.things) lay(thingTiles(thing), thing);
   return numberOf(state.theme) > 0;
 }

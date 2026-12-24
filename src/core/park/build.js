@@ -1,12 +1,12 @@
 /** @file Putting down: a ride, a stall or small thing, and a coaster from a drawn line. */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
-import { N, inIsland, tileOf } from '../../shared/iso.js';
+import { inIsland, tileOf } from '../../shared/iso.js';
 import { trackOf, trackWork } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
 import { hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
-import { liveRides, nextId } from './stays.js';
+import { liveRides, lotOf, nextId } from './stays.js';
 
 /** @typedef {import('../../contracts.js').Answer} Answer */
 /** @typedef {import('../../contracts.js').Refusal} Refusal */
@@ -26,23 +26,23 @@ function cartSays(draft, kind) {
 }
 
 function addRide(draft, at, kind, found, extra = {}) {
-  const made = { id: nextId(draft), kind, x: found.x, y: found.y, gate: found.gate, out: found.out, opens: at, since: draft.day, ...extra };
-  for (const tile of found.ways) layPath(draft.paths, tile, at);
+  const { ways, ...where } = found;
+  const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day, ...(ways.length ? { grew: ways } : {}), ...extra };
+  for (const tile of ways) layPath(draft.paths, tile, at);
   draft.rides.push(made);
   if (draft.island === 'home' && !RIDES[kind].once) draft.cart -= 1;
   balance(draft, at);
-  const { w, h } = RIDES[kind];
-  return { ok: /** @type {const} */ (true), made: [made.id], ways: found.ways, lot: { x: made.x, y: made.y, w, h } };
+  return { ok: /** @type {const} */ (true), made: [made.id], ways, lot: lotOf(made) };
 }
 
-export function ride({ draft, world }, { kind, x, y }, at) {
+export function ride({ draft, world }, { kind, x, y, face }, at) {
   const spec = RIDES[kind];
   // A giant comes with her area, and a coaster from a line.
   if (!spec || spec.giant) return no('no-room');
   const refused = cartSays(draft, kind);
   if (refused) return refused;
   const grid = gridOf(draft, world);
-  const found = rideNear(grid, grid.network(), kind, x, y);
+  const found = rideNear(grid, grid.network(), kind, x, y, face);
   return found ? addRide(draft, at, kind, found) : { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
 }
 
@@ -50,21 +50,20 @@ export function ride({ draft, world }, { kind, x, y }, at) {
 const lender = (draft, id) => draft.things.find((other) => other.id === id && other.until === undefined && !other.shut
   && THINGS[other.kind]?.friend);
 
-export function thing({ draft, world }, { kind, x, y, from }, at) {
+export function thing({ draft, world }, { kind, x, y, face, from }, at) {
   const spec = THINGS[kind];
   if (!spec) return no('no-room');
   const borrowed = spec.friend && draft.island === 'home' && benchOf(draft).free === 0;
   if (borrowed && !lender(draft, from)) return no('no-friend');
   const grid = gridOf(draft, world);
-  const found = thingNear(grid, grid.network(), kind, x, y);
+  const found = thingNear(grid, grid.network(), kind, x, y, face);
   if (!found) return { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
   if (borrowed) setShut(draft, lender(draft, from), true, at);
   const { ways, ...where } = found;
-  const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day };
+  const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day, ...(ways.length ? { grew: ways } : {}) };
   for (const tile of ways) layPath(draft.paths, tile, at);
   draft.things.push(made);
-  const lot = { x: made.tile % N, y: Math.floor(made.tile / N), w: 1, h: spec.friend ? 2 : 1 };
-  return { ok: /** @type {const} */ (true), made: [made.id], ways, lot };
+  return { ok: /** @type {const} */ (true), made: [made.id], ways, lot: lotOf(made) };
 }
 
 /**

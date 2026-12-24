@@ -14,10 +14,11 @@ What a child can do with a ride or stall that stands there, and how something ne
 
 | Button | What it does |
 | --- | --- |
-| **Turn** | It looks the other way, on the same spot. Again: back to exactly where it was |
+| **Turn** | It looks a quarter turn further, on the same spot. Four times: back to exactly where it was |
 | **Move** | It is in the hand. A tap on the park puts it down there, turned to the path. A tap on itself lets it be |
 | **Take away** | It goes; a ride goes back on the cart. One tap on Undo brings it back |
 
+- **Until the painter can draw all four sides** ([view.md](view.md)) there is no Turn button and the park turns nothing by itself.
 - **A finger that starts on what is chosen carries it along** at once. A finger that starts anywhere else pushes the park. So nothing ever moves by accident.
 - A tap elsewhere lets go of it and does nothing else. Until now a tap picked something up, and the next tap anywhere moved it.
 - What was just put down is chosen at once. So Turn is there when it is wanted, without looking for it.
@@ -33,15 +34,7 @@ What a child can do with a ride or stall that stands there, and how something ne
 
 ## 2. Four ways to look
 
-**This changed on 24 December 2026:** the owner asked for all four sides and for turning the view. A ride or stall looks to the south, east, north or west, each a quarter turn on: a true turn, not a mirror image. Turn goes to the next quarter; four times is back. The device makes the pictures of the other sides itself ([view.md](view.md)), so nothing is mirrored and nothing more is baked. Without a wish of the child the park still prefers the ways that show the counter from the front, south and east, when a path lies there.
-
-What follows is the older choice, two ways with a mirror image, and why. Of it the mirrored drawing and the light rows for it fall away, here and in section 4.
-
-A ride or stall looks **to the south** (on the screen down to the left, as all do now) or **to the east** (down to the right). Never away from the child.
-
-- One is the exact mirror image of the other. One picture serves for both, so it takes no memory and no download. Light and shadow are worked out anew, so the sun falls on it from the right side.
-- From behind, one sees neither the counter, nor the friend, nor the line, nor who gets on. Those are what the game is about. Four ways would also take 6.8 MB more on the graphics chip, of the 7.5 that are left for the whole game, and 0.8 MB of the download.
-- A mirror image turns writing and clocks round. There is no writing on rides. **To look at:** the numbers on the swans and the dial of the Sun Clock. A sign that has to be right gets its own picture (`<kind>@east`), and only that.
+A ride or stall looks to the south (on the screen down to the left), east, north or west, each a quarter turn on: a true turn, not a mirror image. The device makes the pictures of the other sides itself ([view.md](view.md)), so nothing is mirrored and nothing more is baked. Without a wish of the child the park prefers the ways that show the counter from the front, south and east, when a path lies there. Two ways with a mirror image were designed first; the owner asked for all four on 24 December 2026.
 
 Not turned: giants, the coaster (its station lies along x, and the track was drawn from it), trains, and everything of one tile without a front. A bench turns to its path already.
 
@@ -55,28 +48,30 @@ For every place near the finger the park counts, in tiles, and takes the lowest:
 | Path that would have to grow | 0.25 a tile, at most 1.5 |
 | A stall whose path does not lie straight ahead of the counter | 0.6 |
 | Another way to look than it had, when it is moved | 0.25 |
-| A tree or bush that hides the counter | 0.5 (not in the prototype yet) |
+| A counter on a side that cannot be seen (north, west) | 0.2 |
+| Something high before the counter, such as a tree or another stall | 0.5 |
 
 - So near a path it comes against the path and looks at it. Far from any path it comes under the finger, and the path grows.
 - **When the child chose the way with Turn, that way is kept** in that move, also when the path lies elsewhere.
 - **What stands in the way.** What grows wild makes way, as it does now. What a child put down, a path, rails and a low track never do: a place on them does not count, so it takes the other way to look, or the next place near the finger.
-- **Turn, with no room for it there:** it shifts, by two tiles at most. When there is no such place either it stays as it was, sways once, and what is in the way lights up; Pip says that there is no room. In the prototype it can shift five tiles, which looks like a leap.
+- **Turn** stays on its spot when it can, whatever path that takes. With no room there it shifts, by two tiles at most. When there is no such place either it stays as it was, sways once, and what is in the way lights up; Pip says that there is no room.
 - `can` and `ask` give the same answer, always. What is lit is what comes.
 - Straight in front of the place where people stand at a stall there has to be path or grass, and nothing is put there later. Else two people stand closer than a body.
+- The lines of two rides stay 0.375 tile apart, as far as two who stand one behind the other (`grid.spaced`). Two that look south are never nearer; turned, they can stand with the narrow ends of their yards to each other.
 - **A path that grew by itself goes with what it grew for** (`grew`), as long as nothing else needs it: at once when nobody can have walked on it yet, else on the next morning. What a child drew stays. Taking it away while somebody is still in the yard left them standing there until the evening.
 
 ## 4. For who builds it
 
-**The contract.** `face?: 0|1` on `Ride`, `Thing`, `Answer.lot`, the ghost, and in the asks `ride`, `thing` and `move`. Without it: south. In an ask without it: the park chooses. `grew?: Tile[]` on `Ride` and `Thing`. Bit 256 of `how`: mirrored. Turning is `move` to its own middle with the other `face`: one ask, one step of Undo.
+**The contract.** `face?: 0|1|2|3` on `Ride`, `Thing`, `Answer.lot`, the ghost, and in the asks `ride`, `thing` and `move`: south, east, north, west. Without it: south. In an ask without it: the park chooses. `grew?: Tile[]` on `Ride` and `Thing`. Turning is `move` to `turnOnSpot(stay, face)` (`core/park/stays.js`) with the other `face`: one ask, one step of Undo.
 
-**One place knows it:** `src/shared/catalog/facing.js`. `specOf(stay)` gives the facts as they are for the way it looks, with width and height, places, door and exit changed round. Who asks `RIDES[kind].w` for something that stands in the park has a fault; a lint rule or test should find it. The day works in south and changes x and y at the edge (`yard.js`, `stalls.js`), so its rules have no second version.
+**One place knows it:** `src/shared/catalog/facing.js` turns points, directions and headings, and `specOf(stay)` gives the facts for the way it looks. `core/park/stays.js` gives the tiles. Who asks `RIDES[kind].w` for something that stands in the park has a fault. The day works in south and turns at the edge (`yard.js`, `stalls.js`), so its rules have no second version. **`sides: 4` in the facts of a kind** says that it can be drawn from all sides; without it the park chooses nothing but south.
 
-**Paths.** South: the path is the row under the lot, in at the right, out at the left. East: the column to the right of it, in at the bottom, and **out straight ahead of the exit.** Out at the top corner made people who left meet people who came: 0.16 tile apart, with 0.295 allowed.
+**Paths.** A ride's path is the row just outside its lot on the side it looks to, the way in at one end and the way out at the other, as in south, turned round. A stall's path may meet the place before it straight ahead or from either side.
 
-**Drawing.** x and y change places: the anchor from the other side, the picture read backwards, sun and lamps with x and y changed for that light, and in a live part the two outer corners of each triangle changed so that the front stays the front. A row of the table of light for each way. Hats and strings of a theme are hung mirrored. **Riding along** shows the whole park in 3D, so it needs the same change in its matrix (RA, RS).
+**Drawing.** [view.md](view.md) leads.
 
-**The save.** Two fields: `d1` for east, `j` with the tiles of `grew`. Not `w`: the trains use that letter, and with it every train was lost on reading.
-- An old park reads and writes back the same, letter for letter: 200 of 200. Everything in it looks south.
-- **Not solved in the prototype: a new park in an older version.** A tab that was left open, or a device that has not updated, refuses 192 of 200 parks with something turned. So what looks east gets a list with a letter of its own, as the trains did (`core/park/train-save.js`). An older version then does not show those rides, keeps them and writes them back. When it has built over one, that one is left out later, never the park.
+**The save.** Two fields: `d` with the way (1 to 3), `j` with the tiles of `grew`. Not `w`: the trains use that letter, and with it every train was lost on reading.
+- An old park reads and writes back the same, letter for letter: 200 of 200.
+- **A new park in an older version.** A tab that was left open, or a device that has not updated, would refuse a park with something turned. So what looks another way than south stands in lists of its own (`FR`, `FT`, with `F` for the day), by the names of the kinds. An older version does not show those, keeps them and writes them back: 200 of 200 parks come back whole. When it has built where one stands, that one waits in the text, never the whole park.
 
-**What it costs.** Nothing in memory or download. `can` for a ride takes 0.5 ms and was 0.2; for a stall 0.24 ms.
+**What it costs.** Nothing in memory or download. `can` in a sketch park takes about 0.5 ms for a ride and 0.8 ms for a stall with four ways to choose from (1.5 ms at the 95th of 400 asks), measured on a desktop processor.

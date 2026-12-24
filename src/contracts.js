@@ -63,19 +63,21 @@
  * Its shape at the height of a visitor (`outline`) is made by the bake and is in its `BakedModel`.
  * `once`: only one of these on an island, and a gift: it is in `known` from its own morning on, takes no place on the cart, and is
  * ready as long as it does not stand there (docs/onboarding.md section 3). A lot is at most 8 by 9 tiles.
+ * `sides`: 4 when there are pictures of it from all four sides; without it, it is put down looking south (shared/catalog/facing.js).
  * @typedef {{
  *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
  *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
- *   giant?: true, once?: true, tall?: number,
+ *   giant?: true, once?: true, tall?: number, sides?: 4,
  * }} RideSpec
  */
 /**
  * `serves`: the need that a stall takes away; a friend from the bench stands in it. `spots`: so many can
  * stand in front of it. `reach`: for a bin, tree or roof, how far it helps, in tiles. `free`: may be put down without end.
  * `sways`: it moves a little in the wind, only to look at.
+ * `sides`: as for a ride; only a stall with a counter has a front.
  * @typedef {{
  *   kind: ThingKind, area?: AreaName, serves?: Need, friend?: true, spots?: number, reach?: number, helps?: Need[],
- *   free?: true, on?: 'path'|'beside'|'grass', sways?: true,
+ *   free?: true, on?: 'path'|'beside'|'grass', sways?: true, sides?: 4,
  * }} ThingSpec
  */
 

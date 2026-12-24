@@ -3,9 +3,9 @@
  * the yards, so that nobody walks through a tree. For the picture of the land, and for the shade of the day.
  */
 import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
-import { N, inIsland, tileOf, xyOf } from '../../shared/iso.js';
+import { inIsland, tileOf, xyOf } from '../../shared/iso.js';
 import { tilesOf } from '../train/way.js';
-import { rideTiles, thingTiles } from './stays.js';
+import { rideTiles, thingTiles, yardTiles } from './stays.js';
 
 /**
  * @param {import('../../contracts.js').World} world
@@ -20,15 +20,12 @@ export function standingWild(world, park) {
   const busy = new Set();
   for (const ride of park.rides) {
     if (!RIDES[ride.kind]) continue;
-    const { h, front } = RIDES[ride.kind];
-    const { lot } = rideTiles(ride.kind, ride.x, ride.y);
-    for (const tile of [...lot, ...(ride.track?.low ?? [])]) cover(tile, ride.opens);
-    // The yard: the rows of the lot in front of the ride.
-    for (const tile of lot) if (Math.floor(tile / N) >= ride.y + Math.min(h - 1, Math.floor(front + 0.1))) busy.add(tile);
+    for (const tile of [...rideTiles(ride).lot, ...(ride.track?.low ?? [])]) cover(tile, ride.opens);
+    for (const tile of yardTiles(ride)) busy.add(tile);
   }
   for (const thing of park.things) {
     if (!THINGS[thing.kind]) continue;
-    for (const tile of thingTiles(thing.kind, thing.tile)) cover(tile, thing.opens);
+    for (const tile of thingTiles(thing)) cover(tile, thing.opens);
     if (thing.front !== undefined) busy.add(thing.front);
     /* Two sit on a bench and Pip stands at a bin: nothing reaches over them either. */
     if (thing.kind === 'bench' || thing.kind === 'bin') busy.add(thing.tile);

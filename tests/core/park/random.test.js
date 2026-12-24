@@ -32,7 +32,10 @@ function overlap({ state, world }) {
     const spec = RIDES[stay.kind];
     const covered = [];
     if (!spec) covered.push(stay.tile, ...(THINGS[stay.kind].friend ? [stay.front] : []));
-    else for (let v = 0; v < spec.h; v++) for (let u = 0; u < spec.w; u++) covered.push((stay.y + v) * N + stay.x + u);
+    else {
+      const [w, h] = (stay.face ?? 0) % 2 ? [spec.h, spec.w] : [spec.w, spec.h];
+      for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) covered.push((stay.y + v) * N + stay.x + u);
+    }
     const low = (stay.track?.low ?? []).filter((tile) => !covered.includes(tile));
     for (const tile of [...covered, ...low]) {
       const wrong = add(tile, stay.opens, stay.until ?? 1201, `${stay.kind} ${stay.id}`);
@@ -42,6 +45,13 @@ function overlap({ state, world }) {
   return null;
 }
 
+/** The tiles just outside a ride's lot, on the side that it looks to. */
+function rowOf({ kind, x, y, face = 0 }) {
+  const [w, h] = face % 2 ? [RIDES[kind].h, RIDES[kind].w] : [RIDES[kind].w, RIDES[kind].h];
+  if (face % 2) return Array.from({ length: h }, (_, v) => (y + v) * N + (face === 1 ? x + w : x - 1));
+  return Array.from({ length: w }, (_, u) => (face ? y - 1 : y + h) * N + x + u);
+}
+
 /** Every ride and stall that is there now can be reached from the gate. */
 function unreached({ state, world }) {
   const path = (tile) => state.paths.get(tile)?.until === undefined && state.paths.has(tile)
@@ -49,8 +59,7 @@ function unreached({ state, world }) {
   const seen = new Set(world.gates);
   for (const tile of seen) for (const next of [tile + 1, tile - 1, tile + N, tile - N]) if (path(next)) seen.add(next);
   for (const ride of state.rides.filter((r) => r.until === undefined)) {
-    const { w, h } = RIDES[ride.kind];
-    for (let u = 0; u < w; u++) if (!seen.has((ride.y + h) * N + ride.x + u)) return `the way to ${ride.kind} ${ride.id}`;
+    if (rowOf(ride).some((tile) => !seen.has(tile))) return `the way to ${ride.kind} ${ride.id}`;
   }
   const lost = state.things.find((thing) => thing.until === undefined && thing.gate !== undefined && !seen.has(thing.gate));
   return lost ? `the way to ${lost.kind} ${lost.id}` : null;

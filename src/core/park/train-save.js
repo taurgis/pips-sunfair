@@ -92,9 +92,9 @@ export function readTrains(state, text, ground) {
   if (typeof text !== 'string' || !text) return;
   const taken = new Set();
   for (const ride of liveRides(state)) {
-    for (const tile of [...rideTiles(ride.kind, ride.x, ride.y).lot, ...(ride.track?.low ?? [])]) taken.add(tile);
+    for (const tile of [...rideTiles(ride).lot, ...(ride.track?.low ?? [])]) taken.add(tile);
   }
-  for (const thing of liveThings(state)) for (const tile of thingTiles(thing.kind, thing.tile)) taken.add(tile);
+  for (const thing of liveThings(state)) for (const tile of thingTiles(thing)) taken.add(tile);
   const last = { id: 0, since: 1 };
   const trains = [];
   for (const record of text.split(';')) {

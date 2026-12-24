@@ -5,10 +5,11 @@
  *
  * Rides and stalls are held by their footprint, not yet by their real outlines.
  */
-import { RIDES, THINGS, WILD } from '../../src/shared/catalog/index.js';
+import { RIDES, THINGS, WILD, turnPoint } from '../../src/shared/catalog/index.js';
 import { DEEP } from '../../src/shared/animals.js';
 import { N } from '../../src/shared/iso.js';
 import { CAR, ENGINE, readTrain, trainAt } from '../../src/core/train/index.js';
+import { lotOf } from '../../src/core/park/stays.js';
 import { standingWild } from '../../src/core/park/wild.js';
 import { worldOf } from '../../src/core/world/index.js';
 
@@ -29,11 +30,15 @@ function stays(plan) {
   });
 }
 
-/** Whether visitor n stands in a line or at a counter, where one is behind the other. */
+/**
+ * Whether visitor n stands in a line or at a counter, where one is behind the other: behind along y at a stall that looks
+ * south or north, along x (`stall-x`) at one that looks east or west.
+ */
 function order(plan, n, t, at, later) {
   if (at.doing === 'queue') return 'queue';
   if (at.doing !== 'stall' || !plan.where(n, t + 0.25, later)) return null;
-  return later.x === at.x && later.y === at.y ? 'stall' : null;
+  if (later.x !== at.x || later.y !== at.y) return null;
+  return Math.round(at.turn * 4) & 1 ? 'stall' : 'stall-x';
 }
 
 /** Everybody who is there at tick t and not on a ride, as [x, y, number, friend's thing]. */
@@ -88,17 +93,22 @@ function obstacles(plan) {
   const boxes = [];
   const rounds = [];
   const box = (x0, y0, x1, y1, [from, to], own, what) => boxes.push({ x0, y0, x1, y1, from, to, own, what });
+  /** A box of a lot of w by h as it looks south, turned the way that what stands there looks. */
+  const turned = ([x0, y0, x1, y1], w, h, stay, corner) => {
+    const [ax, ay] = turnPoint([x0, y0], w, h, stay.face);
+    const [bx, by] = turnPoint([x1, y1], w, h, stay.face);
+    return /** @type {const} */ ([corner.x + Math.min(ax, bx), corner.y + Math.min(ay, by), corner.x + Math.max(ax, bx), corner.y + Math.max(ay, by)]);
+  };
   for (const ride of input.rides) {
-    const spec = RIDES[ride.kind];
-    box(ride.x, ride.y, ride.x + spec.w, ride.y + spec.front - 0.01, plan.stands(ride.id), -2, ride.kind);
+    const { w, h, front } = RIDES[ride.kind];
+    box(...turned([0, 0, w, front - 0.01], w, h, ride, ride), plan.stands(ride.id), -2, ride.kind);
   }
   for (const thing of input.things) {
     if (thing.kind === 'bench') continue;
-    const x = thing.tile % N;
-    const y = Math.floor(thing.tile / N);
     const stall = Boolean(THINGS[thing.kind]?.serves);
     const own = thing.kind === 'bin' ? 'bins' : stall ? thing.id : -2;
-    box(x + 0.01, y + 0.01, x + 0.99, y + (stall ? 0.9 : 0.99), plan.stands(thing.id), own, thing.kind);
+    const deep = THINGS[thing.kind]?.friend ? 2 : 1;
+    box(...turned([0.01, 0.01, 0.99, stall ? 0.9 : 0.99], 1, deep, thing, lotOf(thing)), plan.stands(thing.id), own, thing.kind);
   }
   for (const tree of standingWild(worldOf(input.island), input)) {
     rounds.push({ x: tree.x, y: tree.y, r: WILD[tree.kind].wide + 0.1, to: tree.until ?? DAY + 1, what: `wild ${tree.kind}` });
@@ -143,7 +153,7 @@ export function measure(plan, first = 0, last = DAY) {
             const dy = body.y - other.y;
             const d = Math.sqrt(dx * dx + dy * dy);
             if (d < found.closest) found.closest = d;
-            const behind = body.order && body.order === other.order && (body.order === 'queue' || Math.abs(dx) < 0.3);
+            const behind = body.order && body.order === other.order && (body.order === 'queue' || Math.abs(body.order === 'stall-x' ? dy : dx) < 0.3);
             const least = behind ? (body.deep + other.deep) / 2 - SLACK : NEAR;
             if (d < least) note(found, 'near', `${body.n} and ${other.n} at ${t}, ${d.toFixed(3)} apart at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
           }

@@ -1,10 +1,21 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
-import { AREAS, RIDES, WONDERS, GIANTS } from '../../shared/catalog/index.js';
+import { AREAS, RIDES, THINGS, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
+import { tallOf } from '../coaster/tall.js';
 import { railsOver } from './room.js';
-import { beside, block, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
+import { aheadOf, beside, block, lineOf, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
+import { standingWild } from './wild.js';
+
+/** From this height on something hides a counter behind it. */
+const TALL = 1.3;
+
+/**
+ * How far apart two lines of two rides stay: as far as two who stand one behind the other. Two rides that look south
+ * are never nearer; turned, they can stand with the narrow ends of their yards to each other.
+ */
+const LINES = 0.375;
 
 /** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
 const FIXED = new Uint8Array(TILES);
@@ -21,13 +32,25 @@ export function gridOf(state, world, lifted) {
   const open = AREAS.map((area) => state.open.includes(area.name));
   const used = new Uint8Array(TILES);
   const path = new Uint8Array(TILES);
+  /** Before a stall nothing is put down but a path. */
+  const kept = new Uint8Array(TILES);
+  /** Where what is picked up stands: it may always go back there. */
+  const own = new Set();
   for (const ride of liveRides(state)) {
-    if (ride.id === lifted) continue;
-    for (const tile of rideTiles(ride.kind, ride.x, ride.y).lot) used[tile] = 1;
+    if (ride.id === lifted) {
+      for (const tile of rideTiles(ride).lot) own.add(tile);
+      continue;
+    }
+    for (const tile of rideTiles(ride).lot) used[tile] = 1;
     for (const tile of ride.track?.low ?? []) used[tile] = 1;
   }
   for (const thing of liveThings(state)) {
-    if (thing.id !== lifted) for (const tile of thingTiles(thing.kind, thing.tile)) used[tile] = 1;
+    if (thing.id === lifted) {
+      for (const tile of thingTiles(thing)) own.add(tile);
+      continue;
+    }
+    for (const tile of thingTiles(thing)) used[tile] = 1;
+    if (THINGS[thing.kind]?.friend) kept[aheadOf(thing)] = 1;
   }
   // Nothing stands on the rails of a train or its platforms. A path may cross where the rails are straight.
   const rail = new Uint8Array(TILES);
@@ -46,7 +69,27 @@ export function gridOf(state, world, lifted) {
   };
   const bare = (tile) => !closed(tile) && !FIXED[tile] && !used[tile] && !world.road[tile];
   const over = railsOver(state, lifted);
+  let lines = null;
+  let tall = null;
+  /** The tiles with something high on them, put down or grown. Looked up only when a stall asks. */
+  function highOnes() {
+    const found = new Set();
+    for (const thing of liveThings(state)) if (thing.id !== lifted && tallOf(thing.kind) >= TALL) found.add(thing.tile);
+    for (const wild of standingWild(world, state)) if (tallOf(wild.kind) >= TALL && wild.until === undefined) found.add(wild.tile);
+    return found;
+  }
+  const linesThere = () => (lines ??= liveRides(state).filter((ride) => ride.id !== lifted).map(lineOf));
+  /** Whether two boxes are so far apart, corner to corner when neither side faces the other. */
+  const clear = (a, b) => {
+    const [across, down] = [Math.max(0, a.x0 - b.x1, b.x0 - a.x1), Math.max(0, a.y0 - b.y1, b.y0 - a.y1)];
+    return across * across + down * down >= LINES * LINES;
+  };
   return {
+    /** Whether the line of this ride would keep its distance to every line that is there. */
+    spaced(ride) {
+      const own = lineOf(ride);
+      return linesThere().every((other) => clear(own, other));
+    },
     /** May something `top` high stand on this tile, under the rails of a coaster? */
     clears: over.clears,
     /** Where the lowest rail over or beside a tile is: x, y, height, or null. */
@@ -56,7 +99,10 @@ export function gridOf(state, world, lifted) {
     rail,
     closed,
     /** Grass that something can stand on. */
-    free: (tile) => bare(tile) && !path[tile],
+    free: (tile) => bare(tile) && !path[tile] && (!kept[tile] || own.has(tile)),
+    /** Nothing that was put down stands there. */
+    empty: (tile) => !used[tile],
+    hides: (tile) => (tall ??= highOnes()).has(tile),
     /** A path is there, or can be laid. */
     walk: (tile) => tile >= 0 && (path[tile] === 1 || bare(tile) || (rail[tile] > 0 && !closed(tile))),
     /** A path may go from one tile to the next: over rails only straight across. */
