@@ -17,9 +17,13 @@ const PASS = 2.6;
 /** What it costs to leave one of those points out, when the rails cannot come near it, and how many may go at once. */
 const SKIP = 60;
 const WINDOW = 6;
+const PASSED = new Int32Array(WINDOW + 1);
+const PRICE = new Float64Array(WINDOW + 1);
 const STATES = TILES * 8 * 2;
 /** So many places are looked at between two breaths. */
 const BREATH = 120;
+/** To set a search up costs as much as so many places to look at: there are places where scores are begun in a row. */
+const SETUP = 25;
 const MOST = 120000;
 
 /** The distance from each tile to a piece of line, 99 where it is out of reach. */
@@ -83,7 +87,8 @@ function heap() {
 
 /**
  * The room that one search needs, kept from one leg to the next: a layer for each number of points passed, made when a
- * search first gets there, so that no step has all of them to make. `looked` counts places over all searches.
+ * search first gets there, so that no step has all of them to make. `looked` counts, over all searches,
+ * what was done since the last pause.
  */
 export const searchRoom = () => ({ layers: [], round: 0, looked: 0, field: new Float32Array(TILES) });
 
@@ -139,16 +144,21 @@ function chain(via, target) {
 
 /**
  * How far along the points the rails are once they are on `tile`, having passed `m` of them: as they come, or with a few
- * left out that they cannot come near, at a price each. Pairs of the number passed and the price.
+ * left out that they cannot come near, at a price each. Gives how many there are, and writes each into PASSED and PRICE:
+ * this is asked at every step, so nothing is made for it.
  */
 function passed(via, tile, m, pass) {
   let q = m;
   while (q < via.length && apart(tile, via[q]) < pass) q++;
-  const out = [[q, 0]];
+  PASSED[0] = q;
+  PRICE[0] = 0;
+  let some = 1;
   for (let k = q + 1; k < via.length && k <= q + WINDOW; k++) {
-    if (apart(tile, via[k]) < pass) out.push([k + 1, (k - q) * SKIP]);
+    if (apart(tile, via[k]) >= pass) continue;
+    PASSED[some] = k + 1;
+    PRICE[some++] = (k - q) * SKIP;
   }
-  return out;
+  return some;
 }
 
 /**
@@ -176,6 +186,7 @@ export function* route(map, room, start, goal) {
   const rest = chain(via, target);
   const left = (tile, m) => (m < count ? Math.max(0, apart(tile, via[m]) - pass) + rest[m] : octile(tile, target));
   map.end = exact ? goal.tile : -1;
+  room.looked += SETUP;
   const list = heap();
   const first = start.tile * 16 + start.dir * 2;
   const begun = layerOf(room, 0);
@@ -202,7 +213,10 @@ export function* route(map, room, start, goal) {
   let furthest = -1;
   let reached = 0;
   for (let looked = 0; list.size && looked < (map.most ?? MOST); looked++) {
-    if (++room.looked % BREATH === 0) yield;
+    if (++room.looked >= BREATH) {
+      room.looked = 0;
+      yield;
+    }
     const state = list.pop();
     const turned = state % 2;
     const dir = Math.floor(state / 2) % 8;
@@ -231,7 +245,8 @@ export function* route(map, room, start, goal) {
       const long = e % 2 ? 1.414 : 1;
       const whole = room.layers[m].cost[state - m * STATES] + long * (1 + (map.hold ?? HOLD) * f * f) * (map.ground[next] & 2 ? 1.15 : 1) + extra;
       const spot = next * 16 + e * 2 + (turn ? 1 : 0);
-      for (const [q, price] of passed(via, next, m, pass)) offer(next, spot, q, whole + price, state);
+      const some = passed(via, next, m, pass);
+      for (let k = 0; k < some; k++) offer(next, spot, PASSED[k], whole + PRICE[k], state);
     }
   }
   return map.partial && furthest >= 0 ? back(room, furthest) : null;

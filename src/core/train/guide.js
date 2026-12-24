@@ -202,7 +202,9 @@ export function* guide(ground, room, { points, closed }, loose = false) {
   const of = yield* pieces(ground);
   let best = null;
   // Where the finger began may be shut in: then it is tried from further along, or on the ground beside.
-  for (const main of mainPieces(of, points)) {
+  const mains = mainPieces(of, points);
+  yield;
+  for (const main of mains) {
     for (const share of STARTS) {
       const at = Math.floor(share * points.length);
       const tried = yield* from(ground, room, of, main, points, closed, at, loose ? LOOSE : CLOSE);

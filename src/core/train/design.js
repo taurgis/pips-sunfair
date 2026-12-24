@@ -201,6 +201,8 @@ export function* design(input) {
   const ground = input.ground.slice();
   markCrossings(ground, input.barred);
   const room = searchRoom();
+  // The first stroke of all finds nothing made fast yet: reading the park and reading the ground are two steps.
+  yield;
   const made = yield* best(input, ground, room, drawn);
   if (!made) {
     const instead = yield* another(input, ground, room);

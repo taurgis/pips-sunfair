@@ -45,7 +45,7 @@ async function measure([days, strokes, at]) {
   }
   const laid = new Map();
   for (const { rides, park, line } of strokes) {
-    const row = laid.get(rides) ?? { steps: [], whole: [], given: 0, first: [] };
+    const row = laid.get(rides) ?? { steps: [], again: [], whole: [], given: 0, first: [] };
     laid.set(rides, row);
     await rest();
     const steps = createPark(readPark(park)).trying({ do: 'train', line });
@@ -64,6 +64,16 @@ async function measure([days, strokes, at]) {
     row.whole.push(performance.now() - began);
     if (shown) row.first.push(shown);
   }
+  /* Once more, as for a child's next stroke: by then the browser has made the code fast. */
+  for (const { rides, park, line } of strokes) {
+    const steps = createPark(readPark(park)).trying({ do: 'train', line });
+    await rest();
+    for (let step = {}; !step.done;) {
+      const before = performance.now();
+      step = steps.next();
+      laid.get(rides).again.push(performance.now() - before);
+    }
+  }
   return { planned, laid: [...laid] };
 }
 
@@ -81,8 +91,9 @@ try {
   const part = (list, share) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(share * list.length))];
   console.log(`Chromium, processor slowed ${slowed} times`);
   for (const day of planned) console.log(`  a new day, ${day.name}, ${day.visitors} visitors: ${ms(day.first)} the first time, ${ms(day.warm)} after that`);
-  for (const [rides, { steps, whole, given, first }] of laid) {
-    const step = `a step ${ms(part(steps, 0.5))} middle, ${ms(part(steps, 0.95))} for 95 of 100, ${ms(part(steps, 1))} at most`;
+  for (const [rides, { steps, again, whole, given, first }] of laid) {
+    const worst = `${ms(part(steps, 1))} at most (${ms(part(again, 1))} on a second go)`;
+    const step = `a step ${ms(part(steps, 0.5))} middle, ${ms(part(steps, 0.95))} for 95 of 100, ${worst}`;
     const line = `first rails ${ms(part(first, 0.5))}; the whole ${ms(part(whole, 0.5))} middle, ${ms(part(whole, 1))} at most`;
     console.log(`  rails, ${rides} rides, ${whole.length} strokes (${given} give rails): ${step}; ${line}`);
   }
