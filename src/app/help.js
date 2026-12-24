@@ -138,7 +138,9 @@ export function createHelp(desk) {
     },
     /** A tap on Pip, the next step. Without anything to help with he names something nice. */
     tap() {
-      const remedy = choose();
+      // On the free island with its balloons off, Pip speaks of none.
+      const quiet = desk.island?.free && desk.state().save.freeBalloons !== true;
+      const remedy = quiet ? null : choose();
       if (!remedy) {
         forget();
         desk.say('nice');

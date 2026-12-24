@@ -184,6 +184,7 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 - **The picture of a park** for behind the start screen is taken at midday when it is left or hidden, and lies beside the photos (`app/park-picture.js`). Reset and restore throw it away. The park is not drawn live behind the start screen.
 - One writer (`app/state.js`), two tabs, only its own copy, never raise `version` on its own: as in Burrow. A save with a higher `version` is never written over, and the grown-ups corner says so.
 - **A field that a version does not know is kept** and written back, at every level of the save (`platform/save-shape.js`), so a tab with an older version never throws away what a newer one added.
+- **A park that this version cannot read is never written over** (`app/islands.js`). Before anything else is saved in its place it moves aside (`unread`, then `spare`; `freeUnread` and `freeSpare` for a free island), and it comes back by itself once it can be read. With no room left to move it to, that island is not saved and the text stays where it is. `tests/app/saves/` holds a save of the first version that must stay readable for good.
 - A new field gets a line in `sanitize()` (`platform/save-shape.js`) and a test. `merge-saves.js` and `resetProgress()` take any field as it is; add a line there only when both tabs' values have to be put together, or when starting again has to clear it.
 
 ## 7. Folders and import rules

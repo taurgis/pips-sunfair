@@ -154,6 +154,20 @@ test('on the free island no evening promises a new area: the clouds over later o
   assert.equal(card.opens, null);
 });
 
+test('on the free island Pip speaks of a balloon only when its balloons are on', async () => {
+  const park = openGame();
+  await park.open(0, true);
+  await park.putRide(33, 45);
+  park.hooks.ui.onSun(900, 'end');
+  const balloonSaid = () => park.calls.ui.some((call) => call[0] === 'say' && call[1]?.key === 'coach.balloon');
+  park.hooks.ui.onHelp();
+  assert.ok(!balloonSaid(), 'they are off at first');
+  assert.equal(park.game.peek().t, 900);
+  park.state.change({ freeBalloons: true });
+  park.hooks.ui.onHelp();
+  assert.ok(balloonSaid());
+});
+
 test('the free island opens after the first evening, and stays open', () => {
   assert.equal(freeOpen(null), null);
   assert.equal(freeOpen(island({})), null, 'a first morning');
