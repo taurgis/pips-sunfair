@@ -131,12 +131,17 @@ export function movesOf(round) {
 const bump = (u) => (u <= 0 || u >= 1 ? 0 : Math.sin(u * Math.PI));
 const rise = (u) => { const s = Math.max(0, Math.min(1, u)); return s * s * (3 - 2 * s); };
 
+/** How far her weight is to one side at `k`: all that whoever sits on her asks, many times in every frame. */
+function leanAt(k, calm, long = 20) {
+  if (k < 0) return 0;
+  return speedOf(k, 0.15, 0.15) * (calm ? 0.018 : 0.036) * Math.sin((k * long * TAU) / (calm ? 14 : 10));
+}
+
 /**
  * How she is at tick `t`, and `k` of a round (-1 between rounds). Follows from these alone, so the sun can go back.
  * `long` is how many ticks she moves in a round.
  */
 function posture(k, calm, t, long = 20) {
-  const moving = k < 0 ? 0 : speedOf(k, 0.15, 0.15);
   const deed = deedAt(t);
   const lifted = Math.max(
     k < 0 ? 0 : rise((k - 0.28) / 0.24) * rise((0.88 - k) / 0.24),
@@ -144,7 +149,7 @@ function posture(k, calm, t, long = 20) {
   );
   const flap = (offset) => bump(((t + offset) % 13) / 3) * (calm ? 0.18 : 0.45) + bump(((t + offset) % 13 - 3.4) / 2.6) * (calm ? 0 : 0.25);
   return {
-    lean: k < 0 ? 0 : moving * (calm ? 0.018 : 0.036) * Math.sin((k * long * TAU) / (calm ? 14 : 10)),
+    lean: leanAt(k, calm, long),
     breath: 0.3 + 0.4 * (0.5 - 0.5 * Math.cos((t * TAU) / 8)),
     flapLeft: flap(0),
     flapRight: flap(11),
@@ -197,7 +202,7 @@ const show = rideShow({
   still: 'stand',
   speed: (k) => speedOf(k, 0.15, 0.15),
   parts: partsAt,
-  seat: (n, k, round, calm, t) => seatAt(n, posture(k <= 0 || k >= 1 ? -1 : k, calm, t).lean),
+  seat: (n, k, round, calm) => seatAt(n, leanAt(k <= 0 || k >= 1 ? -1 : k, calm)),
   /* Everybody sits on the basket, the second of her parts (shared/elephant/rig.js). */
   on: () => 1,
   way: { spec: RIDE, path: (side, at, n) => (side === 'in' ? WAYS.in[n] : WAYS.out[n]) },
