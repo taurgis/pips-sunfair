@@ -8,13 +8,13 @@ import { rnd } from '../../core/world/noise.js';
 import { N, TILES, xyOf } from '../../shared/iso.js';
 
 export const PATH = 8;
-export const PUDDLE = 16;
+const PUDDLE = 16;
 export const YARD = 32;
 /** The two bits from here up say how worn a path is, 0 to 3. */
-export const WEAR = 64;
+const WEAR = 64;
 
 /** Is what was put down there at tick t? @param {{ opens: number, until?: number, before?: [number, number][] }} stay @param {number} t */
-export const there = (stay, t) => (t >= stay.opens && (stay.until === undefined || t < stay.until))
+const there = (stay, t) => (t >= stay.opens && (stay.until === undefined || t < stay.until))
   || Boolean(stay.before?.some(([from, to]) => t >= from && t < to));
 
 /** The ticks at which something on the ground appears or goes, in order. Between two of them the ground does not change. */
@@ -30,7 +30,7 @@ export function changesOf(state) {
 
 /** Never two side by side, so that puddles stay puddles. */
 const low = (x, y) => rnd(x + 3, y + 3, 21) < 0.2;
-export const puddleAt = (x, y) => low(x, y) && !low(x - 1, y) && !low(x, y - 1) && !low(x - 1, y - 1) && !low(x + 1, y - 1);
+const puddleAt = (x, y) => low(x, y) && !low(x - 1, y) && !low(x, y - 1) && !low(x - 1, y - 1) && !low(x + 1, y - 1);
 
 /** The paths that are walkable at tick t: the roads of the island and what was laid. 1 for each. */
 export function pathsAt(world, state, t, out = new Uint8Array(TILES)) {
