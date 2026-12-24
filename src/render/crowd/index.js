@@ -94,7 +94,7 @@ export function createCrowd(painter, sky) {
 
   /** The stall visit whose purchase visitor `n` has in their paw at t, or -1. */
   function eating(n, t) {
-    const which = t >= fed[n * 2 + 1] ? n * 2 + 1 : n * 2;
+    const which = fed[n * 2 + 1] >= 0 && t >= fed[n * 2 + 1] ? n * 2 + 1 : n * 2;
     return t >= fed[which] && t < fed[which] + EATING ? which : -1;
   }
 

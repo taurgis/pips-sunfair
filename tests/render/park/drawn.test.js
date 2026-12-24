@@ -250,3 +250,23 @@ test('at the last tick of the day everything still stands', () => {
   for (const ride of park.state.rides) assert.ok([...last].some((name) => name.startsWith(`${ride.kind} `)), `${ride.kind} is gone`);
   assert.ok(last.size >= before.size * 0.8, `${last.size} of ${before.size} are left`);
 });
+
+test('who has bought something is seen with it, also after a single visit to a stall', () => {
+  const bought = new Set(['cone', 'chips', 'cup']);
+  let seen = 0;
+  for (const t of MOMENTS) {
+    const fed = [];
+    for (let n = 0; n < plan.count; n++) {
+      const legs = plan.visitor(n).legs.filter((leg) => leg.kind === 'stall' && leg.to <= t);
+      const last = legs.at(-1);
+      const kind = last && park.state.things.find((thing) => thing.id === last.at)?.kind;
+      if (legs.length === 1 && ['icecream', 'chips', 'drinks'].includes(kind) && t < last.to + 20) fed.push(n);
+    }
+    if (!fed.length) continue;
+    drawn(t, true);
+    const held = painter.puts.filter((put) => put.model === 'carried' && bought.has(put.frame)).length;
+    assert.ok(held >= fed.length, `${held} of ${fed.length} hold what they bought at ${t}`);
+    seen += fed.length;
+  }
+  assert.ok(seen > 20, `${seen} moments of holding were looked at`);
+});
