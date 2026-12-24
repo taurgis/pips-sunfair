@@ -2,6 +2,7 @@
  * @file Every drawing of the play screen, on one grid of 48 by 48 with the ink of the series round it. The
  * markup is our own and fixed; nothing from outside goes into it.
  */
+import themes from '../themes.js';
 import green from './green.js';
 import needs from './needs.js';
 import rides from './rides.js';
@@ -12,7 +13,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 /** A need is `need-<need>`: the toilet one has to go to is not the toilet that is put down. The other names do not clash. */
 export const PICTURES = Object.freeze({
-  ...screen, ...things, ...green, ...rides, ...Object.fromEntries(Object.entries(needs).map(([need, drawing]) => [`need-${need}`, drawing])),
+  ...screen, ...things, ...green, ...rides, ...themes, ...Object.fromEntries(Object.entries(needs).map(([need, drawing]) => [`need-${need}`, drawing])),
 });
 
 /**

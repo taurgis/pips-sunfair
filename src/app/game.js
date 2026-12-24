@@ -15,6 +15,7 @@ import { createAround } from './around.js';
 import { createBuilding } from './building.js';
 import { createCamera } from './camera.js';
 import { createCoach } from './coach.js';
+import { createDressing } from './dressing.js';
 import { createEvening } from './evening.js';
 import { createFlight } from './flight.js';
 import { createFollow } from './follow.js';
@@ -96,6 +97,7 @@ export function createGame({
   desk.camera = camera;
   desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide() });
   desk.building = createBuilding(desk);
+  const dressing = createDressing(desk);
   const coach = createCoach(desk);
   const help = createHelp(desk);
   const evening = createEvening(desk, { dayDone: () => playTime.dayDone(), onLimit: () => onHome() });
@@ -120,7 +122,7 @@ export function createGame({
   };
   desk.buttons = () => desk.ui.buttons([
     // What of this is there on which day, the coach knows.
-    'help', 'photo', 'tab-green', 'tab-path', 'tab-track', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
+    'help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
     ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
   desk.replan = (later) => {
@@ -143,9 +145,16 @@ export function createGame({
       help.balloon(balloon);
       coach.tapped(balloon);
     },
-    onTab: (tab) => desk.building.tab(tab),
-    onItem: (kind) => desk.building.item(kind),
-    onUndo: () => desk.building.undo(),
+    onTab: (tab) => {
+      dressing.close();
+      desk.building.tab(tab === 'feast' ? null : tab);
+      if (tab === 'feast') dressing.show();
+    },
+    onItem: (kind) => (dressing.open ? dressing.item(kind) : desk.building.item(kind)),
+    onUndo: () => {
+      desk.building.undo();
+      dressing.draw();
+    },
     onHelp: () => {
       if (!coach.help()) help.tap();
     },
@@ -169,7 +178,7 @@ export function createGame({
   });
   desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded({
     onTap: (sx, sy) => {
-      if (follow.who !== null || !desk.building.tap(sx, sy)) {
+      if (follow.who !== null || !(dressing.open ? dressing : desk.building).tap(sx, sy)) {
         const before = follow.who;
         follow.tap(sx, sy);
         // Who is tapped says hello in their own voice.
@@ -180,7 +189,9 @@ export function createGame({
     onPlace: (sx, sy, dragged) => desk.building.place(sx, sy, dragged),
     onHold: (sx, sy) => {
       if (follow.who !== null) follow.follow(null);
-      desk.building.hold(sx, sy);
+      // With the party strip open a long press is a slow tap, not the bin.
+      if (dressing.open) dressing.tap(sx, sy);
+      else desk.building.hold(sx, sy);
     },
     onKey: (name) => desk.building.key(name),
     onPan: (dx, dy) => {
@@ -210,7 +221,7 @@ export function createGame({
 
   /** Each balloon over its place, or at the edge with a hand pointing to it. */
   function drawBalloons() {
-    const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen) || desk.sun.dragging;
+    const quiet = !wanted() || evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging;
     const list = quiet || !desk.plan ? [] : desk.plan.balloons(mostBalloons()).filter((balloon) => balloon.first <= desk.t);
     desk.ui.balloons(coach.balloons(list, quiet).map((balloon) => {
       const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
@@ -233,6 +244,7 @@ export function createGame({
     coach.reset();
     desk.sun.restart();
     desk.building.close();
+    dressing.close();
     return view.setPark(park).then(() => {
       if (isOpen) desk.replan();
     }, report);
@@ -279,6 +291,7 @@ export function createGame({
       asked += 1;
       desk.sun.restart();
       desk.building.close();
+      dressing.close();
       coach.hush();
       desk.album.close();
       desk.fingers.setEnabled(false);

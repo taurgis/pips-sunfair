@@ -92,7 +92,8 @@ Most files have one owner for good: the package that lists them. These few chang
 | File | Owners, in order |
 | --- | --- |
 | `package.json`, lock file, `vite.config.js`, workflow, lint settings, hook | A0, D1, BR, PC. DY may fill in the scripts `clip` and `days`, AR `bake` |
-| `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC |
+| `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC. TH1 has its own few lines in `main.js` and `game.js`: the painter and view go through `render/themes/`, and the button "Feest" goes to `app/dressing.js` |
+| `src/ui/play/dock.js`, `index.js` | U1. TH1 added the button `feast` |
 | The other files of `src/app/` | The package that names them |
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
 | `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
@@ -436,7 +437,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 
 ### TH1 Themes, and Christmas
 **Goal.** One ride, an area or the whole park dressed for a feast, with one tap.
-**Needs.** GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1. **Files.** `src/shared/themes/`, `art/models/themes/christmas.js`, `src/render/themes/`, `src/ui/play/themes.js`; in turn `src/render/gl/` and `light.js`.
+**Needs.** GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1. **Files.** `src/shared/themes/`, `art/models/themes/christmas.js`, `src/render/themes/`, `src/ui/play/themes.js`, `src/app/dressing.js`; in turn `src/render/gl/` and `light.js`.
 **Read.** [themes.md](themes.md), architecture.md section 4, "Room for themes".
 **Build.** The button "Feest" with its row of themes and "without"; dressing a thing, an area, the park. Rows of colours. The list of small pieces that hang on the points, cut in blocks like the land. Snow that falls on what faces up, in the shader. What falls through the air, the colour of lamps, the shape of the fireworks. **All of it is tried and looked at in [`reference/themes/`](reference/themes/README.md).** Then Christmas complete: rides, stalls, green, land, gate, giants, the great piece in the middle, visitors with hats, Pip.
 **Done when.** A park with every ride and thing of that moment is dressed **without one line in the files of a ride or thing.** The day is byte for byte the same with and without. At most five drawings more, whatever the number of rides, and at most 1 MB for the theme, in a set called `theme-<name>`. Changing takes no step over 16 ms at six times slower. Stripes, paths and needs stay readable in grey. Pictures by day and in the evening, of one ride, one area and the whole park. In calm motion nothing falls.

@@ -10,10 +10,14 @@ import { picture } from './pictures/index.js';
 /** @typedef {import('../../contracts.js').StripItem} StripItem */
 
 /** In the order in which they stand. The first two are there from the start; the others come with `buttons()`. */
-const TABS = /** @type {const} */ (['rides', 'stalls', 'green', 'path', 'track']);
+const TABS = /** @type {const} */ (['rides', 'stalls', 'green', 'path', 'track', 'feast']);
 const ALWAYS = ['rides', 'stalls'];
 
 const button = (key, className, onClick, children) => el('button', { class: className, 'data-key': key, onClick }, children);
+
+/** The key of a tab, for `buttons()` and for the tests; the feast has its own, and its words in ./themes.js. */
+export const keyOf = (name) => (name === 'feast' ? 'feast' : `tab-${name}`);
+const wordOf = (name) => t(name === 'feast' ? 'feast.tab' : `play.tab.${name}`);
 
 /** @param {import('../../contracts.js').PlayCallbacks} callbacks */
 export function createDock(callbacks) {
@@ -28,7 +32,7 @@ export function createDock(callbacks) {
   const tools = el('div', { class: 'play-tools', role: 'group' });
   const tabs = TABS.map((name) => {
     const words = el('span', { class: 'play-label' });
-    const node = button(`tab-${name}`, 'btn play-tab', () => callbacks.onTab(open === name ? null : name), [picture(name), words]);
+    const node = button(keyOf(name), 'btn play-tab', () => callbacks.onTab(open === name ? null : name), [picture(name), words]);
     tools.append(node);
     return { name, node, words };
   });
@@ -98,10 +102,10 @@ export function createDock(callbacks) {
 
   function drawTabs() {
     for (const { name, node, words } of tabs) {
-      node.hidden = !ALWAYS.includes(name) && !shown.includes(`tab-${name}`);
-      words.textContent = t(`play.tab.${name}`);
+      node.hidden = !ALWAYS.includes(name) && !shown.includes(keyOf(name));
+      words.textContent = wordOf(name);
       node.setAttribute('aria-pressed', String(open === name));
-      node.setAttribute('aria-label', t(`play.tab.${name}`));
+      node.setAttribute('aria-label', wordOf(name));
     }
     // Counted over all that stands here, so that a tab of a later package is counted too.
     const count = [...tools.children].filter((node) => !(/** @type {HTMLElement} */ (node).hidden)).length;
@@ -112,7 +116,7 @@ export function createDock(callbacks) {
   function draw() {
     drawTabs();
     strip.hidden = !open;
-    strip.setAttribute('aria-label', open ? t(`play.tab.${open}`) : '');
+    strip.setAttribute('aria-label', open ? wordOf(open) : '');
     // The same kinds as before keep their buttons, and so the focus and the place of the scroll.
     const nodes = open ? items.map(drawItem) : [];
     if (nodes.length !== list.children.length || nodes.some((node, i) => list.children[i] !== node)) list.replaceChildren(...nodes);

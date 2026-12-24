@@ -4,7 +4,7 @@
  * given and tells what a finger wants; app/game.js decides.
  *
  * `buttons(shown)` knows 'help', 'undo', 'photo', 'album' and 'along', and for the tabs that come later
- * 'tab-green', 'tab-path' and 'tab-track'. Home, settings, the sun, rides and stalls are always there.
+ * 'tab-green', 'tab-path', 'tab-track' and 'feast'. Home, settings, the sun, rides and stalls are always there.
  */
 import './play.css';
 import './shower.css';
@@ -19,7 +19,7 @@ import { icon } from '../base/icons.js';
 import '../names/index.js';
 import { createArc } from './arc.js';
 import { createBalloons } from './balloons.js';
-import { createDock } from './dock.js';
+import { createDock, keyOf } from './dock.js';
 import { createEveningCard } from './evening.js';
 import { createGuestCard } from './guest.js';
 import messages from './messages.js';
@@ -96,7 +96,7 @@ export function createPlayUi(parent, callbacks) {
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !dock.open) return;
     event.stopPropagation();
-    const key = `tab-${dock.open}`;
+    const key = keyOf(dock.open);
     const tab = /** @type {HTMLElement|null} */ (root.querySelector(`[data-key="${key}"]`));
     callbacks.onTab(null);
     tab?.focus?.();
