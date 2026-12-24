@@ -2,24 +2,27 @@
 import '../src/polyfills.js';
 import { language, translator } from './messages.js';
 import { forget, keep, readKept } from './keep.js';
-import { finished, fresh, recover, SECTIONS, textOf } from './report.js';
+import { chosen, finished, fresh, recover, textOf } from './report.js';
 import { wait } from './frames.js';
 import { device } from './device.js';
 import { daySection } from './day.js';
 import { openSketch } from './sketch.js';
 import { parkSection } from './park.js';
 import { stepsSection } from './steps.js';
+import { turningSection } from './turning.js';
 import { formatSection } from './format.js';
 import { rideSection } from './ride.js';
 import { musicSection } from './music.js';
 import { memorySection } from './memory.js';
 
 const RUN = {
-  device, day: daySection, park: parkSection, steps: stepsSection, format: formatSection, ride: rideSection, music: musicSection,
-  memory: memorySection,
+  device, day: daySection, park: parkSection, steps: stepsSection, turning: turningSection, format: formatSection, ride: rideSection,
+  music: musicSection, memory: memorySection,
 };
 /** `?kort` runs through everything in a few pictures: for the test, not for measuring. */
 const short = new URLSearchParams(location.search).has('kort');
+const only = new URLSearchParams(location.search).get('only');
+const sections = chosen(only);
 const lang = language(navigator.languages ?? [navigator.language]);
 const t = translator(lang);
 const $ = (id) => document.getElementById(id);
@@ -81,9 +84,9 @@ async function measure() {
   if (running) return;
   running = true;
   document.body.classList.add('busy');
-  for (const [i, name] of SECTIONS.entries()) {
+  for (const [i, name] of state.sections.entries()) {
     if (state.done[name]) continue;
-    await section(name, t('running', { name: t(name), n: i + 1, total: SECTIONS.length }));
+    await section(name, t('running', { name: t(name), n: i + 1, total: state.sections.length }));
   }
   await closeSketch();
   running = false;
@@ -116,10 +119,11 @@ document.addEventListener('visibilitychange', () => {
 async function start() {
   document.documentElement.lang = lang;
   $('title').textContent = t('title');
-  $('intro').textContent = t('intro');
+  $('intro').textContent = t(sections.length > 2 ? 'intro' : 'introOne');
   $('copy').textContent = t('copy');
   $('again').textContent = t('again');
-  state = (await readKept()) ?? fresh(__BUILD__);
+  state = (await readKept()) ?? fresh(__BUILD__, sections);
+  state.sections = sections; // what was kept by an older page goes on with the sections that are new
   const closed = recover(state);
   if (closed) await keep(state);
   show(finished(state) ? t('done') : closed ? t('closed') : '');
@@ -127,7 +131,7 @@ async function start() {
   $('copy').addEventListener('click', copy);
   $('again').addEventListener('click', async () => {
     await forget();
-    state = fresh(__BUILD__);
+    state = fresh(__BUILD__, sections);
     show('');
   });
 }

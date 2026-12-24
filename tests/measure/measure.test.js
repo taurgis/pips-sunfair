@@ -9,6 +9,7 @@ import { png, webp } from '../../measure/encode.js';
 import { haloSources, withHalo } from '../../measure/halo-sources.js';
 import { PATTERN, valueAt } from '../../measure/pattern.js';
 import { onePictureDepth, stepOf } from '../../measure/spy.js';
+import { readShape } from '../../measure/shape.js';
 import { quantile } from '../../measure/frames.js';
 import { cost } from '../../measure/steps.js';
 import { root } from '../helpers/files.mjs';
@@ -83,4 +84,15 @@ test('the halo is cut out of the themes sketch and fits the enlarging of the par
   assert.ok(source.soft[1].includes('uniform vec2 uStep'));
   const made = withHalo(read('docs/reference/park/site/js/draw.js'), source.lines);
   assert.ok(made.includes('uniform sampler2D uWorld, uGlow, uHalo;') && made.includes(source.lines));
+});
+
+test('the four shapes of the turning rides hold about 26,000 triangles three times over', () => {
+  let triangles = 0;
+  for (const path of ['beach/octopus-ride', 'forest/turtle-ride', 'forest/frog-tower', 'garden/swan-pond']) {
+    const file = readFileSync(join(root, `art/baked/${path}.shape.bin`));
+    const shape = readShape(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+    assert.ok(Math.max(...shape.corners) * 12 < shape.points.length, path);
+    triangles += shape.corners.length;
+  }
+  assert.ok(triangles > 20000 && triangles < 32000, `${triangles}`);
 });

@@ -1,7 +1,7 @@
 /** What is kept of a measurement, also when the page was closed halfway. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { finished, fresh, recover, SECTIONS, textOf } from '../../measure/report.js';
+import { chosen, finished, fresh, recover, SECTIONS, textOf } from '../../measure/report.js';
 import { newer } from '../../measure/keep.js';
 import { language, translator } from '../../measure/messages.js';
 
@@ -52,4 +52,13 @@ test('the words are Dutch on a Dutch device and English elsewhere, with the same
     for (const lang of ['nl', 'en']) assert.notEqual(translator(lang)(key), key, `${lang}.${key}`);
   }
   assert.match(translator('nl')('running', { name: 'de rit', n: 6, total: 8 }), /de rit \(6 van 8\)/);
+});
+
+test('one section can be measured alone, and an older measurement goes on with what is new', () => {
+  assert.deepEqual(chosen('turning'), ['device', 'turning']);
+  assert.deepEqual(chosen('nonsense'), SECTIONS);
+  assert.deepEqual(chosen(null), SECTIONS);
+  const alone = fresh('x', chosen('turning'));
+  alone.done = { device: ['a'], turning: ['b'] };
+  assert.ok(finished(alone) && textOf(alone).endsWith('[turning]\nb\n\nEND'));
 });

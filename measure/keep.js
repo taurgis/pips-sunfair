@@ -3,7 +3,9 @@
  * address: whichever of the two is newer wins. The game's own storage is left alone.
  */
 const CACHE = 'pip-sunfair-measure';
-const PLACE = './kept.json';
+// A measurement of one section alone is kept apart, so that it does not stand in the way of the whole one.
+const only = globalThis.location ? new URLSearchParams(location.search).get('only') : null;
+const PLACE = only ? `./kept-${encodeURIComponent(only)}.json` : './kept.json';
 const MARK = '#kept=';
 
 /** The newer of two states, either of which may be missing or nonsense. */
@@ -59,7 +61,7 @@ export function keep(state) {
 export async function forget() {
   history.replaceState(null, '', location.pathname + location.search);
   try {
-    await caches.delete(CACHE);
+    await (await caches.open(CACHE)).delete(PLACE);
   } catch (error) {
     console.warn('nothing to forget', error);
   }

@@ -1,7 +1,11 @@
 /** The state of one measurement and the text that is made of it. No DOM. */
-export const SECTIONS = ['device', 'day', 'park', 'steps', 'format', 'ride', 'music', 'memory'];
+export const SECTIONS = ['device', 'day', 'park', 'steps', 'turning', 'format', 'ride', 'music', 'memory'];
 
-export const fresh = (build) => ({ seq: 0, build, done: {}, partial: {}, running: null, hidden: false });
+/** `?only=turning` in the address measures the device and that section alone. */
+export const chosen = (only) => (SECTIONS.includes(only) ? [...new Set(['device', only])] : SECTIONS);
+
+export const fresh = (build, sections = SECTIONS) => ({ seq: 0, build, sections, done: {}, partial: {}, running: null, hidden: false });
+const sectionsOf = (state) => state.sections ?? SECTIONS;
 
 /**
  * A state that was kept while a section ran: the page was closed. That section is not tried again, so that going on never loops, unless the page
@@ -18,11 +22,11 @@ export function recover(state) {
   return true;
 }
 
-export const finished = (state) => SECTIONS.every((name) => state.done[name]);
+export const finished = (state) => sectionsOf(state).every((name) => state.done[name]);
 
 export function textOf(state) {
   const out = [`Pip's Sunfair measuring page, build ${state.build}`];
-  for (const name of SECTIONS) {
+  for (const name of sectionsOf(state)) {
     const lines = state.done[name] ?? (state.running === name ? state.partial[name] : null);
     if (!lines) continue;
     out.push('', `[${name}]`, ...lines);

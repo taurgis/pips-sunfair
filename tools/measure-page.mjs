@@ -48,6 +48,11 @@ export async function buildMeasurePage(outDir = join(root, 'dist/measure')) {
   cpSync(join(sketch, 'img'), join(outDir, 'sketch/img'), { recursive: true });
   mkdirSync(join(outDir, 'sketch/ride'), { recursive: true });
   for (const file of ['shapes.json', 'shapes.bin']) cpSync(join(sketch, 'ride', file), join(outDir, 'sketch/ride', file));
+  // The shapes of the four rides that turn in the park picture (measure/turning.js).
+  mkdirSync(join(outDir, 'shapes'), { recursive: true });
+  for (const [area, name] of [['beach', 'octopus-ride'], ['forest', 'turtle-ride'], ['forest', 'frog-tower'], ['garden', 'swan-pond']]) {
+    cpSync(join(root, 'art/baked', area, `${name}.shape.bin`), join(outDir, 'shapes', `${name}.shape.bin`));
+  }
   mkdirSync(join(outDir, 'test'), { recursive: true });
   writeFileSync(join(outDir, 'test/pattern.png'), png(PATTERN, PATTERN, valueAt));
   writeFileSync(join(outDir, 'test/pattern.webp'), webp(PATTERN, PATTERN, valueAt));

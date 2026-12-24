@@ -30,7 +30,8 @@ export function spy(gl) {
     createProgram: own('createProgram'), shaderSource: own('shaderSource'), attachShader: own('attachShader'), useProgram: own('useProgram'),
     drawArrays: own('drawArrays'), drawArraysInstanced: own('drawArraysInstanced'),
   };
-  let made = 0, learning = true, current = null, afterLand = false, variant = null, flat = false, halo = null, around = false;
+  let made = 0, learning = true, current = null, afterLand = false, variant = null, flat = false, layer = null, around = false;
+  let world = null; // the framebuffer of the park's picture, seen when the land is drawn into it
   const state = { step: null, times: 1, repeated: 0 };
   gl.createProgram = () => {
     const program = real.createProgram();
@@ -88,14 +89,20 @@ export function spy(gl) {
     if (swap) real.useProgram(programs.sprite);
   };
   const wrap = (name) => (...args) => {
-    if (!around || current !== 'show') return draw(name, args);
-    // The halo does its own drawings first and then asks for this one, with its own enlarging program in use.
+    if (!around || current !== 'show') {
+      if (around && current === 'land') world = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      return draw(name, args);
+    }
+    // A layer does its own drawings first and then asks for this one.
     const drawIt = () => {
       current = 'show';
       draw(name, args);
     };
+    const source = sources.get(programs.show);
+    const [vertex] = sources.get(programs.sprite);
+    const place = vertex.slice(0, vertex.indexOf('layout(location=0)')); // the sketch's way from a tile to the picture
     around = false;
-    halo.draw({ drawIt, show: programs.show, source: sources.get(programs.show), copyValues });
+    layer.draw({ drawIt, show: programs.show, sprite: programs.sprite, source, place, world, copyValues });
     around = true;
   };
   gl.drawArrays = wrap('drawArrays');
@@ -108,10 +115,10 @@ export function spy(gl) {
       learning = false;
       if (made !== NAMES.length) throw new Error(`the sketch makes ${made} programs, expected ${NAMES.length}`);
     },
-    /** Lays a halo (halo.js) over every picture from now on; null takes it away. */
-    halo(layer) {
-      halo = layer;
-      around = !!layer;
+    /** Lays something (halo.js, turning.js) over every picture from now on, before it is enlarged; null takes it away. */
+    lay(what) {
+      layer = what;
+      around = !!what;
     },
     /** true: sprites with one depth for each picture. */
     pictureDepth(on) {

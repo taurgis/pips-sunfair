@@ -8,12 +8,9 @@ import { DUSK } from './sketch.js';
 
 export const cost = (once, four) => Math.max(0, (four - once) / 3);
 
-export async function stepsSection({ sketch, short, note }) {
-  const S = await sketch();
-  S.look(S.views()[0]);
-  S.world.t = DUSK;
+/** Times a picture with one step done 1, 2 and 4 times, and notes what one time of that step costs. */
+export function stepSeries(S, note, size) {
   const { state } = S.hook;
-  const size = short ? { batches: 1, size: 2 } : { batches: 3, size: 10 };
   const time = async (step, times) => {
     Object.assign(state, { step, times });
     const value = await withChip(S.gl, () => S.picture(0), size);
@@ -26,10 +23,18 @@ export async function stepsSection({ sketch, short, note }) {
     Object.assign(state, { step: null, times: 1 });
     return state.repeated;
   };
-  const series = async (step, label) => {
+  return async (step, label) => {
     const once = await time(null, 1), twice = await time(step, 2), four = await time(step, 4);
     note(`${label}: ${ms(cost(once, four))} each time (${drawings(step)} drawings; whole picture 1x ${ms(once)}, 2x ${ms(twice)}, 4x ${ms(four)})`);
   };
+}
+
+export async function stepsSection({ sketch, short, note }) {
+  const S = await sketch();
+  S.look(S.views()[0]);
+  S.world.t = DUSK;
+  const { state } = S.hook;
+  const series = stepSeries(S, note, short ? { batches: 1, size: 2 } : { batches: 3, size: 10 });
   try {
     S.picture(0);
     note(`view: close, 18:30, ${S.draw.stat.size.join('x')} pixels`);
@@ -39,11 +44,11 @@ export async function stepsSection({ sketch, short, note }) {
     S.hook.pictureDepth(false);
     // The text of that file, not its exports (Vite's ?raw): its shaders are used as they are written there.
     const { default: themes } = await import('../docs/reference/themes/js/draw.js?raw');
-    S.hook.halo(createHalo(S.gl, state, themes));
+    S.hook.lay(createHalo(S.gl, state, themes));
     await series('halo', 'halo of lamps, its three small drawings');
     await series('enlarge', 'enlarging with the halo');
   } finally {
-    S.hook.halo(null);
+    S.hook.lay(null);
     S.hook.pictureDepth(false);
     Object.assign(state, { step: null, times: 1 });
   }

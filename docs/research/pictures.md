@@ -65,7 +65,7 @@ Built and measured in the real pixel park, on three fixed coasters and three dra
 **The slow frame on getting on:** prepare while the child follows the train, spread over frames: shapes, then each program with one drawing out of sight, then the shadow of what stands still. "Ride along" waits for it.
 
 ## The measuring page
-<https://taurgis.github.io/pips-sunfair/measure/> runs the park, the ride, the new format, memory, the day and the music on a real device and gives one
+<https://taurgis.github.io/pips-sunfair/measure/> runs the park, rides that turn as shapes in it, the ride, the new format, memory, the day and the music on a real device and gives one
 text to copy. Which number asks for which step is in [`../progress/M0.md`](../progress/M0.md). **No iPad has run it yet.**
 
 One thing it showed already, without a chip and in WebKit: a sheet of the sketch turned into the new format on the page, and drawn beside the old one by

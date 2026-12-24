@@ -51,6 +51,15 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
         'png as an image: RGB exact, RGBA exact', 'coaster 1: longest picture', 'notes ', '60 MB: stays open']) {
         assert.ok(text.includes(part), `the text misses "${part}"`);
       }
+      for (const part of ['twelve rides, 4 drawings', 'the turning rides, close by at 18:30']) assert.ok(text.includes(part), `no "${part}"`);
+
+      // One section alone, for somebody who has measured before: kept apart from the whole measurement.
+      const alone = await open(`${url}&only=turning`);
+      await alone.click('#go');
+      await alone.waitForFunction(() => document.getElementById('result').textContent.endsWith('END'), null, { timeout: 120_000 });
+      const short = await alone.textContent('#result');
+      assert.match(short, /\[device\][\s\S]*\[turning\]\ntwelve rides/);
+      assert.doesNotMatch(short, /\[park\]|ERROR/);
       assert.deepEqual(problems, []);
     } finally {
       await browser.close();
