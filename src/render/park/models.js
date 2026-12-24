@@ -24,6 +24,10 @@ export function createModels(painter, base = new URL('sheets/', document.baseURI
   function readIndex() {
     index ??= json('index').then((all) => {
       for (const [set, entry] of Object.entries(all)) for (const model of entry.models) sets.set(model, set);
+    }).catch((error) => {
+      // It may be tried again.
+      index = null;
+      throw error;
     });
     return index;
   }
