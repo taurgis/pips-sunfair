@@ -1,0 +1,101 @@
+/** @file What a finger means: the ride, thing or path under it, and which stall has the least to do. */
+import { RIDES, THINGS } from '../shared/catalog/index.js';
+import { inIsland, tileOf, xyOf } from '../shared/iso.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** A ride or thing that stands there, or one path tile. */
+/** @typedef {{ id: number, kind: string, ride: boolean, tile?: undefined } | { tile: number, id?: undefined }} Found */
+
+/** A small thing is caught when the finger is this near to it, in screen pixels: small fingers do not aim. */
+const NEAR = 30;
+
+/** The tiles that a kind takes: a ride its lot, a stall itself and the place in front, anything else one. */
+export const sizeOf = (kind) => (RIDES[kind] ? [RIDES[kind].w, RIDES[kind].h] : [1, THINGS[kind]?.friend ? 2 : 1]);
+export const cornerOf = (stay, ride) => (ride ? [stay.x, stay.y] : xyOf(stay.tile));
+
+/** @param {Desk} desk */
+export function createFind(desk) {
+  const rides = () => desk.park.state.rides.filter((ride) => ride.until === undefined);
+  const things = () => desk.park.state.things.filter((thing) => thing.until === undefined);
+  const found = (stay, ride) => ({ id: stay.id, kind: stay.kind, ride });
+
+  /** @returns {{ stay: any, ride: boolean }|null} */
+  function stayOf(id) {
+    const ride = rides().find((other) => other.id === id);
+    const stay = ride ?? things().find((other) => other.id === id);
+    return stay ? { stay, ride: Boolean(ride) } : null;
+  }
+
+  /** Whether the tile under a point belongs to this ride or thing. */
+  function covers(stay, ride, tx, ty) {
+    const [x, y] = cornerOf(stay, ride);
+    const [w, h] = sizeOf(stay.kind);
+    return tx >= x && tx < x + w && ty >= y && ty < y + h;
+  }
+
+  /**
+   * A body, else a ride or thing, a small thing also a little beside it.
+   * @returns {{ body: true }|Extract<Found, { id: number }>|null}
+   */
+  function under(sx, sy) {
+    const hit = desk.view.hit(sx, sy);
+    if (hit && ['visitor', 'friend', 'pip', 'cloud'].includes(hit.kind)) return { body: true };
+    if (hit?.n !== undefined && ['ride', 'thing', 'giant'].includes(hit.kind)) {
+      const there = stayOf(hit.n);
+      if (there) return found(there.stay, there.ride);
+    }
+    let best = null;
+    let least = NEAR;
+    for (const thing of things()) {
+      const [x, y] = xyOf(thing.tile);
+      const [px, py] = desk.painter.toScreen(x + 0.5, y + 0.5, 0.5);
+      const far = Math.hypot(px - sx, py - sy);
+      if (far < least) [best, least] = [thing, far];
+    }
+    if (best) return found(best, false);
+    const [tx, ty] = desk.painter.toTile(sx, sy);
+    const ride = rides().find((other) => covers(other, true, tx, ty));
+    if (ride) return found(ride, true);
+    const stall = things().find((other) => covers(other, false, tx, ty));
+    return stall ? found(stall, false) : null;
+  }
+
+  return {
+    stayOf,
+    covers,
+    under,
+    /** Whether the tile under the point is taken by a ride or thing. */
+    taken: (tx, ty) => rides().some((ride) => covers(ride, true, tx, ty)) || things().some((thing) => covers(thing, false, tx, ty)),
+    /** A path tile of the child's own under the point. @returns {Found|null} */
+    pathAt(tx, ty) {
+      if (!inIsland(tx, ty)) return null;
+      const tile = tileOf(tx, ty);
+      const stay = desk.park.state.paths.get(tile);
+      return stay && stay.until === undefined && !desk.park.world.road[tile] ? { tile } : null;
+    },
+    /** The middle of what was found, in tiles. @param {Found} what @returns {[number, number]|null} */
+    middleOf(what) {
+      if (what.tile !== undefined) {
+        const [x, y] = xyOf(what.tile);
+        return [x + 0.5, y + 0.5];
+      }
+      const there = stayOf(what.id);
+      if (!there) return null;
+      const [x, y] = cornerOf(there.stay, there.ride);
+      const [w, h] = sizeOf(there.stay.kind);
+      return [x + w / 2, y + h / 2];
+    },
+    /** The stall whose friend moves to a new one, when nobody sits on the bench. @returns {number|undefined} */
+    lender() {
+      if (desk.park.state.island !== 'home' || desk.park.friends().free > 0) return undefined;
+      const open = things().filter((thing) => THINGS[thing.kind].friend && !thing.shut);
+      const served = new Map(open.map((thing) => [thing.id, 0]));
+      for (let n = 0; n < (desk.plan?.count ?? 0); n++) {
+        for (const leg of desk.plan.visitor(n).legs) {
+          if (leg.kind === 'stall' && served.has(leg.at)) served.set(leg.at, served.get(leg.at) + 1);
+        }
+      }
+      return [...served].sort((a, b) => a[1] - b[1])[0]?.[0];
+    },
+  };
+}

@@ -1,0 +1,57 @@
+/* The park under the fingers, and the two marks on top of it. */
+#scene {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The marker shows where the keyboard stands; a ring round the whole screen says nothing. */
+#scene:focus { outline: none; }
+
+.mark-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.mark-cursor polygon {
+  fill: rgb(255 251 241 / 35%);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 8 4;
+  stroke-linejoin: round;
+}
+
+.mark-bin {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button);
+  height: var(--button);
+  padding: 0;
+  border: var(--edge);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.mark-bin svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

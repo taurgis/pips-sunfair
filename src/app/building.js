@@ -1,35 +1,58 @@
-/** @file Putting down: the strip, the place that lights up, and undo. What lights up is what letting go does. */
+/**
+ * @file Putting down, moving and taking back. What lights up is what letting go does: the light is a question to
+ * `park.can`, and letting go asks `park.ask` exactly that question.
+ *
+ * In the hand is at most one of these: a kind from the strip (`chosen`), a ride or thing that was picked up
+ * (`held`), or, after a long press, what the bin asks a second tap for (`doomed`).
+ */
 import { t } from '../i18n/index.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { clampTick } from '../shared/clock.js';
+import { N, tileOf } from '../shared/iso.js';
+import { thinned, tilesAlong } from '../input/line.js';
+import { createMarks } from '../input/marks.js';
 import { nameKey } from '../ui/names/index.js';
+import { cornerOf, createFind, sizeOf } from './building-find.js';
+import { createKeyboard } from './building-keys.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-/** So many tiles round the finger are tried, so that it never has to aim. */
-const REACH = 3;
+/** @typedef {import('../contracts.js').Ask} Ask */
+/** @typedef {import('./building-find.js').Found} Found */
 
-/** The tiles round [0, 0], the nearest first. */
-const NEAR = Array.from({ length: (2 * REACH + 1) ** 2 }, (_, i) => [(i % (2 * REACH + 1)) - REACH, Math.floor(i / (2 * REACH + 1)) - REACH])
-  .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-
-/** @param {Desk} desk */
-export function createBuilding(desk) {
+/**
+ * @param {Desk} desk
+ * @param {ReturnType<typeof createMarks>} [marks]
+ */
+export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
+  const find = createFind(desk);
   /** @type {import('../contracts.js').Tab|null} */
   let tab = null;
   /** @type {string|null} */
   let chosen = null;
+  /** @type {Extract<Found, { id: number }>|null} */
+  let held = null;
+  /** @type {Found|null} */
+  let doomed = null;
+  /** What letting go would do. @type {{ ask: Ask|null }|null} */
+  let lit = null;
+  /** When building stopped a sun that ran: the tick at which it stood. */
+  let paused = null;
+  const drawing = () => tab === 'path' || tab === 'track';
+  const home = () => desk.park.state.island === 'home';
+
+  /* ---------------------------------------------------------------- the strip */
 
   function items() {
     const { state } = desk.park;
-    const home = state.island === 'home';
     if (tab === 'rides') {
-      return state.known.map((kind) => ({
-        kind, name: t(nameKey(kind)), picture: '', ...(home ? { left: state.cart } : {}), ready: !home || state.cart > 0,
+      return state.known.filter((kind) => kind !== 'coaster').map((kind) => ({
+        kind, name: t(nameKey(kind)), picture: '', ...(home() ? { left: state.cart } : {}), ready: !home() || state.cart > 0,
       }));
     }
-    const { free } = desk.park.friends();
-    return Object.values(THINGS).map((spec) => ({
-      kind: spec.kind, name: t(nameKey(spec.kind)), picture: '', ready: !home || !spec.friend || free > 0,
+    if (tab !== 'stalls' && tab !== 'green') return [];
+    const help = !home() || desk.park.friends().free > 0 || find.lender() !== undefined;
+    return Object.values(THINGS).filter((spec) => Boolean(spec.friend) === (tab === 'stalls')).map((spec) => ({
+      kind: spec.kind, name: t(nameKey(spec.kind)), picture: '', ready: !spec.friend || help,
     }));
   }
 
@@ -39,31 +62,63 @@ export function createBuilding(desk) {
     desk.ui.bench(free, all);
   }
 
-  /** @param {string|null} kind */
-  function choose(kind) {
-    chosen = kind;
-    desk.fingers.mode(kind ? 'place' : 'look');
-    desk.view.ghost(null);
-    draw();
+  /* ---------------------------------------------------------------- the sun */
+
+  function pause() {
+    if (desk.sun.running) paused = desk.t;
+    desk.sun.run(false);
   }
 
-  /** The nearest place to the finger where the chosen thing fits, else the one under it. */
-  function fit(sx, sy) {
-    const spec = RIDES[chosen] ?? THINGS[chosen];
-    const what = RIDES[chosen] ? /** @type {const} */ ('ride') : /** @type {const} */ ('thing');
-    const [w, h] = 'w' in spec ? [spec.w, spec.h] : [1, 2];
-    const [tx, ty] = desk.painter.toTile(sx, sy);
-    const x = Math.round(tx - w / 2);
-    const y = Math.round(ty - h / 2);
-    for (const [dx, dy] of NEAR) {
-      const at = { do: what, kind: chosen, x: x + dx, y: y + dy };
-      if (desk.park.can(at).ok) return { ask: at, fits: true };
-    }
-    return { ask: { do: what, kind: chosen, x, y }, fits: false };
+  /** With empty hands a sun that ran goes on, unless it was moved meanwhile. */
+  function resume() {
+    if (chosen || held || doomed || paused === null) return;
+    if (paused === desk.t) desk.sun.run(true);
+    paused = null;
   }
+
+  /* ---------------------------------------------------------------- the light */
+
+  function setMode() {
+    desk.fingers.mode(chosen || held || doomed ? 'place' : drawing() ? 'draw' : 'look');
+  }
+
+  function showGhost(kind, x, y, fits) {
+    desk.view.ghost({ kind, x, y, fits });
+  }
+
+  /** What is picked up, lit where it stands. */
+  function lightHeld() {
+    const there = held && find.stayOf(held.id);
+    if (!there) return;
+    showGhost(held.kind, ...cornerOf(there.stay, there.ride), true);
+    lit = { ask: null };
+  }
+
+  /** The question that the finger asks at this point of the ground. @returns {Ask} */
+  function question(tx, ty) {
+    if (held) return { do: 'move', id: held.id, x: tx, y: ty };
+    if (RIDES[chosen]) return { do: 'ride', kind: chosen, x: tx, y: ty };
+    const from = THINGS[chosen]?.friend ? find.lender() : undefined;
+    return { do: 'thing', kind: chosen, x: tx, y: ty, ...(from === undefined ? {} : { from }) };
+  }
+
+  /** Lights the place where it would come. @param {number} tx in tiles @param {number} ty */
+  function light(tx, ty) {
+    const what = question(tx, ty);
+    const kind = held?.kind ?? chosen;
+    const answer = desk.park.can(what);
+    if (answer.ok && answer.lot) showGhost(kind, answer.lot.x, answer.lot.y, true);
+    else {
+      const [w, h] = sizeOf(kind);
+      showGhost(kind, Math.round(tx - w / 2), Math.round(ty - h / 2), answer.ok);
+    }
+    lit = { ask: what };
+  }
+
+  /* ---------------------------------------------------------------- doing it */
 
   /** @returns {boolean} whether it was done */
-  function ask(what) {
+  function ask(what, sound = 'build', heard = {}) {
     const tick = clampTick(desk.t);
     const answer = desk.park.ask(what, tick);
     if (answer.ok === false) {
@@ -72,15 +127,168 @@ export function createBuilding(desk) {
       return false;
     }
     desk.hush();
-    desk.view.changed(answer.made);
-    desk.audio.sfx('build');
+    desk.view.changed(answer.made.length ? answer.made : undefined);
+    desk.audio.sfx(sound, heard);
     desk.keep();
     desk.replan(tick);
+    draw();
     return true;
   }
 
+  /** Empties the hands and darkens the light. The kind of the strip stays chosen. */
+  function drop() {
+    held = null;
+    doomed = null;
+    lit = null;
+    keyboard.forget();
+    marks.bin();
+    desk.view.ghost(null);
+    setMode();
+    resume();
+  }
+
+  /** @param {string|null} kind */
+  function choose(kind) {
+    chosen = kind;
+    drop();
+    draw();
+  }
+
+  /** Does what is lit. */
+  function commit() {
+    if (held && !lit.ask) {
+      // Put down where it was picked up: nothing happens.
+      drop();
+      return;
+    }
+    const moving = held;
+    if (!ask(lit.ask)) {
+      // It stays in the hand, so that another place can be tried.
+      desk.view.ghost(null);
+      lit = null;
+      lightHeld();
+      return;
+    }
+    desk.view.ghost(null);
+    lit = null;
+    // Flowers, trees and the like are without end: they stay in the hand for the next one.
+    if (moving) drop();
+    else if (!THINGS[chosen]?.free) choose(null);
+  }
+
+  /** Picks up a ride or thing. A giant stays where she is. */
+  function lift(what) {
+    if (RIDES[what.kind]?.giant) return false;
+    pause();
+    chosen = null;
+    held = what;
+    doomed = null;
+    marks.bin();
+    setMode();
+    lightHeld();
+    desk.audio.sfx('pick');
+    draw();
+    return true;
+  }
+
+  function remove() {
+    const what = doomed;
+    held = null;
+    drop();
+    if (what.tile !== undefined) ask({ do: 'unpath', tiles: [what.tile] }, 'remove');
+    else ask({ do: 'remove', id: what.id }, 'remove');
+  }
+
+  /** Shows the bin over it: the next tap on it, or on the bin, takes it away. */
+  function doom(what) {
+    if (what.tile === undefined && !lift(what)) return;
+    if (what.tile !== undefined) {
+      pause();
+      desk.audio.sfx('pick');
+    }
+    doomed = what;
+    setMode();
+    marks.bin({
+      at: () => {
+        const [x, y] = find.middleOf(what) ?? [0, 0];
+        return desk.painter.toScreen(x, y, what.tile === undefined ? (RIDES[what.kind]?.tall ?? 2) : 0.5);
+      },
+      label: t('input.remove'),
+      onRemove: () => doomed === what && remove(),
+    });
+  }
+
+  /** Whether a tap at this point means what the bin stands for. */
+  function onDoomed(sx, sy) {
+    if (doomed.tile !== undefined) return tileOf(...desk.painter.toTile(sx, sy)) === doomed.tile;
+    const at = find.under(sx, sy);
+    return Boolean(at && !('body' in at) && at.id === doomed.id);
+  }
+
+  function onHeld(tx, ty) {
+    const there = find.stayOf(held.id);
+    return Boolean(there) && find.covers(there.stay, there.ride, tx, ty);
+  }
+
+  /** A long press: the bin comes. */
+  function hold(sx, sy) {
+    if (chosen) return;
+    const at = find.under(sx, sy);
+    if (at && 'body' in at) return;
+    const what = at && !('body' in at) ? at : find.pathAt(...desk.painter.toTile(sx, sy));
+    if (what) doom(what);
+  }
+
+  /* ---------------------------------------------------------------- lines */
+
+  /** A path or a coaster along these spots in tiles, lit while it is drawn and done when the finger lets go. */
+  function lay(spots, done) {
+    const path = tab === 'path';
+    // What stands there is not dug up, so the light leaves it out as letting go does.
+    const tiles = path ? tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
+      && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5)) : [];
+    const line = path ? tiles.map((tile) => [(tile % N) + 0.5, Math.floor(tile / N) + 0.5]) : thinned(spots);
+    if (!done) {
+      pause();
+      desk.view.ghost({ line: /** @type {[number, number][]} */ (line) });
+      return;
+    }
+    desk.view.ghost(null);
+    if (!path) ask({ do: 'track', line: /** @type {[number, number][]} */ (line) });
+    else if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
+    resume();
+  }
+
+  const keyboard = createKeyboard(desk, marks, {
+    inHand: () => Boolean(chosen || held || doomed),
+    doomed: () => Boolean(doomed),
+    drawing,
+    under: find.under,
+    lift,
+    hold,
+    remove,
+    lay,
+    light(tx, ty) {
+      if (doomed) drop();
+      if (chosen || held) light(tx, ty);
+    },
+    putAt(tx, ty) {
+      // Back on the spot it came from, and nothing was lit elsewhere: it is let go.
+      if (held && !lit?.ask && onHeld(tx, ty)) drop();
+      else {
+        light(tx, ty);
+        commit();
+      }
+    },
+    /** @param {boolean} line whether a line was being drawn */
+    letGo(line) {
+      if (!held && !doomed && !line && chosen) choose(null);
+      else drop();
+    },
+  });
+
   return {
-    get chosen() { return chosen; },
+    get chosen() { return chosen ?? held?.kind ?? null; },
     draw,
     ask,
     /** @param {import('../contracts.js').Tab|null} next */
@@ -90,24 +298,63 @@ export function createBuilding(desk) {
     },
     /** @param {string} kind a second tap puts it back */
     item(kind) {
-      desk.sun.run(false);
-      choose(chosen === kind ? null : kind);
+      pause();
+      const again = chosen === kind;
+      if (!again) desk.audio.sfx('pick');
+      choose(again ? null : kind);
     },
-    hover(sx, sy) {
-      if (!chosen) return;
-      const { ask: { x, y }, fits } = fit(sx, sy);
-      desk.view.ghost({ kind: chosen, x, y, fits });
+    /** A tap while nothing is chosen. @returns {boolean} false when it is meant for somebody who walks there */
+    tap(sx, sy) {
+      const at = find.under(sx, sy);
+      if (at && 'body' in at) return false;
+      if (drawing()) {
+        if (!at) lay([desk.painter.toTile(sx, sy)], true);
+        return true;
+      }
+      return Boolean(at && !('body' in at)) && lift(/** @type {Extract<Found, { id: number }>} */ (at));
     },
-    place(sx, sy) {
-      if (!chosen) return;
-      const done = ask(fit(sx, sy).ask);
-      desk.view.ghost(null);
-      if (done) choose(null);
+    hold,
+    hover(sx, sy, dragged = false) {
+      keyboard.hide();
+      if (doomed) {
+        // A finger that carries it away did not mean the bin. A path tile cannot be carried.
+        if (!dragged || !held) return;
+        doomed = null;
+        marks.bin();
+      }
+      if (!chosen && !held) return;
+      const at = desk.painter.toTile(sx, sy);
+      if (held && !dragged && onHeld(...at)) lightHeld();
+      else light(...at);
     },
+    place(sx, sy, dragged = false) {
+      if (doomed) {
+        if (!dragged && onDoomed(sx, sy)) remove();
+        else drop();
+        return;
+      }
+      if (!chosen && !held) return;
+      if (!lit) light(...desk.painter.toTile(sx, sy));
+      commit();
+    },
+    /** A stroke in screen pixels, in the tabs of paths and coasters. @param {[number, number][]} points */
+    line(points, done) {
+      if (drawing()) lay(points.map(([sx, sy]) => desk.painter.toTile(sx, sy)), done);
+    },
+    /** @param {string} name see `FingerCallbacks.onKey` */
+    key: (name) => keyboard.key(name),
+    /** The view was pushed, a second finger landed or a finger slid away: nothing stays lit under it. */
     cancel() {
       desk.view.ghost(null);
+      lit = null;
+      keyboard.hide();
+      keyboard.forget();
+      if (doomed) drop();
+      else if (held) lightHeld();
+      else if (!chosen) resume();
     },
     undo() {
+      if (held || doomed) drop();
       if (!desk.park.undo()) return;
       desk.view.changed();
       desk.audio.sfx('undo');
@@ -117,6 +364,8 @@ export function createBuilding(desk) {
     },
     close() {
       tab = null;
+      paused = null;
+      keyboard.hide();
       choose(null);
     },
   };

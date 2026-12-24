@@ -1,0 +1,96 @@
+/**
+ * @file What fingers and keys need to see on top of the park: the marker of the keyboard, and the bin that asks
+ * for the second tap. Both stay on their place in the park while the view moves.
+ */
+
+const SVG = 'http://www.w3.org/2000/svg';
+/** A bin with its lid off the rim: readable from its shape. */
+const BIN = 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5';
+/** The bin stays this far from the edges: left and right, top, bottom. */
+const EDGE = { side: 36, top: 100, bottom: 200 };
+
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+function drawing(path) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(SVG, 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+}
+
+/**
+ * @param {() => HTMLElement|null|undefined} parent where the marks go: the play screen
+ */
+export function createMarks(parent) {
+  /** @type {{ node: Element, at: () => [number, number][] }|null} */
+  let cursor = null;
+  /** @type {{ node: HTMLElement, at: () => [number, number] }|null} */
+  let bin = null;
+  let frame = 0;
+
+  /** Every frame while something shows: the view may be pushed or may follow somebody. */
+  function follow() {
+    frame = 0;
+    if (cursor) cursor.node.firstElementChild?.setAttribute('points', cursor.at().map((point) => point.join(',')).join(' '));
+    if (bin) {
+      const [x, y] = bin.at();
+      const left = clamp(x, EDGE.side, window.innerWidth - EDGE.side);
+      const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
+      bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
+    }
+    if (cursor || bin) frame = window.requestAnimationFrame(follow);
+  }
+
+  function add(node) {
+    parent()?.append?.(node);
+  }
+
+  function start() {
+    if (!frame) follow();
+  }
+
+  return {
+    /** The keyboard stands on this tile, given by its corners on the screen. @param {() => [number, number][]} [at] */
+    cursor(at) {
+      cursor?.node.remove();
+      cursor = null;
+      if (!at || !parent()?.append) return;
+      const node = document.createElementNS(SVG, 'svg');
+      node.setAttribute('class', 'mark-cursor');
+      node.setAttribute('aria-hidden', 'true');
+      node.append(document.createElementNS(SVG, 'polygon'));
+      cursor = { node, at };
+      add(node);
+      start();
+    },
+    /**
+     * The bin over what may be thrown away.
+     * @param {{ at: () => [number, number], label: string, onRemove: () => void }} [what]
+     */
+    bin(what) {
+      bin?.node.remove();
+      bin = null;
+      if (!what || !parent()?.append) return;
+      const node = document.createElement('button');
+      node.setAttribute('class', 'mark-bin');
+      node.setAttribute('type', 'button');
+      node.setAttribute('data-key', 'bin-it');
+      node.setAttribute('aria-label', what.label);
+      node.setAttribute('title', what.label);
+      node.append(drawing(BIN));
+      node.addEventListener('click', what.onRemove);
+      bin = { node, at: what.at };
+      add(node);
+      start();
+    },
+    dispose() {
+      this.cursor();
+      this.bin();
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+    },
+  };
+}

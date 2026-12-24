@@ -1,81 +1,280 @@
 /**
- * @file Fingers on the park. A stand-in until package FI: one finger pushes the view or puts down what is
- * chosen, the wheel zooms. No pinch, no glide and no keyboard yet.
+ * @file Fingers on the park. One finger pushes the view, or puts down or draws what is chosen; two zoom and push.
+ * A finger held still is a long press. Every finger that lands or leaves at a wrong moment is let go quietly:
+ * nothing is ever put down by a second finger, a resting hand or a finger that slid off the park.
+ *
+ * In `place` mode `onHover` says what should light up and `onPlace` is always given the point of the last
+ * `onHover`, never where the finger happened to leave the glass. `dragged`: the finger moved.
  */
+import './input.css';
+import { onLocale, registerMessages, t } from '../i18n/index.js';
+import { createGlide } from './glide.js';
+import { createKeys } from './keys.js';
+import messages from './messages.js';
+
+registerMessages('input', messages);
 
 /** A finger that moved less than this tapped. */
 const SLOP = 10;
+/** So long a finger has to stay for a long press, in ms. */
+const HOLD_MS = 550;
+/** The lit place holds still while a finger trembles within this. */
+const STEADY = 8;
+/** A line gets a new point when the finger is this far from the last one. */
+const LINE_STEP = 4;
+
+const distance = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+/** The clock, timers and frames of the page. A test gives its own. */
+const pageClock = () => ({
+  now: () => performance.now(),
+  later(run, ms) {
+    const id = setTimeout(run, ms);
+    return () => clearTimeout(id);
+  },
+  frame(run) {
+    const id = requestAnimationFrame(run);
+    return () => cancelAnimationFrame(id);
+  },
+});
+
+/** Whether this point of the screen still shows the park, and not a button or card over it. */
+const onPark = (canvas) => (x, y) => !document.elementFromPoint || document.elementFromPoint(x, y) === canvas;
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {import('../contracts/screens.js').FingerCallbacks} callbacks
+ * @param {import('../contracts.js').FingerCallbacks} callbacks
+ * @param {Object} [world]
+ * @param {() => boolean} [world.calm] whether motion is calm now: then nothing glides
+ * @param {ReturnType<typeof pageClock>} [world.clock]
+ * @param {(x: number, y: number) => boolean} [world.over] whether a point of the screen is the park
+ * @param {Window} [world.page]
  * @returns {import('../contracts.js').Fingers}
  */
-export function createFingers(canvas, callbacks) {
+export function createFingers(canvas, callbacks, { calm = () => false, clock = pageClock(), over = onPark(canvas), page = window } = {}) {
+  /** @type {'look'|'place'|'draw'} */
   let mode = 'look';
   let enabled = true;
-  /** @type {{ x: number, y: number, moved: boolean, line: [number, number][] } | null} */
-  let finger = null;
+  /** The fingers that count: never more than two. @type {Map<number, { x: number, y: number }>} */
+  const fingers = new Map();
+  /** @type {any} null, one finger, two, or `rest`: waiting until the glass is empty. */
+  let gesture = null;
+  /** Where the mouse last lit a place without a button held. @type {{ x: number, y: number }|null} */
+  let lit = null;
+  const glide = createGlide((dx, dy) => callbacks.onPan(dx, dy), clock, calm);
 
-  function down(event) {
-    if (!enabled || !event.isPrimary) return;
-    canvas.setPointerCapture?.(event.pointerId);
-    finger = { x: event.clientX, y: event.clientY, moved: false, line: [[event.clientX, event.clientY]] };
-    if (mode === 'place') callbacks.onHover(event.clientX, event.clientY);
+  const spot = (event) => ({ x: event.clientX, y: event.clientY });
+
+  function endOne() {
+    gesture?.timer?.();
   }
 
-  function move(event) {
-    if (!enabled || !finger || !event.isPrimary) return;
-    const dx = event.clientX - finger.x;
-    const dy = event.clientY - finger.y;
-    if (!finger.moved && Math.hypot(dx, dy) < SLOP) return;
-    finger.moved = true;
-    if (mode === 'place') callbacks.onHover(event.clientX, event.clientY);
-    else if (mode === 'draw') {
-      finger.line.push([event.clientX, event.clientY]);
-      callbacks.onLine(finger.line, false);
+  /** Lets go of everything. @param {boolean} tell whether what was lit goes dark */
+  function reset(tell) {
+    const busy = gesture?.type === 'one';
+    endOne();
+    fingers.clear();
+    gesture = null;
+    lit = null;
+    glide.stop();
+    if (busy && tell) callbacks.onCancel();
+  }
+
+  function hold() {
+    if (gesture?.type !== 'one' || gesture.moved) return;
+    gesture.held = true;
+    callbacks.onHold?.(gesture.x, gesture.y);
+  }
+
+  function begin(event, { x, y }) {
+    gesture = { type: 'one', id: event.pointerId, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
+    if (mode === 'place') {
+      // What the mouse lit already stays lit while the button goes down.
+      if (lit && distance(lit.x, lit.y, x, y) <= STEADY) [gesture.sx, gesture.sy] = [lit.x, lit.y];
+      else callbacks.onHover(x, y, false);
+    } else gesture.timer = clock.later(hold, HOLD_MS);
+    lit = null;
+  }
+
+  function middle() {
+    const [a, b] = gesture.ids.map((id) => fingers.get(id));
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: distance(a.x, a.y, b.x, b.y) };
+  }
+
+  function beginTwo() {
+    if (gesture?.type === 'one') {
+      endOne();
+      callbacks.onCancel();
+    }
+    gesture = { type: 'two', ids: [...fingers.keys()] };
+    Object.assign(gesture, middle());
+  }
+
+  function down(event) {
+    if (!enabled || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    glide.stop();
+    // The first finger on an empty glass: whatever is still counted was lost on the way.
+    if (event.isPrimary && fingers.size) reset(true);
+    if (fingers.size >= 2 || fingers.has(event.pointerId)) return;
+    try {
+      canvas.setPointerCapture?.(event.pointerId);
+    } catch {
+      // A pointer that is gone already cannot be captured.
+    }
+    fingers.set(event.pointerId, spot(event));
+    if (fingers.size === 1) begin(event, spot(event));
+    else beginTwo();
+  }
+
+  function moveTwo() {
+    const before = { x: gesture.x, y: gesture.y, d: gesture.d };
+    const now = middle();
+    Object.assign(gesture, now);
+    callbacks.onPan(now.x - before.x, now.y - before.y);
+    // Two fingers close together would zoom wildly.
+    if (before.d > 24 && now.d > 24) callbacks.onZoom(now.d / before.d, now.x, now.y);
+  }
+
+  function moveOne({ x, y }) {
+    const g = gesture;
+    const [lastX, lastY] = [g.x, g.y];
+    [g.x, g.y] = [x, y];
+    if (!g.moved) {
+      if (distance(x, y, g.x0, g.y0) < SLOP) return;
+      g.moved = true;
+      endOne();
+      if (mode === 'look') callbacks.onCancel();
+    }
+    if (mode === 'place') {
+      if (distance(x, y, g.sx, g.sy) <= STEADY) return;
+      [g.sx, g.sy] = [x, y];
+      callbacks.onHover(x, y, true);
+    } else if (mode === 'draw') {
+      const [px, py] = g.line[g.line.length - 1];
+      if (distance(x, y, px, py) < LINE_STEP) return;
+      g.line.push([x, y]);
+      callbacks.onLine(g.line, false);
     } else {
-      callbacks.onPan(dx, dy);
-      finger.x = event.clientX;
-      finger.y = event.clientY;
+      // The first step goes from where the finger landed, so that what was under it stays under it.
+      const [fx, fy] = g.trail.length ? [lastX, lastY] : [g.x0, g.y0];
+      g.trail.push({ t: clock.now(), x, y });
+      if (g.trail.length > 8) g.trail.shift();
+      callbacks.onPan(x - fx, y - fy);
     }
   }
 
-  function up(event) {
-    if (!finger || !event.isPrimary) return;
-    const { moved, line } = finger;
-    finger = null;
-    if (!enabled) return;
-    if (mode === 'place') callbacks.onPlace(event.clientX, event.clientY);
-    else if (mode === 'draw' && moved) callbacks.onLine(line, true);
-    else if (!moved) callbacks.onTap(event.clientX, event.clientY);
+  /** A mouse without a button lights the place under it. */
+  function mouseOver(event) {
+    if (mode !== 'place' || event.pointerType !== 'mouse' || fingers.size || event.buttons) return;
+    const { x, y } = spot(event);
+    if (lit && distance(lit.x, lit.y, x, y) <= STEADY) return;
+    lit = { x, y };
+    callbacks.onHover(x, y, false);
   }
 
-  function cancel() {
-    finger = null;
+  function move(event) {
+    if (!enabled) return;
+    const finger = fingers.get(event.pointerId);
+    if (!finger) {
+      mouseOver(event);
+      return;
+    }
+    Object.assign(finger, spot(event));
+    if (gesture?.type === 'two') moveTwo();
+    else if (gesture?.type === 'one' && gesture.id === event.pointerId) moveOne(finger);
+  }
+
+  /** One of two fingers left: the other does nothing more. */
+  function rest() {
+    gesture = fingers.size ? { type: 'rest' } : null;
+  }
+
+  function up(event) {
+    if (!fingers.delete(event.pointerId)) return;
+    if (gesture?.type !== 'one' || gesture.id !== event.pointerId) {
+      rest();
+      return;
+    }
+    const g = gesture;
+    endOne();
+    gesture = null;
+    // Slid off the park, onto the strip or past the edge: a finger that changed its mind.
+    if (mode !== 'look' && !over(event.clientX, event.clientY)) callbacks.onCancel();
+    else if (mode === 'place') {
+      if (!g.held || g.moved) callbacks.onPlace(g.sx, g.sy, g.moved);
+    } else if (mode === 'draw' && g.moved) callbacks.onLine(g.line, true);
+    else if (!g.moved && !g.held) callbacks.onTap(g.x0, g.y0);
+    else if (mode === 'look' && g.moved) glide.start(g.trail);
+  }
+
+  function cancel(event) {
+    if (!fingers.delete(event.pointerId)) return;
+    if (gesture?.type === 'one' && gesture.id === event.pointerId) {
+      endOne();
+      gesture = null;
+      callbacks.onCancel();
+    } else rest();
+  }
+
+  function leave(event) {
+    if (!enabled || mode !== 'place' || event.pointerType !== 'mouse' || fingers.size) return;
+    lit = null;
     callbacks.onCancel();
   }
 
   function wheel(event) {
     event.preventDefault();
-    if (enabled) callbacks.onZoom(event.deltaY < 0 ? 1.1 : 1 / 1.1, event.clientX, event.clientY);
+    if (!enabled) return;
+    glide.stop();
+    if (mode === 'look') callbacks.onCancel();
+    const lines = event.deltaMode === 1 ? 16 : 1;
+    // A pinch on a touchpad comes as a wheel with Ctrl, in small steps.
+    const rate = event.ctrlKey ? 0.01 : 0.0015;
+    callbacks.onZoom(Math.exp(-clamp(event.deltaY * lines, -120, 120) * rate), event.clientX, event.clientY);
   }
 
-  const listeners = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, wheel };
-  canvas.style.touchAction = 'none';
+  const still = (event) => event.preventDefault();
+  const listeners = {
+    pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, lostpointercapture: cancel, pointerleave: leave, wheel,
+    // No menu and no zoom of the page under a long press or a pinch.
+    contextmenu: still, gesturestart: still,
+  };
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener, { passive: false });
+  const away = () => reset(true);
+  page.addEventListener('blur', away);
+
+  const keys = createKeys(canvas, callbacks, () => enabled, page);
+  const label = () => canvas.setAttribute('aria-label', t('input.park'));
+  // A keyboard can stand on the park, so it is not hidden from a screen reader.
+  canvas.removeAttribute('aria-hidden');
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('tabindex', '0');
+  label();
+  const unsubscribe = onLocale(label);
 
   return {
     mode(next) {
       mode = next;
-      finger = null;
+      lit = null;
+      if (gesture?.type !== 'one') return;
+      // A long press picked something up: the same finger goes on to carry it. Any other finger rests.
+      if (gesture.held) [gesture.sx, gesture.sy] = [gesture.x, gesture.y];
+      else {
+        endOne();
+        gesture = { type: 'rest' };
+      }
     },
     setEnabled(on) {
       enabled = on;
-      finger = null;
+      reset(false);
     },
     dispose() {
+      reset(false);
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
+      page.removeEventListener('blur', away);
+      keys.dispose();
+      unsubscribe();
     },
   };
 }
