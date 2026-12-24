@@ -27,7 +27,7 @@ export const duck = {
   toeIn: 0.22,
   neck: [0, 0.164, 0.016],
   shoulder: [0.104, 0.12, 0],
-  face: { c: [0, 0.096, 0.006], r: [0.11, 0.102, 0.102], y: 0.122, apart: 48 },
+  face: { c: [0, 0.096, 0.006], r: [0.11, 0.102, 0.102], y: 0.122, apart: 48, round: 28, low: 0.014 },
 
   walk: (phase) => waddle(duck, phase),
   // where the wing tips go to eat and to the belly: [to the side, height, ahead]

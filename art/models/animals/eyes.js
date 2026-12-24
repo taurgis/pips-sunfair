@@ -52,10 +52,30 @@ function onBall(face, degrees, y, out = 1) {
   return [face.c[0] + face.r[0] * Math.sin(a) * level, y, face.c[2] + face.r[2] * Math.cos(a) * level];
 }
 
-/** Eyes and nose of a shape for the ride, to add to the skull: it is seen from every side, so they are round. */
+/** Where the eyes of a shape sit: degrees round from the front, and how far below those of the pictures. */
+const SHAPE_APART = 21;
+const SHAPE_LOW = 0.006;
+
+/**
+ * An eye of eight triangles, nearly sunk in the head: so few that every size of a shape keeps them all, and as wide
+ * from the side as from the front, so that the far eye does not vanish when the head turns a little away.
+ */
+function bead(face, degrees, [wide, high]) {
+  const g = new THREE.OctahedronGeometry(1);
+  g.scale(wide, high, wide);
+  g.rotateY((degrees * Math.PI) / 180);
+  g.translate(...onBall(face, degrees, face.y - (face.low ?? SHAPE_LOW), 0.96));
+  return paintFlat(g, INK);
+}
+
+/**
+ * Eyes and nose of a shape for the ride, to add to the skull. It is seen from every side, so the eyes cannot be turned
+ * to the child as those of the pictures are: they sit nearer to the nose, so that both still show at three quarters.
+ * A head may set its own `round` (degrees) and `low`, as one with a bill or a hat in the way.
+ */
 export function roundEyes(face, shut) {
-  const size = shut ? [0.018, 0.006, 0.012] : [0.018, 0.024, 0.012];
-  const eyes = [-1, 1].map((s) => nub(onBall(face, s * face.apart, face.y, 0.98), size, INK));
+  const size = shut ? [0.02, 0.008] : [0.019, 0.033];
+  const eyes = [-1, 1].map((s) => bead(face, s * (face.round ?? SHAPE_APART), size));
   if (face.nose) eyes.push(nub([0, face.nose.y, face.nose.front], [0.02, 0.014, 0.012], face.nose.colour));
   return mesh(eyes);
 }
