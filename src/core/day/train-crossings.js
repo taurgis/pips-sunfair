@@ -6,6 +6,7 @@ import { tilesOf } from '../train/index.js';
 import { FRIEND, LAST } from './constants.js';
 import { createFields, goalOf } from './fields.js';
 import { turnWalk } from './move.js';
+import { BROOM } from './rules.js';
 
 /** Who would cross later than this after a train comes looks for another way, so that it does not wait long. */
 const SOON = 40;
@@ -66,8 +67,8 @@ export function lastOn(sim, cells, t) {
 }
 
 /**
- * A friend on the way to a view, or home, goes there another way. One with the broom or off to see something new
- * walks on: what they came for is counted from the moment they get there.
+ * A friend goes another way to what they set off for, and on to the gate. What they came for is done later then:
+ * `until` tells their next thought, and the paper stays until the broom is at it.
  */
 function turnFriend(sim, w, leg, t) {
   const at = Math.max(t, leg.cellsAt);
@@ -75,7 +76,10 @@ function turnFriend(sim, w, leg, t) {
   if (start && start[0] <= at && (!end || end[0] > at)) return;
   const stop = start && start[0] > at
     ? { field: sim.fields(goalOf([leg.cells[start[0] - leg.from]]), at), ticks: end[0] - start[0], code: start[1] } : undefined;
-  turnWalk(sim, FRIEND + w.n, w.body, at, sim.homeField(at), null, { why: leg.why }, false, stop);
+  if (!turnWalk(sim, FRIEND + w.n, w.body, at, sim.homeField(at), null, { why: leg.why }, false, stop) || !stop) return;
+  const [from, to] = w.body.legs[w.body.legs.length - 1].steps;
+  w.until = to[0];
+  if (leg.why === 'bin') w.paper.gone = from[0] + BROOM.touch;
 }
 
 /** Who would cross much later chooses another way to the same goal, round the crossings, when there is one. */
@@ -98,7 +102,7 @@ export function detour(sim, cells, t) {
   }
   for (const w of sim.friends) {
     const leg = w.body.legs[w.body.legs.length - 1];
-    if (!w.place && leg.why === 'look' && crosses(leg)) turnFriend(sim, w, leg, t);
+    if (!w.place && crosses(leg)) turnFriend(sim, w, leg, t);
   }
   sim.fields = fields;
 }

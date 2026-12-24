@@ -26,11 +26,11 @@ by about a fifth.
   middle and 750, 622 and 4,183 ms at most. One step: 0.1 ms in the middle, at most 4.9 ms for 95 in 100, at the longest
   47, 24 and 23 ms, and at most 20 ms on a second go. Before this it was up to 116 ms.
 - **Sheet 4, nobody is moved at or before the tick, and the first stop is left at most 60 ticks later.** The first half
-  is met. The second is not. Of 113 trains laid during a day, 28 leave within 60 ticks; in the middle it takes 111
-  ticks, for 95 in 100 at most 210. Who would cross late is sent another way, and so is a friend on the way to a view or
-  home. Most of the late ones have somebody on the way with no other road, which the sheet allows: before friends were
-  sent round, 61 of 95. About 20 of the 113 are late with a road round, mostly the friend with the broom on the way to a
-  paper: it vanishes at the tick at which they arrive, so turning them needs a change in `sweep.js` (below).
+  is met. The second is not. Of 113 trains laid during a day, 34 leave within 60 ticks; in the middle it takes 107
+  ticks, for 95 in 100 at most 194. Who would cross late is sent another way, and so are the friends; what a friend set
+  off for is done later then. Most late trains have somebody on the way with no other road, which the sheet allows:
+  62 of 76. The other 14 have a road round and are not turned, or turn and still cross: 13 times a friend, once a
+  visitor. I did not look further.
 - **Sheet 4, nobody disappears from a platform that is taken away.** Met. A train that is taken away drives on until the
   last rider is on the path. Who already waits for it, or is on the way to it, still rides it.
 - **Sheet 5, nine of ten strokes give a railway up to 16 rides.** Met: `run.mjs 2000`, empty island 100%, 6 rides 99%,
@@ -69,9 +69,9 @@ An iPad, a child, sound. WebKit only on GitHub.
 
 ## Changes in files of others
 
-- **BH**, `src/core/day/visit.js` (one line made: a place may say how often it tries, `v.place.tries`). In `sweep.js`,
-  not made: let `think` wait until a job is done when a friend has been turned (and move the paper's tick with them),
-  so that a friend with the broom can be sent round a new train too.
+- **BH**, `src/core/day/visit.js` (one line: a place may say how often it tries, `v.place.tries`) and, with BH's yes,
+  `sweep.js` (a friend keeps the paper they are on the way to, and thinks again only when a job that a train made later
+  is done). Days without a new train are as before.
 - **BH**, the speed of the day: `tools/train/time.mjs` measures it with and without trains.
 - **Also touched, a few lines each:** `tools/quick.mjs` and its test, `src/contracts.js`, the lines of `src/core/day/`
   and `src/core/park/` that call the train, `tools/clip/`.

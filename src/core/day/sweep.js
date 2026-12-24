@@ -90,6 +90,7 @@ function paper(sim, crew, w, t, from) {
     for (const cells of where) end ||= send(sim, w, t, { field: sim.fields.near(cells, t, from), ticks: BROOM.sweep, code: -2 }, 'bin');
     if (!end) continue;
     one.gone = end - BROOM.sweep + BROOM.touch;
+    w.paper = one;
     return end;
   }
   return 0;
@@ -105,6 +106,11 @@ function round(sim, w, t) {
 /** What a friend does next, and when they think again. */
 function think(sim, crew, w, t) {
   if (w.leaving || t >= LATE) return;
+  /* Sent round a new train, they are later with their job than was thought: they finish it first. */
+  if (w.until > t + 1) {
+    sim.push(w.until - 1, FRIENDS, FRIEND + w.n, (now) => think(sim, crew, w, now));
+    return;
+  }
   let from;
   if (w.place) from = w.place.cell;
   else {
