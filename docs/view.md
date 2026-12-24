@@ -1,0 +1,53 @@
+# Turning the view, and four sides
+
+The child can walk round the park in four steps, and a ride or stall can look to all four sides. This is the design; the package is in [plan.md](plan.md). What was tried and measured: [research/turning.md](research/turning.md), "Turning the view".
+
+**The owner asked for:** all four sides, and turning the picture by touch, as in Pip's Pocket Forts.
+
+**The answer in one line:** two fingers turn the park, it settles on the nearest quarter, and a button does the same with one tap. Both wishes share one set of pictures, which the device makes itself.
+
+**Is it worth it, now that things can turn themselves?** Yes, they belong together. A stall that looks away shows its back, and turning the view is how one sees the friend and the line again. It also shows what stands behind a wheel or a tree. A child that never does it misses nothing: the park opens from the side it has now.
+
+## 1. For the child
+
+- **Two fingers that turn round each other turn the park,** about the spot between them. That spot stays where it is. While the fingers move, the park follows at the true angle. When they let go it goes on to a quarter, in about 0.8 s: the next one from 0.28 of the way, else back.
+- **Zooming never turns.** Turning begins after 0.2 rad (11 degrees) of twist, and after 0.5 rad once the fingers have clearly pinched. A trembling hand of 0.12 rad does nothing.
+- **A button** at the side: a small green island with a red mark where the gate is, and an arrow over it. The island turns along, so it is also the compass. One tap is one quarter, four taps is home. A tap is enough for everything; the two fingers are the quick way.
+- **Keyboard:** `E` and `Q`. `R` stays for turning a thing.
+- **A park always opens from the side with the gate in front.** The side is not kept in the save.
+- **Calm motion:** no turning picture. The view changes side with a short fade.
+- When Pip takes the view somewhere (the balloon, the first days, the evening), the side stays as the child put it.
+
+## 2. What the picture does
+
+- The day, the save, the tiles and the fingers know nothing of it. The turn lives inside the painter: everybody goes on giving places in the park, and `toTile` gives places in the park back.
+- **A ride that looks to side f, seen in view v, shows side (f + v) mod 4.** So four faces and four views need the same pictures.
+- **Side 0 is what is baked. The other three are made on the device,** from the shapes that are already downloaded for moving parts (`<set>.shapes.bin`): only what is on the screen, only in the size that is drawn, only the side that is seen. They hold the same three numbers as a baked picture (colour, light, depth), so sun, lamps, snow, ink and who stands before whom need no second version.
+- **While it turns** everything built is drawn live from its shape at the true angle, the nearest first. What does not fit is shown by the picture of the nearest side. Trees, visitors, Pip and other round or small things are upright pictures that change side one after the other, each at a slightly different moment.
+- **The sun stays over the island,** not over the screen: turning the view turns the shadows along. Only the clouds keep the light they were drawn with.
+- **Clouds** over closed areas now can come in front of open land. There they lie lower and smaller, and the ones that would cover it go.
+
+## 3. What has a direction, and what becomes of it
+
+| What | In the prototype | Still to do |
+| --- | --- | --- |
+| Land, sea, beach, paths, floors, shadows, light | done | |
+| Stalls, rides, gate, benches, lamps, coaster rails, live parts and riders | done | |
+| Small frames that lie over a stall: its door while somebody is served, shut, lit, the friend's handiwork, the doors of the toilet, dripping of the shelter, fence of the Moonflower | left out in a turned view | shapes for them in the bake |
+| Friends in the booth | one pose, turned | their serving poses from more sides |
+| Visitors | walk right on all sides | wanting, sad and eating always look at the child. That is good: it is what the child has to read. To look at |
+| Giants | turned | heads on the lawn need free room for side 0 only (`makeRoom`); the elephant asleep has no shape |
+| Fireworks, rainbow, dust, glitter of the sea | screen maths of side 0 | through `painter.seen` |
+| Sound to the left and right | side 0 | the same |
+| Finger on a tall thing | works | the left edge is worked out for side 0 (`park/hit.js`) |
+| Photos in the album | the picture is right | a photo leads back to its moment and should lead back to its side |
+| Diving into a ride | starts from side 0 | starts from the side that is seen |
+| The coach's hand and the first days | side 0 | the hand follows `toScreen`; no first day asks for turning |
+| Snow and themes | not looked at in a turned view | looked at, all three |
+
+## 4. What it costs
+
+- **Download:** nothing now. The shapes of the small frames come on top; they are small, and are counted when they are baked.
+- **Picture memory,** measured in a full park at 1024x768: 4 MB more in a turned view that is far out, 8 MB close by, and 15 to 20 MB more during the second that it turns. In the paper budget of the whole game (92.5 of 100 MB, [architecture.md](architecture.md) section 8) that is 97 to 101 while it stands and about 112 while it turns. **So the last part does not fit yet.** In order: give the picture of live rides (7 MB) back while the turn has its own, let the turn use a smaller picture on a device with little memory, and only then a higher limit. The old iPad kept 200 MB open.
+- **Work:** about 1 ms or less for each picture that is made, spread out over frames; in a full park 0.8 to 1.2 ms a frame, the same as from the front. 20 drawings a frame instead of 14, 27 instead of 21 in the evening.
+- **Not known:** the graphics chip of an old iPad. That decides whether the turn runs at 60 or 30 frames.

@@ -31,7 +31,11 @@ What a child can do with a ride or stall that stands there, and how something ne
 
 **When somebody is on it.** What was, stays: they finish their round, and nobody is put off. So that the child is not left waiting, **the sun hastens to the moment at which the last one is out**, in about a second and a half, and then goes on as before. With the sun standing still it stands still again there. The same holds for Move. A thing that nobody used yet turns at once.
 
-## 2. Two ways to look
+## 2. Four ways to look
+
+**This changed on 24 December 2026:** the owner asked for all four sides and for turning the view. A ride or stall looks to the south, east, north or west, each a quarter turn on: a true turn, not a mirror image. Turn goes to the next quarter; four times is back. The device makes the pictures of the other sides itself ([view.md](view.md)), so nothing is mirrored and nothing more is baked. Without a wish of the child the park still prefers the ways that show the counter from the front, south and east, when a path lies there.
+
+What follows is the older choice, two ways with a mirror image, and why. Of it the mirrored drawing and the light rows for it fall away, here and in section 4.
 
 A ride or stall looks **to the south** (on the screen down to the left, as all do now) or **to the east** (down to the right). Never away from the child.
 

@@ -10,7 +10,7 @@ Five looks were drawn, and two of them became a park to play in: live 3D and pix
 | Our work for a frame, middle | 0.4 to 1 ms | 6 to 9.5 | 5.6 to 9.6 |
 | Drawings, middle and highest | 53, 72 | 33 to 42, 80 | 32 to 38, 40 |
 | Triangles, middle | hardly any | 65,000 to 154,000 | 47,000 to 67,000 |
-| Turning the view | no: four times the pictures | yes | yes |
+| Turning the view | no: four times the pictures. Later found to be possible: the device makes them itself ([turning.md](turning.md)) | yes | yes |
 
 The frugal 3D park was clearly uglier. In pixels every device sees the same picture.
 
