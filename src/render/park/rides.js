@@ -38,7 +38,7 @@ export function createRideDrawing(painter, models) {
   const stands = new Map();
   /** Where a rider is, for the crowd: see `rider`. */
   const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  /** Soft light round the rides whose model has no lamps of its own, 5 numbers each. */
+  /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
   const pools = new Float32Array(5 * POOLS);
   let lit = pools.subarray(0, 0);
   let count = 0;
@@ -152,7 +152,6 @@ export function createRideDrawing(painter, models) {
         if (t < stand.from || t >= stand.to) continue;
         const look = showOf(ride.kind);
         if (!look) continue;
-        pool(ride, spec);
         stand.how = ride.id === picked ? PICKED : 0;
         const i = roundAt(stand.rounds, t);
         let k = -1;
@@ -171,6 +170,8 @@ export function createRideDrawing(painter, models) {
           const parts = /** @type {(...given: any[]) => any[]} */ (look.parts);
           gather(stand, parts(k, i, calm, t, i < 0 ? undefined : stand.riders[i]));
         }
+        // The painter lights every ride that has live parts by itself; one of still pictures only would stay dark.
+        if (!stand.count) pool(ride, spec);
       }
     },
     /** Sends what was gathered of each ride. Call it after everybody who rides has had `rider`. */
