@@ -38,7 +38,7 @@ test('40 rides, 3 trains, 400 things and 420 visitors: saved small, and nobody t
 /* Building it takes a while: `npm run quick` leaves it out when nothing that it is made of changed. */
 const skip = partOnly(import.meta.url) && 'runs in npm run verify and on GitHub';
 
-test('the fullest free island of version 1: more than thirty rides and three trains, all on meadow and garden', { skip }, () => {
+test('the fullest free island of version 1: thirty rides or more and three trains, all on meadow and garden', { skip }, () => {
   const park = version1();
   const { rides, things, trains } = park.state;
   assert.ok(rides.length >= 30, `${rides.length} rides`);

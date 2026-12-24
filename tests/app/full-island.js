@@ -4,7 +4,8 @@
  * For measuring the budgets (tests, the browser, the painter).
  *
  * `everyArea` is the measure of the plan: 40 rides, 3 trains and 400 things. It needs all six areas, because on the
- * two areas of version 1 they do not fit together. `version1` is the fullest island that a child can have now.
+ * two areas of version 1 they do not fit together. `version1` is as full an island as a child can have now: thirty
+ * rides with three trains (more rides fit with fewer trains).
  */
 import { createPark, newState, packPark } from '../../src/core/park/index.js';
 import { exportSave } from '../../src/platform/store.js';
@@ -92,11 +93,14 @@ export function everyArea() {
 
 /** The fullest free island of version 1: meadow and garden, three trains, and whatever else fits. */
 export function version1() {
-  const { park, spots } = island(false, ([x, y]) => y - Math.abs(x - 33) * 100);
+  // From the south up: in this order the rides leave room for three trains.
+  const { park, spots } = island(false, ([x, y]) => x - y * 100);
   firsts(park, spots, { moonflower: [14, 41], clock: [28, 33] });
   const small = [...SMALL.slice(1), SMALL[0]];
+  // One train on the empty land, two more where the rides left a way.
+  trains(park, [[41, 24, 11, 4]], 60);
   fill(park, spots, small, 30);
-  trains(park, [[41, 24, 11, 4], [28, 33, 7, 5], [34, 47, 8, 11], [32, 30, 15, 12], [33, 51, 19, 9]], 60);
+  trains(park, [[34, 47, 8, 11], [24, 22, 7, 5]], 60);
   fill(park, spots, small, 40);
   things(park, spots, 400);
   return park;
