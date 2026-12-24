@@ -16,7 +16,7 @@
 | Neck |  | 3.3 tiles, moves in seven pieces |
 | Basket |  | 1.4 long, 1.2 wide |
 | Seats |  | 10: two benches of five, back to back (as `cap` is now) |
-| Lot |  | 4 x 5 with the yard, unchanged |
+| Lot |  | 4 x 6 with the yard, was 4 x 5. A yard holds at least one and a half rounds, so one tile deeper than in the sketch |
 
 ## Our drawing
 ![Measurements in tiles](drawings/giant-giraffe.svg)

@@ -77,7 +77,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 
 They come from the gate, walk over the paths, keep right, wait their turn and ride. **Whoever is first in the line gets on first;** nobody pushes in. The real animals from the line sit in the ride. In a full park there are 420.
 
-An animal chooses what to do next by a few plain rules, in a fixed order, and that one reason is the picture above its head. So what a child reads there is always true. The full design of how guests and staff choose, wait and walk goes into `behaviour.md`; package BH builds it in.
+An animal chooses what to do next by a few plain rules, in a fixed order, and that one reason is the picture above its head. So what a child reads there is always true. The full design of how guests and staff choose, wait and walk is in [behaviour.md](behaviour.md); package BH builds it in.
 
 | Need | What a child sees | What helps |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ Later: families who stay together, an ice cream before the coaster (a green face
 | Guest (version 1) | First wish | Second | Third |
 | --- | --- | --- | --- |
 | The shy rabbit | Watch the carousel from a bench first, then get on | An ice cream on that bench | The coaster, once, with Pip |
-| The mouse in the raincoat | See the sea from the wheel | Jump in three puddles on a rainy day | The wheel when the lamps go on |
+| The mouse in the raincoat | See the sea, from a wheel that stands near it | Jump in three puddles on a rainy day | The wheel when the lamps go on |
 | The old mole | A whole day in the shade | A bench under a tree near the pond, at noon | The fireworks, from a bench |
 
 Twelve in version 2, 24 in version 3.

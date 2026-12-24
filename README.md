@@ -15,6 +15,7 @@ A game for children of about 7. Put rides, stalls and trees on the island, and a
 | [docs/onboarding.md](docs/onboarding.md) | The first seven days, what Pip says and when he helps |
 | [docs/rides/](docs/rides/README.md) | Each ride: the real one, and what we take from it |
 | [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
+| [docs/behaviour.md](docs/behaviour.md) | How visitors and friends choose, wait and walk |
 | [docs/themes.md](docs/themes.md) | Rides, areas and the whole park dressed for a feast |
 | [docs/lasting.md](docs/lasting.md) | What keeps the game good after the first weeks |
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |

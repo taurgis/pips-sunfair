@@ -16,7 +16,7 @@
 | Across |  | 7.4 tiles with arms spread |
 | Arms | 8 | 8, thick 0.85 at the body and 0.2 at the tip. Two rows of suckers below |
 | Seats |  | 14: two arms with seven (as `cap` is now) |
-| Lot |  | 5 x 8 with the yard, unchanged |
+| Lot |  | 5 x 9 with the yard, was 5 x 8. A yard holds at least one and a half rounds, so one tile deeper than in the sketch |
 
 ## Our drawing
 ![Measurements in tiles](drawings/giant-octopus.svg)

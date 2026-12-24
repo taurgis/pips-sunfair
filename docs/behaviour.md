@@ -1,0 +1,183 @@
+# How guests and friends behave
+
+This document says how visitors, regular guests and Pip's friends decide, wait, walk and show what they feel. The numbers are measured on the reference in [`reference/behaviour/`](reference/behaviour/README.md), which is small, runs in Node and passes every test in section 9. Why these rules and not others: [`research/behaviour.md`](research/behaviour.md).
+
+**In one paragraph.** Everybody follows a short list of rules in a fixed order. The first rule that gives something is what happens, and that rule is the picture above the head. Nobody books a seat: a visitor gets a place in a real line, and first come is first on. Nobody ever holds a way that ends on a path, so nobody is ever stuck and nobody walks through anybody. Friends keep the park tidy and cheerful, and never solve what the child can solve.
+
+## 1. What a child must be able to see
+1. **What does this one want?** One small picture, always true, because it is the rule itself.
+2. **Where is it going?** To the thing in that picture, by the short way.
+3. **Did what I did help?** Somebody reacts at once: the nearest ones turn round for a new ride.
+4. **Who is this?** Mice are careful, ducks dare anything. Exceptions are regular guests, who wear something of their own.
+
+If a behaviour cannot be seen in one of these four ways, it is left out.
+
+## 2. How a visitor chooses
+The list is gone through at each decision. A decision falls when somebody comes out of a ride, stands at a stall, gets up from a bench, or strolls.
+
+| | Rule | `why` | Picture |
+| --- | --- | --- | --- |
+| 0 | Only a regular guest: its wish of today, when the moment is there and the place exists | `wish` | A small heart with the thing in it |
+| 1 | Toilet, then food, then drink: what is wanted and is within 40 steps. It tries the two nearest stalls | `toilet`, `food`, `drink` | Toilet, ice cream, drop |
+| 2 | A ride that came after this visitor, in sight (60 steps), not too wild. 6 of 10 are curious enough | `new` | A star |
+| 3 | The next page of its book: the nearest one with a line that is not too long | `book` | That ride |
+| 4 | Another ride it dares that it has not been on, or once more what it liked very much | `room`, `again` | That ride, with a heart for `again` |
+| 5 | Nothing suits. A bench within 50 steps: sit and look for 30 ticks | `look` | An eye |
+| 6 | Otherwise a stroll to a place with a view, ready to change its mind at every step | `look` | An eye |
+| 7 | The end of its day | `home` | A small gate |
+
+- **The book.** Five rides that it likes best of those it finds on arrival. Four or seven pages make no difference. Liking comes from a fixed number for each visitor and ride, less what the ride is too wild or too calm.
+- **The line is seen in three steps:** short (under 65 ticks of waiting), middling, too long (over 110). A middling line counts as 45 steps of extra walking. Too long, or a yard that is full, is not joined. What a visitor sees is what the child sees; nobody works with exact waiting times.
+- **Everybody knows the whole park.** Visitors who only saw lines near them were turned away 3 to 23 times per 100, and more waited too long. That looks silly and a child cannot help it.
+- **Rules, no sum of points.** A sum gives a few more happy visitors, but only 21 to 59 of 100 choices have one clear reason. With rules it is 95 to 100.
+
+### Numbers
+All in `rules.js`. 100 ticks is an hour in the park, 1.7 ticks a second on the screen; a step is a quarter tile and takes one tick.
+
+| Name | Value | | Name | Value |
+| --- | --- | --- | --- | --- |
+| Pages in a book | 5 | | At a stall | 14 ticks |
+| Dares above its own nerve | 0.9 | | On a bench | 30 ticks |
+| Short, too long | 65, 110 ticks | | Waiting becomes `waiting` | 130 ticks |
+| Sees something new | 60 steps | | Decides before the end of a stroll | 12 ticks |
+| Is curious | 0.6 | | Tries again when no way is free | 6 ticks |
+| Walks for a stall | 40 steps | | Thinks of it before it is missed | 40 ticks |
+
+## 3. Needs: three steps
+1. **Thinks of it.** From the tick that it is hungry. Posture `want` (or `wiggle`), no balloon. It goes to a stall as soon as rule 1 can.
+2. **Misses it.** After 40 ticks without a stall that it could reach. Posture `sad` for 3 seconds, the balloon of this place counts it. Once a day for each need.
+3. **Lets it go.** After 260 ticks. Then the day goes on as usual. Nobody goes home for it and nobody is angry.
+
+| Need | When | Takes it away |
+| --- | --- | --- |
+| Hungry | Once, 130 to 430 ticks after coming | Food. Then paper for 26 to 56 ticks |
+| Thirsty | Once, 90 to 420 ticks after coming. On a warm day again 330 after each drink | Drink. 45 of 100 need a toilet 110 to 170 ticks later |
+| Toilet | After drinking | Toilet |
+| Paper | After eating | A bin within 4 tiles of its way. Else it falls, and that counts |
+| Hot | Warm day, more than 75 ticks in line in the sun between 450 and 800, no drink in the last 150 | Shade over the line |
+| Wet | In a line when the rain comes, no umbrella. Ducks and penguins like it | A roof |
+| Waiting | 130 ticks in one line, or twice nothing to choose | Another ride. A bench helps with nothing to choose |
+
+**Balloons:** a group counts from 4 visitors, or from one in 60 of all visitors in a park of more than 240. Below that, small shifts after a move make balloons elsewhere that nobody understands (section 8).
+
+## 4. Characters
+| Animal | Nerve, 0 to 2.4 | What a child notices |
+| --- | --- | --- |
+| Mouse | 0.3 | Carousel, cups. Looks at the wild ones from a distance |
+| Mole | 0.7 | Calm, stays near |
+| Hedgehog | 0.9 | In between |
+| Rabbit | 1.2 | Nearly everything |
+| Penguin | 1.7 | Likes speed, likes puddles |
+| Duck | 2.2 | Everything, wildest first |
+
+Each visitor lies at most 0.45 from the middle of its kind. So a park of only calm rides has bored ducks, and a child can find out why.
+
+**Families (version 2)** of two or three, about one party in four. They walk one behind the other, as ducklings do; a quarter tile holds one body. They are one party in the rules: one book, one decision, one round of the ride. They need two things of their own: they walk 20 steps further for a stall and wait 20 ticks longer before missing it, and they try three stalls. Without that, families were happy in 46 to 64 of 100 against 80 to 91 alone. **No families of four:** four places at a stall are then all needed at once. A family does not stand still on a path; it goes round the small roundabout.
+
+**Regular guests.** Visitors like everybody, with a kind, a nerve and a scarf or coat of their own, who stay until evening, plus rule 0. The core needs one field:
+
+`wish: { ride?, from?, to? }` or `{ sit: true, by, ride }` or `{ shade: 0.9 }`
+
+- Up to 100 ticks before `from` it starts nothing new, so that it is free in time.
+- Whether a wish came true is read from the finished day: which ride, which bench, when, in the shade or not. Nothing is kept beside it.
+- The first three: the shy rabbit first watches the carousel from a bench and then dares; the mouse sees the evening from the wheel; the old mole spends his day in the shade.
+- Measured in 12 parks: the rabbit's wish came true 0 times by itself and 9 times after a carousel and a bench (in the other 3 there was no room, or the bench was not reached). The mouse 9 times by itself and 11 with help, so her wish needs more: a wheel **near the sea**. The mole has 5 to 15% shade by himself, and passed 90% after 3 to 5 parasols in 3 of 4 parks. In the fourth he stayed at 64%: package GU has to look at that.
+
+## 5. The line
+- A yard in front of each ride. Way in at one end of the front, way out at the other. Behind the front runs a strip of path as wide as the lot, so that who comes and who goes never meet. A yard holds at least one and a half rounds.
+- A place in the line is taken when somebody **chooses** the ride. The place itself is the end of the line on arrival.
+- **The ride is an event.** At each round it takes the first ones whose turn it is, up to its seats. A family that does not fit waits, and nobody goes past it.
+- **The line moves up like a real one:** the front one starts, the next follows a quarter tick later, at half walking pace, along the line. Who comes while it moves stands behind the last one, then follows. Those who board still count as places until the line has moved.
+- Two rows are 0.30 apart, two in a row 0.34. A body is 0.30.
+- Out by the other door, one a tick. Who cannot get onto the path yet stays inside a little longer.
+- **A stall** has four places in front of it. One party at a time comes or goes, up the middle. A place stays taken until its visitor has a way on; it chooses that while eating.
+
+## 6. Walking: the one rule that keeps it moving
+**Nobody ever holds a way that ends on a path.** It ends in a yard, at a stall, on a bench or at the gate.
+- Who goes somewhere holds every quarter tile of the way there, with its tick, before the first step.
+- Who only strolls or works holds the way to that place **and the way on to the gate**. At every step it may let go of the rest and take another way. When nothing better is free it simply walks on.
+- Who has no way yet is always in a safe place, and waits there.
+
+Before this rule, 0 to 34 visitors in six parks had to stand where somebody else came by. With it: none, in 144 days.
+
+**Changes during the day**
+- **Put down at u:** it exists for decisions from u on. A new ride brings 17 visitors of its own, 8 ticks apart, from u + 10. They must not change the numbers or the times of those who were there.
+- **A new ride is answered at once.** The nearest ones who walk to another ride in sight of it, and would like it, turn round at u: at most one round of them. Without this the first one came after 26 ticks, 15 seconds. With it, up to 8 at once.
+- **A ride goes at u.** Who is on the way chooses again from where it is. A round that runs ends. Who stands in the line walks out by the other door. The yard was empty after 10 to 60 ticks, most often 40. The picture takes the ride away then, not before, and nothing new opens on that spot until then.
+- **A path goes at u.** Who still had to cross it chooses again. The tile was empty at the latest 4 ticks after u. Again: only then something new may open on it.
+- A stall or bench that goes works like a ride.
+
+## 7. Friends of Pip
+Two for each ride, as in the plan. They do three kinds of things.
+
+1. **In a stall.** They serve; that is the use the child makes of them. What they look like comes from the day itself and needs no rules: `serve` when somebody arrives, `wait`, and **`yawn` when nobody came for 100 ticks. That is the sign that this friend can be moved.**
+2. **At a ride.** `wave on` at the start of each round.
+3. **Free.** Who sits on the bench in the strip walks in the park with one tool. Rules, in this order:
+
+| | Rule | Shows |
+| --- | --- | --- |
+| 1 | Something was just built within 90 steps: one friend goes and looks | A child sees that it is noticed |
+| 2 | Its own tool. **Broom:** the nearest paper. **Fiddle:** the longest line within 60 steps, not the same one within 60 ticks. **Can:** flowers beside the path | Sweeps, plays, waters |
+| 3 | On its round to places with a view | Walks |
+
+**Friends never solve what a child can solve.** Paper that a friend sweeps up has still been missed, because there was no bin. Music shortens no line. So the child stays the one who helps, and the friends make the park alive. Measured: nine friends bring lying paper from about 550 down to 50 to 145 ticks, and change happy visitors by -7 to +8 of 100, up as often as down: chance, not help.
+
+**Repairing:** nothing breaks, so nobody repairs. A friend who oils a ride that already runs would only make a child think that something is wrong.
+
+This does not change the approved plan. If the child test shows that children want to choose, "who gets which tool" can become a choice in version 3.
+
+## 8. What one move does
+Measured with 60 single moves in six solved parks and 71 changes at tick 500 in twelve others:
+- **Before the move nothing changes.** Not one body, not one missed thing.
+- **After it, 0 to 93 of 100 visitors take other rides,** half of the time at most 25. This cannot be avoided: one ice cream shifts a line, and the line shifts the next one.
+- **The park as a whole hardly notices:** the share of happy visitors moved by at most 5 of 100.
+- In 13 of 60 moves a new group of 3 or more appeared elsewhere, once one of 10. With the limit of section 3 that leaves a new balloon after 4 of 60 moves.
+- Exact arrival times, meant to calm this, made it worse: walkers waited in front of the doors, 1 ride fewer each. Tried and dropped.
+
+## 9. Tests that are never loosened
+Each has a command in the reference. "Look" is one body at one moment, twice a tick.
+
+| | Limit | Measured |
+| --- | --- | --- |
+| Two bodies nearer than 0.295 tile, everywhere, lines, stalls, families and friends too | 0 | 0 of 48 million looks, 144 days (`many`) |
+| Further than half a tile a tick | 0 | 0 |
+| Somebody passes somebody else in a line | 0 | 0 |
+| Somebody does not come home | 0 | 0 |
+| Anybody or anything different before a change: stall, bin, ride put down; stall, ride, path taken away | 0 | 0 in 71 changed days (`change`) |
+| Every walk has one `why`, and it is the rule that was used | all | by construction |
+| A path tile that is taken away is empty | within 8 ticks | 4 at most |
+| A day of 420 visitors, build machine, one thread | 200 ms | 91 to 122 ms (`numbers`) |
+| Happy visitors in a park that a patient program built, 4 to 24 rides | 85 of 100 | 88, 96, 90, 90 (`numbers`) |
+
+With only three rides it is 76 of 100: 9 of 59 visitors then find no line that is short enough. More rides mend that, and that is what a child does next.
+
+On a warm or a rainy day in a park that was only solved for ordinary days: 75 to 82 and 79 to 91.
+
+## 10. Postures and pictures
+| Posture | When | Version |
+| --- | --- | --- |
+| walk, 4 directions; in line at half pace | always; steps follow the ground covered | 1 |
+| wait, 2 pictures, 3 sides | in a line, looks the way the line goes | 1 |
+| look: head up, ears or neck stretched | first 3 ticks of `new` and `look`; on a bench | 1 |
+| want: paw on belly | hungry or thirsty, not yet missed | 1 |
+| wiggle: knees together, 2 | toilet | 1 |
+| sad: head and ears down | 5 ticks after something is missed | 1 |
+| eat, 2; sit; cheer | stall; bench; off the ride and at the fireworks | 1 |
+| hot, shake | warm day, rain | 1, first to drop if memory is short |
+| shy, point, wave | before a wild ride; parent; regular guest at the gate | 2 |
+| Friends: serve 2, wave on, yawn, sweep 2 | section 7 | 1 |
+| Friends: water 2, play 2 | section 7 | 2 |
+
+**Pictures above heads.** They show for the first 7 ticks of a walk (4 seconds), 16 for the star. In the film every visitor has one and that is a lot when it is busy: show at most eight, those nearest the middle of the screen, and none below half zoom. A tap on a visitor always shows its picture. A friend has a different edge around it, and wears an apron, so nobody takes a friend for a visitor.
+
+## 11. What goes in which version
+1. **Meadow and garden:** sections 2, 3, 5, 6. Friends in stalls and at rides, and one tool: the broom. Three regular guests. The field `party` is there, always one.
+2. **Beach and forest:** families, `shy`, can and fiddle, nine more regular guests.
+3. **Rocks and snow:** twelve more. Perhaps choosing tools.
+
+## 12. Not known
+- No child has seen this. That a picture above a head is understood at 7 comes from research on thought bubbles, not from our game.
+- Not on an iPad. If one core of the oldest is five times slower than the build machine, a full day takes about half to six tenths of a second in the worker.
+- Friends walking to their stall in the morning, school trips and the green face are not in the reference.
+- In the film visitors and friends use the pictures of the sketch: most postures of section 10 do not exist yet.
+- The parks were built by a program. A child builds other parks.

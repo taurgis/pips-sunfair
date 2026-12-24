@@ -18,7 +18,7 @@ Everybody sits in a wide basket with a railing on a cloth on the back. You get u
 | Basket | | 2.4 long, 1.7 wide |
 | Width | 8 m | 2.85 over the ears, and 1.1 for the stairs beside her |
 | Seats | 50 | 14 (as `cap` is now, but drawn with six) |
-| Lot | | 5 x 6 with the yard, unchanged |
+| Lot | | 5 x 7 with the yard, was 5 x 6. A yard holds at least one and a half rounds, so one tile deeper than in the sketch |
 
 Two benches back to back along the spine, seven on each, looking out over the park.
 

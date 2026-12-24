@@ -49,7 +49,7 @@ A package can start when what it needs is done, or has made the push that is nam
 | 3 | **GL**, V1, R1, T2 | AR's first push |
 | | T1 | AR's first push, V1's first push |
 | | FI | A0, BD's first push |
-| | BH | DY, and `docs/behaviour.md` |
+| | BH | DY |
 | 4 | **PK** | The first pushes of GL, DY, BD and AR |
 | | LA | GL's and BD's first push |
 | | WE | The first pushes of GL and PK |
@@ -141,17 +141,17 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### DY The day
 **Goal.** A park goes in, a whole day comes out: the same on every device, and never different before a change.
 **Needs.** A0's first push, the types. **Files.** `src/core/day/`, `src/worker/`, `src/shared/animals.js`, `tools/{clip,days}/`, `tests/core/day/`.
-**Read.** design.md sections 3 and 5, architecture.md section 3, [research/day.md](research/day.md), [`reference/day/`](reference/day/README.md).
+**Read.** design.md sections 3 and 5, architecture.md section 3, [research/day.md](research/day.md), [`reference/day/`](reference/day/README.md). **And [behaviour.md](behaviour.md) sections 5, 6 and 9 with [`reference/behaviour/`](reference/behaviour/README.md):** newer than `reference/day/`, and where they differ this one leads.
 **Build.**
 1. **First push: the planner of the reference in small readable files,** behind `planDay` and `DayPlan`, with rides, food and the way home, for the parks of the sketch. So that PK can start.
-2. A real line: a place in the yard is reserved, the ride takes the first ones, the others move up, as `steps` in the leg. A ride that opens or goes.
-3. `opens` and `until` for rides, stalls, bins, trees, roofs and paths. Who is on the way to something that goes decides again.
+2. A real line, as in behaviour.md section 5: a place in the yard is reserved, the ride takes the first ones, the others move up, as `steps` in the leg. A stall has four places. A ride that opens or goes.
+3. **Nobody ever holds a way that ends on a path** (behaviour.md section 6): who strolls also holds the way on to the gate. This is the ground everything else stands on, so it comes before the rules for choosing. `opens` and `until` for rides, stalls, bins, trees, roofs and paths. Who is on the way to something that goes decides again. What goes leaves only when its yard or tile is empty, and nothing opens on that spot before (`stands`, `lies`).
 4. Choosing as a list of rules in a fixed order, each with its `why`; a file for each need: food, drink, toilet, paper, shade that moves, rain with its umbrellas and puddles. `deeds`: what a giant does, whom it cools and who comes to look. `needsOn(day)` of [onboarding.md](onboarding.md). Friends who walk to their stall. Room for `look`, `sit` and `party`.
 5. `balloons`, `score`, `litter`, `where` for any moment between two ticks.
 6. The worker with its answer in typed arrays, the way without one, a newer question that ends an older one.
 7. **`npm run clip`:** what architecture.md section 3 lists, over the full park, twelve parks of the reference and 200 parks thrown together, with something put down, moved or taken away at random ticks. `npm run days`: plays parks by program and prints happy visitors, waiting, rides for each visitor, hearts for each day.
 
-The border holds: nobody outside `core/day/` knows how somebody chooses. **BH later changes rules and nothing else.**
+The border holds: nobody outside `core/day/` knows how somebody chooses. **DY makes lines, stalls and walking as behaviour.md has them, and simple rules for choosing. BH then puts in the full rules, needs, characters and friends, and changes nothing below that.**
 **Done when.** Every zero in the table of architecture.md section 3 is a zero. The same input gives the same bytes in Node, Chromium and WebKit, for twelve parks. A full park takes under 0.5 s of processor time, and without a worker no step is over 4 ms at the middle and 8 ms at most. `npm test` checks a small part in under 10 s. In a park that a program built well, by `npm run days`, at least 90 of 100 are happy on an ordinary day and 85 on a warm or a rainy one, or the report says which rule explains the difference with the reference.
 
 ### BD The land and building
@@ -159,8 +159,8 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Needs.** A0's first push. **Files.** `src/core/{world,park}/`, `src/shared/catalog/` (form, and the facts of everything in version 1).
 **Read.** design.md sections 3, 4 and 6, architecture.md sections 2, 6 and 9, `site/js/{world,park}.js` of the sketch, the size and seats in every sheet of `rides/`.
 **Build.**
-1. **First push: the land** of all six areas as data, with room for every giant by the lot in its [sheet](rides/README.md) (the goat 5 by 5, not 4 by 4 as in the sketch), with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
-2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
+1. **First push: the land** of all six areas as data, with room for every giant by the lot in its [sheet](rides/README.md) (the goat 5 by 5, and one tile more depth for elephant, octopus and giraffe than the sketch has), with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
+2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up, for at least one and a half rounds, with way in, way out and the strip of path of behaviour.md section 5. Every reason for "no".
 3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing, an area and the park, saved and undone like paint; an ask for an area or the park clears the choices under it, and one undo brings them all back. A name it does not know is written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
 5. Cart (at forty rides it brings no more), bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
@@ -327,9 +327,10 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 
 ### BH How guests and staff behave
 **Goal.** Visitors who look alive, and choose in a way that a child can follow.
-**Needs.** DY, and `docs/behaviour.md` with its reference: a study of its own is being made. **Files.** `src/core/day/` after DY.
-**Build.** What that document says, inside the border of `core/day/`: moving up in the line, resting and watching, coming in groups, who works where and how they go there. Nothing outside the folder changes, except new postures that it asks from V1 and V2.
-**Done when.** Its own "Done when", **and every check of DY, unchanged.** `npm run days` before and after, in the report. A film at one place for five minutes of a day, looked at with the question: do they do something that nobody understands?
+**Needs.** DY. **Files.** `src/core/day/` after DY.
+**Read.** [behaviour.md](behaviour.md), [research/behaviour.md](research/behaviour.md), [`reference/behaviour/`](reference/behaviour/README.md) with its traps, [postures.md](postures.md).
+**Build.** Sections 2, 3, 4 and 7 for version 1: the list of rules with its numbers in one file, needs in three steps, kinds with their nerve, benches and strolling, who turns round at once for a new ride, friends at stalls and rides, and one free tool, the broom. A balloon counts from 4 visitors, or 1 in 60. Room for `party` and `wish`, which GU and version 2 fill. Nothing outside the folder changes.
+**Done when.** Every limit of behaviour.md section 9, on our own parks, **and every check of DY, unchanged.** Every walk has one `why`. Friends change the happy visitors by chance only. What was not in the study: friends who walk to their stall in the morning, coasters, shade that moves. `npm run days` before and after, in the report. A film at one place for five minutes of a day, looked at with the question: do they do something that nobody understands?
 
 ### ON The first days
 **Goal.** A child of 7 plays the first day without an explanation.
@@ -363,9 +364,9 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 
 ### GU Three regular guests
 **Needs.** D1, BH. **Files.** `src/core/wishes/`, `src/core/day/guests.js`, `src/app/guests.js`, `src/ui/guest/`, what they wear in `art/models/animals/`.
-**Read.** design.md section 8.
+**Read.** design.md section 8, [behaviour.md](behaviour.md) section 4 with its field `wish`.
 **Build.** The shy rabbit, the mouse in the raincoat, the old mole, three wishes each. They come as visitors like everybody, and like certain things better. A wish is checked by the plan. A wave at the gate; a book; when it comes true a photo, and now and then a colour.
-**Done when.** Each of the nine wishes comes true in a park where a program tries to grant it within ten changes, in 20 parks out of 20, and is seldom true by itself (the report says how often). A guest never stands in the way of a test of DY.
+**Done when.** Each of the nine wishes comes true in a park where a program tries to grant it within ten changes, in 20 parks out of 20, and is seldom true by itself (the report says how often). In the study the mouse's wish came true by itself in 9 of 12 parks, so her wheel has to stand near the sea; and one mole of four could not get enough shade. A guest never stands in the way of a test of DY.
 
 ### SE Small secrets
 **Goal.** Six things that a child finds by accident.
@@ -447,7 +448,7 @@ The packages are written when version 1 has been played, with what it taught. **
 - **The iPad is too slow:** the ladder in architecture.md section 5. Only when the last step but one does not help either does the owner decide about that device.
 - **The rasteriser in Node takes too long:** the browser bake. Nobody else notices.
 - **The owner has no time to look:** D1 goes online with the animals and Pip of the sketch. The yes for V1 and PP can come afterwards.
-- **BH's study is late:** version 1 goes without it. DY's rules are complete by themselves.
+- **BH is late:** D1 goes with DY's simple rules, which are complete by themselves.
 - **A ride is late:** the ride of the sketch stays in its place. D1 needs only three.
 - **RA is late:** D2 goes without, and "ride along" follows the train from above, as in the sketch.
 - **Everything is late:** leave out, in this order: T2's less common things, three of the six secrets, two of the three guests, the bandstand, R6. The themes are the owner's choice for version 1, so only the owner can move them. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.

@@ -66,9 +66,11 @@ The heart of the game, in `core/day/`. A first version that passes its check is 
 
 **The line is a real line.** A visitor who chooses a ride reserves a place in its yard, not a seat. Who comes first gets on first. The ride is an event of its own: each round it takes the first ones in the line, and the others move up. A full yard means choosing something else. (Measured: booking seats ahead let visitors overtake each other up to once a day each. A real line has none of that, and waiting falls from about 59 to 40 ticks.)
 
+**Nobody ever holds a way that ends on a path.** It ends in a yard, at a stall, on a bench or at the gate; who only strolls holds the way on to the gate too. Before this rule up to 34 visitors in six parks stood where somebody else came by; with it none in 144 days ([behaviour.md](behaviour.md) section 6).
+
 **Choosing goes by short rules in a fixed order,** not by a sum of points. Each walk carries its one reason (`why`), and that is the picture above the head. Later kinds of days, wishes and families add rules, not weights.
 
-**Paths open and close during a day** (`opens`, `until`). A way is searched over the tiles that are there at the moment of deciding. When a tile goes, whoever still had to cross it decides again from where it stands; everybody else keeps their way.
+**Paths open and close during a day** (`opens`, `until`). A way is searched over the tiles that are there at the moment of deciding. When a tile goes, whoever still had to cross it decides again from where it stands; everybody else keeps their way. What goes is still there until its yard or tile is empty: a ride at most about 60 ticks, a path 4. `stands` and `lies` of the plan say so, and the picture follows those.
 
 **No function that differs between devices.** Only `+ - * /`, comparisons, `Math.floor`, `Math.sqrt`, `Math.abs`, `Math.min` and `Math.max`, and whole numbers. `Math.sin`, `Math.cos`, `Math.pow`, `Math.exp`, `Math.hypot` and `**` may give another last digit in another browser, and then a photo leads to another day. A lint rule refuses them in `core/`. What a coaster means for the day is worked out once and saved as whole numbers.
 

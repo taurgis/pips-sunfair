@@ -59,6 +59,8 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | **A yard for every ride, and a line in it with places.** Without one, visitors stood inside things in 18 of 100 looks | BD, DY, rides |
 | Booking a seat on deciding lets others push in. The first in the line gets on first | DY |
 | A child reads one picture above a head. So there is one reason, and it is true | DY, BH, U1 |
+| Friends never do the child's work. Children help less when somebody else could | BH, T1, PP |
+| **Standing still on a path makes a collision.** A way ends in a safe place, always | DY, BH, SE, PP |
 | One change may not upset everything else. Visitors keep their small book of rides | DY, BH |
 | New things that all end in the same week leave nothing for the week after. Surprise, never promise; no calendar, no counter ([lasting.md](lasting.md)) | SE, D2 |
 | A theme lives in its own files, and no ride knows of it. If one ride needs a line for one theme, the base is wrong | TH1, TH2 |
