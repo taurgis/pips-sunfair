@@ -1,7 +1,8 @@
 /**
- * Day one by touch, at the size of a small phone and of a tablet, played by four children (docs/plan.md, ON): one who
- * follows Pip's hand, one who taps everywhere, one who never touches the balloon, one who drags the sun at once. The
- * clock is stepped by hand and nothing is drawn, so that a whole day takes seconds.
+ * Day one at the size of a small phone and of a tablet, played by five children (docs/plan.md, ON): one who follows
+ * Pip's hand, one who taps everywhere, one who never touches the balloon, one who drags the sun at once, and one who
+ * has only a keyboard (docs/lessons.md). The clock is stepped by hand and nothing is drawn, so that a whole day takes
+ * seconds.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -111,6 +112,20 @@ async function follow(page, { leaveBalloons = false } = {}) {
   else await page.touchscreen.tap(shown.x, shown.y);
 }
 
+/** The same with a keyboard only: Enter on the button under the hand, the marker and Enter on a place in the park. */
+async function followByKeys(page) {
+  const shown = await hand(page);
+  if (!shown) return;
+  const key = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('data-key'),
+    [shown.x, shown.y]);
+  if (key) {
+    await page.locator(`[data-key="${key}"]`).press('Enter');
+    return;
+  }
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+}
+
 /** Three fingers' worth of taps anywhere at all, always the same ones. */
 function everywhere(size) {
   let value = 4711;
@@ -138,6 +153,7 @@ const CHILDREN = {
   follows: (size) => ({ start: (page, second) => tapsNothing(page, second, size), act: follow }),
   taps: (size) => ({ act: everywhere(size) }),
   leaves: () => ({ act: (page) => follow(page, { leaveBalloons: true }) }),
+  keys: () => ({ keys: true, act: followByKeys }),
   drags: () => ({
     async start(page) {
       const arc = await page.locator('[data-key="sun"]').boundingBox();
@@ -161,10 +177,11 @@ async function day(browser, url, size, kind) {
     await page.addInitScript(byHand);
     await page.goto(url);
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
-    await page.tap('[data-key="play"]');
+    const child = CHILDREN[kind](size);
+    if (child.keys) await page.locator('[data-key="play"]').press('Enter');
+    else await page.tap('[data-key="play"]');
     await page.waitForFunction(() => window['__peek']().ready);
     await page.evaluate(() => window['__start']());
-    const child = CHILDREN[kind](size);
     const second = async () => {
       await page.evaluate(() => window['__second']());
       // The day is worked out beside the page: let it answer.
@@ -189,7 +206,7 @@ async function day(browser, url, size, kind) {
 const names = (said) => said.map((text) => Object.keys(LINE).find((name) => LINE[name] === text)).filter(Boolean);
 
 for (const size of SIZES) {
-  test(`day one at ${size.width}x${size.height}: four children reach the evening, and no line comes twice`, { timeout: 600_000 }, async (t) => {
+  test(`day one at ${size.width}x${size.height}: five children reach the evening, and no line comes twice`, { timeout: 600_000 }, async (t) => {
     const server = await preview({ preview: { port: 4180, strictPort: false } });
     const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
     try {
@@ -201,7 +218,7 @@ for (const size of SIZES) {
           const twice = seen.twice.filter((text) => !REFUSALS.has(text));
           assert.deepEqual(twice, [], `${lines}`);
           assert.ok(seen.most <= 1, `one balloon at most, not ${seen.most}`);
-          if (kind === 'follows' || kind === 'drags') {
+          if (kind === 'follows' || kind === 'drags' || kind === 'keys') {
             const story = lines.filter((name) => ['welcome', 'balloon', 'hungry', 'stall', 'evening'].includes(name));
             assert.deepEqual(story, ['welcome', 'balloon', 'hungry', 'stall', 'evening']);
           }
