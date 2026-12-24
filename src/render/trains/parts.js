@@ -2,8 +2,8 @@
  * @file The live parts of one train at one moment, for `Painter.live`: the kettle with its lid, driver, wheels and
  * rods, and three baskets on wheels of their own. The same list and objects are used in every frame.
  */
-import { passes } from '../../core/train/index.js';
-import { TRAIN, BENCH, HANG } from './numbers.js';
+import { BENCH, passes } from '../../core/train/index.js';
+import { TRAIN, HANG } from './numbers.js';
 import { AXLES, RAIL, onLine, place, rolled, turnOf, unitAt } from './way.js';
 
 const TAU = Math.PI * 2;

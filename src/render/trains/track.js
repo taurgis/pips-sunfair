@@ -15,6 +15,9 @@ const SLEEPER = 2;
 /** The platform: from how far beside the middle of the rails, and how wide. */
 export const EDGE = 0.47;
 export const WIDE = 1;
+/** The light edge of what lies under a finger: how far beyond the bed and the platforms, and its colour. */
+const RIM = 0.11;
+const LIT = '#fffdf2';
 
 const AT = { x: 0, y: 0, dx: 1, dy: 0 };
 
@@ -85,12 +88,13 @@ function rail(tris, line, k, e, side) {
 }
 
 /** The bed, the sleepers or planks, and the two rails. */
-function layLine(tris, rails, ground) {
+function layLine(tris, rails, ground, lit) {
   const { line } = rails;
   const kinds = Array.from({ length: line.n + 1 }, (_, k) => groundAt(rails, ground, k));
   const cuts = cutsOf(line, kinds);
   for (let i = 1; i < cuts.length; i++) {
     const [k, e] = [cuts[i - 1], cuts[i]];
+    if (lit) strip(tris, line, k, e, -0.43 - RIM, 0.43 + RIM, 0.002, LIT);
     if (kinds[k] === 'bed') {
       strip(tris, line, k, e, -0.43, 0.43, 0.004, '#a58a68');
       strip(tris, line, k, e, -0.36, 0.36, 0.008, '#d6bd93');
@@ -145,9 +149,13 @@ export function platformOf(rails, stop) {
 }
 
 /** The wooden floor with its light edge and red marks, and a low fence at the back. */
-function layPlatform(tris, rails, stop) {
+function layPlatform(tris, rails, stop, lit) {
   const { at, long, ux, uy, nx, ny } = platformOf(rails, stop);
   const back = EDGE + WIDE;
+  if (lit) {
+    const under = (along, out) => at(along, out, 0.002);
+    tris.quad(under(-RIM, EDGE - RIM), under(long + RIM, EDGE - RIM), under(long + RIM, back + RIM), under(-RIM, back + RIM), LIT);
+  }
   const planks = Math.round(long / 0.25);
   for (let i = 0; i < planks; i++) {
     const [from, to] = [(long * i) / planks, (long * (i + 1)) / planks];
@@ -177,14 +185,14 @@ function layPlatform(tris, rails, stop) {
 }
 
 /**
- * The triangles of all railways.
+ * The triangles of all railways. `lit`: they lie under a finger, not yet there, with a light edge round them.
  * @param {Rails[]} list @param {Uint8Array|null} ground 0 where there is sea
  * @param {Tris} tris @returns {Tris}
  */
-export function layRails(list, ground, tris) {
+export function layRails(list, ground, tris, lit = false) {
   for (const rails of list) {
-    layLine(tris, rails, ground);
-    for (const stop of rails.stops) layPlatform(tris, rails, stop);
+    layLine(tris, rails, ground, lit);
+    for (const stop of rails.stops) layPlatform(tris, rails, stop, lit);
   }
   return tris;
 }

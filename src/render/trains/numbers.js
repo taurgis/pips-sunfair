@@ -29,14 +29,6 @@ export const TRAIN = Object.freeze({
   lid: Object.freeze([0.1, 0.9]),
 });
 
-/** Seats of one basket: [x, ahead]. Two on each of two benches, one a little ahead of the other: ears are wide. */
-export const BENCH = Object.freeze([
-  Object.freeze([0.16, 0.26]),
-  Object.freeze([-0.16, 0.1]),
-  Object.freeze([0.16, -0.12]),
-  Object.freeze([-0.16, -0.27]),
-]);
-
 /**
  * Points to hang decoration on, for a theme (`RidePart.hang`): [x, ahead, height]. A live part has no baked points, so
  * they stand here. Along both long sides of a basket's cloth, over every head, and along the bow of the kettle; nothing

@@ -53,18 +53,33 @@ const THEN = {};
 const UNIT = { x: 0, y: 0, dx: 1, dy: 0, s: 0 };
 const PIN = { x: 0, y: 0 };
 
-/** One cloud that left the spout at tick `born`, as it is at tick t: it stays where it came out, rises and fades. */
-function cloud(parts, rails, day, born, t, seed, size) {
-  if (born < day.from || born > t || t - born >= LIFE) return;
-  const at = trainAt(rails, day, born, THEN);
-  if (!at) return;
-  const age = t - born;
-  unitAt(rails.line, at.head, 0, UNIT);
+/** A cloud `age` ticks after it left the spout of a train whose front was then at `head`: it rises and fades. */
+function puff(parts, rails, head, age, seed, size) {
+  unitAt(rails.line, head, 0, UNIT);
   place(UNIT, Math.sin(seed * 2.4) * 0.05 * age, SPOUT[0], PIN);
   // It grows, and at the end of its life it is small again.
   const grown = Math.min(2, Math.floor(age * 1.4) + size);
   const frame = age > LIFE - 0.8 ? '0' : String(grown);
   parts.add('train-puff', frame, PIN.x, PIN.y, RAIL + SPOUT[1] + age * 0.16, 0);
+}
+
+/** One cloud that left the spout at tick `born`, as it is at tick t: it stays where it came out. */
+function cloud(parts, rails, day, born, t, seed, size) {
+  if (born < day.from || born > t || t - born >= LIFE) return;
+  const at = trainAt(rails, day, born, THEN);
+  if (at) puff(parts, rails, at.head, t - born, seed, size);
+}
+
+/**
+ * The steam of a lap of honour at tick t of it: puffs as it goes, and a big one as it whistles before it pulls away.
+ * `headAt(tick)`: where its front was at that tick of the lap.
+ */
+export function addLapSteam(parts, rails, headAt, t, calm) {
+  const every = calm ? EVERY * 2 : EVERY / 1.5;
+  for (let n = Math.max(0, Math.floor((t - LIFE) / every) + 1); n * every <= t; n++) {
+    if (t - n * every < LIFE) puff(parts, rails, headAt(n * every), t - n * every, n, 0);
+  }
+  if (t >= -1 && t < LIFE - 1) puff(parts, rails, headAt(0), t + 1, 1, 2);
 }
 
 /**

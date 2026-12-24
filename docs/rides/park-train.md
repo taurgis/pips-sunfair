@@ -33,9 +33,10 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 ![The train from the side and from ahead, a stop and a crossing from above, in tiles](drawings/park-train.svg)
 
 ## Laying the track
-- **One stroke of the finger.** The rails lie along it on the tiles, with bends of half a corner. They already lie there while the finger moves; letting go gives exactly that. Where the line runs over a path, the rails lie beside it: they only cross a path, never run along it.
+- **One stroke of the finger.** The rails lie along it on the tiles, with bends of half a corner. They already lie there while the finger moves, with a light edge, under the white line of the finger; letting go gives exactly that. Where the line runs over a path, the rails lie beside it: they only cross a path, never run along it.
 - Ends near each other: a loop. A ring that does not fit is tried further out, round the rides and along the beach, before it becomes a line. If the ends are apart, or no loop fits: a line, and the train goes to and fro.
 - **No room is never the end:** the answer says where the line is shut in (`where`) and gives a line that does fit, a ring round the island or half of one (`instead`), to show as a ghost. A bend that goes round nothing is taken out.
+- **Shown off at once.** After a line is laid the strip closes, the view steps back until the whole railway is in it, and the train whistles and does a lap of honour: once round, or there and back. Also while the sun stands still, and a sun that ran waits for it. The day knows nothing of the lap; it stops short of a crossing where somebody stands.
 - Two to five stops come by themselves, about one in 24 tiles, where the line passes a ride. A path grows to each.
 - Straight over a path: a crossing. Along the beach over at most 3 tiles of sea: a low wooden bridge. Under the coaster where its rail is 1.95 tiles high or more. Round rides, stalls and stations.
 - No rails into the clouds. When an area opens, the child draws a piece into it from rail to rail.
@@ -98,7 +99,7 @@ In the front basket on the back bench, with Pip on the bench ahead, who points a
 1. Woven baskets with a rim. 2. The mouse who drives. 3. Dots and cream band of the enamel. 4. The kettle on the sign of a stop.
 
 ## Evening and sound
-Lamps as eyes that light the rails, one lamp under each roof, two on each platform. The whistle of a kettle that boils (soft, one note that rises), a rattle over the planks, a bell at a stop. Not made yet.
+Lamps as eyes that light the rails, one lamp under each roof, two on each platform. The whistle of a kettle that boils (soft, one note that rises), a rattle over the planks, a bell at a stop (`src/audio/noises/train.js`); several trains give one whistle at a time.
 
 ## Left out
 Tunnels, slopes, switches, a second train on one line, choosing a colour, luggage. A shed for the night may be a nice small thing later.

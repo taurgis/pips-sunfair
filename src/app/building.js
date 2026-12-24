@@ -265,7 +265,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     if (what) doom(what);
   }
 
-  const lines = createLines(desk, { find, marks, ask, pause, resume, dark, tab: () => tab });
+  const lines = createLines(desk, { find, marks, ask, pause, resume, dark, tab: () => tab, close: () => { tab = null; choose(null); } });
   const lay = lines.lay;
 
   const keyboard = createKeyboard(desk, marks, {

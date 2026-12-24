@@ -255,6 +255,7 @@ export function createParkView(painter, { sound } = {}) {
       aside();
     },
     hit,
+    lap: (id) => trains.lap(id),
     spotOf: (n, t) => (seen.plan?.where(n, t, where) ? [where.x, where.y] : null),
     follow(n) {
       crowd.follow(n);

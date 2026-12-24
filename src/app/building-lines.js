@@ -102,11 +102,11 @@ export function createSteps(desk, {
  * @param {{ find: ReturnType<typeof import('./building-find.js').createFind>,
  *   marks: ReturnType<typeof import('../input/marks.js').createMarks>,
  *   ask: (what: Ask, sound?: any, heard?: object) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   tab: () => import('../contracts.js').Tab|null }} hands
+ *   tab: () => import('../contracts.js').Tab|null, close: () => void }} hands `close`: puts the strip away
  */
-export function createLines(desk, { find, marks, ask, pause, resume, dark, tab }) {
+export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close }) {
   const steps = createSteps(desk);
-  const trains = createRails(desk, { steps, marks, ask, pause, resume, dark });
+  const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
   /** What a line draws among the rails: a coaster, or a train once that has come. */
   let rail = 'coaster';
 
@@ -148,7 +148,7 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab }
     /** Another park, or none: nothing is left over. */
     reset() {
       rail = 'coaster';
-      trains.close();
+      trains.reset();
       steps.stop(true);
     },
   };

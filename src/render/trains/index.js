@@ -3,10 +3,11 @@
  * the park, and on every frame each train where its timetable has it, with its riders, barriers and steam.
  */
 import { LENGTH, pointAt, readTrain, timetable, trainAt } from '../../core/train/index.js';
-import { DAY_TICKS } from '../../shared/clock.js';
+import { DAY_TICKS, TICKS_PER_SECOND } from '../../shared/clock.js';
 import { N } from '../../shared/iso.js';
 import { lampGlow } from '../sky/index.js';
-import { addGates, addSteam } from './air.js';
+import { addGates, addLapSteam, addSteam } from './air.js';
+import { PAUSE, lapOf, peopleOn, secondsFor } from './lap.js';
 import { TRAIN_MODELS, addTrain, createPartList, crossingTimes, seatOf, whistling } from './parts.js';
 import { EDGE, WIDE, gatesOf, layRails, platformOf } from './track.js';
 import { createTris } from './tris.js';
@@ -14,9 +15,12 @@ import { onLine, unitAt } from './way.js';
 
 export { TRAIN_MODELS };
 
-/** The names under which the painter keeps the rails that lie there and those under the finger. */
+/**
+ * The names under which the painter keeps the rails that lie there and those under the finger. The second does not
+ * begin with `ghost`: the painter would draw it half away, and a child could hardly see it over a path.
+ */
 const RAILS = 'train-rails';
-const GHOST = 'ghost-train';
+const DRAWN = 'drawn-train';
 /** How near a finger must come to the middle of a unit to mean the train, in tiles. */
 const NEAR = 0.7;
 /** The soft light of the kettle's eyes on the rails: [how far ahead of the train, radius, strength], in tiles. */
@@ -27,6 +31,8 @@ const NONE = new Float32Array(0);
 export function createTrains(painter) {
   /** id → one railway with all that is known of it */
   const all = new Map();
+  /** id → the lap of honour that this train is on. */
+  const laps = new Map();
   let park = null;
   let shown = '';
   let ghost = null;
@@ -62,7 +68,29 @@ export function createTrains(painter) {
         arms: rails.crossings.map((_, n) => ({ gates: gatesOf(rails).filter((gate) => gate.crossing === n), list: createPartList() })),
       });
     }
+    for (const id of laps.keys()) if (!all.has(id)) laps.delete(id);
     shown = 'anew';
+  }
+
+  /**
+   * Puts the train of a lap where it is by now, over its place at `entry.at`.
+   * @returns {{ t: number, lap: NonNullable<ReturnType<typeof lapOf>>, from: number, young: boolean }|null}
+   */
+  function honour(id, entry, plan, t, seconds) {
+    const lap = laps.get(id);
+    if (!lap) return null;
+    lap.born ??= seconds + PAUSE;
+    if (lap.run === undefined) lap.run = lapOf(entry.rails, entry.at.head, peopleOn(plan, t));
+    const u = seconds - lap.born;
+    if (!lap.run || u >= lap.run.seconds) {
+      laps.delete(id);
+      return null;
+    }
+    const from = entry.at.head;
+    const by = lap.run.offset(u);
+    entry.at.head += by;
+    entry.at.far += by;
+    return { t: u * TICKS_PER_SECOND, lap: lap.run, from, young: u < 0.8 };
   }
 
   /** The rails of the trains that are there at this moment, laid again only when that changes. */
@@ -111,8 +139,21 @@ export function createTrains(painter) {
   }
 
   return {
-    setPark: lay,
+    setPark(next) {
+      laps.clear();
+      lay(next);
+    },
     changed: lay,
+    /**
+     * This train was just laid: it goes once round, or there and back.
+     * @returns {number} seconds that it takes at most, 0 without such a train
+     */
+    lap(id) {
+      const rails = all.get(id)?.rails;
+      if (!rails) return 0;
+      laps.set(id, { born: null, run: undefined });
+      return PAUSE + secondsFor(rails.closed ? rails.line.length : 2 * (rails.line.length - LENGTH));
+    },
     /**
      * Gathers every train at tick t. Call it before the crowd, and `flush` after it.
      * @param {import('../../contracts.js').DayPlan} plan @param {number} t @param {number} seconds
@@ -127,14 +168,19 @@ export function createTrains(painter) {
         entry.there = Boolean(at);
         if (!at) continue;
         const { rails } = entry;
+        const lap = honour(id, entry, plan, t, seconds);
+        const times = lap?.lap.times ?? entry.times;
+        const when = lap?.t ?? t;
         pointAt(rails.line, at.head - LENGTH / 2, middle);
         entry.cars.start(middle.x, middle.y);
         entry.air.start(middle.x, middle.y);
-        addTrain(entry.cars, rails, at, seconds, calm ? -1 : whistling(entry.times, t), calm, entry.units);
-        addSteam(entry.air, rails, day, entry.times, t, calm);
+        const soon = lap?.young ? 1 : whistling(times, when);
+        addTrain(entry.cars, rails, at, seconds, calm ? -1 : soon, calm, entry.units);
+        if (lap) addLapSteam(entry.air, rails, (tick) => lap.from + lap.lap.offset(tick / TICKS_PER_SECOND), when, calm);
+        else addSteam(entry.air, rails, day, entry.times, t, calm);
         for (const { gates, list } of entry.arms) {
           list.start(gates[0].x, gates[0].y);
-          addGates(list, gates, entry.times, t, seconds, calm);
+          addGates(list, gates, times, when, seconds, calm);
         }
         beam(entry, t);
         stops(rails);
@@ -197,7 +243,7 @@ export function createTrains(painter) {
     ghost(train) {
       if (train === ghost) return;
       ghost = train;
-      painter.lines(GHOST, train && park ? layRails([read(train)], park.world?.ground ?? null, createTris()).data() : null);
+      painter.lines(DRAWN, train && park ? layRails([read(train)], park.world?.ground ?? null, createTris(), true).data() : null);
     },
     /** The id of the train at [x, y], or null. */
     hit(x, y) {
@@ -213,7 +259,7 @@ export function createTrains(painter) {
     dispose() {
       all.clear();
       painter.lines(RAILS, null);
-      painter.lines(GHOST, null);
+      painter.lines(DRAWN, null);
     },
   };
 }

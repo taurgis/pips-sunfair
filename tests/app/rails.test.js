@@ -210,3 +210,26 @@ test('an offer that is not taken goes with the next stroke', () => {
   assert.equal(trains().length, 1);
   assert.equal(site.ghost, null);
 });
+
+test('a train that was just laid is shown off: the strip closes, it does its lap, and the sun waits for it', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { browser, site, wait, draw } = open();
+  Object.assign(browser.window, { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout });
+  const laps = [];
+  const strips = [];
+  site.desk.view.lap = (id) => (laps.push(id), 8);
+  site.desk.ui.strip = (tab) => strips.push(tab);
+  const asked = [];
+  site.desk.camera.centre = (x, y) => asked.push([x, y]);
+  site.sun.running = true;
+  draw(OVAL);
+  wait();
+  assert.equal(laps.length, 1);
+  assert.equal(strips.at(-1), null, 'the strip is closed');
+  assert.ok(asked.length, 'the view goes to the railway');
+  assert.equal(site.sun.running, false, 'the sun stands for the lap');
+  t.mock.timers.tick(700);
+  assert.ok(site.sounds.includes('train-whistle'));
+  t.mock.timers.tick(8000);
+  assert.equal(site.sun.running, true, 'and goes on after it');
+});

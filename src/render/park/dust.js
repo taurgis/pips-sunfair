@@ -3,11 +3,18 @@
  * and the dots of a line that a finger draws.
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
-import { xyOf } from '../../shared/iso.js';
+import { HEIGHT_PX, xyOf } from '../../shared/iso.js';
 
 /** Numbers of one speck in `painter.frame`'s sparks. */
 const SPECK = 8;
-const MOST = 700;
+const MOST = 2000;
+/** The line of a finger: specks so close that they are one line, a white middle in a dark edge. In tiles and pixels. */
+const CLOSE = 0.11;
+const EDGE = 9;
+const CORE = 5;
+const INK = [0.16, 0.17, 0.27];
+/** A speck hangs right and down from its place: the middle is moved so much to lie in the middle of its edge. */
+const IN = (EDGE - CORE) / 2;
 /** Seconds that a cloud of dust lasts. */
 const LASTS = 0.9;
 const SAND = [0.93, 0.84, 0.62];
@@ -50,6 +57,16 @@ export function createDust() {
   }
 
   const WHITE = [1, 1, 1];
+
+  /** Calls `put` at places so close along the line that specks there join. */
+  function walk(put) {
+    for (let i = 0; i < line.length; i++) {
+      const [x, y] = line[i];
+      const [u, v] = line[i + 1] ?? line[i];
+      const steps = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / CLOSE));
+      for (let k = 0; k < steps; k++) put(x + ((u - x) * k) / steps, y + ((v - y) * k) / steps);
+    }
+  }
 
   return {
     /** A new park: nothing was put down. */
@@ -103,7 +120,11 @@ export function createDust() {
           speck(x, rise * (0.5 + ((i * 7) % 10) / 10), y, 4.5 - age * 2.5, SAND, 1 - age);
         }
       }
-      if (line) for (const point of line) speck(point[0], 0.1, point[1], 5, WHITE, 1);
+      if (line) {
+        // All edges first, so that no edge lies over the white middle of the speck before.
+        walk((x, y) => speck(x, 0.1, y, EDGE, INK, 1));
+        walk((x, y) => speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, CORE, WHITE, 1));
+      }
       return data.subarray(0, count * SPECK);
     },
   };

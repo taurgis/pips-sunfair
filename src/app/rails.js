@@ -7,6 +7,7 @@ import { pointAt, readTrain } from '../core/train/index.js';
 import { N } from '../shared/iso.js';
 import { registerMessages, t } from '../i18n/index.js';
 import { thinned } from '../input/line.js';
+import { createHonour } from './rails-honour.js';
 import { createOffer } from './rails-offer.js';
 import words from './rails.messages.js';
 import './rails.css';
@@ -58,9 +59,10 @@ function bellButton(n) {
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   marks: ReturnType<typeof import('../input/marks.js').createMarks>,
- *   ask: (what: Ask, sound?: any) => boolean, pause: () => void, resume: () => void, dark: () => void }} hands
+ *   ask: (what: Ask, sound?: any) => boolean, pause: () => void, resume: () => void, dark: () => void,
+ *   close: () => void }} hands `close`: puts the strip away
  */
-export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
+export function createRails(desk, { steps, marks, ask, pause, resume, dark, close: shut }) {
   /** The train that was tapped, with its bells. @type {{ id: number, rails: any, bells: any[], picked: number|null }|null} */
   let open = null;
   /** The finger on a bell. @type {{ pointer: number, n: number, from: [number, number], at: [number, number]|null }|null} */
@@ -85,6 +87,17 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     dark();
   }
 
+  const honour = createHonour(desk, { close: shut, busy: () => drawn !== null });
+
+  /** Lays this train, and what was made is shown off. */
+  function put(what) {
+    const before = live().map((train) => train.id);
+    const done = ask(what);
+    resume();
+    const made = done && live().find((train) => !before.includes(train.id));
+    if (made) honour.show(made);
+  }
+
   const offer = createOffer(desk, {
     steps,
     light(train) {
@@ -93,8 +106,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
       show();
     },
     lay(line) {
-      ask({ do: 'train', line });
-      resume();
+      put({ do: 'train', line });
     },
   });
 
@@ -128,8 +140,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     show();
     steps.finish(what, (answer) => {
       clear();
-      ask(what);
-      resume();
+      put(what);
       if (answer.ok === false && answer.instead) offer.make(answer.instead);
     }, roughly);
   }
@@ -274,6 +285,11 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     stroke,
     open: openOn,
     close,
+    /** Another park, or none. */
+    reset() {
+      close();
+      honour.reset();
+    },
     /** Nothing is offered any more: the finger is busy with something else. */
     drop: offer.drop,
     /**
