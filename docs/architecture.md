@@ -37,7 +37,7 @@ flowchart LR
 | `core/world/index.js` | `worldOf(name)` → `World`: the fixed land |
 | `core/park/index.js` | `createPark(state?)` → `Park`; `packPark(state)`, `readPark(text)` |
 | `core/day/index.js` | `planDay(input)` → a maker with `step()`, `end()` and `result()` → `DayPlan`; `pack`, `unpack` |
-| `core/coaster/index.js` | `trackOf(line, park, high?)` → `Tracked`: the whole numbers to save, the station and the `Track`; `readTrack(points)` → `Track`; `trainAt(track, k)`, `supportsOf(track, ground)` |
+| `core/coaster/index.js` | `trackOf(line, park, high?)` → `Tracked`: the whole numbers to save, the station and the `Track`; `trackSteps(line, site, high?)`, the same in small steps; `readTrack(points)` → `Track`; `trainAt(track, k)`, `supportsOf(track, ground)` |
 | `core/train/index.js` | `readTrain(train, paths)` → where the rails lie, the stops and the crossings; `timetable(rails, from, to)` → `TrainDay`; `trainAt(rails, day, t, out)`; `passes(rails, day, crossing)`; `tilesOf(train)`; three `SAMPLES`; from a line to a `Train` in small steps (`Park.trying`) |
 | `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)` |
 | `worker/index.js` | `createDayMaker()` → `DayMaker`: in a worker, or in small steps on the page |
