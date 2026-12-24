@@ -59,8 +59,6 @@ island was not looked at.
 - **GL, `tests/render/gl/compare.mjs`:** against the sketch it now reports up to 12 near by (the limit was 4). In the picture
   looked at, trees, flowers, fences and rides differ, which are newer drawings. It needs a new way to compare, or a new limit.
 - **EL:** nothing draws the pictures `s0` to `s3` of the sleeping elephant any more.
-- **FR:** `design.md` says the free island has no clouds, but `newState('free')` opens only the areas of version 1, so clouds
-  stay over the other four. One of the two should change.
 
 ## Other Pip games
 

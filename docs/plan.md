@@ -168,7 +168,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up, for at least one and a half rounds, with way in, way out and the strip of path of behaviour.md section 5. Every reason for "no".
 3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing, an area and the park, saved and undone like paint; an ask for an area or the park clears the choices under it, and one undo brings them all back. A name it does not know is written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
-5. Cart (at forty rides it brings no more), bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
+5. Cart (at forty rides it brings no more), bench, hearts, areas that open, evening and morning. The free island: no cart or bench, every area that exists open.
 6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense. A part or kind that this version does not know is skipped in the park and written back when saving (`kept`), so an older version never throws away something newer.
 **Done when.** 10,000 random asks and undos on 100 parks: undo gives exactly the earlier state, no two things overlap, every ride and stall can be reached from the gate, no low track over a path. `can` and `ask` always agree. The same park with and without paint and themes gives exactly the same `dayInput`. A full island is under 6 KB of text and comes back the same, also with made-up parts of a later version in it. An ask takes under 4 ms.
 
@@ -391,7 +391,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 
 ### FR The free island
 **Needs.** D1, H1. **Files.** `src/app/islands.js`, its part of H1's screen.
-**Build.** A second island for each park, without cart, bench or clouds; balloons off until they are turned on; changing between the two. **Done when.** Forty rides, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
+**Build.** A second island for each park, without cart or bench, every area that exists open from the start (the clouds over later areas stay, with their giants asleep, as `newState('free')` has it); balloons off until they are turned on; changing between the two. **Done when.** Forty rides, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
 
 ### GU Three regular guests
 **Needs.** D1, BH. **Files.** `src/core/wishes/`, `src/core/day/guests.js`, `src/app/guests.js`, `src/ui/guest/`, what they wear in `art/models/animals/`.

@@ -70,7 +70,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 - A low track never comes over a path or a yard.
 - The land is flat. In version 3 two areas lie on a fixed terrace. No hills that a child makes, and the view does not turn.
 
-**The free island** opens after the first evening: a second island without cart, bench or clouds, up to forty rides at once. Its balloons are off until the child turns them on. One can always change between the two.
+**The free island** opens after the first evening: a second island without cart or bench, up to forty rides at once. Every area that exists is open from the start; the clouds over the later areas stay, with their giants asleep. Its balloons are off until the child turns them on. One can always change between the two.
 
 **Three islands,** so that a brother or sister has a park of their own. Each has its own free island.
 
