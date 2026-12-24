@@ -8,6 +8,7 @@ import { tidyPictures } from '../platform/pictures.js';
 import { loadStore, photoIds, readStored, saveStore, watchStore } from '../platform/store.js';
 import { connectCrashReports } from './crash.js';
 import { NEW_ISLAND, mergeIsland, mergeSaves } from './merge-saves.js';
+import { PARK_PICTURES } from './park-picture.js';
 import { applyPreferences } from './preferences.js';
 
 /**
@@ -75,8 +76,12 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
   watchStore(() => {
     if (catchUp()) takeOver();
   });
-  // Pictures that no photo names any more are thrown away, once a visit.
-  tidyPictures(photoIds);
+  // Pictures that no photo names any more are thrown away, once a visit; those of the parks stay.
+  tidyPictures(() => {
+    const ids = photoIds();
+    for (const name of PARK_PICTURES) ids?.add(name);
+    return ids;
+  });
 
   return {
     get save() { return save; },
