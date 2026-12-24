@@ -36,7 +36,8 @@
  *   letters: DayKind[],
  * }} EveningCard
  */
-/** @typedef {'rides'|'stalls'|'green'|'path'|'track'} Tab */
+/** `feast`: dressing the park up (docs/themes.md); its items are the themes, not things to put down. */
+/** @typedef {'rides'|'stalls'|'green'|'path'|'track'|'feast'} Tab */
 /** `left`: how many there are; without it there is no end to them. `picture`: a data URL made from the baked model. */
 /** `gift`: one of a kind that costs nothing on the cart (`RideSpec.once`); it stands in front, with a bow. */
 /** @typedef {{ kind: string, name: string, picture: string, left?: number, gift?: true, ready: boolean }} StripItem */
