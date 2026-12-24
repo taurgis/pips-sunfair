@@ -21,6 +21,8 @@ export function sit(animal) {
   ankles(animal, pose, animal.seated.ankle, [0.3, 1, 0.1 * animal.leg.bend]);
   pose.arms.forward = [0.7, 0.7];
   pose.tail.up = 0.5;
+  // somebody may sit `BESIDE` away: ears that are wide stand up (`seatEars` of the animal)
+  pose.ears.apart = animal.seatEars ?? 0;
   return pose;
 }
 
@@ -59,6 +61,7 @@ export function straddle(animal) {
   pose.head.nod = -astride.lean;
   ankles(animal, pose, astride.ankle, astride.knee);
   hands(pose, STRADDLE.paw);
+  pose.ears.apart = animal.seatEars ?? 0;
   pose.tail.up = 0.5;
   return pose;
 }
@@ -83,7 +86,7 @@ export function slide(animal) {
   pose.arms.forward = wings ? [-0.8, -0.8] : [1.15, 1.15];
   pose.arms.out = wings ? [0.75, 0.75] : [0.35, 0.35];
   pose.ears.back = [0.75, 0.75];
-  pose.ears.apart = 0.12;
+  pose.ears.apart = animal.seatEars ?? 0.12;
   pose.tail.up = 0.5;
   return pose;
 }

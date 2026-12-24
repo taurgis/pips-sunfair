@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { armOf, figure, legOf, LOOKS, stance } from '../../art/models/animals/form.js';
-import { sit, straddle } from '../../art/models/animals/poses.js';
+import { armsUp, hold, sit, straddle } from '../../art/models/animals/poses.js';
 import { hedgehog } from '../../art/models/animals/hedgehog.js';
 import { penguin } from '../../art/models/animals/penguin.js';
 import { mouse } from '../../art/models/animals/mouse.js';
 import { mole } from '../../art/models/animals/mole.js';
-import { ROUND, STRADDLE } from '../../src/shared/seats.js';
+import { BESIDE, ROUND, STRADDLE } from '../../src/shared/seats.js';
 import { takeApart } from '../../tools/bake/triangles.mjs';
 
 const FOUR = [hedgehog, penguin, mouse, mole];
@@ -68,6 +68,18 @@ test('on a round bench nothing low down, tail and back pack too, is further back
     for (const look of LOOKS) {
       for (const [, height, z] of corners(figure(animal, sit(animal), look))) {
         if (height < 0.3) assert.ok(-z <= ROUND.back + 0.01, `${animal.name} ${look}: ${(-z).toFixed(3)} behind`);
+      }
+    }
+  }
+});
+
+test('two side by side do not touch: nobody in a seat is wider than the room between their middles', () => {
+  // a seated figure is drawn at 0.95 of the model (src/shared/seats.js)
+  for (const animal of FOUR) {
+    for (const make of [sit, hold, armsUp]) {
+      for (const look of LOOKS) {
+        const wide = 2 * 0.95 * Math.max(...corners(figure(animal, make(animal), look)).map(([x]) => Math.abs(x)));
+        assert.ok(wide <= BESIDE, `${animal.name} ${make.name} ${look}: ${wide.toFixed(3)} wide`);
       }
     }
   }

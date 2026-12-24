@@ -33,6 +33,8 @@ export const mouse = {
   // how high the arms are thrown in the two pictures of a cheer, and in which of them it hops
   cheer: [1.9, 2.25],
   cheerHop: 1,
+  // in a seat the big ears stand up, so that two fit side by side
+  seatEars: -0.85,
   seated: { hip: 0.028, ankle: [0.07, 0.045, 0.1] },
   astride: { hip: 0, spread: 0.044, lean: 0.02, ankle: [0.147, -0.128, 0.028], knee: [1, 0.3, 0.6] },
   reach: { upper: 0.13, lower: 0.13, thick: 0.023, paw: 0.031, colour: PINK },
