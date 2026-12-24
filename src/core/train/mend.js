@@ -45,15 +45,13 @@ function crossed(ground, barred, lanes = []) {
   return out;
 }
 
-/** The same railway driven the other way round. @param {Lay} lay @returns {Lay} */
-function turned({ way, closed, stops }) {
+/** The same rails driven the other way round. */
+function turned(way, closed) {
   const n = way.length;
-  const back = way.map((_, i) => {
+  return way.map((_, i) => {
     const k = n - 1 - i;
     return entry(tileIn(way[k]), (dirIn(way[k + 1 < n ? k + 1 : closed ? 0 : k]) + 4) % 8);
   });
-  const moved = stops.map((stop) => ({ at: (n - stop.at - HALT + n) % n, side: /** @type {1|-1} */ (-stop.side), gate: stop.gate }));
-  return { way: back, closed, stops: moved.sort((a, b) => a.at - b.at) };
 }
 
 /**
@@ -104,15 +102,15 @@ function fit(input, lay, spot, others) {
 }
 
 /**
- * Adds stops until there are so many, each as far from the others as it can be; `from`: only from this place on.
- * @param {Ground} input @param {Lay} lay
+ * Adds stops until there are so many, each as far from the others as it can be; `on`: only where this says so.
+ * @param {Ground} input @param {Lay} lay @param {(at: number) => boolean} [on]
  * @yields {void}
  * @returns {Generator<void, { stops: Train['stops'], ways: number[] }>}
  */
-function* stopUp(input, lay, want, from = 0) {
+function* stopUp(input, lay, want, on = () => true) {
   const stops = [...lay.stops];
   const lanes = [];
-  const all = halts(input.ground, lay).filter((spot) => spot.s >= from);
+  const all = halts(input.ground, lay).filter((spot) => on(spot.s));
   const n = lay.way.length;
   const room = (spot) => Math.min(n, ...stops.map((stop) => {
     const d = Math.abs(stop.at - spot.s);
@@ -220,20 +218,22 @@ export function* change(input, train, drawn) {
  * @returns {Generator<void, Mended|null>}
  */
 export function* extend(input, train, drawn) {
+  const closed = Boolean(train.closed);
   const atStart = onRails(train.way, drawn[0]).k < train.way.length / 2;
-  const old = atStart ? turned(train) : train;
-  const n = old.way.length;
-  const last = drawn[drawn.length - 1];
-  const home = onRails(old.way.slice(0, 3), last);
+  const old = atStart ? turned(train.way, closed) : train.way;
+  const n = old.length;
+  const home = onRails(old.slice(0, 3), drawn[drawn.length - 1]);
   const loop = home.far <= ON_RAILS;
-  const platforms = old.stops.flatMap((stop) => haltOf(old, stop).platform);
-  const straight = old.stops.some((stop) => stop.at + HALT === n);
-  const fresh = yield* grow(input, [old.way], old.stops, platforms, drawn, old.way[n - 1], loop ? old.way[0] : null, straight);
+  const platforms = train.stops.flatMap((stop) => haltOf(train, stop).platform);
+  const straight = train.stops.some((stop) => (atStart ? stop.at === 0 : stop.at + HALT === n));
+  const fresh = yield* grow(input, [old], train.stops, platforms, drawn, old[n - 1], loop ? old[0] : null, straight);
   if (!fresh || !fresh.length) return null;
-  const lay = { way: [...old.way, ...fresh], closed: loop, stops: old.stops };
-  const want = Math.min(MOST_STOPS, old.stops.length + 1);
-  const made = yield* stopUp(input, lay, want, n - 1);
-  return { way: lay.way, closed: loop, stops: made.stops, ways: made.ways };
+  /* The way it is driven stays, or every platform of a stop would slide along the rails. */
+  const way = atStart ? turned([...old, ...fresh], loop) : [...old, ...fresh];
+  const stops = atStart ? train.stops.map((stop) => ({ ...stop, at: stop.at + fresh.length })) : train.stops;
+  const want = Math.min(MOST_STOPS, stops.length + 1);
+  const made = yield* stopUp(input, { way, closed: loop, stops }, want, (at) => (atStart ? at < fresh.length : at >= n - 1));
+  return { way, closed: loop, stops: made.stops, ways: made.ways };
 }
 
 /**

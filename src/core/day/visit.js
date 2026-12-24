@@ -11,7 +11,8 @@ function go(sim, v, goal, t) {
   const before = v.undo;
   let arrival;
   if (v.place) {
-    const found = findWay(sim, v.n, v.place, goal.field(t), t + 1, 12, goal.suits, goal.off);
+    // Who is still some steps from the path, on the platform of a train, sets off on it that much later.
+    const found = findWay(sim, v.n, v.place, goal.field(t), Math.max(t + 1, v.place.earliest ?? 0), 12, goal.suits, goal.off);
     if (!found) return false;
     const undo = goal.commit(v, found.arrival);
     setOff(sim, v.body, v.place, found, goal.more);

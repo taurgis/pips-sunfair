@@ -203,7 +203,9 @@ export function changedBefore(then, now, until, examples = []) {
   const a = /** @type {any} */ ({});
   const b = /** @type {any} */ ({});
   let count = 0;
-  const differ = (one, two, t) => Boolean(one) !== Boolean(two) || (one && (one.x !== two.x || one.y !== two.y
+  /* A rider's place is the train's. At the tick of the change one of the two may be standing up already, in the seat. */
+  const aboard = (one, two) => one.doing === 'train' || two.doing === 'train';
+  const differ = (one, two, t) => Boolean(one) !== Boolean(two) || (one && (((t < until || !aboard(one, two)) && (one.x !== two.x || one.y !== two.y))
     || (t < until && (one.doing !== two.doing || one.why !== two.why || one.mood !== two.mood || one.seat !== two.seat))));
   const bodies = Math.max(then.count, now.count);
   const friends = Math.min(then.friends.length, now.friends.length);

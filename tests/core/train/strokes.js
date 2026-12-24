@@ -1,5 +1,7 @@
 /** @file For the rail tests: parks thrown together, the strokes of a program child, and every rule of a railway. */
-import { createPark } from '../../../src/core/park/index.js';
+import { createPark, standingWild } from '../../../src/core/park/index.js';
+import { gridOf } from '../../../src/core/park/grid.js';
+import { rideTiles, thingTiles } from '../../../src/core/park/stays.js';
 import { railGround } from '../../../src/core/park/train.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
@@ -116,4 +118,28 @@ export function broken(input, made) {
     if (next !== dirs[k] || !crossable(ground, tiles[k], dirs[k])) return `a crossing that turns or is not allowed at ${tiles[k]}`;
   }
   return tiles.some((tile) => input.barred.includes(tile)) ? 'rails over a gate' : null;
+}
+
+/** What stands, grows or runs where the rails of a park and their platforms are, or null. */
+export function inTheWay(park) {
+  const live = (park.state.trains ?? []).filter((train) => train.until === undefined);
+  const covered = new Set(live.flatMap((train) => Object.values(tilesOf(train)).flat()));
+  for (const ride of park.state.rides.filter((stay) => stay.until === undefined)) {
+    const { lot, gate, out } = rideTiles(ride.kind, ride.x, ride.y);
+    for (const tile of [...lot, gate, out]) if (covered.has(tile)) return `a ride on the rails at ${tile}`;
+  }
+  for (const thing of park.state.things.filter((stay) => stay.until === undefined)) {
+    for (const tile of thingTiles(thing.kind, thing.tile)) if (covered.has(tile)) return `a thing on the rails at ${tile}`;
+  }
+  // What grows where a train comes later in the day makes way at that tick.
+  for (const grows of standingWild(park.world, park.state)) if (covered.has(grows.tile) && grows.until === undefined) return `something grows at ${grows.tile}`;
+  const grid = gridOf(park.state, park.world);
+  for (let tile = 0; tile < N * N; tile++) {
+    if (!grid.rail[tile] || !grid.path[tile]) continue;
+    const step = grid.rail[tile] === 1 ? 1 : N;
+    let n = 1;
+    for (const way of [-step, step]) for (let k = 1; grid.rail[tile + way * k] === grid.rail[tile] && grid.path[tile + way * k]; k++) n++;
+    if (n > 3) return `a path along the rails at ${tile}`;
+  }
+  return null;
 }

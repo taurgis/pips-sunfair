@@ -79,17 +79,30 @@ export function createTrains(sim, stays) {
       tickets: new Set(),
       /** The quarters and ticks that the crossings took, to give back. */
       taken: [], lastOut: 0,
+      /** Tiles of this train on which a path comes while it is still there. */
+      held: [],
     };
     waits(sim, run, stays);
     sim.trains.push(run);
     sim.push(run.opens, CHANGES, run.index, (t) => open(sim, run, t));
     if (run.until < T) {
       sim.push(run.until, CHANGES, run.index, (t) => {
+        hold(sim, run, t);
         turnAway(sim, run, t);
         finish(sim, run, t);
       });
     }
   }
+}
+
+/**
+ * A train that is taken away still drives, with people on its platforms. A path that is laid from now on over its
+ * rails or platforms is none until it has gone.
+ */
+function hold(sim, run, t) {
+  const tiles = Object.values(tilesOf(run.train)).flat();
+  run.held = [...new Set(tiles)].filter((tile) => !sim.ground.open(tile, t - 1) && sim.ground.comes(tile, t));
+  sim.ground.cover(run.held);
 }
 
 /* ---------------------------------------------------------------- the crossings */
@@ -183,6 +196,7 @@ function finish(sim, run, t) {
   if (run.until >= T || t < run.until || run.tickets.size || run.clearAt < Infinity) return;
   const to = Math.max(t, run.lastOut);
   run.clearAt = to;
+  sim.ground.free(run.held, Math.ceil(to + AFTER));
   if (!run.day) return;
   run.day.to = to;
   reopen(sim, run.taken, Math.ceil(to + AFTER));
@@ -213,7 +227,7 @@ function seatFor(sim, run, v, a, b, arrival) {
       const seat = (n * 5) % SEATS;
       if ((used >> seat) & 1) continue;
       const way = stepIn(sim, stop, seat, from, arrival, visit);
-      if (way) return { a, b, i, j, seat, way, off: null };
+      if (way) return { a, b, i, j, seat, way, arrival, off: null };
     }
   }
   return null;
@@ -241,7 +255,8 @@ function trainGoal(sim, run, v, a, b) {
     field: (t) => sim.fields(stop.goal, t),
     suits: (arrival) => Boolean(seatFor(sim, run, v, a, b, arrival)),
     commit(who, arrival) {
-      const ticket = seatFor(sim, run, who, a, b, arrival);
+      /* A way round that did not work: they keep the seat they had, whatever would be picked for them now. */
+      const ticket = held?.arrival === arrival ? held : seatFor(sim, run, who, a, b, arrival);
       for (let k = ticket.i; k <= ticket.j; k++) run.used[k] |= 1 << ticket.seat;
       ticket.off = sim.platforms.add(ticket.way);
       run.tickets.add(ticket);
@@ -301,10 +316,7 @@ export function trainGoals(sim, v, t, from) {
 function arriving(sim, run, j) {
   for (const ticket of run.tickets) {
     if (!ticket.v || ticket.j > j) continue;
-    const stop = run.stops[run.day.visits[j].stop];
-    const out = leaving(stop.frame, ticket.seat, [xOf(stop.leave), yOf(stop.leave)], 0);
-    // They look for a way on so late that the walk to the end of the platform fits before it.
-    sim.push(run.day.visits[j].from + out.edge - 1, DECIDES, ticket.v.n, (t) => getOff(sim, run, ticket, j, t));
+    sim.push(run.day.visits[j].from, DECIDES, ticket.v.n, (t) => getOff(sim, run, ticket, j, t));
   }
 }
 
@@ -317,9 +329,11 @@ function getOff(sim, run, ticket, j, t) {
   v.place = {
     cell: stop.leave,
     points: [stop.frame.at(stop.frame.edge, LANE), to],
+    /* The walk on begins beyond the platform: they stand up now or later, never at a tick that is over. */
+    earliest: t + takes,
     ready: (dep) => {
       const up = dep - takes;
-      return up >= visit.from && up + clear <= visit.to && sim.ground.open(stop.gate, dep) && sim.platforms.fits(leaving(stop.frame, ticket.seat, to, up).way);
+      return up >= t && up + clear <= visit.to && sim.ground.open(stop.gate, dep) && sim.platforms.fits(leaving(stop.frame, ticket.seat, to, up).way);
     },
     go: (dep) => {
       const out = leaving(stop.frame, ticket.seat, to, dep - takes);
@@ -335,6 +349,6 @@ function getOff(sim, run, ticket, j, t) {
   if (sim.decide(v, t)) return;
   v.place = null;
   // Once more a tick later, as long as the train stands; else they ride on, and the seat stays theirs.
-  if (t + 1 - takes < visit.to - clear) sim.push(t + 1, DECIDES, v.n, (now) => getOff(sim, run, ticket, j, now));
+  if (t + 1 <= visit.to - clear) sim.push(t + 1, DECIDES, v.n, (now) => getOff(sim, run, ticket, j, now));
   else run.used[j] |= 1 << ticket.seat;
 }

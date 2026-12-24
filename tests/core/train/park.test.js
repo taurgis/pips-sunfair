@@ -1,9 +1,7 @@
 /** @file The train in the park: drawing, changing and taking away its rails, what keeps off them, and saving. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPark, newState, packPark, readPark, standingWild } from '../../../src/core/park/index.js';
-import { gridOf } from '../../../src/core/park/grid.js';
-import { rideTiles, thingTiles } from '../../../src/core/park/stays.js';
+import { createPark, newState, packPark, readPark } from '../../../src/core/park/index.js';
 import { readTrack } from '../../../src/core/coaster/index.js';
 import { onRails } from '../../../src/core/train/mend.js';
 import { cleanStroke } from '../../../src/core/train/stroke.js';
@@ -12,7 +10,7 @@ import { crossingPlaces, straightAt, tileIn, tilesOf } from '../../../src/core/t
 import { N, xyOf } from '../../../src/shared/iso.js';
 import { chance, richState } from '../park/parks.js';
 import { partOnly } from '../../helpers/part.mjs';
-import { broken, parkWith, railsOf, strokeOf } from './strokes.js';
+import { broken, inTheWay, parkWith, railsOf, strokeOf } from './strokes.js';
 
 const DAY = 8;
 /** `npm run quick` takes fewer of the random games while nothing that they measure changed. */
@@ -30,27 +28,7 @@ const oval = (cx, cy, rx, ry) => Array.from({ length: 60 }, (_, i) => {
 });
 const column = (x, from, to) => Array.from({ length: to - from + 1 }, (_, i) => /** @type {[number, number]} */ ([x + 0.5, from + i + 0.5]));
 
-/** Nothing stands or grows where the rails and platforms are, and no path runs along them. */
-function clear(park) {
-  const covered = new Set(live(park).flatMap((train) => Object.values(tilesOf(train)).flat()));
-  for (const ride of park.state.rides.filter((stay) => stay.until === undefined)) {
-    const { lot, gate, out } = rideTiles(ride.kind, ride.x, ride.y);
-    for (const tile of [...lot, gate, out]) assert.ok(!covered.has(tile), `a ride on the rails at ${tile}`);
-  }
-  for (const thing of park.state.things.filter((stay) => stay.until === undefined)) {
-    for (const tile of thingTiles(thing.kind, thing.tile)) assert.ok(!covered.has(tile), `a thing on the rails at ${tile}`);
-  }
-  // What grows where a train comes later in the day makes way at that tick.
-  for (const grows of standingWild(park.world, park.state)) assert.ok(!covered.has(grows.tile) || grows.until !== undefined, 'something grows on the rails');
-  const grid = gridOf(park.state, park.world);
-  for (let tile = 0; tile < N * N; tile++) {
-    if (!grid.rail[tile] || !grid.path[tile]) continue;
-    const step = grid.rail[tile] === 1 ? 1 : N;
-    let n = 1;
-    for (const way of [-step, step]) for (let k = 1; grid.rail[tile + way * k] === grid.rail[tile] && grid.path[tile + way * k]; k++) n++;
-    assert.ok(n <= 3, `a path along the rails at ${tile}`);
-  }
-}
+const clear = (park) => assert.equal(inTheWay(park), null);
 
 /** The park comes back from its text with the same trains. */
 function back(park) {
@@ -140,6 +118,22 @@ test('a line from an end makes a line that is no loop longer', () => {
   assert.ok(second.ok, second.ok ? '' : second.why);
   assert.equal(second.train.id, first.train.id);
   assert.ok(second.train.way.length > first.train.way.length + 6);
+  assert.equal(broken(railsOf(park, second.train), second.train), null);
+  clear(park);
+  back(park);
+});
+
+test('a line that grows from its start is still driven the same way, and every platform stays', () => {
+  const park = createPark({ ...richState(), day: DAY });
+  const first = park.ask({ do: 'train', line: column(30, 40, 56) }, 0);
+  assert.ok(first.ok && !first.train.closed, 'a line');
+  const start = middle(tileIn(first.train.way[0]));
+  const on = [start, ...Array.from({ length: 12 }, (_, i) => /** @type {[number, number]} */ ([start[0] + i + 1, start[1] - i - 1]))];
+  const second = park.ask({ do: 'train', line: on }, 0);
+  assert.ok(second.ok, second.ok ? '' : second.why);
+  assert.ok(second.train.way.length > first.train.way.length + 6);
+  const platforms = tilesOf(second.train).platforms;
+  assert.ok(tilesOf(first.train).platforms.every((tile) => platforms.includes(tile)), 'a platform moved');
   assert.equal(broken(railsOf(park, second.train), second.train), null);
   clear(park);
   back(park);

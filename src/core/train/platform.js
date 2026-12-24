@@ -6,10 +6,13 @@
 import { N } from '../../shared/iso.js';
 import { BENCH, DIR, PLATFORM, SEATS } from './constants.js';
 
-/** Where on the platform: who gets off walks, who waits stands, who comes in walks. */
-export const LANE = 0.25;
-const ROW = 0.55;
-const BACK = 0.85;
+/**
+ * Where on the platform: who gets off walks, who waits stands, who comes in walks. Nobody comes nearer than 0.25
+ * to the far edge, or to the far end: somebody may stand right behind it, at the back of a stall.
+ */
+export const LANE = 0.15;
+const ROW = 0.45;
+const BACK = 0.75;
 /** Where somebody steps through the side of a basket, and where each basket has its door and its middle. */
 const DOOR = -0.15;
 const DOORS = [3.4, 2.2, 1];
@@ -20,7 +23,7 @@ const CLEAR = 0.297;
 const STEP = 0.5;
 
 /** A place in the row for each seat: the front of the train first, none nearer than a body. */
-const slotOf = (seat) => PLATFORM - 0.15 - (seat * (PLATFORM - 0.7)) / (SEATS - 1);
+const slotOf = (seat) => PLATFORM - 0.25 - (seat * (PLATFORM - 0.7)) / (SEATS - 1);
 /** A seat is the train's, so seen from a platform it lies on the other side of the basket when the platform does. */
 const chairOf = (seat, side) => [MIDDLES[seat >> 2] + BENCH[seat & 3][1], -0.5 - side * BENCH[seat & 3][0]];
 
