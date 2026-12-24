@@ -6,8 +6,11 @@
 import { N, xyOf } from '../../shared/iso.js';
 import { xOf, yOf } from './cells.js';
 
-/** Where the four stand, from the corner of the front tile: the two near the counter first. */
-const SPOTS = [[0.16, 0.3], [0.84, 0.3], [0.16, 0.63], [0.84, 0.63]];
+/**
+ * Where the four stand, from the corner of the front tile: the two near the counter first. One behind the other
+ * they are 0.39 apart, because a standing animal is up to 0.38 deep, though its body in the day is 0.30.
+ */
+const SPOTS = [[0.16, 0.25], [0.84, 0.25], [0.16, 0.64], [0.84, 0.64]];
 
 /**
  * @param {import('../../contracts.js').Thing} thing
