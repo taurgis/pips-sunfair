@@ -58,7 +58,10 @@ export default defineConfig({
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/measure(\/|$)/],
         cleanupOutdatedCaches: true,
-        // No skipWaiting or clientsClaim: the update is applied on purpose.
+        // The first worker takes the page that brought it. Without this that page asks the network for every picture
+        // it has not loaded yet, until it is opened again: no park for a child who is in the car by then.
+        clientsClaim: true,
+        // No skipWaiting: a new version waits, the update is applied on purpose.
       },
     }),
   ],
