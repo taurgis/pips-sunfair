@@ -8,7 +8,7 @@ import { RIDES } from '../shared/catalog/index.js';
 import { isEvening } from '../shared/clock.js';
 import { buttonsOn, itemsOn, newThingsOn } from '../shared/first-days.js';
 import { isCalm } from '../ui/base/calm.js';
-import { createGlad } from '../ui/play/coach-glad.js';
+import { createGlad, createRing } from '../ui/play/coach-glad.js';
 import { createHand } from '../ui/play/coach-hand.js';
 import { bubbleArt, coachLine } from '../ui/play/coach.js';
 import { createGestures } from './coach-gestures.js';
@@ -35,6 +35,7 @@ export function createCoach(desk) {
   const root = () => desk.ui?.root ?? null;
   const hand = createHand(root, { calm: isCalm });
   const glad = createGlad(root);
+  const ring = createRing(root);
   const gestures = createGestures(desk);
 
   /** An own park of the game is open, so there is something to teach. */
@@ -107,7 +108,7 @@ export function createCoach(desk) {
     if (next.hand) hand.show(next.hand);
   }
 
-  const story = createStory(desk, { learnt, mark, tell, speak, hand, glad });
+  const story = createStory(desk, { learnt, mark, tell, speak, hand, glad, ring });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, idle: () => idle, tapped: () => story.tapped,
     busy: () => story.running, started: (id) => offered.has(id),
@@ -238,7 +239,8 @@ export function createCoach(desk) {
     if (target.closest?.('[data-key="along"]')) mark('along');
     // The child looks somewhere else: the view stays where it is put.
     if (target.id === 'scene') {
-      story.letGo();
+      // A finger that puts something down is not looking elsewhere.
+      if (!desk.building.chosen) story.letGo();
       // A tap on nothing brings the hand back.
       if (lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(lesson.hand);
     }
@@ -274,6 +276,7 @@ export function createCoach(desk) {
       notice();
       if (isEvening(desk.t)) {
         hand.hide();
+        story.rest();
         return;
       }
       if (day === 1) {

@@ -4,6 +4,7 @@
  */
 import { THINGS } from '../shared/catalog/index.js';
 import { createFirstBalloon } from './coach-balloon.js';
+import { createGaze } from './coach-gaze.js';
 import { foodStands, rides } from './coach-lessons.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -13,6 +14,11 @@ import { foodStands, rides } from './coach-lessons.js';
 const PATIENCE = 60;
 /** After the animal left the counter, Pip still says it for so many ticks. */
 const LATE = 60;
+/** So long before the counter the view comes closer again, and so long it stays after, in ticks. */
+const EARLY = 4;
+const HOLD = 12;
+/** So long the view stays close to the animal that got hungry, in seconds. */
+const ASKS = 8;
 
 /**
  * @param {Desk} desk
@@ -21,52 +27,94 @@ const LATE = 60;
  *   tell(event: any, how?: { still?: () => boolean }): void, speak(event: any): void,
  *   hand: ReturnType<typeof import('../ui/play/coach-hand.js').createHand>,
  *   glad: ReturnType<typeof import('../ui/play/coach-glad.js').createGlad>,
+ *   ring: ReturnType<typeof import('../ui/play/coach-glad.js').createRing>,
  * }} pip
  */
-export function createStory(desk, { learnt, mark, tell, speak, hand, glad }) {
+export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring }) {
   const first = createFirstBalloon(desk);
+  const gaze = createGaze(desk, ring);
   let tapped = false;
-  /** The view follows the animal to the counter, until the child looks somewhere else. */
-  let following = false;
+  /** The seconds the view has left close to the animal that asks. */
+  let asking = 0;
+  /** The view was with the animal as it got hungry, and it is at the counter now. */
+  let seen = false;
+  let eating = false;
+  /** When the view goes out after the counter. */
+  let until = 0;
   /** The animal has had its ice cream, or a stall stood before there was a balloon. */
   let fed = false;
   let helped = 0;
   let since = 0;
 
-  /** The camera to where the stall comes. */
+  /** The animal of the story, where it is now. */
+  const animal = () => first.balloon();
+  const there = () => desk.plan?.where(first.pick.n, desk.t, /** @type {any} */ ({})) ?? null;
+
+  /** It got hungry: close to it for a moment, with the ring that stays on it until it has eaten. */
+  function asks() {
+    seen = true;
+    asking = ASKS;
+    gaze.mark(there);
+    gaze.look(animal);
+  }
+
+  /** The animal and the place for the stall together. @param {import('./coach-balloon.js').Pick} pick */
   function show({ lot }) {
-    desk.camera.centre(lot.x + lot.w / 2, lot.y + lot.h / 2);
+    asking = 0;
+    gaze.mark(there);
+    gaze.back(() => {
+      const at = animal();
+      return at && { x: (at.x + lot.x + lot.w / 2) / 2, y: (at.y + lot.y + lot.h / 2) / 2 };
+    });
   }
 
   /** @param {Balloon} balloon @returns {boolean} whether it was the balloon of the story */
   function tap(balloon) {
     if (!first.pick || balloon.visitors?.[0] !== first.pick.n) return false;
     tapped = true;
-    following = true;
+    seen = true;
     mark('balloon');
     hand.hide();
     show(first.pick);
     return true;
   }
 
-  /** The stall stands: the view goes with the animal, and at the counter it is glad. */
+  /** The stall stands: the view goes with the animal, comes close at the counter, and it is glad. */
   function eats() {
     mark('stall');
     const stall = desk.park.state.things.find((thing) => thing.until === undefined && THINGS[thing.kind]?.serves === 'hungry');
     const leg = first.served(stall.opens);
     if (!leg) return;
-    if (following && !desk.sun.dragging) {
-      const at = first.balloon();
-      desk.camera.centre(at.x, at.y);
+    if (!eating && desk.t >= leg.from - EARLY && desk.t <= leg.to && !desk.building.chosen && !desk.sun.dragging) {
+      eating = true;
+      asking = 0;
+      gaze.mark(there);
+      gaze.look(animal);
     }
-    if (desk.t >= leg.from && desk.t <= leg.to + LATE) tell('stall', { still: () => desk.t >= leg.from && desk.t <= leg.to + LATE });
+    // It has what it came for in its paws: now the words.
     if (desk.t >= leg.to) {
+      tell('stall', { still: () => desk.t >= leg.to && desk.t <= leg.to + LATE });
       const { n } = first.pick;
       const spot = /** @type {any} */ ({});
       glad.show(() => (desk.plan?.where(n, desk.t, spot) ? desk.painter.toScreen(spot.x, spot.y, 1.6) : null));
       fed = true;
-      following = false;
+      until = leg.to + HOLD;
     }
+  }
+
+  /** The view goes out again when its moment is over. @param {number} dt seconds */
+  function watch(dt) {
+    if (asking > 0) {
+      asking -= dt;
+      if (asking <= 0) gaze.back();
+    }
+    if (fed && eating && (desk.t >= until || desk.t < until - HOLD - EARLY)) {
+      eating = false;
+      gaze.mark(null);
+      gaze.back();
+    }
+    if (first.shown && !seen && !fed && !desk.building.chosen && !desk.sun.dragging) asks();
+    gaze.step(dt);
   }
 
   return {
@@ -77,14 +125,22 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad }) {
     /** The sun waits: the child has tapped the balloon and not yet answered it. */
     get waiting() { return tapped && !foodStands(desk); },
     tap,
-    /** The child looks somewhere else: the view stays where it is put. */
+    /** The child looks somewhere else: the view stays where it is put, only not so close. */
     letGo() {
-      following = false;
+      asking = 0;
+      gaze.back();
+    },
+    /** The day is over. */
+    rest() {
+      gaze.reset();
     },
     reset() {
       first.reset();
       tapped = false;
-      following = false;
+      gaze.reset();
+      asking = 0;
+      seen = false;
+      eating = false;
       fed = false;
       helped = 0;
       since = 0;
@@ -92,6 +148,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad }) {
     /** @param {number} dt seconds */
     step(dt) {
       if (rides(desk).length) since += dt;
+      watch(dt);
       if (fed || (learnt('balloon') && !first.shown)) return;
       first.step();
       if (!first.pick) return;
@@ -123,7 +180,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad }) {
       helped = (helped % 3) + 1;
       const balloon = first.balloon();
       if (helped === 1) {
-        desk.camera.centre(balloon.x, balloon.y);
+        asks();
         speak('balloon');
         hand.show({ key: 'balloon-0' });
         return true;
@@ -140,7 +197,6 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad }) {
         hand.show({ key: 'item-icecream' });
       } else if (desk.building.ask({ do: 'thing', kind: 'icecream', x: lot.x, y: lot.y })) {
         desk.building.tab(null);
-        following = true;
       }
       return true;
     },

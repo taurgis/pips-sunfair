@@ -168,3 +168,35 @@ test('on day one exactly one balloon comes, in fifty different first parks', { t
   }
   assert.deepEqual(wrong, []);
 });
+
+test('the view comes close to the animal as it gets hungry and as it eats, and keeps the zoom of the child', async () => {
+  const kid = await child();
+  await kid.threeRides(numbers(11));
+  const zoom = () => kid.park.calls.view.findLast((call) => call[0] === 'draw')?.[2].zoom;
+  const look = () => {
+    kid.park.game.draw(0);
+    return zoom();
+  };
+  const home = look();
+  await kid.play(900, () => kid.hanging.length === 1);
+  await kid.play(3);
+  assert.ok(look() > home, 'closer as it gets hungry');
+  await kid.play(20);
+  assert.ok(Math.abs(look() - home) < 0.01, 'and out again');
+
+  kid.park.hooks.ui.onBalloon(kid.hanging[0].balloon);
+  kid.park.hooks.fingers.onZoom(0.9, 0, 0);
+  await kid.play(3);
+  const pinched = look();
+  assert.ok(pinched < home);
+
+  kid.park.hooks.ui.onTab('stalls');
+  kid.park.hooks.ui.onItem('icecream');
+  const ghost = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1])[1];
+  kid.park.hooks.fingers.onPlace(ghost.x + 0.5, ghost.y + 0.5);
+  await settle();
+  await kid.play(900, () => kid.said('coach.stall') > 0);
+  assert.ok(look() > pinched, 'close again as it gets its ice cream');
+  await kid.play(30);
+  assert.ok(Math.abs(look() - pinched) < 0.01, 'back to what the child chose');
+});

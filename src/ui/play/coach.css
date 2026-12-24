@@ -1,5 +1,6 @@
 /*
- * Pip's hand that shows a gesture, and the wiggle of what is new in the strip. Neither takes a finger.
+ * Pip's hand that shows a gesture, the wiggle of what is new in the strip, and the marks on the animal of the story.
+ * None of them takes a finger.
  * The fingertip of the hand is at (11, 2) of its 32 by 40 box.
  */
 .coach-hand { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 4; pointer-events: none; }
@@ -30,6 +31,11 @@
   20% { transform: rotate(-9deg); }
   50% { transform: rotate(8deg); }
   80% { transform: rotate(-4deg); }
+}
+
+.coach-mark {
+  position: absolute; top: 0; left: 0; box-sizing: border-box; z-index: 2; pointer-events: none;
+  border: 4px dashed var(--ink); border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), inset 0 0 0 3px var(--paper);
 }
 
 .coach-glad { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
