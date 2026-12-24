@@ -128,19 +128,8 @@ export function createHome(parent, callbacks) {
     return play;
   }
 
-  /** A long name is made smaller until its longest word fits. */
-  function fitName() {
-    const title = /** @type {HTMLElement|null} */ (content.querySelector('.home-title'));
-    if (!title?.scrollWidth) return;
-    title.style.fontSize = '';
-    for (let size = parseFloat(window.getComputedStyle(title).fontSize); size > 20 && title.scrollWidth > title.clientWidth; size -= 2) {
-      title.style.fontSize = `${size - 2}px`;
-    }
-  }
-
   function paint() {
     if (root.hidden || !places?.room.getBoundingClientRect) return;
-    fitName();
     const { islands, last } = callbacks.getState();
     backdrop.paint({
       mood: islands[last] ? 'evening' : 'sunrise',

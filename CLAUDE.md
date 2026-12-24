@@ -28,7 +28,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 - **A commit message ends with its `Co-Authored-By:` line and nothing after it.** No `Claude-Session:` line, also when your tools propose one. Look at `git log -1` before you push.
 - No doubts about names or brands. Put such a question to the owner.
 - The tunes were written by an AI. README and `THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
-- No recordings, downloaded models or pictures of others: photos of real rides are linked, never copied. No screenshots or measurements, except the few pictures that the documents show and what `npm run bake` makes.
+- No recordings, downloaded models or pictures of others: photos of real rides are linked, never copied. No screenshots or measurements, except the few pictures that the documents show and what `npm run bake` and `npm run images` make.
 
 ## How we work in parallel
 - Edit only the files your package owns (`docs/plan.md`). If you need a change elsewhere, describe it in your report instead of making it.

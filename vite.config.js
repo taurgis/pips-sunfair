@@ -40,6 +40,13 @@ export default defineConfig({
           { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // What the browser shows before it installs the game (tools/brand/screenshots.mjs).
+        screenshots: [
+          { src: 'icons/shot-park-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'A fair full of animals, in pixels' },
+          { src: 'icons/shot-start-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Pip as the sun over his island' },
+          { src: 'icons/shot-park-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'Rides, stalls and the sun on its arc' },
+          { src: 'icons/shot-evening-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'The fair with its evening lamps on' },
+        ],
       },
       workbox: {
         // `bin`, `json` and `webp`: the baked pictures and shapes of the park.

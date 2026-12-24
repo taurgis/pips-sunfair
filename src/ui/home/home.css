@@ -70,14 +70,8 @@
 .home-sun .brand-emblem { width: 16vh; height: 16vh; min-width: 88px; min-height: 88px; max-width: 170px; max-height: 170px; }
 .home-sun:active .brand-emblem { transform: scale(0.95); }
 
-/* The name, in sun yellow with the ink line round it. A long one wraps, and is made smaller (index.js). */
-.home-title { width: 100%; margin-top: -4px; font-size: 46px; font-weight: 800; line-height: 1; }
-.home-title .wordmark {
-  color: var(--sun);
-  text-shadow:
-    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink),
-    -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 -3px 0 var(--ink), 0 3px 0 var(--ink), 0 6px 0 var(--ink);
-}
+/* The drawn name (ui/base/brand.css): its height follows the size of the letters that it takes the place of. */
+.home-title { width: 100%; margin-top: -4px; font-size: 46px; line-height: 1; }
 
 /* What is left is for the island. */
 .home-content > .home-room { flex: 1 1 0; min-height: 96px; width: 100%; max-width: 640px; }

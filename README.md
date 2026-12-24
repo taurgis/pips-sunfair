@@ -4,9 +4,9 @@ Run a fun fair on an island, and turn the sun back when somebody was not happy.
 
 A game for children of about 7. Put rides, stalls and trees on the island, and animals come to visit. When some of them are hungry or too hot, turn the sun back to just before that moment, put something down, and watch the rest of the day go another way. The clouds over the island hide giants who are fast asleep. Draw a coaster with one stroke of your finger and ride along through your own park. No money, no luck, nothing to lose, no ads, no tracking, no accounts.
 
-![An island with rides, paths, trees and many small animals, in pixels](docs/pictures/park.jpg)
+![Four phone screens: the start screen with Pip as the sun, and the park in the morning, at noon and in the evening](docs/pictures/screens.jpg)
 
-**Status:** being built. [What is online](https://taurgis.github.io/pips-sunfair/) is the game's frame with stand-ins: coloured dots on squares. A ride can be put down, the sun dragged and the evening reached. The picture above is of a sketch. [The plan](docs/plan.md) says what comes when.
+**Status:** being built. [What is online](https://taurgis.github.io/pips-sunfair/) is the game as far as it is now, with the first island to play. [The plan](docs/plan.md) says what comes when.
 
 | Document | What it answers |
 | --- | --- |
@@ -27,6 +27,7 @@ npm install && npm run dev   # the game, on this machine
 npm run quick                # lint, types, dead code and the tests of what changed
 npm run verify               # all of those, all tests, the build and its checks
 npm run e2e                  # the game in a real browser
+npm run images               # the icons, the launch images, the name and the pictures of the game (tools/brand/)
 ```
 
 ## Credits
