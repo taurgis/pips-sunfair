@@ -68,5 +68,22 @@ export function lampsAlong(world, paths, yards, wild, state, open) {
 /** What grows by itself and stands at tick t. Under a cloud only the large things show. */
 export const growsAt = (grows, t, open) => (grows.until === undefined || t < grows.until) && (open(grows.tile) || !WILD[grows.kind].small);
 
+/** Is (x, y) inside a lot? @param {{ x: number, y: number, w: number, h: number } | null} lot */
+export const inLot = (lot, x, y) => !!lot && x >= lot.x && y >= lot.y && x < lot.x + lot.w && y < lot.y + lot.h;
+
+/** The blocks that a lot lies in, one bit each. @param {{ x: number, y: number, w: number, h: number } | null} lot */
+export function blocksOf(lot) {
+  if (!lot) return 0;
+  let mask = 0;
+  for (let y = 0; y < lot.h; y++) for (let x = 0; x < lot.w; x++) mask |= 1 << blockOf(lot.x + x, lot.y + y);
+  return mask;
+}
+
+/** The picture of what grows: where there is more than one version, neighbours differ. */
+export const pictureOf = (painter, grows) => (grows.tile % 3 && painter.id(grows.kind, `e${grows.tile % 3}`)) || painter.id(grows.kind);
+
+/** What moves a little in the wind does so here too. */
+export const howOf = (grows, calm) => (!calm && THINGS[grows.kind]?.sways ? 128 : 0);
+
 /** The row of colours of what grows on a tile. */
 export const paintOf = (tile, open) => (open(tile) ? 0 : MIST);

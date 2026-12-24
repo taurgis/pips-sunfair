@@ -1,9 +1,9 @@
 /**
- * @file The gate of the park: two towers with pointed roofs, an arch with the sun on it, a ticket booth, and turnstiles that
- * stand open between the three tiles of the avenue. The turnstile posts stand between the places where animals walk.
+ * @file The gate of the park: two towers with pointed roofs, an arch with the sun on it, a ticket booth, and barriers that
+ * stand open between the three tiles of the avenue. They stand between the places where animals walk.
  */
 import {
-  INK, ball, both, box, cone, cyl, donut, footPoint, frontPoint, glowing, group, lamp, mesh, nub, postPoint, rim, role, rod,
+  INK, both, box, cone, cyl, donut, footPoint, frontPoint, glowing, group, lamp, mesh, nub, postPoint, rim, role, rod,
   topPoint, tube,
 } from '../../kit/index.js';
 
@@ -48,11 +48,12 @@ const arch = () => [
   }),
 ];
 
-/** A turnstile between two tiles of the avenue, its arms turned so that the way is open. */
+/** A barrier between two tiles of the avenue: a low cabinet with a red cap and a round light, its arm folded away. */
 const turnstile = (x) => [
-  cyl(0.04, 0.055, 0.34, '#9fb0ba', [x, 0.17, -0.1], 10),
-  ball([x, 0.37, -0.1], [0.06, 0.05, 0.06], role('trim')),
-  ...both((s) => rod([[x, 0.3, -0.1], [x, 0.3, -0.1 + 0.19 * s]], 0.018, '#5b7a8c', 4)),
+  box(0.13, 0.3, 0.46, 0.04, '#9fb0ba', [x, 0.15, -0.1]),
+  box(0.17, 0.07, 0.5, 0.03, role('roof1'), [x, 0.33, -0.1]),
+  box(0.14, 0.05, 0.47, 0.01, '#5b7a8c', [x, 0.1, -0.1]),
+  nub([x, 0.38, 0.06], [0.045, 0.03, 0.045], role('trim')),
 ];
 
 /** The booth where nobody has to pay: a counter, a striped roof, a round window. */

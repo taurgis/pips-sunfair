@@ -9,6 +9,7 @@ import { lightAt } from '/src/render/sky/index.js';
 import { RIDES, THINGS } from '/src/shared/catalog/index.js';
 import { xyOf } from '/src/shared/iso.js';
 import { sketchPark } from '/tests/core/park/parks.js';
+import { giantPlace } from '/src/render/land/scenery.js';
 import { createPark } from '/src/core/park/index.js';
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -17,6 +18,8 @@ const land = createLand(painter);
 let park = sketchPark();
 /** What the park view will draw itself. */
 let own = [];
+/** Giants whose clouds were blown away: asleep until render/giants/ wakes them, which this page does not show. */
+let uncovered = [];
 
 function buildOwn() {
   own = [];
@@ -28,6 +31,7 @@ function buildOwn() {
     const [x, y] = xyOf(thing.tile);
     if (THINGS[thing.kind] && thing.until === undefined) add(thing.kind, x + 0.5, y + 0.5);
   }
+  for (const giant of uncovered) add(`${giant.kind}-asleep`, ...giantPlace(giant));
 }
 
 function still(mask) {
@@ -44,6 +48,7 @@ function still(mask) {
 async function load() {
   await Promise.all(['meadow', 'garden', 'common', 'elephant-awake'].map((set) => painter.load(set)));
   await land.setPark(park);
+  uncovered = [];
   buildOwn();
 }
 
@@ -59,12 +64,20 @@ window['land'] = {
     park = kind === 'new' ? createPark() : sketchPark();
     await load();
   },
+  /** An area opens and its clouds blow away, from the second of the last frame. */
+  blow(name) {
+    park.state.open.push(name);
+    uncovered.push(...park.world.giants.filter((giant) => giant.area === name));
+    land.changed();
+    land.blow(name);
+  },
   /** One frame: the tick, where to look, and the clock in seconds. */
   draw({ t, camera, seconds = 0, calm = false }) {
     painter.resize(window.innerWidth, window.innerHeight, 1);
     const mask = land.frame(t, seconds, calm);
     buildOwn();
-    if (mask) still(mask);
+    // All blocks: this page does not keep track of which of its own things moved.
+    if (mask || uncovered.length) still(65535);
     const { sparks, glows } = land.extra();
     painter.frame(camera, lightAt(t), seconds, { sparks, glows });
   },

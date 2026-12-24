@@ -6,7 +6,7 @@ import { rnd } from '../../core/world/noise.js';
 import { N, tileOf } from '../../shared/iso.js';
 
 /** Tiles between the middles of the clouds. */
-const APART = 2;
+const APART = 3;
 /** How far a cloud may hang over the sea, in tiles, so that the coast still shows its shape. */
 const SHORE = 2;
 
@@ -30,7 +30,7 @@ const areaAt = (world, x, y) => world.area[tileOf(Math.max(0, Math.min(N - 1, x)
 
 /** @typedef {{ x: number, h: number, y: number, shape: number, size: number, area: number, seed: number }} Cloud */
 
-/** All clouds of the island, one for every second tile with land under or near it. Always the same. */
+/** All clouds of the island, one for every third tile with land under or near it. Always the same. */
 export function cloudsOf(world) {
   const clouds = /** @type {Cloud[]} */ ([]);
   for (let gy = -1; gy <= N; gy += APART) {
@@ -89,7 +89,7 @@ export function createWind(middle, far) {
       }
       // Before it leaves it stirs: a swell that goes out ahead of the ring.
       const stir = time - reaches(cloud.x, cloud.y) + 1.1;
-      if (stir > 0 && gone <= 0) into.h += Math.sin(Math.min(1, stir / 1.1) * Math.PI) * 0.16;
+      if (stir > 0 && gone <= 0) into.h += Math.sin(Math.min(1, stir / 1.1) * Math.PI) * 0.42;
       if (gone <= 0) return true;
       if (gone >= 1) return false;
       const dx = cloud.x - middle[0];
