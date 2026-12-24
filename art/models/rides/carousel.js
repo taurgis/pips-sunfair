@@ -4,7 +4,7 @@
  * (`carousel-deck`, `carousel-top` in carousel-turning.js), as are the horses, the chariot and the poles
  * (art/models/rides/carousel-mounts.js). Every number comes from render/rides/carousel.js.
  */
-import { ball, cyl, donut, footPoint, frontPoint, group, lamp, mesh, nub, postPoint, ringRim, rod, role, seat, topPoint } from '../../kit/index.js';
+import { ball, cyl, donut, footPoint, frontPoint, group, mesh, nub, postPoint, ringRim, rod, role, seat, topPoint } from '../../kit/index.js';
 import { floorDisk, roof } from './carousel-turning.js';
 import { around, booth, step } from './form.js';
 import show, { CAROUSEL } from '../../../src/render/rides/carousel.js';
@@ -70,7 +70,6 @@ const still = () => group(
   postPoint(0, 1.1, 0.42),
   frontPoint(0, 1.0, 0.43),
   footPoint(RIDE.w - RIDE.cx - 0.22, -RIDE.cy + 0.22),
-  ...[0.1, 0.35, 0.65, 0.9].map((a) => lamp(onRing(a, 1.2)[0], CAROUSEL.deck, onRing(a, 1.2)[1], 0.75)),
 );
 
 /** What turns is drawn live from its shape. */
