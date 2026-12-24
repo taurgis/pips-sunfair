@@ -8,7 +8,7 @@ import { N, TILES } from '../../shared/iso.js';
 import { stayOf } from './paths.js';
 import { worldOf } from '../world/index.js';
 import { from, packRecord, readRecord, tickFrom } from './record.js';
-import { beside, block, isLive, rideTiles, thingTiles } from './stays.js';
+import { aroundOf, beside, frontOf, isLive, rideTiles, thingTiles } from './stays.js';
 import { packTrains, readTrains } from './train-save.js';
 
 /** @typedef {import('../../contracts.js').ParkState} ParkState */
@@ -21,14 +21,14 @@ const PLAIN = [
 const KINDS = ['plain', 'warm', 'rain'];
 
 /** The fields of a ride or thing that are not written, because they follow from the rest. */
-function usual(state, kind, tile, isRide) {
+function usual(state, kind, tile, isRide, face) {
   if (isRide) {
-    const { gate, out } = RIDES[kind] ? rideTiles(kind, tile % N, Math.floor(tile / N)) : { gate: undefined, out: undefined };
+    const { gate, out } = RIDES[kind] ? rideTiles({ kind, x: tile % N, y: Math.floor(tile / N), face }) : { gate: undefined, out: undefined };
     return { opens: 0, gate, out };
   }
   if (!THINGS[kind]) return { opens: 0 };
-  const front = THINGS[kind].friend ? tile + N : undefined;
-  const around = THINGS[kind].friend ? beside(front).filter((next) => next !== tile) : beside(tile);
+  const front = THINGS[kind].friend ? frontOf(tile, face) : undefined;
+  const around = THINGS[kind].friend ? aroundOf(tile, face) : beside(tile);
   return { opens: 0, front, gate: THINGS[kind].on === 'grass' ? undefined : around.find((next) => state.paths.has(next)) };
 }
 
@@ -39,7 +39,7 @@ function packList(state, list, isRide, dictionary) {
     const tile = isRide ? stay.y * N + stay.x : stay.tile;
     let kind = dictionary.indexOf(stay.kind);
     if (kind < 0) kind = dictionary.push(stay.kind) - 1;
-    const text = `${kind.toString(36)},${packRecord(stay, tile, usual(state, stay.kind, tile, isRide), last)}`;
+    const text = `${kind.toString(36)},${packRecord(stay, tile, usual(state, stay.kind, tile, isRide, stay.face), last)}`;
     last.id = stay.id;
     last.since = stay.since;
     return text;
@@ -137,15 +137,16 @@ function readList(state, text, isRide, dictionary, used) {
       state.kept.push(JSON.stringify([isRide ? 'R' : 'T', kind, rest.join(',')]));
       continue;
     }
-    const stay = { ...usual(state, kind, tile, isRide), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }) };
+    const stay = { ...usual(state, kind, tile, isRide, fields.face), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }) };
     for (const key of Object.keys(stay)) if (stay[key] === undefined) delete stay[key];
     // There and gone between two ticks: it was never there.
     if (stay.until <= stay.opens && /,[ou][0-9a-z]+\./.test(record)) continue;
-    must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255));
+    must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255) && orNone(stay.face, 1, 1));
+    must((stay.grew ?? []).every((t) => whole(t, 0, TILES - 1)));
     must(orNone(stay.gate, 0, TILES - 1) && orNone(stay.out, 0, TILES - 1) && orNone(stay.front, 0, TILES - 1));
     const track = stay.track;
     if (track) must([...track.points, ...track.low, track.round].every(Number.isInteger) && track.points.length % 3 === 0);
-    const taken = isRide ? block(stay.x, stay.y, RIDES[kind].w, RIDES[kind].h) : thingTiles(kind, tile);
+    const taken = isRide ? rideTiles(/** @type {any} */ (stay)).lot : thingTiles(/** @type {any} */ (stay));
     must(taken.every((t) => t >= 0 && t < TILES && (!isLive(stay) || !used.has(t))));
     if (isLive(stay)) for (const t of taken) used.add(t);
     (isRide ? state.rides : state.things).push(stay);

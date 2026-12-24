@@ -3,6 +3,7 @@
  * and the dots of a line that a finger draws.
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { sizeOf } from '../../core/park/stays.js';
 import { HEIGHT_PX, xyOf } from '../../shared/iso.js';
 
 /** Numbers of one speck in `painter.frame`'s sparks. */
@@ -23,18 +24,19 @@ const SAND = [0.93, 0.84, 0.62];
 function lotsOf(park) {
   const lots = new Map();
   for (const ride of park.state.rides) {
-    const spec = RIDES[ride.kind];
-    if (spec) lots.set(ride.id, { x: ride.x, y: ride.y, w: spec.w, h: spec.h, until: ride.until });
+    if (!RIDES[ride.kind]) continue;
+    const [w, h] = sizeOf(ride);
+    lots.set(ride.id, { x: ride.x, y: ride.y, w, h, until: ride.until });
   }
   for (const thing of park.state.things) {
     if (!THINGS[thing.kind]) continue;
     const [x, y] = xyOf(thing.tile);
-    lots.set(thing.id, { x, y, w: 1, h: thing.front === undefined ? 1 : 2, until: thing.until });
+    lots.set(thing.id, { x, y, w: sizeOf(thing)[0], h: sizeOf(thing)[1], until: thing.until });
   }
   return lots;
 }
 
-const same = (a, b) => a.x === b.x && a.y === b.y && a.until === b.until;
+const same = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.until === b.until;
 
 export function createDust() {
   let lots = new Map();

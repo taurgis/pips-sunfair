@@ -95,7 +95,7 @@ export function version1() {
   const { park, spots } = island(false, ([x, y]) => y - Math.abs(x - 33) * 100);
   firsts(park, spots, { moonflower: [14, 41], clock: [28, 33] });
   const small = [...SMALL.slice(1), SMALL[0]];
-  fill(park, spots, small, 30);
+  fill(park, spots, small, 23);
   trains(park, [[41, 24, 11, 4], [28, 33, 7, 5], [34, 47, 8, 11], [32, 30, 15, 12], [33, 51, 19, 9]], 60);
   fill(park, spots, small, 40);
   things(park, spots, 400);

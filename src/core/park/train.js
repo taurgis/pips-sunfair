@@ -68,7 +68,7 @@ export function railGround(state, world, own) {
   // Where Pip waits, and the path that a sleeping giant will need.
   ground[PIP_HOME] = 0;
   for (const giant of world.giants) {
-    if (!state.open.includes(giant.area) && RIDES[giant.kind]) for (const tile of rideTiles(giant.kind, giant.x, giant.y).row) ground[tile] = 0;
+    if (!state.open.includes(giant.area) && RIDES[giant.kind]) for (const tile of rideTiles(giant).row) ground[tile] = 0;
   }
   const rest = others(state, own);
   for (const train of rest) for (const list of Object.values(tilesOf(train))) for (const tile of list) ground[tile] = 0;

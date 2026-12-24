@@ -8,7 +8,7 @@ import { EFFECT_PROGRAMS } from './effect-shaders.js';
 import { createJobs } from './jobs.js';
 import { LAND_PROGRAMS } from './land-shader.js';
 import { createLayers } from './layers.js';
-import { CODES, fillLight } from './light-table.js';
+import { CODES, ROWS, fillLight } from './light-table.js';
 import { createLines, createSparks } from './lines.js';
 import { createList } from './instances.js';
 import { createLive } from './live.js';
@@ -49,7 +49,7 @@ export function createPainter(canvas, options = {}) {
   const jobs = createJobs();
   const source = options.source ?? webSource(new URL('sheets/', document.baseURI).href);
   const mapData = new Uint8Array(TILES * 4);
-  const lightData = new Uint8Array(CODES * 2 * 4);
+  const lightData = new Uint8Array(CODES * ROWS * 4);
   /** The sky, sun and direction that the table of light was last made for. */
   const lit = new Float32Array(9).fill(-1);
   let quality = /** @type {import('../../contracts/picture.js').Quality} */ ('high');
@@ -63,7 +63,7 @@ export function createPainter(canvas, options = {}) {
     textures.none = createTexture(gl, 1, 1, gl.RGBA8);
     textures.map = createTexture(gl, N, N, gl.RGBA8);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);
-    textures.light = createTexture(gl, CODES, 2, gl.RGBA8);
+    textures.light = createTexture(gl, CODES, ROWS, gl.RGBA8);
   }
 
   const names = Object.keys(SHADERS);
@@ -144,7 +144,7 @@ export function createPainter(canvas, options = {}) {
     fillLight(lightData, light);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.light);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, 2, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, ROWS, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
   }
 
   /** @param {import('../../contracts.js').Light} light @param {number} seconds @param {any} extra */

@@ -38,7 +38,7 @@ import { createVisit } from './visit.js';
  *   fingers: import('../contracts.js').Fingers, audio: import('../contracts.js').Audio, album: import('../contracts.js').AlbumUi,
  *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
  *   state(): ReturnType<typeof import('./state.js').createState>,
- *   replan(later?: number): void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
+ *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
  *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void,
  *   read(line: import('../contracts.js').Line): void,
  *   buttons(): void,
@@ -204,6 +204,8 @@ export function createGame({
       if (dressing.open) dressing.tap(sx, sy);
       else desk.building.hold(sx, sy);
     },
+    onGrab: (sx, sy) => !dressing.open && desk.building.grab(sx, sy),
+    onCarry: () => desk.building.carry(),
     onKey: (name) => desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);

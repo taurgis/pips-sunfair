@@ -125,11 +125,11 @@ export function inTheWay(park) {
   const live = (park.state.trains ?? []).filter((train) => train.until === undefined);
   const covered = new Set(live.flatMap((train) => Object.values(tilesOf(train)).flat()));
   for (const ride of park.state.rides.filter((stay) => stay.until === undefined)) {
-    const { lot, gate, out } = rideTiles(ride.kind, ride.x, ride.y);
+    const { lot, gate, out } = rideTiles(ride);
     for (const tile of [...lot, gate, out]) if (covered.has(tile)) return `a ride on the rails at ${tile}`;
   }
   for (const thing of park.state.things.filter((stay) => stay.until === undefined)) {
-    for (const tile of thingTiles(thing.kind, thing.tile)) if (covered.has(tile)) return `a thing on the rails at ${tile}`;
+    for (const tile of thingTiles(thing)) if (covered.has(tile)) return `a thing on the rails at ${tile}`;
   }
   // What grows where a train comes later in the day makes way at that tick.
   for (const grows of standingWild(park.world, park.state)) if (covered.has(grows.tile) && grows.until === undefined) return `something grows at ${grows.tile}`;

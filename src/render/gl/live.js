@@ -87,7 +87,7 @@ export function createLive({ gl, programs, source }) {
       const part = parts[ride.from + i];
       part.shape ??= shapes.find(part.model, part.frame);
       const at = (ride.from + i) * POSE * 4;
-      poseOf(poses, at, part);
+      poseOf(poses, at, part, (ride.how & HOW.mirror) !== 0);
       if (!part.shape) continue;
       any = true;
       const { 0: a, 1: b, 2: c } = part.shape.centre; // not as a list: that makes something each time
@@ -161,8 +161,9 @@ export function createLive({ gl, programs, source }) {
     for (let i = 0; i < ride.count; i++) {
       const part = parts[ride.from + i];
       const small = part.shape && part.shape.radius < SMALL;
-      const sx = (part.x - part.y) * 32 * scale;
-      const sy = ((part.x + part.y) * 16 - part.height * HEIGHT_PX) * scale;
+      const at = (ride.from + i) * POSE * 4;
+      const sx = (poses[at + 3] - poses[at + 11]) * 32 * scale;
+      const sy = ((poses[at + 3] + poses[at + 11]) * 16 - part.height * HEIGHT_PX) * scale;
       shifts[i * 2] = small ? Math.floor(sx + 0.5) - sx : 0;
       shifts[i * 2 + 1] = small ? Math.floor(sy + 0.5) - sy : 0;
     }

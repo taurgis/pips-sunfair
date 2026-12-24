@@ -5,15 +5,20 @@
 import { CORNER, CUT, PAGES, PLACE, SNOW, TABLE, pageReader } from './glsl.js';
 
 /** Bits of `how` (contracts/picture.js, `How`), and two that the painter adds itself. */
-export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128 };
+export const HOW = { shaded: 1, picked: 2, plain: 4, noShadow: 8, sheer: 16, casts: 32, lantern: 64, sways: 128, mirror: 256 };
 
 const INPUT = `layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;`;
 const NOWHERE = 'gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;';
 
+/** Drawn the other way round the anchor lies as far from the other side, and `u` runs back. */
+const TURNED = `
+  bool round = (int(aId.y) & ${HOW.mirror}) != 0; if (round) a.x = r.z - a.x;
+  vec2 c = corner(); vec2 u = r.xy + vec2(round ? 1.0 - c.x : c.x, c.y) * r.zw;`;
+
 /** Finds the cut of an instance. Pictures of another group of pages, and pictures that are not loaded, are left out. */
 const FIND = `
   vec4 r, a; cutAt(uRect, int(aId.x) * 6 + uLv * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
-  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }`;
+  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} } ${TURNED}`;
 
 /** What sways leans over by so much of its height at most, in the wind; rows below its foot stay. */
 const SWAY = 0.028;
@@ -35,9 +40,9 @@ const STANDING = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect, uS
 ${UNDER}
 out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int vRow; flat out float vNear; flat out float vShade; flat out vec2 vCap;
 void main(){ ${FIND}
-  vec2 c = corner(); vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
+  vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
   vPage = page; vCap = vec2(r.y, uLv == 0 ? 1.0 : 0.5);
-  vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
+  vUv = u; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
   vShade = (vHow & ${HOW.shaded}) != 0 ? lightUnder(foot) : 1.0;
   if ((vHow & ${HOW.sways}) != 0) {
     float wind = sin(uTime * 1.7 + aPos.x * 0.7 + aPos.z * 0.5) * 0.7 + sin(uTime * 2.9 + aPos.x * 1.9) * 0.3;
@@ -65,6 +70,7 @@ bool capped(vec4 wears, int code){
 void main(){
   vec3 t = page_uPage(vPage, ivec2(vUv)).rgb; int number = int(t.r * 255.0 + 0.5);
   if (number == 0 || sieved()) discard;
+  if ((vHow & ${HOW.mirror}) != 0) lightRow = 2;
   gl_FragDepth = 1.0 - (vNear + (t.b - 0.5) * 16.0 + 8.0) / 150.0;
   vec4 wears = texelFetch(uPalette, ivec2(number, vRow), 0); int code = int(t.g * 255.0 + 0.5);
   vec3 c = capped(wears, code) ? vec3(0.95, 0.97, 1.0) : snowed(wears.rgb, wears.a, code, grain());
@@ -78,7 +84,7 @@ void main(){
 const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup;
 out vec2 vUv; flat out int vPage; flat out int vHow; flat out int vRow;
 void main(){ ${FIND}
-  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page; vHow = int(aId.y); vRow = int(aId.z);
+  vUv = u; vPage = page; vHow = int(aId.y); vRow = int(aId.z);
   gl_Position = clip(onScreen(aPos.xyz) - a.xy + c * r.zw, 0.0); }`;
 
 /** A floor takes the shadow that lies on each of its pixels. */
@@ -86,6 +92,7 @@ const floorColour = `${TABLE} ${pageReader('uPage')} ${PAINTED} uniform sampler2
 void main(){
   vec3 t = page_uPage(vPage, ivec2(vUv)).rgb; int number = int(t.r * 255.0 + 0.5);
   if (number == 0 || sieved()) discard;
+  if ((vHow & ${HOW.mirror}) != 0) lightRow = 2;
   vec4 wears = texelFetch(uPalette, ivec2(number, vRow), 0); int code = int(t.g * 255.0 + 0.5);
   vec3 c = snowed(wears.rgb, wears.a, code, grain());
   o = vec4(lit(c, max(code, 1), 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r), 0.0);
@@ -96,7 +103,7 @@ const LEAN = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; unifor
 out vec2 vUv; flat out int vPage;
 void main(){ ${FIND}
   if ((int(aId.y) & ${HOW.noShadow | HOW.casts}) != 0) { ${NOWHERE} }
-  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page; vec2 l = c * r.zw - a.xy; float h = max(0.0, -l.y);
+  vUv = u; vPage = page; vec2 l = c * r.zw - a.xy; float h = max(0.0, -l.y);
   gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + vec2(l.x, max(0.0, l.y)) + h * uLean, 0.0); }`;
 
 const leanColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
@@ -106,9 +113,9 @@ void main(){ if (page_uPage(vPage, ivec2(vUv)).r == 0.0) discard; o = vec4(1.0);
 const CAST = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uCast; uniform int uStep, uGroup;
 out vec2 vUv; flat out int vPage;
 void main(){
-  vec4 r, a; cutAt(uCast, (int(aId.x) * 13 + uStep) * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
-  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }
-  vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page;
+  vec4 r, a; cutAt(uCast, (int(aId.x) * 13 + ((int(aId.y) & ${HOW.mirror}) != 0 ? 12 - uStep : uStep)) * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
+  if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} } ${TURNED}
+  vUv = u; vPage = page;
   gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + (c * r.zw - a.xy) * 2.0 * uScale, 0.0); }`;
 
 const castColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;

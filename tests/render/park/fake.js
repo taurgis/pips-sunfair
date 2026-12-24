@@ -33,7 +33,9 @@ export function fakePainter() {
     live(x, y, how, paint, parts, count) {
       for (let i = 0; i < count; i++) {
         const { model, frame, x: dx, y: dy, height, turn, paint: row = paint } = parts[i];
-        puts.push({ model, frame, x: x + dx, height, y: y + dy, turn, how, paint: row, live: true });
+        // What looks east is drawn with x and y changed places (`How.mirror` in the contracts).
+        const [u, v] = how & 256 ? [dy, dx] : [dx, dy];
+        puts.push({ model, frame, x: x + u, height, y: y + v, turn, how, paint: row, live: true });
       }
     },
     clear() {

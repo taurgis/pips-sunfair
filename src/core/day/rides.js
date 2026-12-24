@@ -2,6 +2,7 @@
  * @file The rides of a day: their rounds, who boards, and what happens when one goes. A round starts at a
  * multiple of its cycle. The first in the line get on first.
  */
+import { specOf } from '../../shared/catalog/index.js';
 import { APART, ARRIVALS, CHANGES, DECIDES, ROUNDS, T } from './constants.js';
 import { createLine } from './line.js';
 import { goalOf } from './fields.js';
@@ -18,6 +19,7 @@ const DOORS = 11;
  */
 export function createRide(sim, ride, spec, index) {
   const yard = yardOf(spec, ride);
+  const stands = specOf(ride);
   /* A ride with a track takes as long as its train is under way, and the doors; every other has its own time. */
   const length = ride.track ? ride.track.round + DOORS : spec.round;
   const run = {
@@ -26,9 +28,9 @@ export function createRide(sim, ride, spec, index) {
     opens: ride.opens,
     until: ride.until ?? T,
     wild: spec.wild,
-    mid: [ride.x + spec.cx, ride.y + spec.cy],
+    mid: [ride.x + stands.cx, ride.y + stands.cy],
     /* The last stretch goes from the strip straight up to the last place. */
-    line: createLine(yard.places, yard.door, yard.enter[2][1] - yard.places[yard.places.length - 1][1] < 0.385 ? 2 : 1),
+    line: createLine(yard.places, yard.door, yard.lead < 0.385 ? 2 : 1),
     /* From when the last one is on until the first gets off, and from one start to the next. */
     length,
     cycle: length + 2 * spec.seats + 4,
@@ -37,6 +39,8 @@ export function createRide(sim, ride, spec, index) {
     /** The ride that stood on this ground before; this one is there only when that ground is empty. */
     after: [],
     clearAt: Infinity,
+    /** How many are on it or getting off, the tick at which the last one was out, and whether its line has gone. */
+    aboard: 0, outAt: 0, cleared: false,
     goal: goalOf([yard.gate]),
   };
   const first = Math.ceil(Math.max(1, ride.opens) / run.cycle) * run.cycle;
@@ -51,6 +55,7 @@ function round(sim, run, t) {
   sim.push(t + run.cycle, ROUNDS, run.index, (next) => round(sim, run, next));
   const riders = run.line.board(t, run.spec.seats);
   if (!riders.length) return;
+  run.aboard += riders.length;
   const end = t + 2 * riders.length + run.length;
   const seats = new Int16Array(run.spec.seats).fill(-1);
   const nth = run.rounds.push({ from: t, to: end, seats }) - 1;
@@ -74,12 +79,23 @@ function round(sim, run, t) {
   }
 }
 
+/** Somebody is out at tick t. When it was the last one, the ground is free from then on. */
+function emptied(run, t) {
+  run.outAt = Math.max(run.outAt, t);
+  if (run.cleared && !run.aboard) run.clearAt = run.outAt;
+}
+
 /** Where somebody stands who got off; `may` holds them back, `left` tells that they set off. */
 const exitPlace = (run, may, left) => ({
   cell: run.yard.out,
   points: run.yard.leave,
   ready: (dep) => dep >= run.exitFree && may(),
-  go: (dep) => { run.exitFree = dep + 2; left(); },
+  go: (dep, k) => {
+    run.exitFree = dep + 2;
+    left();
+    run.aboard--;
+    emptied(run, dep + k + 1);
+  },
 });
 
 /** A way to the line of a ride. `why`: the picture above the head. */
@@ -125,11 +141,10 @@ export function closeRide(sim, run, t) {
 }
 
 function clearLine(sim, run, t) {
-  const last = run.rounds[run.rounds.length - 1];
-  const empty = last ? last.to + 2 * run.spec.seats : t;
   const list = run.line.empty(t);
   if (!list.length) {
-    run.clearAt = Math.max(t, empty);
+    run.cleared = true;
+    emptied(run, t);
     return;
   }
   let next = 0;
@@ -143,7 +158,8 @@ function clearLine(sim, run, t) {
       ready: (dep) => dep >= gap,
       go: (dep, k) => {
         gap = dep + 2;
-        if (next === list.length - 1) run.clearAt = Math.max(empty, dep + k + 1);
+        run.cleared = next === list.length - 1;
+        emptied(run, dep + k + 1);
       },
     };
     if (sim.decide(v, now)) next++;

@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { readTrack } from '../../../src/core/coaster/index.js';
 import { BELOW } from '../../../src/core/coaster/rules.js';
-import { deepOf, tallOf } from '../../../src/core/coaster/tall.js';
+import { tallOf } from '../../../src/core/coaster/tall.js';
+import { builtOn } from '../../../src/core/park/place.js';
 import { createPark, newState } from '../../../src/core/park/index.js';
 import { AREAS, RIDES, THINGS, WILD } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
@@ -65,11 +66,7 @@ function lowest(track, tiles) {
   return low;
 }
 
-function tilesOfRide(ride) {
-  const tiles = [];
-  for (let y = 0; y < deepOf(ride.kind); y++) for (let x = 0; x < RIDES[ride.kind].w; x++) tiles.push((ride.y + y) * N + ride.x + x);
-  return tiles;
-}
+const tilesOfRide = (ride) => builtOn(ride);
 
 /** Nothing that stands there reaches into the rails of the coaster. */
 function assertClear(park, what) {

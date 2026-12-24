@@ -2,7 +2,7 @@
  * @file The park as the track planner needs it: what stands where and how high, where people walk, where a
  * station may come, and what grows that makes way for the rails.
  */
-import { RIDES, THINGS, WONDERS } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, WONDERS, specOf } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf, xyOf } from '../../shared/iso.js';
 import { gridOf } from '../park/grid.js';
 import { rideAt } from '../park/place.js';
@@ -25,7 +25,8 @@ const box = (x0, y0, x1, y1, top) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (
 /** The structure of a ride: its lot without the yard in front. */
 function rideSolid(ride) {
   const top = ride.kind === 'coaster' ? STATION_HIGH : tallOf(ride.kind);
-  return box(ride.x, ride.y, ride.x + RIDES[ride.kind].w, ride.y + deepOf(ride.kind), top);
+  const { w, h } = specOf(ride);
+  return ride.face ? box(ride.x, ride.y, ride.x + deepOf(ride.kind), ride.y + h, top) : box(ride.x, ride.y, ride.x + w, ride.y + deepOf(ride.kind), top);
 }
 
 /** The rails of another coaster: nothing passes under them, and whatever goes over keeps the distance. */

@@ -1,10 +1,10 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
-import { AREAS, RIDES, WONDERS, GIANTS } from '../../shared/catalog/index.js';
+import { AREAS, RIDES, THINGS, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { railsOver } from './room.js';
-import { beside, block, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
+import { aheadOf, beside, block, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
 
 /** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
 const FIXED = new Uint8Array(TILES);
@@ -21,13 +21,16 @@ export function gridOf(state, world, lifted) {
   const open = AREAS.map((area) => state.open.includes(area.name));
   const used = new Uint8Array(TILES);
   const path = new Uint8Array(TILES);
+  /** Before a stall nothing is put down but a path. */
+  const kept = new Uint8Array(TILES);
   for (const ride of liveRides(state)) {
     if (ride.id === lifted) continue;
-    for (const tile of rideTiles(ride.kind, ride.x, ride.y).lot) used[tile] = 1;
+    for (const tile of rideTiles(ride).lot) used[tile] = 1;
     for (const tile of ride.track?.low ?? []) used[tile] = 1;
   }
   for (const thing of liveThings(state)) {
-    if (thing.id !== lifted) for (const tile of thingTiles(thing.kind, thing.tile)) used[tile] = 1;
+    if (thing.id !== lifted && THINGS[thing.kind].friend) kept[aheadOf(thing)] = 1;
+    if (thing.id !== lifted) for (const tile of thingTiles(thing)) used[tile] = 1;
   }
   // Nothing stands on the rails of a train or its platforms. A path may cross where the rails are straight.
   const rail = new Uint8Array(TILES);
@@ -56,7 +59,9 @@ export function gridOf(state, world, lifted) {
     rail,
     closed,
     /** Grass that something can stand on. */
-    free: (tile) => bare(tile) && !path[tile],
+    free: (tile) => bare(tile) && !path[tile] && !kept[tile],
+    /** Nothing stands there: a path may be, or the sea. */
+    empty: (tile) => !used[tile],
     /** A path is there, or can be laid. */
     walk: (tile) => tile >= 0 && (path[tile] === 1 || bare(tile) || (rail[tile] > 0 && !closed(tile))),
     /** A path may go from one tile to the next: over rails only straight across. */

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPark, packPark, readPark } from '../../../src/core/park/index.js';
+import { rideTiles } from '../../../src/core/park/stays.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
 import { partOnly } from '../../helpers/part.mjs';
@@ -32,7 +33,7 @@ function overlap({ state, world }) {
     const spec = RIDES[stay.kind];
     const covered = [];
     if (!spec) covered.push(stay.tile, ...(THINGS[stay.kind].friend ? [stay.front] : []));
-    else for (let v = 0; v < spec.h; v++) for (let u = 0; u < spec.w; u++) covered.push((stay.y + v) * N + stay.x + u);
+    else covered.push(...rideTiles(stay).lot);
     const low = (stay.track?.low ?? []).filter((tile) => !covered.includes(tile));
     for (const tile of [...covered, ...low]) {
       const wrong = add(tile, stay.opens, stay.until ?? 1201, `${stay.kind} ${stay.id}`);
@@ -49,8 +50,7 @@ function unreached({ state, world }) {
   const seen = new Set(world.gates);
   for (const tile of seen) for (const next of [tile + 1, tile - 1, tile + N, tile - N]) if (path(next)) seen.add(next);
   for (const ride of state.rides.filter((r) => r.until === undefined)) {
-    const { w, h } = RIDES[ride.kind];
-    for (let u = 0; u < w; u++) if (!seen.has((ride.y + h) * N + ride.x + u)) return `the way to ${ride.kind} ${ride.id}`;
+    if (rideTiles(ride).row.some((tile) => !seen.has(tile))) return `the way to ${ride.kind} ${ride.id}`;
   }
   const lost = state.things.find((thing) => thing.until === undefined && thing.gate !== undefined && !seen.has(thing.gate));
   return lost ? `the way to ${lost.kind} ${lost.id}` : null;

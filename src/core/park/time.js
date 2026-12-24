@@ -2,6 +2,7 @@
 import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { openArea } from './areas.js';
 import { MOST_RIDES } from './build.js';
+import { liftGrown } from './edit.js';
 import { balance } from './friends.js';
 import { giveGift } from './gifts.js';
 import { carryPaths } from './paths.js';
@@ -66,6 +67,8 @@ export function morning(state, world, kind, crowd) {
   if (crowd === undefined) delete state.crowd;
   else state.crowd = crowd;
   state.counted = 0;
+  // The bits of path that grew for what has gone are swept away before the gate opens.
+  for (const stay of [...state.rides, ...state.things]) if (stay.until !== undefined) liftGrown(state, world, { ...stay, opens: 0 }, 0);
   const fresh = (list) => list.filter((stay) => stay.until === undefined).map((stay) => ({ ...stay, opens: 0 }));
   state.rides = fresh(state.rides);
   state.things = fresh(state.things);

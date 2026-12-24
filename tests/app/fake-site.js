@@ -40,11 +40,12 @@ export function openSite() {
     hit: null,
     sounds: /** @type {string[]} */ ([]),
     said: /** @type {{ line: any, options: any }[]} */ ([]),
-    sun: { running: false, run(on) { this.running = on; } },
+    sun: { running: false, run(on) { this.running = on; }, hasten() {} },
     marks: {
-      shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null), lot: /** @type {any} */ (null) },
+      shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null), lot: /** @type {any} */ (null), tools: /** @type {any} */ (null) },
       lot(at, fits) { this.shown.lot = at ? { at, fits } : null; },
       cursor(at) { this.shown.cursor = at ?? null; },
+      tools(what) { this.shown.tools = what ?? null; },
       bin(what) { this.shown.bin = what ?? null; },
       dispose() {},
     },
@@ -54,11 +55,15 @@ export function openSite() {
     /** The middle of a ride or thing on the screen. */
     middle(stay) {
       const [x, y] = this.cornerOf(stay);
-      const [w, h] = sizeOf(stay.kind);
+      const [w, h] = sizeOf(stay);
       return painter.toScreen(x + w / 2, y + h / 2);
     },
     tap(sx, sy) {
       glass.finger(1).down(sx, sy).up();
+    },
+    /** A tap on one of the buttons of what is selected. */
+    button(name) {
+      site.marks.shown.tools.tools.find((tool) => tool.name === name).run();
     },
     long(sx, sy) {
       const finger = glass.finger(1).down(sx, sy);
@@ -88,6 +93,8 @@ export function openSite() {
     onHover: (sx, sy, dragged) => building.hover(sx, sy, dragged),
     onPlace: (sx, sy, dragged) => building.place(sx, sy, dragged),
     onHold: (sx, sy) => building.hold(sx, sy),
+    onGrab: (sx, sy) => building.grab(sx, sy),
+    onCarry: () => building.carry(),
     onKey: (name) => building.key(name),
     onPan: (dx, dy) => camera.pan(dx, dy),
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - 187.5, sy - 333.5),

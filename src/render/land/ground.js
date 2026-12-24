@@ -3,7 +3,7 @@
  * can grow, and for each tile the row that its colours come from (`GroundByte` in contracts/picture.js).
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
-import { rideTiles } from '../../core/park/stays.js';
+import { yardTiles } from '../../core/park/stays.js';
 import { PIP_HOME } from '../../core/world/index.js';
 import { rnd } from '../../core/world/noise.js';
 import { N, TILES, xyOf } from '../../shared/iso.js';
@@ -47,8 +47,7 @@ export function yardsAt(state, t, out = new Uint8Array(TILES)) {
   for (const ride of state.rides) {
     const spec = RIDES[ride.kind];
     if (!spec || !there(ride, t)) continue;
-    const from = ride.y + Math.min(spec.h - 1, Math.floor(spec.front + 0.1));
-    for (const tile of rideTiles(ride.kind, ride.x, ride.y).lot) if (tile >= 0 && Math.floor(tile / N) >= from) out[tile] = 1;
+    for (const tile of yardTiles(ride)) out[tile] = 1;
   }
   for (const thing of state.things) if (THINGS[thing.kind] && thing.front !== undefined && there(thing, t)) out[thing.front] = 1;
   return out;

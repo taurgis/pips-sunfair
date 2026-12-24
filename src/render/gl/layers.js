@@ -26,10 +26,11 @@ export function derive(into, sheets, items, i) {
   const flags = how | (casts ? HOW.casts : 0) | (info.lantern ? HOW.lantern : 0);
   into.main.add(x, height, y, front, id, flags, paint);
   if (info.floor) into.floor.add(x, height, y, front, info.floor, how, paint);
-  if (casts && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
+  if (casts && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, how & HOW.mirror, 0);
+  const round = (how & HOW.mirror) !== 0;
   // By number, here and inside: this runs for every picture that moves, in every frame.
   for (let n = 0; n < info.lamps.length; n++) {
-    const { 0: dx, 1: dy, 2: up, 3: radius } = info.lamps[n];
+    const lamp = info.lamps[n], dx = lamp[round ? 1 : 0], dy = lamp[round ? 0 : 1], up = lamp[2], radius = lamp[3];
     into.glow.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
     // The same lamp lights what stands near it, upright: the friend at a stall and who is in front.
     if (!(how & HOW.sheer)) into.glow.add(x + dx, height + up / 2, y + dy, radius, WARM, radius, 0);
@@ -41,7 +42,8 @@ function boxOf(items, count, sheets) {
   const box = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < count * ITEM; i += ITEM) {
     const [px, py] = toPixel(items[i + 1], items[i + 3], items[i + 2]);
-    const [left, right, up, down] = sheets.reach(items[i]);
+    const [a, b, up, down] = sheets.reach(items[i]);
+    const [left, right] = items[i + 5] & HOW.mirror ? [b, a] : [a, b];
     box[0] = Math.min(box[0], px - left);
     box[1] = Math.min(box[1], py - up);
     box[2] = Math.max(box[2], px + right);

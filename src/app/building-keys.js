@@ -72,8 +72,7 @@ export function createKeyboard(desk, marks, hands) {
     }
     else if (hands.drawing()) draw();
     else {
-      const at = hands.under(...onScreen());
-      if (at && !('body' in at)) hands.lift(at);
+      hands.enter(...onScreen());
     }
   }
 
@@ -88,7 +87,7 @@ export function createKeyboard(desk, marks, hands) {
       if (ARROWS[name]) walk(...ARROWS[name]);
       else if (name === 'enter') enter();
       else if (name === 'remove') {
-        if (cursor) hands.hold(...onScreen());
+        if (cursor) hands.scrap(...onScreen());
       } else if (name === 'escape') {
         hands.letGo(Boolean(pen));
         hide();

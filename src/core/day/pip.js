@@ -3,7 +3,7 @@
  * the bins, back to rest and to wave. He too never holds a way that ends on a path.
  */
 import { N, xyOf } from '../../shared/iso.js';
-import { RIDES } from '../../shared/catalog/index.js';
+import { specOf } from '../../shared/catalog/index.js';
 import { PIP_HOME } from '../world/index.js';
 import { DECIDES, T } from './constants.js';
 import { RETRY } from './rules.js';
@@ -20,7 +20,7 @@ const OLD_CELL = (60 * N + 31) * 4 + 3;
 /** Has a park that was saved before his tile was kept free something on it? */
 function built({ rides, things, paths }) {
   const covers = (ride) => {
-    const spec = RIDES[ride.kind];
+    const spec = specOf(ride);
     const inLot = spec && ride.x <= HX && HX < ride.x + spec.w && ride.y <= HY && HY < ride.y + spec.h;
     return inLot || Boolean(ride.track?.low?.includes(PIP_HOME));
   };

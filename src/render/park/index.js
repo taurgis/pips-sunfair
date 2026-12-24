@@ -2,7 +2,8 @@
  * @file The park on the screen (`ParkView` in contracts/picture.js): loads the pictures, and on every frame puts the
  * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { EAST, THINGS } from '../../shared/catalog/index.js';
+import { sizeOf } from '../../core/park/stays.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
 import { createCrowd } from '../crowd/index.js';
@@ -31,6 +32,8 @@ const PICKED = 2;
 const NO_SHADOW = 8;
 /** The bit of `how` for what moves a little in the wind, and the versions of a thing (`BakedModel.frames`). */
 const SWAYS = 128;
+/** Drawn the other way round: what looks east. */
+const ROUND = 256;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
 /** The hour in whose light the picture of a park is taken when it is left. */
 const MIDDAY = tickOf(12);
@@ -120,7 +123,7 @@ export function createParkView(painter, { sound } = {}) {
         // Neighbours differ: a kind that has other versions takes one by its tile. A bench turns to its path.
         model: thing.kind,
         frame: thing.kind === 'bench' ? benchFrame(thing) : VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
-        x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0, from, to,
+        x: x + 0.5, y: y + 0.5, height: 0, how: (spec.sways ? SWAYS : 0) | (thing.face === EAST ? ROUND : 0), paint: thing.paint ?? 0, from, to,
       });
     }
     blocks.set(items);
@@ -146,18 +149,17 @@ export function createParkView(painter, { sound } = {}) {
   /** What grows steps aside for the ghost (when the land can do that). */
   function aside() {
     if (!ghost || !('kind' in ghost)) return /** @type {any} */ (land).aside?.(null);
-    const ride = RIDES[ghost.kind];
-    const deep = THINGS[ghost.kind]?.serves ? 2 : 1;
-    return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w: ride?.w ?? 1, h: ride?.h ?? deep });
+    const [w, h] = sizeOf(ghost);
+    return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w, h });
   }
 
   function drawGhost() {
     if (!ghost || !('kind' in ghost)) return;
     // Where it fits it is there for sure: whole, picked out and without a shadow. Where not, half away.
     const how = ghost.fits ? PICKED | NO_SHADOW : GHOST;
-    if (rides.hold(ghost.kind, ghost.x, ghost.y, how, calmNow)) return;
+    if (rides.hold(ghost.kind, ghost.x, ghost.y, ghost.face, how, calmNow)) return;
     const id = painter.id(ghost.kind, 'e');
-    if (id) painter.put(id, ghost.x + 0.5, 0, ghost.y + 0.5, 0.5, how, 0);
+    if (id) painter.put(id, ghost.x + 0.5, 0, ghost.y + 0.5, 0.5, how | (ghost.face === EAST ? ROUND : 0), 0);
   }
 
   let together = new Float32Array(0);

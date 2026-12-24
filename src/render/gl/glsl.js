@@ -25,11 +25,12 @@ uniform vec3 uSky, uSun, uDir;
 vec3 sunlit(vec3 c, vec3 n, float shade){ float d = dot(n, uDir); float k = d > 0.62 ? 1.0 : d > 0.22 ? 0.62 : 0.12;
   return c * (uSky * (0.86 + 0.14 * n.y) + uSun * k * shade); }`;
 
-/** The same from the table that is made for each frame (light-table.js): `code` as a picture holds it, 1 is up. */
+/** The same from the table that is made for each frame (light-table.js): `code` as a picture holds it, 1 is up.
+ * `lightRow` is 2 for a picture that is drawn the other way round. */
 export const TABLE = `
-uniform sampler2D uLight;
-vec3 lit(vec3 c, int code, float shade){ vec3 open = texelFetch(uLight, ivec2(code, 0), 0).rgb;
-  return c * 2.0 * mix(texelFetch(uLight, ivec2(code, 1), 0).rgb, open, shade); }`;
+uniform sampler2D uLight; int lightRow = 0;
+vec3 lit(vec3 c, int code, float shade){ vec3 open = texelFetch(uLight, ivec2(code, lightRow), 0).rgb;
+  return c * 2.0 * mix(texelFetch(uLight, ivec2(code, lightRow + 1), 0).rgb, open, shade); }`;
 
 /**
  * Snow on a row of colours (the alpha of the row, rows.js): kind 2, what grows, has it on whatever looks up enough,

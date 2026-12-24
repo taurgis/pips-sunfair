@@ -5,7 +5,7 @@
  *
  * Rides and stalls are held by their footprint, not yet by their real outlines.
  */
-import { RIDES, THINGS, WILD } from '../../src/shared/catalog/index.js';
+import { THINGS, WILD, specOf } from '../../src/shared/catalog/index.js';
 import { DEEP } from '../../src/shared/animals.js';
 import { N } from '../../src/shared/iso.js';
 import { CAR, ENGINE, readTrain, trainAt } from '../../src/core/train/index.js';
@@ -85,8 +85,9 @@ function obstacles(plan) {
   const rounds = [];
   const box = (x0, y0, x1, y1, [from, to], own, what) => boxes.push({ x0, y0, x1, y1, from, to, own, what });
   for (const ride of input.rides) {
-    const spec = RIDES[ride.kind];
-    box(ride.x, ride.y, ride.x + spec.w, ride.y + spec.front - 0.01, plan.stands(ride.id), -2, ride.kind);
+    const spec = specOf(ride);
+    const deep = spec.front - 0.01;
+    box(ride.x, ride.y, ride.x + (ride.face ? deep : spec.w), ride.y + (ride.face ? spec.h : deep), plan.stands(ride.id), -2, ride.kind);
   }
   for (const thing of input.things) {
     if (thing.kind === 'bench') continue;
@@ -94,7 +95,7 @@ function obstacles(plan) {
     const y = Math.floor(thing.tile / N);
     const stall = Boolean(THINGS[thing.kind]?.serves);
     const own = thing.kind === 'bin' ? 'bins' : stall ? thing.id : -2;
-    box(x + 0.01, y + 0.01, x + 0.99, y + (stall ? 0.9 : 0.99), plan.stands(thing.id), own, thing.kind);
+    box(x + 0.01, y + 0.01, x + (stall && thing.face ? 0.9 : 0.99), y + (stall && !thing.face ? 0.9 : 0.99), plan.stands(thing.id), own, thing.kind);
   }
   for (const tree of standingWild(worldOf(input.island), input)) {
     rounds.push({ x: tree.x, y: tree.y, r: WILD[tree.kind].wide + 0.1, to: tree.until ?? DAY + 1, what: `wild ${tree.kind}` });
@@ -139,7 +140,7 @@ export function measure(plan, first = 0, last = DAY) {
             const dy = body.y - other.y;
             const d = Math.sqrt(dx * dx + dy * dy);
             if (d < found.closest) found.closest = d;
-            const behind = body.order && body.order === other.order && (body.order === 'queue' || Math.abs(dx) < 0.3);
+            const behind = body.order && body.order === other.order && (body.order === 'queue' || Math.min(Math.abs(dx), Math.abs(dy)) < 0.3);
             const least = behind ? (body.deep + other.deep) / 2 - SLACK : NEAR;
             if (d < least) note(found, 'near', `${body.n} and ${other.n} at ${t}, ${d.toFixed(3)} apart at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
           }

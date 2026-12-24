@@ -48,10 +48,10 @@ export function lampsAlong(world, paths, yards, wild, state, open) {
   const used = new Uint8Array(TILES);
   for (const grows of wild) used[grows.tile] = 1;
   for (const ride of state.rides) {
-    if (RIDES[ride.kind]) for (const tile of rideTiles(ride.kind, ride.x, ride.y).lot) if (tile >= 0) used[tile] = 1;
+    if (RIDES[ride.kind]) for (const tile of rideTiles(ride).lot) if (tile >= 0) used[tile] = 1;
   }
   for (const thing of state.things) {
-    if (THINGS[thing.kind]) for (const tile of thingTiles(thing.kind, thing.tile)) used[tile] = 1;
+    if (THINGS[thing.kind]) for (const tile of thingTiles(thing)) used[tile] = 1;
   }
   const lamps = /** @type {[number, number][]} */ ([]);
   for (let y = 1; y < N - 1; y++) {

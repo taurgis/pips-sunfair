@@ -2,11 +2,12 @@
  * @file The day being worked out: everything that is there, and what is to be decided, in order of time.
  * `run(most)` takes that many decisions, so that it can be done in small steps.
  */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, specOf } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
 import { PIP_HOME, worldOf } from '../world/index.js';
 import { CHANGES, DECIDES, EARLY, LAST, T } from './constants.js';
 import { STROLL } from './rules.js';
+import { sizeOf } from '../park/stays.js';
 import { createAround, rainOf } from './around.js';
 import { xOf, yOf } from './cells.js';
 import { createChecks } from './checks.js';
@@ -65,14 +66,15 @@ export function createSim(input) {
     if (!spec) return;
     const run = createRide(sim, ride, spec, sim.rides.length);
     sim.rides.push(run);
-    stays.push({ run, x: ride.x, y: ride.y, w: spec.w, h: spec.h, close: closeRide });
+    const [w, h] = sizeOf(ride);
+    stays.push({ run, x: ride.x, y: ride.y, w, h, close: closeRide });
   });
   input.things.forEach((thing) => {
     const spec = THINGS[thing.kind];
     if (spec?.serves) {
       const run = createStallRun(sim, thing, spec, sim.stalls.length);
       sim.stalls.push(run);
-      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 2, close: closeStall });
+      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: thing.face ? 2 : 1, h: thing.face ? 1 : 2, close: closeStall });
     } else if (thing.kind === 'bench') {
       const run = createBenchRun(sim, thing, sim.benches.length);
       sim.benches.push(run);
@@ -178,7 +180,7 @@ function waitingSpots(sim) {
   for (const stay of sim.input.things.filter(early)) used.add(stay.tile).add(stay.front ?? -1);
   for (const train of (sim.input.trains ?? []).filter(early)) for (const tile of Object.values(tilesOf(train)).flat()) used.add(tile);
   for (const ride of sim.input.rides.filter(early)) {
-    const spec = RIDES[ride.kind];
+    const spec = specOf(ride);
     for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) used.add((ride.y + v) * N + ride.x + u);
   }
   const spots = [];

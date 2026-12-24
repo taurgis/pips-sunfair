@@ -6,6 +6,13 @@
 const SVG = 'http://www.w3.org/2000/svg';
 /** A bin with its lid off the rim: readable from its shape. */
 const BIN = 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5';
+/** Round and back to itself; to all four sides. */
+const TURN = 'M19.5 9A8 8 0 0 0 5.2 7.6M4.5 3.5v4.6h4.6M4.5 15a8 8 0 0 0 14.3 1.4M19.5 20.5v-4.6h-4.6';
+const MOVE = 'M12 3v18M3 12h18M9.3 5.7L12 3l2.7 2.7M9.3 18.3L12 21l2.7-2.7M5.7 9.3L3 12l2.7 2.7M18.3 9.3L21 12l-2.7 2.7';
+/** The buttons of what is selected, from left to right. */
+const TOOLS = { turn: TURN, move: MOVE, remove: BIN };
+/** Room between what is selected and its buttons, in pixels. */
+const UNDER = 14;
 /** The bin stays this far from the edges: left and right, top, bottom. */
 const EDGE = { side: 36, top: 100, bottom: 200 };
 
@@ -56,6 +63,8 @@ export function createMarks(parent) {
   let over = null;
   /** @type {{ node: HTMLElement, at: () => [number, number] }|null} */
   let bin = null;
+  /** @type {{ node: HTMLElement, box: () => { x: number, top: number, bottom: number } }|null} */
+  let tools = null;
   let frame = 0;
 
   /** Every frame while something shows: the view may be pushed or may follow somebody. */
@@ -70,7 +79,16 @@ export function createMarks(parent) {
       const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
       bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
     }
-    if (cursor || lot || over || bin) frame = window.requestAnimationFrame(follow);
+    if (tools) {
+      const { x, top, bottom } = tools.box();
+      const { offsetWidth: wide, offsetHeight: high } = tools.node;
+      const left = clamp(x - wide / 2, 8, window.innerWidth - wide - 8);
+      // Under it, where the thumb is; over it when the strip is in the way there.
+      const low = window.innerHeight - EDGE.bottom - 45;
+      const y = bottom + UNDER + high < low ? bottom + UNDER : clamp(top - UNDER - high, EDGE.top, low - high);
+      tools.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(y)}px)`;
+    }
+    if (cursor || lot || over || bin || tools) frame = window.requestAnimationFrame(follow);
   }
 
   function add(node) {
@@ -82,9 +100,9 @@ export function createMarks(parent) {
   }
 
   /** An edge round four corners on the screen: whole where it fits, broken and crossed where not. */
-  function edge(at, fits) {
+  function edge(at, fits, bare = false) {
     if (!at || !parent()?.prepend) return null;
-    const node = shape('svg', fits ? 'mark-lot' : 'mark-lot mark-lot--full');
+    const node = shape('svg', bare ? 'mark-lot mark-lot--bare' : fits ? 'mark-lot' : 'mark-lot mark-lot--full');
     node.setAttribute('aria-hidden', 'true');
     for (const name of ['mark-lot-under', 'mark-lot-edge']) {
       node.append(shape('polygon', name));
@@ -101,11 +119,11 @@ export function createMarks(parent) {
      * @param {() => [number, number][]} [at] the four corners on the screen
      * @param {boolean} [fits]
      */
-    lot(at, fits = true) {
+    lot(at, fits = true, bare = false) {
       lot?.node.remove();
       over?.node.remove();
       over = null;
-      lot = edge(at, fits);
+      lot = edge(at, fits, bare);
       if (lot) start();
     },
     /**
@@ -154,7 +172,34 @@ export function createMarks(parent) {
       add(node);
       start();
     },
+    /**
+     * The buttons of what is selected, in a row under it.
+     * @param {{ box: () => { x: number, top: number, bottom: number }, tools: { name: string, label: string, run: () => void }[] }} [what]
+     */
+    tools(what) {
+      tools?.node.remove();
+      tools = null;
+      if (!what || !parent()?.append) return;
+      const node = document.createElement('div');
+      node.setAttribute('class', 'mark-tools');
+      for (const { name, label, run } of what.tools) {
+        const button = document.createElement('button');
+        button.setAttribute('class', `mark-tool mark-tool--${name}`);
+        button.setAttribute('type', 'button');
+        button.setAttribute('data-key', `${name}-it`);
+        button.setAttribute('aria-label', label);
+        const words = document.createElement('span');
+        words.textContent = label;
+        button.append(drawing(TOOLS[name]), words);
+        button.addEventListener('click', run);
+        node.append(button);
+      }
+      tools = { node, box: what.box };
+      add(node);
+      start();
+    },
     dispose() {
+      this.tools();
       this.lot();
       this.cursor();
       this.bin();

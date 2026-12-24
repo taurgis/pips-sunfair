@@ -20,6 +20,8 @@ const BLOCK = 16;
 const ACROSS = 4;
 /** Bits of `how`: a ghost, or half away. */
 const SHEER = 16;
+/** Drawn the other way round: its pieces hang the other way round too. */
+const ROUND = 256;
 /** Light of a whole park in a theme: the tint of the day goes over to that of the evening with `light.night`. */
 const DUSK = 1.6;
 
@@ -45,7 +47,7 @@ export function createThemes(painter) {
   let calm = false;
   let wet = 0;
   /** The rides that the view has put since the park last changed, by place: [number, x, y]. */
-  const rides = /** @type {Map<number, [number, number, number]>} */ (new Map());
+  const rides = /** @type {Map<number, [number, number, number, number]>} */ (new Map());
   const rowOf = new Set();
   /** Blocks to send again: one a frame, so that no frame has the work of the whole island. */
   const stale = /** @type {Set<number>} */ (new Set());
@@ -110,6 +112,22 @@ export function createThemes(painter) {
     else if (kind === 'wonder') dress.wonder(into, x, y);
   }
 
+  /** Hangs what `hang` hangs, with x and y changed places round [x, y] when the thing itself looks that way. */
+  function dressRound(into, round, x, y, hang) {
+    const [first, lamp] = [into.pieces.length, into.glows.length];
+    hang(into);
+    if (!round) return;
+    for (let i = first; i < into.pieces.length; i++) {
+      const [piece, px, height, py, front, how] = into.pieces[i];
+      into.pieces[i] = [piece, x + py - y, height, y + px - x, front, how | ROUND];
+    }
+    for (let i = lamp; i < into.glows.length; i += 5) {
+      const px = into.glows[i];
+      into.glows[i] = x + into.glows[i + 2] - y;
+      into.glows[i + 2] = y + px - x;
+    }
+  }
+
   let buffer = new Float32Array(1024 * ITEM);
 
   /** Sends one block again: what the view gave, dressed, and the pieces on it. */
@@ -139,13 +157,14 @@ export function createThemes(painter) {
       if (swapped) items[i] = pieceId(t, 'wonder');
       // The great piece in the middle always wears the first row of what is built, so that it looks the same everywhere.
       if (items[i + 6] < 16 && kind !== 'lamp') items[i + 6] = swapped ? baseOf(t) + ROW.built : rowFor(t, grown(t, model), x, y);
-      dressItem(dressing(t), kind, model, x, y, THEMES[NAMES[t - 1]].string);
+      dressRound(dressing(t), items[i + 5] & ROUND, x, y, (into) => dressItem(into, kind, model, x, y, THEMES[NAMES[t - 1]].string));
     }
-    for (const [id, x, y] of rides.values()) {
+    for (const [id, x, y, round] of rides.values()) {
       const t = themeAt(x, y);
       if (!t || blockOf(x, y) !== block) continue;
       const model = kinds.modelOf(id);
-      dress.ride(dressing(t), painter.facts?.(model) ?? null, { x, y, lot: kinds.lot(model), garland: THEMES[NAMES[t - 1]].string });
+      const stands = { x, y, lot: kinds.lot(model), garland: THEMES[NAMES[t - 1]].string };
+      dressRound(dressing(t), round, x, y, (into) => dress.ride(into, painter.facts?.(model) ?? null, stands));
     }
     let count = given.count;
     for (const { pieces } of byTheme.values()) count += pieces.length;
@@ -254,7 +273,7 @@ export function createThemes(painter) {
       const model = kinds.modelOf(id);
       const kind = kinds.kindOf(model);
       if (kind === 'ride' && !rides.has(y * n + x)) {
-        rides.set(y * n + x, [id, x, y]);
+        rides.set(y * n + x, [id, x, y, how & ROUND]);
         stale.add(blockOf(x, y));
       }
       if (kind === 'wonder' && painter.has(`theme-${NAMES[t - 1]}`)) painter.put(pieceId(t, 'wonder'), x, height, y, front, how, baseOf(t) + ROW.built);

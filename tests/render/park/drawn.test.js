@@ -13,7 +13,7 @@ import { createRideDrawing } from '../../../src/render/park/rides.js';
 import { createStalls } from '../../../src/render/park/stalls.js';
 import { SHOWS } from '../../../src/render/rides/index.js';
 import { ANIMALS } from '../../../src/shared/animals.js';
-import { RIDES } from '../../../src/shared/catalog/index.js';
+import { EAST, RIDES, specOf, swap } from '../../../src/shared/catalog/index.js';
 import { MODELS, fakePainter } from './fake.js';
 
 const park = lookPark();
@@ -55,14 +55,17 @@ const seatsOf = (kind) => Object.values(MODELS.get(kind)?.seats ?? {}).flat();
 /** Where somebody on a ride has to be drawn: for a ride with its own show just where that show says. */
 function onRide(who, t) {
   const ride = park.state.rides.find((other) => other.id === who.ride);
-  const spec = RIDES[ride.kind];
+  const spec = specOf(ride);
   const [mx, my] = [ride.x + spec.cx, ride.y + spec.cy];
+  // A ride that looks east has the same seats, with x and y changed places.
+  const way = ride.face === EAST ? swap : (at) => at;
   const own = SHOWS[ride.kind];
   if (own) {
-    const [x, y, height, , walking] = own.rider(who.seat, plan.rounds(ride.id)[who.round], t, who.round, true);
+    const [u, v, height, , walking] = own.rider(who.seat, plan.rounds(ride.id)[who.round], t, who.round, true);
+    const [x, y] = way([u, v]);
     return { seated: !walking, is: (put) => Math.hypot(put.x - mx - x, put.y - my - y) < 1e-6 && Math.abs(put.height - height) < 1e-6 };
   }
-  const seats = seatsOf(ride.kind);
+  const seats = seatsOf(ride.kind).map((seat) => [...way([seat[0], seat[1]]), seat[2]]);
   return {
     seated: null,
     is(put) {
@@ -168,13 +171,13 @@ test('a ride that is about to be put down is drawn whole, with what turns', () =
   // A coaster is a line that the child draws, not one thing to put down.
   for (const kind of Object.keys(RIDES).filter((name) => MODELS.has(name))) {
     draws.clear();
-    assert.equal(held.hold(kind, 10, 20, 2, false), true, kind);
+    assert.equal(held.hold(kind, 10, 20, undefined, 2, false), true, kind);
     assert.ok(draws.puts.length, `${kind} shows nothing`);
     assert.ok(draws.puts.every((put) => put.how === 2), kind);
     const turns = SHOWS[kind]?.parts(-1, -1, false, 0).filter((part) => part.live).length ?? 0;
     assert.equal(draws.puts.filter((put) => put.live).length, turns, `${kind} without what turns`);
   }
-  assert.equal(held.hold('pine', 10, 20, 2, false), false, 'what is no ride is left to the park view');
+  assert.equal(held.hold('pine', 10, 20, undefined, 2, false), false, 'what is no ride is left to the park view');
 });
 
 test('every friend who is about is drawn by the stalls, once, near where the plan has them', () => {

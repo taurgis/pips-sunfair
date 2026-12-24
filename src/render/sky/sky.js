@@ -5,7 +5,7 @@
  * screen; so the sun can go back.
  */
 import { worldOf } from '../../core/world/index.js';
-import { RIDES } from '../../shared/catalog/index.js';
+import { RIDES, specOf } from '../../shared/catalog/index.js';
 import { TILES, xyOf } from '../../shared/iso.js';
 import { createAwnings } from './awnings.js';
 import { glints, shimmer } from './air.js';
@@ -71,7 +71,7 @@ export function createSky(painter) {
     paths = pathsOf(input);
     since = until = 0;
     rides = input.rides.filter((ride) => RIDES[ride.kind])
-      .map((ride) => [ride.x + RIDES[ride.kind].cx, ride.y + RIDES[ride.kind].cy]);
+      .map((ride) => [ride.x + specOf(ride).cx, ride.y + specOf(ride).cy]);
     toCloud = input.island === 'free' ? null : cloudToOpen(input.open);
     awnings.take(input);
   }

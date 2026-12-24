@@ -23,23 +23,24 @@ export function codePixels() {
 
 /**
  * The three rows of the matrix that takes a point of a shape to its place from the middle of the ride: first the roll about
- * the way it looks, then the pitch, then the turn (`RidePart`).
+ * the way it looks, then the pitch, then the turn (`RidePart`). `round`: x and y change places at the end.
  */
-export function poseOf(into, at, part) {
+export function poseOf(into, at, part, round = false) {
   const ct = Math.cos(part.turn * TURN), st = Math.sin(part.turn * TURN);
   const cp = part.pitch ? Math.cos(part.pitch * TURN) : 1, sp = part.pitch ? Math.sin(part.pitch * TURN) : 0;
   const cr = part.roll ? Math.cos(part.roll * TURN) : 1, sr = part.roll ? Math.sin(part.roll * TURN) : 0;
+  const X = round ? at + 8 : at, Y = round ? at : at + 8;
   // Rows of pitch times roll (x: cr, -sr, 0; z: sp*sr, sp*cr, cp), then turned about the upright. No lists: this runs often.
-  into[at] = ct * cr + st * sp * sr;
-  into[at + 1] = -ct * sr + st * sp * cr;
-  into[at + 2] = st * cp;
+  into[X] = ct * cr + st * sp * sr;
+  into[X + 1] = -ct * sr + st * sp * cr;
+  into[X + 2] = st * cp;
   into[at + 4] = cp * sr;
   into[at + 5] = cp * cr;
   into[at + 6] = -sp;
-  into[at + 8] = -st * cr + ct * sp * sr;
-  into[at + 9] = st * sr + ct * sp * cr;
-  into[at + 10] = ct * cp;
-  into[at + 3] = part.x;
+  into[Y] = -st * cr + ct * sp * sr;
+  into[Y + 1] = st * sr + ct * sp * cr;
+  into[Y + 2] = ct * cp;
+  into[X + 3] = part.x;
   into[at + 7] = part.height;
-  into[at + 11] = part.y;
+  into[Y + 3] = part.y;
 }

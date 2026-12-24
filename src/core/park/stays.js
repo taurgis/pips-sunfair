@@ -1,5 +1,5 @@
 /** @file What a child put down, as facts: which of it is there, the tiles it takes and the number it gets. */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { EAST, RIDES, THINGS, specOf } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf, xyOf } from '../../shared/iso.js';
 
 /** @typedef {import('../../contracts.js').ParkState} ParkState */
@@ -23,21 +23,64 @@ export function block(x, y, w, h) {
   return tiles;
 }
 
-/** The lot of a ride, and the row under it, which is its path: the way in at the right, the way out at the left. */
-export function rideTiles(kind, x, y) {
-  const { w, h } = RIDES[kind];
+/**
+ * The lot of a ride, and the row in front of it, which is its path: the way in at the right, the way out at the left. When it
+ * looks east the row is the column beside it, the way in at the bottom and the way out at the top.
+ * @param {{ kind: string, x: number, y: number, face?: number }} ride
+ */
+export function rideTiles({ kind, x, y, face }) {
+  const { w, h, exit } = specOf({ kind, face });
+  if (face === EAST) {
+    // Out is straight ahead of the exit: along the column everybody walks down, and nobody may come up against them.
+    return { lot: block(x, y, w, h), row: block(x + w, y, 1, h), gate: (y + h - 1) * N + x + w, out: (y + Math.floor(exit[1])) * N + x + w };
+  }
   return { lot: block(x, y, w, h), row: block(x, y + h, w, 1), gate: (y + h) * N + x + w - 1, out: (y + h) * N + x };
 }
 
-/** A stall is its own tile and the place to stand in front of it, to the south. Anything else is one tile. */
-export const thingTiles = (kind, tile) => (THINGS[kind]?.friend ? [tile, tile + N] : [tile]);
+/** The yard: the rows of the lot in front of the ride. */
+export function yardTiles(ride) {
+  const { h, front } = RIDES[ride.kind];
+  const from = Math.min(h - 1, Math.floor(front + 0.1));
+  const deep = (tile) => (ride.face === EAST ? (tile % N) - ride.x : Math.floor(tile / N) - ride.y);
+  return rideTiles(ride).lot.filter((tile) => tile >= 0 && deep(tile) >= from);
+}
+
+/** The tile in front of a stall, on the side that it looks to. */
+export const frontOf = (tile, face) => tile + (face === EAST ? 1 : N);
+
+/**
+ * The tile that somebody at a stall comes from: it stays open, so that nobody stands close behind them.
+ * @param {{ tile: number, face?: number }} thing
+ */
+export const aheadOf = ({ tile, face }) => tile + 2 * (face === EAST ? 1 : N);
+
+/** Where the path may meet the place in front of a stall: straight ahead first. */
+export function aroundOf(tile, face) {
+  const front = frontOf(tile, face);
+  const around = beside(front).filter((next) => next !== tile);
+  return face === EAST ? around.sort((a, b) => Number(b === front + 1) - Number(a === front + 1)) : around;
+}
+
+/**
+ * A stall is its own tile and the place to stand in front of it. Anything else is one tile.
+ * @param {{ kind: string, tile: number, face?: number }} thing
+ */
+export const thingTiles = ({ kind, tile, face }) => (THINGS[kind]?.friend ? [tile, frontOf(tile, face)] : [tile]);
+
+/** How many tiles a ride or thing takes, as it stands there. */
+export function sizeOf(stay) {
+  const spec = specOf(stay);
+  if (spec) return [spec.w, spec.h];
+  const deep = THINGS[stay.kind]?.friend ? 2 : 1;
+  return stay.face === EAST ? [deep, 1] : [1, deep];
+}
 
 /**
  * The area that a ride or thing stands in: for a ride, where the middle of its lot is.
  * @returns {import('../../contracts.js').AreaName}
  */
 export function areaOf(world, stay) {
-  const spec = RIDES[stay.kind];
+  const spec = specOf(stay);
   const tile = spec ? tileOf(stay.x + Math.floor(spec.w / 2), stay.y + Math.floor(spec.h / 2)) : stay.tile;
   return world.areas[world.area[tile]].name;
 }

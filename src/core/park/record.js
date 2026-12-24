@@ -17,7 +17,7 @@ export const from = (text) => (/^-?[0-9a-z]+$/.test(text) ? parseInt(text, 36) :
 export const tickFrom = (text) => (/^[0-9a-z]+(\.[0-9a-z]+)?$/.test(text) ? parseInt(text, 36) : NaN);
 
 /** The number fields: their letter and their name on a ride or thing. */
-const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front']];
+const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front'], ['d', 'face']];
 
 /** `round:low:points:pieces`. Each point is written as its difference from the one before. */
 function packTrack(track) {
@@ -49,6 +49,7 @@ export function packRecord(stay, tile, usual, last) {
   for (const [letter, name] of NUMBERS) if (stay[name] !== usual[name] && stay[name] !== undefined) fields.push(letter + to(stay[name]));
   if (stay.theme !== undefined) fields.push(`t${encodeURIComponent(stay.theme)}`);
   if (stay.shut) fields.push('x');
+  if (stay.grew?.length) fields.push(`j${stay.grew.map(to).join('.')}`);
   if (stay.track) fields.push(`c${packTrack(stay.track)}`);
   fields.push(...(stay.kept ?? []));
   return fields.join(',');
@@ -68,6 +69,7 @@ export function readRecord(text, last) {
     else if (letter === 's') fields.since = value ? from(value) : undefined;
     else if (letter === 't') fields.theme = decodeURIComponent(value);
     else if (field === 'x') fields.shut = true;
+    else if (letter === 'j') fields.grew = value.split('.').map(from);
     else if (letter === 'c') fields.track = readTrack(value);
     else (fields.kept ??= []).push(field);
   }

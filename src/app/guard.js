@@ -10,12 +10,13 @@ export function report(error) {
   });
 }
 
-/** @param {() => void} action */
+/** @param {() => any} action @returns {any} its answer, or nothing when it failed */
 export function guard(action) {
   try {
-    action();
+    return action();
   } catch (error) {
     report(error);
+    return undefined;
   }
 }
 

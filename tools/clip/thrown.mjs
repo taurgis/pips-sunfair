@@ -6,6 +6,7 @@ import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { N } from '../../src/shared/iso.js';
 import { rnd } from '../../src/core/day/rnd.js';
 import { createPark, newState } from '../../src/core/park/index.js';
+import { sizeOf } from '../../src/core/park/stays.js';
 
 const RIDE_KINDS = Object.keys(RIDES);
 const THING_KINDS = Object.keys(THINGS);
@@ -36,7 +37,14 @@ export function throwPark(seed) {
     const stays = [...rides, ...things];
     if (what < 4 || !stays.length) add(at);
     else if (what < 6) park.ask({ do: 'remove', id: pick(stays).id }, at);
-    else if (what < 8) park.ask({ do: 'move', id: pick(stays).id, ...here() }, at);
+    else if (what < 8) {
+      const one = pick(stays);
+      const [w, h] = sizeOf(one);
+      const [x, y] = one.tile === undefined ? [one.x, one.y] : [one.tile % N, Math.floor(one.tile / N)];
+      // Every second time it is turned where it stands.
+      if (next(2)) park.ask({ do: 'move', id: one.id, x: x + w / 2, y: y + h / 2, face: one.face ? 0 : 1 }, at);
+      else park.ask({ do: 'move', id: one.id, ...here() }, at);
+    }
     else {
       const tiles = [...paths.keys()];
       if (tiles.length) park.ask({ do: 'unpath', tiles: [pick(tiles), pick(tiles)] }, at);

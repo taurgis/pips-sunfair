@@ -1,9 +1,9 @@
 /** @file Changing what stands there: moving, taking away, paths, paint and themes, and opening an area. */
-import { AREAS, RIDES, THINGS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { AREAS, RIDES, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { tallOf } from '../coaster/tall.js';
-import { N, TILES, inIsland, xyOf } from '../../shared/iso.js';
+import { N, TILES, inIsland } from '../../shared/iso.js';
 import { openArea } from './areas.js';
-import { no } from './build.js';
+import { lotOf, no } from './build.js';
 import { balance } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
@@ -41,7 +41,7 @@ function shift(track, dx, dy) {
 function laidAt(state, world, ride, track) {
   const over = railsOver({ ...state, rides: [{ ...ride, track }] });
   const clear = (kind, tiles) => tiles.every((tile) => over.clears(tile, tallOf(kind)));
-  const fits = liveRides(state).every((other) => other.id === ride.id || (clear(other.kind, builtOn(other.kind, other.x, other.y))
+  const fits = liveRides(state).every((other) => other.id === ride.id || (clear(other.kind, builtOn(other))
     && (!other.track || over.apart(other))))
     && liveThings(state).every((thing) => clear(thing.kind, [thing.tile]));
   if (!fits) return null;
@@ -67,24 +67,26 @@ function coasterNear(state, world, grid, net, ride, px, py) {
   return null;
 }
 
-export function move({ draft, world }, { id, x, y }, at) {
+export function move({ draft, world }, { id, x, y, face }, at) {
   const found = find(draft, id);
   // A train is not picked up: its rails are drawn anew.
   if (!found || found.list === draft.trains || RIDES[found.stay.kind]?.giant) return no('no-room');
   const { list, i, stay } = found;
   const isRide = list === draft.rides;
-  const grid = gridOf(draft, world, id);
+  const lifted = { ...draft, paths: new Map(draft.paths) };
+  liftGrown(lifted, world, stay, at);
+  const grid = gridOf(lifted, world, id);
   const net = grid.network();
   let place;
-  if (!isRide) place = thingNear(grid, net, stay.kind, x, y);
-  else place = stay.track ? coasterNear(draft, world, grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y);
+  if (!isRide) place = thingNear(grid, net, stay.kind, x, y, face, stay.face ?? 0);
+  else place = stay.track ? coasterNear(lifted, world, grid, net, stay, x, y) : rideNear(grid, net, stay.kind, x, y, face, stay.face ?? 0);
   if (!place) return { ...no(whyNot(grid, stay.kind, x, y)), ...hindering(grid, stay.kind, x, y) };
   const { ways, ...where } = place;
-  const size = RIDES[stay.kind] ?? { w: 1, h: THINGS[stay.kind].friend ? 2 : 1 };
-  const corner = isRide ? [where.x, where.y] : xyOf(where.tile);
-  const lot = { x: corner[0], y: corner[1], w: size.w, h: size.h };
-  if (isRide ? where.x === stay.x && where.y === stay.y : where.tile === stay.tile) return done({ made: [stay.id], lot, same: true });
-  const moved = { ...stay, ...where };
+  const { face: _face, grew: _grew, ...rest } = stay;
+  const moved = { ...rest, ...where, ...(ways.length ? { grew: ways } : {}) };
+  const lot = lotOf(moved);
+  if (String(Object.values(lot)) === String(Object.values(lotOf(stay)))) return done({ made: [stay.id], lot, same: true });
+  draft.paths = lifted.paths;
   if (stay.opens >= at) list[i] = moved;
   else {
     moved.id = nextId(draft);
@@ -96,10 +98,39 @@ export function move({ draft, world }, { id, x, y }, at) {
   return done({ made: [moved.id], ways, lot });
 }
 
-export function remove({ draft }, { id }, at) {
+/** What needs a path: the row in front of every ride, and the gate of every stall and of what stands beside a path. */
+const needs = (state, but) => [
+  ...liveRides(state).filter((ride) => ride !== but).flatMap((ride) => rideTiles(ride).row),
+  ...liveThings(state).filter((thing) => thing !== but && thing.gate !== undefined).map((thing) => thing.gate),
+];
+
+/**
+ * The bits of path that grew for something go with it: from their loose ends on, as long as nothing else needs them. What
+ * the child drew a path on to is no loose end.
+ */
+export function liftGrown(draft, world, stay, at) {
+  // Somebody may have to walk back over it still: then it waits for the morning (time.js).
+  if (stay.opens < at) return;
+  const mine = new Set((stay.grew ?? []).filter((tile) => draft.paths.get(tile)?.until === undefined && draft.paths.has(tile)));
+  if (!mine.size) return;
+  const needed = new Set(needs(draft, stay));
+  const { path } = gridOf(draft, world);
+  let gone;
+  do {
+    gone = [...mine].filter((tile) => !needed.has(tile) && beside(tile).filter((next) => path[next]).length < 2);
+    for (const tile of gone) {
+      path[tile] = 0;
+      mine.delete(tile);
+      liftPath(draft.paths, tile, at);
+    }
+  } while (gone.length);
+}
+
+export function remove({ draft, world }, { id }, at) {
   const found = find(draft, id);
   if (!found || RIDES[found.stay.kind]?.giant) return no('no-room');
   const { list, i, stay } = found;
+  liftGrown(draft, world, stay, at);
   if (stay.opens >= at) list.splice(i, 1);
   else list[i] = { ...stay, until: at };
   if (draft.trains && !draft.trains.length) delete draft.trains;
@@ -166,11 +197,7 @@ export function path({ draft, world }, { tiles }, at) {
 export function unpath({ draft, world }, { tiles }, at) {
   const own = [...new Set(tiles)].filter((tile) => draft.paths.has(tile) && draft.paths.get(tile).until === undefined);
   if (!own.length) return no(tiles.some((tile) => world.road[tile]) ? 'last-road' : 'no-room');
-  // What needs a path: the row under every ride, and the gate of every stall and of what stands beside a path.
-  const needed = [
-    ...liveRides(draft).flatMap((ride) => rideTiles(ride.kind, ride.x, ride.y).row),
-    ...liveThings(draft).filter((thing) => thing.gate !== undefined).map((thing) => thing.gate),
-  ];
+  const needed = needs(draft);
   if (own.some((tile) => needed.includes(tile) && !world.road[tile])) return no('last-road');
   for (const tile of own) liftPath(draft.paths, tile, at);
   const net = gridOf(draft, world).network();

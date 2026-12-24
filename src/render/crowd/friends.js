@@ -5,13 +5,15 @@
  * stall that day walk about with a broom. All of it follows from the day and the tick, so it is right with the sun
  * going back too.
  */
-import { THINGS } from '../../shared/catalog/index.js';
+import { EAST, THINGS } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
 import { WALK } from './looks.js';
 
 /** A day, and the ticks at the end of a stall's leg in which somebody is served (core/day/constants.js). */
 const T = 1200;
 const SERVE = 14;
+/** Drawn the other way round (`How`). */
+const ROUND = 256;
 /** What a friend hands over, by the kind of stall: a frame of `carried`. */
 export const HANDED = Object.freeze({ icecream: 'cone', chips: 'chips', drinks: 'cup' });
 /** The places at a counter in the order of `Leg.place` (core/day/stalls.js): which side, and where from the middle. */
@@ -140,9 +142,18 @@ export function createStallShow(plan, paintOf = () => 0) {
   /** Where the friend of a stall is at `t`, and whether they stand behind the counter. */
   function friendAt(stall, t) {
     if (!stall.friend || !plan.friendAt(stall.friend.n, t, spot)) return null;
+    if (stall.thing.face === EAST) {
+      const x = stall.x + spot.y - stall.y;
+      spot.y = stall.y + spot.x - stall.x;
+      spot.x = x;
+      // Their turn stays that of the park: a friend who walks is drawn as they are.
+    }
     const home = Math.abs(spot.x - stall.x) < 0.02 && Math.abs(spot.y - stall.y - 0.25) < 0.02;
     return { where: spot, home };
   }
+
+  /** Where that is in the park. @returns {[number, number]} */
+  const groundOf = ({ thing, x, y }, { where }) => (thing.face === EAST ? [x + where.y - y, y + where.x - x] : [where.x, where.y]);
 
   /** The tick from which the friend has stood at the counter, for the shutter in the morning. */
   function sinceOf(stall) {
@@ -177,8 +188,20 @@ export function createStallShow(plan, paintOf = () => 0) {
     }
   }
 
-  function drawStall(painter, stall, t, seconds, calm, inView) {
+  /**
+   * A painter for what looks east: all of it is worked out as if it looked south, and x and y change places as it is drawn.
+   */
+  function roundOf(painter, { x: ax, y: ay }) {
+    return {
+      id: painter.id,
+      put: (id, x, height, y, front, how, paint) => painter.put(id, ax + y - ay, height, ay + x - ax, front, how | ROUND, paint),
+      live: painter.live && ((x, y, how, paint, parts, count) => painter.live(x, y, how | ROUND, paint, parts, count)),
+    };
+  }
+
+  function drawStall(ground, stall, t, seconds, calm, inView) {
     const { thing, x, y } = stall;
+    const painter = thing.face === EAST ? roundOf(ground, stall) : ground;
     const kind = thing.kind;
     const paint = paintOf(thing);
     const put = (frame) => painter.put(painter.id(kind, frame), x, 0, y, 0, 0, paint);
@@ -188,7 +211,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     const open = down === 0;
     const serve = home && open ? stall.list.find((s) => t >= s.start && t < s.to) : undefined;
     // Nobody sees it, but what is sold there is still heard.
-    if (inView && !inView.foot(x, y) && !(at && inView.foot(at.where.x, at.where.y))) return serve;
+    if (inView && !inView.foot(x, y) && !(at && inView.foot(...groundOf(stall, at)))) return serve;
 
     // how far the gate is open follows from how near the friend is to the counter's middle
     const near = at && !home && Math.abs(at.where.x - x) < 0.2 ? at.where.y - y : 0;
@@ -205,7 +228,7 @@ export function createStallShow(plan, paintOf = () => 0) {
       const turn = calm || !open ? 0.12 : (seconds / 9) % 1;
       painter.live?.(x, y, 0, paint, [{ model: 'icecream-cone', frame: 'e', x: 0, y: 0, height: CONE_TIP, turn, live: true }], 1);
     }
-    if (at) drawFriend(painter, stall, at, serve, t, calm);
+    if (at) drawFriend(ground, stall, at, serve, t, calm);
     return serve;
   }
 
@@ -219,16 +242,21 @@ export function createStallShow(plan, paintOf = () => 0) {
     stall.heard = serve;
   }
 
-  function drawFriend(painter, stall, { where, home }, serve, t, calm) {
+  function drawFriend(ground, stall, { where, home }, serve, t, calm) {
     const animal = stall.friend.animal;
     const model = `friend-${animal}`;
+    const painter = stall.thing.face === EAST ? roundOf(ground, stall) : ground;
     // the minder of the toilet has no counter before them, and a wall behind
     const counter = stall.thing.kind !== 'toilet';
     const inside = Math.abs(where.x - stall.x) < 0.02 ? Math.max(0, Math.min(1, (stall.y + 0.45 - where.y) / 0.2)) : 0;
     const back = counter ? STAND_BACK * inside : 0;
     const put = (frame, px, py) => painter.put(painter.id(model, frame), px, 0, py - back, 0, 0, 0);
     if (!home) {
-      put(gait(stall.friend, where, t), where.x, where.y);
+      if (painter === ground) put(gait(stall.friend, where, t), where.x, where.y);
+      else {
+        const [x, y] = [stall.x + where.y - back - stall.y, stall.y + where.x - stall.x];
+        ground.put(ground.id(model, gait(stall.friend, { ...where, x: stall.x + where.y - stall.y, y }, t)), x, 0, y, 0, 0, 0);
+      }
       return;
     }
     const { x, y } = where;
@@ -306,7 +334,7 @@ export function createStallShow(plan, paintOf = () => 0) {
       for (const stall of stalls) {
         if (!stall.friend || stall.to >= T || t < stall.to) continue;
         const at = friendAt(stall, t);
-        if (at && (!inView || inView.foot(at.where.x, at.where.y))) drawFriend(painter, stall, at, undefined, t, calm);
+        if (at && (!inView || inView.foot(...groundOf(stall, at)))) drawFriend(painter, stall, at, undefined, t, calm);
       }
       drawRound(painter, t, calm, inView);
     },

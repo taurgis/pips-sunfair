@@ -1,5 +1,5 @@
 /** @file Where a body is between two ticks, read from the packed day into a given object, so that it makes no garbage. */
-import { RIDES } from '../../shared/catalog/index.js';
+import { EAST, specOf } from '../../shared/catalog/index.js';
 import { xOf, yOf } from './cells.js';
 import { BODY, KEY, KINDS, LEG, MOODS, WHYS } from './words.js';
 
@@ -16,7 +16,10 @@ function turnOf(dx, dy) {
 export function createReader(data) {
   const { table, legs, keys, cells, walked, steps, moods } = data;
   /** The middle of each ride, for who stands to look at one. */
-  const middles = new Map(data.input.rides.map((ride) => [ride.id, [ride.x + (RIDES[ride.kind]?.cx ?? 0), ride.y + (RIDES[ride.kind]?.cy ?? 0)]]));
+  const middles = new Map(data.input.rides.map((ride) => [ride.id, [ride.x + (specOf(ride)?.cx ?? 0), ride.y + (specOf(ride)?.cy ?? 0)]]));
+
+  /** Stalls that look east: who stands before one looks the other way. */
+  const east = new Set(data.input.things.filter((thing) => thing.face === EAST).map((thing) => thing.id));
 
   /** Does somebody who walks stand a moment just now, to look or to sweep? */
   function pause(row, t, out) {
@@ -132,7 +135,7 @@ export function createReader(data) {
     if (legs[row + 10] && t >= legs[row + 13]) onPath(row, t, out);
     else {
       const moving = offPath(row, t, out);
-      if (!moving && kind === 'stall') out.turn = 0.75;
+      if (!moving && kind === 'stall') out.turn = east.has(legs[row + 4]) ? 0.5 : 0.75;
       else if (!moving && kind === 'sit') out.turn = (out.turn + 0.5) % 1;
     }
     if (kind === 'walk' && legs[row + 12]) pause(row, t, out);

@@ -22,13 +22,15 @@ const UINT = 'precision highp usampler2D;';
  */
 const CORNER_OF_PART = `${UINT} layout(location=0) in vec3 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
 void corner(out ivec4 a, out ivec4 b, out vec3 w, out vec4 X, out vec4 Y, out vec4 Z, out ivec2 q){
-  int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
+  int k = int(aBlock.y) * ${POSE}; q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
+  X = texelFetch(uPose, q, 0); Y = texelFetch(uPose, q + ivec2(1, 0), 0); Z = texelFetch(uPose, q + ivec2(2, 0), 0);
+  /* The other way round a triangle would show its back: two of its corners change places, never the last, whose colour counts. */
+  int v = gl_VertexID; if (dot(X.xyz, cross(Y.xyz, Z.xyz)) < 0.0 && v % 3 < 2) v += 1 - 2 * (v % 3);
+  int t = int(aBlock.x) * ${BLOCK * 3} + v;
   int n = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
   uvec4 d = texelFetch(uPoints, ivec2(n % ${POINTS_WIDE}, n / ${POINTS_WIDE}), 0);
   a = ivec4(int(d.r << 16) >> 16, int(d.r) >> 16, int(d.g << 16) >> 16, int(d.g >> 24));
   b = ivec4(int(d.b << 24) >> 24, int(d.b << 16) >> 24, int(d.b << 8) >> 24, int(d.b >> 24));
-  int k = int(aBlock.y) * ${POSE}; q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
-  X = texelFetch(uPose, q, 0); Y = texelFetch(uPose, q + ivec2(1, 0), 0); Z = texelFetch(uPose, q + ivec2(2, 0), 0);
   vec4 p = vec4(vec3(a.xyz) / 2000.0, 1.0); w = vec3(dot(X, p), dot(Y, p), dot(Z, p)); }`;
 
 const TRIANGLES = `${CORNER_OF_PART} uniform vec2 uSize; flat out ivec2 vNumber; out vec3 vNormal; out float vDepth;

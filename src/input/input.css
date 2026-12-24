@@ -47,7 +47,8 @@
   stroke-dasharray: 12 14;
 }
 
-.mark-lot--full polygon.mark-lot-edge {
+.mark-lot--full polygon.mark-lot-edge,
+.mark-lot--bare polygon.mark-lot-edge {
   fill: none;
 }
 
@@ -84,6 +85,47 @@
   fill: none;
   stroke: currentcolor;
   stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The buttons of what is selected. */
+.mark-tools {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mark-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 72px;
+  height: 64px;
+  padding: 0 8px;
+  border: var(--edge);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.mark-tool svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

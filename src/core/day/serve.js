@@ -65,7 +65,9 @@ function friendComes(sim, run, t) {
 
 /** Who is in front of a stall that has gone, or on the way to it: when the last one has left, the ground is free. */
 function emptied(run, t) {
-  if (run.gone && !run.keeper && run.holders.every((v) => !v)) run.clearAt = t;
+  // Who turns back later is not the last: somebody else may still be stepping away.
+  run.emptyAt = Math.max(run.emptyAt ?? 0, t);
+  if (run.gone && !run.keeper && run.holders.every((v) => !v)) run.clearAt = run.emptyAt;
 }
 
 /** The stall goes: the friend walks home as soon as the way down is free. */
