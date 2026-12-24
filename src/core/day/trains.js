@@ -5,19 +5,20 @@
  */
 import { N } from '../../shared/iso.js';
 import { AFTER, BEFORE, SEATS } from '../train/constants.js';
-import { boardTicks, boarding, createPlatforms, frameOf, leaving, LANE } from '../train/platform.js';
+import { boardTicks, createPlatforms, frameOf, leaving, rowing, seating, LANE } from '../train/platform.js';
 import { passes, readTrain, swingOf, tilesOf, timetable } from '../train/index.js';
-import { ARRIVALS, CHANGES, DECIDES, LAST, LONG, SIGHT, T } from './constants.js';
+import { ARRIVALS, CHANGES, DECIDES, LONG, SIGHT, T } from './constants.js';
 import { xOf, yOf } from './cells.js';
 import { turnAway } from './changes.js';
 import { createLanes } from './lanes.js';
-import { createFields, goalOf } from './fields.js';
+import { goalOf } from './fields.js';
+import { close, detour, hold, lastOn, reopen } from './train-crossings.js';
 import { rnd } from './rnd.js';
 import { begin, key } from './trail.js';
 import { posAt } from './move.js';
 
-/** Who has to cross later than this after a train comes looks for another way, so that it does not wait long. */
-const SOON = 60;
+/** So many ticks ahead somebody who gets off looks for a free moment to step onto the path. */
+const PATH_WAIT = 40;
 /** Who would think of food or a toilet more than so many ticks before they are off does not take a train. */
 const PECKISH = 20;
 /** So many ticks are a long ride, and a short one. */
@@ -64,7 +65,8 @@ function waits(sim, run, stays) {
     if (!meets(stay)) continue;
     if (stay.run.until <= run.opens) {
       run.after.push(stay.run);
-      for (let v = stay.y; v < stay.y + stay.h; v++) for (let u = stay.x; u < stay.x + stay.w; u++) if (covered.has(v * N + u)) run.left.add(v * N + u);
+      /* The whole yard: who is still in it may have their way out over the rails. */
+      for (let v = stay.y; v < stay.y + stay.h; v++) for (let u = stay.x; u < stay.x + stay.w; u++) run.left.add(v * N + u);
     }
     else if (run.until <= stay.run.opens) stay.run.after.push(run);
   }
@@ -87,7 +89,7 @@ export function createTrains(sim, stays) {
     const run = {
       train, index: sim.trains.length, id: train.id, opens: train.opens, until: train.until ?? T,
       after: [],
-      /** Tiles of the rails where something stood that goes first. */
+      /** The yards, partly under the rails, of what goes first. */
       left: new Set(),
       clearAt: Infinity, day: null, rails: null, stops: [],
       /** Bits of the seats that are spoken for, from each visit to the next. */
@@ -110,69 +112,6 @@ export function createTrains(sim, stays) {
       });
     }
   }
-}
-
-/**
- * A train that is taken away still drives, with people on its platforms. A path that is laid from now on over its
- * rails or platforms is none until it has gone.
- */
-function hold(sim, run, t) {
-  const tiles = Object.values(tilesOf(run.train)).flat();
-  run.held = [...new Set(tiles)].filter((tile) => !sim.ground.open(tile, t - 1) && sim.ground.comes(tile, t));
-  sim.ground.cover(run.held);
-}
-
-/* ---------------------------------------------------------------- the crossings */
-
-/** Takes the free ticks of these quarters from `a` to `b` and notes them in `list`. */
-function close(sim, cells, a, b, list) {
-  for (const c of cells) {
-    for (let t = Math.max(0, a); t <= Math.min(LAST - 1, b); t++) {
-      if (sim.lanes.taken(c, t)) continue;
-      sim.lanes.set(c, t);
-      sim.shut.set(c, t);
-      list.push(c, t);
-    }
-  }
-}
-
-const reopen = (sim, list, from) => {
-  for (let i = 0; i < list.length; i += 2) {
-    if (list[i + 1] < from) continue;
-    sim.lanes.clear(list[i], list[i + 1]);
-    sim.shut.clear(list[i], list[i + 1]);
-  }
-};
-
-/** The last tick from `t` on at which somebody has one of these quarters, or `t`. */
-function lastOn(sim, cells, t) {
-  let last = t;
-  for (const c of cells) {
-    for (let u = LAST - 1; u > last; u--) {
-      if (sim.lanes.taken(c, u)) last = u;
-    }
-  }
-  return last;
-}
-
-/** Who would cross much later chooses another way to the same goal, round the crossings, when there is one. */
-function detour(sim, cells, t) {
-  const tiles = new Set(cells.map((c) => c >> 2));
-  const round = createFields({ era: sim.ground.era, open: (tile, u) => !tiles.has(tile) && sim.ground.open(tile, u) });
-  /* A goal keeps its last field, so the way round has goals of its own. */
-  const goals = new Map();
-  const { fields } = sim;
-  sim.fields = (goal, u) => {
-    if (!goals.has(goal)) goals.set(goal, goalOf(goal.cells));
-    return round(goals.get(goal), u);
-  };
-  for (const v of sim.visitors) {
-    const leg = v.body.legs[v.body.legs.length - 1];
-    if (!v.came || v.gone || v.place || leg.kind !== 'walk' || t >= leg.to) continue;
-    // Who still steps onto the path chooses from there.
-    if (leg.cells.subarray(Math.max(0, t + SOON - leg.from)).some((c) => tiles.has(c >> 2))) sim.detour(v, Math.max(t, leg.cellsAt));
-  }
-  sim.fields = fields;
 }
 
 /** The train is there from tick t: its timetable, its crossings and its visits. */
@@ -218,7 +157,7 @@ function finish(sim, run, t) {
   sim.ground.free(run.held, Math.ceil(to + AFTER));
   if (!run.day) return;
   run.day.to = to;
-  reopen(sim, run.taken, Math.ceil(to + AFTER));
+  reopen(sim, run, Math.ceil(to + AFTER));
 }
 
 /* ---------------------------------------------------------------- getting on */
@@ -254,9 +193,13 @@ function seatFor(sim, run, v, a, b, arrival) {
 
 /** The latest moment to step in that keeps clear of everybody: then those who get off have the platform. */
 function stepIn(sim, stop, seat, from, arrival, visit) {
-  for (let s = visit.to - boardTicks(stop.frame, seat); s > visit.from; s--) {
-    const way = boarding(stop.frame, seat, from, arrival, s);
-    if (!way) return null;
+  const toRow = rowing(stop.frame, seat, from, arrival);
+  const there = toRow[toRow.length - 1][0];
+  let s = visit.to - boardTicks(stop.frame, seat);
+  // Where the way to the row is not free, no later moment of stepping in helps.
+  if (s <= visit.from || s < there || !sim.platforms.fits(toRow)) return null;
+  for (; s > visit.from && s >= there; s--) {
+    const way = toRow.concat(seating(stop.frame, seat, s));
     if (sim.platforms.fits(way)) return way;
   }
   return null;
@@ -265,17 +208,20 @@ function stepIn(sim, stop, seat, from, arrival, visit) {
 /** The way to a stop of a train, to ride to another. */
 function trainGoal(sim, run, v, a, b) {
   const stop = run.stops[a];
-  /* The seat that this goal holds, from setting out until they are aboard. */
+  /* The seat that this goal holds, from setting out until they are aboard; and the one that `suits` found last. */
   let held = null;
+  let found = null;
   return {
     run,
     off: true,
     more: { why: 'train', at: run.id },
     field: (t) => sim.fields(stop.goal, t),
-    suits: (arrival) => Boolean(seatFor(sim, run, v, a, b, arrival)),
+    suits: (arrival) => Boolean(found = seatFor(sim, run, v, a, b, arrival)),
     commit(who, arrival) {
       /* A way round that did not work: they keep the seat they had, whatever would be picked for them now. */
-      const ticket = held?.arrival === arrival ? held : seatFor(sim, run, who, a, b, arrival);
+      // What `suits` has just found is still so: between the two nothing changes.
+      const ticket = [held, found].find((each) => each?.arrival === arrival) ?? seatFor(sim, run, who, a, b, arrival);
+      found = null;
       for (let k = ticket.i; k <= ticket.j; k++) run.used[k] |= 1 << ticket.seat;
       ticket.off = sim.platforms.add(ticket.way);
       run.tickets.add(ticket);
@@ -345,19 +291,26 @@ function getOff(sim, run, ticket, j, t) {
   const stop = run.stops[visit.stop];
   const to = /** @type {[number, number]} */ ([xOf(stop.leave), yOf(stop.leave)]);
   const { edge: takes, clear } = leaving(stop.frame, ticket.seat, to, 0);
+  /* They are out of the basket before the train leaves; at the end of the platform they may wait for the path. */
+  const upFor = (dep) => Math.min(dep - takes, visit.to - clear);
+  /* Every goal that they think of asks for the same moments: each is looked at once. */
+  const free = new Map();
+  const clearAt = (dep) => {
+    if (!free.has(dep)) free.set(dep, sim.platforms.fits(leaving(stop.frame, ticket.seat, to, upFor(dep), dep).way));
+    return free.get(dep);
+  };
   v.place = {
     cell: stop.leave,
     points: [stop.frame.at(stop.frame.edge, LANE), to],
     /* The walk on begins beyond the platform: they stand up now or later, never at a tick that is over. */
     earliest: t + takes,
-    ready: (dep) => {
-      const up = dep - takes;
-      return up >= t && up + clear <= visit.to && sim.ground.open(stop.gate, dep) && sim.platforms.fits(leaving(stop.frame, ticket.seat, to, up).way);
-    },
+    tries: PATH_WAIT,
+    ready: (dep) => upFor(dep) >= t && sim.ground.open(stop.gate, dep) && clearAt(dep),
     go: (dep) => {
-      const out = leaving(stop.frame, ticket.seat, to, dep - takes);
+      const up = upFor(dep);
+      const out = leaving(stop.frame, ticket.seat, to, up, dep);
       sim.platforms.add(out.way);
-      const walk = begin(v.body, 'platform', dep - takes, { at: run.id });
+      const walk = begin(v.body, 'platform', up, { at: run.id });
       for (const [tick, x, y] of out.way) if (tick <= dep) key(walk, tick, x, y);
       run.tickets.delete(ticket);
       run.lastOut = Math.max(run.lastOut, dep);

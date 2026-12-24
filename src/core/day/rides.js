@@ -37,6 +37,9 @@ export function createRide(sim, ride, spec, index) {
     /** The ride that stood on this ground before; this one is there only when that ground is empty. */
     after: [],
     clearAt: Infinity,
+    /** How many are in a seat, and the tick from which the yard of a ride that goes would be empty without them. */
+    aboard: 0,
+    emptyAt: Infinity,
     goal: goalOf([yard.gate]),
   };
   const first = Math.ceil(Math.max(1, ride.opens) / run.cycle) * run.cycle;
@@ -60,6 +63,7 @@ function round(sim, run, t) {
     const v = leg.owner;
     const near = run.ride.track && seat % 2 === 0 && riders.some((other) => other.seat === seat + 1) ? seat + 1 : null;
     seats[seat] = v.n;
+    run.aboard++;
     leg.off = true;
     const riding = begin(v.body, 'ride', at, { at: run.id, round: nth, place: seat });
     key(riding, at, run.mid[0], run.mid[1]);
@@ -68,10 +72,19 @@ function round(sim, run, t) {
     v.last = run.id;
     sim.push(end + (run.ride.track ? seat ^ 1 : seat), DECIDES, v.n, (now) => {
       v.gladFrom(now);
-      v.place = exitPlace(run, () => near === null || gone.has(near), () => gone.add(seat));
+      v.place = exitPlace(run, () => near === null || gone.has(near), (off) => {
+        gone.add(seat);
+        run.aboard--;
+        settle(run, off);
+      });
       sim.think(v, now);
     });
   }
+}
+
+/** A ride that goes is out of the way once its line has left and nobody is in a seat: who could not get off counts. */
+function settle(run, t) {
+  if (run.emptyAt < Infinity && !run.aboard) run.clearAt = Math.max(run.emptyAt, t);
 }
 
 /** Where somebody stands who got off; `may` holds them back, `left` tells that they set off. */
@@ -79,7 +92,10 @@ const exitPlace = (run, may, left) => ({
   cell: run.yard.out,
   points: run.yard.leave,
   ready: (dep) => dep >= run.exitFree && may(),
-  go: (dep) => { run.exitFree = dep + 2; left(); },
+  go: (dep, k) => {
+    run.exitFree = dep + 2;
+    left(dep + k + 1);
+  },
 });
 
 /** A way to the line of a ride. `why`: the picture above the head. */
@@ -131,7 +147,8 @@ function clearLine(sim, run, t) {
   const empty = last ? last.to + 2 * run.spec.seats : t;
   const list = run.line.empty(t);
   if (!list.length) {
-    run.clearAt = Math.max(t, empty);
+    run.emptyAt = Math.max(t, empty);
+    settle(run, t);
     return;
   }
   let next = 0;
@@ -145,7 +162,10 @@ function clearLine(sim, run, t) {
       ready: (dep) => dep >= gap,
       go: (dep, k) => {
         gap = dep + 2;
-        if (next === list.length - 1) run.clearAt = Math.max(empty, dep + k + 1);
+        if (next === list.length - 1) {
+          run.emptyAt = Math.max(empty, dep + k + 1);
+          settle(run, run.emptyAt);
+        }
       },
     };
     if (sim.decide(v, now)) next++;

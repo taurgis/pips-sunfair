@@ -1,6 +1,6 @@
 /**
  * @file `node tools/train/days.mjs [games]`: five days in each of so many parks (1,000 days with the 200 of a full
- * run). Trains are laid, changed and taken away between other asks, with undo, the sun turned back and saving.
+ * run; `31,34` runs those parks only). Trains are laid, changed and taken away between other asks, with undo, the sun turned back and saving.
  * After every ask nothing is on the rails and the park comes back from its text. At the end of every day the day
  * of before the last change and the one with it are the same up to that tick, nobody touches anybody or a train, and
  * nobody is left aboard. Exits with 1 when one of this fails.
@@ -115,14 +115,16 @@ function game(seed) {
 if (!isMainThread) {
   parentPort?.on('message', (seed) => parentPort?.postMessage(game(seed)));
 } else {
-  const games = Number(process.argv[2] ?? 200);
+  // A number of parks, or, to look into a fault, the parks themselves: `31,34`.
+  const asked = process.argv[2] ?? '200';
+  const seeds = asked.includes(',') ? asked.split(',').filter(Boolean).map(Number) : [...Array(Number(asked)).keys()];
   const total = { days: 0, asks: 0, railways: 0, gone: 0, rides: 0, faults: [] };
   const began = Date.now();
   let next = 0;
   const serve = (worker) => new Promise((done, failed) => {
     const hand = () => {
-      if (next < games) {
-        worker.postMessage(next++);
+      if (next < seeds.length) {
+        worker.postMessage(seeds[next++]);
         return;
       }
       worker.terminate();
@@ -136,7 +138,7 @@ if (!isMainThread) {
     worker.on('error', failed);
     hand();
   });
-  const count = Math.min(availableParallelism(), games);
+  const count = Math.min(availableParallelism(), seeds.length);
   await Promise.all(Array.from({ length: count }, () => serve(new Worker(new URL(import.meta.url)))));
   console.log(`${total.days} days, ${total.asks} asks, ${total.railways} times rails, ${total.gone} trains gone, ${total.rides} rides on a train`);
   console.log(`${total.faults.length} faults, in ${Math.round((Date.now() - began) / 1000)} s`);

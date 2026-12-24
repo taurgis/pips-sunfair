@@ -15,7 +15,7 @@ function start(sim, v, goal, t, stop) {
   if (v.place) {
     // Who is still some steps from the path, on the platform of a train, sets off on it that much later.
     const from = Math.max(t + 1, v.place.earliest ?? 0);
-    const found = findWay(sim, v.n, v.place, goal.field(t), from, goal.tries ?? TRIES, goal.suits, goal.off, stop);
+    const found = findWay(sim, v.n, v.place, goal.field(t), from, v.place.tries ?? goal.tries ?? TRIES, goal.suits, goal.off, stop);
     if (!found) return false;
     const undo = goal.commit(v, found.arrival);
     setOff(sim, v.body, v.place, found, goal.more);

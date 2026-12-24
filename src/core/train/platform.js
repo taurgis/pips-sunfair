@@ -62,14 +62,20 @@ export function along(t, points) {
  * @param {[number, number]} from where they step off the path, at tick `t`
  * @returns {Way|null}
  */
-export function boarding(frame, seat, from, t, s) {
-  const { at, edge, side } = frame;
+function boarding(frame, seat, from, t, s) {
+  const toRow = rowing(frame, seat, from, t);
+  return toRow[toRow.length - 1][0] > s ? null : toRow.concat(seating(frame, seat, s));
+}
+
+/** From the path, at tick `t`, to the place in the row where this seat is waited for. @returns {Way} */
+export const rowing = ({ at, edge }, seat, from, t) => along(t, [from, at(edge, BACK), at(slotOf(seat), BACK), at(slotOf(seat), ROW)]);
+
+/** From the row into the seat, from tick `s` on. */
+export function seating({ at, side }, seat, s) {
   const slot = slotOf(seat);
   const door = DOORS[seat >> 2];
   const [l, w] = chairOf(seat, side);
-  const toRow = along(t, [from, at(edge, BACK), at(slot, BACK), at(slot, ROW)]);
-  if (toRow[toRow.length - 1][0] > s) return null;
-  return toRow.concat(along(s, [at(slot, ROW), at(slot, LANE), at(door, LANE), at(door, DOOR), at(l, w)]));
+  return along(s, [at(slot, ROW), at(slot, LANE), at(door, LANE), at(door, DOOR), at(l, w)]);
 }
 
 /** How many ticks it takes from the row to the seat. */
@@ -80,30 +86,39 @@ export const boardTicks = (frame, seat) => {
 
 /**
  * From the seat to the path, standing up at tick `t`. `clear`: the tick at which they are away from the basket.
- * `edge`: the tick at which they are at the end of the platform, the last one before the step onto the path at `to`.
+ * `edge`: the last tick at the end of the platform before the step onto the path at `to`: when they are there, or
+ * `dep` when that is later, for somebody who waits there until the path is free.
  * @param {ReturnType<typeof frameOf>} frame @param {[number, number]} to
  */
-export function leaving(frame, seat, to, t) {
+export function leaving(frame, seat, to, t, dep = 0) {
   const { at, edge, side } = frame;
   const door = DOORS[seat >> 2];
   const [l, w] = chairOf(seat, side);
   const out = along(t, [at(l, w), at(door, DOOR), at(door, LANE), at(edge, LANE)]);
-  const last = out[out.length - 1][0];
+  const last = Math.max(out[out.length - 1][0], dep);
+  if (last > out[out.length - 1][0]) out.push([last, ...at(edge, LANE)]);
   const clear = along(t, [at(l, w), at(door, DOOR), at(door, LANE)]).length - 1;
   return { way: out.concat(along(last, [at(edge, LANE), to]).slice(1)), edge: last, clear: t + clear };
 }
 
-/** Where somebody on a way is at tick `t`; before and after it they stand. Writes into `out`. */
-function spot(way, t, out) {
-  let low = 0;
-  let high = way.length - 1;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if (way[middle][0] <= t) low = middle;
-    else high = middle - 1;
+/** A way, with the box round all its points and how far it has been looked along. */
+function boxed(way) {
+  const one = { way, k: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+  for (const [, x, y] of way) {
+    one.x0 = Math.min(one.x0, x);
+    one.x1 = Math.max(one.x1, x);
+    one.y0 = Math.min(one.y0, y);
+    one.y1 = Math.max(one.y1, y);
   }
-  const a = way[low];
-  const b = way[low + 1];
+  return one;
+}
+
+/** Where somebody on a way is at tick `t`, which only goes up between two calls; writes into `out`. */
+function spot(one, t, out) {
+  const { way } = one;
+  while (one.k < way.length - 1 && way[one.k + 1][0] <= t) one.k++;
+  const a = way[one.k];
+  const b = way[one.k + 1];
   const f = b && t > a[0] ? (t - a[0]) / (b[0] - a[0]) : 0;
   out[0] = f ? a[1] + (b[1] - a[1]) * f : a[1];
   out[1] = f ? a[2] + (b[2] - a[2]) * f : a[2];
@@ -112,30 +127,36 @@ function spot(way, t, out) {
 const ONE = [0, 0];
 const TWO = [0, 0];
 
+/** Do two come nearer than a body while both are on their way? */
+function meets(one, other) {
+  const last = Math.min(one.way[one.way.length - 1][0], other.way[other.way.length - 1][0]);
+  let t = Math.max(one.way[0][0], other.way[0][0]);
+  if (t > last) return false;
+  // Who never comes near the other's part of a platform need not be looked at tick by tick.
+  if (one.x0 - other.x1 >= CLEAR || other.x0 - one.x1 >= CLEAR || one.y0 - other.y1 >= CLEAR || other.y0 - one.y1 >= CLEAR) return false;
+  one.k = 0;
+  other.k = 0;
+  for (; t <= last; t += 0.25) {
+    spot(one, t, ONE);
+    spot(other, t, TWO);
+    if ((ONE[0] - TWO[0]) * (ONE[0] - TWO[0]) + (ONE[1] - TWO[1]) * (ONE[1] - TWO[1]) < CLEAR * CLEAR) return true;
+  }
+  return false;
+}
+
 /** Everybody who is, or will be, on a platform. */
 export function createPlatforms() {
-  /** @type {{ way: Way }[]} */
+  /** @type {ReturnType<typeof boxed>[]} */
   const all = [];
-  const meets = (way, other) => {
-    const [a, b] = [way[0], way[way.length - 1]];
-    const [c, d] = [other[0], other[other.length - 1]];
-    const last = Math.min(b[0], d[0]);
-    let t = Math.max(a[0], c[0]);
-    // Two platforms far apart need not be looked at tick by tick.
-    if (t > last || Math.abs(a[1] - c[1]) > 8 || Math.abs(a[2] - c[2]) > 8) return false;
-    for (; t <= last; t += 0.25) {
-      spot(way, t, ONE);
-      spot(other, t, TWO);
-      if ((ONE[0] - TWO[0]) * (ONE[0] - TWO[0]) + (ONE[1] - TWO[1]) * (ONE[1] - TWO[1]) < CLEAR * CLEAR) return true;
-    }
-    return false;
-  };
   return {
     /** Does somebody who moves like this keep clear of everybody? @param {Way} way */
-    fits: (way) => all.every((other) => !meets(way, other.way)),
+    fits(way) {
+      const one = boxed(way);
+      return all.every((other) => !meets(one, other));
+    },
     /** @param {Way} way @returns {() => void} takes them off again */
     add(way) {
-      const one = { way };
+      const one = boxed(way);
       all.push(one);
       return () => {
         const i = all.indexOf(one);
