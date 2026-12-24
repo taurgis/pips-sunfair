@@ -79,6 +79,14 @@ export function createHonour(desk, { close, busy }) {
     owed = null;
   }
 
+  /** The view glides to these rails and steps back until all of them are in it. */
+  function see(rails) {
+    if (frame) window.cancelAnimationFrame(frame);
+    const view = viewOf(rails, window.innerWidth, window.innerHeight, desk.camera.value.zoom);
+    desk.camera.centre(...view.middle);
+    near(view.zoom);
+  }
+
   function drop() {
     if (frame) window.cancelAnimationFrame(frame);
     if (whistle) window.clearTimeout(whistle);
@@ -87,15 +95,14 @@ export function createHonour(desk, { close, busy }) {
   }
 
   return {
+    see,
     /** @param {import('../contracts.js').Train} train the one that was just laid */
     show(train) {
       drop();
       close();
       const seconds = desk.view.lap?.(train.id) ?? 0;
       if (!seconds) return;
-      const view = viewOf(readTrain(train, desk.park.state.paths), window.innerWidth, window.innerHeight, desk.camera.value.zoom);
-      desk.camera.centre(...view.middle);
-      near(view.zoom);
+      see(readTrain(train, desk.park.state.paths));
       whistle = window.setTimeout(() => desk.audio.sfx('train-whistle'), WHISTLE);
       if (desk.sun.running) {
         desk.sun.run(false);

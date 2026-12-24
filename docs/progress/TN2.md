@@ -34,7 +34,8 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
 ## Beyond the plan, asked for on the way
 
 - While a finger draws, its line is white with a dark edge, and the rails under it are solid with a light edge.
-- A line that does not fit shows the one that does, with a button "it fits like this".
+- A line that does not fit shows the one that does, the view steps back until all of it is in sight, and a button
+  says "like this it fits". Looked at in the browser at tablet and phone size.
 - A train that was just laid is shown off: the strip closes, the view steps back until the whole railway is in it, the
   kettle whistles and the train does a lap of honour, also while the sun stands still (`render/trains/lap.js`,
   `app/rails-honour.js`). The day knows nothing of the lap. It stops short of a crossing where somebody stands.
@@ -61,8 +62,6 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
 
 - The sounds were measured for loudness, not judged by ear.
 - No real iPad and no real phone, no child.
-- The offer "it fits like this" is tested on the rules of the park; a line that brings it up was not drawn by a finger
-  in a browser of its own accord.
 - In calm motion the lap of honour is driven too, without the hopping lid.
 - The riders on a dressed train wear no hats.
 
@@ -76,6 +75,8 @@ list of triangles for all trains of a park. The finger, the bells and the offer 
   agreed to `around.js` through the coordinator).
 - `contracts/picture.js`: a live part may carry points for a theme, and `ParkView.lap`.
 - `render/themes/worn.js`: it hangs lights on those points (TH1).
+- `tests/app/fake-game.js`: the screen of the fake game takes a child, so that Pip's sign can come when the view steps far
+  back (A0).
 
 ## Wishes
 

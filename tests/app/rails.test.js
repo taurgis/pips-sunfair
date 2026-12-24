@@ -184,6 +184,8 @@ const TIGHT = Array.from({ length: 40 }, (_, i) => {
 
 test('a line without room offers one that fits, and a tap on the offer lays just that', () => {
   const { browser, site, wait, trains, draw } = open();
+  const asked = [];
+  site.desk.camera.centre = (x, y) => asked.push([x, y]);
   draw(TIGHT);
   wait();
   assert.equal(trains().length, 0);
@@ -192,6 +194,7 @@ test('a line without room offers one that fits, and a tap on the offer lays just
   assert.ok(ghost, 'the other rails lie there');
   const button = browser.find('rail-offer');
   assert.ok(button, 'with a button');
+  assert.ok(asked.length, 'and the view goes to all of it');
   button.dispatch('click', { detail: 1 });
   wait();
   assert.equal(trains().length, 1);

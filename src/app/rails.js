@@ -100,6 +100,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark, clos
 
   const offer = createOffer(desk, {
     steps,
+    see: honour.see,
     light(train) {
       ghost = train;
       drawn = null;

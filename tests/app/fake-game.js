@@ -60,7 +60,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null } = 
   const screens = {
     createPlayUi: (_root, callbacks) => {
       hooks.ui = callbacks;
-      return recorder(calls.ui, { root: { hidden: false } });
+      return recorder(calls.ui, { root: { hidden: false, append() {} } });
     },
     createAlbum: (_root, callbacks) => {
       hooks.album = callbacks;

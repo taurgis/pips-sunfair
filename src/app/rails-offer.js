@@ -8,8 +8,8 @@ import { t } from '../i18n/index.js';
 /** @typedef {import('./game.js').Desk} Desk */
 
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
-/** The button stays this far from the edges of the screen, above and below clear of the bars. */
-const EDGE = { side: 110, top: 110, bottom: 200 };
+/** The button stays clear of the edges of the screen, of the sun's arc above, the column at the right and the strip. */
+const EDGE = { left: 12, right: 88, top: 132, bottom: 230 };
 /** How far the button stands above the rails, in pixels. */
 const ABOVE = 40;
 
@@ -35,10 +35,10 @@ function button() {
 /**
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
- *   light: (train: any) => void, lay: (line: [number, number][]) => void }} hands
- *   `light`: shows these rails as the ghost, or none
+ *   light: (train: any) => void, lay: (line: [number, number][]) => void, see: (rails: any) => void }} hands
+ *   `light`: shows these rails as the ghost, or none; `see`: brings all of them into view
  */
-export function createOffer(desk, { steps, light, lay }) {
+export function createOffer(desk, { steps, light, lay, see }) {
   /** @type {{ line: [number, number][], rails: any, node: any }|null} */
   let shown = null;
   let waiting = false;
@@ -54,7 +54,8 @@ export function createOffer(desk, { steps, light, lay }) {
       const spot = desk.painter.toScreen(line.x[k], line.y[k]);
       if (spot[1] < best[1]) best = spot;
     }
-    const left = clamp(best[0], EDGE.side, window.innerWidth - EDGE.side);
+    const half = (shown.node.offsetWidth || 190) / 2;
+    const left = clamp(best[0], EDGE.left + half, window.innerWidth - EDGE.right - half);
     const top = clamp(best[1] - ABOVE, EDGE.top, window.innerHeight - EDGE.bottom);
     shown.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -50%)`;
     frame = window.requestAnimationFrame(follow);
@@ -92,6 +93,7 @@ export function createOffer(desk, { steps, light, lay }) {
         desk.ui.root?.append?.(node);
         shown = { line, rails: readTrain(answer.train, desk.park.state.paths), node };
         light(answer.train);
+        see(shown.rails);
         follow();
       });
     },
