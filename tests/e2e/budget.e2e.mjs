@@ -1,8 +1,8 @@
 /**
  * The budget of docs/architecture.md section 8 on a real first day of the built game: drawings in a frame, the picture
  * memory the painter holds, and what is sent for the first visit. Counts only, which are the same on every machine.
- * Triangles are printed: all of a frame, while the limit of 45,000 is for the live rides alone. Times are printed too,
- * because this machine has no graphics chip and says nothing about an iPad.
+ * Triangles are printed: all of a frame, while the limit of 45,000 is for the live rides alone. Drawings are counted
+ * and not carried out: without a graphics chip one frame takes about a second, and the waits would time that.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,12 +29,10 @@ function counted() {
   const gl = window['WebGL2RenderingContext'].prototype;
   for (const [name, corners, copies] of [['drawArrays', 2, null], ['drawElements', 1, null],
     ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
-    const draw = gl[name];
     gl[name] = function counting(...args) {
       frame.calls += 1;
       const each = args[0] === this.TRIANGLE_STRIP ? args[corners] - 2 : args[corners] / 3;
       frame.triangles += each * (copies === null ? 1 : args[copies]);
-      return draw.apply(this, args);
     };
   }
   const next = () => {
@@ -92,7 +90,7 @@ for (const { name, viewport, memory } of SCREENS) {
       const most = await page.evaluate(() => window['__most']);
       const bytes = await page.evaluate(() => window['__peek']().stats.bytes);
       t.diagnostic(`${name}: ${most.calls} drawings, ${Math.round(most.triangles)} triangles, ${(bytes / MB).toFixed(1)} MB of pictures`);
-      t.diagnostic(`${name}: longest task while the day runs ${Math.round(most.task)} ms (software graphics)`);
+      t.diagnostic(`${name}: longest task while the day runs ${Math.round(most.task)} ms (nothing drawn)`);
       assert.ok(most.calls <= 80, `${most.calls} drawings in a frame, 80 allowed`);
       assert.ok(bytes <= memory * MB, `${(bytes / MB).toFixed(1)} MB of pictures, ${memory} allowed`);
     } finally {

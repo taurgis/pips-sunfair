@@ -63,6 +63,8 @@ for (const { name, port, launch, missing } of browsers) {
         await page.goto(server.resolvedUrls.local[0]);
         await page.waitForSelector('#loading.is-done', { state: 'attached' });
         await page.tap('[data-key="play"]');
+        // The start screen stays in front until the park is there: a key pressed before that reaches nothing.
+        await page.waitForSelector('[data-key="play"]', { state: 'hidden' });
         return page;
       };
 
