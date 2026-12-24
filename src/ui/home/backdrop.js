@@ -111,7 +111,8 @@ export function createBackdrop() {
       const spare = room.height - ((ISLAND.up + ISLAND.down) * scale);
       const origin = {
         x: Math.round((room.left + (room.width / 2)) / scale),
-        y: Math.round((room.top + (spare / 2)) / scale) + ISLAND.up,
+        // Where it does not fit, its foot goes behind Play rather than its wheel behind the name.
+        y: Math.round((room.top + (spare * (spare < 0 ? 0.2 : 0.5))) / scale) + ISLAND.up,
       };
       const star = { x: (sun.left + (sun.width / 2)) / scale, y: (sun.top + (sun.height / 2)) / scale, r: (sun.width / 2) / scale };
       const key = [mood, size.width, size.height, origin.x, origin.y, Math.round(star.x), Math.round(star.y)].join(' ');
