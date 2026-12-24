@@ -21,9 +21,11 @@ function nearest(list, r, g, b) {
 const known = new Map();
 /** The number of the colour without a role that is nearest. */
 export function numberOf(r, g, b) {
-  const key = (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
+  // What is remembered may not depend on who asked first, so it is found for the rounded colour.
+  const [R, G, B] = [Math.round(r), Math.round(g), Math.round(b)];
+  const key = (R << 16) | (G << 8) | B;
   let n = known.get(key);
-  if (n === undefined) known.set(key, (n = nearest(FIXED, r, g, b)));
+  if (n === undefined) known.set(key, (n = nearest(FIXED, R, G, B)));
   return n;
 }
 
@@ -50,10 +52,12 @@ export function codeOf(x, y, z) {
   const cell = (v) => Math.min(STEPS - 1, Math.floor(((v / length + 1) / 2) * STEPS));
   const key = (cell(x) * STEPS + cell(y)) * STEPS + cell(z);
   if (codes[key]) return codes[key];
+  // Found for the middle of the cell, so that it does not depend on who asked first.
+  const [u, v, w] = [x, y, z].map((n) => ((cell(n) + 0.5) / STEPS) * 2 - 1);
   let best = 0;
   let found = -Infinity;
   DIRECTIONS.forEach(([a, b, c], i) => {
-    const d = a * x + b * y + c * z;
+    const d = (a * u + b * v + c * w) / Math.hypot(u, v, w);
     if (d > found) [best, found] = [i, d];
   });
   return (codes[key] = best + 2);

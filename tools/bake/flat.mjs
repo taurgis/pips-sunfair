@@ -1,8 +1,11 @@
-/** @file Flat drawings, such as the balloons: no light on them and no depth. */
-import { numberOf } from './colours.mjs';
+/** @file Flat drawings, such as the balloons: no depth. The painter shows them without light (`How.plain`). */
+import { codeOf, numberOf } from './colours.mjs';
 import { shapesOf } from './svg-shapes.mjs';
 import { SS } from './view.mjs';
-import { CODE_LAMP } from '../../src/shared/palette.js';
+import { DIRECTIONS } from '../../src/shared/palette.js';
+
+/** A flat drawing faces the child. It is not a lamp: that would give it a halo at night. */
+const FACING = codeOf(...DIRECTIONS[3]);
 
 const rgb = (hex) => {
   const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
@@ -61,7 +64,7 @@ export function flat(svg, box, size) {
         }
       }
       if (count < SS * SS * 0.43) continue;
-      data.set([numberOf(sum[0] / count, sum[1] / count, sum[2] / count), CODE_LAMP, 128], (y * width + x) * 3);
+      data.set([numberOf(sum[0] / count, sum[1] / count, sum[2] / count), FACING, 128], (y * width + x) * 3);
     }
   }
   return { width, height, ax: width >> 1, ay: height, data };

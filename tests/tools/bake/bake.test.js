@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { box, cyl, footPoint, group, mesh, rim, role, seat } from '../../../art/kit/index.js';
+import { loadModels } from '../../../tools/bake/models.mjs';
 import { bake, sourceOf } from '../../../tools/bake/one.mjs';
 import { decode, encode } from '../../../tools/bake/png.mjs';
+import { folder } from '../../../tools/bake/write.mjs';
 import { CODE_INK, DIRECTIONS, PALETTE, roleNumber } from '../../../src/shared/palette.js';
 
 const post = (width = 0.6, extra = []) => ({
@@ -61,4 +64,14 @@ test('seats, rims and the outline are written down', () => {
 
 test('a point on the ground outside the outline is refused', () => {
   assert.throws(() => bake(post(0.6, [footPoint(2, 2)])), /outside its outline/);
+});
+
+// Also finds a bake that depends on what was baked before it, which `--check` cannot see.
+test('the pictures in the repository are what a bake makes now', async () => {
+  const models = await loadModels();
+  for (const name of ['rabbit', 'bench', 'teacups']) {
+    const model = models.get(name);
+    const committed = decode(readFileSync(`${folder(model)}/${name}.png`));
+    assert.deepEqual(decode(bake(model).png).data, committed.data, name);
+  }
 });

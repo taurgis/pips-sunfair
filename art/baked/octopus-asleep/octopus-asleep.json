@@ -1,7 +1,7 @@
 {
   "name": "octopus-asleep",
   "set": "octopus-asleep",
-  "source": "e92f0e180dec2fa5",
+  "source": "74222ada47eafecf",
   "frames": {
     "e": [{"x":0,"y":0,"w":342,"h":238,"ax":172,"ay":184},{"x":342,"y":0,"w":172,"h":120,"ax":87,"ay":92},{"x":511,"y":424,"w":85,"h":59,"ax":43,"ay":46}]
   },
