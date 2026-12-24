@@ -84,8 +84,9 @@
  * why nothing before a change ever moves (docs/architecture.md section 3).
  * `paint`: the row of colours that it wears (shared/palette.js). `theme`: how it is dressed up; without it as the park
  * is, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
+ * `since`: the number of the day on which it was put down. Nothing uses it yet, but it cannot be found out afterwards.
  */
-/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName }} Stay */
+/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number }} Stay */
 /**
  * The name of a theme, such as a feast. There are none yet; this is the room for them (docs/architecture.md section 4).
  * A theme is only something to look at: no visitor knows of it. A name that this version does not know is drawn plain and
@@ -108,12 +109,13 @@
  * @typedef {{
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: Map<Tile, { opens: Tick, until?: Tick }>,
- *   hearts: number, counted: number, cart: number, known: RideKind[], next: DayKind, wishes: Record<string, number>,
- *   theme?: ThemeName,
+ *   hearts: number, counted: number, cart: number, known: RideKind[], kind: DayKind, wishes: Record<string, number>,
+ *   crowd?: Crowd, theme?: ThemeName, kept?: string[],
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
  * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
- * `next`: what the child chose for tomorrow.
+ * `kind`, `crowd`: the weather of this day and who comes, chosen the evening before. They are saved with the park, so a photo of a
+ * rainy day comes back in the rain. `kept`: parts of a saved park that this version does not know, to save again unchanged.
  */
 
 /** What a finger can ask for. `at` is the tick the sun shows. `theme` without an id is for the whole park; null takes it off. */
@@ -144,26 +146,28 @@
  *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer,
  *   undo(): boolean, readonly canUndo: boolean,
  *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
- *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind): void,
+ *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind, crowd?: Crowd): void,
  *   dayInput(): DayInput,
  * }} Park
  */
 
 /* ---------------------------------------------------------------------- the day */
 
-/** Later: 'trip', 'bold', 'shy', 'hungry'. */
-/** @typedef {'plain'|'warm'|'rain'|'trip'|'bold'|'shy'|'bears'} DayKind */
+/** The weather of a day. */
+/** @typedef {'plain'|'warm'|'rain'} DayKind */
+/** Who comes, apart from the weather, so that a school trip can meet a warm day. Without it: everybody. Later areas bring these. */
+/** @typedef {'trip'|'bold'|'shy'|'bears'} Crowd */
 
 /**
  * Everything the day depends on. Plain data: it goes to a worker. The same input gives the same day, on every device.
- * `paint` and `theme` are left out, because no visitor may know of them.
+ * `paint`, `theme` and `since` are left out, because no visitor may know of them.
  */
 /**
  * @typedef {{
- *   island: IslandName, day: number, kind: DayKind, open: AreaName[], rides: Ride[], things: Thing[],
+ *   island: IslandName, day: number, kind: DayKind, crowd?: Crowd, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: [Tile, Tick, Tick][], guests: string[], deeds: { kind: string, x: number, y: number, at: Tick }[],
  * }} DayInput
- * `guests`: the regular guests who come today. `deeds`: when a giant does its trick.
+ * `guests`: the regular guests who come today. `deeds`: when a giant does its trick. Later also something that happens at a place and a tick, such as a parade.
  */
 
 /**

@@ -4,7 +4,7 @@
 export function newState(island = /** @type {import('../../contracts.js').IslandName} */ ('home')) {
   return {
     island, day: 1, open: ['meadow'], rides: [], things: [], paths: new Map(),
-    hearts: 0, counted: 0, cart: 3, known: ['carousel'], next: 'plain', wishes: {},
+    hearts: 0, counted: 0, cart: 3, known: ['carousel'], kind: 'plain', wishes: {},
   };
 }
 

@@ -164,7 +164,7 @@ export function createPark(start) {
     },
     morning(kind) {
       state.day += 1;
-      state.next = kind;
+      state.kind = kind;
       state.counted = 0;
       if (state.island === 'home') state.cart += 2;
       for (const stay of [...state.rides, ...state.things, ...state.paths.values()]) stay.opens = 0;
@@ -174,7 +174,7 @@ export function createPark(start) {
     },
     dayInput() {
       return {
-        island: state.island, day: state.day, kind: state.next, open: [...state.open],
+        island: state.island, day: state.day, kind: state.kind, open: [...state.open],
         rides: state.rides.map((ride) => ({ ...ride })), things: state.things.map((thing) => ({ ...thing })),
         paths: [...state.paths].map(([tile, stay]) => [tile, stay.opens, stay.until ?? 1200]),
         guests: [], deeds: [],
