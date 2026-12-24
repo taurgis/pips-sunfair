@@ -77,7 +77,7 @@ void main(){ vec2 t = vec2(uWin.x + vP.x * uWin.z, uWin.y + (1.0 - vP.y) * uWin.
   if (uNight > 0.02) {
     float k = texture(uGlow, uv / uSize).r * uNight * (1.0 - c.a);
     vec3 lamp = min(vec3(1.0), r / (uSky * 0.93 + uSun * 0.35) * vec3(1.02, 0.83, 0.56));
-    r = mix(r, max(r, lamp), k * 0.92) + vec3(0.05, 0.03, 0.0) * k;
+    r = mix(r, max(r * vec3(1.0, 0.96, 0.74), lamp), k * 0.92) + vec3(0.06, 0.03, 0.0) * k;
     vec3 l = texture(uHalo, vec2(q.x, uSize.y - q.y) / uSize).rgb; l = 1.0 - exp(-l * 2.2); l = floor(l * 16.0 + 0.5) / 16.0;
     r += l * max(vec3(0.0), 1.0 - 0.75 * r) * (c.a > 0.3 ? 0.28 : 0.80) * uNight;
   }

@@ -32,7 +32,7 @@ Three layers, so that a new ride gets every theme without extra work.
 
 **Snow has no pictures.** The shader makes what grows white where it faces up. What is built has snow only along the top of its outline, so that stripes stay whole and a floor under a roof stays as it is. Snow drifts over the edges of the paths.
 
-**Light.** Only when the whole park wears the theme, the light gets a breath of colour (at most 14%). The sun stays the sun of the game.
+**Light.** Only when the whole park wears the theme, the light changes colour: by day a breath (at most 5%), in the evening of Christmas a deeper, bluer dark on the snow (red down to two thirds), so that the lamps and strings win. The pieces of a theme may also glow further and stronger (`glow`). The sun stays the sun of the game.
 
 ## 3. The first three
 
@@ -96,7 +96,7 @@ Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 
 - Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 49 to 52, of which 3 for the halo. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
 - Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad; the game dresses one block of the island a frame, and a whole area or park goes over from the middle of the screen in under a second (calm: at once).
 - The game loads only the themes that are in the park. Allow **at most three at once**, next to paint: 2.4 MB. A fourth: the least used goes plain for the eye, not in the save. Or simply allow all and measure first; five is about 4 MB.
-- Colour rows: in the game four per theme from row 200: two for what is built, one for what grows, one for the land and the pieces.
+- Colour rows: in the game five per theme from row 200: two for what is built, one for what grows, one for the land and the pieces, one for flower beds (a cap of snow on their tops).
 - The pieces are drawn only where the camera looks if the list is cut in blocks like the land. The sketch does not do that yet (it draws all 7,837). Do this in the game: a pad of 2014 does not need the back of the island.
 
 ## 6. Riding along in 3D

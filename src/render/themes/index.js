@@ -6,7 +6,7 @@
  * `const themes = createThemes(painter)`: draw with `themes.painter`, and give the view made with it to `themes.view`.
  */
 import { paletteRow } from '../../shared/palette.js';
-import { PIECES, THEME_ROW, THEMES } from '../../shared/themes/index.js';
+import { PIECES, ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
 import * as dress from './dress.js';
 import { createKinds } from './kinds.js';
 import { createWorn } from './worn.js';
@@ -55,10 +55,14 @@ export function createThemes(painter) {
   const themeAt = (x, y) => (x >= 0 && y >= 0 && x < n && y < n ? tiles[(y | 0) * n + (x | 0)] : 0);
   const blockOf = (x, y) => Math.min(ACROSS - 1, (y / BLOCK) | 0) * ACROSS + Math.min(ACROSS - 1, (x / BLOCK) | 0);
 
-  /** The row of theme `t` (from 1) for a model at [x, y]: one colour for all that stands on one lot. */
-  function rowFor(t, grows, x, y) {
-    const base = THEME_ROW + (t - 1) * 4;
-    if (grows) return base + 2;
+  const baseOf = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME;
+  /** Which of the rows of what grows a model wears, counted from the first of its theme: 0 if it is built. */
+  const grown = (model) => (kinds.kindOf(model) === 'bed' ? 4 : kinds.grows(model) ? 2 : 0);
+
+  /** The row of theme `t` (from 1) for what stands at [x, y], `as` from `grown`: one colour for all that stands on one lot. */
+  function rowFor(t, as, x, y) {
+    const base = baseOf(t);
+    if (as) return base + as;
     const lot = lots[(y | 0) * n + (x | 0)];
     return base + (lot ? lot - 1 : ((x | 0) * 7 + (y | 0) * 3) & 1);
   }
@@ -68,11 +72,12 @@ export function createThemes(painter) {
     if (rowOf.has(t)) return;
     rowOf.add(t);
     const theme = THEMES[NAMES[t - 1]];
-    const base = THEME_ROW + (t - 1) * 4;
+    const base = baseOf(t);
     theme.built.forEach((roles, i) => painter.colours?.(base + i, { palette: paletteRow(roles), snow: 1 }));
     painter.colours?.(base + 2, { palette: paletteRow(theme.plant), snow: 2 });
     // The last: the land, and for pieces and hats the red of what is built without snow.
     painter.colours?.(base + 3, { palette: paletteRow(theme.built[0]), land: theme.land });
+    painter.colours?.(base + 4, { palette: paletteRow(theme.plant), snow: 1 });
   }
 
   const worn = createWorn(painter, { kinds, dry: () => wet < 0.2 });
@@ -126,7 +131,7 @@ export function createThemes(painter) {
       if (!kind || kind === 'ride') continue;
       const swapped = kind === 'wonder' && painter.has(`theme-${NAMES[t - 1]}`);
       if (swapped) items[i] = pieceId(t, 'wonder');
-      if (items[i + 6] < 16 && kind !== 'lamp') items[i + 6] = rowFor(t, !swapped && kinds.grows(model), x, y);
+      if (items[i + 6] < 16 && kind !== 'lamp') items[i + 6] = rowFor(t, swapped ? 0 : grown(model), x, y);
       dressItem(dressing(t), kind, model, x, y, THEMES[NAMES[t - 1]].string);
     }
     for (const [id, x, y] of rides.values()) {
@@ -145,7 +150,7 @@ export function createThemes(painter) {
       for (const [piece, x, height, y, front, how] of into.pieces) {
         const id = pieceId(t, piece);
         if (!id) continue;
-        const paint = dress.GROWN.has(piece) ? rowFor(t, true, x, y) : THEME_ROW + (t - 1) * 4 + 3;
+        const paint = dress.GROWN.has(piece) ? rowFor(t, 2, x, y) : baseOf(t) + 3;
         buffer[at] = id;
         buffer[at + 1] = x;
         buffer[at + 2] = height;
@@ -155,7 +160,11 @@ export function createThemes(painter) {
         buffer[at + 6] = paint;
         at += ITEM;
       }
-      glows.push(...into.glows);
+      const [reach, strong] = THEMES[NAMES[t - 1]].glow;
+      for (let i = 0; i < into.glows.length; i += 5) {
+        const [gx, high, gy, r, power] = into.glows.slice(i, i + 5);
+        glows.push(gx, high, gy, r * reach, Math.min(1, power * strong));
+      }
     }
     glowing.set(block, glows);
     painter.still(block, buffer, at / ITEM);
@@ -171,7 +180,7 @@ export function createThemes(painter) {
       return;
     }
     const mixed = new Uint8Array(n * n);
-    for (let tile = 0; tile < n * n; tile++) mixed[tile] = paints?.[tile] || (tiles[tile] ? THEME_ROW + (tiles[tile] - 1) * 4 + 3 : 0);
+    for (let tile = 0; tile < n * n; tile++) mixed[tile] = paints?.[tile] || (tiles[tile] ? baseOf(tiles[tile]) + 3 : 0);
     painter.map(ground, mixed);
   }
 
@@ -241,15 +250,15 @@ export function createThemes(painter) {
         rides.set(y * n + x, [id, x, y]);
         stale.add(blockOf(x, y));
       }
-      if (kind === 'wonder' && painter.has(`theme-${NAMES[t - 1]}`)) painter.put(pieceId(t, 'wonder'), x, height, y, front, how, rowFor(t, false, x, y));
-      else painter.put(id, x, height, y, front, how, kind && paint < 16 && kind !== 'lamp' ? rowFor(t, kinds.grows(model), x, y) : paint);
+      if (kind === 'wonder' && painter.has(`theme-${NAMES[t - 1]}`)) painter.put(pieceId(t, 'wonder'), x, height, y, front, how, rowFor(t, 0, x, y));
+      else painter.put(id, x, height, y, front, how, kind && paint < 16 && kind !== 'lamp' ? rowFor(t, grown(model), x, y) : paint);
       if (!kind) worn.onFoot(t, id, x, height, y, how, paint);
     },
     live(x, y, how, paint, parts, count) {
       const [px, py] = x || y || !count ? [x, y] : [parts[0].x, parts[0].y];
       const t = dressed && !(how & SHEER) ? themeAt(px, py) : 0;
       if (!t) painter.live?.(x, y, how, paint, parts, count);
-      else worn.live(t, x, y, how, paint < 16 ? rowFor(t, false, px, py) : paint, parts, count);
+      else worn.live(t, x, y, how, paint < 16 ? rowFor(t, 0, px, py) : paint, parts, count);
     },
     map(nextGround, nextPaint) {
       ground = nextGround.slice();

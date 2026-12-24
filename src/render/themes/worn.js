@@ -2,7 +2,7 @@
  * @file Hats: on visitors and Pip on foot, on riders, and on the elephant. Each is a piece of the theme at the top of a
  * head, a picture on foot and a part of its own on a ride (`RidePart`), in its front so that it covers no ear.
  */
-import { THEME_ROW } from '../../shared/themes/index.js';
+import { ROWS_A_THEME, THEME_ROW } from '../../shared/themes/index.js';
 import { ELEPHANT, HEADS, hatAt, onPart, PIP, wears } from './hats.js';
 import { NAMES } from './tiles.js';
 
@@ -10,7 +10,7 @@ import { NAMES } from './tiles.js';
 const KEPT = 1 | 2;
 const NO_SHADOW = 8;
 /** The rows of a theme (`index.js`): the first two are what is built, the last is for hats, which catch no snow. */
-const builtRow = (t) => THEME_ROW + (t - 1) * 4;
+const builtRow = (t) => THEME_ROW + (t - 1) * ROWS_A_THEME;
 const hatRow = (t) => builtRow(t) + 3;
 
 /**

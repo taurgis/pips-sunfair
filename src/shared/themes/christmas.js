@@ -27,8 +27,11 @@ export default Object.freeze({
     stone: '#ecd5b8', stoneMid: '#e2c8ab', stoneDark: '#d6b99d', worn: '#d8ba9c', wornDark: '#c6a58a',
     edge: '#8f8190',
   },
-  /* A breath of colour in the light, only when the whole park wears it: by day and towards the evening. */
-  tint: { day: [0.97, 1, 1.05], dusk: [0.92, 1, 1.13] },
+  /* The colour of the light, only when the whole park wears it: a breath by day, and in the evening a deeper, bluer dark
+   * on the snow, so that the lamps and the strings win. */
+  tint: { day: [0.97, 1, 1.05], dusk: [0.64, 0.8, 0.98] },
+  /* How far and how strong the pieces glow. */
+  glow: [1.35, 1.25],
   /* What comes down: red, green, blue and how much. Nothing in calm motion. */
   fall: [1, 1, 1, 0.45],
   /* A string from point to point of a rim: a cord every `step` tiles that hangs through, a light on every `every`th
