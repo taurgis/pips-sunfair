@@ -317,7 +317,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 | **R5** | Swan pond | [sheet](rides/swan-pond.md) | Sitting in the boat, a bean-shaped way, wake and ripples, a landing stage | From behind and above you look into the boat |
 | **R6** | Giraffe slide | [sheet](rides/giraffe-slide.md) | Stairs, platform and slide; one after the other. The round becomes 28 ticks | One visitor from stairs to yard, always touching something |
 
-**Done when,** for each: as R1, with its own sheet, the test for smooth movement, a film, and at most 1 MB of pictures, 1.5 for R5 and R6.
+**Done when,** for each: as R1, with its own sheet, the test for smooth movement, a film, and at most 1 MB of pictures, 1.5 for R5 and R6. The wheel (R4) may have 5,400 triangles at normal zoom: its twelve riders alone cost 3,768.
 
 ### SC The Sun Clock, and gifts
 **Goal.** The ride that belongs to this game: turn the sun, and the animals of the hours run out and back in.

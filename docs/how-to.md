@@ -89,7 +89,7 @@ A ride is a set of files with its name ([`architecture.md`](architecture.md) sec
 - `seat(n, k, round, calm, t)` says where a seat is and where its rider looks. `rideShow` makes `carry` from it, and `rider`: the walk from the entrance to the seat and from the seat to the exit. That walk goes round a ring (`way: { spec, ring, floor, avoid }`); a ride where people walk otherwise gives `way.path(side, seat, n)`.
 - **Smooth:** every number follows from `k` without steps: never round a turn or a place, the painter does that. At normal zoom and full speed no point moves more than 2 pixels between two pictures, and there are at least 20 different ones a second.
 - **Who sits on what:** the ride says for each seat which part carries it (`on(seat)` of `rideShow`), so that rider and horse move by the same whole pixels. Riders come with their own `paint`; the ride never colours them.
-- **Triangles:** the ride with all its riders at most 4,500 in the middle size, 9,000 in the finest, 600 in the coarsest. A rider is about 300 in the middle size.
+- **Triangles:** the ride with all its riders at most 4,500 in the middle size, 9,000 in the finest, 600 in the coarsest. A rider is about 300 in the middle size. The sunflower wheel may have 5,400 there: twelve riders alone cost 3,768.
 - `k` runs from 0 to 1 while the ride moves. `soft(k, up, down)` starts and stops it softly, `speedOf` gives the speed for sound.
 - It stops where it can be boarded. Ending in the same place every round is the simplest way.
 - `calm` is the calm version: slower, and without bobbing or swinging.

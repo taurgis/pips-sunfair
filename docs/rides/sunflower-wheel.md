@@ -22,18 +22,20 @@
 ## Size
 | | Real, small | Ours |
 |---|---|---|
-| Height | 10.6 m | 4.4 tiles, 5.3 m. Axle at 2.75, gondolas hang 1.6 from it |
+| Height | 10.6 m | 4.6 tiles, 5.5 m. Axle at 2.9, gondolas hang 1.6 from it |
 | Depth | | 1.4 tiles from leg to leg |
-| Gondola | | 0.66 deep, 0.76 wide, 0.85 high |
+| Gondola | | 0.70 deep, 1.12 wide, 1.15 high: two animals with their ears fit |
 | Lot | 10.5 x 4.5 m | 4 x 3 with the yard, unchanged |
 | Seats | 6 x 4 | **12: six gondolas with two** (as `cap` is now, but drawn with eight) |
 
-From front to back: support, ring, gondola, ring, support. **The flower sits on the back ring,** so gondolas always pass in front of it. The front ring has thin spokes only. The feet of the legs are 2.3 tiles apart. The platform is 0.3 high with steps at the right.
+From front to back: support, ring, gondola, ring, support. **The flower sits on the back ring,** so gondolas always pass in front of it. The front ring has thin spokes only. The feet of the legs are 2.3 tiles apart. The platform is low (0.13), with a step at both ends. The gondolas are square tubs with round corners and a little door at each end.
 
 ## Our drawing
 ![Front and side with measurements in tiles](drawings/sunflower-wheel.svg)
 
-## Movement in one round (36 s, ours)
+The drawing leads for the look. Where real animals did not fit (the gondolas, the height of the axle, the platform), the numbers above are the ones that were built.
+
+## Movement in one round (36 s of turning, ours)
 | Seconds | What |
 |---|---|
 | 0 to 6 | Starts slowly |
@@ -42,11 +44,11 @@ From front to back: support, ring, gondola, ring, support. **The flower sits on 
 
 - About 1½ turns. Seen from the front it turns clockwise: over the top to the right.
 - A gondola stays upright, and lags a little on starting and stopping: 6 degrees, dying out in two swings.
-- **Boarding:** in the six seconds between two rounds the wheel moves one gondola on, three times. If that is too much for the rules, visitors may appear in their seats behind the platform.
-- Shortest repeat: a sixth of a turn. The stand is a picture. Live parts: the wheel (one shape, turned by `roll`) and a gondola, which hangs straight and swings a little.
+- **Boarding:** the wheel does not step on. Who sits in the lowest gondola walks in at its right door and out at its left one. The others walk to the platform and then are in their seats, as the sheet allowed: there is no stair to a gondola in the air. The doors swing shut before it starts, and open when it stands.
+- The stand, the legs, the rings' lamps and the platform are one still picture. Live: the spokes and the flower (turned by `roll`), six gondolas and twelve doors.
 
 ## Seats
-Two facing each other, looking along the wheel. From the front you see them from the side, and a little turned to us so the faces show. On and off at the bottom, at the front, over the platform.
+Two facing each other, looking along the wheel. From the front you see them from the side, and a little turned to us so the faces show (the one who looks left a little more). The rim is low and the seat a cushion, so that the whole face looks over the edge. On and off at the bottom, along the middle of the wheel, between its two rings.
 
 ## Recognisable from far
 1. The big ring with six coloured gondolas.
@@ -65,13 +67,8 @@ Lamps along both rings and on the petals: this is the ride you see from the whol
 ## Left out
 Closed cabins, and the drive under the platform (a small box is enough).
 
-## Faults now
-1. **The gondolas hang on nothing.** They float in front of the only ring, 0.3 tile away.
-2. **The lowest gondolas pass through the front leg.** Calculated: they come within 0.23 tile of the middle of the leg, and need 0.39.
-3. There is one ring, at the back. Seen from the side the wheel falls apart into three loose layers.
-4. The ring touches the flower nowhere, because the petals stop at two thirds. Let green spokes run on to the ring.
-5. No platform, no steps.
-6. Eight seats drawn while the ride takes twelve.
+## Faults of the sketch, mended
+Two rings, every gondola hangs on a rod between them. The legs stand outside everything that turns. Green spokes reach the ring. There is a platform with steps. Twelve seats.
 
 ## Done when
 A picture from the side, in which every gondola hangs between two rings. The clip test runs with the legs in it.
