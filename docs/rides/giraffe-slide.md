@@ -40,9 +40,9 @@ The way: the stairs start at the yard and cross behind the tail. On the back lie
 | 4.5 to 7 | Slides, faster below, leaning into the bend |
 | 7 to 8 | Runs out on the flat end, stands up, walks away |
 
-- **One after the other, 1.7 s apart.** The next one only goes when the one before is off the lower half. Together about 16 s: 28 ticks instead of 24.
+- **One after the other, 1.7 s apart.** The next one only goes when the one before is off the lower half. From the first climb to the last one down about 18 s: the round is 28 ticks and 2 for each rider.
 - The giraffe stands still, as a real one mostly does. It turns its head slowly after a visitor, blinks, flicks an ear. Its legs never move.
-- Repeat: none is needed. The giraffe is one picture with a few for the head, the visitors are loose figures along a line of points.
+- Repeat: none is needed. The giraffe is one picture; her head and the leaves are drawn live from their shapes, the visitors are loose figures along a line of points.
 
 ## Seats
 Points along stairs and slide with a direction. On the stairs standing, facing up. On the slide sitting, facing down, on a small leaf as a mat.
