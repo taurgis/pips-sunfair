@@ -65,7 +65,7 @@ The heart of the game, in `core/day/`. A first version that passes its check is 
 - No rule may look ahead: not at a stall that opens later, not at a wish, not at the end of the day.
 - The number of visitors of a day is settled in the morning. A ride put down later brings more of them, who arrive after it.
 
-**A train is an event that knows its whole day.** As soon as it is there, its timetable is fixed, and the tiles of its crossings are reserved for every time it passes, as if somebody stood there. So everybody who decides later walks round those moments. A train that is new at t may not disturb who decided before t: it leaves its first stop only when none of them comes over its crossings any more ([rides/park-train.md](rides/park-train.md)).
+**A train is an event that knows its whole day.** As soon as it is there, its timetable is fixed, and the tiles of its crossings, with the few quarters beside a bend that its cars reach, are reserved for every time it passes, as if somebody stood there. So everybody who decides later walks round those moments. A train that is new at t may not disturb who decided before t: it leaves its first stop only when none of them comes over its crossings any more ([rides/park-train.md](rides/park-train.md)).
 
 **The line is a real line.** A visitor who chooses a ride reserves a place in its yard, not a seat. Who comes first gets on first. The ride is an event of its own: each round it takes the first ones in the line, and the others move up. A full yard means choosing something else. (Measured: booking seats ahead let visitors overtake each other up to once a day each. A real line has none of that, and waiting falls from about 59 to 40 ticks.)
 

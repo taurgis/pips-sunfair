@@ -48,14 +48,16 @@ A **park railway**: a miniature train with open coaches that goes round a whole 
 - **On day 8,** a day without anything else that is new; on the free island from the start. It stands with the coaster among the rails, takes no place on the cart and brings no friends. **At most three trains** on an island. A park saved before there were trains opens as it was.
 - **A train takes nothing from a child that has none:** no visitor wishes for it, misses it or hangs a balloon for it. Riding on it counts as a ride.
 - **What was, stays.** A new train is there at once and waits at its first stop, bell ringing, until nobody who was already on the way comes over its crossings. The moment it leaves is known as soon as it is laid: one tick after the last place that somebody already has on a crossing, and the 5 ticks that its barriers close ahead. Then all its crossings are reserved for the whole day. Who would come over a crossing only after 60 ticks looks for another way from where they are (`reroute` of the day), so that nobody waits long for the train; who has no other way walks on, and it leaves later.
-- **A train that is taken away** takes nobody new, drives on until everybody has got off, and then its rails go. Only places that belong to the train itself come free. Who still waits on a platform gets a way back over the path first, and only then the platform goes. The old train does the same when a piece is changed, unless nobody has ridden on it yet: then it is changed at once. What is in the way of the new rails waits, as it does for rides.
+- **A train that is taken away** takes nobody new, drives on until everybody has got off, and then its rails go. Only places that belong to the train itself come free. Who already has a seat or is on the way to it still rides, and gets off; only then the train goes. A path that is laid over its rails or platforms in that time comes when it has gone. The old train does the same when a piece is changed, unless nobody has ridden on it yet: then it is changed at once. What is in the way of the new rails waits, as it does for rides.
 - **What comes later fits round the rails.** A path may cross straight rails and makes a crossing by itself. A path that is taken away takes its crossing along. Rides, stalls and trees do not come on rails or platforms, and the way that grows to a new ride crosses them straight or goes round. A coaster passes 1.95 tiles or more above them, and its posts stand beside them.
 - A stop whose path is taken away stays, and nobody gets on or off there until a path leads to it again.
 
 ## Nobody walks through the train
 - The timetable is known before the first visitor walks. The tiles of a crossing are taken from 5 ticks before the train to 1.6 ticks after it, as if somebody stood there. So nobody plans a step on them, and nobody stands on the rails when the arms come down.
+- In a bend a car swings out over the tile beside the rails. The quarters of a path that it can reach are taken in the same way, one by one (`core/train/swing.js`).
+- A new train waits until the yard of a ride that goes, over whose lot its rails lie, is empty: who has left the ride still walks there.
 - Four posts with striped arms and a blinking lamp. They close 3.6 ticks before the train, when the crossing is empty.
-- On the platform there are three lanes: getting off at 0.2 tile from the edge, waiting at 0.52, coming in at 0.8.
+- On the platform there are three lanes: getting off at 0.15 tile from the edge by the train, waiting at 0.45, coming in at 0.75. So nobody comes nearer than a quarter tile to the far edge or an end, where somebody may stand behind a stall.
 - A gate of a ride, a stall or a stop is never on a crossing.
 
 ## On and off, without anybody in one place
