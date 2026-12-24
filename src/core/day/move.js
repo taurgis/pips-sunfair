@@ -5,7 +5,7 @@
  *
  * A place: `cell`, the quarter where it meets the path; `points`, from where the body stands to there
  * (none for somebody who comes in at the gate); `ready(dep, steps)`, whether it may set off then;
- * `go(dep, steps)`, which frees what it held.
+ * `go(dep, steps)`, which frees what it held; `long`, for a body that others keep further from.
  */
 import { LAST } from './constants.js';
 import { cellAt, xOf, yOf } from './cells.js';
@@ -29,8 +29,8 @@ export function findWay(sim, n, place, field, from, tries, suits, off) {
     const a = dep + k;
     if (a >= LAST - 40) return null;
     if (place.ready && !place.ready(dep, k)) continue;
-    const open = walker.free(place.cell, a) && (!k || walker.free(place.cell, a - 1));
-    const way = open ? walker.straight(n, place.cell, a, field) : null;
+    const open = walker.free(place.cell, a, place.long) && (!k || walker.free(place.cell, a - 1));
+    const way = open ? walker.straight(n, place.cell, a, field, place.long) : null;
     if (!way) continue;
     const arrival = a + way.length - 1;
     if ((!off || walker.free(way[way.length - 1], arrival + 1)) && (!suits || suits(arrival))) return { dep, a, steps, way, arrival, off };
@@ -41,7 +41,7 @@ export function findWay(sim, n, place, field, from, tries, suits, off) {
 /** Sets off: reserves the way and writes the leg of the walk. Gives the leg. */
 export function setOff(sim, body, place, found, more) {
   const { dep, a, steps, way } = found;
-  sim.walker.take(way, a);
+  sim.walker.take(way, a, place.long);
   if (steps.length) sim.walker.hold(place.cell, a - 1);
   if (found.off) sim.walker.hold(way[way.length - 1], found.arrival + 1);
   place.go?.(dep, steps.length);

@@ -4,7 +4,7 @@
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
-import { worldOf } from '../world/index.js';
+import { PIP_HOME, worldOf } from '../world/index.js';
 import { CHANGES, DECIDES, EARLY, LAST, STROLL, T } from './constants.js';
 import { createAround, rainOf } from './around.js';
 import { xOf, yOf } from './cells.js';
@@ -19,7 +19,7 @@ import { booklet, createCrowd } from './who.js';
 import { closeRide, createRide, visible } from './rides.js';
 import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.js';
 import { keepOff, reroute, turnAway } from './changes.js';
-import { createPip, PIP_CELL } from './pip.js';
+import { createPip, pipCell } from './pip.js';
 import { decide, think, turn } from './visit.js';
 
 /** @param {import('../../contracts.js').DayInput} input */
@@ -162,16 +162,17 @@ function waitingSpots(sim) {
     for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) used.add((ride.y + v) * N + ride.x + u);
   }
   const spots = [];
+  const pips = pipCell(sim.input);
   const sides = [[gates[0], -1, 3, 0], [gates[gates.length - 1], 1, 2, 1]];
   for (let row = 0; row < 8 && spots.length < EARLY; row++) {
     for (const [gate, away, north, south] of sides) {
       const path = gate - row * N;
       const beside = path + away;
-      if (!sim.ground.open(path, 0) || sim.ground.open(beside, 0) || used.has(beside)) continue;
+      if (!sim.ground.open(path, 0) || sim.ground.open(beside, 0) || used.has(beside) || beside === PIP_HOME) continue;
       for (const q of [south, north]) {
         const cell = path * 4 + q;
         const at = [xOf(cell) + away * 0.5, yOf(cell)];
-        if (spots.length < EARLY && cell !== PIP_CELL && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
+        if (spots.length < EARLY && cell !== pips && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
       }
     }
   }

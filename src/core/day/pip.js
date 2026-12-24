@@ -2,18 +2,32 @@
  * @file Pip's own day, on the same ways and lanes as everybody: beside the gate in the morning, round past
  * the bins, back to rest and to wave. He too never holds a way that ends on a path.
  */
-import { N } from '../../shared/iso.js';
+import { N, xyOf } from '../../shared/iso.js';
+import { RIDES } from '../../shared/catalog/index.js';
+import { PIP_HOME } from '../world/index.js';
 import { DECIDES, RETRY, T } from './constants.js';
 import { xOf, yOf } from './cells.js';
 import { goalOf } from './fields.js';
 import { findWay, setOff } from './move.js';
 import { begin, key, newBody, stepsAlong } from './trail.js';
 
-/** The north-western quarter of the middle road, inside the grounds of the gate, where nothing is ever built. */
-export const PIP_CELL = (60 * N + 31) * 4 + 3;
-/** Beside that quarter. */
-const HOME = [xOf(PIP_CELL) - 0.5, yOf(PIP_CELL)];
-const SPOT = [xOf(PIP_CELL), yOf(PIP_CELL)];
+const [HX, HY] = xyOf(PIP_HOME);
+/** The quarter of the road beside his own tile, and the one inside the grounds of the gate where he stood before. */
+const HOME_CELL = (HY * N + HX + 1) * 4 + 3;
+const OLD_CELL = (60 * N + 31) * 4 + 3;
+
+/** Has a park that was saved before his tile was kept free something on it? */
+function built({ rides, things, paths }) {
+  const covers = (ride) => {
+    const spec = RIDES[ride.kind];
+    const inLot = spec && ride.x <= HX && HX < ride.x + spec.w && ride.y <= HY && HY < ride.y + spec.h;
+    return inLot || Boolean(ride.track?.low?.includes(PIP_HOME));
+  };
+  return rides.some(covers) || things.some((thing) => thing.tile === PIP_HOME || thing.front === PIP_HOME) || paths.some(([tile]) => tile === PIP_HOME);
+}
+
+/** The quarter of the road beside which he waits in this park. */
+export const pipCell = (input) => (built(input) ? OLD_CELL : HOME_CELL);
 
 /** When he first sets off, how long he sees to a bin, rests at home and waves. */
 const FIRST = 24;
@@ -25,14 +39,19 @@ export function createPip(sim) {
   const pip = { body: newBody(), moods: [], gone: false, animal: /** @type {const} */ ('mouse') };
   /** Walkers' numbers: after everybody else's. */
   const number = 100000;
-  const gate = goalOf([PIP_CELL]);
+  const cell = pipCell(sim.input);
+  const spot = [xOf(cell), yOf(cell)];
+  /** Where he stands: half a tile from the road, on his own tile. */
+  const rests = [spot[0] - 0.5, spot[1]];
+  const gate = goalOf([cell]);
   const done = new Set();
-  let place = { cell: PIP_CELL, points: [HOME, SPOT] };
+  const atHome = () => ({ cell, points: [rests, spot], long: true });
+  let place = atHome();
   let home = true;
   const later = (t, run) => sim.push(t, DECIDES, number, run);
 
   const rest = begin(pip.body, 'wait', 0);
-  key(rest, 0, HOME[0], HOME[1]);
+  key(rest, 0, rests[0], rests[1]);
 
   /** Sets off from where he is. True when there is a way. */
   function go(t, goal, suits, more, arrive) {
@@ -47,11 +66,11 @@ export function createPip(sim) {
 
   /** Off the path at home: he stands, rests, waves, and begins a new round. */
   function cameHome(t) {
-    const way = stepsAlong([SPOT, HOME]);
+    const way = stepsAlong([spot, rests]);
     const leg = begin(pip.body, 'wait', t);
     way.forEach(([x, y], i) => key(leg, t + i + 1, x, y));
     home = true;
-    place = { cell: PIP_CELL, points: [HOME, SPOT] };
+    place = atHome();
     later(t + way.length + REST, wave);
   }
 
@@ -79,6 +98,7 @@ export function createPip(sim) {
         place = {
           cell: seat.cell,
           points: seat.leave,
+          long: true,
           go(dep, steps) {
             seat.freeAt = dep + steps;
             vacate();

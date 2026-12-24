@@ -7,6 +7,12 @@ import { AREAS, GIANTS, GROUNDS, GROWTH, WONDERS } from '../../shared/catalog/in
 import { N, TILES, tileOf } from '../../shared/iso.js';
 import { rnd, wobble } from './noise.js';
 
+/**
+ * Where Pip waits in the morning: beside the avenue, in front of the gate, where the child sees him. It is kept
+ * free: nothing is put down on it and nothing grows there. It is paved, so that one sees why.
+ */
+export const PIP_HOME = tileOf(30, 58);
+
 /** What the ground of each area looks like, in the order of AREAS. */
 const LOOKS = ['meadow', 'garden', 'sand', 'forest', 'rock', 'snow'].map((name) => GROUNDS.indexOf(/** @type {any} */ (name)));
 const SAND = GROUNDS.indexOf('sand');
@@ -94,7 +100,7 @@ function build(name) {
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) {
       const tile = tileOf(x, y);
-      if (road[tile] || !ground[tile] || lots.some((lot) => within(x, y, lot))) continue;
+      if (road[tile] || tile === PIP_HOME || !ground[tile] || lots.some((lot) => within(x, y, lot))) continue;
       const grows = growth(x, y, area[tile], ground[tile]);
       if (grows) wild.set(tile, grows);
     }

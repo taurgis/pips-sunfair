@@ -1,12 +1,14 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
 import { AREAS, RIDES, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
+import { PIP_HOME } from '../world/index.js';
 import { beside, block, liveRides, liveThings, rideTiles, thingTiles } from './stays.js';
 
-/** Where the wonders stand and where the giants lie: nothing else comes there, ever. */
+/** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
 const FIXED = new Uint8Array(TILES);
 for (const { lot: [x0, y0, x1, y1] } of WONDERS) for (const tile of block(x0, y0, x1 - x0, y1 - y0)) FIXED[tile] = 1;
 for (const giant of GIANTS) for (const tile of block(giant.x, giant.y, giant.w, giant.h)) FIXED[tile] = 1;
+FIXED[PIP_HOME] = 1;
 
 /**
  * @param {import('../../contracts.js').ParkState} state

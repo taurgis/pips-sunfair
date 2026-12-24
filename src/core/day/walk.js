@@ -11,10 +11,18 @@ const LONGEST = 600;
 /** @param {ReturnType<import('./lanes.js').createLanes>} lanes */
 export function createWalker(lanes) {
   const way = new Uint16Array(LONGEST);
-  const free = (c, t) => !lanes.taken(c, t);
+  /* A long body needs a quarter from the tick before to the tick after: nobody comes within two quarters of it. */
+  const free = (c, t, long) => !lanes.taken(c, t) && (!long || (!lanes.taken(c, t - 1) && !lanes.taken(c, t + 1)));
+  const set = (c, t, long) => {
+    lanes.set(c, t);
+    if (long) {
+      lanes.set(c, t - 1);
+      lanes.set(c, t + 1);
+    }
+  };
 
   /** From c at tick t to the goal of `field`. Gives the quarters, one a tick, or null. */
-  function straight(n, c, t, field) {
+  function straight(n, c, t, field, long) {
     if (field[c] > FAR) return null;
     way[0] = c;
     let length = 1;
@@ -26,9 +34,9 @@ export function createWalker(lanes) {
       const dr = field[r];
       const dn = o < 0 ? 32001 : field[o];
       let next = dr < dn || (dr === dn && ((n + t) & 1)) ? r : o;
-      if (next < 0 || field[next] > FAR || lanes.taken(next, t)) {
+      if (next < 0 || field[next] > FAR || !free(next, t, long)) {
         next = next === r ? o : r;
-        if (next < 0 || field[next] > (dr < dn ? dr : dn) + 4 || lanes.taken(next, t)) return null;
+        if (next < 0 || field[next] > (dr < dn ? dr : dn) + 4 || !free(next, t, long)) return null;
       }
       c = next;
       way[length++] = c;
@@ -42,8 +50,8 @@ export function createWalker(lanes) {
     /** One more tick on a quarter: whoever steps on or off a path from the side needs it that long. */
     hold: (c, t) => lanes.set(c, t),
     letGo: (c, t) => lanes.clear(c, t),
-    take(cells, s) {
-      for (let k = 0; k < cells.length; k++) lanes.set(cells[k], s + k);
+    take(cells, s, long) {
+      for (let k = 0; k < cells.length; k++) set(cells[k], s + k, long);
     },
     /** Lets go of the cells after the one at tick s + keep. */
     cut(cells, s, keep) {

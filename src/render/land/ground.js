@@ -4,6 +4,7 @@
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { rideTiles } from '../../core/park/stays.js';
+import { PIP_HOME } from '../../core/world/index.js';
 import { rnd } from '../../core/world/noise.js';
 import { N, TILES, xyOf } from '../../shared/iso.js';
 
@@ -39,9 +40,10 @@ export function pathsAt(world, state, t, out = new Uint8Array(TILES)) {
   return out;
 }
 
-/** The yards in front of the rides, and the place to stand in front of a stall, at tick t. 1 for each. */
+/** The yards in front of the rides, the place to stand in front of a stall, and Pip's own, at tick t. 1 for each. */
 export function yardsAt(state, t, out = new Uint8Array(TILES)) {
   out.fill(0);
+  out[PIP_HOME] = 1;
   for (const ride of state.rides) {
     const spec = RIDES[ride.kind];
     if (!spec || !there(ride, t)) continue;

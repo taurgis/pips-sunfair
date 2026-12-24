@@ -19,7 +19,7 @@ function reached(open) {
 
 test('the land is the same as ever: ids and tiles may not change', () => {
   const text = JSON.stringify([[...world.ground], [...world.area], [...world.road], [...world.wild], world.gates, world.wonders, world.giants]);
-  assert.equal(createHash('sha256').update(text).digest('hex').slice(0, 16), '75303df409aaa78c');
+  assert.equal(createHash('sha256').update(text).digest('hex').slice(0, 16), 'ec023a90770567f4');
 });
 
 test('all six areas are in it, with a giant in each after the first', () => {
