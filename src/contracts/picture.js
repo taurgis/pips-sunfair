@@ -93,15 +93,34 @@
 /* ---------------------------------------------------------------- what is in the park */
 
 /**
- * How one kind of ride looks at a moment (render/rides/<kind>.js). It follows from the ticks alone, so the sun can go back.
- * `frame`: which picture, from the time in this round (0 to 1; -1 while it stands still) and the round's number.
- * `extras`: puts the parts that move by themselves (a car, a boat, a gondola), baked in 16 directions, each at its own height. It is
- * called between rounds too, with k = -1. `loud`: how much it can be heard. `carry`: where its visitors are, when that is not in the
- * `seats` of the model: x, y (tiles from the middle), height, turn. The last argument, `t`, is the tick of the day, for something
- * that looks at the hour, such as a flower that opens at dusk.
+ * Where a ride stands and what it is, for one picture. x, y: its middle in the park. `how` and `paint` as for `Painter.put`.
+ * `round`: how many rounds it has finished before this one, today; between rounds, how many it has finished.
+ * `calm`: the calm version. `id`: the painter's.
+ * @typedef {{ x: number, y: number, how: number, paint: number, round: number, calm: boolean, id: Painter['id'] }} RideStand
+ */
+/**
+ * One part of a ride that moves by itself, at one moment: which model and picture, where it stands from the middle of
+ * the ride (tiles, height above the ground) and how far it is turned, 0 to 1 round (0 looks to +y, a quarter to +x).
+ * The park draws `frame`; the ride along in 3D turns the shape of the model by `turn`.
+ * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number }} RidePart
+ */
+/**
+ * How one kind of ride looks at a moment (render/rides/<kind>.js, made with render/rides/form.js). It follows from the
+ * ticks alone, so the sun can go back. `k` is the time in the part of a round in which the ride moves: `time(round, t)`
+ * gives it, 0 while its visitors get on and 1 while they get off; between rounds it is -1. `round` as in `RideStand`.
+ * `frame`: which picture of the still model. `parts`: what moves by itself; the list and what is in it are used again,
+ * so read them before the next call. `extras`: puts those parts. It is called between rounds too.
+ * `carry`: where somebody in a seat is: x, y (tiles from the middle), height, turn, and 0. `rider`: the same for the
+ * rider of a seat at any tick of their round, on the way from the door too and to the exit, with 1 for the last
+ * number while they walk. Both use the list again. `loud`: how much it can be heard. The last argument of `frame`
+ * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
  * @typedef {{
  *   kind: string, frame(k: number, round: number, calm: boolean, t: Tick): string, still: string, loud?(k: number, t: Tick): number,
- *   extras?(k: number, put: Painter['put'], ride: object, t: Tick): void, carry?(seat: number, k: number, t: Tick): number[],
+ *   time?(round: import('../contracts.js').Round, t: Tick): number,
+ *   parts?(k: number, round: number, calm: boolean, t: Tick): RidePart[],
+ *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
+ *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
+ *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean): number[],
  * }} RideShow
  */
 
