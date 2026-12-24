@@ -27,7 +27,7 @@ day. There is a test that the show is over before the day is.
 - **The light never grows by more than 20% in a third of a second:** on the frames of the film of the evening, the mean
   light over the flower grows 4.7% at most in a third of a second. Her paint is a lamp that is always lit, so it cannot
   jump.
-- **50 parks with the flower.** `npm run days` has no day to play yet, so the parks came from a generator of my own
+- **50 parks with the flower.** `npm run days` had no day to play yet when this was measured, so the parks came from a generator of my own
   (2 to 13 rides, stalls, all kinds of visitors), run through the real day. Of the 18 seats, in the round that begins as
   it gets dark: 13.5 on average, under nine in 6 of the 50 parks, less than one in five. The round after it (from tick
   1136, which the day cuts off): 9.9, under nine in 23 of 50. By day: 11.2.
@@ -105,7 +105,7 @@ the game, since riding along is not built. `npm run e2e` was not run here: GitHu
 - **The contract** (made, in a commit of its own): `RideShow.tune` and `show` on what `Audio.around` is told.
 - **AR:** no far shape coarser than the one that is baked, so a ride of many curved pieces cannot reach 800.
 - **PK:** `parts` of a ride cannot give `sparks`.
-- **DY:** `npm run days` is still a stub. The test of the yards lets a last row stand 0.42 above the edge of a lot, but
+- **DY:** The test of the yards lets a last row stand 0.42 above the edge of a lot, but
   who walks to the end of the line then passes 0.30 from those in it, which the measure refuses. The flower's last row
   is 0.52 above the edge; the test could ask for 0.50.
 - **BH:** nothing needed for the round at dusk. The last round of the day is often thin: if visitors liked her more
