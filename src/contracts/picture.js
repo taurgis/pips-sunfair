@@ -174,8 +174,10 @@
  * `hang`: where a theme may hang things on this part, `[x, ahead, height]` in its own numbers: rows for strings, and tops.
  * `far`: the model that stands in for this one far out (the smallest drawn size) and for its shadow, with a shape of the
  * same name; '' for a part that is not seen there and casts no shadow of its own.
+ * `away`: the part is away from its ride for much of the time, as a coaster's train: such parts are given together,
+ * about the point that `RideShow.middle` says.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
- *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number, far?: string,
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number, far?: string, away?: boolean,
  *   hang?: Readonly<{ rim?: readonly (readonly (readonly number[])[])[], top?: readonly (readonly number[])[] }> }} RidePart
  */
 /**
@@ -190,6 +192,11 @@
  * `on`: the place in the list of `parts` of the part that the rider of a seat sits on, for `RidePart.on` while they sit.
  * `loud`: how much it can be heard. The last argument of `frame`
  * and `parts`, `t`, is the tick of the day, for something that looks at the hour, such as a flower that opens at dusk.
+ * `of`: for a kind of which every ride has its own show, as each coaster has its own track. `middle`: the point,
+ * from the middle of the ride, about which the parts that are `away` are given, put into `into` and given back. A
+ * rider may give an eighth number, 1 to hold their arms up. `leaves`, the last argument of `rider`: the tick at which
+ * the day lets this visitor get off, for a way out that ends just then.
+ * `lap`: for a ride whose train does a round of honour when it was just laid, the seconds of that round.
  * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
  * with the legs ahead. `tune`: for a show with a tune of its own, how many seconds into it `t` is; below 0 outside it.
  * @typedef {{
@@ -199,8 +206,9 @@
  *   parts?(k: number, round: number, calm: boolean, t: Tick, riders?: number): RidePart[],
  *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
- *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean): number[],
- *   on?(seat: number): number,
+ *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean, leaves?: Tick): number[],
+ *   of?(ride: import('../contracts.js').Ride): RideShow, middle?(k: number, into: number[]): number[],
+ *   on?(seat: number): number, lap?: number,
  *   sits?: SitName,
  * }} RideShow
  */
@@ -217,12 +225,12 @@
  * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go; `mark` is told after each picture where
  * on the screen the top of the followed one's head is, or null. `spotOf`: the third number is how high they are, in tiles. `picture`: what is on the screen
  * as a PNG, while somebody is followed the part around them; `midday` draws all of it in the light of noon, for a park that is left and shown again.
- * `lap`: this train was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
+ * `lap`: this train or coaster was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
  *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean, face?: 0|1|2|3 } | { line: [number, number][] } |
- *     { train: import('../contracts.js').Train }): void,
+ *     { train: import('../contracts.js').Train } | { line?: [number, number][], coaster: import('../contracts.js').Track }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number,
