@@ -56,8 +56,10 @@ export function createTrains(painter) {
     for (const train of park?.state.trains ?? []) {
       const rails = read(train);
       all.set(train.id, {
-        rails, gates: gatesOf(rails), at: {}, there: false, day: null, times: [], own: null, units: [0, 0, 0, 0],
-        cars: createPartList(), air: createPartList(), arms: createPartList(), beam: new Float32Array(5 * BEAM.length),
+        rails, at: {}, there: false, day: null, times: [], own: null, units: [0, 0, 0, 0],
+        cars: createPartList(), air: createPartList(), beam: new Float32Array(5 * BEAM.length),
+        // Each crossing by itself: the painter draws what was given together in one picture.
+        arms: rails.crossings.map((_, n) => ({ gates: gatesOf(rails).filter((gate) => gate.crossing === n), list: createPartList() })),
       });
     }
     shown = 'anew';
@@ -118,7 +120,8 @@ export function createTrains(painter) {
      */
     put(plan, t, seconds, calm) {
       for (const [id, entry] of all) {
-        entry.cars.count = entry.air.count = entry.arms.count = 0;
+        entry.cars.count = entry.air.count = 0;
+        for (const arms of entry.arms) arms.list.count = 0;
         const day = dayOf(entry, plan, id);
         const at = day ? trainAt(entry.rails, day, t, entry.at) : null;
         entry.there = Boolean(at);
@@ -129,9 +132,9 @@ export function createTrains(painter) {
         entry.air.start(middle.x, middle.y);
         addTrain(entry.cars, rails, at, seconds, calm ? -1 : whistling(entry.times, t), calm, entry.units);
         addSteam(entry.air, rails, day, entry.times, t, calm);
-        if (entry.gates.length) {
-          entry.arms.start(entry.gates[0].x, entry.gates[0].y);
-          addGates(entry.arms, entry.gates, entry.times, t, seconds, calm);
+        for (const { gates, list } of entry.arms) {
+          list.start(gates[0].x, gates[0].y);
+          addGates(list, gates, entry.times, t, seconds, calm);
         }
         beam(entry, t);
         stops(rails);
@@ -163,10 +166,13 @@ export function createTrains(painter) {
     },
     /** Sends what was gathered. Call it after everybody who rides has had `rider`. */
     flush() {
+      const send = (parts) => {
+        if (parts.count) painter.live?.(parts.x, parts.y, 0, 0, parts.list, parts.count);
+      };
       for (const entry of all.values()) {
-        for (const parts of [entry.cars, entry.air, entry.arms]) {
-          if (parts.count) painter.live?.(parts.x, parts.y, 0, 0, parts.list, parts.count);
-        }
+        send(entry.cars);
+        send(entry.air);
+        for (const { list } of entry.arms) send(list);
       }
     },
     /**
