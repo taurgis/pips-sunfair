@@ -89,7 +89,8 @@
 
 /**
  * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle
- * grows here when it is wet. `paint` of `map`: the row of colours of each tile, without it row 0.
+ * grows here when it is wet, 32 (with 8) a yard, which is paved unlike a path, 64 and 128 together how worn a path is,
+ * 0 to 3. `paint` of `map`: the row of colours of each tile, without it row 0.
  */
 /** @typedef {number} GroundByte */
 
