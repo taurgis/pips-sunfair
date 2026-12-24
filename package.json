@@ -1,0 +1,43 @@
+{
+  "name": "pips-sunfair",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/pack/run.mjs && vite --host 0.0.0.0",
+    "build": "node tools/pack/run.mjs && vite build && node tools/measure-page.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "node tools/typecheck.mjs",
+    "deadcode": "fallow dead-code && fallow dead-code --production",
+    "test": "node --import ./tests/helpers/register.mjs --test --test-concurrency=4 \"tests/**/*.test.js\"",
+    "quick": "node tools/quick.mjs",
+    "lint:compat": "node tools/compat-lint.mjs",
+    "lint:licenses": "node tools/check-licenses.mjs",
+    "clip": "node tools/clip/run.mjs",
+    "days": "node tools/days/run.mjs",
+    "bake": "node tools/bake/run.mjs",
+    "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run bake -- --check",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@sentry/browser": "11.28.0"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "fallow": "3.59.0",
+    "oxlint": "1.98.0",
+    "playwright": "1.63.0",
+    "three": "0.187.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

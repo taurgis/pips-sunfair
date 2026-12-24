@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lint, types, dead code and the tests of what changed, in about a minute (CLAUDE.md, "Pushing").
+# Never skip it with --no-verify.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+exec npm run --silent quick
