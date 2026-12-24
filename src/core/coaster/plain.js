@@ -8,6 +8,7 @@ import { liftAt, liftLength } from './profile.js';
 import { stationStart } from './station.js';
 import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION, STEP, TOP_MIN } from './rules.js';
 
+const PER_STEP = 6; // rounds looked at in one step
 const AWAY = 14; // a round whose middle is further than this from the middle of the line is not what was drawn
 
 /** What is looked at: a quick look first, and every place with many more sizes only when that finds nothing. */
@@ -102,12 +103,17 @@ export function roundFor(station, top, { side, more, extra }) {
   return local(ahead, ahead + extra, 2 * r + more, r).map(([u, v]) => [from.x + station.dir * u, from.y + side * v]);
 }
 
-/** The rounds from one station that have room. */
-function around(station, field, box, out, look) {
+/**
+ * The rounds from one station that have room.
+ *
+ * @yields {void}
+ */
+function* around(station, field, box, out, look) {
   const { dir, top } = station;
   const from = stationStart(station);
   const ahead = STATION + liftLength(top) + 0.75;
   const r = radiusFor(top);
+  let looked = 0;
   for (const side of [1, -1]) {
     for (const more of look.widths) {
       for (const extra of look.extras) {
@@ -119,6 +125,7 @@ function around(station, field, box, out, look) {
         const shape = { side, more, extra };
         const way = roundFor(station, top, shape);
         if (mayFit(way, field, top)) out.push({ station, shape, way, score: far + unlike * 0.35 });
+        if (++looked % PER_STEP === 0) yield;
       }
     }
   }
@@ -162,7 +169,8 @@ export function* plainRounds(line, field, wanted, look = COARSE) {
         const top = straightFits(lot, floor, wanted) ? wanted : TOP_MIN;
         if (top === TOP_MIN && !straightFits(lot, floor, top)) continue;
         field.setHome(lot);
-        around({ ...lot, top }, field, box, found, look);
+        yield* around({ ...lot, top }, field, box, found, look);
+        yield;
         field.setHome(null);
       }
     }

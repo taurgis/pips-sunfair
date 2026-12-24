@@ -11,7 +11,7 @@ import { standingWild } from '../park/wild.js';
 import { UNDER } from '../train/constants.js';
 import { tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
-import { BELOW, SIDE } from './rules.js';
+import { BELOW, SIDE, STATION_HIGH } from './rules.js';
 import { unpack } from './curve.js';
 
 /** How high things are, in tiles; what is not named is low. The rides say it themselves (`tall`). */
@@ -33,7 +33,8 @@ const box = (x0, y0, x1, y1, top) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (
 function rideSolid(ride) {
   const spec = RIDES[ride.kind];
   const deep = Math.min(spec.h, Math.floor(spec.front + 0.1) + (spec.kind === 'coaster' ? 1 : 0));
-  return box(ride.x, ride.y, ride.x + spec.w, ride.y + deep, spec.tall ?? (spec.giant ? GIANT_HIGH : RIDE_HIGH));
+  const top = spec.kind === 'coaster' ? STATION_HIGH : spec.tall ?? (spec.giant ? GIANT_HIGH : RIDE_HIGH);
+  return box(ride.x, ride.y, ride.x + spec.w, ride.y + deep, top);
 }
 
 /** The rails of another coaster: nothing passes under them, and whatever goes over keeps the distance. */

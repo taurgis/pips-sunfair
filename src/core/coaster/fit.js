@@ -207,6 +207,7 @@ function bent(ring, station) {
   return { out, pinned };
 }
 
+const BARE = 2; // as bad as this many places where something is in the way
 const marks = new Uint8Array(512);
 /** How many places of a curve are bent tighter than a coaster likes: a station in a corner makes many. */
 const tightIn = (curve) => tightOf(curve, 1.8, marks);
@@ -219,6 +220,10 @@ function blocked(curve, field, top) {
     if (s >= -1 && s <= STATION) continue;
     const [x, y] = curve[(s + n) % n];
     if (!field.clear(x, y, s < 0 ? RAIL : liftAt(s, top) - 0.1)) count++;
+    const [u, v] = curve[(s + 1 + n) % n];
+    const far = length(u - x, v - y) || 1;
+    // brakes that no post can hold are as bad as brakes that are in the way
+    if (s < 0 && field.bare(x, y, (u - x) / far, (v - y) / far)) count += BARE;
   }
   return count;
 }
@@ -233,7 +238,7 @@ export function* stationsOn(ring, field, top, most = 4) {
   const found = [];
   field.setHome(null);
   for (let i = 0; i < n; i++) {
-    if (i % 8 === 7) yield;
+    if (i % 4 === 3) yield;
     const a = ring[(i - 3 + n) % n];
     const b = ring[(i + 3) % n];
     const far = length(b[0] - a[0], b[1] - a[1]) || 1;

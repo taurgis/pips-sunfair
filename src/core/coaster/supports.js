@@ -1,12 +1,15 @@
 /**
  * @file What holds the track up. Low: the ties lie on blocks. Higher: one column under the spine. Higher still,
- * and along the whole lift: an A-frame across the track. A low stretch over a path gets one too, astride it. No
- * foot stands on a path or a yard, and no leg comes
- * where a car of another piece of the track passes. Then the neighbours take over, at most three tiles apart.
+ * and along the whole lift: an A-frame across the track. A low stretch over a path gets one too, astride it, and
+ * where that is too narrow a portal: two upright posts further out and a beam between them under the spine. No
+ * foot stands on a path or a yard, and no leg comes where a car of another piece of the track passes. Then the
+ * neighbours take over, at most three tiles apart.
  */
 import { clamp, length } from './maths.js';
 import { curvature, pointAt } from './ride.js';
-import { ABOVE, AFRAME_OVER, BELOW, BLOCKS_UNDER, BRIDGE, POST_EVERY, POST_GAP, SIDE, SIZE, SPINE, STEP } from './rules.js';
+import {
+  ABOVE, AFRAME_OVER, BELOW, BLOCKS_UNDER, BRIDGE, POST_EVERY, POST_GAP, SIDE, SIZE, SPINE, STATION, STEP,
+} from './rules.js';
 
 const OWN = 2.5; // the piece of track that a post holds is not in its way
 
@@ -54,8 +57,10 @@ function postAt(track, cells, bends, i, ground) {
   const spine = height - SPINE;
   const at = { s, x: x[i], y: y[i], top: spine };
   if (height < BLOCKS_UNDER) return { ...at, kind: 'block', feet: [] };
-  const stands = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1])
-    && freeLeg(track, cells, i, foot, [x[i], y[i], spine]);
+  // the deck of the station stands on its own posts
+  if (s <= STATION) return { ...at, kind: 'column', feet: [[x[i], y[i]]] };
+  const onGround = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1]);
+  const stands = (foot) => onGround(foot) && freeLeg(track, cells, i, foot, [x[i], y[i], spine]);
   const aframe = () => {
     for (const wide of [0.5 + 0.05 * height, 0.85, 0.35]) {
       const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
@@ -73,7 +78,14 @@ function postAt(track, cells, bends, i, ground) {
     if (stands(foot)) return { ...at, kind: 'column', feet: [foot] };
   }
   // low over a path that runs the same way: a frame that stands astride it
-  return tall ? null : aframe();
+  const low = tall ? null : aframe();
+  if (low) return low;
+  // where paths and yards are wider than that: two posts further out, and a beam across
+  for (const wide of [1.3, 1.8]) {
+    const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
+    if (feet.every((foot) => onGround(foot) && freeLeg(track, cells, i, foot, [...foot, spine]))) return { ...at, kind: 'portal', feet };
+  }
+  return null;
 }
 
 /**
@@ -99,7 +111,8 @@ export function supportsOf(track, ground) {
       }
     }
   }
-  // a second pass closes what is left open: any place in a long span may take a post
+  // a second pass closes what is left open: any place in a long span may take a post. The first stands at the start
+  // of the station, so no span is looked for past the end of the round
   for (let k = 0; k < out.length; k++) {
     const a = out[k].s;
     const b = k + 1 < out.length ? out[k + 1].s : out[0].s + long;

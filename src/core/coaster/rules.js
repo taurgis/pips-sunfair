@@ -12,10 +12,10 @@ export const HOME = 5; // ticks in the station after it came home
 /* --------------------------------------------------------------- the station */
 
 export const LOT_W = 4;
-export const STATION_HIGH = 1.7; // the roof over the platform
+export const STATION_HIGH = 2.8; // the roof over the platform, 1.35 above the rail
 export const LOT_H = 3; // two rows of station and the yard in front
 export const STATION = 4; // length of rail in the station; the rail lies one tile into the lot
-export const RAIL = 6 / 16; // height of the rail in the station, three low steps up from the yard
+export const RAIL = 23 / 16; // the rail in the station, on a raised deck with stairs: visitors pass under it
 export const BRAKE = 3; // the last tiles before the station are level, with brake fins
 export const LEVEL_IN = 4; // designed level, so that the rounded track is level over BRAKE
 
@@ -45,7 +45,7 @@ export const NEAR = 0.9; // closer than this, one track has to be above the othe
 export const SIDE = 0.6; // free to each side of the middle
 export const ABOVE = 1.2; // free above the rail
 export const BELOW = 0.3; // ties and spine under the rail
-export const WALK = 1.45; // lowest rail over a path or a yard
+export const WALK = 23 / 16; // lowest rail over a path or a yard: the brakes cross at station height
 export const RAIL_WIDE = 0.26; // half the width of the ties
 
 /* ------------------------------------------------------------- bank and speed */

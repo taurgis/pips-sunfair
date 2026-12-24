@@ -15,7 +15,7 @@ import { heightsFor } from './heights.js';
 import { clamp, nearest } from './maths.js';
 import { bareAt, endsAt, opened, roomAt, shifted, tightAt } from './mend.js';
 import { liftLength } from './profile.js';
-import { moved, ringOf } from './ring.js';
+import { middleOf, moved, ringOf } from './ring.js';
 import { cleanStroke, lengthOf } from './stroke.js';
 import { stationStart } from './station.js';
 import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
@@ -32,6 +32,8 @@ const MENDS = 4; // how often a curve is mended before it is given up
 const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
 const PLACES = 14; // how many places and sizes of the curve are looked at for a station
 const LIKE = 2; // tiles: a curve that has gone further than this from the line, on average, is not that line
+const SOFT = 6; // places to each side whose middle a softened line takes
+const SOFT_ATTEMPTS = 10; // tries for the softened line: it costs the same again, and most lines that fit fit early
 const NEAR = 3; // tiles from the middle of the line to the middle of a plain round
 const TRIES = 40; // how many plain rounds are built before there is no room
 
@@ -191,9 +193,7 @@ function* optionsFor(base, field, notes) {
  *
  * @yields {void}
  */
-function* followed(stroke, field, high, notes) {
-  const base = ringOf(stroke);
-  if (!base) return null;
+function* followed(base, field, high, notes, attempts = ATTEMPTS) {
   let tries = 0;
   for (const { ring, shape, wanted, station } of yield* optionsFor(base, field, notes)) {
     field.setHome(station);
@@ -203,7 +203,7 @@ function* followed(stroke, field, high, notes) {
       continue;
     }
     for (const top of wanted > TOP_MIN ? [wanted, TOP_MIN] : [TOP_MIN]) {
-      if (tries++ >= ATTEMPTS) return null;
+      if (tries++ >= attempts) return null;
       const at = { ...station, top };
       field.setHome(at);
       const found = yield* mended(way, at, top, field, notes);
@@ -211,6 +211,22 @@ function* followed(stroke, field, high, notes) {
     }
   }
   return null;
+}
+
+/**
+ * The shape of the line, or else the same with its small wiggles taken out.
+ *
+ * @yields {void}
+ */
+function* shaped(stroke, field, high, notes) {
+  const base = ringOf(stroke);
+  if (!base) return null;
+  const first = yield* followed(base, field, high, notes);
+  if (first) return first;
+  // only where there is room for a station at all: where there is none, softening does not help
+  if (!notes.some((note) => note !== 'no-land' && note !== 'no-station')) return null;
+  notes.push('softened');
+  return yield* followed(softened(base), field, high, notes, SOFT_ATTEMPTS);
 }
 
 /**
@@ -271,8 +287,9 @@ export function* trackSteps(stroke, site, high = []) {
   const field = makeField(site);
   const line = cleanStroke(stroke, site, SHORTEST_STROKE);
   if (!line) return { ok: false, why: 'too-short' };
+  yield;
   // the line's own shape first; a plain round only when that cannot be built
-  const last = (yield* followed(stroke, field, high, [])) ?? (yield* plain(line, field, high));
+  const last = (yield* shaped(stroke, field, high, [])) ?? (yield* plain(line, field, high));
   return last ? answer(last, site) : { ok: false, why: 'no-room' };
 }
 
@@ -281,7 +298,7 @@ export function* trackSteps(stroke, site, high = []) {
  * what stood in the way of each try.
  */
 export function followsLine(stroke, site, notes = []) {
-  return !!cleanStroke(stroke, site, SHORTEST_STROKE) && !!whole(followed(stroke, makeField(site), [], notes));
+  return !!cleanStroke(stroke, site, SHORTEST_STROKE) && !!whole(shaped(stroke, makeField(site), [], notes));
 }
 
 /** The last question of a park and its answer. */
@@ -300,4 +317,22 @@ export function trackOf(stroke, park, high = []) {
   const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths]]);
   if (key !== asked.key) asked = { key, answer: whole(trackSteps(stroke, siteOf(park), high)) };
   return asked.answer;
+}
+
+/** Every place in the middle of its neighbours, `SOFT` to each side, at about the size that the curve had. */
+function softened(ring) {
+  const n = ring.length;
+  const out = ring.map((_, i) => {
+    let x = 0;
+    let y = 0;
+    for (let j = -SOFT; j <= SOFT; j++) {
+      const p = ring[((i + j) % n + n) % n];
+      x += p[0];
+      y += p[1];
+    }
+    return [x / (2 * SOFT + 1), y / (2 * SOFT + 1)];
+  });
+  const grow = Math.min(1.5, lengthOf(ring, true) / lengthOf(out, true));
+  const [mx, my] = middleOf(out);
+  return out.map(([x, y]) => [mx + (x - mx) * grow, my + (y - my) * grow]);
 }

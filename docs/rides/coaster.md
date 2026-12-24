@@ -30,7 +30,8 @@
 | Narrowest bend | | whatever is drawn | radius 1.5 tiles low down, 2 above 3 tiles high. Round off the line until it fits |
 | Track above track | a fixed free space round the riders | 1.15 tiles | 1.4 tiles. With 1.15 only 0.04 tile is left above rabbit ears |
 | Free space | riders cannot touch anything | not checked | 0.6 tile to each side of the middle, 1.2 above the rail: no post, tree, roof or other track |
-| End | brakes | level | last 3 tiles level with brake fins you can see |
+| End | brakes | level | last 3 tiles level with brake fins you can see, at the height of the station |
+| Over a path | nobody can touch the track | | lowest rail 1.44 tile. Ties and spine reach 0.3 below it, so 1.14 is free: a rabbit with ears is 0.75, a balloon 0.89, an umbrella 0.92 |
 
 Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops 37 to 52.
 
@@ -41,10 +42,11 @@ Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops
 - a column ends in a short arm to the spine, never in the air beside the track. In a bend it stands slightly to the outside
 - a small foot of stone on the ground. No post on a path, in a yard or where another part of the track passes below. Then the neighbours take over, at most 3 tiles apart
 - where a low stretch crosses a path, a low A-frame stands astride it
+- where that is too narrow (two paths side by side, a yard), a **portal**: two upright posts 1.3 or 1.8 tiles to each side and a beam between them under the spine
 - over a path or a road that is wider than that, the posts may be up to 5.5 tiles apart, on a heavier spine, as a bridge: the roads of the park are 3 wide, and crossing one at a slant is 5
 
 ## Size
-Station 4 x 3 with the yard, unchanged. Train of **six short cars with two seats: 12** (as `cap` is now, but drawn with three cars and six seats). Short cars follow a bend better. Car 0.55 long, 0.62 from car to car, so the train is 3.7 tiles and fits the station.
+Station 4 x 3 with the yard: the deck, its stairs and the line all fit inside. Train of **six short cars with two seats: 12** (as `cap` is now, but drawn with three cars and six seats). Short cars follow a bend better. Car 0.55 long, 0.62 from car to car, so the train is 3.7 tiles and fits the station.
 
 ## Our drawing
 ![Front and side with measurements in tiles](drawings/coaster.svg)
@@ -58,9 +60,26 @@ Leaves in 2 s at walking pace. Lift 1.1 tiles a second, all at one speed. Slow o
 Two side by side, facing forward, low in the car with a bar on the lap. Arms up over the top. On from one side of the station, off at the other.
 
 ## The station
-- Track in the middle, **a platform on both sides** at the height of the car floor: 0.42 tile. Between them 0.84 for the train, 1.96 in all. Two or three steps up from the yard.
-- A gate in front of every row, open only when the train stands still. Roof over train and platforms, open at both ends, at least 1.3 tiles above the rail.
-- Booth at the front end, with a view along the train.
+**The third picture of the drawing still shows the old station on the ground: for the station, this section leads.** Its 0.84 for the train and its two platforms stay.
+
+Raised, as stations of real coasters often are: **the rail is 1.44 tile up** (23/16), so that the brakes and the lift may cross a path and visitors walk under them. It is also what lets a coaster keep the shape of a child's line in a busy park.
+
+Where things are, in tiles from the back left corner of the lot (x to the right, y to the front):
+
+| | From | To |
+|---|---|---|
+| Rail | y 1 | |
+| Platform at the back, for looks and the booth | y 0.3 | y 0.7 |
+| Platform at the front, one visitor wide | y 1.3 | y 1.6 |
+| Stairs up, from the ground where the line waits to the deck | x 3.8, y 1.75 | x 2.35 |
+| Stairs down, from the deck to the way out | x 1.7, y 1.75 | x 0.25 |
+| The yard with the line | y 1.9 | y 3 |
+
+- Stairs: 0.3 wide, about 10 steps, a railing on the outside. They run along the front, so nothing of the yard is lost.
+- **In** at the right end (the ride's `door`), up the stairs, along the front platform to a car. **Out** onto the same platform, to the left, down the stairs (`exit`). Who gets off has gone before the next ones come up.
+- The deck stands on posts, open underneath at the back and the sides.
+- A gate in front of every row, open only when the train stands still. Roof over train and platforms, open at both ends, at least 1.3 tiles above the rail: 2.8 above the ground.
+- Booth at the front end of the back platform, with a view along the train.
 
 ## Recognisable from far
 1. The highest hill with the lift, straight and even.
@@ -83,7 +102,7 @@ Loops in version 1 (they come as a piece of an area), several trains at once, la
 1. **Slopes go to 52 degrees, but a car is only drawn level or at 31 degrees.** On steep parts it cuts through the rail.
 2. **The cars are closed boxes with a white lid, and visitors stand on it.** No seat, bar, wheels or coupling.
 3. Six riders drawn while the ride takes twelve.
-4. The station is a flat floor: train and people stand at the same height, without platform or gates.
+4. The station is a flat floor: train and people stand at the same height, without deck, stairs or gates.
 5. The bank does not know the speed, and jumps.
 6. One thin pin under most of the track, so a hill seems to stand on needles. The lift looks no different from the rest.
 7. The fox head in front is stuck on as a ball. Pip is a fox himself, and he sits in the front seat. Give the first car a nose with ears in the shape of the car.
