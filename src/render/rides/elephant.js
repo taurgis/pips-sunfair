@@ -4,8 +4,9 @@
  * round and sprays. A real elephant never jumps: her feet stay where they are.
  *
  * The way on is up the stairs of the tower beside her and over a bridge to the back of the basket, then along the
- * aisle between the two benches; the way off is over the slide on her other side. Who is in the aisle walks behind the
- * backs of those who sit, so that nobody passes through anybody.
+ * aisle between the two benches; the way off is down the slide outside the stairs, on the side that is seen, and then
+ * under her chin to the way out. Who is in the aisle walks behind the backs of those who sit, so that nobody passes
+ * through anybody.
  */
 import RIDE from '../../shared/catalog/rides/elephant.js';
 import { AT, DEED, allShown, deedAt } from '../../shared/elephant/park.js';
@@ -21,10 +22,11 @@ const lot = lotOf(RIDE);
  */
 export const BASKET = { floor: 3.75, half: 0.85, back: -2.4, front: 0.25, out: 0.46, seat: 4.0, rows: [0.15, -0.16, -0.47, -0.78, -1.09, -1.4, -1.71] };
 /** The tower beside her and the slide, in the measures of the ride: x, y, height. */
-export const TOWER = { x: 1.38, foot: 0.55, top: -2.3, back: -2.85, floor: BASKET.floor, half: 0.23 };
-export const SLIDE = [[-1.45, -2.62, BASKET.floor], [-1.75, -2.45, 3.45], [-2.3, -1.65, 2.0], [-2.45, -0.55, 0.55], [-2.45, 0.05, 0.2], [-2.45, 0.45, 0.2]];
-/** Ticks that the ride stands still at its end, so that the last one is at the exit when the round is over. */
-const OFF = 17;
+export const TOWER = { x: 1.3, foot: 0.55, top: -2.3, back: -2.85, floor: BASKET.floor, half: 0.23 };
+/** The slide goes from the platform down outside the stairs, on the side that is seen: x, y, height. */
+export const SLIDE = [[1.53, -2.6, BASKET.floor], [1.85, -2.45, 3.45], [1.92, -1.65, 2.05], [1.92, -0.75, 0.65], [1.92, -0.3, 0.24], [1.92, 0.1, 0.2]];
+/** Who got off walks at this y, under her chin: before her front feet and behind the tip of her trunk. */
+const CHIN = 0.95;
 const WALK = 0.5;
 const SLIDING = 1.1;
 const DROPS = 22;
@@ -104,11 +106,16 @@ function wayOut(n) {
     [AISLE, REAR, floor],
     ...SLIDE.map(([u, v, h], i) => [u, v, h, i ? SLIDING : WALK, i > 0]),
     [SLIDE.at(-1)[0], SLIDE.at(-1)[1] + 0.3, 0],
+    [SLIDE.at(-1)[0], CHIN, 0],
+    [AT.x - 1.9, CHIN, 0],
     [lot.exit[0], lot.exit[1], 0],
   ], 0);
 }
 
 const WAYS = { in: SEATS.map((_, n) => wayIn(n)), out: SEATS.map((_, n) => wayOut(n)) };
+
+/** Ticks that the ride stands still at its end: nobody may have to leave their seat before it stands. */
+const OFF = Math.ceil(Math.max(...WAYS.out.map((w, n) => w.length / WALK - n))) + 1;
 
 /** The ticks between which she moves her weight and her trunk, in one round of the day plan. */
 export function movesOf(round) {

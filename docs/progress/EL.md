@@ -3,9 +3,10 @@
 Status: done on her side. What the game still needs from others to show all of it is under "Changes needed in files of others".
 
 She is drawn live from shapes (`Painter.live`), so nothing of her jumps: body, head, jaw, eyes, ears, trunk in eight pieces,
-legs in three, tail, basket, bridge and water. The tower, stairs, slide and yard are one picture. Where the pieces go is in
-`src/shared/elephant/` (her ride, the giants and the models all read it). The ride is now 84 ticks (about 50 s; it was 60),
-so that fourteen visitors have time to climb the stairs.
+legs in three, tail, basket, bridge and water. The tower, stairs, slide and yard are one picture. The stairs and the slide stand
+on the side of her that is seen; who has slid down walks under her chin to the way out. Where the pieces go is in
+`src/shared/elephant/` (her ride, the giants and the models all read it). The ride is now 100 ticks (about 60 s; it was 60),
+so that fourteen visitors have time to climb the stairs and to walk from the slide to the way out.
 
 ## The "Done when" lines
 
@@ -13,18 +14,19 @@ so that fourteen visitors have time to climb the stairs.
   all used; shoulders and hips that flow into the body; no worried eyebrows. The movement of a round (breath, the basket
   leaning 2 degrees in 6 s, ears one after the other, the trunk once, water) is in `src/render/rides/elephant.js`, and her
   feet never leave the ground. `docs/rides/elephant.md` says what is now different from the first drawing.
-- **Film of waking, and in calm motion.** 60 pictures a second, large and at the size of the park, shown in the conversation.
-  Both were made with the rasteriser of the bake tool. Still pictures of asleep, yawning and a round were also taken with
-  the painter of the game (GL, in Chromium with graphics in software), at 1024x768 and 375x667, by day and in the evening.
-- **Asleep at most 1.5 MB, awake 8** (since made 4). `node tools/pack/run.mjs`: the sleeping set takes 0.77 MB of pictures
-  and 0.44 MB of live shapes, the awake set 1.66 MB of pictures; `tests/tools/pack` holds both limits. Her shapes are in the
-  sleeping set, so both states share them. The sheet of the sketch took about 16.
+- **Film of waking, and in calm motion.** 60 pictures a second, large and at the size of the park, made with the rasteriser
+  of the bake tool. A second film, at 30, was made with the painter of the game (GL, in Chromium with graphics in software):
+  the basket landing, then a whole round with fourteen who climb, ride and slide. Both were shown in the conversation.
+- **Asleep at most 1.5 MB, awake 8** (since made 1 and 2). `node tools/pack/run.mjs`: the sleeping set takes 0.8 MB of
+  pictures and 0.44 MB of live shapes, the awake set 1.6 MB of pictures; `tests/tools/pack` holds the limits. Her shapes are
+  in the sleeping set, so both states share them. The sheet of the sketch took about 16.
 - **The trick is in the day as `deeds`.** Her ride lifts its trunk and sprays for the 60 ticks of a deed, and the day keeps
   visitors cool round her (core/day, as it was). A test plans a day with her deed twice and gets the same day.
 
 `tests/render/giants/elephant.test.js` also measures: nothing sinks into the ground in any posture; at 60 pictures a second
-and 32 pixels a tile no joint moves more than 2 pixels, waking or in a round; the riders are never closer than 0.27 tiles
-and move without jumps.
+and 32 pixels a tile no joint moves more than 2 pixels, waking or in a round; the riders are never closer than 0.27 tiles to
+each other and move without jumps; no point of her skin is inside anybody who walks, sits or slides, and the stairs and the
+slide stay clear of her while she sways.
 
 ## The lines of docs/lessons.md
 
@@ -34,21 +36,20 @@ and move without jumps.
 
 ## Not checked
 
-No real phone or iPad, no WebKit. She has not been seen waking in the running park: PK's view calls the giants, but no day
-there opens the garden yet. Her sounds were not heard. `npm run clip` does not measure anything yet, so who passes whom is
-measured only by the test of her own riders, not against the rest of a park. From the fixed view her ears hide some of the
-front seats, and the slide is on her far side, so mostly its foot is seen.
+No real phone or iPad, no WebKit. She has not been seen waking or carrying in the running park: the films of the painter come
+from a page of their own, which draws the visitors as the park does but is not the park. No day there opens the garden yet.
+Her sounds were not heard. `npm run clip` does not measure anything yet, so who passes whom is measured only by the test of
+her ride, not against the rest of a park. From the fixed view her head and ears hide some of the front seats.
 
 ## Changes needed in files of others
 
-- **PK, `render/park/index.js`:** give the giants the sound and the motion: `createGiants(painter, { sound })` and
-  `part.put(plan, t, { how, calm })`. Without `calm` she always moves at full.
-- **PK, `render/park/rides.js`:** leave out the ride of the kind that `giants.waking()` names, or she is there twice while
-  she gets up.
 - **BD, U1 or FI:** choose the hour of a giant's trick, so that `deeds` of the day is filled
   (`{ kind: 'elephant', x, y, at }`).
-- **LA, `render/land/`:** her sleeping pictures `s0` to `s3` are only for a painter without `live`. The game has none, so
-  they and that fallback can go (about 0.8 MB while she is awake).
+- **BD:** `tests/core/park/random.test.js` allows 8 ms for can and ask. Here it takes 7.4 to 8.5, with and without this
+  package, so it fails now and then on a developer's machine.
+
+Her four sleeping pictures `s0` to `s3` are no longer drawn by the game, which draws her live. They stay in the sleeping set
+for the gallery (0.8 MB, inside her share of 1).
 
 ## Other Pip games
 

@@ -4,11 +4,11 @@
  * picture; she herself is drawn live from the shapes of her pieces, as shared/elephant/rig.js places them,
  * also while she gets up.
  */
-import { group, ringRim, seat } from '../../kit/index.js';
+import { both, group, lamp, ringRim, seat } from '../../kit/index.js';
 import RIDE from '../../../src/shared/catalog/rides/elephant.js';
 import { rig } from '../../../src/shared/elephant/rig.js';
 import { asleep } from '../../../src/shared/elephant/wake.js';
-import { elephant } from '../../../src/render/rides/elephant.js';
+import { BASKET, elephant } from '../../../src/render/rides/elephant.js';
 import { AT } from '../../../src/shared/elephant/park.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import { around, booth } from '../rides/form.js';
@@ -63,7 +63,10 @@ export function elephantOf(posture, x = AT.x, y = AT.y) {
 /** What never moves. `rimmed`: with the edge of the fence for a theme to hang a string from. */
 const standing = () => {
   const { left, right, front } = lotOf(RIDE);
-  return group(around(RIDE), booth(RIDE), tower(), slide(), ringRim(0.32, 0.36, 6, left + 0.6, front - 0.1), ringRim(0.32, 0.36, 6, right - 0.6, front - 0.1));
+  /* The lanterns at the corners of the basket glow from here: what is drawn live gives no halo of its own. */
+  const lights = both((s) => [BASKET.front, BASKET.back].map((z) => lamp(AT.x + BASKET.half * s, BASKET.floor + 1.04, AT.y + z, 0.6))).flat();
+  const rings = [left + 0.6, right - 0.6].map((x) => ringRim(0.32, 0.36, 6, x, front - 0.1));
+  return group(around(RIDE), booth(RIDE), tower(), slide(), ...rings, ...lights);
 };
 
 /** Where the fourteen sit, in the model. */

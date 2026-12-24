@@ -1,6 +1,6 @@
 /**
  * @file What stands still beside the elephant: the tower with its stairs up to the basket, a lantern beside every
- * flight, and on her other side the slide back down (docs/rides/elephant.md). It does not move, so you always know
+ * flight, and outside them the slide back down (docs/rides/elephant.md). It does not move, so you always know
  * where to get on. Measures of the ride: render/rides/elephant.js.
  */
 import { both, box, cone, cyl, floor, glowing, group, lamp, mesh, nub, postPoint, rod, role, topPoint, tube } from '../../kit/index.js';
@@ -40,7 +40,6 @@ export function tower() {
     ...legs.map(([u, v]) => cyl(0.06, 0.075, high + 0.95, WOOD, [u, (high + 0.95) / 2, v], 8)),
     ...both((s) => rod([[x - half * s, 0.3, back], [x, high / 2, back], [x + half * s, high - 0.3, back]], 0.03, DARK, 4)),
     rod([[x - half, high + 0.45, back], [x, high + 0.45, back], [x + half, high + 0.45, back]], 0.035, EDGE, 4),
-    rod([[x + half, high + 0.45, back], [x + half, high + 0.45, middle], [x + half, high + 0.45, top]], 0.035, EDGE, 4),
     cone(half + 0.28, 0.5, role('roof1'), [x, high + 1.2, middle], 8),
     nub([x, high + 1.48, middle], [0.06, 0.07, 0.06], EDGE),
   ];
@@ -55,7 +54,7 @@ export function tower() {
   );
 }
 
-/** The slide down her other side: a trough with raised edges on two pairs of legs. */
+/** The slide from the platform down outside the stairs: a trough with raised edges on two pairs of legs. */
 export function slide() {
   const line = SLIDE.map(([x, z, y]) => [x, y, z]);
   const trough = (dx, dy, r, colour) => tube({

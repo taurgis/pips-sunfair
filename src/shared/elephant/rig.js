@@ -169,7 +169,7 @@ function trunkWay(head, pose) {
 /** The posture of a standing elephant; give only what differs. See `rig`. */
 const POSTURE = Object.freeze({
   up: 1, breath: 0.3, lean: 0, swish: 0, droop: 0, drop: 0, look: 0, lid: 0, jaw: 0, flapLeft: 0, flapRight: 0,
-  down: 0, limp: 0, trunk: ['hang', 'hang', 0], curl: 0, saddle: null,
+  down: 0, limp: 0, trunk: ['hang', 'hang', 0], curl: 0, saddle: null, sag: 0,
 });
 
 /**
@@ -178,7 +178,7 @@ const POSTURE = Object.freeze({
  *   of her body over her feet. `swish` of the tail. `droop` of the head, `drop`: how far lower it is, `look`: turned
  *   to her left. `lid` 0 open, 0.5 half, 1 closed. `jaw` 0 to 1. `flapLeft` and `flapRight` of the ears, `down`:
  *   they hang, `limp`: flat and low, asleep. `trunk`: [from, to, how far] of `TRUNKS`, `curl`: its end to one side.
- *   `saddle`: null for none, else how far above its place the basket still is.
+ *   `saddle`: null for none, else how far above its place the basket still is. `sag`: how far she dips under a load.
  */
 export function rig(given) {
   const pose = { ...POSTURE, ...given };
@@ -189,13 +189,13 @@ export function rig(given) {
   /* The body tips as her chest and rump go up one after the other. */
   const lowered = lie.rump + (lie.chest - lie.rump) * clamp((BODY[1] + 1.75) / 1.8);
   const tip = Math.atan2(lie.chest - lie.rump, 1.8);
-  const bodyAt = swayed([0, BODY[0] - lowered + (pose.breath - 0.3) * 0.04, BODY[1]]);
+  const bodyAt = swayed([0, BODY[0] - lowered - pose.sag + (pose.breath - 0.3) * 0.04, BODY[1]]);
   const body = turns(times(lean, aboutX(tip)));
   parts.push(part(pose.up < 0.45 ? 'bodyLie' : 'body', bodyAt, body));
   if (pose.saddle !== null) parts.push(part('saddle', [bodyAt[0], bodyAt[1] + pose.saddle, bodyAt[2]], body));
 
   /* The head nods, turns and is carried by the body. */
-  const sunk = pose.drop + Math.max(0, pose.droop) * 0.45;
+  const sunk = pose.drop + pose.sag + Math.max(0, pose.droop) * 0.45;
   const matrix = times(aboutY(pose.look), aboutX(pose.droop));
   const neck = swayed([0, NECK[0] - sunk, NECK[1]]);
   const head = { matrix: times(lean, matrix), at: neck, droop: pose.droop, look: pose.look, sunk };
@@ -219,7 +219,7 @@ export function rig(given) {
   for (const [name, joints] of [['front', lie.front], ['hind', lie.hind]]) {
     for (const side of [1, -1]) {
       const [a, b, c, d] = joints.map(([x, y, z]) => [x * side, y, z]);
-      const hip = swayed(a);
+      const hip = swayed([a[0], a[1] - pose.sag, a[2]]);
       const knee = swayed(b).map((v, k) => v * 0.7 + b[k] * 0.3);
       /* What is too long of a piece goes up into the one above, not into the ground: the upper piece and the
          foot are placed from their lower end. */
@@ -234,7 +234,7 @@ export function rig(given) {
   }
 
   const drop = lie.rump;
-  const root = swayed([TAIL_ROOT[0], TAIL_ROOT[1] - drop, TAIL_ROOT[2]]);
+  const root = swayed([TAIL_ROOT[0], TAIL_ROOT[1] - drop - pose.sag, TAIL_ROOT[2]]);
   parts.push(part('tail', root, { roll: pose.swish * 0.4 + pose.lean }));
   return { parts, trunkTip: way[TRUNK_PIECES], matrix: pose.lean ? lean : STILL };
 }

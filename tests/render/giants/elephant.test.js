@@ -8,7 +8,7 @@ import { pack, planDay } from '../../../src/core/day/index.js';
 import { makePark } from '../../../tools/clip/parks.mjs';
 import { rig } from '../../../src/shared/elephant/rig.js';
 import { asleep, sleeping, waking, WAKING } from '../../../src/shared/elephant/wake.js';
-import { elephant, movesOf } from '../../../src/render/rides/elephant.js';
+import { SLIDE, TOWER, elephant, movesOf } from '../../../src/render/rides/elephant.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import RIDE from '../../../src/shared/catalog/rides/elephant.js';
 
@@ -105,6 +105,35 @@ test('nobody walks or sits through anybody on the way up, on her back or on the 
         assert.ok(far > 0.27, `${a} and ${b} are ${far.toFixed(2)} apart at tick ${t.toFixed(1)}`);
       }
     }
+  }
+});
+
+/** Every point of her skin as she is at tick t of the full round, in the measures of the ride: x, height, y. */
+function herAt(t) {
+  const [start, end] = movesOf(full);
+  const k = t < start || t > end ? -1 : (t - start) / (end - start);
+  return elephant.parts(k, 0, false, t).filter((p) => p.live && !['saddle', 'bridge', 'drop', 'spray'].includes(p.frame))
+    .flatMap((p) => family({ shape: p.frame, x: p.x, y: p.height, z: p.y, turn: p.turn * TAU, pitch: p.pitch * TAU, roll: p.roll * TAU }));
+}
+
+test('nobody who walks, sits or slides goes through her', () => {
+  for (let t = 0; t <= full.to + 13; t += 0.5) {
+    const her = herAt(t);
+    for (let n = 0; n < 14; n++) {
+      if (!visible(n, t)) continue;
+      const [x, y, height] = elephant.rider(n, full, t);
+      const inside = her.find((p) => Math.hypot(p[0] - x, p[2] - y) < 0.15 && p[1] > height + 0.05 && p[1] < height + 0.75);
+      assert.equal(inside, undefined, `${n} at ${[x, y, height].map((v) => v.toFixed(2))} goes through her at tick ${t}`);
+    }
+  }
+});
+
+test('the stairs and the slide stand clear of her, also while she sways', () => {
+  const lines = [SLIDE, [[TOWER.x, TOWER.foot, 0], [TOWER.x, TOWER.top, TOWER.floor]]].flatMap((line) => line.slice(1).flatMap((to, i) =>
+    Array.from({ length: 12 }, (_, j) => to.map((v, k) => line[i][k] + (v - line[i][k]) * (j / 11)))));
+  for (let t = 0; t <= full.to; t += 0.5) {
+    const near = herAt(t).find(([px, ph, py]) => lines.some(([x, y, h]) => Math.hypot(px - x, py - y) < 0.29 && Math.abs(ph - h) < 0.2));
+    assert.equal(near, undefined, `she is at ${near?.map((v) => v.toFixed(2))} at tick ${t}`);
   }
 });
 

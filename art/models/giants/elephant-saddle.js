@@ -4,7 +4,7 @@
  * ties (docs/rides/elephant.md). Also the little bridge of the tower. Measures: render/rides/elephant.js.
  */
 import * as THREE from 'three';
-import { both, box, cyl, glowing, group, lamp, mesh, nub, paintFlat, rod, role, tube } from '../../kit/index.js';
+import { both, box, cyl, glowing, group, mesh, nub, paintFlat, rod, role, tube } from '../../kit/index.js';
 import { BASKET } from '../../../src/render/rides/elephant.js';
 import { BODY } from '../../../src/shared/elephant/rig.js';
 import { barrelRings } from './elephant-body.js';
@@ -104,7 +104,7 @@ function basket() {
 
 /** Cloth and basket, round the middle of her body. */
 export function saddleShape() {
-  const inner = group(mesh([...cloth(), ...basket()]), ...both((s) => lamp(BASKET.half * s, BASKET.floor + 1.04, BASKET.front, 0.6)));
+  const inner = group(mesh([...cloth(), ...basket()]));
   inner.position.set(0, -BODY[0], -BODY[1]);
   return group(inner);
 }
