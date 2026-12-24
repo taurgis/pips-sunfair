@@ -48,6 +48,7 @@ export function nextId(...states) {
   for (const state of states) {
     for (const stay of state.rides) most = Math.max(most, stay.id);
     for (const stay of state.things) most = Math.max(most, stay.id);
+    for (const stay of state.trains ?? []) most = Math.max(most, stay.id);
     for (const text of state.kept ?? []) most = Math.max(most, keptId(text));
   }
   return most + 1;
@@ -62,6 +63,7 @@ function keptId(text) {
 
 export const liveRides = (state) => state.rides.filter(isLive);
 export const liveThings = (state) => state.things.filter(isLive);
+export const liveTrains = (state) => (state.trains ?? []).filter(isLive);
 
 /**
  * A state of its own to change: the lists are new, what is in them is shared and never changed in place.
@@ -71,5 +73,6 @@ export function draftOf(state) {
   return {
     ...state, open: [...state.open], known: [...state.known], wishes: { ...state.wishes },
     rides: [...state.rides], things: [...state.things], paths: new Map(state.paths),
+    ...(state.trains ? { trains: [...state.trains] } : {}),
   };
 }

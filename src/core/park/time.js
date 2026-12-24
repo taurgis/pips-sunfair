@@ -37,8 +37,14 @@ export function carryAll(state, u) {
   const things = carry(state.things, u);
   state.rides = rides.list;
   state.things = things.list;
+  let trains = false;
+  if (state.trains) {
+    const carried = carry(state.trains, u);
+    state.trains = carried.list;
+    trains = carried.changed;
+  }
   const paths = carryPaths(state.paths, u);
-  return rides.changed || things.changed || paths;
+  return rides.changed || things.changed || trains || paths;
 }
 
 /** The first area of this version that the hearts are enough for, and that is still under clouds. */
@@ -63,6 +69,8 @@ export function morning(state, world, kind, crowd) {
   const fresh = (list) => list.filter((stay) => stay.until === undefined).map((stay) => ({ ...stay, opens: 0 }));
   state.rides = fresh(state.rides);
   state.things = fresh(state.things);
+  if (state.trains) state.trains = fresh(state.trains);
+  if (!state.trains?.length) delete state.trains;
   state.paths = new Map([...state.paths].filter(([, stay]) => stay.until === undefined).map(([tile]) => [tile, { opens: 0 }]));
   // What this version did not understand of the weather is over with that day.
   if (state.kept) state.kept = state.kept.filter((text) => JSON.parse(text)[1] !== 'kind');

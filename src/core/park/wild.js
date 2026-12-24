@@ -4,11 +4,13 @@
  */
 import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf, xyOf } from '../../shared/iso.js';
+import { tilesOf } from '../train/way.js';
 import { rideTiles, thingTiles } from './stays.js';
 
 /**
  * @param {import('../../contracts.js').World} world
- * @param {{ rides: import('../../contracts.js').Ride[], things: import('../../contracts.js').Thing[], paths: any }} park
+ * @param {{ rides: import('../../contracts.js').Ride[], things: import('../../contracts.js').Thing[], paths: any,
+ *   trains?: import('../../contracts.js').Train[] }} park
  *   a `ParkState` or a `DayInput`
  * @returns {{ kind: string, x: number, y: number, tile: number, until?: number }[]} `until`: the tick at which it makes way
  */
@@ -30,6 +32,15 @@ export function standingWild(world, park) {
     if (thing.front !== undefined) busy.add(thing.front);
     /* Two sit on a bench and Pip stands at a bin: nothing reaches over them either. */
     if (thing.kind === 'bench' || thing.kind === 'bin') busy.add(thing.tile);
+  }
+  // Nothing grows on the rails of a train or its platforms, or reaches over them.
+  for (const train of park.trains ?? []) {
+    for (const tiles of Object.values(tilesOf(train))) {
+      for (const tile of tiles) {
+        cover(tile, train.opens);
+        busy.add(tile);
+      }
+    }
   }
   // In a `DayInput` a path is a triple for each stretch, in a state a map with the earlier stretches beside.
   const paths = Array.isArray(park.paths) ? park.paths

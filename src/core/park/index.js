@@ -9,9 +9,11 @@ import { benchOf } from './friends.js';
 import { newState } from './state.js';
 import { areaOf, draftOf } from './stays.js';
 import { carryAll, evening, morning } from './time.js';
+import * as rails from './train.js';
 
 export { MOST_RIDES } from './build.js';
 export { packPark, readPark } from './pack.js';
+export { trainsCome } from './train.js';
 export { newState } from './state.js';
 export { standingWild } from './wild.js';
 
@@ -23,10 +25,27 @@ const HOW = {
   path: edit.path, unpath: edit.unpath, paint: edit.paint, theme: edit.theme, open: edit.open,
 };
 
+/** What takes long is worked out in small steps (`Park.trying`). */
+const STEPPED = { train: rails.draw, stop: rails.pull };
+
+function atOnce(steps) {
+  for (;;) {
+    const next = steps.next();
+    if (next.done) return next.value;
+  }
+}
+
+/** An answer without what only the park needs to know. */
+function told(answer) {
+  if (!answer.ok) return answer;
+  const { same: _same, ...said } = /** @type {any} */ (answer);
+  return said;
+}
+
 /** What a child changed, and so what undo gives back. Hearts, days and open areas never go back. */
 const stepOf = (state) => ({
   rides: [...state.rides], things: [...state.things], paths: new Map(state.paths), cart: state.cart, theme: state.theme,
-  themes: state.themes,
+  themes: state.themes, trains: state.trains && [...state.trains],
 });
 
 /** What a day depends on of one ride or thing: nothing that is only there to look at. */
@@ -58,6 +77,7 @@ export function createPark(start) {
   /** Works out an answer on a copy of the state. */
   function tried(what, at) {
     const draft = draftOf(state);
+    if (STEPPED[what.do]) return { draft, answer: atOnce(STEPPED[what.do]({ draft, world }, what, at)) };
     const answer = HOW[what.do] ? HOW[what.do]({ draft, world, park }, what, at) : build.no('no-room');
     return { draft, answer };
   }
@@ -98,10 +118,11 @@ export function createPark(start) {
       return said;
     },
     can(what) {
-      const { answer } = tried(what, 1200);
-      if (!answer.ok) return answer;
-      const { same: _same, ...said } = /** @type {any} */ (answer);
-      return said;
+      return told(tried(what, 1200).answer);
+    },
+    *trying(what) {
+      if (!STEPPED[what.do]) return park.can(what);
+      return told(yield* STEPPED[what.do]({ draft: draftOf(state), world }, what, 1200));
     },
     undo() {
       const step = history.pop();
@@ -109,6 +130,8 @@ export function createPark(start) {
       state = { ...state, ...step, paths: new Map(step.paths), rides: [...step.rides], things: [...step.things] };
       if (step.theme === undefined) delete state.theme;
       if (step.themes === undefined) delete state.themes;
+      if (step.trains === undefined) delete state.trains;
+      else state.trains = [...step.trains];
       return true;
     },
     get canUndo() { return history.length > 0; },
@@ -137,6 +160,7 @@ export function createPark(start) {
         island: state.island, day: state.day, kind: state.kind, ...(state.crowd ? { crowd: state.crowd } : {}),
         open: [...state.open], rides: state.rides.map(forDay).sort(byId), things: state.things.map(forDay).sort(byId),
         paths: paths.sort((a, b) => a[0] - b[0] || a[1] - b[1]), guests: [], deeds: [],
+        ...(state.trains?.length ? { trains: state.trains.map(forDay).sort(byId) } : {}),
       };
     },
   };

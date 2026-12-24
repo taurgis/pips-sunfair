@@ -1,8 +1,9 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
 import { AREAS, RIDES, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
+import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
-import { beside, block, liveRides, liveThings, rideTiles, thingTiles } from './stays.js';
+import { beside, block, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
 
 /** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
 const FIXED = new Uint8Array(TILES);
@@ -13,7 +14,7 @@ FIXED[PIP_HOME] = 1;
 /**
  * @param {import('../../contracts.js').ParkState} state
  * @param {import('../../contracts.js').World} world
- * @param {number} [lifted] the number of a ride or thing that is picked up, and so is not there
+ * @param {number} [lifted] the number of a ride, thing or train that is picked up, and so is not there
  */
 export function gridOf(state, world, lifted) {
   const open = AREAS.map((area) => state.open.includes(area.name));
@@ -27,6 +28,13 @@ export function gridOf(state, world, lifted) {
   for (const thing of liveThings(state)) {
     if (thing.id !== lifted) for (const tile of thingTiles(thing.kind, thing.tile)) used[tile] = 1;
   }
+  // Nothing stands on the rails of a train or its platforms. A path may cross where the rails are straight.
+  const rail = new Uint8Array(TILES);
+  for (const train of liveTrains(state)) {
+    if (train.id === lifted) continue;
+    for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) used[tile] = 1;
+    for (const [tile, axis] of crossingPlaces(train)) rail[tile] = axis;
+  }
   for (let tile = 0; tile < TILES; tile++) if (world.road[tile] && open[world.area[tile]]) path[tile] = 1;
   for (const [tile, stay] of state.paths) if (stay.until === undefined) path[tile] = 1;
 
@@ -38,11 +46,18 @@ export function gridOf(state, world, lifted) {
   const bare = (tile) => !closed(tile) && !FIXED[tile] && !used[tile] && !world.road[tile];
   return {
     path,
+    /** Where a path may cross rails: 1 when they run along x there, 2 along y. */
+    rail,
     closed,
     /** Grass that something can stand on. */
     free: (tile) => bare(tile) && !path[tile],
     /** A path is there, or can be laid. */
-    walk: (tile) => tile >= 0 && (path[tile] === 1 || bare(tile)),
+    walk: (tile) => tile >= 0 && (path[tile] === 1 || bare(tile) || (rail[tile] > 0 && !closed(tile))),
+    /** A path may go from one tile to the next: over rails only straight across. */
+    pass(a, b) {
+      const along = Math.abs(a - b) === 1 ? 1 : 2;
+      return rail[a] !== along && rail[b] !== along;
+    },
     /** @returns {Uint8Array} the path tiles that lead to the gate of the park */
     network() {
       const net = new Uint8Array(TILES);

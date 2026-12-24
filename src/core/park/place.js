@@ -18,7 +18,8 @@ OFFSETS.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]));
  */
 export function rideAt(grid, net, kind, x, y, low = []) {
   const { lot, row, gate, out } = rideTiles(kind, x, y);
-  if (y + RIDES[kind].h >= N || !lot.every(grid.free) || !row.every(grid.walk)) return null;
+  // The row is a path along the ride, and a gate is never on rails.
+  if (y + RIDES[kind].h >= N || !lot.every(grid.free) || !row.every((tile) => grid.walk(tile) && !grid.rail[tile])) return null;
   const inside = new Set(lot);
   if (!low.every((tile) => inside.has(tile) || grid.free(tile))) return null;
   const barred = new Set([...lot, ...low]);
@@ -47,7 +48,7 @@ export function rideNear(grid, net, kind, px, py) {
 function stallAt(grid, net, tile) {
   const front = tile + N;
   if (!grid.free(tile) || !grid.free(front)) return null;
-  const around = beside(front).filter((next) => next !== tile);
+  const around = beside(front).filter((next) => next !== tile && !grid.rail[next]);
   const joined = around.find((next) => net[next]);
   if (joined !== undefined) return { tile, front, gate: joined, ways: [] };
   const way = wayTo(grid, net, around, new Set([tile, front]));

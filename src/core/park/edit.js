@@ -14,7 +14,7 @@ const done = (more = {}) => ({ ok: /** @type {const} */ (true), made: /** @type 
 
 /** The ride or thing with this number that is there now, and the list that it is in. */
 function find(draft, id) {
-  for (const list of [draft.rides, draft.things]) {
+  for (const list of [draft.rides, draft.things, draft.trains ?? []]) {
     const i = list.findIndex((stay) => stay.id === id && stay.until === undefined);
     if (i >= 0) return { list, i, stay: list[i] };
   }
@@ -49,7 +49,8 @@ function coasterNear(grid, net, ride, px, py) {
 
 export function move({ draft, world }, { id, x, y }, at) {
   const found = find(draft, id);
-  if (!found || RIDES[found.stay.kind]?.giant) return no('no-room');
+  // A train is not picked up: its rails are drawn anew.
+  if (!found || found.list === draft.trains || RIDES[found.stay.kind]?.giant) return no('no-room');
   const { list, i, stay } = found;
   const isRide = list === draft.rides;
   const grid = gridOf(draft, world, id);
@@ -81,21 +82,41 @@ export function remove({ draft }, { id }, at) {
   const { list, i, stay } = found;
   if (stay.opens >= at) list.splice(i, 1);
   else list[i] = { ...stay, until: at };
+  if (draft.trains && !draft.trains.length) delete draft.trains;
   if (list === draft.rides && draft.island === 'home' && !RIDES[stay.kind]?.once) draft.cart += 1;
   balance(draft, at);
   return done();
+}
+
+/** At most so many tiles of a path follow each other in the direction of the rails under them. */
+const ACROSS = 3;
+
+function runOnRails(grid, tile) {
+  const axis = grid.rail[tile];
+  if (!axis) return 0;
+  const step = axis === 1 ? 1 : N;
+  let n = 1;
+  for (const way of [-step, step]) {
+    for (let k = 1; k <= ACROSS && grid.rail[tile + way * k] === axis && grid.path[tile + way * k]; k++) n++;
+  }
+  return n;
 }
 
 /** A line that a finger drew. What does not touch the paths grows the last bit by itself. */
 export function path({ draft, world }, { tiles }, at) {
   const grid = gridOf(draft, world);
   const wanted = [...new Set(tiles)].filter((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILES);
-  const fresh = wanted.filter((tile) => !grid.path[tile] && grid.walk(tile));
+  let fresh = wanted.filter((tile) => !grid.path[tile] && grid.walk(tile));
   if (!fresh.length) {
     if (wanted.some((tile) => grid.path[tile])) return done({ same: true });
     return no(grid.closed(wanted[0] ?? -1) ?? 'no-room');
   }
   for (const tile of fresh) grid.path[tile] = 1;
+  // A path is run across the rails, not along them.
+  const along = fresh.filter((tile) => runOnRails(grid, tile) > ACROSS);
+  for (const tile of along) grid.path[tile] = 0;
+  if (along.length) fresh = fresh.filter((tile) => grid.path[tile]);
+  if (!fresh.length) return no('no-room');
   const net = grid.network();
   const grown = [];
   const lost = new Set(fresh.filter((tile) => !net[tile]));
@@ -165,6 +186,7 @@ export function theme({ draft, world }, { id, area, theme: name }) {
   }
   if (area !== undefined && !AREAS.some((other) => other.name === area)) return no('no-room');
   const under = (stay) => stay.theme !== undefined && (area === undefined || areaOf(world, stay) === area);
+  if (draft.trains && area === undefined) draft.trains = draft.trains.map((stay) => (under(stay) ? undressed(stay) : stay));
   draft.rides = draft.rides.map((stay) => (under(stay) ? undressed(stay) : stay));
   draft.things = draft.things.map((stay) => (under(stay) ? undressed(stay) : stay));
   const themes = area === undefined ? {} : { ...draft.themes };

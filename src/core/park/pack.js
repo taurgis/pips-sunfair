@@ -6,8 +6,10 @@
 import { AREAS, RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N, TILES } from '../../shared/iso.js';
 import { stayOf } from './paths.js';
+import { worldOf } from '../world/index.js';
 import { from, packRecord, readRecord, tickFrom } from './record.js';
 import { beside, block, isLive, rideTiles, thingTiles } from './stays.js';
+import { packTrains, readTrains } from './train-save.js';
 
 /** @typedef {import('../../contracts.js').ParkState} ParkState */
 
@@ -77,7 +79,8 @@ export function packPark(state) {
     } else if (name === 'kind') data.w = value;
     else data[name] = value;
   }
-  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths) });
+  const trains = state.trains?.length ? { L: packTrains(state.trains) } : {};
+  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths), ...trains });
 }
 
 const whole = (n, least, most) => Number.isInteger(n) && n >= least && n <= most;
@@ -155,7 +158,7 @@ function readList(state, text, isRide, dictionary, used) {
  */
 export function readPark(text) {
   try {
-    const { v, K: dictionary, R: rides, T: things, P: paths, ...rest } = JSON.parse(text);
+    const { v, K: dictionary, R: rides, T: things, P: paths, L: trains, ...rest } = JSON.parse(text);
     must(v === 1 && names(dictionary) && typeof rides === 'string' && typeof things === 'string' && typeof paths === 'string');
     const state = /** @type {any} */ ({ rides: [], things: [], paths: readPaths(paths), kept: [] });
     for (const [key, value] of Object.entries(rest)) {
@@ -177,6 +180,7 @@ export function readPark(text) {
     const used = new Set();
     readList(state, rides, true, dictionary, used);
     readList(state, things, false, dictionary, used);
+    readTrains(state, trains, worldOf(state.island).ground);
     if (!state.kept.length) delete state.kept;
     return state;
   } catch {

@@ -13,7 +13,7 @@ const FAR = 14;
  */
 export function wayTo(grid, net, starts, barred) {
   const ok = (tile) => !barred.has(tile) && grid.walk(tile);
-  const joins = (tile) => net[tile] === 1 || beside(tile).some((next) => net[next] === 1 && !barred.has(next));
+  const joins = (tile) => net[tile] === 1 || beside(tile).some((next) => net[next] === 1 && !barred.has(next) && grid.pass(tile, next));
   const from = new Map();
   let line = starts.filter(ok);
   for (const tile of line) from.set(tile, -1);
@@ -27,7 +27,7 @@ export function wayTo(grid, net, starts, barred) {
     const next = [];
     for (const tile of line) {
       for (const to of beside(tile)) {
-        if (!from.has(to) && ok(to)) {
+        if (!from.has(to) && ok(to) && grid.pass(tile, to)) {
           from.set(to, tile);
           next.push(to);
         }
