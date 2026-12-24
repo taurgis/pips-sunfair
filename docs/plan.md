@@ -472,7 +472,7 @@ What looks east stands mirrored in the ride too ([turning.md](turning.md) sectio
 2. **The rules:** two ways to look, the place that finds the path (section 3 of turning.md, also the tree that hides a counter), `grew`, and the save with a list of its own for what looks east.
 3. **The day:** the yard and the stall in both ways, and the ground that is free only when the last one is out.
 4. **The picture:** mirrored with its own light, for still pictures, live parts, riders, friends, shadows, ghost, lamps, noises, and hats and strings of a theme. Hats on riders of a ride that looks east are not done in the prototype. Look at the numbers of the swans and the dial of the Sun Clock.
-5. **The fingers:** choose, three buttons, carry what is chosen, `R`, the sun that hastens (`building-pick.js`, and `building.js` in smaller files). Words in Dutch and English. The hand of the coach (`coach-gestures.js`) and Pip's words about moving go along with it.
+5. **The fingers:** choose, three buttons, carry what is chosen, `R`, the sun that hastens (`building-pick.js`, and `building.js` in smaller files). **New since the prototype,** all in section 1 and 3 of turning.md: the buttons that stay with the thing, Take away that stands apart, Undo that lights up, the row that closes on a phone, and Turn that shifts two tiles at most. Words in Dutch and English. The hand of the coach (`coach-gestures.js`) and Pip's words about moving go along with it.
 6. The tests in `tests/app/building.test.js` that described picking up with one tap and the bin after a long press say the new way in the prototype, and check no less. The browser tests still have to follow.
 **Done when.**
 - 10,000 asks and undos in both ways: `can` and `ask` agree, no overlap, Undo exact. Turning twice brings everything back, tile for tile, also the path.
@@ -480,7 +480,7 @@ What looks east stands mirrored in the ride too ([turning.md](turning.md) sectio
 - `npm run clip`, all parts, with half of the moves made on the spot: all zeros. Nobody stands in the yard of something that has gone for more than 150 ticks, in 200 parks.
 - 2,000 fingers up to 24 px off their aim: what was lit is what came, also its way. In 40 parks each stall within three tiles of a path has its path straight ahead or beside its front, and none grows a path of more than one tile there.
 - Every ride and stall in both ways, by day, at dusk, in the evening, under snow and in each theme, looked at beside each other: the light comes from the same side, nothing is inside out. No more drawings than before, `can` under 4 ms.
-- By touch, mouse and keyboard at 375x667 and 1024x768: choose, turn, carry, move, take away, undo, for a stall, a ride in use and a tree. The buttons cover neither Undo nor the strip. In grey, and in calm motion.
+- By touch, mouse and keyboard at 375x667 and 1024x768: choose, turn, carry, move, take away, undo, for a stall, a ride in use and a tree. The buttons cover neither Undo nor the strip, and are never more than 24 px from what is chosen: measured for every kind at 30 places on the screen, also in its corners. In grey, and in calm motion.
 - **To show:** a film of a stall that is carried past two paths and turns by itself, and one of a full carousel that is turned.
 
 ### D2 The first week

@@ -23,8 +23,10 @@ What a child can do with a ride or stall that stands there, and how something ne
 - What was just put down is chosen at once. So Turn is there when it is wanted, without looking for it.
 - A stall is touched from its foot to its roof. The friend behind the counter counts as the stall: small fingers land on the friend.
 - A long press selects as a tap does, and carries when the finger goes on. The bin that asked for a second tap stays for a tile of path only.
-- Flowers, trees and other small things have Move and Take away. A giant has no buttons. A train keeps its bells. A coaster has Move and Take away; its station follows its track.
-- The buttons stay on the screen, at least 64 px high, and clear of the strip, Undo and Pip. When there is no room under the thing they come over it.
+- Flowers, trees, lamps and other small things have Move and Take away: they look the same from every side, so there is nothing to turn. A giant has no buttons. A train keeps its bells. A coaster has Move and Take away; its station follows its track.
+- **The buttons stay with the thing,** at most 24 px from its edge or its roof: under it, else pushed sideways along the edge, else beside it, else right above the roof, and over the thing itself before they go far away. On the screen, at least 64 px high, and clear of the strip, Undo, Pip and the buttons at the top right. In the prototype they jump to above the roof at once, which for a carousel is too far.
+- **Take away stands apart** from the other two, with half a button of room between, so that a finger on Move does not land on it. It does not ask again. Undo lights up and gives one hop at that moment, stays lit until the next thing is done, and brings it all back, on the same spot and with its path. In calm motion it lights up without the hop.
+- **On a phone the row of stalls or rides in the strip closes** when something in the park is chosen with a tap; its tab stays, and one tap opens it. After putting something down the row stays open, because the next one often follows, until Turn, Move or a tap in the park.
 - **Keyboard:** Enter chooses what is under the marker, Enter once more takes it into the hand, Delete takes away what is chosen, and `R` turns: what is chosen, and also what is in the hand.
 
 **When somebody is on it.** What was, stays: they finish their round, and nobody is put off. So that the child is not left waiting, **the sun hastens to the moment at which the last one is out**, in about a second and a half, and then goes on as before. With the sun standing still it stands still again there. The same holds for Move. A thing that nobody used yet turns at once.
@@ -53,6 +55,8 @@ For every place near the finger the park counts, in tiles, and takes the lowest:
 
 - So near a path it comes against the path and looks at it. Far from any path it comes under the finger, and the path grows.
 - **When the child chose the way with Turn, that way is kept** in that move, also when the path lies elsewhere.
+- **What stands in the way.** What grows wild makes way, as it does now. What a child put down, a path, rails and a low track never do: a place on them does not count, so it takes the other way to look, or the next place near the finger.
+- **Turn, with no room for it there:** it shifts, by two tiles at most. When there is no such place either it stays as it was, sways once, and what is in the way lights up; Pip says that there is no room. In the prototype it can shift five tiles, which looks like a leap.
 - `can` and `ask` give the same answer, always. What is lit is what comes.
 - Straight in front of the place where people stand at a stall there has to be path or grass, and nothing is put there later. Else two people stand closer than a body.
 - **A path that grew by itself goes with what it grew for** (`grew`), as long as nothing else needs it: at once when nobody can have walked on it yet, else on the next morning. What a child drew stays. Taking it away while somebody is still in the yard left them standing there until the evening.
