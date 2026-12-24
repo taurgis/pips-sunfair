@@ -40,6 +40,8 @@ export function createRide(sim, ride, spec, index) {
     /** How many are in a seat, and the tick from which the yard of a ride that goes would be empty without them. */
     aboard: 0,
     emptyAt: Infinity,
+    /** The latest tick at which a rider was out. They do not set off in the order in which they are out. */
+    outAt: 0,
     goal: goalOf([yard.gate]),
   };
   const first = Math.ceil(Math.max(1, ride.opens) / run.cycle) * run.cycle;
@@ -75,6 +77,7 @@ function round(sim, run, t) {
       v.place = exitPlace(run, () => near === null || gone.has(near), (off) => {
         gone.add(seat);
         run.aboard--;
+        run.outAt = Math.max(run.outAt, off);
         settle(run, off);
       });
       sim.think(v, now);
@@ -84,7 +87,7 @@ function round(sim, run, t) {
 
 /** A ride that goes is out of the way once its line has left and nobody is in a seat: who could not get off counts. */
 function settle(run, t) {
-  if (run.emptyAt < Infinity && !run.aboard) run.clearAt = Math.max(run.emptyAt, t);
+  if (run.emptyAt < Infinity && !run.aboard) run.clearAt = Math.max(run.emptyAt, run.outAt, t);
 }
 
 /** Where somebody stands who got off; `may` holds them back, `left` tells that they set off. */

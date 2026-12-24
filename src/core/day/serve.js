@@ -20,6 +20,7 @@ export function createStallRun(sim, thing, spec, index) {
   run.freeAt = run.spots.map(() => -1);
   run.after = [];
   run.clearAt = Infinity;
+  run.outAt = 0;
   run.shut = Boolean(thing.shut);
   if (!spec.friend) run.friendIn = run.opens;
   else if (!run.shut) sim.push(run.opens, FRIENDS, index, (t) => friendComes(sim, run, t));
@@ -65,7 +66,9 @@ function friendComes(sim, run, t) {
 
 /** Who is in front of a stall that has gone, or on the way to it: when the last one has left, the ground is free. */
 function emptied(run, t) {
-  if (run.gone && !run.keeper && run.holders.every((v) => !v)) run.clearAt = t;
+  /* Who was handled last is not who is out last: one turns back while another still steps away. */
+  run.outAt = Math.max(run.outAt, t);
+  if (run.gone && !run.keeper && run.holders.every((v) => !v)) run.clearAt = run.outAt;
 }
 
 /** The stall goes: the friend walks home as soon as the way down is free. */
@@ -115,6 +118,8 @@ export function stallGoal(sim, run, why, need) {
       const i = spot;
       const span = [arrival, arrival + k];
       run.holders[i] = v;
+      /* Who finds no other way takes the place back, also at a stall that has gone: it is not free after all. */
+      run.clearAt = Infinity;
       run.move(...span);
       return () => {
         run.holders[i] = null;
@@ -151,7 +156,7 @@ export function stallGoal(sim, run, why, need) {
 
 export function createBenchRun(sim, thing, index) {
   const run = createBench(thing);
-  Object.assign(run, { id: thing.id, index, until: run.until ?? T, after: [], clearAt: Infinity, tile: thing.tile });
+  Object.assign(run, { id: thing.id, index, until: run.until ?? T, after: [], clearAt: Infinity, outAt: 0, tile: thing.tile });
   run.gate = thing.gate ?? thing.tile + N;
   run.seats.forEach((seat) => {
     seat.holder = null;
@@ -162,12 +167,13 @@ export function createBenchRun(sim, thing, index) {
 
 export function closeBench(sim, run, t) {
   run.gone = true;
-  if (run.seats.every((seat) => !seat.holder)) run.clearAt = t;
+  if (run.seats.every((seat) => !seat.holder)) run.clearAt = Math.max(run.outAt, t);
 }
 
 const vacate = (run, spot, t) => {
   spot.holder = null;
-  if (run.gone && run.seats.every((seat) => !seat.holder)) run.clearAt = t;
+  run.outAt = Math.max(run.outAt, t);
+  if (run.gone && run.seats.every((seat) => !seat.holder)) run.clearAt = run.outAt;
 };
 
 export function benchGoal(sim, run, seat) {
@@ -181,6 +187,7 @@ export function benchGoal(sim, run, seat) {
     suits: (arrival) => !spot.holder && spot.freeAt < arrival,
     commit(v) {
       spot.holder = v;
+      run.clearAt = Infinity;
       return () => vacate(run, spot, sim.now);
     },
     arrive(v, t) {
