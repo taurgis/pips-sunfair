@@ -26,7 +26,16 @@ const PICKED = 2;
 /** Where Pip stands until PP gives him a life: beside the avenue. */
 const PIP = [29.6, 60.2];
 
-/** The middle of what is on a canvas, at another size, as a picture file. */
+/** The bytes of a `data:` address as a file. */
+function fileOf(address) {
+  const bytes = Uint8Array.from(atob(address.slice(address.indexOf(',') + 1)), (byte) => byte.charCodeAt(0));
+  return new Blob([bytes], { type: 'image/png' });
+}
+
+/**
+ * The middle of what is on a canvas, at another size, as a picture file. Made at once: `toBlob` waits for a quiet
+ * moment, on a slow device more than a second, and a game that is closed meanwhile has no picture.
+ */
 function snapshot(from, width, height) {
   const to = document.createElement('canvas');
   to.width = width || from.width;
@@ -34,7 +43,7 @@ function snapshot(from, width, height) {
   const scale = Math.max(to.width / from.width, to.height / from.height);
   const [w, h] = [to.width / scale, to.height / scale];
   to.getContext('2d')?.drawImage(from, (from.width - w) / 2, (from.height - h) / 2, w, h, 0, 0, to.width, to.height);
-  return /** @type {Promise<Blob>} */ (new Promise((resolve) => to.toBlob((blob) => resolve(blob ?? new Blob()), 'image/png')));
+  return Promise.resolve(fileOf(to.toDataURL('image/png')));
 }
 
 /**
