@@ -37,14 +37,12 @@ his lines in Dutch and English, the one balloon of day one, the buttons that com
 - No child, no real phone and no real iPad. WebKit was not run.
 - Nothing was heard: the read-aloud voice and the sounds.
 - Days 2 to 7 by tests of what comes when, not walked through by eye. The line for the themes on day 7 was not seen.
-- In 50 parks the first balloon hangs a median 23 seconds after the third ride, at worst 54 seconds.
-- After the stall is put down, the rabbit first finishes what it had set out to do: a median two minutes pass before it eats.
-  Asked of DY.
+- In 50 parks the first balloon hangs about eight seconds after the third ride, and the rabbit eats about half a minute after
+  the stall is put down. Measured by program, with its sun; whether a child waits that long is for the child test.
 - Day 8 was walked through once at 1024x768 with a finger along the hand's round, not on a phone.
 
 ## Needed elsewhere
 
-- **DY:** on day one a hungry one should go to a stall that has just appeared as its very next thing.
 - **U1:** `say.js` could take a picture with a line, so that the coach need not paint it back after the bubble is drawn anew.
 - **D1:** `tests/e2e/first-day.e2e.mjs` moves to you with `tests/e2e/`. It steps the clock by hand and draws nothing.
 

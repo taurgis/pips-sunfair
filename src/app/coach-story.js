@@ -12,6 +12,8 @@ import { foodStands, rides } from './coach-lessons.js';
 
 /** The balloon waits for all three rides, or this long after the first, in seconds. */
 const PATIENCE = 60;
+/** After the third ride stands, so long there is only the park to look at. */
+const SETTLE = 8;
 /** After the animal left the counter, Pip still says it for so many ticks. */
 const LATE = 60;
 /** So long before the counter the view comes closer again, and so long it stays after, in ticks. */
@@ -48,6 +50,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   let fed = false;
   let helped = 0;
   let since = 0;
+  /** The seconds that all three rides have stood. */
+  let full = 0;
 
   /** The animal of the story, where it is now. */
   const animal = () => first.balloon();
@@ -164,10 +168,12 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       fed = false;
       helped = 0;
       since = 0;
+      full = 0;
     },
     /** @param {number} dt seconds */
     step(dt) {
       if (rides(desk).length) since += dt;
+      if (desk.park.state.cart === 0) full += dt;
       watch(dt);
       if (fed || (learnt('balloon') && !first.shown)) return;
       first.step();
@@ -179,7 +185,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
           mark('balloon');
           mark('stall');
           fed = true;
-        } else if (desk.t >= first.pick.tick && rides(desk).length && (desk.park.state.cart === 0 || since >= PATIENCE) && !first.searching) {
+        } else if (desk.t >= first.pick.tick && rides(desk).length && (desk.park.state.cart === 0 ? full >= SETTLE : since >= PATIENCE)
+          && !first.searching) {
           first.show();
         }
       } else if (foodStands(desk)) eats();
