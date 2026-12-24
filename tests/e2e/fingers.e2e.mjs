@@ -24,7 +24,8 @@ function save() {
   state.known.push('coaster');
   const park = createPark(state);
   assert.ok(park.ask({ do: 'ride', kind: 'carousel', x: 40, y: 44 }, 0).ok);
-  return exportSave(sanitize({ locale: 'en', islands: [{ park: packPark(park.state) }] }));
+  // The lightest picture: a browser without a graphics chip draws the park slowly, and fingers are what is tested.
+  return exportSave(sanitize({ locale: 'en', quality: 'low', islands: [{ park: packPark(park.state) }] }));
 }
 
 async function fingers(context, page) {
@@ -119,7 +120,7 @@ async function play({ width, height, port }, run) {
 for (const size of SIZES) {
   const name = `${size.width}x${size.height}`;
 
-  test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 120_000 }, async () => {
+  test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 300_000 }, async () => {
     await play(size, async ({ page, standing, until, tab, at, touch }) => {
       const spot = at(0.24, 0.52);
       const line = [at(0.14, 0.5), at(0.4, 0.68)];
@@ -188,7 +189,7 @@ for (const size of SIZES) {
     });
   });
 
-  test(`picking up, throwing away and zooming at ${name}`, { timeout: 120_000 }, async () => {
+  test(`picking up, throwing away and zooming at ${name}`, { timeout: 300_000 }, async () => {
     await play(size, async ({ page, saved, standing, count, tab, at, touch }) => {
       await tab('rides');
       await page.tap('[data-key="item-carousel"]');
