@@ -8,6 +8,7 @@ Code to read, not to import. Nothing here reaches the game; lint, types and dead
 | [`behaviour/`](behaviour/README.md) | A day with real lines, stalls, rules for choosing, friends and families. Passes its checks, and leads over `day/` | DY, BH, GU |
 | [`day/`](day/README.md) | The first day in order of time. Small and easy to read. Passes its check | DY |
 | [`themes/`](themes/README.md) | Three feasts on that park, lamps with a halo, and fireworks | GL, WE, TH1, TH2 |
+| [`shows/`](shows/README.md) | The Sun Clock, the Moonflower and a ship in a bottle: rides that look at the hour | SC, MF, RS |
 | [`live/`](live/README.md) | Rides that move live from their shapes, in the same pixels as the pictures | GL, M0, PK, RA |
 | [`music/`](music/README.md) | Eight tunes in which each kind of ride has its own voice, with their tests | MU |
 

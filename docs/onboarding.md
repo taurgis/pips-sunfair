@@ -40,6 +40,7 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | 7 | **Themes:** the button "Feest" ([themes.md](themes.md)) | The button wiggles once. Pip wears a hat. On the free island it was there from the start |
 | 8 | Nothing new | A day to play |
 
+- **Two gifts,** one of a kind: the [Sun Clock](rides/sun-clock.md) on the morning of day 3, the [Moonflower](rides/moonflower.md) on the first morning after the clouds over the flower garden have gone, from day 4 on. Never two on one morning. They stand in front in the strip with a bow, and cost no place on the cart. **A gift is no lesson:** no hand, no balloon, nothing asked, so it may come on a day with something new. It waits as long as the child likes.
 - **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the strip, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
 - The rules of the day know it too (`needsOn(day)`): on day one nobody is thirsty.
 - The other two guests come once the park has what their first wish needs, at least two days after each other.
@@ -65,6 +66,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | The train leaves | Rijd je mee? · *Are you coming along?* |
 | The cloud goes | Sst, daar wordt iemand wakker. · *Shh, somebody is waking up.* |
 | Day 3 | Van rijden krijg je dorst. · *Riding makes you thirsty.* |
+| A gift | Kijk eens, een cadeau! · *Look, a present!* |
 | Day 4 | Mijn vuilbak lust papier! · *My bin likes paper!* |
 | Day 5, evening | Wat voor dag wordt het morgen? · *What will tomorrow be like?* |
 | Day 5, warm · rain | In de schaduw is het koel. · Straks regent het. Waar kunnen ze schuilen? · *It's cool in the shade. · Rain is coming. Where can they shelter?* |

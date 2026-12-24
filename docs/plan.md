@@ -27,6 +27,7 @@ flowchart LR
   PK & FI & U1 --> ON[ON First days, Pip's words]
   V1 --> V2[V2 Four more animals] & PP[PP Pip]
   R1 --> R[R2-R6 Rides] & CR & EL[EL Elephant]
+  R1 & V1 --> SC[SC Sun Clock] & MF[MF Moonflower]
   A2[A2 Sound] & H1 & S1 & ON & R1 & T1 & V1 & PP & LA --> D1[D1 Day one online]
   D1 --> Test{{Child test}}
   DY --> BH[BH Behaviour]
@@ -36,7 +37,8 @@ flowchart LR
   GL & LA & T2 & R1 & T1 & PK --> TH1[TH1 Themes, Christmas] --> TH2[TH2 Two more themes]
   TH1 & RA & MU --> TH3[TH3 Themes in the ride]
   D1 --> SE[SE Small secrets]
-  FO & FR & GU & RA & R & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
+  RA & SC & MF --> RS[RS Along from a seat] --> TH3
+  FO & FR & GU & RA & R & SC & MF & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
   D2 & BR & TH3 --> PC[PC Version 1 checked]
 ```
 
@@ -55,6 +57,7 @@ A package can start when what it needs is done, or has made the push that is nam
 | | WE | The first pushes of GL and PK |
 | | R2, R3, R4, R5, R6 | R1's first push |
 | | EL | R1's first push |
+| | SC, MF | R1's and V1's first push |
 | | V2, PP | V1, and the owner's yes to its film |
 | **First look** | The coordinator and the owner see it move | PK's first push |
 | 5 | ON | U1, FI, PK's first push |
@@ -65,8 +68,9 @@ A package can start when what it needs is done, or has made the push that is nam
 | | FO, FR, GU, BR, SE | D1. FR also H1, GU also BH |
 | | TH2 | TH1 |
 | | RA | CR, PK, V1 |
-| 8 | TH3 | TH1, RA, MU |
-| | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SE, T2, TH2, V2 |
+| 8 | RS | RA, SC, MF |
+| | TH3 | TH1, RA, MU, RS |
+| | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, SE, T2, TH2, V2 |
 | 9 | PC | D2, BR, TH3 |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
@@ -90,7 +94,8 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU, `passers.js` to SE |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
 | `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour |
-| `src/render/along/` | RA, then TH3 |
+| `src/render/along/` | RA, RS, then TH3 |
+| `src/core/park/` | BD, then SC for gifts only |
 | `src/audio/` | A2, MU, then TH3 |
 | `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
 | Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
@@ -101,9 +106,9 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, CR, PK, RA, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, CR, PK, RA, RS, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
-**Every ride package** (R1 to R6, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
+**Every ride package** (R1 to R6, SC, MF, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
 ## 2. Foundation (wave 1 and 2)
 
@@ -308,6 +313,24 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 
 **Done when,** for each: as R1, with its own sheet, the test for smooth movement, a film, and at most 1 MB of pictures, 1.5 for R5 and R6.
 
+### SC The Sun Clock, and gifts
+**Goal.** The ride that belongs to this game: turn the sun, and the animals of the hours run out and back in.
+**Needs.** R1's and V1's first push. **Files.** As R1, for `sun-clock`, and `art/models/rides/hours/` with a file for each few animals. **For gifts:** the lines about `once` in `src/core/park/`, `src/app/building-find.js` and `src/ui/play/dock.js`, with their tests.
+**Read.** [rides/sun-clock.md](rides/sun-clock.md), [`reference/shows/`](reference/shows/README.md), [onboarding.md](onboarding.md) section 3.
+**Build.**
+1. **First push, gifts:** a ride with `once` comes into `known` on its own morning (a small list: Sun Clock day 3; Moonflower the first morning after the garden opened, from day 4 on; never two on one morning), not with its area. It costs nothing on the cart and gives nothing back to it. In the strip it stands in front with a bow, without the number of the cart, also when the cart is empty, and is gone while it stands in the park. It brings two friends as every ride does. A park saved before this gets its gifts on the next morning. On the free island both are there from the start.
+2. The clock by its sheet: tree and house as a picture; cabins, ropes, pendulum, hand, bird, doors and animals live. Everything but the cabins follows the tick of the day, with or without riders.
+3. Thirteen animals, each moving as the real one does: look them up. Simple shapes, about 250 triangles each at the middle size. Only one is there at a time.
+4. The chime: six notes of the meadow's tune, then the little bird; silent while the sun is dragged.
+**Done when.** As R2 to R6, with its own sheet, and: a film of the thirteen hours, forward and back; the thirteen beside each other in grey, each known without its name. Roof and cabins inside the lot at every height. For gifts: 1,000 random days with asks, undos, moving, removing and saving; never two of a kind, the cart never wrong.
+
+### MF The Moonflower
+**Goal.** The evening of the park gets a middle.
+**Needs.** R1's and V1's first push. For the last part GL's live rides. **Files.** As R1, for `moonflower`, and `art/models/rides/moth.js`.
+**Read.** [rides/moonflower.md](rides/moonflower.md), [`reference/shows/`](reference/shows/README.md), architecture.md section 4, "What moves on a ride".
+**Build.** By its sheet: cup and bridge as a picture; disc, leaves, heart, petals and moth live. **First the petals, shown to the coordinator before the rest:** three or four stiff pieces each, joined with `joins`, from bud to open. Stiff pieces cannot follow every bend of the sketch, so look at the closed bud and at the first crack from all sides. By day a calm turn with the moth asleep under the bridge. In the evening the whole show. Her light by a row of paint and `glows`. Fireflies as `sparks`. How a hawkmoth hovers and how its wings beat: look it up.
+**Done when.** As R2 to R6, with its own sheet, but with 14,500 triangles close by, 6,000 at normal zoom, 800 far out. No hole in the bud, no petal through a petal, a visitor or the lot's edge, at 60 moments a second of a whole round, measured on the shapes. The light never grows by more than 20% in a third of a second. `npm run days` on 50 parks with the flower: how many of the 18 seats are taken in the evening round. If it is under nine in more than one park in five, tell BH: visitors may like her more from tick 1000 on. A film of an evening round, and one of the day.
+
 ### CR The coaster on the screen
 **Needs.** CO, the first pushes of R1 and PK. **Files.** `src/render/track/`, `src/render/rides/coaster.js`, `art/models/rides/{station,car}.js`, their pictures, facts, name and noise.
 **Read.** [rides/coaster.md](rides/coaster.md), design.md section 7.
@@ -359,6 +382,13 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Build.** The ride of the sketch in small files, from the shapes of AR. Where the eyes are is one function of the tick that the track gives, so that later another seat than that of a coaster can give it. The way to fewer drawings is in research/pictures.md: plants and stalls joined, visitors of one distance in one drawing, shadows near by only. Everything is prepared while the train is followed, spread over frames, so that getting on has no slow one. Everything that moves in the park moves here too, the giants as well. **Pip in the front car is alive,** as in pip-in-the-car.md. Going uphill his head may not fill the view. **The car leans with the track; the horizon stays level.** Giants keep their round shape at the change. Evening, lamps, rain, fireworks. Looking round. Sound with the speed. Getting off at any moment. Calm: seven views with a veil.
 **Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride, Pip's raised paws included. No step over 50 ms at six times slower on getting on. At most 60 drawings and 45,000 triangles in the middle, with shadows. Pip covers at most a quarter of the picture at any moment, on those 100 tracks. The giants at the change, from close by, beside the pixel park. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
 
+### RS Riding along from a seat
+**Goal.** Sitting in the Moonflower while she opens, and in a pine cone when the animal of the hour walks past.
+**Needs.** RA, SC, MF. **Files.** In turn `src/render/along/`, `src/app/along.js`; `src/render/along/veins.js`.
+**Read.** Both sheets, "Riding along"; RA's report.
+**Build.** The eyes follow `carry` of the ride instead of a track, next to a real visitor who has that seat. Getting on waits for the next round, or asks the sun to go there. The bud from the inside: deep purple above, warm below, veins of light that climb the petals (about 3,000 triangles, only while it is shut), fireflies between the faces, then the sky through the first crack. **The disc leans, the horizon stays level.** Built for any ride with `carry`, so that wheel and boat can follow when children ask for it.
+**Done when.** RA's budgets and its test at the change, for both rides. The picture turns at most 45 degrees a second: disc and leaf turn together, so measure the sum. The eyes never in or behind a petal, a rope or a neighbour. The moth passes over the head and never through the picture. The round cross is there all the time, and brings the child back within a second to the same moment. Calm: views with a veil. A film of each.
+
 ### FR The free island
 **Needs.** D1, H1. **Files.** `src/app/islands.js`, its part of H1's screen.
 **Build.** A second island for each park, without cart, bench or clouds; balloons off until they are turned on; changing between the two. **Done when.** Forty rides, 400 things and 420 visitors stay in every budget. Neither island ever changes the other.
@@ -390,7 +420,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Done when.** As TH1, for each. In grey the three are told apart by shape. Three themes at once in one park stay in the budget of memory. The list of what somebody who celebrates Chinese New Year should look at is in the report.
 
 ### TH3 Themes in the ride, and their voices
-**Needs.** TH1, RA, MU. **Files.** In turn `src/render/along/` and `src/audio/`.
+**Needs.** TH1, RA, MU, RS. **Files.** In turn `src/render/along/` and `src/audio/`.
 **Build.** The colour rows on the shapes of the ride; strings and pieces joined for each block; hats; falling snow, blossom and leaves; Pip in the front car dressed too. The tunes of the park with other voices, by themes.md section 7: no existing carol, nothing that makes a joke of somebody's music.
 **Done when.** The two pictures at the change differ by at most 12 of 255 in each theme. `ride-room` finds nothing on 100 tracks in dressed parks. RA's limit of drawings with at most five more. Films with sound of each theme.
 
@@ -399,9 +429,9 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Build.** Three to five icons for the owner to choose from, with Pip, on a ground that no other Pip game has (taken: `#173f45 #8fd0c2 #353c82 #1d6f91 #c6e9fb #ffc53d`). The name in the letters of the series with something of its own. The tool from Burrow. **Done when.** The owner chose. Readable at 40 px and in grey. Everything made by one command.
 
 ### D2 The first week
-**Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, T2, V2. **Files.** The shared files.
-**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Everything of the child test of D1 that is agreed.
-**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
+**Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, T2, V2. **Files.** The shared files.
+**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Everything of the child test of D1 that is agreed.
+**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
 
 ### PC Version 1 checked
 **Needs.** D2, BR. **Files.** Everything, with small repairs.
@@ -420,6 +450,7 @@ The packages are written when version 1 has been played, with what it taught. **
 | **TO:** a tour from photos. **HI:** hide and seek with the sun. Small ones (sections 6 and 7) | |
 | AB and AF: land, green and light of beach and forest, stalls in their own style | AK and AS: rocks and mountain on fixed terraces. **First a package for the terraces:** ground, shadow, walking, tapping |
 | Six rides, one package each: swing boat, octopus mill, water slide, frog tower, turtle mill, climbing net. [Their sheets](rides/README.md) are there; water slide and climbing net still need the owner's yes | Six rides, one package each, all proposals that need the owner's yes: mine train, balloons, chair swing, sledge run, bob carousel, chairlift. [Their sheets](rides/README.md) are there |
+| **One of a kind,** each a gift with its area, as SC and MF: a ship in a bottle where the sea climbs over you (beach; tried out in [`reference/shows/`](reference/shows/README.md)), a house of slippers where a family of mice has a day of its own (forest) | An organ of rocks on which the visitors are the notes (red rocks), a flight with geese through a mountain where it is summer (snow). Lots up to 8 by 9 are there already |
 | Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell. **The turtle first on paper:** as live parts (shell with deck, head, four legs) she needs hardly any pictures |
 | Days: school trip, daredevils, shy mice, hungry bears. Courage. The green face | The cricket with a violin, and a parade |
 | Families who stay together, the lost cuddly toy | Twelve more regular guests |
@@ -452,4 +483,4 @@ The packages are written when version 1 has been played, with what it taught. **
 - **BH is late:** D1 goes with DY's simple rules, which are complete by themselves.
 - **A ride is late:** the ride of the sketch stays in its place. D1 needs only three.
 - **RA is late:** D2 goes without, and "ride along" follows the train from above, as in the sketch.
-- **Everything is late:** leave out, in this order: T2's less common things, three of the six secrets, two of the three guests, the bandstand, R6. The themes are the owner's choice for version 1, so only the owner can move them. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.
+- **Everything is late:** leave out, in this order: T2's less common things, three of the six secrets, two of the three guests, the bandstand, R6, RS. The themes, the Sun Clock and the Moonflower are the owner's choice for version 1, so only the owner can move them. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.
