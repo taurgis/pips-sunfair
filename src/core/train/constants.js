@@ -1,0 +1,40 @@
+/**
+ * @file Numbers of the park train (docs/rides/park-train.md). Lengths in tiles, times in ticks.
+ */
+
+/** Eight directions: 0 to +x, then by eighths of a turn towards +y. */
+export const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+/** A stop: so many straight tiles of rail, of which the first four have the platform beside them. */
+export const HALT = 6;
+export const PLATFORM = 4;
+
+export const ENGINE = 1.5;
+export const CAR = 1.2;
+export const CARS = 3;
+export const LENGTH = ENGINE + CARS * CAR;
+/** Two benches of two in each basket. */
+export const SEATS = CARS * 4;
+
+/** Tiles a tick, at most, and how much faster or slower each tick. */
+export const SPEED = 1.4;
+export const PULL = 0.15;
+/** Ticks that it stands at a stop. */
+export const STOP = 11;
+/** How far the front of the engine stands past the middle of the sixth tile of a stop. */
+export const PAST = 0.4;
+
+/** A crossing is taken so many ticks before the train reaches it and after it has left it. The arms close later. */
+export const BEFORE = 5;
+export const AFTER = 1.6;
+export const ARMS = 3.6;
+
+/** A bend starts so far before the middle of its tile, so that it stays within that tile. */
+export const CORNER = 0.5;
+/** Tiles between two points of the smooth line, about. */
+export const SAMPLE = 0.125;
+
+export const MOST_TRAINS = 3;
+export const FIRST_DAY = 8;
+export const LEAST_STOPS = 2;
+export const MOST_STOPS = 5;
