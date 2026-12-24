@@ -86,7 +86,8 @@
  * is, or else the park, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
  * `since`: the number of the day on which it was put down. Nothing uses it yet, but it cannot be found out afterwards.
  */
-/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number }} Stay */
+/** `kept`: fields of a saved ride or thing that this version does not know, to save again unchanged. */
+/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number, kept?: string[] }} Stay */
 /**
  * The name of a theme, such as a feast. Packages TH1 and TH2 make them (docs/themes.md).
  * A theme is only something to look at: no visitor knows of it. A name that this version does not know is drawn plain and
@@ -95,8 +96,8 @@
 /** @typedef {string} ThemeName */
 /** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
 /** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, track?: TrackData }} Ride */
-/** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. */
-/** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile }} Thing */
+/** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. `shut`: it has no friend to serve in it. */
+/** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile, shut?: true }} Thing */
 
 /**
  * A coaster as it is saved: whole numbers only, so that it is the same on every device. `points`: the
@@ -108,24 +109,26 @@
 /**
  * @typedef {{
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
- *   paths: Map<Tile, { opens: Tick, until?: Tick }>,
+ *   paths: Map<Tile, { opens: Tick, until?: Tick, before?: [Tick, Tick][] }>,
  *   hearts: number, counted: number, cart: number, known: RideKind[], kind: DayKind, wishes: Record<string, number>,
  *   crowd?: Crowd, theme?: ThemeName, themes?: Partial<Record<AreaName, ThemeName>>, kept?: string[],
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
+ * `paths`: `before` holds the earlier stretches of a tile that was path, taken away and laid again on the same day.
  * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
  * `kind`, `crowd`: the weather of this day and who comes, chosen the evening before. They are saved with the park, so a photo of a
  * rainy day comes back in the rain. `kept`: parts of a saved park that this version does not know, to save again unchanged.
  */
 
 /**
- * What a finger can ask for. `at` is the tick the sun shows. `theme`: for one thing (`id`), one area, or without both for the
- * whole park; null takes it off. The largest wins last: for an area or the park it also takes away every choice of a theme
- * under it, and one undo brings all of them back.
+ * What a finger can ask for. `at` is the tick the sun shows. `x`, `y` is the point that the finger means: the park finds the
+ * nearest place where it fits. `from`: the stall whose friend moves over to the new one, when nobody is on the bench.
+ * `theme`: for one thing (`id`), one area, or without both for the whole park; null takes it off. The largest wins last: for an
+ * area or the park it also takes away every choice of a theme under it, and one undo brings all of them back.
  */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number } |
- *   { do: 'thing', kind: ThingKind, x: number, y: number } |
+ *   { do: 'thing', kind: ThingKind, x: number, y: number, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[] } |
  *   { do: 'move', id: number, x: number, y: number } |
@@ -138,8 +141,8 @@
  */
 /** Why something cannot be done. Each has words of Pip; none is a buzzer. */
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
-/** `made`: ids that are new. `ways`: path tiles that grew by themselves. */
-/** @typedef {{ ok: true, made: number[], ways: Tile[] } | { ok: false, why: Refusal }} Answer */
+/** `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. */
+/** @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number } } | { ok: false, why: Refusal }} Answer */
 
 /**
  * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone.
