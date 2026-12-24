@@ -10,6 +10,7 @@ import { giraffeSlide } from './giraffe-slide.js';
 import { sunflowerWheel } from './sunflower-wheel.js';
 import { swanPond } from './swan-pond.js';
 import { teacups } from './teacups.js';
+import { train, trainBell, trainWhistle } from './train.js';
 
 export const NOISES = Object.freeze({
   carousel,
@@ -20,6 +21,9 @@ export const NOISES = Object.freeze({
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
   teacups,
+  train,
+  'train-bell': trainBell,
+  'train-whistle': trainWhistle,
 });
 
 export const noiseOf = (kind) => (Object.prototype.hasOwnProperty.call(NOISES, kind) ? NOISES[kind] : null);

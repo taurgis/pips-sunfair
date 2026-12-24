@@ -26,6 +26,7 @@ import { sunflowerWheel } from './sunflower-wheel.js';
 import { swanPond } from './swan-pond.js';
 import { swingBoat } from './swing-boat.js';
 import { teacups } from './teacups.js';
+import { train, trainBell, trainWhistle } from './train.js';
 import { turtleMill } from './turtle-mill.js';
 import { waterSlide } from './water-slide.js';
 
@@ -53,6 +54,9 @@ export const MUSIC_VOICES = Object.freeze({
   'swan-pond': swanPond,
   'swing-boat': swingBoat,
   teacups,
+  train,
+  'train-bell': trainBell,
+  'train-whistle': trainWhistle,
   'turtle-mill': turtleMill,
   'water-slide': waterSlide,
 });

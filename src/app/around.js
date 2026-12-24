@@ -4,6 +4,7 @@
  */
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
+import { createRailVoices } from './rails-noises.js';
 
 /** @typedef {import('../contracts.js').Camera} Camera */
 /** @typedef {import('../contracts.js').Park} Park */
@@ -59,6 +60,7 @@ export function createAround({ audio, park, plan, now = () => performance.now() 
   let known = /** @type {DayPlan|null} */ (null);
   let rounds = new Map();
   let kinds = [];
+  const railVoices = createRailVoices();
 
   function forget(next) {
     known = next;
@@ -95,6 +97,7 @@ export function createAround({ audio, park, plan, now = () => performance.now() 
       if (near > 0) voices.push({ kind, near, side, playing: on });
     };
     for (const ride of state.rides) add(ride.kind, spotsOf(ride), turns(ride, t));
+    for (const voice of railVoices(park(), known, t)) add(voice.kind, voice.spots, voice.on);
     for (const thing of state.things) {
       const spec = THINGS[thing.kind];
       if (!spec?.serves && !spec?.friend) continue;
