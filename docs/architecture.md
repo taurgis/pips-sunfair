@@ -51,7 +51,7 @@ flowchart LR
 | `audio/index.js` | `createAudio()` → `Audio` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Pip's Burrow |
 
-**A ride is a set of files with its name** and one line in each index: `shared/catalog/rides/<kind>.js` (facts), `art/models/rides/<kind>.js` (shape), `art/baked/<set>/<kind>*` (pictures), `render/rides/<kind>.js` (movement), `audio/voices/<kind>.js` (its voice) and `ui/names/<kind>.js` (its name in words). The same for a thing, an animal and a giant. Nothing else knows it. So two packages that add something never edit the same line but one in an index.
+**A ride is a set of files with its name** and one line in each index: `shared/catalog/rides/<kind>.js` (facts), `art/models/rides/<kind>.js` (shape), `art/baked/<set>/<kind>*` (pictures), `render/rides/<kind>.js` (movement), `audio/noises/<kind>.js` (its noise), `audio/voices/<kind>.js` (its voice in the tune) and `ui/names/<kind>.js` (its name in words). The same for a thing, an animal and a giant. Nothing else knows it. So two packages that add something never edit the same line but one in an index.
 
 ## 3. The day
 

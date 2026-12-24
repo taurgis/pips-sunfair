@@ -1,0 +1,25 @@
+// The noise of each ride: a phrase that is played again and again while it turns and is near.
+// `period`: seconds until the next phrase. `plan(rng)`: its steps (audio/steps.js). Steps of one voice
+// each, no notes of the instruments: the tune is the music's. A new ride adds its own line, and its file.
+
+import { carousel } from './carousel.js';
+import { caterpillarTrain } from './caterpillar-train.js';
+import { coaster } from './coaster.js';
+import { elephant } from './elephant.js';
+import { giraffeSlide } from './giraffe-slide.js';
+import { sunflowerWheel } from './sunflower-wheel.js';
+import { swanPond } from './swan-pond.js';
+import { teacups } from './teacups.js';
+
+export const NOISES = Object.freeze({
+  carousel,
+  'caterpillar-train': caterpillarTrain,
+  coaster,
+  elephant,
+  'giraffe-slide': giraffeSlide,
+  'sunflower-wheel': sunflowerWheel,
+  'swan-pond': swanPond,
+  teacups,
+});
+
+export const noiseOf = (kind) => (Object.prototype.hasOwnProperty.call(NOISES, kind) ? NOISES[kind] : null);
