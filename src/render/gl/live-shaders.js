@@ -1,7 +1,8 @@
 /**
  * @file The shaders of what moves live (docs/reference/live/): all triangles of all rides into a small picture of 2 by 2
  * samples a pixel that holds the same three numbers as a baked picture and the number of the part; four samples become one
- * pixel; and each ride is put into the park as one picture, with its ink line made here.
+ * pixel; and each ride is put into the park as one picture, with its ink line made here. Its shadow is its triangles laid
+ * flat on the ground, away from the sun.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { CORNER, FULL, PLACE, TABLE } from './glsl.js';
@@ -14,16 +15,22 @@ export const POSE_WIDTH = POSE * 128;
 
 const INT = 'precision highp isampler2D;';
 
-/** An instance is one block of triangles of one part. */
-const TRIANGLES = `${INT} layout(location=0) in vec2 aBlock; uniform isampler2D uVert; uniform sampler2D uPose; uniform vec2 uSize;
-flat out ivec2 vNumber; out vec3 vNormal; out float vDepth;
-void main(){
+/**
+ * An instance is one block of triangles of one part. Finds the corner `a`, `b` and where it is from the middle of the ride,
+ * `w`, with the three rows of the part's matrix and the texel `q` of its pose.
+ */
+const CORNER_OF_PART = `${INT} layout(location=0) in vec2 aBlock; uniform isampler2D uVert; uniform sampler2D uPose;
+void corner(out ivec4 a, out ivec4 b, out vec3 w, out vec4 X, out vec4 Y, out vec4 Z, out ivec2 q){
   int t = (int(aBlock.x) * ${BLOCK * 3} + gl_VertexID) * 2;
-  ivec4 a = texelFetch(uVert, ivec2(t % ${WIDTH}, t / ${WIDTH}), 0); ivec4 b = texelFetch(uVert, ivec2(t % ${WIDTH} + 1, t / ${WIDTH}), 0);
-  int k = int(aBlock.y) * ${POSE}; ivec2 q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
-  vec4 X = texelFetch(uPose, q, 0), Y = texelFetch(uPose, q + ivec2(1, 0), 0), Z = texelFetch(uPose, q + ivec2(2, 0), 0);
-  vec4 O = texelFetch(uPose, q + ivec2(3, 0), 0);
-  vec4 p = vec4(vec3(a.xyz) / 2000.0, 1.0); vec3 w = vec3(dot(X, p), dot(Y, p), dot(Z, p)); vec3 n = vec3(b.xyz);
+  a = texelFetch(uVert, ivec2(t % ${WIDTH}, t / ${WIDTH}), 0); b = texelFetch(uVert, ivec2(t % ${WIDTH} + 1, t / ${WIDTH}), 0);
+  int k = int(aBlock.y) * ${POSE}; q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
+  X = texelFetch(uPose, q, 0); Y = texelFetch(uPose, q + ivec2(1, 0), 0); Z = texelFetch(uPose, q + ivec2(2, 0), 0);
+  vec4 p = vec4(vec3(a.xyz) / 2000.0, 1.0); w = vec3(dot(X, p), dot(Y, p), dot(Z, p)); }`;
+
+const TRIANGLES = `${CORNER_OF_PART} uniform vec2 uSize; flat out ivec2 vNumber; out vec3 vNormal; out float vDepth;
+void main(){
+  ivec4 a, b; vec3 w; vec4 X, Y, Z; ivec2 q; corner(a, b, w, X, Y, Z, q);
+  vec4 O = texelFetch(uPose, q + ivec2(3, 0), 0); vec3 n = vec3(b.xyz);
   vNormal = vec3(dot(X.xyz, n), dot(Y.xyz, n), dot(Z.xyz, n)); vNumber = ivec2(a.w, b.w + (int(O.w) + 1) * 2);
   vDepth = (w.x + w.z) / 16.0 + 0.5;
   vec2 s = O.xy + vec2((w.x - w.z) * 32.0, (w.x + w.z) * 16.0 - w.y * ${HEIGHT_PX}) * O.z;
@@ -74,6 +81,9 @@ in vec2 vUv; flat in vec4 vCell; flat in float vNear; flat in int vHow; flat in 
 vec4 at(ivec2 q){ vec2 p = vec2(q) - vCell.xy;
   return p.x < 0.0 || p.y < 0.0 || p.x >= vCell.z || p.y >= vCell.w ? vec4(0.0) : texelFetch(uSmall, q, 0); }
 int numberOf(float v){ return int(v * 255.0 + 0.5); }
+/** Row of paint, place of the ride, and the piece that the part with this number belongs to. */
+vec4 about(float part){ int k = (vFirst + numberOf(part) - 1) * ${POSE} + 4;
+  return texelFetch(uPose, ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH}), 0); }
 vec4 lineAt(int number){ return texelFetch(uInk, ivec2(number, 0), 0); }
 void main(){
   ivec2 q = ivec2(floor(vUv)); vec4 c = at(q); bool inked = false;
@@ -85,7 +95,7 @@ void main(){
       for (int i = 0; i < 4; i++) {
         if (a[i].a == 0.0) continue;
         float deeper = (a[i].b - c.b) * 255.0;
-        if (a[i].a != c.a && (deeper > 1.5 || (deeper > -1.5 && a[i].a > c.a))) {
+        if (a[i].a != c.a && (deeper > 1.5 || (deeper > -1.5 && a[i].a > c.a)) && about(a[i].a).w != about(c.a).w) {
           c = vec4(lineAt(numberOf(a[i].r)).r, 1.0 / 255.0, c.b, c.a); inked = true; break; }
         if (deeper > uStep) { c = vec4(lineAt(numberOf(c.r)).g, 1.0 / 255.0, c.b, c.a); inked = true; break; }
       }
@@ -93,8 +103,7 @@ void main(){
   }
   if (c.a == 0.0 || ((vHow & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;
   gl_FragDepth = 1.0 - (vNear + (c.b - 0.5) * 16.0 + 8.0) / 150.0;
-  int k = (vFirst + numberOf(c.a) - 1) * ${POSE} + 4;
-  int row = int(texelFetch(uPose, ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH}), 0).r + 0.5);
+  int row = int(about(c.a).x + 0.5);
   vec3 colour = texelFetch(uPalette, ivec2(numberOf(c.r), row), 0).rgb; int code = numberOf(c.g);
   if ((vHow & ${HOW.plain}) != 0) { o = vec4(colour, 1.0); return; }
   if (code == 0 && !inked) {
@@ -102,7 +111,18 @@ void main(){
   o = vec4(lit(colour, max(code, 1), vShade), 0.0);
   if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
 
+/** Laid flat: a point throws its shadow `uFall` tiles along x and y for each tile of its height. */
+const SHADOW = `${PLACE} ${CORNER_OF_PART} uniform vec2 uFall;
+void main(){
+  ivec4 a, b; vec3 w; vec4 X, Y, Z; ivec2 q; corner(a, b, w, X, Y, Z, q);
+  vec4 ride = texelFetch(uPose, q + ivec2(4, 0), 0);
+  vec2 g = ride.yz + w.xz + w.y * uFall;
+  gl_Position = clip(vec2((g.x - g.y) * 32.0, (g.x + g.y) * 16.0) * uScale - uCam.xy, 0.0); }`;
+
+const shadowColour = 'out vec4 o; void main(){ o = vec4(1.0); }';
+
 export const LIVE_PROGRAMS = {
+  liveShadow: [SHADOW, shadowColour],
   liveTriangles: [TRIANGLES, trianglesColour],
   liveResolve: [FULL, resolveColour],
   livePicture: [PICTURE, pictureColour],

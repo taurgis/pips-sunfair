@@ -173,6 +173,10 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
       pictures(u, sheets.shade, layers.of('cast'));
       if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
+      if (live.pictured) {
+        stats.calls += live.shadows(use('liveShadow'), sx, sz);
+        binder.forget();
+      }
     }
 
     function glows() {

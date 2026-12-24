@@ -7,9 +7,11 @@ import { PALETTE } from '../../shared/palette.js';
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
+import { createLiveBuffers } from './live-buffers.js';
 import { codePixels, poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
+import { HOW } from './sprite-shaders.js';
 
 /** A tile, seen in any direction: so many large pixels. */
 const PER_TILE = Math.hypot(32, HEIGHT_PX, 32) / Math.SQRT2;
@@ -24,7 +26,7 @@ const EYE = PALETTE.indexOf('#173f45');
 /** Numbers of one ride on the graphics chip: its cell, where it stands, and its middle and first pose. */
 const RIDE = 11;
 
-const newPart = () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, paint: 0, on: -1, shape: null });
+const newPart = () => ({ model: '', frame: '', x: 0, y: 0, height: 0, turn: 0, pitch: 0, roll: 0, paint: 0, on: -1, joins: -1, shape: null });
 
 /**
  * @param {Object} given
@@ -52,38 +54,12 @@ export function createLive({ gl, programs, source }) {
   const placed = [];
   const box = new Float32Array(4);
   let blocks = new Float32Array(2048);
+  let flat = new Float32Array(2048);
   let quads = new Float32Array(32 * RIDE);
   let made = null;
 
   const make = () => {
-    const pixels = (width, height, format, layout, data) => {
-      const texture = createTexture(gl, width, height, format);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, layout, gl.UNSIGNED_BYTE, data);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-      return texture;
-    };
-    const instances = (attributes, stride) => {
-      const array = gl.createVertexArray();
-      const buffer = gl.createBuffer();
-      gl.bindVertexArray(array);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      for (const [location, size, offset] of attributes) {
-        gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
-        gl.vertexAttribDivisor(location, 1);
-      }
-      gl.bindVertexArray(null);
-      return { array, buffer };
-    };
-    made = {
-      code: pixels(64, 64, gl.R8, gl.RED, codes),
-      ink: pixels(256, 1, gl.RGBA8, gl.RGBA, inks),
-      triangles: instances([[0, 2, 0]], 2),
-      pictures: instances([[0, 4, 0], [1, 4, 4], [2, 3, 8]], RIDE),
-      empty: gl.createVertexArray(),
-      pose: null, poseRows: 0, big: null, small: null,
-    };
+    made = createLiveBuffers(gl, codes, inks, RIDE);
   };
   make();
 
@@ -109,11 +85,16 @@ export function createLive({ gl, programs, source }) {
       seen.push(-1);
       if (!given.live) continue;
       const part = (parts[partCount] ??= newPart());
-      Object.assign(part, given, { pitch: given.pitch ?? 0, roll: given.roll ?? 0, paint: given.paint ?? paint, on: given.on ?? -1 });
+      const { pitch = 0, roll = 0, paint: row = paint, on = -1, joins = -1 } = given;
+      Object.assign(part, given, { pitch, roll, paint: row, on, joins });
       seen[i] = ride.count++;
       partCount++;
     }
-    for (let k = ride.from; k < partCount; k++) parts[k].on = seen[parts[k].on] ?? -1;
+    for (let k = ride.from; k < partCount; k++) {
+      const part = parts[k];
+      part.on = seen[part.on] ?? -1;
+      part.joins = seen[part.joins] ?? -1;
+    }
     if (ride.count) rideCount++;
     else partCount = ride.from;
   }
@@ -198,9 +179,27 @@ export function createLive({ gl, programs, source }) {
     }
   }
 
+  /** One instance for each block of a shape at this size, into `list` from `at`; returns the list and where it ends. */
+  function instance(list, at, shape, lod, pose) {
+    const size = shapes.size(shape, lod);
+    const next = room(list, (at + size.blocks) * 2);
+    for (let k = 0; k < size.blocks; k++, at++) {
+      next[at * 2] = size.from + k;
+      next[at * 2 + 1] = pose;
+    }
+    return { next, at };
+  }
+
+  /** The part that one and all that it is a piece with are named after: no ink line where they meet. */
+  function piece(ride, i) {
+    let first = i;
+    for (let hop = 0; hop < 4 && parts[ride.from + first].joins >= 0; hop++) first = parts[ride.from + first].joins;
+    return first;
+  }
+
   /** The poses of the placed rides, one instance for each block of triangles, and one for each ride. */
   function fill(scale, level) {
-    let pose = 0, block = 0, quad = 0;
+    let pose = 0, block = 0, shadow = 0, quad = 0;
     for (const cell of placed) {
       const ride = cell.ride;
       const ax = cell.x - cell.x0, ay = cell.y - cell.y0;
@@ -212,20 +211,17 @@ export function createLive({ gl, programs, source }) {
         const at = pose * POSE * 4;
         const on = (part.on >= 0 ? part.on : i) * 2;
         for (let k = 0; k < 12; k++) packed[at + k] = poses[(ride.from + i) * POSE * 4 + k];
-        packed.set([ax + shifts[on], ay + shifts[on + 1], scale, i, part.paint, 0, 0, 0], at + 12);
+        packed.set([ax + shifts[on], ay + shifts[on + 1], scale, i, part.paint, ride.x, ride.y, piece(ride, i)], at + 12);
         if (!part.shape) continue;
         // Each size of picture has its size of shape; how many triangles that is, is the model's to keep (tools/bake/shapes.mjs).
-        const size = shapes.size(part.shape, level);
-        blocks = room(blocks, (block + size.blocks) * 2);
-        for (let k = 0; k < size.blocks; k++, block++) {
-          blocks[block * 2] = size.from + k;
-          blocks[block * 2 + 1] = pose;
-        }
+        ({ next: blocks, at: block } = instance(blocks, block, part.shape, level, pose));
+        // A shadow needs only the coarsest.
+        if (!(ride.how & HOW.noShadow)) ({ next: flat, at: shadow } = instance(flat, shadow, part.shape, 2, pose));
       }
       quads = room(quads, (quad + 1) * RIDE);
       quads.set([cell.x, cell.y, cell.w, cell.h, cell.originX, cell.originY, ride.x + ride.y, ride.how, ax, ay, first], quad++ * RIDE);
     }
-    return { pose, block, quad };
+    return { pose, block, shadow, quad };
   }
 
   function sendPoses(count) {
@@ -240,7 +236,7 @@ export function createLive({ gl, programs, source }) {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, POSE_WIDTH, rows, gl.RGBA, gl.FLOAT, packed);
   }
 
-  let drawn = { quad: 0, level: 0 };
+  let drawn = { quad: 0, shadow: 0, level: 0 };
 
   /**
    * Draws the small picture for the camera of this frame. Leaves the framebuffer, the viewport and the depth test changed.
@@ -249,6 +245,7 @@ export function createLive({ gl, programs, source }) {
    */
   function prepare(out) {
     drawn.quad = 0;
+    drawn.shadow = 0;
     if (!rideCount) return 0;
     const { width, height } = arrange(out);
     if (!placed.length) return 0;
@@ -257,9 +254,11 @@ export function createLive({ gl, programs, source }) {
     sendPoses(filled.pose);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.triangles.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, blocks.subarray(0, filled.block * 2), gl.STREAM_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, made.shadows.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flat.subarray(0, filled.shadow * 2), gl.STREAM_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.pictures.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, quads.subarray(0, filled.quad * RIDE), gl.STREAM_DRAW);
-    drawn = { quad: filled.quad, level: out.level };
+    drawn = { quad: filled.quad, shadow: filled.shadow, level: out.level };
     binder.forget();
 
     const { big, small } = made;
@@ -307,6 +306,21 @@ export function createLive({ gl, programs, source }) {
       return drawn.quad > 0;
     },
     /**
+     * Lays the parts flat into the picture of the shadows. The program `liveShadow` is in use and was told about the camera.
+     * @param {Record<string, WebGLUniformLocation>} u @param {number} x @param {number} y tiles for a tile of height
+     * @returns {number} how many drawings that took
+     */
+    shadows(u, x, y) {
+      if (!drawn.shadow) return 0;
+      binder.forget();
+      binder.bindTo(u.uVert, 0, shapes.texture);
+      binder.bindTo(u.uPose, 1, made.pose);
+      gl.uniform2f(u.uFall, x, y);
+      gl.bindVertexArray(made.shadows.array);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, drawn.shadow);
+      return 1;
+    },
+    /**
      * Puts the rides into the park. The program `livePicture` is in use and was told about the camera and the light.
      * @param {Record<string, WebGLUniformLocation>} u @param {{ shade: WebGLTexture, palette: WebGLTexture, light: WebGLTexture }} textures
      */
@@ -350,7 +364,7 @@ export function createLive({ gl, programs, source }) {
       made.big?.free();
       made.small?.free();
       for (const texture of [made.code, made.ink, made.pose]) if (texture) gl.deleteTexture(texture);
-      for (const { array, buffer } of [made.triangles, made.pictures]) {
+      for (const { array, buffer } of [made.triangles, made.shadows, made.pictures]) {
         gl.deleteVertexArray(array);
         gl.deleteBuffer(buffer);
       }

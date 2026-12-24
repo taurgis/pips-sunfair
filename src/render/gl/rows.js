@@ -39,6 +39,13 @@ export function createColourRows(gl) {
     send();
   }
 
+  /** Brings one row over again: a theme or a light that rises changes one row in every frame. */
+  function sendRow(texture, data, width, row) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, 1, gl.RGBA, gl.UNSIGNED_BYTE, data.subarray(row * width * 4, (row + 1) * width * 4));
+  }
+
   make();
 
   return {
@@ -53,9 +60,14 @@ export function createColourRows(gl) {
      * @param {number} row 0 to 255 @param {{ palette?: string[], land?: Record<string, string> }} colours
      */
     set(row, colours) {
-      if (colours.palette) writeRow(palette, row, 256, colours.palette);
-      if (colours.land) writeRow(land, row, LAND_NAMES.length, LAND_NAMES.map((name) => colours.land[name] ?? LAND_COLOURS[name]));
-      send();
+      if (colours.palette) {
+        writeRow(palette, row, 256, colours.palette);
+        sendRow(textures.palette, palette, 256, row);
+      }
+      if (colours.land) {
+        writeRow(land, row, LAND_NAMES.length, LAND_NAMES.map((name) => colours.land[name] ?? LAND_COLOURS[name]));
+        sendRow(textures.land, land, LAND_NAMES.length, row);
+      }
     },
     restore: make,
     bytes: (256 + LAND_NAMES.length) * ROWS * 4,
