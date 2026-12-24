@@ -62,10 +62,12 @@ async function open({ stage }) {
   });
   const loads = [];
   warmUp({ painter: /** @type {any} */ ({ load: (set) => loads[loads.push(painter.load(set)) - 1] }) });
-  for (let seen = -1; seen !== loads.length;) {
+  // It asks for one set after the other, the first a moment from now: done when no further one has come for a while.
+  const late = performance.now() + 20_000;
+  for (let seen = -1; (!loads.length || seen !== loads.length) && performance.now() < late;) {
     seen = loads.length;
     await loads[seen - 1];
-    await wait(50);
+    await wait(200);
   }
   game = { canvas, gl, spy, painter, view, days: null, worker: false, parks: {}, seconds: () => performance.now() / 1000 };
   // As the game's day maker does it, and it is written down that there is a worker: without one the day is worked out between the pictures.
@@ -152,10 +154,17 @@ export async function startSection(given) {
   const park = quietPark();
   gap = watch();
   from = performance.now();
-  const plan = await show(g, park);
-  painted(g, cameraOn(CENTRE.quiet), NOON);
+  // As the game does it: the park is seen first, its visitors when the day is worked out.
+  await g.view.setPark(park);
+  const camera = cameraOn(CENTRE.quiet);
+  painted(g, camera, NOON);
   await nextFrame();
-  await note(`after Play: first picture after ${sec(performance.now() - from)}, slowest wait ${ms(gap())}; ${megabytes(g)}`);
+  const seen = performance.now() - from;
+  const plan = await g.days.ask(dayOf(park));
+  g.view.show(plan);
+  painted(g, camera, NOON);
+  await nextFrame();
+  await note(`after Play: park seen after ${sec(seen)}, visitors after ${sec(performance.now() - from)}, slowest wait ${ms(gap())}; ${megabytes(g)}`);
   g.parks.quiet = { park, plan };
 }
 
