@@ -50,12 +50,26 @@ function local(ahead, to, wide, r) {
   return out;
 }
 
+/** The same way is looked at from thousands of stations: it is laid out once for each size of round. */
+const shapes = new Map();
+function laidOut(top, { more, extra }) {
+  const ahead = STATION + liftLength(top) + 0.75;
+  const r = radiusFor(top);
+  const key = `${ahead} ${more} ${extra} ${r}`;
+  let out = shapes.get(key);
+  if (!out) shapes.set(key, out = local(ahead, ahead + extra, 2 * r + more, r));
+  return out;
+}
+
+/** A place along and across the station as a place on the island. */
+const placed = (from, dir, side) => ([u, v]) => [from.x + dir * u, from.y + side * v];
+
 /** A quick look before the heights are worked out: low enough near the end to come down, and posts within reach. */
-function mayFit(way, field, top) {
+function mayFit(way, place, field, top) {
   let span = 0;
   for (let i = 0; i < way.length; i += 3) {
-    const [x, y] = way[i];
-    const [u, v] = way[Math.min(way.length - 1, i + 3)];
+    const [x, y] = place(way[i]);
+    const [u, v] = place(way[Math.min(way.length - 1, i + 3)]);
     const left = (way.length - 1 - i) * STEP + 1 - LEVEL_IN;
     const high = Math.max(RAIL, Math.min(top - 0.55, RAIL + DROP * 0.8 * Math.max(0, left)));
     if (!field.open(x, y) || field.floor(x, y) > high) return false;
@@ -96,11 +110,8 @@ const radiusFor = (top) => (top > HIGH - 0.05 ? BEND_HIGH : BEND_LOW);
  * @param {{ x: number, y: number, dir: number }} station
  * @param {{ side: number, more: number, extra: number }} shape to which side, how much wider and how much longer
  */
-export function roundFor(station, top, { side, more, extra }) {
-  const from = stationStart(station);
-  const ahead = STATION + liftLength(top) + 0.75;
-  const r = radiusFor(top);
-  return local(ahead, ahead + extra, 2 * r + more, r).map(([u, v]) => [from.x + station.dir * u, from.y + side * v]);
+export function roundFor(station, top, shape) {
+  return laidOut(top, shape).map(placed(stationStart(station), station.dir, shape.side));
 }
 
 /**
@@ -115,6 +126,7 @@ function* around(station, field, box, out, look) {
   const r = radiusFor(top);
   let looked = 0;
   for (const side of [1, -1]) {
+    const place = placed(from, dir, side);
     for (const more of look.widths) {
       for (const extra of look.extras) {
         const wide = 2 * r + more;
@@ -123,8 +135,8 @@ function* around(station, field, box, out, look) {
         if (far > look.away) continue;
         const unlike = Math.abs(to + 2 * r + 1 - box.w) + Math.abs(wide - box.h);
         const shape = { side, more, extra };
-        const way = roundFor(station, top, shape);
-        if (mayFit(way, field, top)) out.push({ station, shape, way, score: far + unlike * 0.35 });
+        const flat = laidOut(top, shape);
+        if (mayFit(flat, place, field, top)) out.push({ station, shape, way: flat.map(place), score: far + unlike * 0.35 });
         if (++looked % PER_STEP === 0) yield;
       }
     }

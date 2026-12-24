@@ -30,7 +30,7 @@ export { makeField } from './field.js';
 
 const MENDS = 4; // how often a curve is mended before it is given up
 const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
-const PLACES = 14; // how many places and sizes of the curve are looked at for a station
+const PLACES = 10; // how many places and sizes of the curve are looked at for a station
 const LIKE = 2; // tiles: a curve that has gone further than this from the line, on average, is not that line
 const SOFT = 6; // places to each side whose middle a softened line takes
 const SOFT_ATTEMPTS = 10; // tries for the softened line: it costs the same again, and most lines that fit fit early
