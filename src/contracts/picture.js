@@ -158,9 +158,10 @@
  * boat that swings), then `pitch` (its nose goes down: a car on a slope). `paint`: a row of its own instead of
  * that of the ride. **A rider always brings it,** the row that the same visitor has on foot (`paintOf` in render/crowd/looks.js): who gets
  * on keeps the colours of cap and scarf. So does what a rider wears for a theme, a part of its own at the `head` of the shape. `on`: the place in
- * the list of the part that it sits on, so that both move by the same whole pixels.
+ * the list of the part that it sits on, so that both move by the same whole pixels. `joins`: the place in the list of the part that
+ * it is one piece with, such as the pieces of a petal or a trunk: no ink line where the two meet. Name the first piece in all others.
  * @typedef {{ model: string, frame: string, x: number, y: number, height: number, turn: number,
- *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number }} RidePart
+ *   pitch?: number, roll?: number, live?: boolean, paint?: number, on?: number, joins?: number }} RidePart
  */
 /**
  * How one kind of ride looks at a moment (render/rides/<kind>.js, made with render/rides/form.js). It follows from the
