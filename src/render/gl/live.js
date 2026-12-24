@@ -106,12 +106,15 @@ export function createLive({ gl, programs, source }) {
     return any;
   }
 
-  /** The light of a ride in the evening: round the middle of what moves on it, a little further than that reaches. */
+  /** The light of a ride in the evening: low over the lowest of what moves, so the ground before it gets as much as behind. */
   function warm(ride, scale) {
+    let low = parts[ride.from].height;
+    for (let i = 1; i < ride.count; i++) low = Math.min(low, parts[ride.from + i].height);
+    const height = Math.max(0, low) + 0.4;
     const across = (box[0] + box[2]) / 2 / (64 * scale);
-    const height = -(box[1] + box[3]) / 2 / (HEIGHT_PX * scale);
     const wide = ((box[2] - box[0]) * 0.58) / (32 * scale);
-    const tall = ((box[3] - box[1]) * 0.58) / (32 * scale);
+    const up = -box[1] - height * HEIGHT_PX * scale;
+    const tall = Math.max(wide * 0.75, (up * 1.05) / (32 * scale));
     made.glow.rows.add(ride.x + across, height, ride.y - across, wide, 0.9, tall, 0);
   }
 
