@@ -1,0 +1,98 @@
+/**
+ * @file The view goes to see a ride in use: after the ice cream with the animal to the ride it walks to, or to a ride
+ * where somebody sits when that walk is long (docs/onboarding.md section 2). A finger ends it at once.
+ */
+import { TICKS_PER_SECOND } from '../shared/clock.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** @typedef {{ x: number, y: number }} At */
+
+/** A walk to the next ride that takes longer than this is not watched, in seconds. */
+const WALK = 20;
+/** So long the view stays with a ride, and so long after the animal has got on, in seconds. */
+const LOOKS = 7;
+const BOARDED = 5;
+/** So long it waits for somebody to sit on a ride, in seconds. */
+const WAIT = 20;
+
+/**
+ * @param {Desk} desk
+ * @param {ReturnType<typeof import('./coach-gaze.js').createGaze>} gaze
+ * @param {{ animal(): (At|null), walking(): boolean }} story `walking`: the child walks along with somebody itself
+ */
+export function createTour(desk, gaze, { animal, walking }) {
+  /** `board`: the tick at which the animal gets on. `wait`: seconds for a ride in use. `left`: seconds of looking. */
+  let tour = /** @type {{ board?: number, wait?: number, left?: number }|null} */ (null);
+
+  /** Where somebody sits on a ride now, the nearest to `near`, or null. @param {At|null} near @returns {At|null} */
+  function riding(near) {
+    let best = null;
+    let least = Infinity;
+    const spot = /** @type {any} */ ({});
+    for (let n = 0; n < (desk.plan?.count ?? 0); n++) {
+      if (!desk.plan.where(n, desk.t, spot) || spot.doing !== 'ride') continue;
+      const far = near ? Math.hypot(spot.x - near.x, spot.y - near.y) : n;
+      if (far < least) [best, least] = [{ x: spot.x, y: spot.y }, far];
+    }
+    return best;
+  }
+
+  const busy = () => Boolean(desk.building.chosen) || desk.sun.dragging || walking();
+
+  /** Closer to a ride in use, if there is one. @param {At|null} [near] @returns {boolean} */
+  function ride(near = null) {
+    const at = busy() ? null : riding(near);
+    if (!at) return false;
+    tour = { left: LOOKS };
+    gaze.look(() => at);
+    return true;
+  }
+
+  function stop() {
+    if (!tour) return;
+    tour = null;
+    gaze.mark(null);
+    gaze.back();
+  }
+
+  return {
+    ride,
+    stop,
+    /** Without a word to the view: another park, or the evening. */
+    forget() {
+      tour = null;
+    },
+    /** The animal leaves the counter. @param {number} n @param {number} from the tick at which it left */
+    walk(n, from) {
+      const next = desk.plan?.visitor(n).legs.find((leg) => leg.kind === 'ride' && leg.from >= from);
+      if (next && (next.from - desk.t) / TICKS_PER_SECOND <= WALK && !busy()) {
+        tour = { board: next.from };
+        gaze.look(animal);
+        return;
+      }
+      gaze.mark(null);
+      gaze.back();
+      tour = { wait: WAIT };
+    },
+    /** @param {number} dt seconds */
+    step(dt) {
+      if (!tour) return;
+      if (busy()) {
+        stop();
+      } else if (tour.board !== undefined) {
+        if (desk.t < tour.board) return;
+        // It is on: the view rests on the ride, not on the seat that goes round.
+        const at = animal();
+        gaze.mark(null);
+        if (at) gaze.look(() => at);
+        tour = { left: BOARDED };
+      } else if (tour.wait !== undefined) {
+        tour.wait -= dt;
+        if (!ride(animal()) && tour.wait <= 0) tour = null;
+      } else {
+        tour.left -= dt;
+        if (tour.left <= 0) stop();
+      }
+    },
+  };
+}

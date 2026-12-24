@@ -13,11 +13,13 @@ const ROUNDS = [[4, 3.5], [6, 5], [5, 4]];
 const TRIES = 8;
 /** Rails so near to the round are what the child sees come under the finger. */
 const CLOSE = 3.5;
+/** So long the search for it works on one frame, in milliseconds. */
+const SLICE = 4;
 
 /** @param {Desk} desk */
 export function createGestures(desk) {
-  /** The round that was last looked for, and for which park and view. */
-  let round = { key: '', tiles: /** @type {[number, number][]} */ ([]) };
+  /** The round that was last looked for, for which park and view, and the search while it runs. */
+  let round = { key: '', tiles: /** @type {[number, number][]} */ ([]), search: /** @type {Generator<void, [number, number][]>|null} */ (null) };
 
   const seen = ([x, y]) => x > 30 && x < window.innerWidth - 30 && y > 80 && y < window.innerHeight * 0.72;
 
@@ -34,8 +36,12 @@ export function createGestures(desk) {
     return Math.min(...tiles.map(([x, y]) => Math.hypot(x - u, y - v)));
   }));
 
-  /** A round in tiles near the middle of the view, all of it in sight, that would give a railway; empty when none. */
-  function lookForRound() {
+  /**
+   * A round in tiles near the middle of the view, all of it in sight, that would give a railway; empty when none. What
+   * takes long is done in small steps: every `yield` gives the frame back.
+   * @returns {Generator<void, [number, number][]>}
+   */
+  function* lookForRound() {
     const { x, y } = desk.camera.value;
     let asked = 0;
     let best = { far: Infinity, tiles: /** @type {[number, number][]} */ ([]) };
@@ -46,7 +52,13 @@ export function createGestures(desk) {
           return /** @type {[number, number]} */ ([x + dx + Math.sin(turn) * rx, y + dy - Math.cos(turn) * ry]);
         });
         if (!tiles.every((tile) => open(tile) && seen(desk.painter.toScreen(...tile)))) continue;
-        const answer = desk.park.can({ do: 'train', line: tiles });
+        const work = desk.park.trying({ do: 'train', line: tiles });
+        let got = work.next();
+        while (!got.done) {
+          yield;
+          got = work.next();
+        }
+        const answer = got.value;
         const far = answer.ok && answer.train ? astray(answer.train.way, tiles) : Infinity;
         if (far <= CLOSE) return tiles;
         if (far < best.far) best = { far, tiles };
@@ -89,7 +101,15 @@ export function createGestures(desk) {
       const way = () => {
         const { x, y } = desk.camera.value;
         const key = `${desk.island?.n} ${desk.park.state.day} ${Math.round(x / 6)} ${Math.round(y / 6)}`;
-        if (round.key !== key) round = { key, tiles: lookForRound() };
+        if (round.key !== key) round = { key, tiles: [], search: lookForRound() };
+        if (round.search) {
+          const until = performance.now() + SLICE;
+          let got = round.search.next();
+          while (!got.done && performance.now() < until) got = round.search.next();
+          if (!got.done) return [];
+          round.tiles = got.value;
+          round.search = null;
+        }
         return round.tiles.length ? round.tiles.map((tile) => desk.painter.toScreen(...tile)) : track().way();
       };
       return { way };

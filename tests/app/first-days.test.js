@@ -226,6 +226,34 @@ test('once all three rides stand, the view goes to the first who ride, and out a
   assert.ok(Math.abs(zoom() - home) < 0.01, 'only once');
 });
 
+test('after the ice cream the view goes to a ride in use, and a finger ends that at once', async () => {
+  const kid = await child();
+  await kid.threeRides(numbers(11));
+  await kid.play(900, () => kid.hanging.length === 1);
+  kid.park.hooks.ui.onBalloon(kid.hanging[0].balloon);
+  await kid.play(3);
+  kid.park.hooks.ui.onTab('stalls');
+  kid.park.hooks.ui.onItem('icecream');
+  await putStall(kid);
+  const camera = () => {
+    kid.park.game.draw(0);
+    const { x, y, zoom } = kid.park.calls.view.findLast((call) => call[0] === 'draw')[2];
+    return { x, y, zoom };
+  };
+  await kid.play(900, () => kid.said('coach.stall') > 0);
+  // Out from the counter first, then in again at a ride.
+  const home = 0.5;
+  await kid.play(60, () => camera().zoom < home + 0.05);
+  await kid.play(30, () => camera().zoom > home + 0.3);
+  assert.ok(camera().zoom > home + 0.3 , 'close to a ride');
+
+  kid.park.browser.window.dispatch('pointerdown', { target: kid.park.browser.document.body });
+  await kid.play(3);
+  assert.ok(Math.abs(camera().zoom - home) < 0.05, 'out again at once');
+  await kid.play(30);
+  assert.ok(Math.abs(camera().zoom - home) < 0.05, 'and it stays out');
+});
+
 test('in calm motion the view cuts to the animal, in one frame', async () => {
   const kid = await child();
   kid.park.state.change({ calm: true });

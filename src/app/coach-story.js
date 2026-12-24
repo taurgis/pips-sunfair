@@ -5,6 +5,7 @@
 import { THINGS } from '../shared/catalog/index.js';
 import { createFirstBalloon } from './coach-balloon.js';
 import { createGaze } from './coach-gaze.js';
+import { createTour } from './coach-tour.js';
 import { foodStands, rides } from './coach-lessons.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -21,8 +22,6 @@ const EARLY = 4;
 const HOLD = 12;
 /** So long the view stays close to the animal that got hungry, in seconds. */
 const ASKS = 8;
-/** So long it looks at the first who ride, while there is nothing to do yet. */
-const LOOKS = 7;
 
 /**
  * @param {Desk} desk
@@ -46,6 +45,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   let eating = false;
   /** When the view goes out after the counter. */
   let until = 0;
+  /** Its visit at the counter. */
+  let counter = null;
   /** The animal has had its ice cream, or a stall stood before there was a balloon. */
   let fed = false;
   let helped = 0;
@@ -57,23 +58,17 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   const animal = () => first.balloon();
   const there = () => desk.plan?.where(first.pick.n, desk.t, /** @type {any} */ ({})) ?? null;
 
+  const tour = createTour(desk, gaze, { animal, walking });
   /** All three rides stand and nothing is asked yet: close to the first who go round, once. */
   let looked = false;
   function looks() {
-    if (looked || !desk.plan || desk.park.state.cart !== 0 || desk.building.chosen || desk.sun.dragging || walking()) return;
-    const spot = /** @type {any} */ ({});
-    for (let n = 0; n < desk.plan.count; n++) {
-      if (!desk.plan.where(n, desk.t, spot) || spot.doing !== 'ride') continue;
-      const ride = { x: spot.x, y: spot.y };
-      looked = true;
-      asking = LOOKS;
-      gaze.look(() => ride);
-      return;
-    }
+    if (looked || desk.park.state.cart !== 0 || walking()) return;
+    looked = tour.ride();
   }
 
   /** It got hungry: close to it for a moment, with the ring that stays on it until it has eaten. */
   function asks() {
+    tour.stop();
     seen = true;
     asking = ASKS;
     gaze.mark(there);
@@ -82,6 +77,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
 
   /** The animal and the place for the stall together. @param {import('./coach-balloon.js').Pick} pick */
   function show({ lot }) {
+    tour.stop();
     asking = 0;
     gaze.mark(there);
     gaze.back(() => {
@@ -109,6 +105,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     if (!leg) return;
     if (!eating && desk.t >= leg.from - EARLY && desk.t <= leg.to && !desk.building.chosen && !desk.sun.dragging) {
       eating = true;
+      counter = leg;
+      tour.stop();
       asking = 0;
       gaze.mark(there);
       gaze.look(animal);
@@ -132,9 +130,14 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     }
     if (fed && eating && (desk.t >= until || desk.t < until - HOLD - EARLY)) {
       eating = false;
-      gaze.mark(null);
-      gaze.back();
+      // Unless the sun was turned back meanwhile: then the view just goes out again.
+      if (desk.t >= until) tour.walk(first.pick.n, counter.to);
+      else {
+        gaze.mark(null);
+        gaze.back();
+      }
     }
+    tour.step(dt);
     // Who walks along with somebody is not pulled away: the balloon waits at the edge.
     if (first.shown && !seen && !fed && !desk.building.chosen && !desk.sun.dragging && !walking()) asks();
     gaze.step(dt);
@@ -148,6 +151,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     /** The sun waits: the child has tapped the balloon and not yet answered it. */
     get waiting() { return tapped && !foodStands(desk); },
     tap,
+    /** A finger anywhere ends the walk after the ice cream. */
+    touched: () => tour.stop(),
     /** The child looks somewhere else: the view stays where it is put, only not so close. */
     letGo() {
       asking = 0;
@@ -155,11 +160,13 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     },
     /** The day is over. */
     rest() {
+      tour.forget();
       gaze.reset();
     },
     reset() {
       first.reset();
       tapped = false;
+      tour.forget();
       gaze.reset();
       asking = 0;
       seen = false;

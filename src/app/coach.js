@@ -225,6 +225,7 @@ export function createCoach(desk) {
     idle = 0;
     const target = /** @type {any} */ (event?.target);
     if (!active || !target) return;
+    story.touched();
     if (target.closest?.('[data-key="along"]')) mark('along');
     if (target.closest?.('[data-key="sun"]')) dragged = true;
     // The child looks somewhere else: the view stays where it is put.
