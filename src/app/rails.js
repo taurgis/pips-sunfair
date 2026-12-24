@@ -238,9 +238,8 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
     return true;
   }
 
-  /** How far [x, y] is from the rails of the open train. */
-  function fromRails(x, y) {
-    const { line } = open.rails;
+  /** How far [x, y] is from these rails. */
+  function fromRails({ line }, x, y) {
     let best = Infinity;
     for (let k = 0; k <= line.n; k++) best = Math.min(best, Math.hypot(line.x[k] - x, line.y[k] - y));
     return best;
@@ -257,7 +256,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
      */
     tap(sx, sy) {
       const [x, y] = desk.painter.toTile(sx, sy);
-      if (open && open.picked !== null && fromRails(x, y) < ON_RAILS) {
+      if (open && open.picked !== null && fromRails(open.rails, x, y) < ON_RAILS) {
         move(stopAt(open.picked, x, y));
         return true;
       }
@@ -269,6 +268,14 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark }) {
       if (!open) return false;
       close();
       resume();
+      return true;
+    },
+    /** A tap beside the train, on its rails or a platform: a finger never has to aim. @returns {boolean} */
+    tapRails(sx, sy) {
+      const [x, y] = desk.painter.toTile(sx, sy);
+      const near = live().find((train) => fromRails(readTrain(train, desk.park.state.paths), x, y) < ON_RAILS);
+      if (!near || !openOn(near.id, [x, y])) return false;
+      desk.audio.sfx('pick');
       return true;
     },
   };

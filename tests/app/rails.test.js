@@ -89,6 +89,21 @@ test('a tap on a train gives a bell for each stop and the bin; the bin takes it 
   assert.equal(trains().length, 1);
 });
 
+test('a tap on the rails, beside the train, opens it too and draws nothing', () => {
+  const { browser, site, wait, trains, draw } = open();
+  draw(OVAL);
+  wait();
+  const [train] = trains();
+  const rails = readTrain(train, site.park.state.paths);
+  // Half way between two stops: no train and no platform there, only rails.
+  const at = pointAt(rails.line, (rails.stops[0].s + rails.stops[1].s) / 2, { x: 0, y: 0 });
+  site.tap(...site.screen(at.x, at.y));
+  wait();
+  assert.ok(browser.find('bell-0'), 'the train is open');
+  assert.equal(trains().length, 1);
+  assert.deepEqual(site.said, [], 'and nobody is told to make the line longer');
+});
+
 test('a bell that was chosen goes to the tap on the rails, and a tap elsewhere puts the train away', () => {
   const { browser, site, wait, trains, draw } = open();
   draw(OVAL);

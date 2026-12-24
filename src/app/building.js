@@ -325,9 +325,11 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
     },
     /** A tap while nothing is chosen. @returns {boolean} false when it is meant for somebody who walks there */
     tap(sx, sy) {
-      if (!chosen && !held && !doomed && lines.trains.tap(sx, sy)) return true;
+      const free = !chosen && !held && !doomed;
+      if (free && lines.trains.tap(sx, sy)) return true;
       const at = find.under(sx, sy);
       if (at && 'body' in at) return false;
+      if (!at && free && tab !== 'path' && lines.trains.tapRails(sx, sy)) return true;
       if (drawing()) {
         if (!at) lay([desk.painter.toTile(sx, sy)], true);
         return true;
