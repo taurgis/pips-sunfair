@@ -74,6 +74,9 @@ test('each set keeps to its share of the picture memory', () => {
   assert.ok(size('coaster') <= 4, `coaster ${size('coaster')}`);
   for (const set of ['meadow', 'garden', 'beach', 'forest']) assert.ok(size(set) <= 10, `${set} ${size(set)}`);
   for (const set of awake) assert.ok(size(set) <= 8, `${set} ${size(set)}`);
+  // The elephant: only what stands still is a picture, the rest is drawn live.
+  assert.ok(size('elephant-awake') <= 4, `elephant awake ${size('elephant-awake')}`);
+  assert.ok(size('elephant-asleep') <= 1.5, `elephant asleep ${size('elephant-asleep')}`);
   const sleeping = asleep.reduce((sum, set) => sum + size(set), 0);
   assert.ok(sleeping <= 5, `the sleeping giants ${sleeping}`);
   // A theme has a set of its own, `theme-<name>`. At most three are in memory at once: 3 MB together, 1 each.

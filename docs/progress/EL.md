@@ -16,9 +16,9 @@ so that fourteen visitors have time to climb the stairs.
 - **Film of waking, and in calm motion.** 60 pictures a second, large and at the size of the park, shown in the conversation.
   Both were made with the rasteriser of the bake tool. Still pictures of asleep, yawning and a round were also taken with
   the painter of the game (GL, in Chromium with graphics in software), at 1024x768 and 375x667, by day and in the evening.
-- **Asleep at most 1.5 MB, awake 8.** `node tools/pack/run.mjs`: the sleeping set takes 0.77 MB of pictures and 0.44 MB of
-  live shapes, the awake set 1.66 MB of pictures. Her shapes are in the sleeping set, so both states share them. The sheet
-  of the sketch took about 16.
+- **Asleep at most 1.5 MB, awake 8** (since made 4). `node tools/pack/run.mjs`: the sleeping set takes 0.77 MB of pictures
+  and 0.44 MB of live shapes, the awake set 1.66 MB of pictures; `tests/tools/pack` holds both limits. Her shapes are in the
+  sleeping set, so both states share them. The sheet of the sketch took about 16.
 - **The trick is in the day as `deeds`.** Her ride lifts its trunk and sprays for the 60 ticks of a deed, and the day keeps
   visitors cool round her (core/day, as it was). A test plans a day with her deed twice and gets the same day.
 
