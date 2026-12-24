@@ -131,14 +131,16 @@ export function createCrowd(painter, sky) {
   }
 
   /** Where somebody on a ride is and which picture shows them, from `rider`; none when the ride draws them. */
-  function onRide(set, at) {
+  function onRide(set, at, t, n, calm) {
     place.x = now.x + at[0];
     place.y = now.y + at[1];
     place.height = at[2];
     if (at[6]) place.id = 0;
     else if (at[4]) {
-      const quarter = quarterOf(fromModel(at[3]));
-      place.id = set.walk ? stepOf(set, quarter, at[9]) : set.stand[quarter];
+      now.turn = fromModel(at[3]);
+      // Who waits at a door or on a bank stands, and shifts and looks about as anybody who waits.
+      if (!at[10]) place.id = standing(set, t, n, false, calm);
+      else place.id = set.walk ? stepOf(set, quarterOf(now.turn), at[9]) : set.stand[quarterOf(now.turn)];
     } else if (at[5]) place.id = set.straddle[Math.round(at[3] * 16) & 15];
     else place.id = set.sit[Math.round(at[3] * 8) & 7];
   }
@@ -152,7 +154,8 @@ export function createCrowd(painter, sky) {
     /**
      * @param {number} t the exact time of this frame
      * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
-     * of their ride: x, y, height, turn, walking, whether astride, whether the ride draws them, and at 9 the ground covered
+     * of their ride: x, y, height, turn, walking, whether astride, whether the ride draws them, at 9 the ground covered and
+     * at 10 whether they get on
      * @param {boolean} rain @param {boolean} calm
      */
     put(t, rider, rain, calm) {
@@ -168,7 +171,7 @@ export function createCrowd(painter, sky) {
           // Who is followed stays a picture, which can stand out.
           const at = rider(now, t, n === followed ? null : who[n]);
           if (!at) continue;
-          onRide(set, at);
+          onRide(set, at, t, n, calm);
         } else {
           const moving = Boolean(plan.where(n, t + AHEAD, soon))
             && (Math.abs(soon.x - now.x) > 0.004 || Math.abs(soon.y - now.y) > 0.004);

@@ -22,8 +22,9 @@ it is saved.
 - **What is drawn is held against the plan for 1,000 moments** (`tests/render/park/drawn.test.js`, forwards and then
   anywhere): everybody at their place, friends at their stalls, riders of a ride with its own show exactly where that show
   puts them and drawn with the ride, riders of the others in a baked seat, walking pictures that follow the ground.
-  **Feet:** all six animals have walking pictures, chosen by the ground covered. A rabbit and a duck slide at most 0.016
-  tile a step; **not measured** for the other four.
+  **Feet:** all six animals have walking pictures, chosen by the ground covered, on the paths and on a ride's lot
+  (`park/feet.js` measures that from the places the ride's show gives). Who waits at a door or on a bank stands; no
+  distance is no step, tested. A rabbit and a duck slide at most 0.016 tile a step; **not measured** for the other four.
 - **After putting something down nobody on screen moves further than one step:** in the same test.
 - **The sun dragged over the whole day shows every frame right:** every place and picture follows from the tick alone, and the
   test jumps to and fro.

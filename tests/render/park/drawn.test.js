@@ -198,3 +198,38 @@ test('every friend who is about is drawn by the stalls, once, near where the pla
   }
   assert.ok(friends > 2000, `${friends} friends were looked at`);
 });
+
+test('on a ride too no distance is no step, and the steps keep pace with the ground', () => {
+  let stood = 0;
+  let walked = 0;
+  let ground = 0;
+  let trod = 0;
+  const where = /** @type {any} */ ({ doing: 'ride' });
+  for (const ride of park.state.rides) {
+    const rounds = plan.rounds(ride.id);
+    if (!rounds.length) continue;
+    for (const [round, one] of rounds.slice(0, 3).entries()) {
+      for (let seat = 0; seat < one.seats.length; seat++) {
+        if (one.seats[seat] < 0) continue;
+        Object.assign(where, { ride: ride.id, round, seat });
+        let was = null;
+        for (let t = one.from; t < one.to + 16; t += 0.1) {
+          const [x, y, height, , walking, , , , , far, moving] = rides.rider(where, t, true, null) ?? [];
+          if (was?.walking && walking) {
+            const step = Math.hypot(x - was.x, y - was.y, height - was.height);
+            if (step < 1e-9) {
+              assert.equal(was.moving, 0, `${ride.kind}, seat ${seat} treads on the spot at ${t}`);
+              stood++;
+            } else walked++;
+            assert.ok(far >= was.far - 1e-4, `${ride.kind}: the feet never go back, at ${t}`);
+            ground += step;
+            trod += far - was.far;
+          }
+          was = { x, y, height, walking, far, moving };
+        }
+      }
+    }
+  }
+  assert.ok(stood > 100 && walked > 1000, `${stood} moments of standing, ${walked} of walking`);
+  assert.ok(Math.abs(trod / ground - 1) < 0.05, `the feet went ${trod.toFixed(1)} tiles over ${ground.toFixed(1)}`);
+});

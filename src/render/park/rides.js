@@ -3,8 +3,9 @@
  * themselves, and where each rider is, from the door to the seat and back. All from the plan and the exact time.
  */
 import { RIDES } from '../../shared/catalog/index.js';
-import { WALK, movingOf } from '../rides/form.js';
+import { movingOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
+import { createFeet } from './feet.js';
 import { sketchShow } from './show.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
@@ -37,7 +38,7 @@ export function createRideDrawing(painter, models) {
   /** ride id → what is known of that ride, and its live parts of this frame */
   const stands = new Map();
   /** Where a rider is, for the crowd: see `rider`. */
-  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
   const pools = new Float32Array(5 * POOLS);
   let lit = pools.subarray(0, 0);
@@ -78,6 +79,8 @@ export function createRideDrawing(painter, models) {
         riders: rounds.map((round) => round.seats.reduce((n, visitor) => n + (visitor >= 0 ? 1 : 0), 0)),
         from: there?.[0] ?? ride.opens, to: there?.[1] ?? ride.until ?? 1200,
         x: ride.x + spec.cx, y: ride.y + spec.cy, how: 0, paint: ride.paint ?? 0,
+        // How far the feet of its riders have gone.
+        feet: createFeet(),
         // What `painter.live` gets: the live parts and riders, `count` of them, and where each part of the show went.
         list: [], count: 0, map: [],
       });
@@ -208,7 +211,8 @@ export function createRideDrawing(painter, models) {
     /**
      * Where the rider of `where` is at tick t: x, y from the middle of the ride, height, turn (0 looks to +y), 1 while
      * they walk, 1 when the seat is astride, and 1 when they are drawn with the ride: then the crowd leaves them out.
-     * After the pitch and the roll, at 9, the ground their feet have covered.
+     * After the pitch and the roll, for who walks: at 9 the ground their feet have covered, at 10 whether they get on
+     * just now, or stand and wait.
      * @param {import('../../contracts.js').Whereabouts} where
      * @param {Parameters<typeof seated>[3]|null} [who] who it is, so that they can be drawn with the ride
      */
@@ -224,9 +228,10 @@ export function createRideDrawing(painter, models) {
       at[5] = seats?.[where.seat % seats.length]?.[4] === 'straddle' ? 1 : 0;
       at[7] = seat[5] ?? 0;
       at[8] = seat[6] ?? 0;
-      // So far have their feet gone, for who walks to a seat or away from it.
-      at[9] = t * WALK;
       at[6] = who && painter.live && look === SHOWS[stand.ride.kind] && !seat[4] ? 1 : 0;
+      // Only now: these ask the show again, which writes over `seat`.
+      at[9] = at[4] ? stand.feet.far(look, where.seat, round, t, where.round, calm) : 0;
+      at[10] = at[4] && stand.feet.moves(look, where.seat, round, t, where.round, calm, at[0], at[1], at[2]) ? 1 : 0;
       if (at[6]) seated(stand, look, where.seat, who);
       return at;
     },
