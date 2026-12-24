@@ -9,7 +9,7 @@ import { CHANGES, DECIDES, EARLY, LAST, STROLL, T } from './constants.js';
 import { createAround, rainOf } from './around.js';
 import { xOf, yOf } from './cells.js';
 import { createChecks } from './checks.js';
-import { createFields } from './fields.js';
+import { createFields, goalOf } from './fields.js';
 import { createGround } from './ground.js';
 import { createHeap } from './heap.js';
 import { createLanes } from './lanes.js';
@@ -17,8 +17,9 @@ import { createWalker } from './walk.js';
 import { begin, key, newBody } from './trail.js';
 import { booklet, createCrowd } from './who.js';
 import { closeRide, createRide, visible } from './rides.js';
-import { closeStall, createBenchRun, createStallRun } from './serve.js';
-import { decide, think } from './visit.js';
+import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.js';
+import { keepOff, reroute, turnAway } from './changes.js';
+import { decide, think, turn } from './visit.js';
 
 /** @param {import('../../contracts.js').DayInput} input */
 export function createSim(input) {
@@ -27,20 +28,22 @@ export function createSim(input) {
   const lanes = createLanes();
   const heap = createHeap();
   const gates = world.gates.flatMap((tile) => [0, 1, 2, 3].map((q) => tile * 4 + q));
+  const home = goalOf(gates);
   const sim = {
     input, world, ground, lanes,
     walker: createWalker(lanes),
     fields: createFields(ground),
     rain: rainOf(input),
     around: createAround(input, world),
-    rides: [], stalls: [], benches: [], visitors: [], friends: [], troubles: [], litter: [],
+    rides: [], stalls: [], benches: [], props: [], visitors: [], friends: [], troubles: [], litter: [],
     now: 0,
     push(t, rank, n, run) {
       if (t < LAST) heap.push({ t: Math.max(t, sim.now), rank, n, run });
     },
     gate: (n) => gates[n % gates.length],
-    homeField: (t) => sim.fields('home', gates, t),
+    homeField: (t) => sim.fields(home, t),
     decide: (v, t) => decide(sim, v, t),
+    turn: (v, t, same) => turn(sim, v, t, same),
     think: (v, t) => think(sim, v, t),
   };
   const checks = createChecks(sim);
@@ -63,18 +66,31 @@ export function createSim(input) {
       sim.stalls.push(run);
       stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 2, close: closeStall });
     } else if (thing.kind === 'bench') {
-      sim.benches.push(createBenchRun(sim, thing, sim.benches.length));
+      const run = createBenchRun(sim, thing, sim.benches.length);
+      sim.benches.push(run);
+      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: closeBench });
+    } else if (spec) {
+      /* Nobody is ever in it, so it is gone when it goes; but it too waits for what was there before. */
+      const run = { id: thing.id, opens: thing.opens, until: thing.until ?? T, after: [], clearAt: thing.until ?? T };
+      sim.props.push(run);
+      stays.push({ run, x: thing.tile % N, y: Math.floor(thing.tile / N), w: 1, h: 1, close: () => {} });
     }
   });
   /** What goes is closed at its moment; what comes onto the same ground waits until that is empty. */
   stays.forEach((old, n) => {
     if (old.run.until >= T) return;
-    sim.push(old.run.until, CHANGES, n, (t) => old.close(sim, old.run, t));
+    sim.push(old.run.until, CHANGES, n, (t) => {
+      old.close(sim, old.run, t);
+      keepOff(sim, old, n, t);
+      turnAway(sim, old.run, t);
+    });
     for (const next of stays) {
       const over = next.x < old.x + old.w && old.x < next.x + next.w && next.y < old.y + old.h && old.y < next.y + next.h;
       if (next !== old && over && next.run.opens >= old.run.until) next.run.after.push(old.run);
     }
   });
+
+  for (const [tile, until] of ground.removals()) sim.push(until, CHANGES, stays.length + tile, (t) => reroute(sim, tile, t));
 
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
   gatherEarly(sim);
@@ -110,10 +126,14 @@ function visitor(sim, checks, person) {
     came: false,
     gone: false,
     gladFrom: (t) => v.moods.push([t, t + 8, 'glad']),
-    enter(t) {
-      v.came = true;
+    /** What they have in mind for the day, from what is there when they come. */
+    takeBook(t) {
       v.from = Math.min(v.from, t);
       v.book = booklet(v, sim.rides.filter((run) => visible(run, t)), sim.input.day);
+    },
+    /** They are in the park. */
+    enter() {
+      v.came = true;
       checks.came(v);
     },
   };
@@ -127,8 +147,10 @@ function visitor(sim, checks, person) {
 function waitingSpots(sim) {
   const { gates } = sim.world;
   const used = new Set();
-  for (const stay of sim.input.things) used.add(stay.tile).add(stay.front ?? -1);
-  for (const ride of sim.input.rides) {
+  /* Only what stands in the morning: what comes later may not move anybody who waited before. */
+  const early = (stay) => stay.opens === 0;
+  for (const stay of sim.input.things.filter(early)) used.add(stay.tile).add(stay.front ?? -1);
+  for (const ride of sim.input.rides.filter(early)) {
     const spec = RIDES[ride.kind];
     for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) used.add((ride.y + v) * N + ride.x + u);
   }
@@ -141,7 +163,8 @@ function waitingSpots(sim) {
       if (!sim.ground.open(path, 0) || sim.ground.open(beside, 0) || used.has(beside)) continue;
       for (const q of [south, north]) {
         const cell = path * 4 + q;
-        if (spots.length < EARLY) spots.push({ cell, at: [xOf(cell) + away * 0.5, yOf(cell)] });
+        const at = [xOf(cell) + away * 0.5, yOf(cell)];
+        if (spots.length < EARLY && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
       }
     }
   }
@@ -162,7 +185,8 @@ function gatherEarly(sim) {
     key(leg, 0, spot.at[0], spot.at[1]);
     v.from = 0;
     sim.push(1, DECIDES, v.n, () => {
-      v.enter(0);
+      v.takeBook(0);
+      v.enter();
       sim.push(2 + v.n * 3, DECIDES, v.n, (t) => think(sim, v, t));
     });
   });
@@ -175,9 +199,10 @@ function appear(sim, v, t, tries) {
     sim.push(t + STROLL, DECIDES, v.n, (now) => appear(sim, v, now, tries));
     return;
   }
-  if (!v.came) v.enter(t);
+  v.takeBook(t);
   v.place = { cell: sim.gate(v.n + tries), points: null, outside: true };
-  if (!decide(sim, v, t)) {
+  if (decide(sim, v, t)) v.enter();
+  else {
     v.place = null;
     sim.push(t + 3, DECIDES, v.n, (now) => appear(sim, v, now, tries + 1));
   }

@@ -1,72 +1,47 @@
-/** @file A way over the paths, one quarter a tick, around whoever has reserved it already. */
+/**
+ * @file A way over the paths, one quarter a tick, along the shortest road and one aside when somebody is
+ * there. When that does not work out, whoever asked tries again a tick later from where they are safe.
+ */
 import { LAST } from './constants.js';
 import { onward, round } from './cells.js';
 import { FAR } from './fields.js';
 
-const WAITS = 24;
-const WIDTH = 12;
-const LONGEST = 500;
+const LONGEST = 600;
 
-/**
- * @param {ReturnType<import('./lanes.js').createLanes>} lanes
- */
+/** @param {ReturnType<import('./lanes.js').createLanes>} lanes */
 export function createWalker(lanes) {
+  const way = new Uint16Array(LONGEST);
   const free = (c, t) => !lanes.taken(c, t);
 
-  /** From c at tick t along the shortest way, one quarter aside when somebody is there. Null when that fails. */
+  /** From c at tick t to the goal of `field`. Gives the quarters, one a tick, or null. */
   function straight(n, c, t, field) {
-    const way = [c];
+    if (field[c] > FAR) return null;
+    way[0] = c;
+    let length = 1;
     while (field[c] > 0) {
       t++;
-      if (t >= LAST - 2 || way.length > LONGEST) return null;
+      if (t >= LAST - 2 || length >= LONGEST) return null;
       const r = round(c);
       const o = onward(c);
       const dr = field[r];
       const dn = o < 0 ? 32001 : field[o];
       let next = dr < dn || (dr === dn && ((n + t) & 1)) ? r : o;
-      if (next < 0 || field[next] > FAR || !free(next, t)) {
+      if (next < 0 || field[next] > FAR || lanes.taken(next, t)) {
         next = next === r ? o : r;
-        if (next < 0 || !free(next, t) || field[next] > Math.min(dr, dn) + 4) return null;
+        if (next < 0 || field[next] > (dr < dn ? dr : dn) + 4 || lanes.taken(next, t)) return null;
       }
       c = next;
-      way.push(c);
+      way[length++] = c;
     }
-    return way;
-  }
-
-  /**
-   * As `straight`, but waits or goes a round when the way is not free at once. The body is at c at
-   * tick s already. Gives the cells from s on, or null.
-   */
-  function seek(n, c, s, field) {
-    if (field[c] > FAR) return null;
-    let front = [{ c, back: null }];
-    for (let k = 0; k < WAITS && front.length; k++) {
-      const next = [];
-      const seen = new Set();
-      for (const node of front) {
-        const way = straight(n, node.c, s + k, field);
-        if (way) {
-          const before = [];
-          for (let e = node; e.back; e = e.back) before.push(e.back.c);
-          return before.reverse().concat(way);
-        }
-        for (const g of [round(node.c), onward(node.c), node.c]) {
-          if (g >= 0 && field[g] <= FAR && !seen.has(g) && next.length < WIDTH && free(g, s + k + 1)) {
-            seen.add(g);
-            next.push({ c: g, back: node });
-          }
-        }
-      }
-      front = next;
-    }
-    return null;
+    return way.slice(0, length);
   }
 
   return {
     free,
     straight,
-    seek,
+    /** One more tick on a quarter: whoever steps on or off a path from the side needs it that long. */
+    hold: (c, t) => lanes.set(c, t),
+    letGo: (c, t) => lanes.clear(c, t),
     take(cells, s) {
       for (let k = 0; k < cells.length; k++) lanes.set(cells[k], s + k);
     },

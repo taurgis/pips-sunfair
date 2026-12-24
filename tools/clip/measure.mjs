@@ -1,0 +1,173 @@
+/**
+ * @file What a worked-out day is held against (docs/architecture.md section 3): nobody closer to anybody
+ * than a body, nobody inside anything, nobody further than a step from a tick before, nobody overtaking in
+ * a line, and nothing different before a change. Every count here has to be zero.
+ *
+ * Rides and stalls are held by their footprint, not yet by their real outlines.
+ */
+import { RIDES, THINGS, WILD } from '../../src/shared/catalog/index.js';
+import { N } from '../../src/shared/iso.js';
+import { standingWild } from '../../src/core/park/wild.js';
+import { worldOf } from '../../src/core/world/index.js';
+
+/** Two bodies nearer than this touch (a body is 0.30). */
+const NEAR = 0.295;
+const DAY = 1200;
+const ROOM = N * 2;
+
+/** Between which ticks each visitor is there at all, so that nobody is asked for who is not. */
+function stays(plan) {
+  return Array.from({ length: plan.count }, (_, n) => {
+    const { legs } = plan.visitor(n);
+    return legs.length ? [legs[0].from, legs[legs.length - 1].to] : [1, 0];
+  });
+}
+
+/** Everybody who is there at tick t and not on a ride, as [x, y, number, friend's thing]. */
+function bodiesAt(plan, there, t, out, list) {
+  list.length = 0;
+  for (let n = 0; n < plan.count; n++) {
+    if (t >= there[n][0] && t <= there[n][1] && plan.where(n, t, out) && out.doing !== 'ride') list.push({ x: out.x, y: out.y, n, at: -1 });
+  }
+  plan.friends.forEach((friend, n) => {
+    if (plan.friendAt(n, t, out)) list.push({ x: out.x, y: out.y, n: plan.count + n, at: friend.at });
+  });
+  return list;
+}
+
+/** What nobody may be inside of: boxes and rounds, each with the ticks for which it is there. */
+function obstacles(plan) {
+  const { input } = plan;
+  const boxes = [];
+  const rounds = [];
+  const box = (x0, y0, x1, y1, [from, to], own, what) => boxes.push({ x0, y0, x1, y1, from, to, own, what });
+  for (const ride of input.rides) {
+    const spec = RIDES[ride.kind];
+    box(ride.x, ride.y, ride.x + spec.w, ride.y + spec.front - 0.01, plan.stands(ride.id), -2, ride.kind);
+  }
+  for (const thing of input.things) {
+    if (thing.kind === 'bench') continue;
+    const x = thing.tile % N;
+    const y = Math.floor(thing.tile / N);
+    const stall = Boolean(THINGS[thing.kind]?.serves);
+    box(x + 0.01, y + 0.01, x + 0.99, y + (stall ? 0.9 : 0.99), plan.stands(thing.id), stall ? thing.id : -2, thing.kind);
+  }
+  for (const tree of standingWild(worldOf(input.island), input)) {
+    rounds.push({ x: tree.x, y: tree.y, r: WILD[tree.kind].wide + 0.1, to: tree.until ?? DAY + 1, what: `wild ${tree.kind}` });
+  }
+  return { boxes, rounds };
+}
+
+/** Adds a finding, keeping the first few as examples. */
+const note = (found, key, example) => {
+  found[key]++;
+  if (found.examples.length < 8) found.examples.push(`${key}: ${example}`);
+};
+
+/**
+ * From tick `first` on: what came before a change is the same as before it, and was measured then.
+ * @returns {{ looks: number, near: number, inside: number, step: number, line: number, closest: number, examples: string[] }}
+ */
+export function measure(plan, first = 0, last = DAY) {
+  const found = { looks: 0, near: 0, inside: 0, step: 0, line: 0, closest: 9, examples: /** @type {string[]} */ ([]) };
+  const out = /** @type {any} */ ({});
+  const { boxes, rounds } = obstacles(plan);
+  const head = new Int32Array(ROOM * ROOM).fill(-1);
+  const next = new Int32Array(plan.count + plan.friends.length);
+  const used = [];
+  const list = [];
+  const was = new Map();
+  const there = stays(plan);
+  for (let q = first * 4; q <= last * 4; q++) {
+    const t = q / 4;
+    bodiesAt(plan, there, t, out, list);
+    found.looks += list.length;
+    list.forEach((body, i) => {
+      const cx = Math.floor(body.x * 2);
+      const cy = Math.floor(body.y * 2);
+      for (let v = cy - 1; v <= cy + 1; v++) {
+        for (let u = cx - 1; u <= cx + 1; u++) {
+          for (let j = head[v * ROOM + u]; j >= 0; j = next[j]) {
+            const other = list[j];
+            const dx = body.x - other.x;
+            const dy = body.y - other.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d < found.closest) found.closest = d;
+            if (d < NEAR) note(found, 'near', `${body.n} and ${other.n} at ${t}, ${d.toFixed(3)} apart at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
+          }
+        }
+      }
+      const at = cy * ROOM + cx;
+      next[i] = head[at];
+      head[at] = i;
+      used.push(at);
+    });
+    for (const at of used) head[at] = -1;
+    used.length = 0;
+    if (q % 4) continue;
+    for (const body of list) {
+      for (const b of boxes) {
+        if (body.x > b.x0 && body.x < b.x1 && body.y > b.y0 && body.y < b.y1 && t >= b.from && t <= b.to && body.at !== b.own) {
+          note(found, 'inside', `${body.n} at ${t} in ${b.what} at ${body.x.toFixed(2)},${body.y.toFixed(2)}`);
+        }
+      }
+      for (const r of rounds) {
+        if ((body.x - r.x) * (body.x - r.x) + (body.y - r.y) * (body.y - r.y) < r.r * r.r && t < r.to) note(found, 'inside', `${body.n} at ${t} in ${r.what}`);
+      }
+      const before = was.get(body.n);
+      if (before && before.t === t - 1) {
+        const far = Math.sqrt((body.x - before.x) * (body.x - before.x) + (body.y - before.y) * (body.y - before.y));
+        if (far > 0.501) note(found, 'step', `${body.n} at ${t}, ${far.toFixed(2)}`);
+      }
+      was.set(body.n, { t, x: body.x, y: body.y });
+    }
+  }
+  overtaking(plan, found);
+  return found;
+}
+
+/** Who joined a line first gets on first. */
+function overtaking(plan, found) {
+  const lines = new Map();
+  for (let n = 0; n < plan.count; n++) {
+    const { legs } = plan.visitor(n);
+    legs.forEach((leg, i) => {
+      if (leg.kind !== 'queue' || !leg.steps || legs[i + 1]?.kind !== 'ride') return;
+      const list = lines.get(leg.at) ?? [];
+      list.push({ n, joined: leg.steps[0][0], boarded: legs[i + 1].round });
+      lines.set(leg.at, list);
+    });
+  }
+  for (const list of lines.values()) {
+    list.sort((a, b) => a.joined - b.joined);
+    for (let i = 1; i < list.length; i++) {
+      if (list[i].boarded < list[i - 1].boarded) note(found, 'line', `${list[i].n} got on before ${list[i - 1].n}`);
+    }
+  }
+}
+
+/**
+ * How often anybody is somewhere else up to tick `until` in two plans, or does something else before it. At
+ * the tick of the change itself somebody may already think again, but stands where they would have stood.
+ */
+export function changedBefore(then, now, until, examples = []) {
+  const a = /** @type {any} */ ({});
+  const b = /** @type {any} */ ({});
+  let count = 0;
+  const differ = (one, two, t) => Boolean(one) !== Boolean(two) || (one && (one.x !== two.x || one.y !== two.y
+    || (t < until && (one.doing !== two.doing || one.why !== two.why || one.mood !== two.mood || one.seat !== two.seat))));
+  const bodies = Math.max(then.count, now.count);
+  const friends = Math.min(then.friends.length, now.friends.length);
+  for (let t = 0; t <= until; t++) {
+    for (let n = 0; n < bodies; n++) {
+      if (differ(then.where(n, t, a), now.where(n, t, b), t)) {
+        count++;
+        if (examples.length < 8) examples.push(`changed: visitor ${n} at ${t}`);
+      }
+    }
+    for (let n = 0; n < friends; n++) {
+      if (differ(then.friendAt(n, t, a), now.friendAt(n, t, b), t)) count++;
+    }
+  }
+  return count;
+}

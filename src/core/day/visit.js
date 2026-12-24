@@ -11,7 +11,7 @@ function go(sim, v, goal, t) {
   const before = v.undo;
   let arrival;
   if (v.place) {
-    const found = findWay(sim, v.n, v.place, goal.field(t), t + 1, 6, goal.suits);
+    const found = findWay(sim, v.n, v.place, goal.field(t), t + 1, 12, goal.suits, goal.off);
     if (!found) return false;
     const undo = goal.commit(v, found.arrival);
     setOff(sim, v.body, v.place, found, goal.more);
@@ -20,7 +20,7 @@ function go(sim, v, goal, t) {
     arrival = found.arrival;
   } else {
     before?.();
-    if (!turnWalk(sim, v.n, v.body, t, goal.field(t), goal.suits, goal.more)) {
+    if (!turnWalk(sim, v.n, v.body, t, goal.field(t), goal.suits, goal.more, goal.off)) {
       v.undo = v.goal.commit(v, v.arrival);
       return false;
     }
@@ -36,6 +36,13 @@ function go(sim, v, goal, t) {
     goal.arrive(v, now);
   });
   return true;
+}
+
+/** Somebody on the way chooses again at tick t: for `same` goal by another way, or for another one. */
+export function turn(sim, v, t, same) {
+  const goals = same ? [same, ...choose(sim, v, t)] : choose(sim, v, t);
+  for (let i = 0; i < goals.length && i < 5; i++) if (go(sim, v, goals[i], t)) return;
+  if (go(sim, v, homeGoal(sim), t)) lookAgain(sim, v, t + STROLL, v.seq);
 }
 
 /** Looks for something to do and sets off. True when they are on their way. */

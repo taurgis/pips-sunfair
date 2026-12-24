@@ -3,12 +3,15 @@ import { CELLS, intoFrom } from './cells.js';
 
 export const FAR = 30000;
 
-/** `ground`: see ground.js. A goal is a short list of quarters. */
+/** A goal: a short list of quarters, and the last field that was worked out for it. */
+export const goalOf = (cells) => ({ cells, era: -1, field: /** @type {Int16Array|null} */ (null) });
+
+/** `ground`: see ground.js. */
 export function createFields(ground) {
   const known = new Map();
   const queue = new Int32Array(CELLS);
 
-  function fill(goal, t) {
+  function fill(cells, t) {
     const field = new Int16Array(CELLS).fill(32000);
     let head = 0;
     let tail = 0;
@@ -18,7 +21,7 @@ export function createFields(ground) {
         queue[tail++] = c;
       }
     };
-    for (const c of goal) put(c, 0);
+    for (const c of cells) put(c, 0);
     while (head < tail) {
       const c = queue[head++];
       const d = field[c] + 1;
@@ -29,14 +32,19 @@ export function createFields(ground) {
     return field;
   }
 
-  /** `key` names the goal; the field changes only when the paths do. */
-  return function field(key, goal, t) {
-    const name = `${key}:${ground.era(t)}`;
-    let found = known.get(name);
-    if (!found) {
-      found = fill(goal, t);
-      known.set(name, found);
+  /** The field changes only when the paths do; two goals with the same quarters share it. */
+  return function field(goal, t) {
+    const era = ground.era(t);
+    if (goal.era !== era) {
+      const name = goal.cells.length > 4 ? `all:${era}` : `${goal.cells.join()}:${era}`;
+      let found = known.get(name);
+      if (!found) {
+        found = fill(goal.cells, t);
+        known.set(name, found);
+      }
+      goal.era = era;
+      goal.field = found;
     }
-    return found;
+    return goal.field;
   };
 }

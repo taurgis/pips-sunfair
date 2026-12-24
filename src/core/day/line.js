@@ -12,6 +12,8 @@ export function createLine(places, door) {
   let members = [];
   let clock = 0;
   const pending = [];
+  const pos = new Int16Array(length * 2 + 8);
+  const aim = new Int16Array(length * 2 + 8);
   let closed = false;
   const at = (p) => (p < 0 ? door : places[p]);
 
@@ -39,30 +41,48 @@ export function createLine(places, door) {
   }
 
   const waiting = () => members.filter((m) => m.target >= 0);
+  /** How many of those who are in the yard still wait. */
+  let waits = 0;
 
   /**
    * Would everybody still find the last place free who is expected, with one more at tick t? Somebody comes
-   * up to it during the tick before, so it has to be free then already.
+   * up to it during the tick before, so it has to be free then already. Only a line that reaches near its
+   * end can hold that up, so only then is it played through.
    */
   function feasible(t) {
-    const copy = members.map((m) => ({ pos: m.pos, target: m.target }));
-    const due = [...pending, t].sort((a, b) => a - b);
-    let count = copy.reduce((n, m) => n + (m.target >= 0 ? 1 : 0), 0);
+    const end = members.length ? members[members.length - 1].pos : 0;
+    if (end < length - 4 && waits + pending.length < length - 4) return true;
+    let size = 0;
+    for (const m of members) {
+      pos[size] = m.pos;
+      aim[size++] = m.target;
+    }
+    const due = pending.concat(t).sort((a, b) => a - b);
+    let count = waits;
     let taken = false;
     for (let tick = clock, next = 0; next < due.length; tick++) {
-      const now = copy.some((m) => m.pos === length - 1);
+      let now = false;
+      let ahead = -9;
+      let moved = false;
+      for (let i = 0; i < size; i++) if (pos[i] === length - 1) now = true;
       if (tick >= due[next]) {
         if (due[next] >= t && (now || taken)) return false;
-        copy.push({ pos: length - 1, target: count++ });
+        pos[size] = length - 1;
+        aim[size++] = count++;
         next++;
+        moved = true;
       }
       taken = now;
-      let ahead = -9;
-      for (const m of copy) {
-        const before = m.pos;
-        if (m.pos >= 0 && m.pos > m.target && ahead <= m.pos - 2) m.pos -= 1;
+      for (let i = 0; i < size; i++) {
+        const before = pos[i];
+        if (before >= 0 && before > aim[i] && ahead <= before - 2) {
+          pos[i] = before - 1;
+          moved = true;
+        }
         ahead = before;
       }
+      /* Nothing moves any more: the rest of the ticks until the next one comes are all the same. */
+      if (!moved && next < due.length && due[next] > tick + 1) tick = due[next] - 2;
     }
     return true;
   }
@@ -75,7 +95,7 @@ export function createLine(places, door) {
     get closed() { return closed; },
     close() { closed = true; },
     /** How many have a place: those who stand in the line and those on the way to it. */
-    get count() { return waiting().length + pending.length; },
+    get count() { return waits + pending.length; },
     /** May somebody arrive at tick t: is there a place for them, and is the way up free? */
     may(t, apart) {
       if (this.count >= length || t <= clock) return false;
@@ -97,7 +117,7 @@ export function createLine(places, door) {
     join(t, leg) {
       advance(t);
       this.drop(t);
-      const target = waiting().length;
+      const target = waits++;
       const [x, y] = places[length - 1];
       key(leg, t, x, y);
       members.push({ pos: length - 1, target, leg });
@@ -112,6 +132,7 @@ export function createLine(places, door) {
       let n = 0;
       if (closed) return [];
       while (n < line.length && n < seats && line[n].pos === n) line[n++].target = -1;
+      waits -= n;
       for (let i = n; i < line.length; i++) {
         line[i].target = i - n;
         line[i].leg.steps.push([t, i - n]);
@@ -125,6 +146,7 @@ export function createLine(places, door) {
       advance(t);
       const out = waiting().reverse();
       members = members.filter((m) => m.target < 0);
+      waits = 0;
       return out.map((m) => ({ leg: m.leg, pos: m.pos }));
     },
   };

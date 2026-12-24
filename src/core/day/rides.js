@@ -4,6 +4,7 @@
  */
 import { APART, ARRIVALS, CHANGES, DECIDES, ROUNDS, T } from './constants.js';
 import { createLine } from './line.js';
+import { goalOf } from './fields.js';
 import { yardOf } from './yard.js';
 import { begin, key, stepsAlong } from './trail.js';
 
@@ -28,7 +29,7 @@ export function createRide(sim, ride, spec, index) {
     /** The ride that stood on this ground before; this one is there only when that ground is empty. */
     after: [],
     clearAt: Infinity,
-    goal: `r${index}`,
+    goal: goalOf([yard.gate]),
   };
   const first = Math.ceil(Math.max(1, ride.opens) / run.cycle) * run.cycle;
   if (first < run.until && first < T - 20) sim.push(first, ROUNDS, index, (t) => round(sim, run, t));
@@ -76,13 +77,14 @@ export function rideGoal(sim, run, why) {
   const k = enter.length;
   return {
     run,
+    off: true,
     more: { why, at: run.id },
-    field: (t) => sim.fields(run.goal, [run.yard.gate], t),
+    field: (t) => sim.fields(run.goal, t),
     suits: (arrival) => run.line.may(arrival + k, APART),
     /** Would a round still take them who arrives then, before the ride stops and before they have to go home? */
     inTime(arrival, until) {
       const board = run.cycle * (Math.ceil((arrival + k) / run.cycle) + Math.floor(run.line.count / run.spec.seats));
-      return board < Math.min(run.until, T - 20) && board < until + 40;
+      return board < T - 20 && board < until + 40;
     },
     commit(v, arrival) {
       run.line.expect(arrival + k);

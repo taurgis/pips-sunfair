@@ -22,7 +22,7 @@ function needs(sim, v, t, from) {
     const near = [];
     for (const run of sim.stalls) {
       if (run.serves !== need || !sells(run, t)) continue;
-      const cost = sim.fields(run.goal, [run.inCell], t)[from];
+      const cost = sim.fields(run.goal, t)[from];
       if (cost <= REACH) near.push({ run, cost });
     }
     for (const { run } of nearest(near).slice(0, 2)) goals.push(stallGoal(sim, run, why, need));
@@ -35,7 +35,7 @@ function rides(sim, t, from) {
   const list = [];
   for (const run of sim.rides) {
     if (!visible(run, t)) continue;
-    const far = sim.fields(run.goal, [run.yard.gate], t)[from];
+    const far = sim.fields(run.goal, t)[from];
     const wait = run.cycle * Math.floor(run.line.count / run.spec.seats) + (run.cycle >> 1);
     if (far < FAR && run.line.count < run.line.length) list.push({ run, far, wait });
   }
@@ -69,10 +69,10 @@ const RULES = [['new', fresh], ['book', booked], ['room', room], ['again', again
 function benches(sim, v, t, from) {
   const near = [];
   for (const run of sim.benches) {
-    if (t < run.opens || t >= run.until) continue;
+    if (t < run.opens || t >= run.until || run.after.some((old) => !(old.clearAt <= t))) continue;
     run.seats.forEach((seat, i) => {
       if (seat.holder) return;
-      const cost = sim.fields(`b${run.index}.${i}`, [seat.cell], t)[from];
+      const cost = sim.fields(seat.goal, t)[from];
       if (cost <= BENCH_REACH) near.push({ run, cost, seat: i });
     });
   }
@@ -105,7 +105,7 @@ export function choose(sim, v, t) {
   for (const [why, rule] of RULES) {
     for (const { run } of rule(v, list).slice(0, 2)) {
       const goal = rideGoal(sim, run, why);
-      const way = sim.fields(run.goal, [run.yard.gate], t)[from];
+      const way = sim.fields(run.goal, t)[from];
       if (goal.inTime(t + 2 + way, v.until)) goals.push(goal);
     }
   }

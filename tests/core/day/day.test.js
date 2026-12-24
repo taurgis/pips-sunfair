@@ -78,7 +78,10 @@ test('a ride that is put down during the day changes nothing before that moment'
   const b = spot();
   // `k`, how far somebody is through a leg, may change: a walk can be turned aside later.
   const seen = (w) => w && { ...w, k: 0 };
+  /* At the very tick of the change somebody may think again, but stands where they would have stood. */
+  const there = (w) => w && [w.x, w.y];
   for (let n = 0; n < then.count; n++) {
-    for (let t = 0; t <= 600; t++) assert.deepEqual(seen(now.where(n, t, b)), seen(then.where(n, t, a)), `visitor ${n} at ${t}`);
+    for (let t = 0; t < 600; t++) assert.deepEqual(seen(now.where(n, t, b)), seen(then.where(n, t, a)), `visitor ${n} at ${t}`);
+    assert.deepEqual(there(now.where(n, 600, b)), there(then.where(n, 600, a)), `visitor ${n} at 600`);
   }
 });

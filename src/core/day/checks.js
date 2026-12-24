@@ -37,9 +37,9 @@ export function createChecks(sim) {
     });
   }
 
-  /** Paper from what they ate goes into a bin that they pass a little later, or onto the ground. */
+  /** Paper from what they ate goes into a bin that they pass in a while, or onto the ground. */
   function paper(v, t) {
-    for (let s = t - 4; s <= t; s++) {
+    for (let s = t - 30; s <= t; s += 2) {
       posAt(v.body, s, at);
       if (sim.around.binned(at.x, at.y, s)) return;
     }
@@ -54,15 +54,20 @@ export function createChecks(sim) {
       const first = firstWishes(v, sim.input, needs);
       for (const need of Object.keys(first)) wish(v, need, first[need]);
     },
-    /** Somebody sets off at tick t for something else than what they have been thinking of for a while. */
+    /**
+     * Somebody sets off at tick t for something else than what they have been thinking of for a while. Who
+     * goes to one stall first has not missed what comes after it.
+     */
     without(v, t, going) {
-      for (const need of Object.keys(v.wish)) {
-        if (need !== going && v.goal?.need !== need && t >= v.wish[need] + GRACE && here(v, t)) miss(v, need, t);
+      for (const need of ['toilet', 'hungry', 'thirsty']) {
+        if (need === going || v.goal?.need === need) return;
+        if (t >= v.wish[need] + GRACE && here(v, t)) miss(v, need, t);
       }
     },
     served(v, run, t) {
       const need = run.serves;
-      if (v.open[need]) v.open[need][1] = t;
+      /* Only ever shortened: what was shown before t stays as it was. */
+      if (v.open[need]) v.open[need][1] = Math.min(v.open[need][1], t);
       delete v.wish[need];
       v.gladFrom(t);
       if (need === 'thirsty') {
@@ -71,7 +76,7 @@ export function createChecks(sim) {
         const toilet = needs.has('toilet') && toiletAfter(v, sim.input, t);
         if (toilet) wish(v, 'toilet', toilet);
       }
-      if (need === 'hungry' && needs.has('paper')) sim.push(t + 30, CHECKS, v.n, (now) => here(v, now) && paper(v, now));
+      if (need === 'hungry' && needs.has('paper')) sim.push(t + 56, CHECKS, v.n, (now) => here(v, now) && paper(v, now));
     },
     /** Somebody joins a line at tick t. `leg.off` is set when they get on. */
     joined(v, run, leg, t) {

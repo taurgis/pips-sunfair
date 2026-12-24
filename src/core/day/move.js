@@ -12,10 +12,16 @@ import { cellAt, xOf, yOf } from './cells.js';
 import { begin, key, spotAt, stepsAlong } from './trail.js';
 
 /**
- * A way from `place` to the goal of `field`, setting off at tick `from` or up to `tries` ticks later.
- * `suits(arrival)` may turn a way down. Nothing is changed when this gives null.
+ * Somebody who steps between a path and what is beside it goes a shorter step than a quarter tile. So that
+ * quarter has to be free the tick before they are on it, or the tick after.
  */
-export function findWay(sim, n, place, field, from, tries, suits) {
+
+/**
+ * A way from `place` to the goal of `field`, setting off at tick `from` or up to `tries` ticks later.
+ * `suits(arrival)` may turn a way down. `off`: at the goal they step off the path. Nothing is changed when
+ * this gives null.
+ */
+export function findWay(sim, n, place, field, from, tries, suits, off) {
   const { walker } = sim;
   const steps = place.points ? stepsAlong(place.points) : [];
   const k = steps.length;
@@ -23,9 +29,11 @@ export function findWay(sim, n, place, field, from, tries, suits) {
     const a = dep + k;
     if (a >= LAST - 40) return null;
     if (place.ready && !place.ready(dep, k)) continue;
-    const way = walker.free(place.cell, a) ? walker.seek(n, place.cell, a, field) : null;
-    const arrival = way ? a + way.length - 1 : 0;
-    if (way && (!suits || suits(arrival))) return { dep, a, steps, way, arrival };
+    const open = walker.free(place.cell, a) && (!k || walker.free(place.cell, a - 1));
+    const way = open ? walker.straight(n, place.cell, a, field) : null;
+    if (!way) continue;
+    const arrival = a + way.length - 1;
+    if ((!off || walker.free(way[way.length - 1], arrival + 1)) && (!suits || suits(arrival))) return { dep, a, steps, way, arrival, off };
   }
   return null;
 }
@@ -34,6 +42,8 @@ export function findWay(sim, n, place, field, from, tries, suits) {
 export function setOff(sim, body, place, found, more) {
   const { dep, a, steps, way } = found;
   sim.walker.take(way, a);
+  if (steps.length) sim.walker.hold(place.cell, a - 1);
+  if (found.off) sim.walker.hold(way[way.length - 1], found.arrival + 1);
   place.go?.(dep, steps.length);
   const leg = begin(body, 'walk', dep, more);
   if (place.points) key(leg, dep, place.points[0][0], place.points[0][1]);
@@ -46,37 +56,44 @@ export function setOff(sim, body, place, found, more) {
   }
   leg.cells.set(way, a - dep);
   leg.to = a + way.length - 1;
+  leg.off = found.off;
   return leg;
 }
 
 /** Cuts a walk after tick t and lets go of the rest of its way. Gives what is needed to take it back. */
 export function cutWalk(sim, leg, t) {
+  const { walker } = sim;
   const keep = t - leg.cellsAt;
-  const old = { cells: leg.cells, to: leg.to };
-  sim.walker.cut(leg.cells.subarray(leg.cellsAt - leg.from), leg.cellsAt, keep);
+  const old = { cells: leg.cells, to: leg.to, off: leg.off };
+  const end = leg.cells[leg.cells.length - 1];
+  walker.cut(leg.cells.subarray(leg.cellsAt - leg.from), leg.cellsAt, keep);
+  if (leg.off) walker.letGo(end, old.to + 1);
   leg.cells = leg.cells.subarray(0, t - leg.from + 1);
   leg.to = t;
+  leg.off = false;
   return () => {
-    leg.cells = old.cells;
-    leg.to = old.to;
-    sim.walker.take(leg.cells.subarray(leg.cellsAt - leg.from), leg.cellsAt);
+    Object.assign(leg, old);
+    walker.take(leg.cells.subarray(leg.cellsAt - leg.from), leg.cellsAt);
+    if (leg.off) walker.hold(end, leg.to + 1);
   };
 }
 
 /** Another way for somebody who is on a path at tick t. True when there is one; then the walk goes on there. */
-export function turnWalk(sim, n, body, t, field, suits, more) {
+export function turnWalk(sim, n, body, t, field, suits, more, off) {
+  const { walker } = sim;
   const leg = body.legs[body.legs.length - 1];
   if (!leg.cells || t < leg.cellsAt || t >= leg.to) return false;
   const c = leg.cells[t - leg.from];
   const back = cutWalk(sim, leg, t);
-  const way = sim.walker.seek(n, c, t, field);
-  if (!way || (suits && !suits(t + way.length - 1))) {
+  const way = walker.straight(n, c, t, field);
+  const to = way ? t + way.length - 1 : 0;
+  if (!way || (off && !walker.free(way[way.length - 1], to + 1)) || (suits && !suits(to))) {
     back();
     return false;
   }
-  sim.walker.take(way, t);
-  const next = { kind: 'walk', from: t, to: t + way.length - 1, keys: [], cellsAt: t, cells: Uint16Array.from(way), ...more };
-  body.legs.push(next);
+  walker.take(way, t);
+  if (off) walker.hold(way[way.length - 1], to + 1);
+  body.legs.push({ kind: 'walk', from: t, to, keys: [], cellsAt: t, cells: way, off, ...more });
   return true;
 }
 

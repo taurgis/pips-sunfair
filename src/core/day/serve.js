@@ -4,6 +4,7 @@ import { ARRIVALS, DECIDES, FRIENDS, SERVE, SIT, T } from './constants.js';
 import { begin, key, newBody, stepsAlong } from './trail.js';
 import { createStall } from './stalls.js';
 import { createBench } from './benches.js';
+import { goalOf } from './fields.js';
 import { findWay, setOff } from './move.js';
 import { ANIMALS } from '../../shared/animals.js';
 
@@ -11,9 +12,11 @@ export function createStallRun(sim, thing, spec, index) {
   const run = createStall(thing, spec);
   run.id = thing.id;
   run.index = index;
-  run.goal = `s${index}`;
+  run.goal = goalOf([run.inCell]);
   run.until ??= T;
   run.holders = run.spots.map(() => null);
+  /** For each place at the counter: the tick from which it is free again. */
+  run.freeAt = run.spots.map(() => -1);
   run.after = [];
   run.clearAt = Infinity;
   run.shut = Boolean(thing.shut);
@@ -24,6 +27,11 @@ export function createStallRun(sim, thing, spec, index) {
 
 /** Somebody from the bench takes the stall. In the morning they stand there already. */
 function friendComes(sim, run, t) {
+  /* What stood here before is still being left: nobody walks into it. */
+  if (run.after.some((old) => !(old.clearAt <= t))) {
+    if (t + 8 < run.until) sim.push(t + 8, FRIENDS, run.index, (now) => friendComes(sim, run, now));
+    return;
+  }
   const friend = { n: sim.friends.length, animal: ANIMALS[(run.id * 5 + 2) % ANIMALS.length], at: run.id, body: newBody() };
   if (t === 0) {
     sim.friends.push(friend);
@@ -37,8 +45,8 @@ function friendComes(sim, run, t) {
   const points = run.enter(run.friend);
   const k = stepsAlong(points).length;
   const place = { cell: sim.gate(run.index + friend.n), points: null };
-  const free = (arrival) => run.quiet(arrival, arrival + k) && !run.holders[2];
-  const found = findWay(sim, sim.visitors.length + friend.n, place, sim.fields(run.goal, [run.inCell], t), t + 1, 12, free);
+  const free = (arrival) => run.quiet(arrival, arrival + k);
+  const found = findWay(sim, sim.visitors.length + friend.n, place, sim.fields(run.goal, t), t + 1, 12, free, true);
   if (!found) {
     if (t + 8 < run.until) sim.push(t + 8, FRIENDS, run.index, (now) => friendComes(sim, run, now));
     return;
@@ -54,17 +62,30 @@ function friendComes(sim, run, t) {
   leg.to = T;
 }
 
+/** Who is in front of a stall that has gone, or on the way to it: when the last one has left, the ground is free. */
+function emptied(run, t) {
+  if (run.gone && !run.keeper && run.holders.every((v) => !v)) run.clearAt = t;
+}
+
 /** The stall goes: the friend walks home as soon as the way down is free. */
 export function closeStall(sim, run, t) {
   run.shut = true;
-  run.clearAt = t + 30;
+  run.gone = true;
   const friend = run.keeper;
-  if (!friend) return;
+  if (!friend) {
+    emptied(run, t);
+    return;
+  }
   const leave = (now) => {
     const place = { cell: run.outCell, points: run.leave(run.friend), ready: (dep, k) => run.quiet(dep, dep + k), go: (dep, k) => run.move(dep, dep + k) };
-    const found = run.holders[2] ? null : findWay(sim, sim.visitors.length + friend.n, place, sim.homeField(now), now + 1, 8);
-    if (found) setOff(sim, friend.body, place, found, { why: 'home' });
-    else if (now < T) sim.push(now + 6, FRIENDS, run.index, leave);
+    const found = findWay(sim, sim.visitors.length + friend.n, place, sim.homeField(now), now + 1, 8);
+    if (found) {
+      setOff(sim, friend.body, place, found, { why: 'home' });
+      /* Their day ends where they leave the park. */
+      friend.gone = true;
+      run.keeper = null;
+      emptied(run, found.a);
+    } else if (now < T) sim.push(now + 6, FRIENDS, run.index, leave);
   };
   sim.push(run.friendIn < Infinity ? Math.max(t, run.friendIn) : t, FRIENDS, run.index, leave);
 }
@@ -79,10 +100,11 @@ export function stallGoal(sim, run, why, need) {
   return {
     run,
     need,
+    off: true,
     more: { why, at: run.id },
-    field: (t) => sim.fields(run.goal, [run.inCell], t),
+    field: (t) => sim.fields(run.goal, t),
     suits(arrival) {
-      spot = run.spots.findIndex((at, i) => !run.holders[i] && run.freeAt[i] < arrival && (i !== 2 || arrival > run.friendIn + 2));
+      spot = run.spots.findIndex((at, i) => !run.holders[i] && run.freeAt[i] < arrival);
       if (spot < 0) return false;
       enter = stepsAlong(run.enter(run.spots[spot]));
       k = enter.length;
@@ -96,6 +118,7 @@ export function stallGoal(sim, run, why, need) {
       return () => {
         run.holders[i] = null;
         run.unmove(span[0], span[1]);
+        emptied(run, sim.now);
       };
     },
     arrive(v, t) {
@@ -104,7 +127,7 @@ export function stallGoal(sim, run, why, need) {
       const leg = begin(v.body, 'stall', t, { at: run.id, place: i });
       way.forEach(([x, y], s) => key(leg, t + s + 1, x, y));
       v.place = null;
-      const done = Math.max(t + way.length, run.friendIn) + SERVE;
+      const done = run.gone ? t + way.length : Math.max(t + way.length, run.friendIn) + SERVE;
       leg.to = done;
       sim.push(done, DECIDES, v.n, (now) => {
         if (!run.shut) sim.served(v, run, now);
@@ -116,6 +139,7 @@ export function stallGoal(sim, run, why, need) {
             run.move(dep, dep + steps);
             run.holders[i] = null;
             run.freeAt[i] = dep + steps + 1;
+            emptied(run, dep + steps);
           },
         };
         sim.think(v, now);
@@ -128,30 +152,53 @@ export function createBenchRun(sim, thing, index) {
   const run = createBench(thing);
   Object.assign(run, { id: thing.id, index, until: run.until ?? T, after: [], clearAt: Infinity, tile: thing.tile });
   run.gate = thing.gate ?? thing.tile + N;
-  run.seats.forEach((seat) => { seat.holder = null; });
+  run.seats.forEach((seat) => {
+    seat.holder = null;
+    seat.goal = goalOf([seat.cell]);
+  });
   return run;
 }
+
+export function closeBench(sim, run, t) {
+  run.gone = true;
+  if (run.seats.every((seat) => !seat.holder)) run.clearAt = t;
+}
+
+const vacate = (run, spot, t) => {
+  spot.holder = null;
+  if (run.gone && run.seats.every((seat) => !seat.holder)) run.clearAt = t;
+};
 
 export function benchGoal(sim, run, seat) {
   const spot = run.seats[seat];
   return {
     run,
+    off: true,
     more: { why: 'look', at: run.id },
-    field: (t) => sim.fields(`b${run.index}.${seat}`, [spot.cell], t),
-    suits: () => !spot.holder,
+    field: (t) => sim.fields(spot.goal, t),
+    /* Who sat there before has stood up and gone by then. */
+    suits: (arrival) => !spot.holder && spot.freeAt < arrival,
     commit(v) {
       spot.holder = v;
-      return () => { spot.holder = null; };
+      return () => vacate(run, spot, sim.now);
     },
     arrive(v, t) {
       const leg = begin(v.body, 'sit', t, { at: run.id, place: seat });
       const way = stepsAlong(spot.enter);
       way.forEach(([x, y], s) => key(leg, t + s + 1, x, y));
       v.place = null;
-      leg.to = t + SIT;
-      sim.push(t + SIT, ARRIVALS, v.n, (now) => {
+      const up = run.gone ? t + way.length : t + SIT;
+      leg.to = up;
+      sim.push(up, ARRIVALS, v.n, (now) => {
         v.sat = now;
-        v.place = { cell: spot.cell, points: spot.leave, go: () => { spot.holder = null; } };
+        v.place = {
+          cell: spot.cell,
+          points: spot.leave,
+          go(dep, steps) {
+            spot.freeAt = dep + steps;
+            vacate(run, spot, dep + steps);
+          },
+        };
         sim.think(v, now);
       });
     },

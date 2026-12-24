@@ -31,15 +31,33 @@ export function createGround(input, world) {
     while (e < edges.length && edges[e] <= t) e++;
     eraAt[t] = e;
   }
+  /** How many things that have gone still cover a tile: it is no path until the last one has left it. */
+  const covered = new Uint8Array(TILES);
+  /** tile → the tick from which it is a path after all. */
+  const late = new Map();
+  let version = 0;
   return {
+    /** Will this tile be a path from tick t on? */
+    comes: (tile, t) => (stretches.get(tile) ?? []).some(([from]) => from >= t),
+    cover(tiles) {
+      for (const tile of tiles) covered[tile]++;
+      version++;
+    },
+    free(tiles, t) {
+      for (const tile of tiles) if (--covered[tile] === 0) late.set(tile, t);
+      version++;
+    },
+    late: () => [...late],
     open(tile, t) {
+      if (covered[tile]) return false;
       if (always[tile]) return true;
       const list = stretches.get(tile);
       if (!list) return false;
       for (const [from, to] of list) if (t >= from && (t < to || to >= T)) return true;
       return false;
     },
-    era: (t) => eraAt[t < LAST ? t : LAST - 1],
+    /** Changes when the paths do. */
+    era: (t) => eraAt[t < LAST ? t : LAST - 1] + version * LAST,
     /** The tiles that stop being a path, with the tick. */
     removals: () => input.paths.filter(([tile, , until]) => until < T && !always[tile]).map(([tile, , until]) => [tile, until]),
   };

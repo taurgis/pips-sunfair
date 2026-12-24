@@ -2,15 +2,14 @@
  * @file The weather, the shade and what a giant does: what there is at a place at a tick. The shadows fall
  * as the painter draws them: in the morning towards (-1, +1), in the evening towards (+1, -1).
  */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
+import { rideTiles, thingTiles } from '../park/stays.js';
 import { N } from '../../shared/iso.js';
 import { T } from './constants.js';
 import { rnd } from './rnd.js';
 
 /** It is hot on a warm day from noon to the middle of the afternoon. */
 export const HOT = [450, 800];
-/** A wild tree gives so much shade. */
-const WILD_REACH = 2;
 const DEED = 60;
 const DEED_REACH = 5;
 
@@ -23,6 +22,22 @@ export function rainOf(input) {
 
 const lean = (t) => (t < 400 ? [-1, 1] : t > 800 ? [1, -1] : [-0.5, -0.5]);
 
+/**
+ * The wild trees, each with the tick at which something is put where it stands. They are taken where they grow:
+ * the picture moves some aside for what is beside them, also for what is only put down later in the day.
+ */
+function treesOf(input, world) {
+  const covered = new Map();
+  const cover = (tile, at) => covered.set(tile, Math.min(at, covered.get(tile) ?? Infinity));
+  for (const ride of input.rides) {
+    if (!RIDES[ride.kind]) continue;
+    for (const tile of [...rideTiles(ride.kind, ride.x, ride.y).lot, ...(ride.track?.low ?? [])]) cover(tile, ride.opens);
+  }
+  for (const thing of input.things) if (THINGS[thing.kind]) for (const tile of thingTiles(thing.kind, thing.tile)) cover(tile, thing.opens);
+  for (const [tile, opens] of input.paths) cover(tile, opens);
+  return [...world.wild].map(([tile, { kind, x, y }]) => ({ kind, x, y, tile, until: covered.get(tile) ?? Infinity })).filter((tree) => tree.until > 0);
+}
+
 export function createAround(input, world) {
   const there = (stay, t) => t >= stay.opens && t < (stay.until ?? T);
   const helpers = (need) => input.things.filter((thing) => THINGS[thing.kind]?.helps?.includes(need)).map((thing) => ({
@@ -32,18 +47,8 @@ export function createAround(input, world) {
   const roofs = helpers('wet');
   const bins = helpers('paper');
 
-  /** Wild trees stay unless something has been put where they stand. */
-  const open = new Set(input.open);
-  const cleared = new Set(input.paths.map(([tile]) => tile));
-  for (const thing of input.things) cleared.add(thing.tile);
-  for (const ride of input.rides) {
-    const spec = RIDES[ride.kind];
-    for (let v = 0; v < (spec?.h ?? 0); v++) for (let u = 0; u < spec.w; u++) cleared.add((ride.y + v) * N + ride.x + u);
-  }
-  const wild = [];
-  for (const [tile, tree] of world.wild) {
-    if (!cleared.has(tile) && (!world.area || open.has(world.areas[world.area[tile]]?.name))) wild.push(tree);
-  }
+  const growing = treesOf(input, world);
+  const wild = growing.filter((tree) => WILD[tree.kind].shade);
 
   const within = (list, x, y, t, dx = 0, dy = 0) => list.some((s) => there(s.thing, t)
     && (s.x + dx - x) * (s.x + dx - x) + (s.y + dy - y) * (s.y + dy - y) <= s.reach * s.reach);
@@ -51,10 +56,16 @@ export function createAround(input, world) {
     && (d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) <= DEED_REACH * DEED_REACH);
 
   return {
+    /** Is nothing growing where somebody would stand, at the start of the day? */
+    clear: (x, y) => growing.every((tree) => {
+      const room = WILD[tree.kind].wide + 0.15;
+      return tree.tile !== Math.floor(y) * N + Math.floor(x) && (tree.x - x) * (tree.x - x) + (tree.y - y) * (tree.y - y) >= room * room;
+    }),
     shaded(x, y, t) {
       const [dx, dy] = lean(t);
       return within(shades, x, y, t, dx, dy) || deed(false, x, y, t, t + 1)
-        || wild.some((tree) => (tree.x + dx - x) * (tree.x + dx - x) + (tree.y + dy - y) * (tree.y + dy - y) <= WILD_REACH * WILD_REACH);
+        || wild.some((tree) => t < tree.until
+          && (tree.x + dx - x) * (tree.x + dx - x) + (tree.y + dy - y) * (tree.y + dy - y) <= WILD[tree.kind].shade * WILD[tree.kind].shade);
     },
     roofed: (x, y, t) => within(roofs, x, y, t) || deed(true, x, y, t, t + 1),
     binned: (x, y, t) => within(bins, x, y, t),

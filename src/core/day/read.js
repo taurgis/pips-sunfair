@@ -1,6 +1,7 @@
 /** @file The calls of a `DayPlan` on the packed day, the same in the worker and on the page. */
 import { ANIMALS } from '../../shared/animals.js';
 import { balloonsOf } from './balloons.js';
+import { T } from './constants.js';
 import { createReader } from './where.js';
 import { BODY, KINDS, LEG, MOODS, WHYS } from './words.js';
 
@@ -34,8 +35,14 @@ export function readPlan(data) {
   const where = createReader(data);
   const friends = data.friends.map((at, n) => ({ n, at, ...body(data, count + n) }));
   const missed = (n) => MOODS.filter((need, bit) => table[n * BODY + 8] & (1 << bit));
+  const stands = new Map(data.stands);
+  const lies = new Map(data.lies);
+  const late = new Map(data.late);
+  const whole = /** @type {[number, number]} */ ([0, T]);
   return {
     packed: data,
+    stands: (id) => stands.get(id) ?? whole,
+    lies: (tile) => [late.get(tile) ?? input.paths.find(([at]) => at === tile)?.[1] ?? 0, lies.get(tile) ?? T],
     input,
     count,
     friends,

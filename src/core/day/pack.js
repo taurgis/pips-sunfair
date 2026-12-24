@@ -6,6 +6,7 @@
 import { ANIMALS } from '../../shared/animals.js';
 import { LAST } from './constants.js';
 import { xOf, yOf } from './cells.js';
+import { reallyThere } from './changes.js';
 import { BODY, KEY, KINDS, LEG, MOODS, WHYS } from './words.js';
 
 /** How much room everything takes. */
@@ -135,6 +136,7 @@ export function createPacker(sim) {
         count: sim.visitors.length,
         friends: sim.friends.map((friend) => friend.at),
         rain: sim.rain,
+        ...reallyThere(sim),
         rounds: sim.rides.flatMap((run) => run.rounds.map((round) => ({ ride: run.id, ...round }))),
         troubles: sim.troubles.slice().sort((a, b) => a.tick - b.tick || a.visitor - b.visitor),
         litter: sim.litter.slice().sort((a, b) => a.tick - b.tick || a.x - b.x || a.y - b.y),

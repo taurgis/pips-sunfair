@@ -1,11 +1,13 @@
 /**
  * @file A stall is two tiles: the stall, and in front of it where people stand. The path runs below that.
- * At most three stand side by side at the counter, and a friend of Pip behind it. Only one body at a time
- * moves in front of a stall, so nobody has to squeeze past.
+ * Four have a place at the counter, two and two, and a friend of Pip stands behind it. The middle stays
+ * free to walk in, and only one body at a time moves there, so nobody has to squeeze past.
  */
 import { N, xyOf } from '../../shared/iso.js';
+import { xOf, yOf } from './cells.js';
 
-const ACROSS = [0.15, 0.85, 0.5];
+/** Where the four stand, from the corner of the front tile: the two near the counter first. */
+const SPOTS = [[0.16, 0.3], [0.84, 0.3], [0.16, 0.63], [0.84, 0.63]];
 
 /**
  * @param {import('../../contracts.js').Thing} thing
@@ -15,12 +17,20 @@ export function createStall(thing, spec) {
   const front = thing.front ?? thing.tile + N;
   const gate = thing.gate !== undefined && thing.gate !== front ? thing.gate : front + N;
   const [x, f] = xyOf(front);
-  const g = xyOf(gate)[1];
-  const lane = f + 0.75;
-  const inCell = gate * 4 + 2;
-  const outCell = gate * 4 + 3;
-  const spots = ACROSS.slice(0, Math.min(spec.spots ?? 3, 3)).map((dx) => [x + dx, f + 0.25]);
-  const friend = [x + 0.5, f - 0.25];
+  const gx = xyOf(gate)[0];
+  /** The strip along the bottom of the front tile, where everybody walks to the middle. */
+  const strip = f + 0.94;
+  const middle = x + 0.5;
+  /** Where the path meets the front tile: the quarter to come by and to leave by, and the step in from there. */
+  const sides = gx === x
+    ? { inCell: gate * 4 + 2, outCell: gate * 4 + 3, inAt: x + 0.75, outAt: x + 0.25 }
+    : gx < x ? { inCell: gate * 4 + 1, outCell: gate * 4 + 1, inAt: x + 0.06, outAt: x + 0.06 }
+      : { inCell: gate * 4, outCell: gate * 4, inAt: x + 0.94, outAt: x + 0.94 };
+  const { inCell, outCell, inAt, outAt } = sides;
+  const come = [xOf(inCell), yOf(inCell)];
+  const leave = [xOf(outCell), yOf(outCell)];
+  const spots = SPOTS.slice(0, spec.spots ?? 4).map(([dx, dy]) => [x + dx, f + dy]);
+  const friend = [middle, f - 0.25];
   const moves = [];
   return {
     thing,
@@ -31,11 +41,9 @@ export function createStall(thing, spec) {
     friend,
     /** The tick from which the friend stands there. */
     friendIn: Infinity,
-    /** For each place at the counter: the tick from which it is free again. */
-    freeAt: spots.map(() => -1),
     inCell, outCell,
-    enter: (spot) => [[x + 0.75, g + 0.25], [x + 0.75, lane], [spot[0], lane], spot],
-    leave: (spot) => [spot, [spot[0], lane], [x + 0.25, lane], [x + 0.25, g + 0.25]],
+    enter: (spot) => [come, [inAt, strip], [middle, strip], [middle, spot[1]], spot],
+    leave: (spot) => [spot, [middle, spot[1]], [middle, strip], [outAt, strip], leave],
     quiet(from, to) {
       return moves.every(([a, b]) => b < from || a > to);
     },
