@@ -23,6 +23,7 @@ import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
 import { createNoises } from './noises.js';
+import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
 
 /**
@@ -154,6 +155,7 @@ export function createGame({
     onSettings,
   });
   desk.ui.root.hidden = true;
+  const mark = createPipMark(desk);
   desk.album = screens.createAlbum(root, {
     onShow: (id) => photos.show(id),
     onRemove: (id) => photos.remove(id),
@@ -292,6 +294,7 @@ export function createGame({
       coach.step(dt);
       drawSun();
       drawBalloons();
+      mark.step(evening.showing || Boolean(desk.building.chosen) || follow.who !== null);
       air.sound();
       around.update(camera.value, desk.t);
     },

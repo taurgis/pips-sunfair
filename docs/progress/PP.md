@@ -2,7 +2,8 @@
 
 Status: done, but for what waits for others (below). Pip is the fox on four paws of Pip's Burrow, with a small flag. He
 walks the day plan's way (`plan.pip`), sits, blinks, waves, sees to the bins and points at what is being put down. Help
-comes in three steps. Code: `art/models/pip.js` with `art/models/pip/`, `src/render/pip/`, `src/app/help.js`.
+comes in three steps. Zoomed far out, a sign with his face stands over his flag. Code: `art/models/pip.js` with
+`art/models/pip/`, `src/render/pip/`, `src/app/help.js`, `src/app/pip-mark.js`, `src/ui/pip-mark/`.
 
 ## The "Done when" lines
 
@@ -15,10 +16,9 @@ comes in three steps. Code: `art/models/pip.js` with `art/models/pip/`, `src/ren
 - **Nobody passes through him; he is in `clip`.** The day plan holds his way, keeps the others two quarters from him
   along it, and `clip` measures it. In 12 parks the day plan's package counted 5 of 23,444 walking moments with somebody
   within 0.6 before or behind him, never closer than 0.45.
-- **Found within a second at the smallest zoom, on ten pictures.** **Not shown.** Zoomed out far, a large turquoise
-  pennant with a yellow knob stands where he is. On ten pictures of a full park on a phone it can be found, but it is
-  about 15 pixels among roofs, fountains and trees, and only the one who made it looked. A sure way is a mark drawn on
-  the screen over the park, which is the play screen's.
+- **Found within a second at the smallest zoom, on ten pictures.** Yes, as far as its maker can tell: on ten pictures
+  of a full park on a phone the sign with his face is what the eye falls on, in grey too on a tablet. The flag alone did
+  not do it (about 15 pixels among roofs and trees), so the sign was added. No child has looked for him yet.
 - **`help` always gives a step that is possible, on 200 parks.** `tests/app/help.test.js`: 200 parks of a ninth day,
   plain, warm and rainy, each step carried out. Coaster pieces are left to their own tests.
 
@@ -32,7 +32,7 @@ comes in three steps. Code: `art/models/pip.js` with `art/models/pip/`, `src/ren
 | Before the park opens, and in a `wave` leg | Raises a paw and waves at the child |
 | At a bin | On his hind legs, a paper in his mouth, nose in, up again. It stops with the sun |
 | While something is being put down | Turns and points at it, from where he is |
-| Zoomed out far | The large flag in place of the small one |
+| Zoomed out far | The large flag in place of the small one, and the sign with his face over it |
 | Calm | The paw is held up and still |
 
 The walk's order is that of most four-legged animals at a walk
@@ -45,6 +45,15 @@ some hours, and the whole fox went dark.
 
 His pictures are drawn 0.18 tile ahead of his place in the plan, so that at the visitors' height he takes as much room
 before as behind. The flag is a picture of its own at the same spot, so head and ears stay before the pole.
+
+## The sign over him
+
+It shows below zoom 0.45, so not at the start of a visit (0.5 on a phone). It fades in and out. It lies under every
+button, balloon and card, so it never covers one, and no finger takes it. It stays away while something is chosen to put
+down, on the evening card and while a visitor is followed. ON said its first-day steps need nothing from it. A tap on
+Pip's button does not fly to him: that button asks for help (design.md section 9).
+
+`src/app/game.js` makes it and calls it on every frame (three lines, agreed with PK, whose file it was last).
 
 ## The sheet (rides/pip-in-the-car.md), what is PP's
 
@@ -64,9 +73,9 @@ before as behind. The flag is a picture of its own at the same spot, so head and
 
 ## Not met in full
 
-- **Found within a second:** see above.
-- **He builds:** there is no `build` leg and no picture of it. He would need a free spot beside every new thing. He
-  points instead.
+- **He builds:** the plan says that Pip in the park "points, builds"; he only points. There is no `build` leg in the
+  day plan and no picture of it, and he would need a free spot beside every new thing. In the third step of help what
+  Pip puts down appears as if the child had put it down.
 - **Sits in the first car:** there is no train in the park yet. `sit.0` to `sit.3` are his seated pictures.
 
 ## Not checked
@@ -78,7 +87,6 @@ The evening and rain were not looked at apart. His pointing was tested, not seen
 
 - **CR and RA:** draw him in the first car from `sit`; ride along uses the shapes `idle` and `friend`.
 - **U1 and ON:** step 1 of help asks to light `balloon-n`; step 2 says `pip.point` for what is not a stall.
-- **U1 or PK, if he must be found within a second:** a mark on the screen over him while the park is zoomed out far.
 
 ## For the other Pip games
 
