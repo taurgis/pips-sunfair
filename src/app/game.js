@@ -1,0 +1,256 @@
+/**
+ * @file A park on the screen: makes the parts of the game, gives them one shared desk, and connects the play
+ * screen and the fingers to them. Each part is a small file beside this one.
+ */
+import { t } from '../i18n/index.js';
+import { clampTick, isEvening } from '../shared/clock.js';
+import { isCalm } from '../ui/base/calm.js';
+import { createAlbum } from '../ui/album/index.js';
+import { createPlayUi } from '../ui/play/index.js';
+import { createFingers } from '../input/index.js';
+import { createPhotos } from './album.js';
+import { createAlongRide } from './along.js';
+import { createAround } from './around.js';
+import { createBuilding } from './building.js';
+import { createCamera } from './camera.js';
+import { createCoach } from './coach.js';
+import { createEvening } from './evening.js';
+import { createFollow } from './follow.js';
+import { createGuests } from './guests.js';
+import { guard, report } from './guard.js';
+import { createHelp } from './help.js';
+import { createIslands } from './islands.js';
+import { createSun } from './sun.js';
+
+/**
+ * What the parts of the game share. Only `game.js` makes it.
+ * @typedef {{
+ *   park: import('../contracts.js').Park, plan: import('../contracts.js').DayPlan|null, t: number, seen: number,
+ *   island: { n: number, free: boolean },
+ *   ui: import('../contracts.js').PlayUi, view: import('../contracts.js').ParkView, painter: import('../contracts.js').Painter,
+ *   fingers: import('../contracts.js').Fingers, audio: import('../contracts.js').Audio, album: import('../contracts.js').AlbumUi,
+ *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
+ *   state(): ReturnType<typeof import('./state.js').createState>,
+ *   replan(later?: number): void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
+ *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void,
+ *   read(line: import('../contracts.js').Line): void,
+ *   buttons(): void,
+ * }} Desk
+ */
+
+/** Balloons at once: fewer on a phone. */
+const mostBalloons = () => (Math.min(window.innerWidth, window.innerHeight) < 600 ? 2 : 3);
+/** Room a balloon keeps from the edges of the screen, in pixels: left and right, top, bottom. */
+const EDGE = { side: 48, top: 150, bottom: 190 };
+
+/** Every finger call is guarded: one that fails leaves the game going. */
+const guarded = (calls) => Object.fromEntries(Object.entries(calls)
+  .map(([name, call]) => [name, (...args) => guard(() => call(...args))]));
+
+/**
+ * @param {Object} deps
+ * @param {HTMLElement} deps.root
+ * @param {HTMLCanvasElement} deps.canvas
+ * @param {import('../contracts.js').Painter} deps.painter
+ * @param {import('../contracts.js').ParkView} deps.view
+ * @param {import('../contracts.js').Audio} deps.audio
+ * @param {import('../contracts.js').DayMaker} deps.dayMaker
+ * @param {Desk['state']} deps.state
+ * @param {(kind: string, onBack: () => void) => () => void} deps.onLayer
+ * @param {(line: string) => void} deps.onReadAloud
+ * @param {() => void} deps.onHome
+ * @param {() => void} deps.onSettings
+ * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
+ * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
+ */
+export function createGame({
+  root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onHome, onSettings, playTime,
+  screens = { createPlayUi, createAlbum, createFingers },
+}) {
+  const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
+  let isOpen = false;
+  let seconds = 0;
+  let shownSun = '';
+  /** Counts the questions to the day maker: only the answer to the last one is taken. */
+  let asked = 0;
+
+  const islands = createIslands(state);
+  const camera = createCamera();
+  // MU takes what it needs of these: the rides near the middle of the picture are heard.
+  const heard = { audio, park: () => desk.park, plan: () => desk.plan };
+  const around = createAround(heard);
+  desk.camera = camera;
+  desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide() });
+  desk.building = createBuilding(desk);
+  const coach = createCoach(desk);
+  const help = createHelp(desk);
+  const evening = createEvening(desk, { dayDone: () => playTime.dayDone(), onLimit: () => onHome() });
+  const follow = createFollow(desk);
+  const along = createAlongRide(desk);
+  const photos = createPhotos(desk);
+  const guests = createGuests(desk);
+
+  desk.say = (event, why) => coach.say(event, why);
+  desk.hush = () => coach.hush();
+  desk.read = (line) => {
+    const words = t(line.key, line.vars);
+    // The device's voice when it is wanted and there is one, else Pip's own chirps (audio/ keeps them apart).
+    if (state().save.readAloud) onReadAloud(words);
+    audio.pipSay?.(words);
+  };
+  desk.keep = (extra) => {
+    islands.keep(desk.island.n, desk.island.free, desk.park, extra);
+    desk.buttons();
+  };
+  desk.buttons = () => desk.ui.buttons([
+    'help', 'photo', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
+    ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
+  ]);
+  desk.replan = (later) => {
+    const input = desk.park.dayInput();
+    input.guests = guests.today();
+    asked += 1;
+    const mine = asked;
+    dayMaker.ask(input, later).then((plan) => {
+      if (mine !== asked || !isOpen) return;
+      desk.plan = plan;
+      shownSun = '';
+      view.show(plan);
+    }, report);
+  };
+
+  desk.ui = screens.createPlayUi(root, {
+    onSun: (at, phase) => desk.sun.drag(at, phase),
+    onRun: (on) => desk.sun.run(on),
+    onBalloon: (balloon) => help.balloon(balloon),
+    onTab: (tab) => desk.building.tab(tab),
+    onItem: (kind) => desk.building.item(kind),
+    onUndo: () => desk.building.undo(),
+    onHelp: () => help.tap(),
+    onLetter: (kind) => evening.letter(kind),
+    onOpen: (area) => evening.open(area),
+    onFollow: (n) => follow.follow(n),
+    onPhoto: () => photos.photo(),
+    onAlong: () => along.start(),
+    onAlbum: () => photos.open(),
+    onHome,
+    onSettings,
+  });
+  desk.ui.root.hidden = true;
+  desk.album = screens.createAlbum(root, {
+    onShow: (id) => photos.show(id),
+    onRemove: (id) => photos.remove(id),
+    onLayer,
+    onClose: () => photos.closed(),
+  });
+  desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded({
+    onTap: (sx, sy) => follow.tap(sx, sy),
+    onHover: (sx, sy) => desk.building.hover(sx, sy),
+    onPlace: (sx, sy) => desk.building.place(sx, sy),
+    onPan: (dx, dy) => {
+      if (follow.who !== null) follow.follow(null);
+      camera.pan(dx, dy);
+    },
+    onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
+    onGlide: () => {},
+    onLine: () => {},
+    onCancel: () => desk.building.cancel(),
+  })));
+  desk.fingers.setEnabled(false);
+
+  /** The arc with its marks, only when something on it changed. */
+  function drawSun() {
+    const tick = clampTick(desk.t);
+    const marks = (desk.plan?.troubles ?? []).filter((trouble) => trouble.tick <= desk.seen)
+      .map((trouble) => ({ tick: trouble.tick, need: trouble.need }));
+    const key = `${tick} ${marks.length} ${t('play.sun')}`;
+    if (key === shownSun) return;
+    shownSun = key;
+    desk.ui.sun(tick, marks, isEvening(tick));
+  }
+
+  /** Each balloon over its place, or at the edge with a hand pointing to it. */
+  function drawBalloons() {
+    const quiet = evening.showing || Boolean(desk.building.chosen) || desk.sun.dragging;
+    const list = quiet || !desk.plan ? [] : desk.plan.balloons(mostBalloons()).filter((balloon) => balloon.first <= desk.t);
+    desk.ui.balloons(list.map((balloon) => {
+      const [x, y] = painter.toScreen(balloon.x, balloon.y, 1.5);
+      const inside = [
+        Math.max(EDGE.side, Math.min(window.innerWidth - EDGE.side, x)),
+        Math.max(EDGE.top, Math.min(window.innerHeight - EDGE.bottom, y)),
+      ];
+      return { balloon, at: /** @type {[number, number]} */ (inside), edge: inside[0] !== x || inside[1] !== y };
+    }));
+  }
+
+  /** Put the park of the island on the screen, at eight in the morning. */
+  function load() {
+    desk.park = islands.load(desk.island.n, desk.island.free);
+    desk.plan = null;
+    shownSun = '';
+    evening.hide();
+    follow.follow(null);
+    help.reset();
+    desk.sun.restart();
+    desk.building.close();
+    view.setPark(desk.park).then(() => {
+      if (isOpen) desk.replan();
+    }, report);
+  }
+
+  return {
+    get isOpen() { return isOpen; },
+    /** @param {number} n which island @param {boolean} [free] its free one */
+    open(n, free = false) {
+      isOpen = true;
+      desk.island = { n, free };
+      desk.ui.root.hidden = false;
+      camera.home(window.innerWidth);
+      load();
+      desk.keep();
+      desk.fingers.setEnabled(true);
+      if (!desk.park.state.rides.length) desk.say('welcome');
+      else desk.hush();
+      audio.scene('park');
+    },
+    close() {
+      if (!isOpen) return;
+      isOpen = false;
+      asked += 1;
+      desk.sun.restart();
+      desk.building.close();
+      coach.hush();
+      desk.album.close();
+      desk.fingers.setEnabled(false);
+      desk.ui.root.hidden = true;
+    },
+    /** Another tab, a restore or a reset changed the save: show what it holds now. */
+    reload() {
+      if (isOpen) load();
+    },
+    /** On every frame of the screen. @param {number} dt seconds */
+    update(dt) {
+      if (!isOpen) return;
+      playTime.add(dt);
+      desk.sun.step(dt);
+      follow.step();
+      coach.step(dt);
+      drawSun();
+      drawBalloons();
+      audio.day(desk.t, desk.park.state.kind);
+      around.update(camera.value, desk.t);
+    },
+    /** When the park is drawn. @param {number} dt seconds since the last time */
+    draw(dt) {
+      if (!isOpen) return;
+      seconds += dt;
+      view.draw(desk.t, camera.value, seconds, isCalm());
+    },
+    /** For the browser tests. */
+    peek: () => ({
+      island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
+      things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan),
+      screenOf: (x, y) => painter.toScreen(x, y),
+    }),
+  };
+}

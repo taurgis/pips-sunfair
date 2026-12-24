@@ -1,13 +1,129 @@
 /** @file Wiring only: build every module and connect the screens. */
-
 import './polyfills.js';
+import './ui/base/index.css';
+import { createAudio } from './audio/index.js';
+import { createReader } from './audio/read-aloud.js';
+import { createBackNavigation } from './platform/back-navigation.js';
+import { createInstall } from './platform/install.js';
 import { registerPwa } from './platform/pwa.js';
+import { getLocale } from './i18n/index.js';
+import { createPainter } from './render/gl/index.js';
+import { createParkView } from './render/park/index.js';
+import { createDayMaker } from './worker/index.js';
+import { onSystemCalm } from './ui/base/calm.js';
+import { isDialogOpen } from './ui/base/dialog.js';
+import { watchButtons } from './app/button-sound.js';
+import { createGame } from './app/game.js';
+import { guard } from './app/guard.js';
+import { createLoop } from './app/loop.js';
+import { createMenus } from './app/menus.js';
+import { createPlayTime } from './app/play-time.js';
+import { watchContext } from './app/recovery.js';
+import { showStartupError } from './app/startup-error.js';
+import { createState } from './app/state.js';
+import { attachTestHook } from './app/test-hook.js';
+import { warmUp } from './app/warm-up.js';
 
 function boot() {
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
+  const root = document.getElementById('ui-root');
+  // First: the browser offers to install early, and only once.
+  const install = createInstall();
+  let pwa = null;
+  let state = null;
+
+  const audio = createAudio();
+  const reader = createReader({
+    getLocale,
+    isEnabled: () => state.save.readAloud,
+    isMuted: () => state.save.muted,
+  });
+  const painter = createPainter(canvas);
+  const view = createParkView(painter);
+  const back = createBackNavigation();
+  const playTime = createPlayTime(() => state);
+  let leavePark = () => {};
+
+  const game = createGame({
+    root, canvas, painter, view, audio, playTime,
+    dayMaker: createDayMaker(),
+    state: () => state,
+    onLayer: back.push,
+    onReadAloud: (line) => reader.speak(line),
+    onHome: () => goHome(),
+    onSettings: () => menus.openSettings('settings'),
+  });
+
+  const loop = createLoop({
+    board: (dt) => guard(() => game.draw(dt)),
+    always: (dt) => guard(() => game.update(dt)),
+    onHidden: () => {
+      audio.suspend?.();
+      playTime.store();
+    },
+    onVisible: () => audio.resume?.(),
+  });
+
+  const menus = createMenus({
+    root, back, reader, install,
+    state: () => state,
+    playing: () => game.isOpen,
+    onForget: () => game.reload(),
+    onPlay(island, free) {
+      loop.cover('home', false);
+      leavePark = back.push('park', () => goHome());
+      game.open(island, free);
+    },
+    onUpdate: () => pwa?.applyUpdate(),
+    sfx: (name) => audio.sfx(name, { keep: true }),
+  });
+  // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
+  watchButtons(document, () => audio.sfx('button', { keep: true }));
+
+  function showHome() {
+    loop.cover('home', true);
+    audio.scene('menu');
+    menus.showHome();
+  }
+
+  /** From a park to the start screen, by a button or the device's back. */
+  function goHome() {
+    leavePark();
+    playTime.store();
+    game.close();
+    showHome();
+  }
+
+  state = createState({ audio, painter }, { onApplied: menus.applied, onCrash: menus.crashed, onTakenOver: game.reload });
+  watchContext(canvas, {
+    onLost: () => loop.cover('lost', true),
+    onRestored: () => loop.cover('lost', false),
+  });
+  window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+  window.addEventListener('keydown', () => audio.unlock(), { once: true });
+  onSystemCalm(() => state.apply());
+
+  state.apply();
+  showHome();
+  loop.start();
+  // It fades away, except with calm motion (index.html, ui/base/base.css).
   document.getElementById('loading')?.classList.add('is-done');
-  registerPwa({ canApply: () => true, onUpdateReady: () => {} })
+  warmUp({ painter });
+  attachTestHook(game.peek);
+
+  // A reload would lose the hour of the day, or what a grown-up is typing in a dialog.
+  registerPwa({ canApply: () => !game.isOpen && !isDialogOpen(), onUpdateReady: menus.updateReady })
+    .then((registered) => {
+      pwa = registered;
+    })
     .catch((error) => console.warn('No offline support this time', error));
 }
 
 // public/unsupported.js sets the flag on a browser that cannot run the game.
-if (!window.__PIP_UNSUPPORTED__) boot();
+if (!window.__PIP_UNSUPPORTED__) {
+  try {
+    boot();
+  } catch (error) {
+    showStartupError(error);
+  }
+}

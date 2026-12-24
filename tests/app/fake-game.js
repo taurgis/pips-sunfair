@@ -1,0 +1,114 @@
+/**
+ * A park on a screen that is not there: the real parts of the game on the stubs, with a painter, a picture,
+ * a sound and two screens that only write down what they were asked. Tiles and screen pixels are the same here.
+ */
+import { createGame } from '../../src/app/game.js';
+import { createState } from '../../src/app/state.js';
+import { planDay } from '../../src/core/day/index.js';
+import { installBrowser } from './fake-browser.js';
+
+/** An object that writes down every call and answers with what `answers` says. */
+function recorder(calls, answers = {}) {
+  return new Proxy(answers, {
+    get(target, name) {
+      if (name in target) return target[name];
+      if (name === 'then') return undefined;
+      return (...args) => {
+        calls.push([String(name), ...args]);
+      };
+    },
+  });
+}
+
+/** Let the promises that are waiting run. */
+export const settle = () => new Promise((resolve) => {
+  setImmediate(resolve);
+});
+
+export function openGame({ screenWidth = 375, rest = null, readAloud = null } = {}) {
+  const browser = installBrowser();
+  Object.assign(browser.window, { innerWidth: screenWidth, innerHeight: 667 });
+  const calls = { ui: [], view: [], audio: [], fingers: [], album: [] };
+  const hooks = {};
+  const questions = [];
+  const spoken = [];
+  let home = 0;
+
+  const painter = { toTile: (sx, sy) => [sx, sy], toScreen: (x, y) => [x, y], load: async () => {}, setQuality() {} };
+  const view = recorder(calls.view, {
+    setPark: async (park) => { calls.view.push(['setPark', park]); },
+    picture: async () => new Blob(['picture']),
+    hit: (sx) => (sx < 0 ? { kind: 'visitor', n: 3 } : { kind: 'ground' }),
+    spotOf: () => [20, 30],
+  });
+  const audio = recorder(calls.audio, { pipSay: (words) => calls.audio.push(['pipSay', words]) });
+  /** Answers at once, or when `later` is on, when the test says so. */
+  const dayMaker = {
+    later: false,
+    ask(input, from) {
+      return new Promise((resolve) => {
+        const answer = () => {
+          const maker = planDay(input);
+          maker.end();
+          resolve(maker.result());
+        };
+        questions.push({ input, from, answer });
+        if (!dayMaker.later) answer();
+      });
+    },
+  };
+  const screens = {
+    createPlayUi: (_root, callbacks) => {
+      hooks.ui = callbacks;
+      return recorder(calls.ui, { root: { hidden: false } });
+    },
+    createAlbum: (_root, callbacks) => {
+      hooks.album = callbacks;
+      return recorder(calls.album);
+    },
+    createFingers: (_canvas, callbacks) => {
+      hooks.fingers = callbacks;
+      return recorder(calls.fingers);
+    },
+  };
+  const state = createState({ audio: { setMix() {}, setMuted() {} }, painter }, { onApplied() {}, onCrash() {} });
+  if (readAloud !== null) state.change({ readAloud });
+  const game = createGame({
+    root: browser.document.body, canvas: browser.document.createElement('canvas'), painter, view, audio, dayMaker,
+    state: () => state,
+    onLayer: () => () => {},
+    onReadAloud: (words) => spoken.push(words),
+    onHome: () => { home += 1; },
+    onSettings() {},
+    playTime: { add: () => false, dayDone: () => rest },
+    screens,
+  });
+
+  return {
+    browser, game, state, dayMaker, questions, spoken, calls, hooks,
+    get home() { return home; },
+    /** The arguments of the last call of `name` on this part, or null. */
+    last(part, name) {
+      const found = calls[part].findLast((call) => call[0] === name);
+      return found ? found.slice(1) : null;
+    },
+    /** The sounds asked for, by name. */
+    sounds: () => calls.audio.filter((call) => call[0] === 'sfx').map((call) => call[1]),
+    async open(n = 0, free = false) {
+      game.open(n, free);
+      await settle();
+    },
+    /** Choose the first ride of the strip and let go at this tile. */
+    async putRide(x = 28, y = 40) {
+      hooks.ui.onTab('rides');
+      const [, items] = calls.ui.findLast((call) => call[0] === 'strip').slice(1);
+      hooks.ui.onItem(items[0].kind);
+      hooks.fingers.onPlace(x, y);
+      await settle();
+    },
+    /** Frames of a tenth of a second. */
+    run(seconds) {
+      for (let i = 0; i < seconds * 10; i++) game.update(0.1);
+    },
+  };
+}

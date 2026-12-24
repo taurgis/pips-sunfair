@@ -1,0 +1,70 @@
+/** @file The evening: the card with how it went, and the letter for tomorrow. */
+import { packPark } from '../core/park/index.js';
+import { clampTick } from '../shared/clock.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** From this day on the child chooses the weather of tomorrow. */
+const LETTERS_FROM = 5;
+
+/**
+ * @param {Desk} desk
+ * @param {{ dayDone(): 'limit'|'break'|null, onLimit(): void }} hooks a day is never stopped halfway
+ */
+export function createEvening(desk, { dayDone, onLimit }) {
+  /** @type {import('../contracts.js').EveningCard|null} */
+  let card = null;
+
+  function hide() {
+    if (!card) return;
+    card = null;
+    desk.ui.evening(null);
+  }
+
+  return {
+    get showing() { return Boolean(card); },
+    hide,
+    reach() {
+      if (!desk.plan) return;
+      const score = desk.plan.score();
+      const result = desk.park.evening(score);
+      desk.keep();
+      const { state, world } = desk.park;
+      const next = world.areas.find((area) => area.hearts > state.hearts);
+      card = {
+        happy: score.happy,
+        visitors: score.visitors,
+        hearts: result.hearts,
+        next: next ? { area: next.name, left: next.hearts - state.hearts } : null,
+        opens: result.opens,
+        letters: state.day + 1 >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
+      };
+      desk.hush();
+      desk.ui.evening(card);
+      desk.audio.sfx('evening');
+      if (result.hearts) desk.audio.sfx('heart', { count: result.hearts });
+    },
+    /** @param {import('../contracts.js').DayKind} kind */
+    letter(kind) {
+      const yesterday = packPark(desk.park.state);
+      desk.park.morning(kind);
+      desk.audio.sfx('morning');
+      hide();
+      desk.sun.restart();
+      desk.view.changed();
+      desk.keep({ yesterday });
+      desk.building.close();
+      desk.replan();
+      const rest = dayDone();
+      if (rest === 'limit') onLimit();
+      else if (rest === 'break') desk.say('rest');
+    },
+    /** @param {string} area the cloud over it blows away */
+    open(area) {
+      const what = { do: /** @type {const} */ ('open'), area: /** @type {import('../contracts.js').AreaName} */ (area) };
+      if (desk.park.ask(what, clampTick(desk.t)).ok === false) return;
+      desk.view.blow(area);
+      desk.audio.sfx('cloud');
+      desk.keep();
+    },
+  };
+}

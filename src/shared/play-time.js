@@ -6,7 +6,8 @@
  */
 
 export const LIMIT_CHOICES = Object.freeze([0, 15, 30, 45, 60]);
-export const BREAK_CHOICES = Object.freeze([0, 3, 5, 10]);
+/** A break is a nudge after so many days in the park. */
+export const BREAK_CHOICES = Object.freeze([0, 1, 2, 3]);
 /** Minutes a grown-up can add once the daily limit is reached. */
 export const EXTRA_MINUTES = 15;
 
@@ -20,7 +21,7 @@ export function localDay(now = new Date()) {
 /** @returns {Object} a copy of today's counters; those of another day count for nothing */
 export function today(save, now = new Date()) {
   const day = localDay(now);
-  return save.playToday?.day === day ? { ...save.playToday } : { day, seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 };
+  return save.playToday?.day === day ? { ...save.playToday } : { day, seconds: 0, bonus: 0, days: 0, sinceBreak: 0 };
 }
 
 /** @returns {number} whole minutes played today */

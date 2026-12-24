@@ -6,7 +6,7 @@ A game for children of about 7. Put rides, stalls and trees on the island, and a
 
 ![An island with rides, paths, trees and many small animals, in pixels](docs/pictures/park.jpg)
 
-**Status:** being built. The picture is of a sketch. [The plan](docs/plan.md) says what comes when.
+**Status:** being built. [What is online](https://taurgis.github.io/pips-sunfair/) is the game's frame with stand-ins: coloured dots on squares. A ride can be put down, the sun dragged and the evening reached. The picture above is of a sketch. [The plan](docs/plan.md) says what comes when.
 
 | Document | What it answers |
 | --- | --- |
@@ -18,6 +18,13 @@ A game for children of about 7. Put rides, stalls and trees on the island, and a
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |
 | [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
 | [docs/reference/](docs/reference/README.md) | The sketch, the day in order of time, the tunes |
+
+```bash
+npm install && npm run dev   # the game, on this machine
+npm run quick                # lint, types, dead code and the tests of what changed
+npm run verify               # all of those, all tests, the build and its checks
+npm run e2e                  # the game in a real browser
+```
 
 ## Credits
 

@@ -163,7 +163,8 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 ```text
 src/contracts.js, contracts/   the types
 src/main.js                    under 200 lines: makes the parts and connects them
-src/app/                       game, sun, building, evening, follow, state, menus, loop, warm-up
+src/app/                       game and one small file for each of its parts (sun, building, help, evening,
+                               follow, along, album, islands, guests, coach, around, camera), state, menus, loop
 src/core/{world,park,day,coaster,wishes}/
 src/worker/                    the day in a thread of its own
 src/shared/                    facts that more than one part needs

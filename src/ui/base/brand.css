@@ -1,0 +1,6 @@
+/* The name in letters. It is a name: it reads from left to right everywhere. */
+.wordmark { display: block; font-family: var(--display); font-weight: 800; }
+
+/* Above a message that stops the game. */
+.brand-emblem { flex: none; width: 130px; height: 130px; }
+@media (max-height: 420px) { .brand-emblem { width: 72px; height: 72px; } }

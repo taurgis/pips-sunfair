@@ -1,0 +1,51 @@
+/* A stand-in until package U1. Only the buttons and cards take a finger; the park lies under the rest. */
+#ui-root > .play { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.play-corner, .play-foot > *, .play-bottom > *, .play-evening, .play-guest, .play-balloon { pointer-events: auto; }
+
+.play-corner {
+  position: absolute; top: calc(var(--space-2) + var(--safe-top)); right: calc(var(--space-2) + var(--safe-right));
+  display: flex; gap: var(--space-2);
+}
+.play .play-btn { min-width: 52px; min-height: 52px; font-size: 15px; flex-direction: column; }
+/* Chosen is seen without colour too: a thick edge, and pressed down. */
+.play .play-btn[aria-pressed="true"] { background: var(--sun); border-width: 6px; transform: translateY(3px); }
+.play-icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.play-foot {
+  position: absolute; bottom: calc(var(--space-1) + var(--safe-bottom));
+  left: calc(var(--space-1) + var(--safe-left)); right: calc(var(--space-1) + var(--safe-right));
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none;
+}
+.play-items, .play-tabs { display: flex; gap: var(--space-2); max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+.play-bench { padding: 2px 10px; border-radius: var(--radius); background: var(--paper); font-size: 14px; }
+.play-bottom { display: flex; align-items: center; gap: var(--space-1); width: 100%; max-width: 640px; pointer-events: none; }
+.play-arc { flex: 1; position: relative; min-width: 0; padding: 0 8px; border: var(--edge); border-radius: var(--radius); background: var(--paper); }
+.play-slider { display: block; width: 100%; min-width: 0; height: 46px; accent-color: #e8871e; touch-action: none; }
+.play-marks { position: absolute; top: 3px; left: 16px; right: 16px; height: 8px; pointer-events: none; }
+.play-mark { position: absolute; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--coral); border: 2px solid var(--ink); }
+.play-hour { flex: none; min-width: 48px; font-size: 13px; font-weight: 800; text-align: center; background: var(--paper); border-radius: 8px; }
+.play--night .play-arc { background: #cfd8f0; }
+
+.play-say {
+  position: absolute; top: calc(var(--space-2) + 64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 90%; padding: var(--space-2) var(--space-3); text-align: center; pointer-events: none;
+}
+.play-balloons { position: absolute; top: 0; left: 0; }
+.play-balloon { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 15px; }
+.play-balloon--edge { border-style: dashed; }
+.play-evening, .play-guest {
+  position: absolute; left: 50%; transform: translateX(-50%); width: min(92%, 420px); padding: var(--space-3); text-align: center;
+}
+.play-evening {
+  top: calc(76px + var(--safe-top)); z-index: 2; display: flex; flex-direction: column; gap: var(--space-2);
+  max-height: calc(100% - 156px); overflow-y: auto;
+}
+.play-evening > * { flex: none; }
+.play-letters { display: flex; justify-content: center; gap: var(--space-2); }
+.play-guest { top: calc(var(--space-2) + 132px + var(--safe-top)); }
+
+/* A phone on its side: less height, so the park keeps the middle. */
+@media (max-height: 420px) {
+  .play-foot { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .play-say { top: calc(var(--space-2) + var(--safe-top)); left: 30%; max-width: 40%; }
+}
