@@ -56,8 +56,8 @@ export function cloudsOf(world) {
  */
 const HEADS = { elephant: { x: -0.45, y: 1.0, top: 2.7 } };
 /** Of a head, this much below its top stays free, and so many pixels to either side of its middle. */
-const FACE = 1.3;
-const WIDE = 60;
+const FACE = 2.5;
+const WIDE = 75;
 /** For each size of a cloud: half its width and how far it reaches above where it hangs, in pixels at the nearest zoom. */
 const REACH = [[70, 88], [46, 58], [27, 34]];
 /** The lowest that a cloud hangs to make room. */

@@ -147,8 +147,8 @@ for (const [calm, seconds] of /** @type {[boolean, number][]} */ ([[false, BLOW_
   });
 }
 
-test('where the painter draws shapes live, the sleeping elephant is left to render/giants/', async () => {
-  const { land, painter } = await islandOf(createPark(), fakePainter({ live() {} }));
+test('the sleeping elephant is left to render/giants/', async () => {
+  const { land, painter } = await islandOf(createPark());
   painter.put_.length = 0;
   land.frame(250, 1);
   assert.ok(!painter.put_.some((name) => name.startsWith('elephant')));

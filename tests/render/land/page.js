@@ -2,6 +2,7 @@
  * @file A page that draws a park with the land of the game and its rides and things standing still, for look.mjs and film.mjs.
  * The park view of the game (render/park/) does this for real.
  */
+import { createGiants } from '/src/render/giants/index.js';
 import { createPainter } from '/src/render/gl/index.js';
 import { webSource } from '/src/render/gl/sheets.js';
 import { createLand } from '/src/render/land/index.js';
@@ -16,6 +17,7 @@ const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'
 const painter = createPainter(canvas, { source: webSource('/sheets/') });
 const land = createLand(painter);
 let park = sketchPark();
+let giants = createGiants(painter);
 /** What the park view will draw itself. */
 let own = [];
 /** Giants whose clouds were blown away: asleep until render/giants/ wakes them, which this page does not show. */
@@ -31,9 +33,7 @@ function buildOwn() {
     const [x, y] = xyOf(thing.tile);
     if (THINGS[thing.kind] && thing.until === undefined) add(thing.kind, x + 0.5, y + 0.5);
   }
-  // The sleeping elephant is render/giants/' to draw where shapes are drawn live; here her picture stands in.
-  const sleeping = park.world.giants.filter((giant) => giant.kind === 'elephant' && !park.state.open.includes(giant.area));
-  for (const giant of [...sleeping, ...uncovered]) add(`${giant.kind}-asleep`, ...giantPlace(giant));
+  for (const giant of uncovered.filter((other) => other.kind !== 'elephant')) add(`${giant.kind}-asleep`, ...giantPlace(giant));
 }
 
 function still(mask) {
@@ -50,6 +50,7 @@ function still(mask) {
 async function load() {
   await Promise.all(['meadow', 'garden', 'common', 'land', 'elephant-awake', 'elephant-asleep'].map((set) => painter.load(set)));
   await land.setPark(park);
+  giants = createGiants(painter);
   uncovered = [];
   buildOwn();
 }
@@ -80,6 +81,7 @@ window['land'] = {
     buildOwn();
     // All blocks: this page does not keep track of which of its own things moved.
     if (mask || own.length) still(65535);
+    giants.put({ input: { open: park.state.open, deeds: [] } }, t, { calm });
     const { sparks, glows } = land.extra();
     painter.frame(camera, lightAt(t), seconds, { sparks, glows });
   },

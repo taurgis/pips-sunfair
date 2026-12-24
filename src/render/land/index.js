@@ -15,8 +15,6 @@ import { BLOCKS, blocksOf, createBlocks, giantPlace, growsAt, howOf, inLot, lamp
 
 /** Seconds between one tile of a new path and the next. */
 const GROW = 0.07;
-/** Seconds for one breath of a sleeping elephant through her four pictures. */
-const BREATH = 4.8;
 const ALL = (1 << BLOCKS) - 1;
 
 /** @param {import('../../contracts.js').Painter} painter */
@@ -194,16 +192,6 @@ export function createLand(painter) {
     return done;
   }
 
-  /** Where the painter draws shapes live, render/giants/ draws her, with a smooth breath and a twitching ear. */
-  function breathe() {
-    if (painter.live) return;
-    for (const giant of asleep) {
-      if (giant.kind !== 'elephant' || areaOpen(giant.area)) continue;
-      const frame = calm ? 0 : Math.floor((now / BREATH) * 4) % 4;
-      painter.put(painter.id('elephant-asleep', `s${frame}`), giant.x, 0, giant.y, 0, 0, 0);
-    }
-  }
-
   const land = {
     /** Loads what the land needs and takes over a park. @param {any} next a `Park` */
     async setPark(next) {
@@ -215,7 +203,8 @@ export function createLand(painter) {
         const [x, y] = giantPlace(giant);
         return { kind: giant.kind, area: AREAS.findIndex((area) => area.name === giant.area), x, y };
       });
-      const pictured = asleep.filter((giant) => !(giant.kind === 'elephant' && painter.live)
+      // The sleeping elephant is drawn live, by render/giants/.
+      const pictured = asleep.filter((giant) => giant.kind !== 'elephant'
         && (!areaOpen(giant.area) || VERSION_AREAS.includes(AREAS[giant.area].name)));
       await Promise.all([painter.load('common'), painter.load('land'), ...pictured.map((giant) => painter.load(`${giant.kind}-asleep`))]);
       sendMist(painter);
@@ -277,7 +266,6 @@ export function createLand(painter) {
         dirty |= blown || turned ? ALL : moved;
         moved = 0;
       }
-      breathe();
       return dirty;
     },
     /**
