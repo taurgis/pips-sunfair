@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openSite } from './fake-site.js';
+import { packPark, readPark } from '../../src/core/park/index.js';
 
 /** The same numbers on every run. */
 function dice(seed) {
@@ -239,4 +240,20 @@ test('the keyboard draws a path from one Enter to the next', () => {
   assert.ok(site.ghost.line.length >= 2);
   site.glass.key('Enter');
   assert.ok(site.park.state.paths.size >= 3);
+});
+
+test('while the sun runs, between two ticks, what is put down and taken away can still be read back', () => {
+  const site = openSite();
+  site.desk.t = 12.7;
+  const readBack = () => readPark(packPark(site.park.state));
+  const carousel = site.put('rides', 'carousel', 24, 46);
+  assert.ok(carousel && Number.isInteger(carousel.opens), 'put down on a whole tick');
+  assert.ok(readBack());
+  site.desk.t = 40.2;
+  site.long(...site.middle(carousel));
+  site.marks.shown.bin.onRemove();
+  assert.equal(site.rides.length, 0);
+  assert.ok(readBack());
+  site.building.undo();
+  assert.ok(readBack());
 });

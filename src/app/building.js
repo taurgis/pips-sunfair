@@ -37,6 +37,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   /** When building stopped a sun that ran: the tick at which it stood. */
   let paused = null;
   const drawing = () => tab === 'path' || tab === 'track';
+  // The sun stands between two ticks while it runs; the park takes and saves whole ones only.
+  const now = () => Math.floor(clampTick(desk.t));
 
   /* ---------------------------------------------------------------- the strip */
 
@@ -111,7 +113,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
 
   /** @returns {boolean} whether it was done */
   function ask(what, sound = 'build', heard = {}) {
-    const tick = clampTick(desk.t);
+    const tick = now();
     const answer = desk.park.ask(what, tick);
     if (answer.ok === false) {
       desk.say('refused', answer.why);
@@ -372,7 +374,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       desk.view.changed();
       desk.audio.sfx('undo');
       desk.keep();
-      desk.replan(clampTick(desk.t));
+      desk.replan(now());
       draw();
     },
     close() {

@@ -95,6 +95,7 @@ export function openSite() {
   /** @type {any} */ (desk).fingers = fingers;
 
   return Object.assign(site, {
+    desk,
     building,
     fingers,
     /** Puts one down with a tap and gives it back. */
