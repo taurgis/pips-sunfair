@@ -1,6 +1,9 @@
 /** @file Getting on, the bell of a train that leaves, and cheering. The form of a sound: see `ui.js`. */
 import { note, noise, glide, whoosh, tone } from '../steps.js';
 
+/** A sixteenth of the park's beat (audio/music/tunes.js). */
+const SIXTEENTH = 60 / 98 / 4;
+
 export const RIDE_SOUNDS = {
   // The child gets on: the bar comes down with a click, and off we go.
   aboard: {
@@ -12,6 +15,19 @@ export const RIDE_SOUNDS = {
       note('marimba', k(2), 0.3, 0.14, 0.3, rng),
       note('marimba', k(5), 0.42, 0.24, 0.3, rng),
     ],
+  },
+  // The Sun Clock strikes: six notes of the meadow's tune, then its little bird. On a half hour only the bird calls.
+  chime: {
+    trim: 1.1, target: -25, limits: [3.2, 0.03, 0.6], gap: 1.5, forms: [{}, { half: true }],
+    plan: (k, rng, { half = false } = {}) => {
+      const bird = half ? 0 : 2.3;
+      // the steps of a bar of the park's beat on which the six fall, and which note each is
+      const six = [[0, 0], [2, 1], [4, 3], [8, 2], [10, 1], [12, 2]];
+      return [
+        ...(half ? [] : six.map(([step, i]) => note('bell', k(i), step * SIXTEENTH, 0.3, 0.24, rng))),
+        ...[0, 0.36].flatMap((at) => [tone(bird + at, 0.09, 2100, 2700, 0.16), tone(bird + at + 0.12, 0.14, 2500, 1900, 0.14)]),
+      ];
+    },
   },
   // A small bell: the train leaves.
   bell: {

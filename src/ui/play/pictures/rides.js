@@ -25,6 +25,9 @@ export default {
     + '<path d="M13 9c2-7 12-6 14-1l-3 8c-4 3-10 2-12-1z" fill="#ffcf4d"/><path d="M16 4l-1-3M23 4l2-3"/><circle cx="20" cy="9" r="1.6" fill="#173f45"/>'
     + '<path d="M20 22c6 4 10 16 24 22" stroke="#5fb7e8" stroke-width="7"/><path d="M20 22c6 4 10 16 24 22"/>'
     + '<circle cx="15" cy="27" r="2" fill="#c78d5c"/><circle cx="17" cy="37" r="2.5" fill="#c78d5c"/>',
+  'sun-clock': '<path d="M21 26h6l2 19H19z" fill="#a8744d"/><path d="M13 16h22v13H13z" fill="#e0a86a"/><path d="M4 18 24 3l20 15z" fill="#ff6a55"/>'
+    + '<circle cx="24" cy="21" r="6.500" fill="#ffd23e"/><circle cx="24" cy="21" r="3.500" fill="#fff6da" stroke="none"/><path d="M24 21v-3M24 21l2 1"/>'
+    + '<path d="M7 16v13M41 16v13"/><path d="M3 30c0-4 8-4 8 0l-1 7H4zM37 30c0-4 8-4 8 0l-1 7h-6z" fill="#c78d5c"/><path d="M12 45h24"/>',
   coaster: '<path d="M3 40C9 8 19 6 24 22s12 18 21-9"/><path d="M11 40V22M24 41V23M36 41V32"/><path d="M3 45h42"/>'
     + '<path d="M9 9l13-5 4 8-13 6z" fill="#ff6a55"/><circle cx="13" cy="17" r="2.5" fill="#fff"/><circle cx="23" cy="13" r="2.5" fill="#fff"/>',
   elephant: '<path d="M9 14c-8 2-8 21 4 21M39 14c8 2 8 21-4 21" fill="#f7b6c2"/>'

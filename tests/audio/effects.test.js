@@ -28,7 +28,7 @@ function measure(name, theme, detail = {}, seed = 7) {
 const PROMISED = [
   'button', 'undo', 'no', 'pick', 'letter', 'photo', 'evening', 'morning', 'build', 'path', 'remove', 'paint', 'balloon',
   'balloonTap', 'sun', 'heart', 'cloud', 'guest', 'wish', 'firework', 'yawn', 'trumpet', 'spray', 'icecream', 'chips',
-  'drink', 'flush', 'bin', 'aboard', 'bell', 'cheer', 'animal',
+  'drink', 'flush', 'bin', 'aboard', 'bell', 'cheer', 'animal', 'chime',
 ];
 
 test('every sound that is promised is there, and no other', () => {

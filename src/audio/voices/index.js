@@ -22,6 +22,7 @@ import { icecream } from './icecream.js';
 import { mineTrain } from './mine-train.js';
 import { octopusMill } from './octopus-mill.js';
 import { sledgeRun } from './sledge-run.js';
+import { sunClock } from './sun-clock.js';
 import { sunflowerWheel } from './sunflower-wheel.js';
 import { swanPond } from './swan-pond.js';
 import { swingBoat } from './swing-boat.js';
@@ -50,6 +51,7 @@ export const MUSIC_VOICES = Object.freeze({
   'mine-train': mineTrain,
   'octopus-mill': octopusMill,
   'sledge-run': sledgeRun,
+  'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
   'swing-boat': swingBoat,

@@ -1,9 +1,11 @@
 /**
  * @file Little sounds of the park while the sun runs: the bell of a ride that sets off near the middle of the picture,
- * and the word of those who get on.
+ * the word of those who get on, and a clock that strikes.
  */
+import { NOISES } from '../audio/noises/index.js';
 import { movingOf } from '../render/rides/form.js';
 import { RIDES } from '../shared/catalog/index.js';
+import { TICKS_PER_HOUR } from '../shared/clock.js';
 
 /** So many tiles from the middle of the picture a ride is heard. */
 const NEAR = 9;
@@ -21,6 +23,7 @@ export function createNoises(desk) {
     plan = desk.plan;
     rides = (plan?.input.rides ?? []).filter((ride) => RIDES[ride.kind]).map((ride) => ({
       x: ride.x + RIDES[ride.kind].cx, y: ride.y + RIDES[ride.kind].cy,
+      strikes: NOISES[ride.kind]?.strikes,
       rounds: plan.rounds(ride.id).map((round) => ({ from: round.from, sets: movingOf(round)[0] })),
     }));
   }
@@ -35,8 +38,12 @@ export function createNoises(desk) {
       // A sun that is dragged or turned back rings no bells.
       if (!desk.sun.running || to <= from || to - from > 2) return;
       const { x, y } = desk.camera.value;
+      // The half hour that has just begun, if one has: an even one is a full hour.
+      const halves = Math.floor((2 * to) / TICKS_PER_HOUR);
+      const struck = halves > Math.floor((2 * from) / TICKS_PER_HOUR) ? halves : 0;
       for (const ride of rides) {
         if (Math.abs(ride.x - x) > NEAR || Math.abs(ride.y - y) > NEAR) continue;
+        if (struck && ride.strikes) desk.audio.sfx(ride.strikes, { half: struck % 2 === 1 });
         for (const round of ride.rounds) {
           if (round.from > from && round.from <= to) desk.audio.sfx('aboard');
           if (round.sets > from && round.sets <= to) desk.audio.sfx('bell');

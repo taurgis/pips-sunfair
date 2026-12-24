@@ -162,7 +162,7 @@ test('the morning: a day more, two rides on the cart, the rails on day two, and 
 });
 
 test('a ride that stands there once does not come a second time', () => {
-  // No ride of version 1 is one, so the carousel stands in for it here.
+  // The carousel stands in for one here: the rules hold for any ride (gifts.test.js has the gifts).
   RIDES.carousel.once = true;
   try {
     const { park, id } = withCarousel();

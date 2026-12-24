@@ -1,4 +1,4 @@
-import test, { after, before } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPark, packPark, readPark } from '../../../src/core/park/index.js';
 import { giveGift } from '../../../src/core/park/gifts.js';
@@ -10,11 +10,14 @@ import { chance, newState, randomAsk, richState } from './parks.js';
 const PARKS = partOnly(import.meta.url) ? 8 : 50;
 const DAYS = 20;
 const ASKS = 10;
-const GIFT = 'teacups';
+const GIFT = 'sun-clock';
 
 const live = (state) => state.rides.filter((ride) => ride.until === undefined);
 /** What the cart and the park hold together of rides that came off the cart: only a morning may add to it. */
 const tokens = (state) => state.cart + live(state).filter((ride) => !RIDES[ride.kind].once && !RIDES[ride.kind].giant).length;
+
+/** A park that has been given the gift already. */
+const gifted = (state) => ({ ...state, known: [...new Set([...state.known, GIFT])] });
 
 /** Puts the gift down on the first free lot of the meadow. */
 function putGift(park, t = 0) {
@@ -26,11 +29,6 @@ function putGift(park, t = 0) {
   }
   return null;
 }
-
-// The clock is not in the catalog before its pictures are (package SC). Until then the teacups stand in as a gift
-// for the rules of putting down, as the carousel does in park.test.js.
-before(() => { RIDES.teacups.once = true; });
-after(() => { delete RIDES.teacups.once; });
 
 /** What a morning of day `day` adds to what is known, with every gift in the catalog. */
 function given(day, open, known = []) {
@@ -55,7 +53,7 @@ test('the flower comes from day four, once its garden was open in the morning, a
 });
 
 test('a gift costs nothing, also from an empty cart, gives nothing back, and stands there once', () => {
-  const park = createPark({ ...richState(), cart: 0 });
+  const park = createPark({ ...gifted(richState()), cart: 0 });
   const id = putGift(park);
   assert.notEqual(id, null);
   assert.equal(park.state.cart, 0);
@@ -69,7 +67,7 @@ test('a gift costs nothing, also from an empty cart, gives nothing back, and sta
 });
 
 test('a ride brings two friends, a gift too', () => {
-  const park = createPark(newState());
+  const park = createPark(gifted(newState()));
   const before = park.friends().all;
   assert.notEqual(putGift(park), null);
   assert.equal(park.friends().all, before + 2);
@@ -82,7 +80,7 @@ test(`${PARKS * DAYS} days with asks, undos and saving: never two of a gift, the
   for (let n = 0; n < PARKS; n++) {
     const pick = chance(5000 + n);
     // Some parks are new ones, some rich ones of long ago.
-    let park = createPark(n % 2 ? richState() : newState());
+    let park = createPark(n % 2 ? gifted(richState()) : newState());
     for (let day = 0; day < DAYS; day++) {
       const where = () => `park ${n}, day ${park.state.day}`;
       let held = tokens(park.state);

@@ -11,15 +11,15 @@ In the oldest tree of the meadow lives a clock that does not count hours but ani
 - A small tower ride for families, such as [this one with six pairs of seats](https://api.zamperla.com/resource/33328). **The machine**, here with two cabins that balance each other.
 
 ## How a real one is built
-- Two cabins on one cable over a wheel in the roof, as in a lift with a counterweight: one motor in the house. Each also runs along a cable of its own, so it cannot swing.
+- Two cabins, each on a cable of its own from a wheel under the eaves, so it cannot swing: one motor in the house moves both, as two weights of one clock.
 - Pendulum and hands are for show, each with its own motor. The animals stand on a turntable behind the door with thirteen places.
 
 ## Size
 | | Real | Ours |
 |---|---|---|
 | Height | 14.5 m (the tower) | 7.4 tiles (8.9 m) |
-| House | | 2.7 wide, 2.4 high, on a trunk of 3.7 |
-| Cabin | | 1.0 across, 1.25 high, seats four |
+| House | | 2.4 wide, 2.25 high, on a trunk of 3.75; the roof is 4.5 wide |
+| Cabin | | 1.3 across, 2.1 high as a whole pine cone, seats four |
 | Seats | 12 | 8 |
 | Lot | | 5 x 6 with the line |
 
@@ -35,7 +35,7 @@ In the oldest tree of the meadow lives a clock that does not count hours but ani
 | 18.5 to 25 | Down again |
 | 25 to 30 | Off and on |
 
-- **On the hour**, between rounds and during them, the animal comes out: 13 seconds before the hour the door opens, it walks, flies or hops along the balcony, bows in the middle, and goes in at the other side.
+- **On the hour**, between rounds and during them, the animal comes out: 17 seconds before the hour the door opens, it walks, flies or hops along the balcony, bows in the middle, and goes in at the other side.
 - Who comes: 8 rooster, 9 bee, 10 butterfly, 11 squirrel, 12 lizard, 13 tortoise, 14 dragonfly, 15 duck, 16 swallow, 17 rabbit, 18 hedgehog, 19 bat, 20 owl. Those are animals that are really busy around that time: the lizard at noon, the bat at dusk. Each moves in its own way.
 - **Turn the sun and they run back in.** That makes this the ride that belongs to this game: with one finger along the sky you see all thirteen.
 - **It runs for the park as well as for its riders:** hand, pendulum and animals follow the tick of the day and never stop.
@@ -72,8 +72,8 @@ What moves is drawn live from its shape (`Painter.live`), what stands still is a
 
 | | |
 |---|---|
-| Pictures | **0.7 MB**: tree, house, doors. As built in the sketch, with pictures of pendulum, hand and animals: 1.3 |
-| Live | two cabins, pendulum, hand, bird, doors, the animal of the hour and 8 visitors: about 7,800 triangles close by, 2,800 at the middle size, so inside the limits of every ride |
+| Pictures | **0.79 MB** on the chip: tree and house with their shadows |
+| Live | two cabins, their cables and gates, pendulum, hand, bird, doors, the animal of the hour and 8 visitors: at most 4,500 triangles at the middle size (measured) |
 | Ropes | a few dozen triangles |
 | Risk | Smallest of the six. The animals are small on a phone: from far you see that something comes, from close by what |
 
