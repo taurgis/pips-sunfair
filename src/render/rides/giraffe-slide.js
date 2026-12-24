@@ -99,6 +99,7 @@ function speed(k) {
 export const giraffeSlide = {
   kind: spec.kind,
   still: 'bare',
+  sits: 'slide',
   frame: () => 'bare',
   loud: (k) => speed(k),
   time: (round, t) => Math.max(0, Math.min(1, (t - round.from - START) / FULL)),
