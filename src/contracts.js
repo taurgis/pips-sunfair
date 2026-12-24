@@ -253,7 +253,12 @@
  * }} Leg
  */
 /** `party`: who belongs together; alone it is the number of the visitor. `guest`: the name of a regular guest. */
-/** @typedef {{ n: number, animal: Animal, look: number, party: number, guest?: string, umbrella?: boolean, legs: Leg[], missed: Need[] }} Visitor */
+/** `book`: the rides it has in mind, by id; a day that does not say leaves it out. */
+/**
+ * @typedef {{
+ *   n: number, animal: Animal, look: number, party: number, guest?: string, umbrella?: boolean, legs: Leg[], missed: Need[], book?: number[],
+ * }} Visitor
+ */
 /** A friend who runs a stall, or somebody who works in the park: the same legs, the same places. */
 /** @typedef {{ n: number, animal: Animal, at?: number, legs: Leg[] }} Friend */
 /** Somebody missed something, at this moment and place. */

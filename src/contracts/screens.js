@@ -20,8 +20,13 @@
  *   evening(card: EveningCard|null): void,
  *   guest(card: {
  *     n: number, name?: string, animal?: import('../contracts.js').Animal, wears?: Line, book: string[], done: number, now: Line,
- *   }|null): void, dispose(): void,
+ *   } & GuestMore|null): void, dispose(): void,
  * }} PlayUi
+ */
+/**
+ * A visitor's card may also say (FO): `look` and `paint`, for its face and what it wears; `to`, the picture of what it is
+ * on its way to (a kind, or 'gate'); `mood`, what it misses now; `sits`, whether it sits in a ride that can be ridden along.
+ * @typedef {{ look?: number, paint?: number, to?: string|null, mood?: string|null, sits?: boolean }} GuestMore
  */
 /**
  * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
@@ -151,18 +156,38 @@
  */
 /** Made by `ui/home/`: `createHome(root, callbacks)`. `live(true)`: the park moves behind the screen, which lets it be seen. */
 /** @typedef {{ open(): void, close(): void, refresh(): void, live?(on: boolean): void }} HomeUi */
-/** Made by `ui/album/`: `createAlbum(root, callbacks)`. `picture`: a data URL, '' while there is none. */
+/**
+ * Made by `ui/album/`: `createAlbum(root, callbacks)`. `picture`: a data URL, '' while there is none. `lost`: its park
+ * cannot be read, so it leads nowhere. `past`: the park of a photo is on the screen, with its day and hour and, when the
+ * day comes out another way now (`changed`), the picture and a kind line; null when the child is home again (`onBack`).
+ * `shot`: a photo was just taken.
+ */
 /**
  * @typedef {{
- *   onShow(id: string): void, onRemove(id: string): void, onLayer(kind: string, onBack: () => void): () => void, onClose(): void,
+ *   onShow(id: string): void, onRemove(id: string): void, onBack?(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void, onClose(): void,
  * }} AlbumCallbacks
  */
-/** @typedef {{ open(photos: { id: string, day: number, t: Tick, picture: string }[]): void, close(): void }} AlbumUi */
+/**
+ * @typedef {{
+ *   open(photos: { id: string, day: number, t: Tick, picture: string, lost?: boolean }[]): void, close(): void,
+ *   past?(info: { day: number, t: Tick, changed: boolean, picture: string }|null): void, shot?(picture: string): void,
+ * }} AlbumUi
+ */
 
 /* ------------------------------------------------------------------------ the save */
 
-/** A photo leads back to the moment: the day, and the park as it was then. Its picture lies in IndexedDB. */
-/** @typedef {{ id: string, day: number, t: Tick, visitor?: number, guest?: string, camera: import('./picture.js').Camera, park: string }} Snapshot */
+/**
+ * A photo leads back to the moment: the day, and the park as it was then. Its picture lies in IndexedDB. `t` is a whole
+ * tick and `part` what was past it. `mark` sums up where everybody was, so that a later version can tell when the day
+ * comes out another way. `guests`: the regular guests who came that day. `visitor`: who was walked along with.
+ */
+/**
+ * @typedef {{
+ *   id: string, day: number, t: Tick, visitor?: number, guest?: string, camera: import('./picture.js').Camera, park: string,
+ *   part?: number, mark?: string, guests?: string[],
+ * }} Snapshot
+ */
 
 /**
  * localStorage, key `pip-sunfair.v1` (docs/architecture.md section 6). A park is packed as a short text.
