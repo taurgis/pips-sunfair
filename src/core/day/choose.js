@@ -58,7 +58,11 @@ const booked = (v, list) => byCost(
 
 /** Somewhere with room: first what they have not ridden, then once more. */
 const room = (v, list) => byCost(list.filter(({ run, wait }) => !v.rode.has(run.id) && wait <= LONG), ({ far, wait }) => far + wait);
-const again = (v, list) => byCost(list.filter(({ run, wait }) => v.rode.has(run.id) && run.id !== v.last && wait <= LONG), ({ far, wait }) => far + wait);
+/** Once more: rather not the one they just got off, unless it is the only one. */
+const again = (v, list) => byCost(
+  list.filter(({ run, wait }) => v.rode.has(run.id) && (run.id !== v.last || list.length === 1) && wait <= LONG),
+  ({ far, wait }) => far + wait,
+);
 
 const RULES = [['new', fresh], ['book', booked], ['room', room], ['again', again]];
 

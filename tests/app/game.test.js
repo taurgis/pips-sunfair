@@ -72,7 +72,7 @@ test('dragging the sun to the end brings the evening, and a letter the next morn
   park.hooks.ui.onSun(DAY_TICKS, 'end');
 
   const card = park.last('ui', 'evening')[0];
-  assert.equal(card.visitors, 10);
+  assert.equal(card.visitors, 25, 'eight, and seventeen for the one ride');
   assert.deepEqual(card.letters, ['plain']);
   assert.ok(park.sounds().includes('evening'));
 

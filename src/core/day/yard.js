@@ -25,6 +25,9 @@ export function placesFor(spec) {
   return { line, door: [spec.w - 0.25, spec.front - 0.1], exit: [0.2, top] };
 }
 
+/** A step aside in the strip below the yard, when the place is not straight above or below the way. */
+const aside = (x, straight, y) => (Math.abs(x - straight) > 0.15 ? [[x, y]] : []);
+
 /**
  * @param {import('../../contracts.js').RideSpec} spec
  * @param {{ x: number, y: number, gate: number, out: number }} ride
@@ -43,8 +46,8 @@ export function yardOf(spec, ride) {
   return {
     places, door, gate, out,
     /** From the path to the last place. */
-    enter: [[xOf(gate), yOf(gate)], [xOf(gate), lane(gate)], [tail[0], lane(gate)], tail],
+    enter: [[xOf(gate), yOf(gate)], [xOf(gate), lane(gate)], ...aside(tail[0], xOf(gate), lane(gate)), tail],
     /** From the exit back to the path. */
-    leave: [exit, [exit[0], lane(out)], [xOf(out), yOf(out)]],
+    leave: [exit, ...aside(exit[0], xOf(out), lane(out)), [xOf(out), lane(out)], [xOf(out), yOf(out)]],
   };
 }
