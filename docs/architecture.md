@@ -263,7 +263,7 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 
 | Step | Saves | Who |
 | --- | --- | --- |
-| **Shadows as bits.** A baked shadow is black or white and takes a byte for each pixel. Eight of them fit in one byte: `tools/pack` lays them in the bits, the shader looks at one bit | 4.4 becomes 0.5, over all sets | AR and GL, when their other work is done |
+| **Shadows as bits.** A baked shadow is black or white and takes a byte for each pixel. Eight of them fit in one byte: `tools/pack` lays them in the bits, the shader looks at one bit | 4.4 became 0.55, over all sets | Done |
 | **The mountain without its foot.** In versions 1 and 2 clouds hide it. The whole mountain then comes with its own area | Up to half of 1.8 | LA |
 | **The largest size on pages of its own,** loaded only for the sets that are near. It is 24.5 of the 33.4 MB of colours | About 70% of every set that is far away | AR and GL, only when the old iPad closes the page at 100 MB (M0). It is the step "Memory" of section 5 |
 

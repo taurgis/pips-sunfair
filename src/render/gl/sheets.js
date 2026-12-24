@@ -208,7 +208,8 @@ export function createSheets(gl, jobs, source) {
     const colours = [];
     for (const page of sheet.pages) colours.push(await upload(entry, page, colour, gl.RGB8, gl.RGB));
     const shades = [];
-    for (const page of sheet.shades) shades.push(await upload(entry, page, shade, gl.R8, gl.RED));
+    // A page of shadows holds eight pixels in a byte (`SetSheet`).
+    for (const page of sheet.shades) shades.push(await upload(entry, { ...page, w: page.w / 8 }, shade, gl.R8, gl.RED));
     await jobs.add(() => {
       if (entry.gone) return;
       entry.pages = colours;

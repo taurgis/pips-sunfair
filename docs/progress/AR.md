@@ -33,12 +33,13 @@ it costs. How to make a model: [how-to.md](../how-to.md).
 ## Which sheets are loaded together
 
 Since rides move as shapes, **everything of version 1 is loaded together** and nothing is thrown away while playing
-(architecture.md section 8). Measured today: 35.3 MB of pictures and 5.4 MB of shapes, besides what the painter draws
+(architecture.md section 8). Measured today: 31.5 MB of pictures and 5.4 MB of shapes, besides what the painter draws
 into. What may come and go: the themes (at most three at once, 1 MB each), and the picture for live rides, which is given
 back while riding along.
 
-**About 10% that nobody would see:** shadows as bits. A baked shadow is black or white and takes a byte a pixel; eight
-fit in a byte. That is 4.4 MB to about 0.6 MB. `tools/pack` and the painter have to change in one push; not done yet.
+**About 10% that nobody would see:** shadows as bits, done. A baked shadow is black or white; eight pixels of it now
+lie in a byte, so they take 0.55 MB and no longer 4.4. The park draws the same pixels as before: compared by morning,
+noon and evening in Chromium.
 
 Larger steps, if the oldest iPad needs them: the largest size of each set on pages of its own, loaded only for what is
 near (most of the 30.8 MB of colours), and the foot of the mountain that clouds hide.
@@ -53,11 +54,10 @@ near (most of the 30.8 MB of colours), and the foot of the mountain that clouds 
 ## What is needed from others
 
 - **V1:** the posture `slide` for visitors. The shapes have `stand`, `sit` and `straddle`.
-- **Shapes take 5.4 MB, and their share is 4.** The test holds them at 5.5. Most of it is the visitors (1.7 MB, with
-  15 postures), the elephant, the stalls and things (which only the ride along needs) and Pip. A vertex of 10 bytes in
-  place of 12 (contract, painter and ride along) or fewer triangles in the far sizes would bring it down.
-- **The first download is at its budget:** the precache is 10.0 MB of files. With compression less is sent: the shapes
-  go from 5.4 to 2.4 MB.
+- **Shapes:** their files are 5.4 MB and may be 8. What they take on the graphics chip is GL's limit of 4 MB
+  (architecture.md section 8).
+- **The first download** counts as it is sent, and GitHub Pages compresses the shapes: 10.0 MB of files are 6.2 MB
+  sent. 1.2 MB of that are sets of later versions, which D2 takes out.
 - **Sets over their share,** each held just above what it takes today: `garden` 5.05 of 5 (until its rides are in),
   `giraffe-awake` 2.7 of 2.5.
 - **Everyone who bakes:** a change in `tools/bake/` or in the palette makes all baked files stale. After a rebase with a

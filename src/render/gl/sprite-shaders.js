@@ -88,7 +88,8 @@ void main(){
   gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + (c * r.zw - a.xy) * 2.0 * uScale, 0.0); }`;
 
 const castColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
-void main(){ if (page_uPage(vPage, ivec2(vUv)).r < 0.5) discard; o = vec4(1.0); }`;
+void main(){ ivec2 p = ivec2(vUv); int eight = int(page_uPage(vPage, ivec2(p.x >> 3, p.y)).r * 255.0 + 0.5);
+  if ((eight >> (p.x & 7) & 1) == 0) discard; o = vec4(1.0); }`;
 
 /** name to vertex and fragment shader */
 export const SPRITE_PROGRAMS = {

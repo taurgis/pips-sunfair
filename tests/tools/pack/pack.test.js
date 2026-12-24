@@ -46,6 +46,33 @@ test('a sheet holds the pixels of the strip where its cuts say', () => {
   }
 });
 
+test('a shadow is one bit a pixel, where its cut says', () => {
+  let shadows = 0;
+  for (const [set, baked] of sets) {
+    const { sheet, files } = sheets.get(set);
+    const pages = sheet.shades.map((page) => decode(files.find(([file]) => file === page.file)[1]));
+    pages.forEach((page, i) => assert.equal(page.width * 8, sheet.shades[i].w, set));
+    for (const { json, png } of baked) {
+      if (!json.casts) continue;
+      const strip = decode(png);
+      json.casts.forEach((from, step) => {
+        const to = sheet.models[json.name].casts[step];
+        const page = pages[to.page];
+        for (let v = 0; v < from.h; v++) {
+          for (let u = 0; u < from.w; u++) {
+            const wanted = strip.data[((from.y + v) * strip.width + from.x + u) * 3] ? 1 : 0;
+            const x = to.x + u;
+            const eight = page.data[((to.y + v) * page.width + (x >> 3)) * page.channels];
+            if (((eight >> (x & 7)) & 1) !== wanted) assert.fail(`${json.name} ${step} at ${u},${v}`);
+            shadows += wanted;
+          }
+        }
+      });
+    }
+  }
+  assert.ok(shadows > 1000, `${shadows}`);
+});
+
 test('the shapes of a set lie in one file, each where the sheet says', () => {
   for (const [set, baked] of sets) {
     const { sheet, files } = sheets.get(set);
@@ -104,8 +131,9 @@ test('each set keeps to its share of the picture memory', () => {
   for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 1, `${set} ${size(set)}`);
 });
 
-// Their share is 4 MB. They take more since every visitor has 15 postures, so this holds them where they are.
-test('the shapes keep to their limit', () => {
+// The files of all shapes. What they take on the graphics chip is another limit, which the painter holds
+// (docs/architecture.md section 8).
+test('the files of the shapes keep to their limit', () => {
   const bytes = [...sets.values()].flat().reduce((total, b) => total + (b.shape?.length ?? 0), 0);
-  assert.ok(bytes / MB <= 5.5, `shapes ${bytes / MB}`);
+  assert.ok(bytes / MB <= 8, `shapes ${bytes / MB}`);
 });

@@ -9,8 +9,12 @@ function cutsOf(model) {
   return { colour, shade: model.casts ?? [] };
 }
 
+/** How many pixels of a shadow share a byte of its page. */
+const BITS = 8;
+
 /**
- * Puts the pictures of one kind on pages.
+ * Puts the pictures of one kind on pages. Those of one channel are shadows: a bit a pixel, in a file an eighth as wide,
+ * written as red, green and blue alike so that a browser leaves the numbers as they are.
  * @param {{ cut: import('../../src/contracts/picture.js').Cut, strip: ReturnType<typeof decode> }[]} wanted
  * @param {1|3} channels
  */
@@ -23,22 +27,30 @@ function lay(wanted, channels) {
   const list = [...unique.values()];
   if (!list.length) return { pages: [], placeOf: () => null };
   const { places, pages } = shelves(list.map((e) => e.cut));
-  const data = pages.map((p) => new Uint8Array(p.w * p.h * channels));
+  const wide = (p) => (channels === 3 ? p.w : p.w / BITS);
+  const data = pages.map((p) => new Uint8Array(wide(p) * p.h * 3));
   list.forEach(({ cut, strip }, i) => {
     const { page, x, y } = places[i];
     for (let v = 0; v < cut.h; v++) {
       const from = ((cut.y + v) * strip.width + cut.x) * 3;
-      const to = ((y + v) * pages[page].w + x) * channels;
-      if (channels === 3) data[page].set(strip.data.subarray(from, from + cut.w * 3), to);
-      else for (let u = 0; u < cut.w; u++) data[page][to + u] = strip.data[from + u * 3] ? 255 : 0;
+      const row = (y + v) * wide(pages[page]) * 3;
+      if (channels === 3) data[page].set(strip.data.subarray(from, from + cut.w * 3), row + x * 3);
+      else {
+        for (let u = 0; u < cut.w; u++) {
+          if (!strip.data[from + u * 3]) continue;
+          const at = row + Math.floor((x + u) / BITS) * 3;
+          for (let k = 0; k < 3; k++) data[page][at + k] |= 1 << ((x + u) % BITS);
+        }
+      }
     }
   });
   const at = new Map(list.map((e, i) => [e.key, places[i]]));
-  return { pages: pages.map((p, i) => ({ ...p, png: encode(data[i], p.w, p.h, channels) })), placeOf: (entry) => at.get(entry.key) };
+  return { pages: pages.map((p, i) => ({ ...p, png: encode(data[i], wide(p), p.h, 3) })), placeOf: (entry) => at.get(entry.key) };
 }
 
-/** What the pictures of a sheet take on the graphics chip: four bytes a pixel of colours, one of shadows. */
-export const bytesOf = (sheet) => sheet.pages.reduce((sum, p) => sum + p.w * p.h * 4, 0) + sheet.shades.reduce((sum, p) => sum + p.w * p.h, 0);
+/** What the pictures of a sheet take on the graphics chip: four bytes a pixel of colours, one bit of shadows. */
+export const bytesOf = (sheet) =>
+  sheet.pages.reduce((sum, p) => sum + p.w * p.h * 4, 0) + sheet.shades.reduce((sum, p) => sum + (p.w / BITS) * p.h, 0);
 
 /** The sets of art/baked, each with its models. */
 export function bakedSets(from) {
