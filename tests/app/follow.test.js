@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFollow, STEP } from '../../src/app/follow.js';
+import { aim, createFollow, STEP } from '../../src/app/follow.js';
 import { planDay } from '../../src/core/day/index.js';
 import { createPark } from '../../src/core/park/index.js';
 import { COLOURS, colourOf, roleOf } from '../../src/ui/play/pictures/follow.js';
+import { toPixel } from '../../src/shared/iso.js';
 import { chance, randomAsk, sketchPark } from '../core/park/parks.js';
+import { installBrowser } from './fake-browser.js';
 
 const dayOf = (input) => planDay(input).result();
 
 /** As much of the desk as walking along needs; what it writes down is in `said`. */
 function fakeDesk() {
+  const browser = installBrowser();
+  Object.assign(browser.window, { innerWidth: 375, innerHeight: 667 });
   const said = { card: /** @type {any} */ (null), view: /** @type {(number|null)[]} */ ([]), centred: /** @type {number[]} */ ([]) };
   const desk = /** @type {any} */ ({
     t: 0,
@@ -22,7 +26,7 @@ function fakeDesk() {
       },
     },
     ui: { guest: (card) => { said.card = card; } },
-    camera: { centre: (x, y) => { said.centred = [x, y]; } },
+    camera: { value: { x: 32, y: 50, zoom: 0.7 }, centre: (x, y) => { said.centred = [x, y]; } },
     buttons() {},
   });
   return { desk, said };
@@ -57,7 +61,7 @@ test('following survives a change of the plan: the same animal, one step at most
     assert.deepEqual([now.animal, now.look % 3], [before.animal, before.look % 3], `seed ${seed}`);
     const spot = desk.view.spotOf(follow.who, t);
     assert.ok(Math.hypot(spot[0] - before.spot[0], spot[1] - before.spot[1]) <= STEP, `seed ${seed}: one step at most`);
-    assert.deepEqual(said.centred, spot);
+    assert.deepEqual(said.centred, aim(desk.camera.value, /** @type {[number, number]} */ (spot)));
     assert.equal(said.card.animal, before.animal);
     assert.equal(said.view.at(-1), follow.who);
   }
@@ -76,6 +80,61 @@ test('whoever no longer is there is let go of', () => {
   follow.step();
   assert.equal(follow.who, null);
   assert.equal(said.card, null);
+});
+
+/** Frames of a tenth of a second. */
+const run = (follow, seconds) => {
+  for (let i = 0; i < seconds * 10; i++) follow.step(0.1);
+};
+
+test('the view comes close to who is followed, and goes back when they are let go of', () => {
+  const { desk } = fakeDesk();
+  desk.plan = dayOf(createPark(sketchPark().state).dayInput());
+  desk.t = 400;
+  const follow = createFollow(desk);
+  const { value } = desk.camera;
+  follow.follow(0);
+  follow.step(0.1);
+  assert.ok(value.zoom > 0.7 && value.zoom < 1.4, 'on its way, not there at once');
+  run(follow, 3);
+  assert.equal(value.zoom, 1.4);
+  follow.follow(null);
+  run(follow, 3);
+  assert.equal(value.zoom, 0.7);
+
+  // A pinch is the child's: the view stays as they make it, and closing still goes back to before.
+  follow.follow(0);
+  follow.step(0.1);
+  value.zoom = 0.9;
+  run(follow, 3);
+  assert.equal(value.zoom, 0.9);
+  follow.follow(null);
+  run(follow, 3);
+  assert.equal(value.zoom, 0.7);
+
+  // For the evening, which takes the view over, it is back at once.
+  follow.follow(0);
+  run(follow, 3);
+  follow.leave();
+  assert.equal(value.zoom, 0.7);
+  assert.equal(follow.who, null);
+});
+
+test('who is followed stands a little above the middle, and beside the card on a phone on its side', () => {
+  const { desk } = fakeDesk();
+  const camera = desk.camera.value;
+  /** Where the spot comes on the screen when the view is aimed at it, from the middle. */
+  const at = (spot) => {
+    const [x, y] = aim(camera, spot);
+    const [px, py] = toPixel(spot[0], spot[1], spot[2]);
+    const [cx, cy] = toPixel(x, y);
+    return [Math.round((px - cx) * camera.zoom), Math.round((py - cy) * camera.zoom)];
+  };
+  assert.deepEqual(at([30, 40]), [0, -67]);
+  // High up on a wheel as well.
+  assert.deepEqual(at([30, 40, 3]), [0, -67]);
+  Object.assign(window, { innerWidth: 667, innerHeight: 375 });
+  assert.deepEqual(at([30, 40]), [-156, 0]);
 });
 
 test('every colour that a visitor wears has its word', () => {

@@ -1,0 +1,12 @@
+/* The arrow over whoever is followed: its point is where the node stands. Under the buttons and cards, over the park. */
+.follow-arrow { position: absolute; z-index: -1; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+.follow-arrow svg {
+  display: block; width: 28px; height: 26px; margin: -28px 0 0 -14px; overflow: visible; fill: var(--ink); stroke: var(--paper); stroke-width: 4;
+  animation: follow-bob 1.6s ease-in-out infinite alternate;
+}
+.follow-arrow--still svg { animation: none; }
+@keyframes follow-bob { to { transform: translateY(-6px); } }
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .follow-arrow svg { width: 36px; height: 34px; margin: -36px 0 0 -18px; }
+}

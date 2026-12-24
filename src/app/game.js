@@ -104,7 +104,7 @@ export function createGame({
   const evening = createEvening(desk, {
     dayDone: () => playTime.dayDone(), onLimit: () => onHome(),
     // Who is walking along when the day ends lets go: their card would lie over the letters.
-    onCard: () => follow.follow(null),
+    onCard: () => follow.leave(),
   });
   const follow = createFollow(desk);
   const along = createAlongRide(desk);
@@ -339,7 +339,7 @@ export function createGame({
       if (past.active) { past.step(dt); camera.step(dt); around.update(camera.value, past.t); return; }
       desk.sun.step(dt);
       visit.step(dt);
-      follow.step();
+      follow.step(dt);
       evening.step(dt);
       camera.step(dt);
       noises.step();

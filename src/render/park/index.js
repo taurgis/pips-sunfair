@@ -34,6 +34,9 @@ const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
 /** In front of somebody who is walked along with, this many tiles each way make room: what stands there may hide them. */
 const ROOM = 3;
+/** How far above the ground of an animal the top of its ears is, in tiles; and of the bubble over its head. */
+const EARS = 0.85;
+const BUBBLE = 1.5;
 /** The hour in whose light the picture of a park is taken when it is left. */
 const MIDDAY = tickOf(12);
 
@@ -43,17 +46,23 @@ function fileOf(address) {
   return new Blob([bytes], { type: 'image/png' });
 }
 
+/** How much of the screen a photo keeps of somebody who is followed, so that the picture is of them. */
+const CLOSE = 0.6;
+
 /**
- * The middle of what is on a canvas, at another size, as a picture file. Made at once: `toBlob` waits for a quiet
- * moment, on a slow device more than a second, and a game that is closed meanwhile has no picture.
+ * The middle of what is on a canvas, or the part around `at` (in its own pixels), at another size, as a picture file.
+ * Made at once: `toBlob` waits for a quiet moment, on a slow device more than a second, and a game that is closed
+ * meanwhile has no picture.
  */
-function snapshot(from, width, height) {
+function snapshot(from, width, height, at = null) {
   const to = document.createElement('canvas');
   to.width = width || from.width;
   to.height = height || from.height;
   const scale = Math.max(to.width / from.width, to.height / from.height);
-  const [w, h] = [to.width / scale, to.height / scale];
-  to.getContext('2d')?.drawImage(from, (from.width - w) / 2, (from.height - h) / 2, w, h, 0, 0, to.width, to.height);
+  const [w, h] = [to.width / scale, to.height / scale].map((side) => side * (at ? CLOSE : 1));
+  const [cx, cy] = at ?? [from.width / 2, from.height / 2];
+  const inside = (middle, side, all) => Math.max(0, Math.min(all - side, middle - side / 2));
+  to.getContext('2d')?.drawImage(from, inside(cx, w, from.width), inside(cy, h, from.height), w, h, 0, 0, to.width, to.height);
   return Promise.resolve(fileOf(to.toDataURL('image/png')));
 }
 
@@ -89,6 +98,8 @@ export function createParkView(painter, { sound } = {}) {
   let calmNow = false;
   /** Who is walked along with. */
   let followed = /** @type {number|null} */ (null);
+  /** Is told after each picture where the head of the followed one is on the screen. */
+  let marked = /** @type {((top: [number, number]|null) => void)|null} */ (null);
   /** The child's stalls and the things that give shade or keep dry: they are high enough to hide somebody. */
   let canopies = /** @type {import('./blocks.js').Item[]} */ ([]);
   /** While a picture is taken in the light of midday. */
@@ -152,11 +163,14 @@ export function createParkView(painter, { sound } = {}) {
     return seated === undefined ? rides.rider(at, t, calmNow, who) : seated;
   };
 
-  /** Where somebody is at the tick `t`: in a train that is their seat. @returns {[number, number]|null} */
+  /**
+   * Where somebody is at the tick `t`, and how high. The followed one is where they were drawn, on a seat too.
+   * @returns {[number, number, number]|null}
+   */
   function spot(n, t) {
-    if (!seen.plan?.where(n, t, where)) return null;
-    const seated = where.doing === 'ride' || where.doing === 'train' ? trains.rider(where) : null;
-    return seated ? [where.x + seated[0], where.y + seated[1]] : [where.x, where.y];
+    const last = n === followed ? crowd.drawn() : null;
+    if (last && Math.abs(last.t - t) < 1) return [last.x, last.y, last.height];
+    return seen.plan?.where(n, t, where) ? [where.x, where.y, where.height ?? 0] : null;
   }
 
   /** What grows steps aside, for the ghost or in front of whoever is walked along with; a tree or stall of the child's is half away. */
@@ -274,6 +288,8 @@ export function createParkView(painter, { sound } = {}) {
       more.glows = both(own.glows, trains.glows(rides.glows()));
       const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
+      const last = followed === null ? null : crowd.drawn();
+      marked?.(last ? painter.toScreen(last.x, last.y, last.height + (last.bubble ? BUBBLE : EARS)) : null);
     },
     ghost(what) {
       ghost = what;
@@ -290,6 +306,9 @@ export function createParkView(painter, { sound } = {}) {
       crowd.follow(n);
       aside();
     },
+    mark(drawn) {
+      marked = drawn;
+    },
     blow(area) {
       land.blow(area);
     },
@@ -298,7 +317,12 @@ export function createParkView(painter, { sound } = {}) {
       noon = midday;
       view.draw(seen.t, camera, seconds, calmNow);
       noon = false;
-      return snapshot(/** @type {HTMLCanvasElement} */ (painter.gl.canvas), width, height);
+      const canvas = /** @type {HTMLCanvasElement} */ (painter.gl.canvas);
+      // The picture of the park that the start screen shows stays the whole view.
+      const one = midday || followed === null ? null : crowd.drawn();
+      const friend = one && painter.toScreen(one.x, one.y, one.height + EARS / 2);
+      const ratio = canvas.width / (canvas.clientWidth || canvas.width);
+      return snapshot(canvas, width, height, friend && [friend[0] * ratio, friend[1] * ratio]);
     },
     stir() {},
     dispose() {

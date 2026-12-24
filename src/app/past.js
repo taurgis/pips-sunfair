@@ -5,6 +5,7 @@
  */
 import { showerOf, weatherAt } from '../render/sky/index.js';
 import { DAY_TICKS, TICKS_PER_SECOND } from '../shared/clock.js';
+import { aim } from './follow.js';
 import { guard, report } from './guard.js';
 import { markOf, momentOf } from './moment.js';
 
@@ -15,12 +16,13 @@ import { markOf, momentOf } from './moment.js';
  * @param {Desk} desk
  * @param {{
  *   dayMaker: import('../contracts.js').DayMaker,
- *   follow: { readonly who: number|null, follow(n: number|null): void }, dressing: { close(): void },
+ *   follow: { readonly who: number|null, readonly from: number|null, follow(n: number|null, from?: number|null): void },
+ *   dressing: { close(): void },
  * }} parts
  */
 export function createPast(desk, { dayMaker, follow, dressing }) {
   /** @type {{ park: import('../contracts.js').Park, plan: import('../contracts.js').DayPlan|null, t: number,
-   *   who: number|null, back: { camera: import('../contracts.js').Camera, who: number|null } } | null} */
+   *   who: number|null, back: { camera: import('../contracts.js').Camera, who: number|null, from: number|null } } | null} */
   let visit = null;
   const shower = /** @type {{ for: object|null, ticks: [number, number]|null }} */ ({ for: null, ticks: null });
   const weather = weatherAt(null, 0);
@@ -40,7 +42,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
     if (visit) return true;
     const moment = momentOf(photo);
     if (!moment) return false;
-    const back = { camera: { ...desk.camera.value }, who: follow.who };
+    const back = { camera: { ...desk.camera.value }, who: follow.who, from: follow.from };
     desk.sun.run(false);
     follow.follow(null);
     desk.building.close();
@@ -71,6 +73,8 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
 
   /** @param {{ leaving?: boolean }} [how] `leaving`: the park is left anyway, so nothing is put back */
   function end({ leaving = false } = {}) {
+    // Whoever is walked along with is let go of when the park is left, and their arrow goes.
+    if (leaving && follow.who !== null) follow.follow(null);
     if (!visit) return;
     const { back } = visit;
     visit = null;
@@ -82,7 +86,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
     desk.view.setPark(desk.park).then(() => guard(() => {
       if (visit) return;
       if (desk.plan) desk.view.show(desk.plan);
-      follow.follow(back.who);
+      follow.follow(back.who, back.from);
       // The day of today may have given way to that of the photo.
       desk.replan();
     }), report);
@@ -101,7 +105,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
       visit.t = Math.min(DAY_TICKS, visit.t + dt * TICKS_PER_SECOND);
       if (visit.who !== null) {
         const spot = desk.view.spotOf(visit.who, visit.t);
-        if (spot) desk.camera.centre(spot[0], spot[1]);
+        if (spot) desk.camera.centre(...aim(desk.camera.value, spot));
       }
       if (shower.for !== visit.plan) Object.assign(shower, { for: visit.plan, ticks: showerOf(visit.plan.input) });
       desk.audio.day(visit.t, visit.park.state.kind, { rain: weatherAt(shower.ticks, visit.t, weather).rain });

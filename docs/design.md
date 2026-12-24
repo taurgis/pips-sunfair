@@ -123,9 +123,9 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 ## 8. Following, photos and regular guests
 
-**Follow somebody.** A tap on a visitor and the picture walks along with it all day. Its book shows in small pictures what it did and still wants. Its card is small: its face with what it wears, the book, where it is going as a picture, and the camera. What grows in front of it makes way, and a tree or a stall of the child's there is drawn half away.
+**Follow somebody.** A tap on a visitor and the picture comes close, so that they are about twice as large, and walks along softly with them all day, into a ride too. A small arrow bobs above their ears, also through whatever stands in front. Pinching still works, and closing the card goes back to the view from before. Its book shows in small pictures what it did and still wants. Its card is small: its face with what it wears, the book, where it is going as a picture, and the camera. What grows in front of it makes way, and a tree or a stall of the child's there is drawn half away.
 
-**Photos.** The camera button puts the moment in Pip's album. A photo leads back to that moment, also to the park as it was then. There that day goes by again, the park can only be looked at, and one large button leads home to today, which is as it was left. No empty places, no list to complete. At most 30 for each island.
+**Photos.** The camera button puts the moment in Pip's album; while somebody is followed the photo is of them, without the arrow. A photo leads back to that moment, also to the park as it was then. There that day goes by again, the park can only be looked at, and one large button leads home to today, which is as it was left. No empty places, no list to complete. At most 30 for each island.
 
 **Regular guests** come back again and again; a child knows them by something small. Each has three wishes, one after the other, about a place and a moment. So they fit only in a game where the sun can be turned. A wish stays as long as the child likes, there is no list, and one that comes true gives a photo and now and then a new colour. The day is known, so a program can check each wish.
 

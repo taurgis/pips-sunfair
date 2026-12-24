@@ -58,6 +58,8 @@ export function createCrowd(painter, sky) {
   const bubbles = {};
   const place = { x: 0, y: 0, height: 0, id: 0 };
   let followed = -1;
+  /** Where the followed one was drawn last, and at which tick; `there` is false while they are not. `bubble`: one hangs over their head. */
+  const drawn = { there: false, x: 0, y: 0, height: 0, t: 0, bubble: false };
   let held = null;
 
   /** @param {DayPlan} next */
@@ -150,7 +152,10 @@ export function createCrowd(painter, sky) {
     /** Somebody who is followed stands out. @param {number|null} n */
     follow(n) {
       followed = n ?? -1;
+      drawn.there = false;
     },
+    /** Where the followed one is on the screen, also on a ride or in a train; null when they are not drawn. */
+    drawn: () => (drawn.there ? drawn : null),
     /**
      * @param {number} t the exact time of this frame
      * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
@@ -164,6 +169,7 @@ export function createCrowd(painter, sky) {
       if (!all || !plan) return;
       const things = carried();
       listen(t);
+      drawn.there = false;
       for (let n = 0; n < plan.count; n++) {
         if (!plan.where(n, t, now)) continue;
         const set = all[kind[n]];
@@ -171,8 +177,8 @@ export function createCrowd(painter, sky) {
         // Who rides goes with the ride (`rider`), and a train is elsewhere than the plan says.
         if (!riding && inView && !inView.foot(now.x, now.y)) continue;
         if (riding) {
-          // Who is followed stays a picture, which can stand out.
-          const at = rider(now, t, n === followed ? null : who[n]);
+          // The followed one too sits in the ride as everybody does: a picture of their own would be behind the gondola.
+          const at = rider(now, t, who[n]);
           if (!at) continue;
           onRide(set, at, t, n, calm);
         } else {
@@ -185,12 +191,16 @@ export function createCrowd(painter, sky) {
         }
         if (!riding) place.height += sky?.outdoors((kind[n] / HATS) | 0, n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
         const { x, y, height, id } = place;
+        if (n === followed) Object.assign(drawn, { there: true, x, y, height, t, bubble: false });
         if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
         if (!things) continue;
         // Who holds an umbrella up has no paw left for what they bought.
         const bought = riding || (rain && umbrella[n]) ? -1 : eating(n, t);
         if (bought >= 0) painter.put(things.bought[got[bought]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
-        if (now.mood && now.mood !== 'glad' && t - told[n] < TOLD) painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
+        if (now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
+          painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
+          if (n === followed) drawn.bubble = true;
+        }
       }
       if (!things) return;
       const litter = plan.litter;

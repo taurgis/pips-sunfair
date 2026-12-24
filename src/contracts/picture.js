@@ -216,7 +216,7 @@
  * `show(plan)` takes over from the plan before. `changed()`: something was put down or taken away. `ghost`: what a finger
  * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go; `mark` is told after each picture where
  * on the screen the top of the followed one's head is, or null. `spotOf`: the third number is how high they are, in tiles. `picture`: what is on the screen
- * as a PNG; `midday` draws it in the light of noon, for a park that is left and will be shown again.
+ * as a PNG, while somebody is followed the part around them; `midday` draws all of it in the light of noon, for a park that is left and shown again.
  * `lap`: this train was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
