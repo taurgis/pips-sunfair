@@ -290,9 +290,14 @@ function meanFar(from, to) {
   const [bx, by] = middleOf(to);
   let sum = 0;
   for (const [x, y] of from) {
+    const px = x - ax + bx;
+    const py = y - ay + by;
     let least = Infinity;
-    for (const [u, v] of to) least = Math.min(least, length(u - bx - (x - ax), v - by - (y - ay)));
-    sum += least;
+    for (const [u, v] of to) {
+      const far = (u - px) * (u - px) + (v - py) * (v - py);
+      if (far < least) least = far;
+    }
+    sum += Math.sqrt(least);
   }
   return sum / from.length;
 }

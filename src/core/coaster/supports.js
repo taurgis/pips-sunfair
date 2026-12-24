@@ -24,23 +24,33 @@ function byTile(track) {
   return map;
 }
 
-/** True when the leg from a foot on the ground to (x, y, h) stays out of the room round every other piece. */
-function freeLeg(track, cells, own, foot, [x, y, h]) {
-  const { n, step } = track;
-  const steps = Math.max(2, Math.floor(h / 0.15) + 1);
+/**
+ * True when a leg or a beam from `a` to `b`, both [x, y, height], stays out of the room round every other piece
+ * of the track.
+ */
+function freeLeg(track, cells, own, [ax, ay, ah], [bx, by, bh]) {
+  const { n, step, x, y, h } = track;
+  const low = Math.min(ah, bh);
+  const high = Math.max(ah, bh);
+  // the few samples that could be in the way are gathered first: nearly always there is none
+  const near = [];
+  for (let v = Math.floor(Math.min(ay, by) - SIDE); v <= Math.floor(Math.max(ay, by) + SIDE); v++) {
+    for (let u = Math.floor(Math.min(ax, bx) - SIDE); u <= Math.floor(Math.max(ax, bx) + SIDE); u++) {
+      for (const j of cells.get(v * SIZE + u) ?? []) {
+        if (h[j] - BELOW > high || h[j] + ABOVE < low) continue;
+        if (Math.min(Math.abs(j - own), n - Math.abs(j - own)) * step > OWN) near.push(j);
+      }
+    }
+  }
+  if (!near.length) return true;
+  const steps = Math.max(2, Math.floor(Math.max(high, length(bx - ax, by - ay)) / 0.15) + 1);
   for (let k = 0; k <= steps; k++) {
     const f = k / steps;
-    const px = foot[0] + (x - foot[0]) * f;
-    const py = foot[1] + (y - foot[1]) * f;
-    const ph = h * f;
-    for (let v = -1; v <= 1; v++) {
-      for (let u = -1; u <= 1; u++) {
-        for (const j of cells.get((Math.floor(py) + v) * SIZE + Math.floor(px) + u) ?? []) {
-          const arc = Math.min(Math.abs(j - own), n - Math.abs(j - own)) * step;
-          if (arc <= OWN || ph < track.h[j] - BELOW || ph > track.h[j] + ABOVE) continue;
-          if (length(px - track.x[j], py - track.y[j]) < SIDE) return false;
-        }
-      }
+    const px = ax + (bx - ax) * f;
+    const py = ay + (by - ay) * f;
+    const ph = ah + (bh - ah) * f;
+    for (const j of near) {
+      if (ph >= h[j] - BELOW && ph <= h[j] + ABOVE && length(px - x[j], py - y[j]) < SIDE) return false;
     }
   }
   return true;
@@ -60,7 +70,7 @@ function postAt(track, cells, bends, i, ground) {
   // the deck of the station stands on its own posts
   if (s <= STATION) return { ...at, kind: 'column', feet: [[x[i], y[i]]] };
   const onGround = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1]);
-  const stands = (foot) => onGround(foot) && freeLeg(track, cells, i, foot, [x[i], y[i], spine]);
+  const stands = (foot) => onGround(foot) && freeLeg(track, cells, i, [...foot, 0], [x[i], y[i], spine]);
   const aframe = () => {
     for (const wide of [0.5 + 0.05 * height, 0.85, 0.35]) {
       const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
@@ -83,7 +93,8 @@ function postAt(track, cells, bends, i, ground) {
   // where paths and yards are wider than that: two posts further out, and a beam across
   for (const wide of [1.3, 1.8]) {
     const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
-    if (feet.every((foot) => onGround(foot) && freeLeg(track, cells, i, foot, [...foot, spine]))) return { ...at, kind: 'portal', feet };
+    const posts = feet.every((foot) => onGround(foot) && freeLeg(track, cells, i, [...foot, 0], [...foot, spine]));
+    if (posts && freeLeg(track, cells, i, [...feet[0], spine], [...feet[1], spine])) return { ...at, kind: 'portal', feet };
   }
   return null;
 }
