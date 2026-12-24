@@ -4,6 +4,7 @@ import carousel from './carousel.js';
 import caterpillarTrain from './caterpillar-train.js';
 import { elephant } from './elephant.js';
 import { giraffeSlide } from './giraffe-slide.js';
+import swanPond from './swan-pond.js';
 import teacups from './teacups.js';
 
 /** @type {Readonly<Record<string, import('../../contracts.js').RideShow>>} */
@@ -12,5 +13,6 @@ export const SHOWS = Object.freeze({
   'caterpillar-train': caterpillarTrain,
   elephant,
   'giraffe-slide': giraffeSlide,
+  'swan-pond': swanPond,
   teacups,
 });

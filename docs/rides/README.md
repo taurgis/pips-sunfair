@@ -52,6 +52,6 @@ What stands still is a picture. **Everything that turns, swings or travels is a 
 4. Teacups: done. The floor carries the cups.
 5. Stalls: the counter is higher than most visitors, and the roof rests on two posts.
 6. Elephant: no way up, no railing, and 6 of 14 riders drawn.
-7. Swan pond: no landing stage, and riders sit on the swan's back instead of in a boat.
+7. Swan pond: had no landing stage, and riders sat on the swan's back. Mended (R5).
 8. Caterpillar train: rails that come closer together in the straights, no station, no wheels.
 9. Carousel: the best one. Riders stand on the horses, and the edge and the middle are bare.

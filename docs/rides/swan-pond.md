@@ -22,30 +22,38 @@
 ## Size
 | | Real | Ours |
 |---|---|---|
-| Boat | 2.4 x 1.5 m, head 2 m | 1.25 x 0.72 tile, head 1.05 above the water |
-| Water | a pond | 4.6 x 3.2 tiles |
-| Seats | 2 to 5 | 8: four boats with two (as `cap` is now, but drawn with one) |
-| Landing stage | | 1.4 x 0.5 tile, 0.2 above the water |
+| Boat | 2.4 x 1.5 m, head 2 m | hull 1.1 x 0.76 tile (0.82 over the wings, 1.3 with the paddle wheel), head 0.97 above the water |
+| Water | a pond | 4.2 x 2.2 tiles |
+| Seats | 2 to 5 | 8: four boats with two |
+| Landing stage | | 1.4 x 0.45 tile, 0.2 above the water, lamp posts behind the walk |
 | Lot | | 5 x 4 with the yard, unchanged |
+
+The boats and the water are smaller than in the drawing: two boats one behind the other have to fit in the lot and still leave water to
+see, with a walk round it from which the widest visitor does not brush the fence.
 
 ## Our drawing
 ![Front and side with measurements in tiles](drawings/swan-pond.svg)
 
-## Movement in one round (36 s, ours)
+## Movement in one round (a minute with eight on, ours)
 | Seconds | What |
 |---|---|
-| 0 to 6 | Boats leave one after the other |
-| 6 to 28 | One lap in 28 s, slower than walking, clockwise |
-| 28 to 36 | They glide to the stage. A boat has no brake, so it takes long |
+| 0 to 16 | Everybody comes in one after the other, walks round to their boat and hops in |
+| 16 to 17 | The boats leave one after the other |
+| 17 to 48 | One lap in 31 s, much slower than walking, clockwise, with a soft start and a long glide to rest |
+| 48 to 59 | Everybody gets off |
+
+A tick is 0.6 s. The ride's own round is 76 ticks (46 s); each rider adds two before it.
 
 - The path is a bean shape, not an oval. Then it looks steered.
 - Bow turns first, stern follows. Bobs 0.02 tile in 2.5 s, leans 2 degrees outwards in a bend, each boat in its own time.
-- A wake: two lines in a V behind each boat, rings where it turns.
-- The neck of a real swan stands still while the body moves. So no nodding: at most a slow look aside.
-- Repeat: a lap. The pond is a picture, a boat is a live part. Ripples and wake are small pictures of their own.
+- A wake: two lines in a V behind each boat, a ring where it turns. They slide out from under the boat and back.
+- The neck of a real swan stands still while the body moves. So no nodding.
+- The pond is one picture. The boats, their numbers and the foam are drawn live from their shapes.
 
 ## Seats
-Two side by side, facing forward, behind the neck, sunk in to the waist. Feet go round on the pedals. On and off from the stage, at the side, one at a time.
+Two side by side, facing forward, behind the neck, sunk in to the waist, feet by the pedals. Nobody can walk on water, so each boat rests
+by its own place to get on: one at the stage, three at a plank from the bank. In and out two to a boat: the far seat first in, the near
+one first out. (That the feet go round takes a seated shape of its own, which is not made.)
 
 ## Recognisable from far
 1. The S-shaped neck with an orange beak and a black knob.
@@ -56,7 +64,7 @@ Two side by side, facing forward, behind the neck, sunk in to the waist. Feet go
 ## Only from close by
 1. The inside: bench, pedals, steering handle.
 2. The tail and the paddle wheel below it.
-3. Feathers as three rows on the wing.
+3. One row of feathers on the wing. Three, as on a real one, turn to noise at this size.
 
 ## Evening and sound
 A small lantern on each tail that shines on the water, and lamps on the posts. Splashing, now and then a real swan in the distance.
@@ -64,13 +72,9 @@ A small lantern on each tail that shines on the water, and lamps on the posts. S
 ## Left out
 Cable, sluices, drops.
 
-## Faults now
-1. **Riders sit on top of a closed swan,** higher than the wings. They must sit in it.
-2. One rider in a boat, while the ride takes eight in four boats.
-3. No landing stage: nobody can get on without swimming.
-4. The pink ones read as flamingos. Real parks have pink ones too, but white, or white and black, reads as a swan at once. Tell them apart by a number on the neck, as real ones do.
-5. Neck and beak are thin and the wings lie flat as two spots.
-6. The water is a flat plate without ripples, and the rim is equally thick everywhere.
+## Faults of the first sketch
+It had riders on top of a closed swan, one to a boat, no landing stage, pink boats that read as flamingos, a thin neck with flat wings
+and water without ripples. All are mended; how each was checked is in [the report](../progress/R5.md).
 
 ## Done when
 A picture from behind and above, in which you look into the boat. Nobody through neck or wings.
