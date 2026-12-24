@@ -2,28 +2,41 @@
  * @file The model of one kind of visitor that walks upright: all pictures of its form, for each look, and its shapes
  * for the ride. The names of the frames are read by src/render/crowd/looks.js.
  */
+import { POSTURES, SEATED, WALK } from '../../../src/render/crowd/looks.js';
 import { LOOKS, shaped, stance, turned } from './form.js';
-import { sit, straddle } from './poses.js';
+import { GESTURES } from './gestures.js';
+import { armsUp, hold, sit, straddle } from './poses.js';
 
 /** The four ways along the paths, by the name in a frame: +x, +z, -x, -z, as turns from +z. */
 const WAYS = [0.25, 0, 0.75, 0.5];
-/** Seats turn with their ride: `n` of `count` pictures looks `n / count` of the way round from +z. */
-export const SEATED = Object.freeze({ sit: 8, straddle: 16 });
+/** Turned to the child, who looks from between +x and +z. */
+const FRONT = 0.125;
 
 export function visitor(animal) {
+  const seated = { sit, straddle };
   const frames = {};
   const shapes = {};
-  const seated = { sit, straddle };
   LOOKS.forEach((look, l) => {
+    // no walk yet: a kind that is being built
+    const gait = WALK[animal.name] ?? { frames: 0 };
     WAYS.forEach((turn, d) => {
       frames[`${l}.stand.${d}`] = () => turned(animal, stance(), look, turn);
+      for (let f = 0; f < gait.frames; f++) frames[`${l}.walk.${d}.${f}`] = () => turned(animal, animal.walk(f / gait.frames), look, turn);
     });
+    for (const [name, { count, ways }] of gait.frames ? Object.entries(POSTURES) : []) {
+      for (let n = 0; n < count; n++) {
+        const make = () => GESTURES[name](animal, n);
+        if (ways === 1) frames[`${l}.${name}.${n}`] = () => turned(animal, make(), look, FRONT);
+        else WAYS.forEach((turn, d) => (frames[`${l}.${name}.${d}.${n}`] = () => turned(animal, make(), look, turn)));
+      }
+    }
     for (const [way, count] of Object.entries(SEATED)) {
       for (let n = 0; n < count; n++) frames[`${l}.${way}.${n}`] = () => turned(animal, seated[way](animal), look, n / count);
-      shapes[`${l}.${way}`] = () => shaped(animal, seated[way](animal), look);
     }
-    shapes[`${l}.stand`] = () => shaped(animal, stance(), look);
+    for (const [way, pose] of Object.entries({ stand: stance, sit, straddle, hold, up: armsUp })) {
+      shapes[`${l}.${way}`] = () => shaped(animal, pose(animal), look);
+    }
   });
   // six kinds with nine shapes each are loaded for a ride: each a little coarser than a thing
-  return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.6 } };
+  return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.75 } };
 }

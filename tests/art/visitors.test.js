@@ -2,17 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Vector3 } from 'three';
 import { armOf, figure, legOf, LOOKS, stance } from '../../art/models/animals/form.js';
-import { sit, straddle } from '../../art/models/animals/poses.js';
+import { armsUp, hold, sit, straddle } from '../../art/models/animals/poses.js';
 import { rabbit } from '../../art/models/animals/rabbit.js';
 import { duck } from '../../art/models/animals/duck.js';
-import { inSeat, onFoot, paintOf } from '../../src/render/crowd/looks.js';
+import { inSeat, onBench, onFoot, paintOf, seatShape } from '../../src/render/crowd/looks.js';
 import { ANIMALS } from '../../src/shared/animals.js';
-import { STRADDLE } from '../../src/shared/seats.js';
+import { BESIDE, ROUND, STRADDLE } from '../../src/shared/seats.js';
 import { takeApart } from '../../tools/bake/triangles.mjs';
 
 const BUILT = [rabbit, duck];
-const POSES = [['stand', stance], ['sit', sit], ['straddle', straddle]];
+const POSES = [['stand', stance], ['sit', sit], ['straddle', straddle], ['hold', hold], ['up', armsUp]];
 const long = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
 
 /** The corners of a figure, but only of what `keep` lets through. */
@@ -42,6 +43,28 @@ test('no leg and no arm is drawn out: the bones keep their length and reach what
   }
 });
 
+test('no arm that is raised or holds something goes through the head', () => {
+  for (const animal of BUILT) {
+    for (const make of [straddle, hold, armsUp]) {
+      const pose = make(animal);
+      const f = figure(animal, pose, 'scarf');
+      f.updateMatrixWorld(true);
+      const skull = f.getObjectByName('skull');
+      const { c, r } = animal.face;
+      for (const i of [0, 1].filter((k) => pose.paws[k])) {
+        const { shoulder, joint, paw } = armOf(animal, pose, i);
+        for (const [a, b] of [[shoulder, joint], [joint, paw]]) {
+          for (let k = 0; k <= 10; k++) {
+            const at = skull.worldToLocal(new Vector3(...a.map((v, n) => v + (b[n] - v) * (k / 10))));
+            const far = Math.hypot((at.x - c[0]) / r[0], (at.y - c[1]) / r[1], (at.z - c[2]) / r[2]);
+            assert.ok(far >= 1, `${animal.name} ${make.name}: the middle of an arm is inside the head (${far.toFixed(2)})`);
+          }
+        }
+      }
+    }
+  }
+});
+
 test('astride, the paws are on the pole, the head stays behind it and the feet hang beside the horse', () => {
   for (const animal of BUILT) {
     const pose = straddle(animal);
@@ -56,6 +79,21 @@ test('astride, the paws are on the pole, the head stays behind it and the feet h
       f.updateMatrixWorld(true);
       const nose = Math.max(...corners(skull.parent).map((p) => p[2]));
       assert.ok(nose <= STRADDLE.reach - STRADDLE.pole, `${animal.name} ${look}: head at ${nose.toFixed(3)}`);
+    }
+  }
+});
+
+test('in a seat nothing sticks out too far behind or into the neighbour, and the paws rest on the wheel', () => {
+  for (const animal of BUILT) {
+    const { aside, up, ahead } = ROUND.paw;
+    assert.ok(long(armOf(animal, hold(animal), 1).paw, [aside, up, ahead]) < 1e-6, animal.name);
+    for (const look of LOOKS) {
+      for (const make of [sit, hold, armsUp]) {
+        for (const [x, height, z] of corners(figure(animal, make(animal), look))) {
+          assert.ok(Math.abs(x) <= BESIDE / 2 + 0.01, `${animal.name} ${look} ${make.name}: ${x.toFixed(3)} aside`);
+          if (height < 0.3) assert.ok(z >= -ROUND.back, `${animal.name} ${look} ${make.name}: ${z.toFixed(3)} behind`);
+        }
+      }
     }
   }
 });
@@ -80,8 +118,21 @@ test('every picture that the park asks for is in the strip of its animal', () =>
     const { frames } = JSON.parse(readFileSync(new URL(`../../art/baked/visitors/${animal}.json`, import.meta.url)));
     for (let look = 0; look < 3; look++) {
       for (let turn = -1; turn <= 1; turn += 1 / 32) {
-        const names = [onFoot(animal, look, turn), ...['sit', 'straddle', 'stand', 'slide'].map((way) => inSeat(animal, look, way, turn))];
+        const seats = ['sit', 'straddle', 'stand', 'slide'].map((way) => inSeat(animal, look, way, turn));
+        const names = [onFoot(animal, look, turn), onBench(animal, look, turn), ...seats];
         for (const name of names) assert.ok(frames[name], `${animal} ${name}`);
+      }
+    }
+  }
+});
+
+test('every shape that a ride asks for is in the shapes of its animal', () => {
+  for (const animal of ANIMALS) {
+    const data = readFileSync(new URL(`../../art/baked/visitors/${animal}.shape.bin`, import.meta.url));
+    const { shapes } = JSON.parse(data.subarray(8, 8 + data.readUInt32LE(4)).toString());
+    for (let look = 0; look < 3; look++) {
+      for (const way of ['sit', 'straddle', 'stand', 'slide', 'hold', 'up']) {
+        assert.ok(shapes[seatShape(animal, look, way)], `${animal} ${seatShape(animal, look, way)}`);
       }
     }
   }

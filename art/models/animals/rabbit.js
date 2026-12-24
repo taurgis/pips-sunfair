@@ -4,6 +4,7 @@
  */
 import { ball, both, donut, mesh, rod, role } from '../../kit/index.js';
 import { visitor } from './visitor.js';
+import { hop } from './walks.js';
 
 const FUR = '#ffd9e4';
 /** The head, the same pink as the body: paler turns plain white in the sun. */
@@ -26,9 +27,19 @@ export const rabbit = {
   shoulder: [0.105, 0.15, 0.008],
   face: { c: [0, 0.104, 0.004], r: [0.152, 0.128, 0.128], y: 0.118, apart: 40, cheek: '#ff9dbb', nose: { y: 0.078, front: 0.142, colour: NOSE } },
 
+  walk: (phase) => hop(rabbit, phase),
+  // from the ankle to the tip of the toes, and where the paws go to eat and to the belly: [to the side, height, ahead]
+  toe: 0.1,
+  mouth: [0.022, 0.35, 0.17],
+  belly: [0.048, 0.19, 0.152],
   // on a bench, and astride (see src/shared/seats.js): hip height, ankles [to each side, height, ahead], joints
   seated: { hip: 0.03, ankle: [0.074, 0.05, 0.11] },
   astride: { hip: 0, spread: 0.04, lean: 0.2, ankle: [0.145, -0.13, 0.028], knee: [1, 0.3, 0.6] },
+  // where the paws are with both arms up in a seat
+  raised: { aside: 0.12, up: 0.4, ahead: 0.12 },
+  // how high the arms are thrown in the two pictures of a cheer, and in which of them it hops
+  cheer: [2.05, 2.4],
+  cheerHop: 1,
   // the arms that hold a pole
   reach: { upper: 0.13, lower: 0.13, thick: 0.026, paw: 0.032, colour: LIMB },
 
@@ -49,6 +60,10 @@ export const rabbit = {
     ]),
   },
   arm: (s) => mesh([ball([0.008 * s, -0.046, 0.008], [0.032, 0.066, 0.038], LIMB, { rot: [0, 0, 0.3 * s] })]),
+  flung: (s) => mesh([
+    ball([-0.012 * s, -0.09, 0.02], [0.036, 0.11, 0.034], LIMB),
+    ball([-0.014 * s, -0.19, 0.024], [0.046, 0.046, 0.038], LIMB),
+  ]),
   tail: { at: [0, 0.04, -0.104], shape: () => [ball([0, 0.004, -0.012], [0.05, 0.048, 0.042], '#ffffff')] },
   foot: () => mesh([ball([0, -0.002, 0.034], [0.046, 0.03, 0.07], LIMB)]),
   wear: {

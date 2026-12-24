@@ -2,7 +2,7 @@
  * @file The postures that are the same for every animal that walks upright: numbers only, from its measures. A seated
  * figure has its seat at y = 0 (src/shared/seats.js): that is where it sits, not where its feet are.
  */
-import { STRADDLE } from '../../../src/shared/seats.js';
+import { ROUND, STRADDLE } from '../../../src/shared/seats.js';
 import { stance } from './form.js';
 
 /** Puts both ankles at [to each side of the middle, height, to the front], and says where the joints go. */
@@ -24,6 +24,31 @@ export function sit(animal) {
   return pose;
 }
 
+/** Puts both paws at [to each side of the middle, height, to the front]. */
+function hands(pose, { aside, up, ahead }) {
+  pose.paws = [-1, 1].map((s) => [aside * s, up, ahead]);
+}
+
+/** On a round bench: sitting, both paws on the wheel. */
+export function hold(animal) {
+  const pose = sit(animal);
+  hands(pose, ROUND.paw);
+  return pose;
+}
+
+/** Where the paws go with both arms up, if the animal does not say. */
+const RAISED = Object.freeze({ aside: 0.12, up: 0.4, ahead: 0.12 });
+
+/** In a seat with both arms up, for the steep part. */
+export function armsUp(animal) {
+  const pose = sit(animal);
+  hands(pose, animal.raised ?? RAISED);
+  // up past the front of the head: to the side there is a neighbour
+  pose.elbow = [0.3, 0, 1];
+  pose.head.nod = -0.15;
+  return pose;
+}
+
 /** Astride: legs round the horse, both paws on the pole. */
 export function straddle(animal) {
   const pose = stance();
@@ -33,8 +58,7 @@ export function straddle(animal) {
   pose.lean = astride.lean;
   pose.head.nod = -astride.lean;
   ankles(animal, pose, astride.ankle, astride.knee);
-  const { aside, up, ahead } = STRADDLE.paw;
-  pose.paws = [-1, 1].map((s) => [aside * s, up, ahead]);
+  hands(pose, STRADDLE.paw);
   pose.tail.up = 0.5;
   return pose;
 }

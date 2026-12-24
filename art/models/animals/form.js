@@ -16,7 +16,9 @@ import { pixelEyes, roundEyes } from './eyes.js';
  * `y`: how far the hips come up or down; `x`, `z`: shifted to the side and to the front; `spread`: how far each hip
  * goes out. `lean`: the body forward, `roll`: to its left, `twist`: about its axis. `head`: nod (forward), turn, tilt,
  * drop. `ears`: back, apart (added to how they stand). `arms`: for each side how far forward and how far out.
- * `paws`: where each paw holds something, [x, height, z] on the model, or null for arms that hang.
+ * `flung`: both arms or wings thrown out instead, this far up from straight down, or null.
+ * `paws`: where each paw holds something, [x, height, z] on the model, or null where the arm hangs; `elbow`: which way
+ * the elbows point then, [out, up, ahead].
  * `feet`: for each side where the ankle is, [to the side from the hip, height of the sole, to the front of the hip],
  * and how far the toes point down. `knee`: which way the joints point, [out, up, ahead], or null as the animal stands.
  * @typedef {{
@@ -24,7 +26,9 @@ import { pixelEyes, roundEyes } from './eyes.js';
  *   head: { nod: number, turn: number, tilt: number, drop: number },
  *   ears: { back: [number, number], apart: number },
  *   arms: { forward: [number, number], out: [number, number] },
- *   paws: [number, number, number][]|null,
+ *   flung: number|null,
+ *   paws: ([number, number, number]|null)[]|null,
+ *   elbow: [number, number, number],
  *   feet: { side: [number, number], up: [number, number], ahead: [number, number], point: [number, number] },
  *   knee: [number, number, number]|null,
  *   tail: { up: number, wag: number },
@@ -38,7 +42,9 @@ export const stance = () => ({
   head: { nod: 0, turn: 0, tilt: 0, drop: 0 },
   ears: { back: [0, 0], apart: 0 },
   arms: { forward: [0, 0], out: [0, 0] },
+  flung: null,
   paws: null,
+  elbow: [1, -0.5, 0],
   feet: { side: [0, 0], up: [0, 0], ahead: [0, 0], point: [0, 0] },
   knee: null,
   tail: { up: 0, wag: 0 },
@@ -90,8 +96,8 @@ export function armOf(animal, pose, i) {
   const at = new THREE.Vector3(x * s, y, z).applyEuler(turn);
   const top = [at.x + pose.x, at.y + animal.hip.y + pose.y, at.z + animal.hip.z + pose.z];
   const { upper, lower } = animal.reach;
-  // the elbow goes out and down, clear of the big head
-  const { joint, end } = jointOf(top, pose.paws[i], upper, lower, [s, -0.5, 0]);
+  // as a rule the elbow goes out and down, clear of the big head
+  const { joint, end } = jointOf(top, pose.paws[i], upper, lower, [pose.elbow[0] * s, pose.elbow[1], pose.elbow[2]]);
   return { shoulder: top, joint, paw: end, wanted: pose.paws[i] };
 }
 
@@ -125,6 +131,7 @@ function legMesh(animal, pose, i) {
 function holding(animal, pose) {
   const { thick, colour, paw } = animal.reach;
   return mesh(SIDE.flatMap((_, i) => {
+    if (!pose.paws[i]) return [];
     const at = armOf(animal, pose, i);
     return [...limb(at.shoulder, at.joint, at.paw, thick, colour), ball3(at.paw, paw, colour)];
   }));
@@ -151,14 +158,16 @@ function headOf(animal, pose, look) {
 function torso(animal, pose, look) {
   const body = group(mesh(animal.torso()));
   body.add(pivot(animal.tail.at, [pose.tail.up, pose.tail.wag, 0], mesh(animal.tail.shape())));
-  if (!pose.paws) {
-    SIDE.forEach((s, i) => {
-      const [x, y, z] = animal.shoulder;
-      const arm = pivot([x * s, y, z], [-pose.arms.forward[i], 0, pose.arms.out[i] * s], animal.arm(s));
-      arm.name = `arm${i}`;
-      body.add(arm);
-    });
-  }
+  SIDE.forEach((s, i) => {
+    if (pose.paws?.[i]) return;
+    const [x, y, z] = animal.shoulder;
+    // a thrown arm or a spread wing is longer and broader than one that hangs
+    const flung = pose.flung !== null;
+    const turn = flung ? [0, 0, pose.flung * s] : [-pose.arms.forward[i], 0, pose.arms.out[i] * s];
+    const arm = pivot([x * s, y, z], turn, flung && animal.flung ? animal.flung(s) : animal.arm(s));
+    arm.name = `arm${i}`;
+    body.add(arm);
+  });
   if (look !== 'cap') body.add(mesh(animal.wear[look]()));
   body.add(headOf(animal, pose, look));
   return pivot([pose.x, animal.hip.y + pose.y, animal.hip.z + pose.z], [pose.lean, pose.twist, pose.roll], body);

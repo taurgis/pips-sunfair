@@ -1,13 +1,40 @@
 /**
- * @file Which picture shows a visitor: the names of the frames of art/models/animals/, and the paint that tells one
- * rabbit from another. All six kinds have the form of art/models/animals/visitor.js.
+ * @file Which picture shows a visitor: the names of the frames of art/models/animals/, which of them a moment asks for,
+ * and the paint that tells one rabbit from another. All six kinds have the form of art/models/animals/visitor.js;
+ * the pictures of a walk and of the postures are there for the kinds that have their walk in `WALK`.
  */
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
+/** @typedef {import('../../contracts.js').Whereabouts} Whereabouts */
 /** @typedef {import('../../contracts/picture.js').SitName} SitName */
 
-/** How many ways round a seated visitor is drawn. The seats turn with their ride. */
-const SEATED = Object.freeze({ sit: 8, straddle: 16 });
+/**
+ * How each animal walks: the tiles of ground in one round (a rabbit: one hop, a duck: two steps) and the pictures of
+ * that round. A foot on the ground moves at most `stride / frames / 2` from where it was put.
+ */
+export const WALK = Object.freeze({
+  rabbit: Object.freeze({ stride: 0.5, frames: 16 }),
+  duck: Object.freeze({ stride: 0.32, frames: 12 }),
+});
+
+/**
+ * The postures on one's feet: how many pictures, whether there is one for each of the four ways (the others look at the
+ * child), and how many ticks a picture stays.
+ */
+export const POSTURES = Object.freeze({
+  wait: { count: 2, ways: 4, ticks: 4 },
+  look: { count: 1, ways: 4, ticks: 1 },
+  want: { count: 1, ways: 1, ticks: 1 },
+  wiggle: { count: 2, ways: 1, ticks: 0.4 },
+  sad: { count: 1, ways: 1, ticks: 1 },
+  eat: { count: 2, ways: 1, ticks: 0.7 },
+  cheer: { count: 2, ways: 1, ticks: 0.5 },
+  hot: { count: 2, ways: 1, ticks: 0.8 },
+  shake: { count: 2, ways: 1, ticks: 0.2 },
+});
+
+/** @param {Animal} animal whether this kind has its pictures of walking and of the postures */
+const walks = (animal) => WALK[animal] !== undefined;
 
 /**
  * For each look (cap, scarf, pack) the rows of the palette in which what they wear stands out against the animal: a
@@ -22,6 +49,9 @@ const PAINTS = Object.freeze({
   mole: [[0, 2, 4, 5], [0, 2, 4, 5], [0, 4]],
 });
 
+/** How many ways round a seated visitor is pictured. */
+export const SEATED = Object.freeze({ sit: 8, straddle: 16 });
+
 const nearest = (turn, count) => ((Math.round(turn * count) % count) + count) % count;
 
 /**
@@ -34,7 +64,7 @@ export function paintOf(animal, look, n) {
 }
 
 /**
- * The picture of somebody on their feet who looks to `turn` as a `Whereabouts` says it: 0 to +x, a quarter to +y.
+ * The picture of somebody who stands still and looks to `turn` as a `Whereabouts` says it: 0 to +x, a quarter to +y.
  * @param {Animal} animal @param {number} look @param {number} turn
  */
 export function onFoot(animal, look, turn) {
@@ -43,12 +73,77 @@ export function onFoot(animal, look, turn) {
 }
 
 /**
- * The picture of somebody in a seat of a ride or on a bench, at the seat itself. `turn` as a seat says it: 0 looks to
- * +y, a quarter to +x. A `way` without a picture of its own is shown sitting; `stand` as standing.
+ * The picture of somebody who walks and has covered `far` tiles.
+ * @param {Animal} animal @param {number} look @param {number} turn @param {number} far
+ */
+export function walking(animal, look, turn, far) {
+  const gait = WALK[animal];
+  if (!gait) return onFoot(animal, look, turn);
+  return `${look}.walk.${nearest(turn, 4)}.${nearest(far / gait.stride, gait.frames)}`;
+}
+
+/**
+ * The picture of a posture. `n`: which of its pictures, any whole number.
+ * @param {Animal} animal @param {number} look @param {keyof typeof POSTURES} name @param {number} turn @param {number} n
+ */
+export function posture(animal, look, name, turn, n) {
+  if (!walks(animal)) return onFoot(animal, look, turn);
+  const { count, ways } = POSTURES[name];
+  return ways > 1 ? `${look}.${name}.${nearest(turn, ways)}.${n % count}` : `${look}.${name}.${n % count}`;
+}
+
+/** @param {Whereabouts} where @returns {keyof typeof POSTURES} what somebody does who does not walk */
+function postureOf(where) {
+  const mood = where.mood;
+  if (mood === 'toilet') return 'wiggle';
+  if (mood === 'hungry' || mood === 'thirsty') return 'want';
+  if (mood === 'hot') return 'hot';
+  if (mood === 'wet') return 'shake';
+  if (mood === 'afraid' || mood === 'waiting') return 'sad';
+  if (where.doing === 'look') return 'look';
+  if (where.doing === 'stall') return 'eat';
+  if (where.doing === 'play') return 'cheer';
+  return 'wait';
+}
+
+/**
+ * The picture of a seated visitor. `turn`: that of the models, 0 looks to +y, a quarter to +x. For rides the shape of
+ * `seatShape` takes its place; the pictures of sitting astride go when the park draws every rider from it.
  * @param {Animal} animal @param {number} look @param {SitName} way @param {number} turn
  */
 export function inSeat(animal, look, way, turn) {
   if (way === 'stand') return onFoot(animal, look, 0.25 - turn);
   const seated = way === 'straddle' ? 'straddle' : 'sit';
   return `${look}.${seated}.${nearest(turn, SEATED[seated])}`;
+}
+
+/**
+ * The picture of somebody on a bench who looks to `turn`, as a `Whereabouts` says it.
+ * @param {Animal} animal @param {number} look @param {number} turn
+ */
+export const onBench = (animal, look, turn) => inSeat(animal, look, 'sit', 0.25 - turn);
+
+/**
+ * The picture of visitor `n` on their feet or on a bench, at tick `t` (with its fraction). `moving`: whether they get
+ * on, so that somebody who moves up in a line steps along. In calm motion a posture stays on its first picture.
+ * @param {Animal} animal @param {number} look @param {Whereabouts} where @param {number} t @param {number} n
+ * @param {{ moving: boolean, calm?: boolean }} how
+ */
+export function pictureAt(animal, look, where, t, n, { moving, calm = false }) {
+  if (moving) return walking(animal, look, where.turn, where.far);
+  if (where.doing === 'sit') return onBench(animal, look, where.turn);
+  const name = postureOf(where);
+  // not everybody at the same moment
+  const step = calm ? 0 : Math.floor(t / POSTURES[name].ticks + n * 0.37);
+  return posture(animal, look, name, where.turn, step);
+}
+
+/**
+ * The shape of a rider, for what is drawn live (`RidePart.frame`): the same names for all six kinds, with the paint of
+ * `paintOf`. `hold`: paws on a wheel or a bar; `up`: arms up.
+ * @param {Animal} animal @param {number} look @param {SitName|'hold'|'up'} way
+ */
+export function seatShape(animal, look, way) {
+  if (way === 'slide' || way === 'none') return `${look}.sit`;
+  return `${look}.${way}`;
 }
