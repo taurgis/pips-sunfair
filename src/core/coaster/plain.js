@@ -8,6 +8,8 @@ import { liftAt, liftLength } from './profile.js';
 import { stationStart } from './station.js';
 import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION, STEP, TOP_MIN } from './rules.js';
 
+const AWAY = 14; // a round whose middle is further than this from the middle of the line is not what was drawn
+
 /** What is looked at: a quick look first, and every place with many more sizes only when that finds nothing. */
 export const COARSE = { widths: [0, 2, 5], extras: [0, 3, 8], stride: 2 }; // widths beyond the two bends, extras beyond the lift
 export const FINE = { widths: [0, 1, 3, 5], extras: [0, 2, 5, 9], stride: 1 };
@@ -110,6 +112,7 @@ function around(station, field, box, out, look) {
         const wide = 2 * r + more;
         const to = ahead + extra;
         const far = length(from.x + dir * (to - 1) / 2 - box.x, from.y + side * wide / 2 - box.y);
+        if (far > AWAY) continue;
         const unlike = Math.abs(to + 2 * r + 1 - box.w) + Math.abs(wide - box.h);
         const shape = { side, more, extra };
         const way = roundFor(station, top, shape);
