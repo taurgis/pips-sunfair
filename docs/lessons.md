@@ -65,7 +65,7 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | **A ride seen from the slanted side hides its faults.** In the car a child sees the back, the inside and below | rides, T1, RA |
 | Whole rounds as pictures jerk and cost most of the memory. Bake what moves apart | rides, AR |
 | A browser may round a sine differently. Then a photo leads to another day | DY, CO |
-| Many small things near by are cheap in the park and dear in the ride: 196 drawings. Join them for each block of land | RA, T2 |
+| Many small things near by are cheap in the park and dear in the ride: 130 drawings in the middle. Join them for each block of land | RA, T2 |
 
 ## Working side by side
 

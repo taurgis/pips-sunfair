@@ -1,7 +1,7 @@
 # Rides: real examples and what we take from them
 
 One sheet per ride, to start its package from. Written 24 December 2026.
-Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [teacups](teacups.md), [sunflower wheel](sunflower-wheel.md), [swan pond](swan-pond.md), [giraffe slide](giraffe-slide.md), [coaster](coaster.md), [elephant](elephant.md), [stalls and small things](stalls.md).
+Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [teacups](teacups.md), [sunflower wheel](sunflower-wheel.md), [swan pond](swan-pond.md), [giraffe slide](giraffe-slide.md), [coaster](coaster.md), [elephant](elephant.md), [stalls and small things](stalls.md). And [Pip in the front car](pip-in-the-car.md).
 
 How to read a sheet:
 - A number with a link was read on that page, most of them through a summary of the page. **Ours** marks a choice or an estimate of ours. Where no source was found, the sheet says so.

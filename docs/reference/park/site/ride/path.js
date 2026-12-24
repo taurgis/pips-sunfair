@@ -21,6 +21,6 @@ export function seatPath(tr) {
   /** Where you look: more level than the track is, so going up you look out over the park and not at the sky. */
   const look = (sec) => { const t = read(G, sec); return { yaw: read(Y, sec), pitch: clamp(t > 0 ? t * 0.22 : t * 0.62, -0.5, 0.14) - 0.10 }; };
   /** The eyes, just behind and above the seat. */
-  const seat = (sec) => { const c = car(sec), l = look(sec), t = read(T, sec); const cp = Math.cos(t), sp = Math.sin(t); const up = 0.78, back = -0.42; const f = back * cp - up * sp * 0.35, y = back * sp + up * cp; return { x: c.x + Math.sin(c.yaw) * f, y: c.y + y, z: c.z + Math.cos(c.yaw) * f, yaw: l.yaw, pitch: l.pitch }; };
+  const seat = (sec) => { const c = car(sec), l = look(sec), t = read(T, sec); const cp = Math.cos(t), sp = Math.sin(t); /* going down it leans along with the car; going up it stays high and moves back, so the nose of the car does not fill the view */ const f = t > 0 ? -0.44 - sp * 0.24 : -0.44 * cp - 0.79 * sp * 0.35, y = t > 0 ? 0.79 - sp * 0.05 : -0.44 * sp + 0.79 * cp, side = 0.11 - Math.max(0, sp) * 0.3; /* going up it moves over towards Pip, so he stays in the picture */ /* on the right hand seat: Pip sits on the left */ return { x: c.x + Math.sin(c.yaw) * f - Math.cos(c.yaw) * side, y: c.y + y, z: c.z + Math.cos(c.yaw) * f + Math.sin(c.yaw) * side, yaw: l.yaw, pitch: l.pitch }; };
   return { total, car, look, seat, at };
 }

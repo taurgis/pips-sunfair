@@ -46,6 +46,22 @@ Built and measured in the real pixel park, on three fixed coasters and three dra
 | Triangles | 19,000 to 38,000 in the middle, 82,000 at most; shadows 3,000 to 22,000 more, at most 64,000 |
 | Drawings with shadows | 42 to 106 in the middle, **196 at most** |
 
+**Later the same day.** Pip in the front car came alive (`friend.js`): he looks at giants and large rides, throws his paws up on a drop, his ears blow back, after a wild stretch he looks round and waves. In calm motion he only looks. Going uphill the eyes sit higher and further back, so he does not fill the view. Giants keep their fine shape until the seat is reached. Measured again: nothing touches the car or the eyes (station roof now 0.195), the pictures at the change differ by 6 to 13, our work 3 ms in the middle and 95 of 100 under 9. **Whether his raised paws touch something that passes was only looked at.** One frame of 160 ms on getting on.
+
+**Drawings, on the heaviest coaster,** middle of the whole ride, picture and shadow. The last column is an estimate:
+
+| | Now | How | Then |
+| --- | --- | --- | --- |
+| Plants, stalls, lamps | 37 + 11 | One shape for each 8 by 8 tiles; their shadow stays until the sun is a step further | 10 + 0 |
+| Visitors | 27 + 18 | All visitors at one distance in one drawing, the kind chosen for each; one plain shape for every shadow | 3 + 1 |
+| Rides, train, Pip | 8 + 21 | Shadows within 12 tiles only | 8 + 6 |
+| Track; ground, sky, ink | 4; 3 | | 4; 3 |
+| Middle of all pictures | **130**, at most 186 | | **about 35** |
+
+**Memory.** Shadows are black or white, so one byte a pixel is enough: 12.3 MB less, and three compared pictures were the same. The park is then 89.1 MB in the old format of the pictures, the ride 17.7. Two more steps, not made: forgetting the copy of the shapes after loading (4.5 MB), and 512 instead of 1024 for the shadow of what moves (3.1).
+
+**The slow frame on getting on:** prepare while the child follows the train, spread over frames: shapes, then each program with one drawing out of sight, then the shadow of what stands still. "Ride along" waits for it.
+
 ## Old tablets
 - The chip of an iPad Air 2 wants: closed shapes first, little that is see-through, fixed things together in one drawing, few changes ([PowerVR](https://powervr-graphics.github.io/WebGL_SDK/WebGL_SDK/Documentation/Architecture%20Guides/PowerVR%20Performance%20Recommendations.The%20Golden%20Rules.pdf)).
 - **Writing the depth for each pixel** switches off a shortcut that this chip is good at (ours, from the same document). That is the greatest risk of this way of drawing, and M0 measures it apart.

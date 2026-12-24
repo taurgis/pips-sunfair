@@ -185,10 +185,10 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 | Pictures a second | at least 30 | not measured |
 | Work for one frame | 4 ms on average, never over 16 | 0.4 to 1 ms, slowest 15 |
 | Drawings in the park | 80 | 53 to 72 |
-| Picture memory, everything counted | **100 MB**, 70 on a phone | 112 MB |
+| Picture memory, everything counted | **100 MB**, 70 on a phone | 112 MB, later 89, and the ride 18 |
 | A new day | 0.5 s, no frame over 50 ms | 0.41 s, slowest 71 ms |
 | Triangles riding along, with shadows | 45,000, at most 70,000 | 22,000 to 60,000, at most 146,000 |
-| Drawings riding along, with shadows | 80 | 42 to 106, at most 196 |
+| Drawings riding along, with shadows | 60 | 42 to 106, at most 196 |
 | First download | 10 MB, first screen within 1.5 MB | 5.8 MB, the ride 1.9 |
 
 How the picture memory is shared, in MB: `common` 8, `visitors` 8, two areas 20, `coaster` 4, one giant awake 8, the others asleep 4, the pictures that are drawn into 25, the ride 10 (instead of an area). That is 77, and leaves room for the next areas. Each package counts what it adds; a test adds it all up and refuses more than its share.
