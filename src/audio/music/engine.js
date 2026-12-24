@@ -13,6 +13,8 @@ import { stepSecondsFor, VoiceBudget } from './sequencer.js';
 import { playVoice, soundingLength } from './voices.js';
 import { createBank, INSTRUMENT_OF, isHard } from './bank.js';
 import { hashSeed, mulberry32, midiToFrequency } from './theory.js';
+import { VOICES, VOICE_OF } from './park.js';
+import { BARS_PER_PHRASE } from './lines.js';
 
 /** A song has many layers, and built notes, which cost little, ring on under each other. */
 const VOICE_CAP = 24;
@@ -40,6 +42,10 @@ const RELEASE = Object.freeze({ flute: 0.09, clarinet: 0.09, organ: 0.09, felt: 
 const LIVE_TRIM = 0.45;
 /** The tune comes a hair before the rest, so it is heard as the tune. */
 const LEAD_S = 0.008;
+/** The voices of a park theme go to a new loudness in about this time, so nobody bursts in. */
+const VOICE_GLIDE_S = 0.5;
+/** Softer than this a voice of the park is not played at all, which also costs nothing. */
+const UNHEARD = 0.04;
 
 export class MusicEngine {
   /**
@@ -60,6 +66,23 @@ export class MusicEngine {
     this.songCount = 0;
     this.retired = [];
     this.bar = null;
+    // How loud each voice of a park theme is now, and where it is going.
+    this.voices = Object.fromEntries(VOICES.map((name) => [name, { now: 1, to: 1 }]));
+  }
+
+  /**
+   * How loud each voice of a park theme is, 0 to 1 (`VOICES` in park.js); what is
+   * not named keeps its loudness. A voice that joins starts with its next note, and
+   * the last note of one that leaves rings out, so there is never a cut or a click.
+   * @param {Partial<Record<'ground' | 'carousel' | 'coaster' | 'calm' | 'stall', number>>} levels
+   */
+  setVoices(levels) {
+    for (const name of VOICES) {
+      const level = levels[name];
+      if (!Number.isFinite(level)) continue;
+      this.voices[name].to = Math.min(1, Math.max(0, level));
+      if (!this.song) this.voices[name].now = this.voices[name].to; // nothing sounds yet, nothing to glide from
+    }
   }
 
   /** Request a theme; it starts at the next bar line (or immediately if nothing plays yet). */
@@ -100,8 +123,19 @@ export class MusicEngine {
     this.bank.buildAll();
   }
 
+  /**
+   * The bar on which a song that takes over begins. From one place in the park to
+   * the next the tune goes on where it was: all have the question in the same bars.
+   */
+  _barFor(themeId, step) {
+    const old = this.song;
+    if (this.restarting || !old?.theme.parts || !THEMES[themeId].parts) return 0;
+    return Math.ceil((step - old.startStep) / stepsPerBar(old.theme));
+  }
+
   _startSong(themeId, step, time) {
     const ctx = this.ctx;
+    const startStep = step - this._barFor(themeId, step) * stepsPerBar(THEMES[themeId]);
     const bus = ctx.createGain();
     bus.connect(this.graph.musicIn || this.graph.music);
     bus.gain.setValueAtTime(1, time);
@@ -117,7 +151,7 @@ export class MusicEngine {
     const live = ctx.createGain();
     live.gain.value = LIVE_TRIM;
     live.connect(bus);
-    this.song = { theme: THEMES[themeId], seed, startStep: step, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
+    this.song = { theme: THEMES[themeId], seed, startStep, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
     this.bank.use(THEMES[themeId]);
     this.bar = null;
   }
@@ -146,7 +180,7 @@ export class MusicEngine {
     if (this.restarting || (barLine && wanted !== this.song.theme.id)) {
       this._startSong(wanted, step, time);
       this.pendingTheme = null;
-      songStep = 0;
+      songStep = step - this.song.startStep;
     }
     this.restarting = false;
     const song = this.song;
@@ -156,6 +190,11 @@ export class MusicEngine {
       this.bar = composeBar(theme, song.seed, songStep / stepsPerBar(theme), song.planCache);
       if (this.retired.length) this._pruneRetired();
     }
+    const glide = 1 - Math.exp(-stepSecondsFor(theme.bpm) / VOICE_GLIDE_S);
+    for (const name of VOICES) this.voices[name].now += (this.voices[name].to - this.voices[name].now) * glide;
+    // Writing the four bars of a park theme takes a slow device a moment, so it is done on a step of its own, a bar ahead.
+    const bar = Math.floor(songStep / stepsPerBar(theme));
+    if (theme.parts && stepInBar === 1 && bar % BARS_PER_PHRASE === BARS_PER_PHRASE - 1) composeBar(theme, song.seed, bar + 1, song.planCache);
     const events = this.bar.byStep[stepInBar];
     if (!events.length) return;
     const stepSeconds = stepSecondsFor(theme.bpm);
@@ -227,7 +266,9 @@ export class MusicEngine {
 
   _play(event, at, stepSeconds) {
     // A song has written its swell, accents and balance into its notes already.
-    const weight = this.song.theme.layers[event.layer];
+    const voice = this.song.theme.parts ? this.voices[VOICE_OF[event.layer]].now : 1;
+    if (voice < UNHEARD) return;
+    const weight = this.song.theme.layers[event.layer] * voice;
     if (!(weight > 0.03)) return;
     const rng = this.rng;
     const vel = event.vel * weight * (0.94 + rng() * 0.12);

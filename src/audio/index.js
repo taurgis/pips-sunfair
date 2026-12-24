@@ -20,7 +20,8 @@
  *   still (WebKit 263627). Suspending and resuming wakes it.
  */
 
-import { THEMES, themeForScene } from './music/themes.js';
+import { THEMES } from './music/themes.js';
+import { createParkDoor } from './music/park-door.js';
 import { MusicEngine } from './music/engine.js';
 import { createSequencer, advanceSequencer, SCHEDULER_INTERVAL_MS, LOOKAHEAD_S } from './music/sequencer.js';
 import { hashSeed, mulberry32 } from './music/theory.js';
@@ -99,9 +100,12 @@ export function createAudio(env = {}) {
   const lastPlayed = new Map();
 
   const audible = () => !muted && !suspended && !doc?.hidden;
+  const door = createParkDoor(win);
   const watch = createClockWatch(now, () => Boolean(ctx) && audible(), () => wake());
-  const theme = () => THEMES[engine?.themeId ?? themeForScene(scene)];
+  const theme = () => THEMES[engine?.themeId ?? door.theme(scene)];
   const moving = () => { movingUntil = now() + STILL_AFTER_MS; };
+  /** The theme of the place and the voices of the rides (music/park-door.js). */
+  const tune = () => { engine?.setTheme(door.theme(scene)); engine?.setVoices(door.levels()); };
 
   /** Wake the context. On iOS only a call from a gesture is sure to work. */
   function wake() {
@@ -204,7 +208,7 @@ export function createAudio(env = {}) {
   function beat() {
     tick();
     surround();
-    if (!ctx || ctx.state !== 'running' || now() < movingUntil || volumes.master <= 0) return;
+    if (!ctx || ctx.state !== 'running' || door.busy(scene, now() < movingUntil) || volumes.master <= 0) return;
     graph.fillRoom();
     if (volumes.music > 0) engine.build();
   }
@@ -267,7 +271,7 @@ export function createAudio(env = {}) {
     // The room comes later: making it here would hold up the picture at the first tap.
     graph = buildGraph(ctx, { later: true });
     engine = new MusicEngine(ctx, graph, { seed, now });
-    engine.setTheme(themeForScene(scene));
+    tune();
     budget = createBudget(() => ctx.currentTime);
     round = createRound(ctx, graph.sfx, budget, mulberry32(hashSeed(seed, 'round')), heard);
     applyGains(true);
@@ -320,6 +324,8 @@ export function createAudio(env = {}) {
     around(voices, place = {}) {
       heard.voices = voices;
       heard.place = place;
+      door.hear(voices, place);
+      tune();
     },
     day(t, kind, { rain = 0 } = {}) {
       heard.t = t;
@@ -334,7 +340,7 @@ export function createAudio(env = {}) {
       hush(); // what Pip was about to say belongs to the screen before
       scene = name;
       moving(); // a screen or a level comes in
-      engine?.setTheme(themeForScene(name));
+      tune();
       applyGains();
     },
     sfx(name, detail = {}) {
@@ -376,6 +382,7 @@ export function createAudio(env = {}) {
       clearSleep();
       speechBus.stop();
       unhear();
+      door.dispose();
       for (const type of GESTURES) win?.removeEventListener?.(type, onGesture, true);
       ctx?.close?.()?.catch?.(() => {});
       ctx = null;

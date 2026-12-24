@@ -6,6 +6,7 @@
 
 import { noteJob } from './instruments.js';
 import { songRanges } from './song.js';
+import { THEMES } from './themes.js';
 
 /** Semitones between two built notes. */
 const SPACING = 4;
@@ -67,7 +68,8 @@ export function notesFor(theme) {
  */
 export function createBank(ctx, { now = () => globalThis.performance.now() } = {}) {
   const buffers = new Map(); // key -> { buffer, loop }
-  const missing = new Map(); // group -> notes still to build
+  const missing = new Map(); // group -> notes this theme still waits for
+  let own = new Set(); // the keys of the theme that plays
   let queue = [];
   let current = null; // { key, note, job }
 
@@ -75,20 +77,30 @@ export function createBank(ctx, { now = () => globalThis.performance.now() } = {
     const buffer = ctx.createBuffer(1, job.data.length, job.sampleRate);
     buffer.getChannelData(0).set(job.data);
     buffers.set(key, { buffer, loop: job.loop });
-    missing.set(note.group, missing.get(note.group) - 1);
+    if (own.has(key)) missing.set(note.group, missing.get(note.group) - 1);
   }
 
   const bank = {
-    /** Keep what `theme` needs, drop the rest, and line up what is not built yet. */
+    /**
+     * Keep what `theme` needs, drop the rest, and line up what is not built yet.
+     * In the park the notes of all places stay, and those of the others are built
+     * after its own: they share most of them, and the player goes to and fro.
+     */
     use(theme) {
       const wanted = notesFor(theme);
+      own = new Set(wanted.keys());
+      if (theme.parts) {
+        for (const other of Object.values(THEMES)) {
+          if (other.parts) for (const [key, note] of notesFor(other)) if (!wanted.has(key)) wanted.set(key, note);
+        }
+      }
       for (const key of buffers.keys()) if (!wanted.has(key)) buffers.delete(key);
       if (current && !wanted.has(current.key)) current = null;
       missing.clear();
       queue = [];
       for (const [key, note] of wanted) {
         const have = buffers.has(key);
-        missing.set(note.group, (missing.get(note.group) || 0) + (have ? 0 : 1));
+        if (own.has(key)) missing.set(note.group, (missing.get(note.group) || 0) + (have ? 0 : 1));
         if (!have && current?.key !== key) queue.push([key, note]);
       }
     },

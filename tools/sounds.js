@@ -60,12 +60,16 @@ const RIDES = [
 ];
 /** kind -> how near, the last one chosen nearest */
 const rides = new Map();
-const state = { t: 300, rain: false, sea: false, animals: false, riding: false, lift: false };
+const state = { t: 300, rain: false, sea: false, animals: false, riding: false, lift: false, music: 0, area: 'meadow', evening: false };
+/** The rides of the music buttons, in the order in which they are put down: one of each voice first. */
+const BAND = ['carousel', 'coaster', 'teacups', 'icecream', 'sunflower-wheel', 'giraffe-slide', 'swan-pond', 'icecream', 'bob-carousel', 'frog-tower'];
 
 function tell() {
   const speed = Number(byId('turn').value);
   const voices = [...rides.keys()].reverse().map((kind, i) => ({ kind, near: 1 - i * 0.15, side: [0, -0.7, 0.7][i % 3], playing: true, speed }));
-  audio.around(voices, { animals: state.animals ? { rabbit: 60, duck: 40, penguin: 30, mouse: 30 } : {}, sea: state.sea ? 1 : 0 });
+  voices.push(...BAND.slice(0, state.music).map((kind, i) => ({ kind, near: 1 - i * 0.04, side: [0, -0.5, 0.5][i % 3], playing: true, speed })));
+  const animals = state.animals ? { rabbit: 60, duck: 40, penguin: 30, mouse: 30 } : {};
+  audio.around(voices, { animals, sea: state.sea ? 1 : 0, area: /** @type {any} */ (state.area), evening: state.evening });
   audio.day(state.t, state.rain ? 'rain' : 'plain', { rain: state.rain ? 1 : 0 });
   audio.along(state.riding ? Number(byId('speed').value) : null, { lift: state.lift });
 }
@@ -164,7 +168,36 @@ for (const id of ['master', 'sfx']) {
   byId(id).value = mix[id];
   byId(id).addEventListener('input', (event) => audio.setMix({ [id]: Number(event.target.value) }));
 }
-toggle('music', 'Muziek erbij (alleen het begindeuntje)', (on) => audio.setMix({ music: on ? DEFAULT_VOLUMES.music : 0 }));
+const musicToggle = toggle('music', 'Muziek erbij', (on) => audio.setMix({ music: on ? DEFAULT_VOLUMES.music : 0 }));
+
+/* The music: the start tune, or a park with so many rides at one of the places. */
+function exclusive(buttons, chosen) {
+  for (const other of buttons) other.setAttribute('aria-pressed', String(other === chosen));
+}
+function listen() {
+  if (musicToggle.getAttribute('aria-pressed') !== 'true') musicToggle.click();
+  audio.scene(state.music === null ? 'menu' : 'park');
+  tell();
+}
+const counts = [['Begindeuntje', null], ['Leeg park', 0], ['1 attractie', 1], ['3 attracties', 3], ['10 attracties', 10]].map(([label, count]) => {
+  const node = button('musicRides', label, () => {
+    exclusive(counts, node);
+    state.music = count;
+    listen();
+  });
+  return node;
+});
+const places = [['Weide', 'meadow'], ['Bloementuin', 'garden'], ['Strand', 'beach'], ['Bos', 'forest'], ['Rode rotsen', 'rocks'],
+  ['Sneeuwberg', 'snow'], ['Avondlied', 'evening']].map(([label, place]) => {
+  const node = button('musicPlace', label, () => {
+    exclusive(places, node);
+    state.evening = place === 'evening';
+    if (place !== 'evening') state.area = place;
+    state.music ??= 3;
+    listen();
+  });
+  return node;
+});
 
 document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
 tell();

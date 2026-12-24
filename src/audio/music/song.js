@@ -8,8 +8,10 @@
 // accompanying note is struck a semitone from a sounding tune note.
 // Pure: a phrase depends only on the theme, the seed and its number.
 
-import { hashSeed, mulberry32, triad, scaleNote, nearestScaleIndex } from './theory.js';
+import { triad, scaleNote, nearestScaleIndex } from './theory.js';
 import { phraseAt, ROLES, BARS_PER_PHRASE } from './lines.js';
+import { arrangePark, parkRanges } from './park.js';
+import { HALF, fold, octaveFor, openBar } from './bar.js';
 
 // The band per phrase of four bars, in step with ROLES; chords are always there. `lead`: 1 the first
 // instrument, 2 the second, 3 the first with a bell an octave up, 4 bells.
@@ -24,26 +26,7 @@ const PARTS = Object.freeze([
   { lead: 3, bass: 2, arp: true, counter: true, perc: true, top: true, gain: 1.04 },
 ]);
 
-/** The step on which the second chord of a bar comes in. */
-const HALF = 8;
-
 const BROKEN = Object.freeze([[0, 2, 1, 2, 0, 2, 1, 2], [0, 1, 2, 3, 2, 1, 2, 1], [2, 1, 0, 1, 2, 3, 2, 1]]);
-
-/** The bass is this much louder than its velocity says, before the theme's `low` turns it down. */
-const BASS_TRIM = 0.8 / 0.6;
-
-const fold = (note, low, high) => {
-  let n = note;
-  while (n > high) n -= 12;
-  while (n < low) n += 12;
-  return n;
-};
-
-/** A clarinet or a felt piano takes a high tune an octave down. */
-function octaveFor(theme, instrument) {
-  if (instrument === 'clarinet') return -12;
-  return instrument === 'felt' && Math.max(...theme.song.tune.map((note) => note[1])) > 84 ? -12 : 0;
-}
 
 /** The instrument that plays the tune in this part. */
 function leadOf(band, lead) {
@@ -56,6 +39,7 @@ function leadOf(band, lead) {
  * get, the most audible first: `[voice, layer, low, high]`. bank.js builds these.
  */
 export function songRanges(theme) {
+  if (theme.parts) return parkRanges(theme);
   const { band, tune } = theme.song;
   const pitches = tune.map((note) => note[1]);
   const [low, high] = [Math.min(...pitches), Math.max(...pitches)];
@@ -82,55 +66,12 @@ export function songRanges(theme) {
   return ranges;
 }
 
-/** The notes of a phrase counted from one bar of it, moved by `up` semitones. */
-const inBar = (line, bar, s, up) => line.map(([step, midi, dur]) => [step - bar * s, midi + up, dur]);
-
 /** How hard each step of a bar is played: the first and third beat most. */
 function accent(step, beats) {
   if (step === 0) return 1;
   if (step === 8 && beats === 4) return 0.94;
   if (step % 4 === 0) return 0.88;
   return step % 2 === 0 ? 0.8 : 0.74;
-}
-
-/** What one bar of a phrase knows, and `put`, the only way a note gets into it. */
-function openBar(phraseCtx, bar) {
-  const { theme, seed, index, part, phrase, before, up, base } = phraseCtx;
-  const s = theme.song.beats * 4;
-  const inPiece = index * BARS_PER_PHRASE + bar;
-  const inTune = (phrase.half * BARS_PER_PHRASE + bar) % 8;
-  const degrees = theme.song.chords[inTune];
-  const same = degrees[0] === degrees[1];
-  const tones = degrees.map((degree) => triad('major', base, degree));
-  const roots = degrees.map((degree) => scaleNote('major', base, degree));
-  const byStep = Array.from({ length: s }, () => []);
-  const onsets = new Set();
-  const sung = inBar(phrase.line, bar, s, up);
-  // With the last bar of the phrase before, whose long note may still sound.
-  const near = bar ? sung : [...inBar(before, BARS_PER_PHRASE, s, up), ...sung];
-  const rubs = (midi, step) => near.some(([at, pitch, dur]) => step < at + dur && step + 2 > at && [1, 11].includes(Math.abs(pitch - midi) % 12));
-
-  // A phrase swells to its third bar and breathes out; its last beats lag a little.
-  const swell = (step) => 0.84 + 0.2 * Math.sin(Math.PI * Math.min(1, ((bar + step / s) / BARS_PER_PHRASE) * 1.02) ** 1.3);
-  const late = (step) => (bar === BARS_PER_PHRASE - 1 && step >= HALF ? 0.022 * ((step - HALF) / HALF) ** 2 : 0);
-
-  /** One note; `off` in seconds, `force`: also where it rubs against the tune. */
-  const put = (layer, voice, midi, step, dur, velocity, { off = 0, side, force = false } = {}) => {
-    if (step >= s || (!force && rubs(midi, step))) return;
-    if (voice !== 'pad' && voice !== 'brush' && voice !== 'wood') onsets.add(step);
-    const loud = Math.min(1, velocity * part.gain * swell(step));
-    const vel = loud ** 1.35 * (loud > 0.62 ? 1 : 1.25) * (layer === 'bass' ? BASS_TRIM * theme.song.band.low : 1);
-    byStep[step].push({ step, layer, voice, midi, dur, vel, side: side ?? midi % 2, off: off + late(step) });
-  };
-
-  return {
-    ...phraseCtx, s, inTune, same, tones, roots, byStep, onsets, rubs, put,
-    rng: mulberry32(hashSeed(seed, theme.id, 'bar', inPiece)),
-    chordOf: (step) => tones[step < HALF ? 0 : 1],
-    melody: sung.filter(([step]) => step >= 0 && step < s),
-    /** The halves of the bar with a chord of their own, and how long each lasts. */
-    halves: (same ? [0] : [0, 1]).map((j) => ({ j, step: j * HALF, length: same ? s : j ? s - HALF : HALF })),
-  };
 }
 
 /** The tune, with a grace note now and then, a bell an octave up or thirds under it. */
@@ -336,7 +277,7 @@ export function composeSongBar(theme, seed, barIndex, planCache = null) {
   const barInPhrase = barIndex % BARS_PER_PHRASE;
   let plan = planCache?.get(phraseIndex);
   if (!plan) {
-    plan = arrangePhrase(theme, seed, phraseIndex);
+    plan = (theme.parts ? arrangePark : arrangePhrase)(theme, seed, phraseIndex);
     if (planCache) {
       planCache.set(phraseIndex, plan);
       if (planCache.size > 4) planCache.delete(planCache.keys().next().value);

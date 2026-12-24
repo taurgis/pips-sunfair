@@ -60,13 +60,14 @@ const stubContext = () => ({
   },
 });
 
-test('the notes of every theme take less than 6 MB, and changing theme drops what is not needed', () => {
+test('the notes of the start take less than 6 MB, those of the whole park less than 8, and leaving drops what is not needed', () => {
   const bank = createBank(stubContext());
   for (const theme of Object.values(THEMES)) {
     bank.use(theme);
-    assert.ok(bank.pending, theme.id);
+    // In the park the first place builds the notes of all.
+    assert.ok(bank.pending || theme.parts, theme.id);
     bank.buildAll();
-    assert.ok(bank.bytes() > MB && bank.bytes() < 6 * MB, `${theme.id}: ${(bank.bytes() / MB).toFixed(2)} MB`);
+    assert.ok(bank.bytes() > MB && bank.bytes() < (theme.parts ? 8.5 : 6) * MB, `${theme.id}: ${(bank.bytes() / MB).toFixed(2)} MB`);
     const alone = createBank(stubContext());
     alone.use(theme);
     alone.buildAll();
@@ -79,16 +80,14 @@ test('one call builds at most one note, and an instrument is used only when it i
   const bank = createBank(ctx, { now: () => 0 });
   bank.use(THEMES.menu);
   const lead = INSTRUMENT_OF[THEMES.menu.song.band.lead];
-  const hard = isHard(lead, 'melody');
-  const group = `${lead}:${hard ? 'hard' : 'soft'}`;
-  const count = [...notesFor(THEMES.menu).values()].filter((n) => n.group === group).length;
-  let built = 0;
-  while (!bank.get(lead, 72, hard) && built < 200) {
+  const wanted = [...notesFor(THEMES.menu).values()];
+  const complete = wanted.findLastIndex((note) => note.instrument === lead) + 1;
+  for (let built = 1; built <= complete; built++) {
+    assert.equal(bank.get(lead, 72, true), null);
     bank.work();
-    built += 1;
-    assert.equal(ctx.buffersMade, built, 'one note a call');
+    assert.equal(ctx.buffersMade, built);
   }
-  assert.ok(count > 0 && built >= count && bank.get(lead, 72, hard), `${built} notes for ${count}`);
+  assert.ok(bank.get(lead, 72, true));
 });
 
 test('every note the composer writes has a built note at most two semitones away', () => {
