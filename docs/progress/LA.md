@@ -18,7 +18,8 @@ the sleeping giants under their clouds and the moment the clouds blow away. `ren
 - **A path that grows, no step over 8 ms.** Our own work for the frames after a path is put down, sketch park, in headless
   Chromium without a graphics chip: on the build machine median 0.5 ms and at most 4 ms. With the processor six times slower:
   median 2.4 to 3.7 ms, nine in ten within 10 ms, the slowest about 20 ms. So the line is met on the build machine and not in
-  every frame at six times slower. A change is spread over three frames: read the park, draw the ground, place what stands.
+  every frame at six times slower. A change is spread over three frames: read the park, draw the ground, place what stands. What is left is for PC:
+  the largest single part is `standingWild` (`core/park/wild.js`, BD), about 3 ms a change in a profile at six times slower.
 - **Clouds away in calm motion too.** In calm motion they fade where they are, without wind, whirl or specks, in 6 s instead
   of 9. A film of both was made with `node tests/render/land/film.mjs <folder>` and looked at.
 - **Inside the drawings of GL's budget.** 6 to 10 drawing calls for the standing park, new and sketch, at three zooms (45
