@@ -77,7 +77,8 @@ export function createBlocks(painter) {
         let count = 0;
         for (const item of items) {
           if (t < item.from || t >= item.to) continue;
-          const id = painter.id(item.model, item.frame ?? 'e');
+          // A kind without another version keeps the one it has.
+          const id = painter.id(item.model, item.frame ?? 'e') || painter.id(item.model, 'e');
           if (!id) continue;
           const i = count++ * ITEM;
           data[i] = id;

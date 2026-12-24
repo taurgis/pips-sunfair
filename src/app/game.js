@@ -62,13 +62,15 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {(line: string) => void} deps.onReadAloud
  * @param {(line: string) => void} [deps.onReadAsked] the speaker button: said also when reading aloud is off
  * @param {() => void} deps.onHome
+ * @param {(n: number, picture: () => Promise<Blob>) => void} [deps.onParkLeft] a park is left: its picture at midday,
+ * made only when asked for
  * @param {() => void} deps.onSettings
  * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
  * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
  */
 export function createGame({
   root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onReadAsked = onReadAloud, onHome,
-  onSettings, playTime,
+  onSettings, playTime, onParkLeft = () => {},
   screens = { createPlayUi, createAlbum, createFingers },
 }) {
   const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
@@ -114,7 +116,8 @@ export function createGame({
     desk.buttons();
   };
   desk.buttons = () => desk.ui.buttons([
-    'help', 'photo', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
+    // Planting and paths are there from the start; the coaster comes with the first days (package ON).
+    'help', 'photo', 'tab-green', 'tab-path', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
     ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
   desk.replan = (later) => {
@@ -157,7 +160,12 @@ export function createGame({
   });
   desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded({
     onTap: (sx, sy) => {
-      if (follow.who !== null || !desk.building.tap(sx, sy)) follow.tap(sx, sy);
+      if (follow.who !== null || !desk.building.tap(sx, sy)) {
+        const before = follow.who;
+        follow.tap(sx, sy);
+        // Who is tapped says hello in their own voice.
+        if (follow.who !== null && follow.who !== before && desk.plan) audio.sfx('animal', { animal: desk.plan.visitor(follow.who).animal });
+      }
     },
     onHover: (sx, sy, dragged) => desk.building.hover(sx, sy, dragged),
     onPlace: (sx, sy, dragged) => desk.building.place(sx, sy, dragged),
@@ -256,6 +264,8 @@ export function createGame({
     },
     close() {
       if (!isOpen) return;
+      // How the park looked, for the start screen to show. Nothing is drawn unless somebody asks for it.
+      if (!looking && desk.plan) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
       isOpen = false;
       asked += 1;
       desk.sun.restart();

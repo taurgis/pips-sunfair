@@ -5,6 +5,7 @@
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { createCrowd } from '../crowd/index.js';
+import { tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
 import { createPip } from '../pip/index.js';
@@ -23,6 +24,11 @@ const ALWAYS = ['booth-friend', 'balloons', 'carried', 'pip', 'rabbit', 'hedgeho
 /** Bits of `how`: a ghost. */
 const GHOST = 16;
 const PICKED = 2;
+/** The bit of `how` for what moves a little in the wind, and the versions of a thing (`BakedModel.frames`). */
+const SWAYS = 128;
+const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
+/** The hour in whose light the picture of a park is taken when it is left. */
+const MIDDAY = tickOf(12);
 /** Where Pip stands until PP gives him a life: beside the avenue. */
 const PIP = [29.6, 60.2];
 
@@ -70,6 +76,8 @@ export function createParkView(painter, { sound } = {}) {
   const size = { width: 0, height: 0, ratio: 0 };
   let ghost = /** @type {any} */ (null);
   let calmNow = false;
+  /** While a picture is taken in the light of midday. */
+  let noon = false;
   let seconds = 0;
   /** The light changes slowly: it is made again only for another quarter of a tick. */
   let light = null;
@@ -95,7 +103,9 @@ export function createParkView(painter, { sound } = {}) {
       const known = plan?.stands && plan.input.things.some((other) => other.id === thing.id) ? plan.stands(thing.id) : null;
       const [x, y] = xyOf(thing.tile);
       items.push({
-        model: thing.kind, x: x + 0.5, y: y + 0.5, height: 0, how: 0, paint: thing.paint ?? 0,
+        // Neighbours differ: a kind that has other versions takes one by its tile.
+        model: thing.kind, frame: VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
+        x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0,
         from: known?.[0] ?? thing.opens, to: known?.[1] ?? thing.until ?? 1200,
       });
     }
@@ -200,7 +210,7 @@ export function createParkView(painter, { sound } = {}) {
       const own = land.extra();
       extra.sparks = dust.specks(seconds, calm, own.sparks);
       extra.glows = both(own.glows, rides.glows());
-      painter.frame(camera, lightOf(t), seconds, extra);
+      painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, extra);
     },
     ghost(what) {
       ghost = what;
@@ -215,9 +225,11 @@ export function createParkView(painter, { sound } = {}) {
     blow(area) {
       land.blow(area);
     },
-    picture(width, height) {
+    picture(width, height, midday = false) {
       // The drawn frame is gone after it was shown: draw it again and take it at once.
+      noon = midday;
       view.draw(seen.t, camera, seconds, calmNow);
+      noon = false;
       return snapshot(/** @type {HTMLCanvasElement} */ (painter.gl.canvas), width, height);
     },
     stir() {},
