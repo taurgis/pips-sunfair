@@ -112,16 +112,21 @@
 
 /* ------------------------------------------------------- start screen and album */
 
-/** `islands`: which of the three holds a park. `onPlay`: the island that was tapped, and whether its free island. */
+/**
+ * `islands`: which of the three holds a park. `onPlay`: the island that was tapped, and whether its free island.
+ * `picture`: how the park of an island looked when it was left, for behind the start screen; without it, or with null,
+ * the screen paints its own island.
+ */
 /**
  * @typedef {{
  *   getState(): { islands: boolean[], last: number, muted: boolean, soundChosen: boolean, updateReady: boolean },
  *   onPlay(island: number, free: boolean): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: string): void, onLayer(kind: string, onBack: () => void): () => void,
+ *   picture?(island: number): Promise<Blob|null>,
  * }} HomeCallbacks
  */
-/** Made by `ui/home/`: `createHome(root, callbacks)`. */
-/** @typedef {{ open(): void, close(): void, refresh(): void }} HomeUi */
+/** Made by `ui/home/`: `createHome(root, callbacks)`. `live(true)`: the park moves behind the screen, which lets it be seen. */
+/** @typedef {{ open(): void, close(): void, refresh(): void, live?(on: boolean): void }} HomeUi */
 /** Made by `ui/album/`: `createAlbum(root, callbacks)`. `picture`: a data URL, '' while there is none. */
 /**
  * @typedef {{
