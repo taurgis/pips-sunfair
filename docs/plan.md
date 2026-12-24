@@ -254,9 +254,9 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### V1 The first visitors
 **Goal.** Rabbit and duck, and the form for every animal after them.
 **Needs.** AR's first push. **Files.** `art/models/animals/{form,rabbit,duck}.js`, their pictures, `src/render/crowd/looks.js`.
-**Read.** design.md sections 5 and 11, [research/movement.md](research/movement.md), the animals of the sketch (they are the look that was chosen), `docs/research/animals.md` of Burrow.
-**Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then walking in four directions with about eight frames, that follow the ground; waiting, moving up, sitting on a bench, astride, side by side, with a bar, arms up; a posture for each need; cheering, looking up, waving. Scarves and hats, so that a hundred rabbits are not one rabbit. The same figure as shapes for the ride.
-**Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** When `docs/behaviour.md` is there, its list of postures is in, or the report says which are missing. At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
+**Read.** [postures.md](postures.md), which leads for what is needed; design.md sections 5 and 11, [research/movement.md](research/movement.md), the animals of the sketch (they are the look that was chosen), `docs/research/animals.md` of Burrow.
+**Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then every walk and posture for visitors of version 1 in postures.md. Scarves and hats, so that a hundred rabbits are not one rabbit. The same figure as shapes for the ride.
+**Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
 
 ### V2 Four more visitors
 **Needs.** V1 with the owner's yes. **Files.** `art/models/animals/{hedgehog,penguin,mouse,mole}.js` and their pictures.
@@ -270,7 +270,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### T1 Stalls, friends and small things
 **Needs.** AR's and V1's first push. **Files.** `art/models/things/{icecream,chips,drinks,toilet,bin,bench,parasol,shelter,lamp,carried}.js` with pictures, facts, names and voices of each; `src/render/crowd/friends.js`.
 **Read.** [rides/stalls.md](rides/stalls.md).
-**Build.** Every point of the sheet. Friends of Pip behind the counter, who scoop, bend and hand over in two seconds. A shutter. What visitors carry: ice cream, chips, cup, paper, umbrella. A bin that eats. Bench, parasol and shelter that differ by shape.
+**Build.** Every point of the sheet. Friends of Pip behind the counter, who scoop, bend and hand over in two seconds, with the postures for friends and staff in [postures.md](postures.md). A shutter. What visitors carry: ice cream, chips, cup, paper, umbrella. A bin that eats. Bench, parasol and shelter that differ by shape.
 **Done when.** The "Done when" of the sheet: all stalls in grey beside each other can be told apart, and the smallest visitor looks over each counter. Somebody who buys takes it over in the picture. In a ride past them no side is empty.
 
 ### T2 Green and decoration
