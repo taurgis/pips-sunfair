@@ -9,7 +9,7 @@ import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { loadModels, ROOT } from './models.mjs';
 import { sourceOf } from './one.mjs';
-import { folder, write } from './write.mjs';
+import { endsOf, folder, write } from './write.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -27,9 +27,14 @@ function leftovers() {
   const root = `${ROOT}art/baked`;
   if (!existsSync(root)) return [];
   const sets = readdirSync(root).filter((s) => statSync(`${root}/${s}`).isDirectory());
+  const made = (set, file) => {
+    const dot = file.indexOf('.');
+    const model = models.get(file.slice(0, dot));
+    return model?.set === set && endsOf(model).includes(file.slice(dot + 1));
+  };
   return sets.flatMap((set) =>
     readdirSync(`${root}/${set}`)
-      .filter((file) => models.get(file.slice(0, file.indexOf('.')))?.set !== set)
+      .filter((file) => !made(set, file))
       .map((file) => `${root}/${set}/${file}`),
   );
 }
@@ -37,8 +42,7 @@ function leftovers() {
 function stale(name) {
   const model = models.get(name);
   const file = `${folder(model)}/${name}.json`;
-  const files = model.flat ? ['json', 'png'] : ['json', 'png', 'shape.bin'];
-  if (!files.every((end) => existsSync(`${folder(model)}/${name}.${end}`))) return 'not baked';
+  if (!endsOf(model).every((end) => existsSync(`${folder(model)}/${name}.${end}`))) return 'not baked';
   return JSON.parse(readFileSync(file, 'utf8')).source === sourceOf(model) ? null : 'out of date';
 }
 

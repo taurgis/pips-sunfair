@@ -51,6 +51,13 @@ function program(gl) {
   return made;
 }
 
+/** The head of a `.shape.bin` and the bytes to which its offsets count. */
+export async function fetchShapes(url) {
+  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const length = new DataView(bytes.buffer).getUint32(4, true);
+  return { head: JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + length))), data: bytes.subarray(8 + length) };
+}
+
 /** Looks at `centre` from `far` away, `across` radians round and `up` above the ground: a matrix for WebGL. */
 function viewOf(centre, far, across, up, wide) {
   const [cx, cy, cz] = centre;
@@ -148,13 +155,10 @@ export function createRideView(canvas) {
 
   return {
     state,
-    /** Shows the shapes of one file; returns their names. */
-    async load(url) {
-      const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
-      const view = new DataView(bytes.buffer);
-      const length = view.getUint32(4, true);
-      shape = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + length)));
-      data = bytes.subarray(8 + length);
+    /** Takes the shapes of one file (`fetchShapes`); returns their names. */
+    load({ head, data: bytes }) {
+      shape = head;
+      data = bytes;
       return Object.keys(shape.shapes);
     },
     set(changes) {

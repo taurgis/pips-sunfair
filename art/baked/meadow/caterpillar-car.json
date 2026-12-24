@@ -1,10 +1,12 @@
 {
   "name": "caterpillar-car",
   "set": "meadow",
-  "source": "2cbd6fa584132c33",
+  "source": "3da4462b07102a54",
   "frames": {
 
   },
   "outline": [],
-  "tall": 0
+  "tall": 0.83,
+  "live": true,
+  "triangles": 248
 }

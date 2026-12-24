@@ -1,7 +1,7 @@
 {
   "name": "planter",
   "set": "common",
-  "source": "48a8c375c7e475cf",
+  "source": "fbecf252e31a9051",
   "frames": {
     "e": [{"x":0,"y":0,"w":42,"h":33,"ax":21,"ay":25},{"x":42,"y":0,"w":22,"h":18,"ax":11,"ay":13},{"x":64,"y":0,"w":10,"h":8,"ax":5,"ay":6}]
   },

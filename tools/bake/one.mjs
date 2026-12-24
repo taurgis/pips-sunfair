@@ -33,20 +33,29 @@ function add(hash, name, mesh) {
   hash.update(JSON.stringify(markers, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)));
 }
 
-const frameNames = (model) => Object.keys(model.frames);
+const frameNames = (model) => Object.keys(model.frames ?? {});
 /** The frame in which a thing stands still. */
 const stillName = (model) => (model.frames.e ? 'e' : frameNames(model)[0]);
 
 /** What is seen from a ride: `shapes` of the model, or what stands still. A flat drawing has no shape. */
 const shapeMakers = (model) => (model.flat ? {} : (model.shapes ?? { [stillName(model)]: model.frames[stillName(model)] }));
 
+/** A `live` model is all shapes: it may have no pictures, which would never be drawn. */
+function checkLive(model) {
+  if (frameNames(model).length || !Object.keys(model.shapes ?? {}).length) {
+    throw new Error(`${model.name}: a live model has shapes and no frames`);
+  }
+}
+
 /**
  * Takes apart every frame and shape and gives each to `each` or `eachShape`; returns the number that says whether what
  * was baked is up to date.
  */
 function walk(model, each, eachShape = () => {}) {
+  if (model.live) checkLive(model);
   const hash = createHash('sha256').update(toolSource());
-  hash.update(JSON.stringify([model.name, model.set, !!model.casts, !!model.sketch, model.outline ?? true, model.flat ?? null, !!model.lantern]));
+  const about = [model.name, model.set, !!model.casts, !!model.sketch, model.outline ?? true, model.flat ?? null, !!model.lantern, !!model.live];
+  hash.update(JSON.stringify(about));
   hash.update(JSON.stringify(model.ride ?? null));
   for (const name of frameNames(model)) {
     const made = model.frames[name]();
@@ -125,16 +134,33 @@ function bakeSolid(model) {
   return { pictures, about, source, shape: shapeFile(model.name, shapes) };
 }
 
+/** A part that moves on a ride: it is drawn from its shapes, so it has no pictures. `triangles`: of its first shape. */
+function bakeLive(model) {
+  const shapes = {};
+  const about = { frames: {}, outline: [], tall: 0, live: true };
+  const source = walk(model, () => {}, (name, mesh) => {
+    shapes[name] = shapeOf(mesh, model);
+    about.triangles ??= mesh.flags.length;
+    for (let i = 1; i < mesh.position.length; i += 3) about.tall = Math.max(about.tall, mesh.position[i]);
+  });
+  about.tall = Math.round(about.tall * 100) / 100;
+  if (model.lantern) about.lantern = true;
+  return { pictures: [], about, source, shape: shapeFile(model.name, shapes) };
+}
+
 /**
- * @returns `json`: a `BakedModel` (src/contracts/picture.js), `png`: its strip, `shape`: its `.shape.bin`, not for a flat drawing
+ * @returns `json`: a `BakedModel` (src/contracts/picture.js), `png`: its strip, not for a live model, `shape`: its
+ * `.shape.bin`, not for a flat drawing
  */
 export function bake(model) {
-  const { pictures, about, source, shape } = model.flat ? bakeFlat(model) : bakeSolid(model);
+  const made = model.flat ? bakeFlat : model.live ? bakeLive : bakeSolid;
+  const { pictures, about, source, shape } = made(model);
+  const json = { name: model.name, set: model.set, source, ...about };
+  if (!pictures.length) return { json, shape, size: [0, 0] };
   const { width, height, data, cuts } = strip(pictures);
   const cut = (i) => cuts[i];
   about.frames = Object.fromEntries(Object.entries(about.frames).map(([name, three]) => [name, three.map(cut)]));
   if (about.floor) about.floor = about.floor.map(cut);
   if (about.casts) about.casts = about.casts.map(cut);
-  const json = { name: model.name, set: model.set, source, ...about };
-  return { json, png: encode(data, width, height), shape, size: [width, height] };
+  return { json: { ...json, ...about }, png: encode(data, width, height), shape, size: [width, height] };
 }

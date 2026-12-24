@@ -1,10 +1,12 @@
 {
   "name": "caterpillar-neck",
   "set": "meadow",
-  "source": "0e86567349ace7eb",
+  "source": "7ac6d122aa20dc36",
   "frames": {
 
   },
   "outline": [],
-  "tall": 0
+  "tall": 0.61,
+  "live": true,
+  "triangles": 276
 }

@@ -1,4 +1,4 @@
-/** @file The sheets of one set: the pictures of all its models on as few pages as possible. */
+/** @file The sheets of one set: the pictures of all its models on as few pages as possible, and their shapes in one file. */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { decode, encode } from '../bake/png.mjs';
 import { shelves } from './shelves.mjs';
@@ -47,9 +47,14 @@ export function bakedSets(from) {
   return new Map(
     sets.map((set) => {
       const jsons = readdirSync(`${from}/${set}`).filter((f) => f.endsWith('.json')).sort();
+      const beside = (f, end) => {
+        const path = `${from}/${set}/${f.replace(/json$/, end)}`;
+        return existsSync(path) ? readFileSync(path) : undefined;
+      };
       const read = (f) => ({
         json: JSON.parse(readFileSync(`${from}/${set}/${f}`, 'utf8')),
-        png: readFileSync(`${from}/${set}/${f.replace(/json$/, 'png')}`),
+        png: beside(f, 'png'),
+        shape: beside(f, 'shape.bin'),
       });
       return [set, jsons.map(read)];
     }),
@@ -58,16 +63,17 @@ export function bakedSets(from) {
 
 /**
  * @param {string} set
- * @param {{ json: any, png: Buffer }[]} baked the models of this set
- * @returns `sheet`: a `SetSheet` (src/contracts/picture.js); `files`: name and bytes of its pages
+ * @param {{ json: any, png?: Buffer, shape?: Buffer }[]} baked the models of this set
+ * @returns `sheet`: a `SetSheet` (src/contracts/picture.js); `files`: name and bytes of its pages and of its shapes
  */
 export function sheetsOf(set, baked) {
   const models = {};
   const wanted = { colour: [], shade: [] };
   for (const { json, png } of baked) {
-    const strip = decode(png);
     const model = structuredClone(json);
     models[model.name] = model;
+    if (!png) continue; // a live model: shapes only
+    const strip = decode(png);
     const cuts = cutsOf(model);
     for (const kind of ['colour', 'shade']) wanted[kind].push(...cuts[kind].map((cut) => ({ name: model.name, cut, strip })));
   }
@@ -83,5 +89,24 @@ export function sheetsOf(set, baked) {
     });
     wanted[kind].forEach(({ cut }, i) => Object.assign(cut, places[i]));
   }
+  const shapes = shapesOf(set, baked);
+  if (shapes) {
+    const { bytes, ...list } = shapes;
+    sheet.shapes = list;
+    files.push([list.file, bytes]);
+  }
   return { sheet, files };
+}
+
+/** The `.shape.bin` files of a set, one after the other in one file, and where each begins. Each is whole fours of bytes. */
+function shapesOf(set, baked) {
+  const list = baked.filter((b) => b.shape);
+  if (!list.length) return null;
+  const at = {};
+  let from = 0;
+  for (const { json, shape } of list) {
+    at[json.name] = [from, shape.length];
+    from += shape.length;
+  }
+  return { file: `${set}.shapes.bin`, at, bytes: Buffer.concat(list.map((b) => b.shape)) };
 }

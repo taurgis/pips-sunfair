@@ -1,10 +1,12 @@
 {
   "name": "caterpillar-head",
   "set": "meadow",
-  "source": "d6139af3cc1f4a01",
+  "source": "b5db7c70e1cfe167",
   "frames": {
 
   },
   "outline": [],
-  "tall": 0
+  "tall": 1.3,
+  "live": true,
+  "triangles": 712
 }

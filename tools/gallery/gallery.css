@@ -55,6 +55,11 @@ canvas {
   touch-action: none;
   border-radius: 4px;
 }
+#parkSmall,
+#parkLarge {
+  background: #5da84e;
+  border-radius: 4px;
+}
 #legend span {
   display: inline-block;
   margin: 2px;

@@ -1,9 +1,12 @@
 /** @file Bakes one model and puts its files in art/baked/<set>/. */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { ROOT } from './models.mjs';
 import { bake } from './one.mjs';
 
 export const folder = (model) => `${ROOT}art/baked/${model.set}`;
+
+/** The endings of the files that a model has. */
+export const endsOf = (model) => (model.flat ? ['json', 'png'] : model.live ? ['json', 'shape.bin'] : ['json', 'png', 'shape.bin']);
 
 /** One frame or point on a line, so that a change reads well. */
 const text = (json) => {
@@ -19,7 +22,9 @@ const text = (json) => {
 export function write(model) {
   const { json, png, shape, size } = bake(model);
   mkdirSync(folder(model), { recursive: true });
-  writeFileSync(`${folder(model)}/${model.name}.png`, png);
+  const picture = `${folder(model)}/${model.name}.png`;
+  if (png) writeFileSync(picture, png);
+  else rmSync(picture, { force: true });
   if (shape) writeFileSync(`${folder(model)}/${model.name}.shape.bin`, shape);
   writeFileSync(`${folder(model)}/${model.name}.json`, text(json));
   return size;

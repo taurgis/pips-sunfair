@@ -1,8 +1,12 @@
-/** @file The gallery (tools/gallery.html): one model large from four sides, all its frames, as the ride shows it, and old beside new. */
+/**
+ * @file The gallery (tools/gallery.html): one model large from four sides, all its frames, its shapes as the park draws
+ * them live and as the ride shows them, and old beside new.
+ */
 import { BAKED, bytesOf, models, SETS, stillOf } from './data.js';
 import { compareAll } from './old.js';
 import { cutCanvas, legend, pixelsOf, show } from './paint.js';
-import { createRideView } from './ride.js';
+import { createParkView } from './park.js';
+import { createRideView, fetchShapes } from './ride.js';
 import { sides } from './turn.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +18,8 @@ const stripOf = (name) => {
 };
 const cutOf = async (name, cut, more) => cutCanvas(await stripOf(name), cut, { ...options(), ...more });
 const ride = createRideView($('ride'));
+const park = createParkView([[$('parkSmall'), 2], [$('parkLarge'), 7]]);
+let shapes = null;
 let made;
 let timer = 0;
 
@@ -68,9 +74,10 @@ function play(name) {
 
 async function riding(name) {
   const { shape } = BAKED.get(name);
-  $('rideBox').hidden = !shape;
-  if (!shape) return;
-  const names = await ride.load(shape);
+  $('rideBox').hidden = $('parkBox').hidden = !shape;
+  if (!shape) return park.stop();
+  shapes = await fetchShapes(shape);
+  const names = ride.load(shapes);
   const select = $('shape');
   select.replaceChildren(...names.map((n) => new Option(n)));
   drawRide(names[0]);
@@ -78,7 +85,9 @@ async function riding(name) {
 
 function drawRide(shape = $('shape').value) {
   const { grey, loud } = options();
-  const triangles = ride.set({ name: shape, size: Number($('size').value), grey, loud });
+  const size = Number($('size').value);
+  const triangles = ride.set({ name: shape, size, grey, loud });
+  park.show(shapes, shape, size, { grey, loud });
   $('rideNumbers').textContent = `${triangles} triangles · drag to turn`;
 }
 
@@ -100,10 +109,14 @@ async function refresh() {
   } else {
     numbers(name);
     const { json } = BAKED.get(name);
-    const frame = $('frame').value || stillOf(json);
-    await large(name, frame);
-    await all(name);
-    play(name);
+    $('sidesBox').hidden = $('framesBox').hidden = Boolean(json.live);
+    clearInterval(timer);
+    if (!json.live) {
+      const frame = $('frame').value || stillOf(json);
+      await large(name, frame);
+      await all(name);
+      play(name);
+    }
     await riding(name);
   }
   document.body.dataset.ready = '1';
@@ -112,7 +125,9 @@ async function refresh() {
 function pick() {
   const { json } = BAKED.get($('model').value);
   $('frame').replaceChildren(...Object.keys(json.frames).map((f) => new Option(f)));
-  $('frame').value = stillOf(json);
+  $('frame').value = stillOf(json) ?? '';
+  // a live part is looked at as the park draws it
+  $('size').value = json.live ? '1' : '0';
   refresh();
 }
 

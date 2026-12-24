@@ -1,7 +1,8 @@
 /**
  * @file Fewer triangles with the same silhouette: edges are collapsed one by one, the one that changes the shape least
  * first (quadric error, Garland and Heckbert). A point only ever moves onto a point that was there, so colours and round
- * normals stay true. When no edge can go any more, the smallest loose pieces go.
+ * normals stay true. When no edge can go any more, the smallest loose pieces go. Eyes and mouths are never among them:
+ * they are counted apart, or a face would be blank at the size of the park.
  */
 
 const sub = (p, a, b) => [p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]];
@@ -158,6 +159,14 @@ function createCollapser(p, faces) {
   };
 }
 
+/** A mark is a loose piece this large at most (tiles from corner to corner) of triangles that say `mark`. */
+const MARK = 0.12;
+/** For each size: the triangles that a mark keeps. */
+const MARK_KEEPS = [24, 10, 8];
+
+/** How far it is from one corner of the box round a piece to the other. */
+const sizeOf = ({ low, high }) => Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]);
+
 /** The loose pieces of a shape, the smallest first. */
 function pieces(p, faces) {
   const parent = Array.from({ length: p.length / 3 }, (_, i) => i);
@@ -176,32 +185,41 @@ function pieces(p, faces) {
     }
     found.set(key, piece);
   }
-  const size = ({ low, high }) => Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]);
-  return [...found.values()].sort((a, b) => size(a) - size(b));
+  return [...found.values()].sort((a, b) => sizeOf(a) - sizeOf(b));
+}
+
+/** The smallest pieces that make up what is over `want`. */
+function dropPieces(points, faces, want) {
+  if (faces.length <= want) return faces;
+  let over = faces.length - want;
+  const gone = new Set();
+  for (const piece of pieces(points, faces)) {
+    if (over < piece.faces.length) continue;
+    over -= piece.faces.length;
+    for (const face of piece.faces) gone.add(face);
+  }
+  return faces.filter((f) => !gone.has(f));
 }
 
 /**
  * @param {number[]|Float64Array} points x, y, z of each welded point
- * @param {{ v: number[], key: string }[]} triangles the points of each and what kind it is (colour, lamp, part)
+ * @param {{ v: number[], key: string, mark?: boolean }[]} triangles the points of each and what kind it is (colour, lamp, part);
+ *   `mark`: of the colour of eyes and mouths
  * @param {number[]} wants how many triangles each size may have, the largest first
  * @returns for each size its triangles: `v` the points now, `source` the triangle it was, `from` for each corner the point whose normal it takes
  */
 export function simplify(points, triangles, wants) {
   const faces = triangles.map((t, source) => ({ v: [...t.v], from: [...t.v], key: t.key, source }));
-  const collapser = createCollapser(points, faces);
-  return wants.map((want) => {
-    collapser.to(want);
-    let kept = faces.filter((f) => !f.gone);
-    if (kept.length > want) {
-      let over = kept.length - want;
-      const gone = new Set();
-      for (const piece of pieces(points, kept)) {
-        if (over < piece.faces.length) continue;
-        over -= piece.faces.length;
-        for (const face of piece.faces) gone.add(face);
-      }
-      kept = kept.filter((f) => !gone.has(f));
-    }
-    return kept.map((f) => ({ v: [...f.v], from: [...f.from], source: f.source }));
+  const marks = pieces(points, faces.filter((f) => triangles[f.source].mark)).filter((piece) => sizeOf(piece) <= MARK);
+  const marked = new Set(marks.flatMap((piece) => piece.faces));
+  const rest = faces.filter((f) => !marked.has(f));
+  const collapser = createCollapser(points, rest);
+  const little = createCollapser(points, [...marked]);
+  return wants.map((want, size) => {
+    little.to(marks.length * MARK_KEEPS[size]);
+    const eyes = [...marked].filter((f) => !f.gone);
+    collapser.to(want - eyes.length);
+    const kept = dropPieces(points, rest.filter((f) => !f.gone), want - eyes.length);
+    return [...kept, ...eyes].map((f) => ({ v: [...f.v], from: [...f.from], source: f.source }));
   });
 }

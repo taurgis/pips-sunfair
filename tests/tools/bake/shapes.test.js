@@ -41,7 +41,7 @@ test('every shape has three sizes within the limits of its model, with good poin
     const { head, data } = readShape(readFileSync(`${folder(model)}/${model.name}.shape.bin`));
     assert.equal(head.name, model.name);
     for (const [key, shape] of Object.entries(head.shapes)) {
-      const [most] = limitsOf(Infinity, model.ride);
+      const [most] = limitsOf(Infinity, model.ride, shape.head ? 'body' : model.live && 'live');
       assert.equal(shape.lods.length, 3);
       shape.lods.forEach(([from, count, indices, used], size) => {
         const where = `${model.name} ${key} ${size}`;

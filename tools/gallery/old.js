@@ -86,6 +86,7 @@ export async function oldPicture(name, frame, { grey = false } = {}) {
 export async function compareAll(box, newPicture, options) {
   box.replaceChildren();
   for (const [name, { json }] of BAKED) {
+    if (json.live) continue; // no pictures to put side by side
     const frame = json.frames.e ? 'e' : Object.keys(json.frames)[0];
     const pair = document.createElement('div');
     pair.className = 'pair';

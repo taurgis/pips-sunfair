@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { decode } from '../../../tools/bake/png.mjs';
+import { readShape } from '../../../tools/bake/shapes.mjs';
 import { shelves } from '../../../tools/pack/shelves.mjs';
 import { bakedSets, bytesOf, sheetsOf } from '../../../tools/pack/sheets.mjs';
 import { root } from '../../helpers/files.mjs';
@@ -27,8 +28,9 @@ test('boxes on a page do not lie over each other', () => {
 test('a sheet holds the pixels of the strip where its cuts say', () => {
   const baked = sets.get('common');
   const { sheet, files } = sheets.get('common');
-  const pages = new Map(files.map(([file, bytes]) => [file, decode(bytes)]));
+  const pages = new Map(files.filter(([file]) => file.endsWith('.png')).map(([file, bytes]) => [file, decode(bytes)]));
   for (const { json, png } of baked) {
+    if (!png) continue; // a live model has no pictures
     const strip = decode(png);
     for (const [frame, three] of Object.entries(json.frames)) {
       three.forEach((from, level) => {
@@ -40,6 +42,25 @@ test('a sheet holds the pixels of the strip where its cuts say', () => {
           assert.deepEqual(b, a, `${json.name} ${frame} ${level}`);
         }
       });
+    }
+  }
+});
+
+test('the shapes of a set lie in one file, each where the sheet says', () => {
+  for (const [set, baked] of sets) {
+    const { sheet, files } = sheets.get(set);
+    const shaped = baked.filter((b) => b.shape);
+    if (!shaped.length) {
+      assert.equal(sheet.shapes, undefined, set);
+      continue;
+    }
+    const bytes = files.find(([file]) => file === sheet.shapes.file)[1];
+    assert.equal(Object.keys(sheet.shapes.at).length, shaped.length, set);
+    for (const { json, shape } of shaped) {
+      const [from, length] = sheet.shapes.at[json.name];
+      assert.equal((from % 4) + (length % 4), 0, json.name);
+      assert.ok(bytes.subarray(from, from + length).equals(shape), json.name);
+      assert.equal(readShape(bytes.subarray(from, from + length)).head.name, json.name);
     }
   }
 });

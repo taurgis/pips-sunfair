@@ -1,4 +1,6 @@
 /** @file What the gallery shows: every baked model, its pictures and shapes. Read from art/, never changed. */
+import { isModel } from '../bake/is-model.mjs';
+
 const found = import.meta.glob('../../art/baked/*/*.json', { eager: true, import: 'default' });
 const strips = import.meta.glob('../../art/baked/*/*.png', { eager: true, query: '?url', import: 'default' });
 const shapes = import.meta.glob('../../art/baked/*/*.shape.bin', { eager: true, query: '?url', import: 'default' });
@@ -19,8 +21,8 @@ for (const [name, { json }] of BAKED) SETS.set(json.set, [...(SETS.get(json.set)
 /** The model files, for what only the shapes in space can tell: the other three sides. Loaded when asked for. */
 export async function models() {
   const made = await Promise.all(Object.values(import.meta.glob('../../art/models/**/*.js')).map((load) => load()));
-  const list = made.flatMap((m) => [m.default ?? []].flat()).filter((m) => m && m.name && m.frames);
-  return new Map(list.map((m) => [m.name, m]));
+  const list = made.flatMap((m) => [m.default ?? []].flat()).filter(isModel);
+  return new Map(list.map((m) => [m.name, { frames: {}, ...m }]));
 }
 
 /** The frame that stands still. */

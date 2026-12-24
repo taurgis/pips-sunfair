@@ -12,6 +12,7 @@ import { CODE_LAMP } from '../../../src/shared/palette.js';
 
 /** How many pixels of the pictures glow. A shadow has its own numbers. */
 function lit({ json, png }) {
+  if (!png) return 0; // a live model has no pictures
   const { data, width } = decode(png);
   let n = 0;
   for (const { x, y, w, h } of [...Object.values(json.frames).flat(), ...(json.floor ?? [])]) {
@@ -57,7 +58,7 @@ test('every baked model that glows has a part that is named a lamp', async () =>
   for (const model of (await loadModels()).values()) {
     if (model.flat) continue;
     const file = `${folder(model)}/${model.name}`;
-    const baked = { json: JSON.parse(readFileSync(`${file}.json`, 'utf8')), png: readFileSync(`${file}.png`) };
+    const baked = { json: JSON.parse(readFileSync(`${file}.json`, 'utf8')), png: model.live ? null : readFileSync(`${file}.png`) };
     if (!lit(baked) && !litPoints(readFileSync(`${file}.shape.bin`))) continue;
     assert.ok(names(model), `${model.name} glows, and no part of it is named a lamp (glowing)`);
   }

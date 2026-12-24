@@ -1,7 +1,7 @@
 {
   "name": "parasol",
   "set": "common",
-  "source": "4b41da73ad7ba612",
+  "source": "2bde9fc11d34fc57",
   "frames": {
     "e": [{"x":0,"y":0,"w":68,"h":74,"ax":34,"ay":56},{"x":68,"y":0,"w":34,"h":39,"ax":17,"ay":29},{"x":693,"y":0,"w":16,"h":18,"ax":8,"ay":14}]
   },

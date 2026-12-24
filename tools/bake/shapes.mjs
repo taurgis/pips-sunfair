@@ -3,8 +3,13 @@
  * numbers of colours of the pictures.
  */
 import { numberOf } from './colours.mjs';
+import { headOf } from './points.mjs';
 import { simplify } from './simplify.mjs';
 import { LAMP } from './triangles.mjs';
+import { INK } from '../../art/kit/index.js';
+
+/** The colour of eyes and mouths. */
+const INK_NUMBER = numberOf(...[1, 3, 5].map((i) => parseInt(INK.slice(i, i + 2), 16)));
 
 /** A point is stored in 2000ths of a tile. */
 export const SCALE = 2000;
@@ -15,13 +20,21 @@ const SIZES = [
   [0.16, 420],
   [0.05, 90],
 ];
+/**
+ * For each size what is kept at least: by a live part, so that its legs and its pole stay, and by a body (it says where
+ * its hat goes), so that ears and paws are those of its picture when somebody steps onto a ride.
+ */
+export const LEAST = { live: [400, 200, 60], body: [600, 300, 90] };
 
 /**
  * How many triangles each size may have. A model says `ride: { big, keep }` when it is large (`big` times as many) or
- * when it falls apart with few (`keep` at least).
+ * when it falls apart with few (`keep` at least). `kind`: of `LEAST`, for a live part or a body.
  */
-export function limitsOf(total, { big = 1, keep = 0 } = {}) {
-  return SIZES.map(([share, most]) => Math.round(Math.min(total, Math.max(keep, 24 * big, Math.min(total * share, most * big)))));
+export function limitsOf(total, { big = 1, keep = 0 } = {}, kind = undefined) {
+  return SIZES.map(([share, most], i) => {
+    const least = Math.max(keep, 24 * big, LEAST[kind]?.[i] ?? 0);
+    return Math.round(Math.min(total, Math.max(least, Math.min(total * share, most * big))));
+  });
 }
 
 /**
@@ -60,7 +73,8 @@ function weld(mesh) {
       normals[i].push({ normal, key });
       return i;
     });
-    if (v[0] !== v[1] && v[1] !== v[2] && v[2] !== v[0]) triangles.push({ v, key, number, lamp, part: mesh.part[t], own });
+    const mark = number === INK_NUMBER;
+    if (v[0] !== v[1] && v[1] !== v[2] && v[2] !== v[0]) triangles.push({ v, key, number, lamp, mark, part: mesh.part[t], own });
   }
   return { points, normals, triangles };
 }
@@ -128,11 +142,13 @@ function reach(points) {
   return { centre, radius: Math.ceil(radius * 1000) / 1000 };
 }
 
-/** One shape: `mesh` from `takeApart`, `model` whose `ride` counts. */
+/** One shape: `mesh` from `takeApart`, `model` whose `ride` and `live` count. `head`: where a body's hat goes. */
 export function shapeOf(mesh, model) {
   const welded = weld(mesh);
-  const wants = limitsOf(welded.triangles.length, model.ride);
-  return { ...reach(welded.points), sizes: simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept)) };
+  const head = headOf(mesh.markers);
+  const wants = limitsOf(welded.triangles.length, model.ride, head ? 'body' : model.live && 'live');
+  const sizes = simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept));
+  return { ...reach(welded.points), head, sizes };
 }
 
 /** The bytes of a `.shape.bin`: 'PSH1', the length of the head, the head, the points and indices. */
@@ -147,8 +163,8 @@ export function shapeFile(name, shapes) {
     return at;
   };
   const head = { name, shapes: {} };
-  for (const [key, { centre, radius, sizes }] of Object.entries(shapes)) {
-    head.shapes[key] = { centre, radius, lods: sizes.map((s) => [put(s.bytes), s.count, put(s.indices), s.used]) };
+  for (const [key, { centre, radius, sizes, head: hat }] of Object.entries(shapes)) {
+    head.shapes[key] = { centre, radius, lods: sizes.map((s) => [put(s.bytes), s.count, put(s.indices), s.used]), head: hat };
   }
   const text = JSON.stringify(head);
   const json = Buffer.from(text.padEnd(Math.ceil(text.length / 4) * 4, ' '));
