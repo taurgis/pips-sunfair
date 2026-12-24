@@ -23,11 +23,12 @@ const NONE = new Float32Array(0);
 const KIND = 7;
 const PATH = 8;
 const PUDDLE = 16;
+const YARD = 32;
 
-/** The map as the land reads it: kind, path, puddle and row of colours for each tile. */
+/** The map as the land reads it: kind (with yard and wear above it), path, puddle and row of colours for each tile. */
 function mapPixels(into, ground, paint) {
   for (let i = 0; i < TILES; i++) {
-    into[i * 4] = ground[i] & KIND;
+    into[i * 4] = (ground[i] & KIND) | (ground[i] & YARD ? 8 : 0) | ((ground[i] >> 6) << 4);
     into[i * 4 + 1] = ground[i] & PATH ? 255 : 0;
     into[i * 4 + 2] = ground[i] & PUDDLE ? 255 : 0;
     into[i * 4 + 3] = paint?.[i] ?? 0;

@@ -18,8 +18,16 @@ float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec4 map(vec2 w){ return texelFetch(uMap, ivec2(clamp(floor(w), 0.0, ${N - 1}.0)), 0); }
 bool inside(vec2 w){ return w.x >= 0.0 && w.y >= 0.0 && w.x < ${N}.0 && w.y < ${N}.0; }
-int kindAt(vec2 w){ return int(map(w).r * 255.0 + 0.5); }
+int codeAt(vec2 w){ return int(map(w).r * 255.0 + 0.5); }
+int kindAt(vec2 w){ return codeAt(w) & 7; }
+bool yardAt(vec2 w){ return inside(w) && (codeAt(w) & 8) != 0; }
+float wearAt(vec2 w){ return float(codeAt(w) >> 4) / 3.0; }
 bool shoreAt(vec2 w){ return inside(w) && kindAt(w) != ${G.sea}; }
+/** How far this spot of the sea is from the coast, in tiles, up to 1. */
+float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 t = c + vec2(float(x), float(y)) + 0.5;
+    if (shoreAt(t)) d = min(d, length(max(abs(w - t) - 0.5, 0.0))); }
+  return d; }
 void main(){
   vec2 px = floor(vec2(gl_FragCoord.x, uCam.w - gl_FragCoord.y) + uCam.xy); vec2 s0 = floor(px / uScale + 0.01);
   float sh = 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r; vec2 w = vec2(s0.y / 32.0 + s0.x / 64.0, s0.y / 32.0 - s0.x / 64.0);
@@ -32,17 +40,21 @@ void main(){
   bool tuft = hc < 0.34 && ((q.x == 0.0 && q.y > -2.0 && q.y < 1.0) || (abs(q.x) == 1.0 && q.y == -1.0));
   float d = n1 * 0.6 + n2 * 0.4 + (h - 0.5) * 0.08;
   if (g == ${G.sea}) {
-    float shore = 0.0;
-    for (int k = 0; k < 4; k++) {
-      vec2 a = k == 0 ? vec2(1, 0) : k == 1 ? vec2(-1, 0) : k == 2 ? vec2(0, 1) : vec2(0, -1);
-      if (shoreAt(e + a * 0.55)) shore = 1.0;
-      if (shoreAt(e + a * 0.2)) shore = 2.0;
-    }
-    float wave = noise(vec2(iso.x / 26.0 + uTime * 0.25, iso.y / 7.0 - uTime * 0.12));
+    float wave = noise(vec2(iso.x / 26.0 + uTime * 0.18, iso.y / 7.0 - uTime * 0.09));
     c = wave > 0.72 ? c_seaLight : wave < 0.3 ? c_seaDark : c_sea;
-    if (shore > 0.5) c = c_shallow;
-    if (shore > 1.5 && noise(iso / 9.0 + uTime * 0.3) > 0.35) c = c_foam;
-    if (hash(floor(s0 / vec2(5.0, 1.0)) + floor(uTime * 1.2)) > 0.996) c = c_glint;
+    float d = coast(e);
+    if (d < 0.99) {
+      if (d < 0.55) c = wave > 0.72 ? c_shallowSand : c_shallow;
+      if (d < 0.16) c = c_shallowSand;
+      float beat = uTime * 1.05 + noise(iso / 110.0) * 9.0;                // the water laps in and out, not everywhere at once
+      float wash = 0.15 + 0.09 * sin(beat) + (noise(iso / 9.0 + uTime * 0.2) - 0.5) * 0.14;
+      if (d < wash) c = c_foam;
+      float roll = fract(beat / 6.2832 + 0.25);                            // and a thin line of foam rolls towards it
+      if (abs(d - (0.75 - roll * 0.5) - (n2 - 0.5) * 0.16) < 0.035 && noise(iso / 13.0 + 7.0) > 0.42)
+        c = mix(c, c_foam, sin(roll * 3.14159) * 0.85);
+    }
+    float spark = hash(floor(s0 / vec2(5.0, 1.0)));
+    if (spark > 0.985) c = mix(c, c_glint, smoothstep(0.8, 1.0, sin(uTime * 0.7 + spark * 4000.0)));
     sh = 1.0;
   } else if (g == ${G.sand}) {
     c = d > 0.55 ? c_sand : d < 0.4 ? c_sandDark : c_sandMid; if (h > 0.985) c = c_sandSpeck;
@@ -64,10 +76,18 @@ void main(){
       if (a == 0.0) c = c_petalHeart;
     }
   }
-  vec2 pw = w + j * 0.10 - 0.5; vec2 pi = floor(pw), pf = pw - pi;
+  vec2 wj = w + j * 0.10; vec2 pw = wj - 0.5; vec2 pi = floor(pw), pf = pw - pi;
   float p = mix(mix(map(pi).g, map(pi + vec2(1, 0)).g, pf.x), mix(map(pi + vec2(0, 1)).g, map(pi + vec2(1, 1)).g, pf.x), pf.y);
   if (w.x < 0.0 || w.y < 0.0 || w.x > ${N}.0 || w.y > ${N}.0) p = 0.0;
-  if (p > 0.40) {
+  if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
+    vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);
+    c = mod(sq.x + sq.y, 2.0) < 1.0 ? c_yard : c_yardDark;
+    if (min(q4.x, q4.y) < 0.11) c = c_yardLine;
+    if ((f.x < 0.09 && !yardAt(w - vec2(1, 0))) || (f.x > 0.91 && !yardAt(w + vec2(1, 0)))
+      || (f.y < 0.09 && !yardAt(w - vec2(0, 1))) || (f.y > 0.91 && !yardAt(w + vec2(0, 1)))) c = c_yardKerb;
+    if (g == ${G.snow}) c = mix(c, vec3(0.86, 0.90, 0.95), 0.45);
+  }
+  else if (p > 0.40) {
     if (p < 0.47) c = g == ${G.snow} ? c_snowEdge : c_edge;
     else {
       vec2 v = iso / vec2(15.0, 15.0); vec2 vi = floor(v), vf = v - vi; float d1 = 9.0, d2 = 9.0; float id = 0.0;
@@ -80,7 +100,14 @@ void main(){
       if (g == ${G.rock}) c = mix(c, vec3(0.98, 0.86, 0.68), 0.6);
       if (sqrt(d2) - sqrt(d1) < 0.11) c *= vec3(0.86, 0.83, 0.82);
       if (p < 0.55) c *= 0.95;
+      vec2 ww = w + j * 0.5 - 0.5; vec2 wi = floor(ww), wf = ww - wi;
+      float worn = mix(mix(wearAt(wi), wearAt(wi + vec2(1, 0)), wf.x), mix(wearAt(wi + vec2(0, 1)), wearAt(wi + vec2(1, 1)), wf.x), wf.y);
+      // where many feet go the joints fill up and the stones give way to beaten earth
+      if (p > 0.6 && g != ${G.snow} && noise(iso / 19.0 + 3.0) * 0.7 + n2 * 0.3 > 0.86 - worn * 0.5)
+        c = h > 0.9 ? c_wornDark : c_worn;
     }
+  } else if (g != ${G.sea} && g != ${G.sand} && p > 0.28 && h > 0.6) { // grass beside a busy path is trodden to earth
+    if (wearAt(wj + 0.45) + wearAt(wj - 0.45) > 0.9) c = c_wornDark;
   }
   if (uWet > 0.0 && g != ${G.sea}) { // the ground gets darker, and in the low places of the paths puddles grow and dry up again
     c *= mix(vec3(1.0), vec3(0.88, 0.91, 0.95), min(1.0, uWet * 1.5));

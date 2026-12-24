@@ -13,6 +13,8 @@ export const LAND_COLOURS = Object.freeze({
   snow: '#faffff', snowMid: '#e8f5ff', snowDark: '#d1e6f7', snowSpeck: '#b8d6f2',
   sea: '#4fb5e3', seaLight: '#6bccf0', seaDark: '#3da1d9', shallow: '#78d6eb', foam: '#f0fcff', glint: '#ffffff',
   edge: '#a88059', snowEdge: '#9eadc7', stone: '#f7e0b8', stoneMid: '#edd1a6', stoneDark: '#e3c499',
+  worn: '#e2bd8a', wornDark: '#cea470', yard: '#e4b684', yardDark: '#d6a472', yardLine: '#b98a60', yardKerb: '#8f6647',
+  shallowSand: '#a5e3df',
 });
 
 export const LAND_NAMES = Object.freeze(Object.keys(LAND_COLOURS));
