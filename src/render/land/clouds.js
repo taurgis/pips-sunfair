@@ -3,7 +3,7 @@
  * back under them. Everything is a function of the time since the wind rose, so the same moment always looks the same.
  */
 import { rnd } from '../../core/world/noise.js';
-import { N, tileOf } from '../../shared/iso.js';
+import { HEIGHT_PX, N, tileOf, toPixel } from '../../shared/iso.js';
 
 /** Tiles between the middles of the clouds. */
 const APART = 3;
@@ -48,6 +48,50 @@ export function cloudsOf(world) {
     }
   }
   return clouds;
+}
+
+/**
+ * The heads that have to show: where one is beside the middle of her ride, and how high she reaches, in tiles. The
+ * elephant lies on her belly, so her head is low (art/models/giants/). The other giants are tall enough.
+ */
+const HEADS = { elephant: { x: -0.45, y: 1.0, top: 2.7 } };
+/** Of a head, this much below its top stays free, and so many pixels to either side of its middle. */
+const FACE = 1.3;
+const WIDE = 60;
+/** For each size of a cloud: half its width and how far it reaches above where it hangs, in pixels at the nearest zoom. */
+const REACH = [[70, 88], [46, 58], [27, 34]];
+/** The lowest that a cloud hangs to make room. */
+const LOWEST = 0.15;
+
+/**
+ * Lowers, shrinks or takes away the clouds that hang before the face of a sleeping giant.
+ * @param {Cloud[]} clouds @param {{ kind: string, x: number, y: number }[]} giants where they lie
+ * @returns {Cloud[]}
+ */
+export function makeRoom(clouds, giants) {
+  const faces = giants.filter((giant) => HEADS[giant.kind]).map((giant) => {
+    const head = HEADS[giant.kind];
+    const x = giant.x + head.x;
+    const y = giant.y + head.y;
+    return { across: toPixel(x, y)[0], low: toPixel(x, y, head.top - FACE)[1], back: x + y - 1.5 };
+  });
+  return clouds.flatMap((cloud) => {
+    let kept = cloud;
+    for (const face of faces) {
+      const [across, ground] = toPixel(kept.x, kept.y);
+      for (let size = kept.size; ; size++) {
+        if (size >= REACH.length) return [];
+        const [half, above] = REACH[size];
+        if (kept.x + kept.y < face.back || Math.abs(across - face.across) > half + WIDE) break;
+        const most = (ground - above - face.low) / HEIGHT_PX;
+        if (most >= LOWEST) {
+          kept = { ...kept, size, h: Math.min(kept.h, most) };
+          break;
+        }
+      }
+    }
+    return [kept];
+  });
 }
 
 /** Seconds until the last wisp has gone, and the same in calm motion. */

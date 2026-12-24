@@ -7,7 +7,7 @@ import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { standingWild } from '../../core/park/wild.js';
 import { TILES } from '../../shared/iso.js';
 import { createBlow } from './blow.js';
-import { SHAPES, SIZES, cloudsOf } from './clouds.js';
+import { SHAPES, SIZES, cloudsOf, makeRoom } from './clouds.js';
 import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
 import { lightAt } from '../sky/index.js';
@@ -220,7 +220,7 @@ export function createLand(painter) {
       sendMist(painter);
       dusk = -1;
       dusked = -1;
-      clouds = cloudsOf(world);
+      clouds = makeRoom(cloudsOf(world), asleep);
       blows = [];
       pending = false;
       growing.clear();

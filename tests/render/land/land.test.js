@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPark } from '../../../src/core/park/index.js';
-import { BLOW_SECONDS, CALM_SECONDS } from '../../../src/render/land/clouds.js';
+import { BLOW_SECONDS, CALM_SECONDS, cloudsOf, makeRoom } from '../../../src/render/land/clouds.js';
 import { PATH, YARD } from '../../../src/render/land/ground.js';
 import { createLand } from '../../../src/render/land/index.js';
+import { giantPlace } from '../../../src/render/land/scenery.js';
 import { MIST } from '../../../src/render/land/mist.js';
 import { AREAS } from '../../../src/shared/catalog/index.js';
 import { sketchPark } from '../../core/park/parks.js';
@@ -152,4 +153,15 @@ test('where the painter draws shapes live, the sleeping elephant is left to rend
   land.frame(250, 1);
   assert.ok(!painter.put_.some((name) => name.startsWith('elephant')));
   assert.ok(!painter.loaded.includes('elephant-asleep'));
+});
+
+test('the clouds before the face of the sleeping elephant hang low', () => {
+  const { world } = createPark();
+  const [x, y] = giantPlace(world.giants.find((giant) => giant.kind === 'elephant'));
+  const before = cloudsOf(world);
+  const after = makeRoom(before, [{ kind: 'elephant', x, y }]);
+  const near = (cloud) => cloud.x + cloud.y > x + y && Math.abs(cloud.x - cloud.y - (x - y)) < 2;
+  assert.ok(before.filter(near).some((cloud) => cloud.h > 0.8));
+  assert.ok(after.filter(near).every((cloud) => cloud.x + cloud.y > x + y + 5 || cloud.h < 0.8));
+  assert.ok(before.length - after.length < 12, 'the sky stays full');
 });
