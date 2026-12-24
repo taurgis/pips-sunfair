@@ -86,12 +86,14 @@ const exitPlace = (run, may, left) => ({
 export function rideGoal(sim, run, why) {
   const enter = stepsAlong(run.yard.enter);
   const k = enter.length;
+  /* The last round of the day leaves nobody in line: who joins at `t` has to have moved up to the front by then. */
+  const lastRound = (t) => run.cycle * (Math.ceil((t + run.line.length) / run.cycle) + Math.floor(run.line.count / run.spec.seats)) < T - 20;
   return {
     run,
     off: true,
     more: { why, at: run.id },
     field: (t) => sim.fields(run.goal, t),
-    suits: (arrival) => run.line.may(arrival + k, APART),
+    suits: (arrival) => run.line.may(arrival + k, APART) && lastRound(arrival + k),
     /** Would a round still take them who arrives then, before the ride stops and before they have to go home? */
     inTime(arrival, until) {
       const board = run.cycle * (Math.ceil((arrival + k) / run.cycle) + Math.floor(run.line.count / run.spec.seats));
