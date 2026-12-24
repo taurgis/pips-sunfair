@@ -138,7 +138,8 @@
  */
 /**
  * A small train and the rails that a child drew for it (core/train/, docs/rides/park-train.md): whole numbers only. `way`: the tiles of
- * the rails in the order in which it drives, each `tile << 3 | direction`, 0 to +x and then by eighths of a turn towards +y.
+ * the rails in the order in which it drives, each `tile << 3 | direction`, the direction of the step into that tile (on a loop into
+ * the first from the last): 0 to +x and then by eighths of a turn towards +y.
  * `closed`: a loop; else it goes to and fro. `stops`, in that order: `at` is the place in `way` of the first of its six straight tiles, the
  * platform lies to the right (1) or left (-1) of the first four, and `gate` is the path tile from which somebody steps onto it.
  * @typedef {Stay & { way: number[], closed?: true, stops: { at: number, side: 1|-1, gate: Tile }[] }} Train
@@ -186,9 +187,12 @@
  */
 /** Why something cannot be done. Each has words of Pip; none is a buzzer. */
 /** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
-/** `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `where`: what is in the way. */
 /**
- * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number } } |
+ * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes. `train`: the
+ * railway as it will lie, for the ghost under the finger. `where`: what is in the way.
+ */
+/**
+ * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number }, train?: Train } |
  *   { ok: false, why: Refusal, where?: [number, number] }} Answer
  */
 
