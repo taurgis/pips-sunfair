@@ -16,25 +16,30 @@ export function visitor(animal) {
   const seated = { sit, straddle };
   const frames = {};
   const shapes = {};
-  LOOKS.forEach((look, l) => {
+  // a regular guest has one look of its own, what it wears where it sits, and a few things it does with its hands
+  const sitter = animal.inSeat ? { ...animal, ...animal.inSeat } : animal;
+  const after = (pose, name, n) => animal.after?.(pose, name, n) ?? pose;
+  (animal.looks ?? LOOKS).forEach((look, l) => {
     // no walk yet: a kind that is being built
     const gait = WALK[animal.name] ?? { frames: 0 };
     WAYS.forEach((turn, d) => {
-      frames[`${l}.stand.${d}`] = () => turned(animal, stance(), look, turn);
+      frames[`${l}.stand.${d}`] = () => turned(animal, after(stance(), 'stand', 0), look, turn);
       for (let f = 0; f < gait.frames; f++) frames[`${l}.walk.${d}.${f}`] = () => turned(animal, animal.walk(f / gait.frames), look, turn);
     });
-    for (const [name, { count, ways }] of gait.frames ? Object.entries(POSTURES) : []) {
+    const postures = { ...POSTURES, ...animal.postures };
+    for (const [name, { count, ways }] of gait.frames ? Object.entries(postures) : []) {
       for (let n = 0; n < count; n++) {
-        const make = () => GESTURES[name](animal, n);
+        const make = () => after((animal.gestures?.[name] ?? GESTURES[name])(animal, n), name, n);
         if (ways === 1) frames[`${l}.${name}.${n}`] = () => turned(animal, make(), look, FRONT);
         else WAYS.forEach((turn, d) => (frames[`${l}.${name}.${d}.${n}`] = () => turned(animal, make(), look, turn)));
       }
     }
     for (const [way, count] of Object.entries(SEATED)) {
-      for (let n = 0; n < count; n++) frames[`${l}.${way}.${n}`] = () => turned(animal, seated[way](animal), look, n / count);
+      for (let n = 0; n < count; n++) frames[`${l}.${way}.${n}`] = () => turned(sitter, seated[way](sitter), look, n / count);
     }
     for (const [way, pose] of Object.entries({ stand: stance, sit, straddle, slide, hold, up: armsUp })) {
-      shapes[`${l}.${way}`] = () => shaped(animal, pose(animal), look);
+      const who = way === 'stand' ? animal : sitter;
+      shapes[`${l}.${way}`] = () => shaped(who, way === 'stand' ? after(pose(who), 'stand', 0) : pose(who), look);
     }
   });
   // six kinds with eighteen shapes each are loaded for a ride: each a little coarser than a thing

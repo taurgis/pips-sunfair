@@ -136,6 +136,9 @@ export function createPacker(sim) {
     },
     result() {
       const { at: _, ...arrays } = store;
+      /* Inside the day a visitor has a number of their own; in the plan they are known by their place in the list. */
+      const place = new Map(sim.visitors.map((v, i) => [v.n, i]));
+      const guests = sim.visitors.flatMap((v, i) => (v.guest ? [[i, v.guest]] : []));
       return {
         input: sim.input,
         count: sim.visitors.length,
@@ -145,11 +148,12 @@ export function createPacker(sim) {
         rain: sim.rain,
         ...reallyThere(sim),
         ...(sim.trains.length ? { trains: sim.trains.flatMap((run) => (run.day ? [[run.id, run.day]] : [])) } : {}),
-        rounds: sim.rides.flatMap((run) => run.rounds.map((round) => ({ ride: run.id, ...round }))),
-        troubles: sim.troubles.slice().sort((a, b) => a.tick - b.tick || a.visitor - b.visitor),
+        rounds: sim.rides.flatMap((run) => run.rounds.map((round) => ({ ride: run.id, ...round, seats: round.seats.map((who) => place.get(who) ?? -1) }))),
+        troubles: sim.troubles.map((one) => ({ ...one, visitor: place.get(one.visitor) })).sort((a, b) => a.tick - b.tick || a.visitor - b.visitor),
         litter: sim.litter.slice().sort((a, b) => a.tick - b.tick || a.x - b.x || a.y - b.y),
         visitors: sim.visitors.filter((v) => v.came).length,
-        rode: sim.visitors.filter((v) => v.rode.size).map((v) => v.n),
+        rode: sim.visitors.flatMap((v, i) => (v.rode.size ? [i] : [])),
+        ...(guests.length ? { guests } : {}),
         ...arrays,
       };
     },

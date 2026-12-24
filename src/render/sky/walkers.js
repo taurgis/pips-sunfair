@@ -160,7 +160,8 @@ export function createWalkers(painter, specks) {
      */
     outdoors(animal, n, x, height, y, where, umbrella) {
       const name = ANIMALS[animal];
-      if (now.wet > 0 && LIKES_WATER.has(name) && where.doing !== 'sit' && inPuddle(x, y, now.wet)) {
+      /* `play`: the mouse in the raincoat jumps in it. */
+      if (now.wet > 0 && (where.doing === 'play' || (LIKES_WATER.has(name) && where.doing !== 'sit')) && inPuddle(x, y, now.wet)) {
         return paddle(specks, name, n, x, y, where.doing === 'walk', now.seconds, now.calm);
       }
       // Ears stick up where a low shade would be.

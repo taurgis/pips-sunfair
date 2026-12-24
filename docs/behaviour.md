@@ -17,7 +17,7 @@ The list is gone through at each decision. A decision falls when somebody comes 
 
 | | Rule | `why` | Picture |
 | --- | --- | --- | --- |
-| 0 | Only a regular guest: its wish of today, when the moment is there and the place exists | `wish` | A small heart with the thing in it |
+| 0 | Only a regular guest: its wish of today, when the moment is there and the place exists | `wish` | A thought with a picture of the wish |
 | 1 | Toilet, then food, then drink: what is wanted and is within 80 steps. It tries the four nearest stalls | `toilet`, `food`, `drink` | Toilet, ice cream, drop |
 | 2 | A ride that came after this visitor, in sight (60 steps), not too wild. 6 of 10 are curious enough | `new` | A star |
 | 2b | From tick 1000: the Moonflower, also once more, for the last round of the evening | `book`, `room`, `again` | That ride |
@@ -81,14 +81,13 @@ Each visitor lies at most 0.45 from the middle of its kind. So a park of only ca
 
 **Families (version 2)** of two or three, about one party in four. They walk one behind the other, as ducklings do; a quarter tile holds one body. They are one party in the rules: one book, one decision, one round of the ride. They need two things of their own: they walk 20 steps further for a stall and wait 20 ticks longer before missing it, and they try three stalls. Without that, families were happy in 46 to 64 of 100 against 80 to 91 alone. **No families of four:** four places at a stall are then all needed at once. A family does not stand still on a path; it goes round the small roundabout.
 
-**Regular guests.** Visitors like everybody, with a kind, a nerve and a scarf or coat of their own, who stay until evening, plus rule 0. The core needs one field:
+**Regular guests.** Visitors like everybody, with a kind, a nerve and clothes of their own, who stay until evening, plus rule 0. Three in version 1: the shy rabbit, the mouse in the raincoat and the old mole, three wishes each, one after the other. `DayInput.guests` says who comes today and with which wish (`rabbit-0`). Rule 0 is in `core/day/guests.js`, the checks are in `core/wishes/`.
 
-`wish: { ride?, from?, to? }` or `{ sit: true, by, ride }` or `{ shade: 0.9 }`
-
-- Up to 100 ticks before `from` it starts nothing new, so that it is free in time.
-- Whether a wish came true is read from the finished day: which ride, which bench, when, in the shade or not. Nothing is kept beside it.
-- The first three: the shy rabbit first watches the carousel from a bench and then dares; the mouse sees the evening from the wheel; the old mole spends his day in the shade.
-- Measured in 12 parks: the rabbit's wish came true 0 times by itself and 9 times after a carousel and a bench (in the other 3 there was no room, or the bench was not reached). The mouse 9 times by itself and 11 with help, so her wish needs more: a wheel **near the sea**. The mole has 5 to 15% shade by himself, and passed 90% after 3 to 5 parasols in 3 of 4 parks. In the fourth he stayed at 64%: package GU has to look at that.
+- At the gate each waves, then thinks of its wish: a cloud with a picture over its head, no words to read.
+- Before a moment (noon, the lamps, the fireworks) it starts no ride that would still hold it then. The rabbit keeps away from a ride that her wish is about until the moment is there. The mouse goes by way of puddles in a shower.
+- With nothing else to do it joins a line or takes a seat, so that it does not go home early.
+- Whether a wish came true is read from the finished day: which ride, which bench, when, in the shade or not. Nothing is kept beside it. It counts from the next morning.
+- **Measured** in 20 parks as a child might have them (`tests/core/wishes/`): a program grants each of the nine wishes in 20 of 20, with at most seven changes. By itself: the mouse's puddles in 5, the mole's noon by the pond in 4, his fireworks in 4, the other six in none. The mole gets his shade with up to five parasols around a bench by the gate.
 
 ## 5. The line
 - A yard in front of each ride. Way in at one end of the front, way out at the other. Behind the front runs a strip of path as wide as the lot, so that who comes and who goes never meet. A yard holds at least one and a half rounds.

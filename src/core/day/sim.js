@@ -5,7 +5,7 @@
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
 import { PIP_HOME, worldOf } from '../world/index.js';
-import { CHANGES, DECIDES, EARLY, LAST, T } from './constants.js';
+import { CHANGES, DECIDES, EARLY, LAST, MOST, T } from './constants.js';
 import { STROLL } from './rules.js';
 import { createAround, rainOf } from './around.js';
 import { xOf, yOf } from './cells.js';
@@ -17,6 +17,7 @@ import { createLanes, createSides } from './lanes.js';
 import { createWalker } from './walk.js';
 import { begin, key, newBody } from './trail.js';
 import { booklet, createCrowd } from './who.js';
+import { greet, guestPeople, keepsSeat } from './guests.js';
 import { closeRide, createRide, visible } from './rides.js';
 import { closeBench, closeStall, createBenchRun, createStallRun } from './serve.js';
 import { keepOff, reroute, turnAway } from './changes.js';
@@ -117,6 +118,9 @@ export function* buildSim(input) {
   createCalls(sim);
   createSweepers(sim, checks.needs);
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
+  /* The guests stand first in the list: how many others come can change during the day, and their places may not. */
+  sim.visitors.unshift(...guestPeople(input).map((person) => visitor(sim, checks, person)));
+  sim.keeps = (v, run, now) => keepsSeat(sim, v, run, now);
   yield;
   gatherEarly(sim);
   yield;
@@ -180,7 +184,7 @@ function visitor(sim, checks, person) {
  * Where the first ten stand before the park opens: beside the way in, never on it. Each spot is half a tile
  * from the quarter where they step onto the path.
  */
-function waitingSpots(sim) {
+function waitingSpots(sim, wanted) {
   const { gates } = sim.world;
   const used = new Set();
   /* Only what stands in the morning: what comes later may not move anybody who waited before. */
@@ -194,7 +198,7 @@ function waitingSpots(sim) {
   const spots = [];
   const pips = pipCell(sim.input);
   const sides = [[gates[0], -1, 3, 0], [gates[gates.length - 1], 1, 2, 1]];
-  for (let row = 0; row < 8 && spots.length < EARLY; row++) {
+  for (let row = 0; row < 8 && spots.length < wanted; row++) {
     for (const [gate, away, north, south] of sides) {
       const path = gate - row * N;
       const beside = path + away;
@@ -202,18 +206,20 @@ function waitingSpots(sim) {
       for (const q of [south, north]) {
         const cell = path * 4 + q;
         const at = [xOf(cell) + away * 0.5, yOf(cell)];
-        if (spots.length < EARLY && cell !== pips && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
+        if (spots.length < wanted && cell !== pips && sim.around.clear(at[0], at[1])) spots.push({ cell, at });
       }
     }
   }
   return spots;
 }
 
-/** The first ten stand beside the way in, before the park opens; the others come in through the gate. */
+/** The first ten and the regular guests stand beside the way in before the park opens; the others come in through the gate. */
 function gatherEarly(sim) {
-  const spots = waitingSpots(sim);
+  const spots = waitingSpots(sim, sim.input.guests.length ? EARLY * 3 : EARLY);
+  /* The guests wait after the first ten, on the side of the way in where the arch does not hide them. */
+  const east = spots.slice(EARLY).filter((one) => one.at[0] > (sim.world.gates[0] % N) + 1);
   sim.visitors.forEach((v) => {
-    const spot = spots[v.n];
+    const spot = v.guest ? east[v.n - MOST] : v.n < EARLY ? spots[v.n] : null;
     if (!spot) {
       sim.push(v.from, DECIDES, v.n, (t) => appear(sim, v, t, 0));
       return;
@@ -225,7 +231,8 @@ function gatherEarly(sim) {
     sim.push(1, DECIDES, v.n, () => {
       v.takeBook(0);
       v.enter();
-      sim.push(2 + v.n * 3, DECIDES, v.n, (t) => think(sim, v, t));
+      if (v.guest) sim.push(v.n - MOST + 4, DECIDES, v.n, (t) => greet(sim, v, t));
+      else sim.push(2 + v.n * 3, DECIDES, v.n, (t) => think(sim, v, t));
     });
   });
 }

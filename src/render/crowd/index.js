@@ -4,7 +4,7 @@
  */
 import { ANIMALS } from '../../shared/animals.js';
 import { HANDED } from './friends.js';
-import { HATS, createFrames, fromModel, quarterOf, stepOf } from './frames.js';
+import { HATS, createFrames, fromModel, guestKind, quarterOf, stepOf } from './frames.js';
 import { paintOf, pictureAt, seatShape } from './looks.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
@@ -41,6 +41,8 @@ export function createCrowd(painter, sky) {
   /** @type {DayPlan|null} */
   let plan = null;
   let kind = new Uint8Array(0);
+  /** Which animal each is, as a number in `ANIMALS`. */
+  let beast = new Uint8Array(0);
   /** The row of the palette of what each wears. */
   let row = new Uint8Array(0);
   let umbrella = new Uint8Array(0);
@@ -67,6 +69,7 @@ export function createCrowd(painter, sky) {
     plan = next;
     const count = next.count;
     kind = new Uint8Array(count);
+    beast = new Uint8Array(count);
     umbrella = new Uint8Array(count);
     row = new Uint8Array(count);
     fed = new Float32Array(count * 2).fill(-1e6);
@@ -80,11 +83,16 @@ export function createCrowd(painter, sky) {
       .map((thing) => [thing.id, Object.keys(HANDED).indexOf(thing.kind)]));
     for (let n = 0; n < count; n++) {
       const visitor = next.visitor(n);
-      kind[n] = Math.max(0, ANIMALS.indexOf(visitor.animal)) * HATS + (visitor.look % HATS);
+      const { guest } = visitor;
+      /* A regular guest is a model of its own, always in its own colours. */
+      const model = guest ? `guest-${guest}` : visitor.animal;
+      const look = guest ? 0 : visitor.look % HATS;
+      beast[n] = Math.max(0, ANIMALS.indexOf(visitor.animal));
+      kind[n] = guest ? guestKind(guest) : beast[n] * HATS + look;
       umbrella[n] = visitor.umbrella ? 1 : 0;
-      row[n] = paintOf(visitor.animal, visitor.look % HATS, n);
-      who[n] = { model: visitor.animal, paint: row[n] };
-      for (const way of WAYS_OF_SITTING) who[n][way] = seatShape(visitor.animal, visitor.look % HATS, way);
+      row[n] = guest ? 0 : paintOf(visitor.animal, visitor.look % HATS, n);
+      who[n] = { model, paint: row[n] };
+      for (const way of WAYS_OF_SITTING) who[n][way] = seatShape(visitor.animal, look, way);
       let had = 0;
       for (const leg of visitor.legs) {
         if (leg.kind !== 'stall' || !sells.has(leg.at) || had >= 2) continue;
@@ -189,7 +197,7 @@ export function createCrowd(painter, sky) {
           place.y = now.y;
           place.height = now.doing === 'sit' && !moving ? BENCH : now.height ?? 0;
         }
-        if (!riding) place.height += sky?.outdoors((kind[n] / HATS) | 0, n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
+        if (!riding) place.height += sky?.outdoors(beast[n], n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
         const { x, y, height, id } = place;
         if (n === followed) Object.assign(drawn, { there: true, x, y, height, t, bubble: false });
         if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);

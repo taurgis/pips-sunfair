@@ -2,10 +2,14 @@
  * @file The numbers of the visitors' pictures in the painter. Which picture has which name is in looks.js (package V1).
  * What is asked for often, walking and sitting, is looked up once; a posture is asked of looks.js as it comes.
  */
+import { ORDER as GUESTS } from '../../core/wishes/index.js';
 import { ANIMALS } from '../../shared/animals.js';
 import { WALK, inSeat, onFoot, walking } from './looks.js';
 
 export const HATS = 3;
+
+/** The place in `createFrames(…).all` of the guest of this name, after all kinds with all their looks. */
+export const guestKind = (name) => ANIMALS.length * HATS + GUESTS.indexOf(name);
 
 /** The quarter that a `Whereabouts.turn` looks to: +x, +y, -x, -y. */
 export const quarterOf = (turn) => Math.round(turn * 4) & 3;
@@ -49,6 +53,8 @@ export function createFrames(painter) {
     get all() {
       if (!made && painter.has('visitors')) {
         made = ANIMALS.flatMap((animal) => Array.from({ length: HATS }, (_, look) => of(animal, look)));
+        /* Each regular guest is a model of its own, with one look. */
+        made.push(...GUESTS.map((name) => of(/** @type {any} */ (`guest-${name}`), 0)));
       }
       return made;
     },

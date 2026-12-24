@@ -150,6 +150,7 @@ function headOf(animal, pose, look) {
   }
   if (look === 'cap') skull.add(mesh(animal.wear.cap()));
   else if (animal.tuft) skull.add(mesh(animal.tuft()));
+  if (animal.headwear) skull.add(mesh(animal.headwear()));
   skull.add(head(0, animal.top, 0.01));
   const [x, y, z] = animal.neck;
   return pivot([x, y - pose.head.drop, z], [pose.head.nod, pose.head.turn, pose.head.tilt], skull);
@@ -178,6 +179,8 @@ function torso(animal, pose, look) {
 export function figure(animal, pose, look) {
   const f = group(torso(animal, pose, look), legMesh(animal, pose, 0), legMesh(animal, pose, 1));
   if (pose.paws) f.add(holding(animal, pose));
+  // what a guest holds that reaches the ground, such as a walking stick
+  if (pose.stick) f.add(mesh(animal.prop(pose.stick)));
   return f;
 }
 

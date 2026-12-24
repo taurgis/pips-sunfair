@@ -3,7 +3,7 @@
  * that can be followed is followed. Nobody outside `core/day/` knows any of this. The numbers are in rules.js.
  *
  * A rule gives goals, the best first. It only reads: what is there at tick t, and what this visitor knows.
- * The wish of a regular guest goes in front of all of them; who has one comes with a later package.
+ * The wish of a regular guest goes in front of all of them (guests.js).
  */
 import {
   AGAIN, AGAIN_COSTS, BENCH_REACH, CURIOUS, DARE, EVENING_RIDES, FIRST_DAY_PATIENCE, LONG, MIDDLING, PATIENCE, SHORT, SIGHT,
@@ -15,6 +15,7 @@ import { benchGoal, sells, stallGoal } from './serve.js';
 import { firstDay, waitsForFood } from './needs.js';
 import { liking } from './who.js';
 import { trainGoals } from './trains.js';
+import { leftAlone, wished } from './guests.js';
 
 const STALL_NEEDS = [['toilet', 'toilet'], ['hungry', 'food'], ['thirsty', 'drink']];
 
@@ -39,10 +40,10 @@ function needs(sim, v, t, from) {
 }
 
 /** Every ride that is there and can be reached, with the way to it and the wait at it. */
-function rides(sim, t, from) {
+function rides(sim, v, t, from) {
   const list = [];
   for (const run of sim.rides) {
-    if (!visible(run, t)) continue;
+    if (!visible(run, t) || leftAlone(sim, v, t, run)) continue;
     const far = sim.fields(run.goal, t)[from];
     /* The round that is under way counts half, but never so much that an empty line of a long ride is too long. */
     const wait = run.cycle * Math.floor(run.line.count / run.spec.seats) + Math.min(run.cycle >> 1, LONG);
@@ -122,9 +123,10 @@ const standing = (v, t) => {
 export function choose(sim, v, t) {
   const from = v.place ? v.place.cell : standing(v, t);
   if (t >= v.until) return v.came ? [homeGoal(sim, 'home')] : [];
-  const goals = needs(sim, v, t, from);
-  if (waitsForFood(v, sim.input, t)) return goals;
-  const list = rides(sim, t, from);
+  const wanted = needs(sim, v, t, from);
+  if (waitsForFood(v, sim.input, t)) return wanted;
+  const goals = [];
+  const list = rides(sim, v, t, from);
   for (const rule of RULES) {
     for (const { run, why } of rule(v, list, t).slice(0, 2)) {
       const goal = rideGoal(sim, run, why);
@@ -134,6 +136,6 @@ export function choose(sim, v, t) {
     // A train comes after what they have in mind, and before any other ride.
     if (rule === booked) goals.push(...trainGoals(sim, v, t, from));
   }
-  if (!goals.length && v.came && v.sat !== t) goals.push(...benches(sim, v, t, from));
-  return goals;
+  if (!goals.length && !wanted.length && v.came && v.sat !== t) goals.push(...benches(sim, v, t, from));
+  return wished(sim, v, t, from, wanted, goals);
 }

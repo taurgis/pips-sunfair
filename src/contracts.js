@@ -241,7 +241,8 @@
  *   paths: [Tile, Tick, Tick][], guests: string[], deeds: { kind: string, x: number, y: number, at: Tick }[],
  *   trains?: Train[],
  * }} DayInput
- * `guests`: the regular guests who come today. `deeds`: when a giant does its trick. Later also something that happens at a place and a tick, such as a parade.
+ * `guests`: the regular guests who come today, each with its wish of today: `rabbit-0` (core/wishes/).
+ * `deeds`: when a giant does its trick. Later also something that happens at a place and a tick, such as a parade.
  */
 
 /**
@@ -249,7 +250,7 @@
  * `platform`: at a stop of a train, from the path to the seat or back. `train`: sits in it. `sweep`: a friend with the
  * broom clears up paper; it is only what `Whereabouts.doing` says in the middle of a walk. Later ideas add their own.
  */
-/** `bin` and `wave` are Pip's alone. */
+/** `bin` is Pip's alone, and `wave` his and that of a regular guest at the gate. */
 /** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'|'platform'|'train'|'sweep'} LegKind */
 /** The one reason for a walk. It is the picture above somebody's head, so it is always true. */
 /** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'train'|'home'} Why */

@@ -19,6 +19,10 @@ export const WALK = Object.freeze({
   penguin: Object.freeze({ stride: 0.28, frames: 10 }),
   mouse: Object.freeze({ stride: 0.24, frames: 8 }),
   mole: Object.freeze({ stride: 0.34, frames: 12 }),
+  // the three regular guests, each a model of its own (core/wishes)
+  'guest-rabbit': Object.freeze({ stride: 0.36, frames: 12 }),
+  'guest-mouse': Object.freeze({ stride: 0.2, frames: 8 }),
+  'guest-mole': Object.freeze({ stride: 0.22, frames: 12 }),
 });
 
 /**
@@ -136,6 +140,8 @@ export const onBench = (animal, look, turn) => inSeat(animal, look, 'sit', 0.25 
 export function pictureAt(animal, look, where, t, n, { moving, calm = false }) {
   if (moving) return walking(animal, look, where.turn, where.far);
   if (where.doing === 'sit') return onBench(animal, look, where.turn);
+  /* Only a regular guest waves, at the gate; its models have the two pictures for it. */
+  if (where.doing === 'wave') return `${look}.wave.${calm ? 0 : Math.floor(t / 1.5) % 2}`;
   const name = postureOf(where);
   // not everybody at the same moment
   const step = calm ? 0 : Math.floor(t / POSTURES[name].ticks + n * 0.37);

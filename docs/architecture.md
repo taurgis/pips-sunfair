@@ -39,7 +39,7 @@ flowchart LR
 | `core/day/index.js` | `planDay(input)` → a maker with `step()`, `end()` and `result()` → `DayPlan`; `pack`, `unpack` |
 | `core/coaster/index.js` | `trackOf(line, park, high?)` → `Tracked`: the whole numbers to save, the station and the `Track`; `trackSteps(line, site, high?)`, the same in small steps; `readTrack(points)` → `Track`; `trainAt(track, k)`, `supportsOf(track, ground)` |
 | `core/train/index.js` | `readTrain(train, paths)` → where the rails lie, the stops and the crossings; `timetable(rails, from, to)` → `TrainDay`; `trainAt(rails, day, t, out)`; `passes(rails, day, crossing)`; `tilesOf(train)`; three `SAMPLES`; from a line to a `Train` in small steps (`Park.trying`) |
-| `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)` |
+| `core/wishes/index.js` | `GUESTS`; `wishDone(guest, wish, plan)`; `guestIn(plan, name)`; `arrive.js`: `guestsToday(state, lastPlan)` |
 | `worker/index.js` | `createDayMaker()` → `DayMaker`: in a worker, or in small steps on the page |
 | `render/gl/index.js` | `createPainter(canvas)` → `Painter` |
 | `render/sky/index.js` | `lightAt(t, kind, weather?)` → `Light`; `createSky(painter)` → the clouds, umbrellas, splashes, fireworks and rainbow of a frame; `showerOf`, `weatherAt`, `lampPaint`, `lampGlow`, `lampStep`, `burstsBetween` |

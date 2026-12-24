@@ -23,7 +23,7 @@ export function createReader(data) {
     let code = -1;
     for (let s = legs[row + 11]; s < legs[row + 11] + legs[row + 12] && steps[s * 2] <= t; s++) code = steps[s * 2 + 1];
     if (code === -1) return;
-    out.doing = code === -2 ? 'sweep' : 'look';
+    out.doing = code === -2 ? 'sweep' : code === -3 ? 'play' : 'look';
     const mid = middles.get(code);
     if (mid) out.turn = turnOf(mid[0] - out.x, mid[1] - out.y);
   }

@@ -176,7 +176,8 @@ const vacate = (run, spot, t) => {
   if (run.gone && run.seats.every((seat) => !seat.holder)) run.clearAt = run.outAt;
 };
 
-export function benchGoal(sim, run, seat) {
+/** `stay(v, t)`: for who means to sit longer, asked each time they would get up. */
+export function benchGoal(sim, run, seat, stay) {
   const spot = run.seats[seat];
   return {
     run,
@@ -197,7 +198,12 @@ export function benchGoal(sim, run, seat) {
       v.place = null;
       const up = run.gone ? t + way.length : t + SIT;
       leg.to = up;
-      sim.push(up, ARRIVALS, v.n, (now) => {
+      sim.push(up, ARRIVALS, v.n, function rise(now) {
+        if (!run.gone && now < T && (stay?.(v, now) || (v.guest && sim.keeps(v, run, now)))) {
+          leg.to = now + SIT;
+          sim.push(leg.to, ARRIVALS, v.n, rise);
+          return;
+        }
         v.sat = now;
         v.place = {
           cell: spot.cell,

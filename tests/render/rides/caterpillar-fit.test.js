@@ -15,7 +15,8 @@ const models = await loadModels();
 /** Every visitor that can sit, in every look, as points from the place where it sits. */
 const seated = [...models.values()]
   .filter((m) => m.set === 'visitors' && m.shapes?.['0.sit'])
-  .flatMap((m) => [0, 1, 2].map((look) => ({ name: `${m.name} ${look}`, points: takeApart(m.shapes[`${look}.sit`]()).position })));
+  .flatMap((m) => [0, 1, 2].filter((look) => m.shapes[`${look}.sit`]) // a regular guest has one look
+    .map((look) => ({ name: `${m.name} ${look}`, points: takeApart(m.shapes[`${look}.sit`]()).position })));
 /** Those that keep to the room that src/shared/seats.js gives each of two side by side. */
 const narrow = seated.filter(({ points }) => points.every((v, i) => i % 3 || Math.abs(v) <= BESIDE / 2));
 

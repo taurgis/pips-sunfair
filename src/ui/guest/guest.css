@@ -1,0 +1,16 @@
+/* The thought over a regular guest: a picture in a round cloud, with two small bubbles down to its head. */
+.play .guest-thought {
+  position: absolute; top: 0; left: 0; width: 56px; height: 56px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: var(--edge); border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%; box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.play .guest-thought[hidden] { display: none; }
+.guest-thought .play-picture { width: 42px; height: 42px; }
+.guest-thought::before, .guest-thought::after {
+  content: ""; position: absolute; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
+}
+.guest-thought::before { width: 9px; height: 9px; left: 17px; top: 55px; }
+.guest-thought::after { width: 4px; height: 4px; left: 23px; top: 68px; }
+/* Come true: a tick in its corner, and a sun-yellow ground. */
+.play .guest-thought--came { background: #ffedb8; }
+.guest-tick { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; }

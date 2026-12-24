@@ -27,7 +27,7 @@ const lean = (t) => (t < 400 ? [-1, 1] : t > 800 ? [1, -1] : [-0.5, -0.5]);
  * The wild trees, each with the tick at which something is put where it stands. They are taken where they grow:
  * the picture moves some aside for what is beside them, also for what is only put down later in the day.
  */
-function treesOf(input, world) {
+export function treesOf(input, world) {
   const covered = new Map();
   const cover = (tile, at) => covered.set(tile, Math.min(at, covered.get(tile) ?? Infinity));
   for (const ride of input.rides) {

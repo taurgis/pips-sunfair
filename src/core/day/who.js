@@ -1,5 +1,6 @@
 /** @file Who comes, and when, and what each of them is like. Nothing here looks at what happens in the day. */
 import { ANIMALS } from '../../shared/animals.js';
+import { GUESTS } from '../wishes/index.js';
 import { EARLY, MOST, PER_RIDE, T } from './constants.js';
 import { PAGES } from './rules.js';
 import { rnd } from './rnd.js';
@@ -52,11 +53,11 @@ export const liking = (person, ride) => rnd(person.n, ride.id, 17) * 70 - Math.a
 
 /**
  * The rides somebody has in mind, of those that are there when they come in.
- * @param {{ id: number, wild: number }[]} rides
+ * @param {{ id: number, wild: number, ride: { kind: string } }[]} rides
  */
 export function booklet(person, rides) {
   return rides
-    .map((r) => ({ id: r.id, like: liking(person, r) }))
+    .map((r) => ({ id: r.id, like: liking(person, r) + (person.guest && GUESTS[person.guest].likes.includes(r.ride.kind) ? 100 : 0) }))
     .sort((a, b) => b.like - a.like || a.id - b.id)
     .slice(0, PAGES)
     .map((p) => p.id);

@@ -127,7 +127,7 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 **Photos.** The camera button puts the moment in Pip's album; while somebody is followed the photo is of them, without the arrow. A photo leads back to that moment, also to the park as it was then. There that day goes by again, the park can only be looked at, and one large button leads home to today, which is as it was left. No empty places, no list to complete. At most 30 for each island.
 
-**Regular guests** come back again and again; a child knows them by something small. Each has three wishes, one after the other, about a place and a moment. So they fit only in a game where the sun can be turned. A wish stays as long as the child likes, there is no list, and one that comes true gives a photo and now and then a new colour. The day is known, so a program can check each wish.
+**Regular guests** come back again and again; a child knows them by something small. Each has three wishes, one after the other, about a place and a moment. So they fit only in a game where the sun can be turned. A wish stays as long as the child likes, there is no list, and one that comes true gives a photo (and now and then a new colour, once there is painting: not in version 1). The day is known, so a program can check each wish.
 
 | Guest (version 1) | First wish | Second | Third |
 | --- | --- | --- | --- |

@@ -110,7 +110,7 @@ export function createGame({
   const along = createAlongRide(desk);
   const past = createPast(desk, { dayMaker, follow, dressing });
   const photos = createPhotos(desk, { follow, past });
-  const guests = createGuests(desk);
+  const guests = createGuests(desk, follow, photos);
   const noises = createNoises(desk);
   const air = createDayAir(desk);
   const balloons = createHanging(desk, {
@@ -151,7 +151,7 @@ export function createGame({
     }, report);
   };
 
-  desk.ui = coach.dress(screens.createPlayUi(root, {
+  desk.ui = guests.dress(coach.dress(screens.createPlayUi(root, {
     onSun: (at, phase) => desk.sun.drag(at, phase),
     onRun: (on) => desk.sun.run(on),
     onBalloon: (balloon) => {
@@ -181,7 +181,7 @@ export function createGame({
     onRead: (line) => onReadAsked(t(line.key, line.vars)),
     onHome,
     onSettings,
-  }));
+  })));
   desk.ui.root.hidden = true;
   const mark = createPipMark(desk);
   desk.album = screens.createAlbum(root, {
@@ -340,6 +340,7 @@ export function createGame({
       desk.sun.step(dt);
       visit.step(dt);
       follow.step(dt);
+      guests.step(dt);
       evening.step(dt);
       camera.step(dt);
       noises.step();

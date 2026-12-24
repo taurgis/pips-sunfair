@@ -41,6 +41,7 @@ export function readPlan(data) {
   const late = new Map(data.late);
   const trains = new Map(data.trains);
   const whole = /** @type {[number, number]} */ ([0, T]);
+  const guests = new Map(data.guests);
   return {
     packed: data,
     stands: (id) => stands.get(id) ?? whole,
@@ -54,6 +55,7 @@ export function readPlan(data) {
       const row = n * BODY;
       return /** @type {any} */ ({
         n, ...body(data, n), look: table[row + 1], party: table[row + 2], umbrella: table[row + 3] === 1, missed: missed(n), book: data.books[n],
+        ...(guests.has(n) ? { guest: guests.get(n) } : {}),
       });
     },
     where: (n, t, out) => (n >= 0 && n < count ? where(n, t, out) : null),

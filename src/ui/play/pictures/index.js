@@ -9,12 +9,13 @@ import needs from './needs.js';
 import rides from './rides.js';
 import screen from './screen.js';
 import things from './things.js';
+import wishes from './wishes.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** A need is `need-<need>`: the toilet one has to go to is not the toilet that is put down. The other names do not clash. */
 export const PICTURES = Object.freeze({
-  ...screen, ...things, ...green, ...rides, ...themes, ...follow,
+  ...screen, ...things, ...green, ...rides, ...themes, ...follow, ...wishes,
   ...Object.fromEntries(Object.entries(needs).map(([need, drawing]) => [`need-${need}`, drawing])),
 });
 

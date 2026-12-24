@@ -21,26 +21,41 @@ const OFF = 4;
 
 /**
  * From quarter c at tick t to the goal of `field`. With a `stop` somebody stands for `ticks` on the way: at the
- * goal of `stop.field`, or at once. `code`: what they do there (the steps of a walk, see the contract).
+ * goal of `stop.field`, or at once. `code`: what they do there (the steps of a walk, see the contract). A list of
+ * stops is one after the other.
  */
 function route(walker, n, c, t, field, long, stop) {
   if (!stop) {
     const way = walker.straight(n, c, t, field, long);
     return way && { way, steps: null };
   }
-  const first = stop.field ? walker.straight(n, c, t, stop.field, long) : Uint16Array.of(c);
-  if (!first) return null;
-  const at = first[first.length - 1];
-  const from = t + first.length - 1;
-  if (!walker.sides.mayStand(at, from, from + stop.ticks)) return null;
-  for (let i = 1; i <= stop.ticks; i++) if (!walker.free(at, from + i, long)) return null;
-  const rest = walker.straight(n, at, from + stop.ticks, field, long);
+  const parts = [];
+  const steps = [];
+  let at = c;
+  let from = t;
+  for (const one of Array.isArray(stop) ? stop : [stop]) {
+    const first = one.field ? walker.straight(n, at, from, one.field, long) : Uint16Array.of(at);
+    if (!first) return null;
+    at = first[first.length - 1];
+    from += first.length - 1;
+    if (!walker.sides.mayStand(at, from, from + one.ticks)) return null;
+    for (let i = 1; i <= one.ticks; i++) if (!walker.free(at, from + i, long)) return null;
+    parts.push({ first, ticks: one.ticks });
+    steps.push([from, one.code], [from + one.ticks, -1]);
+    from += one.ticks;
+  }
+  const rest = walker.straight(n, at, from, field, long);
   if (!rest) return null;
-  const way = new Uint16Array(first.length + stop.ticks + rest.length - 1);
-  way.set(first);
-  way.fill(at, first.length, first.length + stop.ticks);
-  way.set(rest.subarray(1), first.length + stop.ticks);
-  return { way, steps: [[from, stop.code], [from + stop.ticks, -1]] };
+  const way = new Uint16Array(from - t + rest.length);
+  let done = 0;
+  for (const { first, ticks } of parts) {
+    way.set(first, done);
+    done += first.length - 1;
+    way.fill(first[first.length - 1], done + 1, done + ticks + 1);
+    done += ticks;
+  }
+  way.set(rest, done);
+  return { way, steps };
 }
 
 /** Writes down that somebody stands a while on quarter c, or takes that back. */

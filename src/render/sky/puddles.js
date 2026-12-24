@@ -1,13 +1,10 @@
 /**
  * @file Where the water stands. The same places as the land draws (the bytes of render/land/ground.js, and the
- * edge of a puddle in the shader of render/gl/); a test holds the two together.
+ * edge of a puddle in the shader of render/gl/); a test holds the two together. Which tiles: core/wishes/puddles.js.
  */
-import { rnd } from '../../core/world/noise.js';
+import { puddleTile } from '../../core/wishes/puddles.js';
 
-const low = (x, y) => rnd(x + 3, y + 3, 21) < 0.2;
-
-/** May a puddle grow on this tile, when it is path or yard? */
-export const puddleTile = (x, y) => low(x, y) && !low(x - 1, y) && !low(x, y - 1) && !low(x - 1, y - 1) && !low(x + 1, y - 1);
+export { puddleTile };
 
 const fade = (d) => (d >= 1 ? 0 : 1 - d * d * (3 - 2 * d));
 
