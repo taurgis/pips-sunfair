@@ -1,9 +1,9 @@
 /**
  * @file What a visitor carries, drawn beside them: an ice cream, a paper cone of chips, a cup with a straw, a crumpled
- * paper, a balloon (the old umbrellas until the weather has its own). A friend holds the first three out over the counter (render/crowd/friends.js). Each
+ * paper, a balloon. A friend holds the first three out over the counter (render/crowd/friends.js). Each
  * has its own outline, so that it is told apart without colour.
  */
-import { ball, box, cone, cyl, donut, mesh, nub, rod, striped } from '../../kit/index.js';
+import { ball, box, cone, cyl, donut, mesh, nub, rod } from '../../kit/index.js';
 
 const big = (c, r, colour, extra = {}) => ball(c, r, colour, { seg: [18, 12], ...extra });
 
@@ -25,8 +25,6 @@ const cup = () => mesh([
   rod([[0, 0.17, 0], [0.012, 0.25, 0], [0.048, 0.268, 0]], 0.012, '#ff5a4a', 6),
 ]);
 const litterPaper = () => mesh([nub([0, 0.06, 0], [0.09, 0.065, 0.08], '#ffffff'), nub([0.05, 0.08, 0.03], [0.05, 0.05, 0.05], '#e3ecf2')]);
-// The two umbrellas are as they were: the weather has its own (art/models/things/umbrella.js).
-const brolly = (a, b) => mesh([...striped(0.3, 0.17, 0.82, a, b, 8), cyl(0.012, 0.012, 0.5, '#8a5a34', [0, 0.6, 0], 5)]);
 const balloon = (colour) => mesh([
   big([0, 0.7, 0], [0.15, 0.19, 0.15], colour),
   nub([0, 0.505, 0], [0.026, 0.022, 0.026], colour),
@@ -38,8 +36,6 @@ const frames = {
   chips,
   cup,
   paper: litterPaper,
-  brolr: () => brolly('#ff5a4a', '#ffffff'),
-  brolb: () => brolly('#2f9de0', '#ffe08a'),
   balloonr: () => balloon('#ff5a4a'),
   balloonb: () => balloon('#2f9de0'),
 };
