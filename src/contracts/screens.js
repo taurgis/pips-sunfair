@@ -178,7 +178,7 @@
 /**
  * @typedef {{
  *   park: string, yesterday: string|null, free: string|null, album: Snapshot[], help: Record<string, number>,
- *   guests: Record<string, number>, face: number,
+ *   guests: Record<string, number>, face: number, sun?: Tick, freeSun?: Tick,
  * }} IslandSave
  */
 
