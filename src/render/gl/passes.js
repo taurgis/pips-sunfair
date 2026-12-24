@@ -291,7 +291,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       full();
     }
 
-    stats.calls += live.prepare(out);
+    stats.calls += live.prepare(out, sx, sz);
     binder.forget();
     gl.disable(gl.BLEND);
     shadows();

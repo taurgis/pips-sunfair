@@ -9,14 +9,13 @@ import { createBinder, createTarget, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
 import { createLiveBuffers } from './live-buffers.js';
 import { packCells } from './live-cells.js';
+import { BALL, createCull } from './live-cull.js';
 import { createLiveList, findShapes, PARTS, standIn } from './live-list.js';
 import { codePixels, poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
 
-/** A tile, seen in any direction: so many large pixels. */
-const PER_TILE = 32 * Math.SQRT2;
 /** Parts smaller than this, in tiles, stand on whole pixels. */
 const SMALL = 1;
 /** How far the depth must jump for a line inside, in steps of the depth byte, for each size; none at the smallest. */
@@ -37,6 +36,7 @@ export function createLive({ gl, programs, source }) {
   const shapes = createShapes(gl, source);
   const binder = createBinder(gl);
   const list = createLiveList();
+  const cull = createCull();
   const { rides, parts } = list;
   /** The matrix of every part that was given, and then the poses of those that are drawn. */
   let poses = new Float32Array(POSE_WIDTH * 4 * 2);
@@ -95,7 +95,7 @@ export function createLive({ gl, programs, source }) {
       const z = poses[at + 8] * a + poses[at + 9] * b + poses[at + 10] * c + poses[at + 11];
       const sx = (x - z) * 32 * scale;
       const sy = ((x + z) * 16 - h * HEIGHT_PX) * scale;
-      const r = part.shape.radius * PER_TILE * scale;
+      const r = part.shape.radius * BALL * scale;
       box[0] = Math.min(box[0], sx - r);
       box[1] = Math.min(box[1], sy - r);
       box[2] = Math.max(box[2], sx + r);
@@ -200,10 +200,12 @@ export function createLive({ gl, programs, source }) {
         // Each size of picture has its size of shape (tools/bake/shapes.mjs). A shadow needs only the coarsest.
         const cast = standIn(part), seen = level === 2 ? cast : part.shape;
         const size = seen && shapes.size(seen, level);
-        if (size) blocks = room(blocks, (block + size.blocks) * 3);
-        if (size) block = instance(blocks, block, size, pose);
+        const sent = size && cull.seen(poses, (ride.from + i) * POSE * 4, seen, cell.originX, cell.originY);
+        if (sent) blocks = room(blocks, (block + size.blocks) * 3);
+        if (sent) block = instance(blocks, block, size, pose);
         if (!cast || ride.how & HOW.noShadow) continue;
         const flatSize = shapes.size(cast, 2);
+        if (!cull.casts(poses, (ride.from + i) * POSE * 4, cast, cell.originX, cell.originY)) continue;
         flat = room(flat, (shadow + flatSize.blocks) * 3);
         shadow = instance(flat, shadow, flatSize, pose);
       }
@@ -248,9 +250,10 @@ export function createLive({ gl, programs, source }) {
   /**
    * Draws the small picture for the camera of this frame. Leaves the framebuffer, the viewport and the depth test changed.
    * @param {{ scale: number, level: number, left: number, top: number, width: number, height: number }} out
+   * @param {number} [fallX] where shadows fall, as `shadows` takes it @param {number} [fallY]
    * @returns {number} how many drawings that took
    */
-  function prepare(out) {
+  function prepare(out, fallX = 0, fallY = 0) {
     drawn.quad = 0;
     drawn.shadow = 0;
     made.glow.rows.clear();
@@ -258,6 +261,7 @@ export function createLive({ gl, programs, source }) {
     const { width, height } = arrange(out);
     made.glow.send();
     if (!placed.length) return 0;
+    cull.frame(out, fallX, fallY);
     const filled = fill(out.scale, out.level);
     sized(width, height);
     sendPoses(filled.pose);
