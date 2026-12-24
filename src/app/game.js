@@ -283,8 +283,7 @@ export function createGame({
     desk.park = park;
     desk.plan = null;
     shownSun.plan = undefined;
-    past.end({ leaving: true });
-    evening.hide();
+    past.end({ leaving: true }); evening.hide();
     follow.follow(null);
     help.reset();
     coach.reset();
@@ -346,8 +345,7 @@ export function createGame({
     stow,
     close() {
       if (!isOpen) return;
-      stow();
-      past.end({ leaving: true });
+      stow(); past.end({ leaving: true });
       isOpen = false;
       asked += 1;
       desk.sun.restart();

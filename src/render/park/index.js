@@ -9,7 +9,6 @@ import { createCrowd } from '../crowd/index.js';
 import { tickOf } from '../../shared/clock.js';
 import { createGiants } from '../giants/index.js';
 import { createLand } from '../land/index.js';
-import { inLot } from '../land/scenery.js';
 import { createPip } from '../pip/index.js';
 import { createSky, lightAt } from '../sky/index.js';
 import { createTrack } from '../track/index.js';
@@ -166,7 +165,9 @@ export function createParkView(painter, { sound } = {}) {
     const front = at && { x: Math.floor(at[0]), y: Math.floor(at[1]), w: ROOM, h: ROOM };
     let changed = false;
     for (const item of canopies) {
-      const how = inLot(front, item.x, item.y) ? item.how | GHOST : item.how & ~GHOST;
+      // An item stands in the middle of its tile, so whole tiles of difference say whether it is in the lot.
+      const inFront = front !== null && item.x > front.x && item.x < front.x + ROOM && item.y > front.y && item.y < front.y + ROOM;
+      const how = inFront ? item.how | GHOST : item.how & ~GHOST;
       changed ||= how !== item.how;
       item.how = how;
     }
