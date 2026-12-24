@@ -25,12 +25,15 @@ export default {
     theme: 'Zullen we het park versieren?',
     pause: 'Hier waren we aan het bouwen.',
     dream: 'Daar droomde hij van!',
+    train: 'Teken waar de trein mag rijden.',
+    toot: 'Tuut! Daar gaat hij.',
     refuse: {
       'no-room': 'Daar is geen plek.',
       clouds: 'Daar liggen nog wolken.',
       sea: 'Dat is zee!',
       'no-friend': 'Er is geen vriend meer vrij. Verhuis er een?',
       'cart-empty': 'Morgen komt er een nieuwe wagen.',
+      'train-room': 'Hier kan de trein niet door. Teken er eens omheen.',
     },
   },
   en: {
@@ -58,12 +61,15 @@ export default {
     theme: 'Shall we dress up the park?',
     pause: 'This is where we were building.',
     dream: 'That was its dream!',
+    train: 'Draw where the train may go.',
+    toot: 'Toot! Off it goes.',
     refuse: {
       'no-room': 'No room there.',
       clouds: 'There are still clouds there.',
       sea: 'That’s the sea!',
       'no-friend': 'No friend is free. Move one?',
       'cart-empty': 'A new cart comes tomorrow.',
+      'train-room': 'The train can’t get through here. Try drawing around it.',
     },
   },
 };

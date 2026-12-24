@@ -5,6 +5,7 @@ import { needsOn } from '../../src/core/day/needs.js';
 import { buttonsOn, itemsOn, NEEDS_FROM } from '../../src/shared/first-days.js';
 import { DAY_TICKS } from '../../src/shared/clock.js';
 import { openGame, settle } from './fake-game.js';
+import { newState, packPark } from '../../src/core/park/index.js';
 
 /** A steady row of numbers, so that every run builds the same parks. */
 const numbers = (seed) => {
@@ -240,4 +241,38 @@ test('in calm motion the view cuts to the animal, in one frame', async () => {
   kid.park.game.update(0.1);
   kid.park.game.draw(0);
   assert.equal(zoom(), close, 'no step on the way');
+});
+
+test('on the eighth day Pip asks for a round for the little train, says what helps and toots when it runs', async () => {
+  const park = openGame();
+  const said = [];
+  const run = async (seconds) => {
+    for (let i = 0; i < seconds * 2; i++) park.game.update(0.5);
+    await settle();
+    for (const [name, line] of park.calls.ui) if (name === 'say' && line) said.push(line.key);
+    park.calls.ui.length = 0;
+  };
+  park.state.island(0, { park: packPark({ ...newState('home'), day: 8 }) });
+  await park.open(0);
+  await run(10);
+  
+  assert.ok(said.includes('coach.train'), said.join());
+
+  park.hooks.ui.onTab('track');
+  park.hooks.ui.onItem('train');
+  const draw = async (middle, rx, ry) => {
+    // The painter of the fake game takes tiles for pixels.
+    const points = Array.from({ length: 25 }, (_, i) => [middle[0] + Math.sin((i / 24) * 2 * Math.PI) * rx, middle[1] - Math.cos((i / 24) * 2 * Math.PI) * ry]);
+    park.hooks.fingers.onLine(points, false);
+    park.hooks.fingers.onLine(points, true);
+    // What a line would give is worked out a little in each picture.
+    for (let i = 0; i < 400; i++) park.browser.frame();
+    await run(3);
+  };
+  await draw([2, 2], 6, 5);
+  assert.ok(said.includes('coach.refuse.train-room'), said.join());
+  await draw([32, 45], 6, 5);
+  await run(8);
+  assert.equal(said.filter((key) => key === 'coach.toot').length, 1, said.join());
+  assert.equal(park.state.save.islands[0].help.train, 9);
 });

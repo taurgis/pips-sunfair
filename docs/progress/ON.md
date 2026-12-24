@@ -2,7 +2,7 @@
 
 Status: done.
 
-Built: days 1 to 7 as [onboarding.md](../onboarding.md) has them. `src/shared/first-days.js` says what belongs to which day. Pip's hand,
+Built: days 1 to 7 and the train's day 8 as [onboarding.md](../onboarding.md) has them. `src/shared/first-days.js` says what belongs to which day. Pip's hand,
 his lines in Dutch and English, the one balloon of day one, the buttons that come on their day, and the evening and next morning are in
 `src/app/coach*.js`, `src/app/evening.js` and `src/ui/play/coach*`.
 
@@ -23,6 +23,10 @@ his lines in Dutch and English, the one balloon of day one, the buttons that com
 - On day one the sun runs on by itself three seconds after a drag. A child may not know the button yet.
 - Green and the camera come on day one once a food stall stands, or from 14:00. Paths come on day 2, which onboarding.md does not name.
 - The strip of rides is open at the first start.
+- While nothing is asked yet, the view goes once to the first who ride, when all three rides stand.
+- The balloon takes a hungry rabbit that stands free rather than one in a line, so that the ring holds only that one.
+- Day 8: the hand points at the rails, then at the train, then draws a round. The round is one that the park says it can lay,
+  with its rails near the line, all of it free of cloud and in sight. Water or rides in the way get the train's own line.
 
 ## Lessons
 
@@ -33,13 +37,14 @@ his lines in Dutch and English, the one balloon of day one, the buttons that com
 - No child, no real phone and no real iPad. WebKit was not run.
 - Nothing was heard: the read-aloud voice and the sounds.
 - Days 2 to 7 by tests of what comes when, not walked through by eye. The line for the themes on day 7 was not seen.
-- The wait for the first balloon is about three minutes after the third ride. Whether a child waits that long is for the
-  child test.
+- In 50 parks the first balloon hangs a median 23 seconds after the third ride, at worst 54 seconds.
+- After the stall is put down, the rabbit first finishes what it had set out to do: a median two minutes pass before it eats.
+  Asked of DY.
+- Day 8 was walked through once at 1024x768 with a finger along the hand's round, not on a phone.
 
 ## Needed elsewhere
 
-- **The train's day 8** (the two lines and the hand that draws a round, onboarding.md sections 3 and 4) is not built: package ON ends
-  at day 7. It needs a lesson in `src/app/coach-lessons.js` and words in `src/ui/play/coach-words.js`. For TN2 or D2.
+- **DY:** on day one a hungry one should go to a stall that has just appeared as its very next thing.
 - **U1:** `say.js` could take a picture with a line, so that the coach need not paint it back after the bubble is drawn anew.
 - **D1:** `tests/e2e/first-day.e2e.mjs` moves to you with `tests/e2e/`. It steps the clock by hand and draws nothing.
 

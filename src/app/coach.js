@@ -4,7 +4,6 @@
  *
  * What a child has learnt is kept for each island in `help`: 9 means done, and it is never shown again.
  */
-import { RIDES } from '../shared/catalog/index.js';
 import { isEvening } from '../shared/clock.js';
 import { buttonsOn, itemsOn, newThingsOn } from '../shared/first-days.js';
 import { isCalm } from '../ui/base/calm.js';
@@ -13,6 +12,7 @@ import { createHand } from '../ui/play/coach-hand.js';
 import { bubbleArt, coachLine } from '../ui/play/coach.js';
 import { createGestures } from './coach-gestures.js';
 import { createLessons, foodStands, rides } from './coach-lessons.js';
+import { createNotes } from './coach-notice.js';
 import { createStory } from './coach-story.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -45,6 +45,8 @@ export function createCoach(desk) {
   let idle = 0;
   let day = 0;
   let tab = null;
+  /** What the next line among the rails draws. */
+  let rail = 'coaster';
   /** @type {Set<string>} */
   let said = new Set();
   /** @type {Set<string>} */
@@ -56,8 +58,6 @@ export function createCoach(desk) {
   let lesson = null;
   let lessonKey = '';
   let lit = '';
-  let open = 0;
-  let count = 0;
   let ran = false;
   /** The sun was dragged and has not gone on since. */
   let dragged = false;
@@ -117,9 +117,10 @@ export function createCoach(desk) {
     walking: () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width),
   });
   const lessons = createLessons(desk, {
-    learnt, gestures, first: story.first, root, tab: () => tab, idle: () => idle, tapped: () => story.tapped,
+    learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, idle: () => idle, tapped: () => story.tapped,
     busy: () => story.running, started: (id) => offered.has(id),
   });
+  const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
 
   /** What was said in the park that is on the screen. */
   function recall() {
@@ -147,43 +148,7 @@ export function createCoach(desk) {
     forget();
     recall();
     day = desk.park.state.day;
-    count = rides(desk).length;
-    morning();
-  }
-
-  function morning() {
-    const { state } = desk.park;
-    if (state.open.length > open && open) tell('wake');
-    open = state.open.length;
-    const gift = state.known.find((kind) => RIDES[kind]?.once && !rides(desk).some((ride) => ride.kind === kind));
-    if (gift && !learnt('gift')) tell('gift', { still: () => !learnt('gift') });
-  }
-
-  /** What the child has just done, whatever the hand was showing. */
-  function notice() {
-    const { state } = desk.park;
-    const now = rides(desk);
-    if (now.length > count && day === 1) {
-      if (count === 0) tell('coming', { still: () => rides(desk).length > 0 });
-      if (now.length >= 3 && state.cart === 0) {
-        tell('all');
-        if (tab === 'rides') desk.building.tab(null);
-      }
-    }
-    count = now.length;
-    if (desk.sun.dragging || dragged) mark('sun');
-    if (now.some((ride) => ride.kind === 'coaster')) mark('track');
-    if (now.some((ride) => RIDES[ride.kind]?.once)) mark('gift');
-    const kind = state.kind === 'warm' ? 'tree' : 'parasol';
-    if (state.kind !== 'plain' && state.things.some((thing) => thing.kind === kind && thing.since === state.day)) mark(state.kind);
-    if (state.open.length > open) {
-      tell('wake');
-      open = state.open.length;
-    }
-    if (desk.plan?.input.guests?.length && !learnt('guest')) {
-      tell('guest');
-      mark('guest');
-    }
+    notes.morning();
   }
 
   /** The sun runs by itself once there is something to see, and after the stall stands. */
@@ -283,7 +248,8 @@ export function createCoach(desk) {
       if (ONCE.has(event) && said.has(event)) return;
       queue.length = 0;
       if (event !== 'refused') hand.hide();
-      speak(event, why);
+      // Water or a wall of rides in the way of the little train: what helps is a round.
+      speak(event, why === 'no-room' && tab === 'track' && rail === 'train' ? 'train-room' : why);
     },
     /** @param {number} dt seconds */
     step(dt) {
@@ -298,7 +264,8 @@ export function createCoach(desk) {
       hand.step(dt);
       glad.step(dt);
       if (desk.park.state.day !== day) newDay();
-      notice();
+      if (desk.sun.dragging || dragged) mark('sun');
+      notes.step(day);
       if (isEvening(desk.t)) {
         hand.hide();
         story.rest();
@@ -328,6 +295,7 @@ export function createCoach(desk) {
       const island = () => (desk.island?.free ? 'free' : 'home');
       ui.strip = (next, items, chosen) => {
         tab = next;
+        if (next === 'track') rail = chosen;
         strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen);
       };
       ui.buttons = (shown) => {
@@ -350,11 +318,11 @@ export function createCoach(desk) {
       // The free island knows everything from the start: Pip shows nothing there.
       active = !desk.island.free;
       day = desk.park.state.day;
-      open = desk.park.state.open.length;
-      count = rides(desk).length;
+      notes.look();
+      const count = rides(desk).length;
       early = day === 1 && !learnt('stall');
       if (quiet) return;
-      if (active && count) morning();
+      if (active && count) notes.morning();
       if (!active) hush();
       else if (day === 1 && !count) {
         desk.building.tab('rides');
@@ -368,7 +336,7 @@ export function createCoach(desk) {
       active = false;
       tab = null;
       day = 0;
-      open = 0;
+      notes.forget();
       lit = '';
       forget();
     },

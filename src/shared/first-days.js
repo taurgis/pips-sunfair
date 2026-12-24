@@ -8,7 +8,7 @@
 /** The day from which somebody can miss this. `core/day/needs.js` keeps the same list, and a test holds them together. */
 export const NEEDS_FROM = Object.freeze({ hungry: 1, thirsty: 3, paper: 4, hot: 5, wet: 5, toilet: 6, waiting: 7 });
 /** The day on which a thing comes into the strip. What is not named is there from the first day. */
-const THINGS_FROM = Object.freeze({ chips: 2, drinks: 3, bin: 4, parasol: 5, shelter: 5, toilet: 6 });
+const THINGS_FROM = Object.freeze({ chips: 2, drinks: 3, bin: 4, parasol: 5, shelter: 5, toilet: 6, train: 8 });
 /** The day on which a button comes. Green and the camera also wait, on the first day, for the first stall or the afternoon. */
 const BUTTONS_FROM = Object.freeze({ 'tab-path': 2, 'tab-track': 2, along: 2, feast: 7 });
 /** On this evening the letters for tomorrow come first. */

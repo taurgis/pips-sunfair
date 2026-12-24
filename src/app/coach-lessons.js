@@ -5,6 +5,7 @@
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { AFTERNOON } from '../shared/first-days.js';
 import { isEvening } from '../shared/clock.js';
+import { trainsCome } from '../core/park/index.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** `phase`: which step of the lesson, so that the hand shows each step once. */
@@ -30,7 +31,7 @@ export const foodStands = (desk) => desk.park.state.things.some((thing) => thing
  * @param {{
  *   learnt(name: string): boolean, gestures: ReturnType<typeof import('./coach-gestures.js').createGestures>,
  *   first: ReturnType<typeof import('./coach-balloon.js').createFirstBalloon>, root: () => (HTMLElement|null),
- *   tab: () => (string|null), idle: () => number, tapped: () => boolean, busy: () => boolean, started: (id: string) => boolean,
+ *   tab: () => (string|null), rail: () => string, idle: () => number, tapped: () => boolean, busy: () => boolean, started: (id: string) => boolean,
  * }} know `tapped`: the first balloon was tapped. `busy`: its story runs. `started`: a lesson that was offered today
  */
 export function createLessons(desk, know) {
@@ -78,6 +79,15 @@ export function createLessons(desk, know) {
     return { id: 'follow', say: 'follow', hand: gestures.visitor() };
   }
 
+  /** @returns {Lesson|null} from the eighth day: a round for the little train */
+  function train() {
+    if (!trainsCome(desk.park.state) || learnt('train')) return null;
+    const lesson = { id: 'train', say: 'train' };
+    if (know.tab() !== 'track') return { ...lesson, phase: 'tab', hand: { key: 'tab-track' } };
+    if (know.rail() !== 'train') return { ...lesson, phase: 'item', hand: { key: 'item-train' } };
+    return { ...lesson, phase: 'draw', hand: gestures.round() };
+  }
+
   /** @returns {Lesson|null} from day two: the chest of rails, and riding along */
   function coaster(day) {
     if (day < 2 || !desk.park.state.known.includes('coaster')) return null;
@@ -102,7 +112,7 @@ export function createLessons(desk, know) {
   return {
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
-      return ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day) ?? coaster(day) ?? weather();
+      return ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day) ?? train() ?? coaster(day) ?? weather();
     },
   };
 }
