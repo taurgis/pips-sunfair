@@ -116,8 +116,9 @@
  * drawn larger far out, red, green, blue, and the direction it faces (3); a name that begins with `ghost` is drawn half away.
  * `glows`: soft light on the ground besides that of the models, 5 numbers each: x, height, y, radius in tiles, how strong (1).
  * `colours`: other colours for a row, for a theme: a whole list as `paletteRow` gives it, and colours of the land by name
- * (render/gl/land-colours.js). `snow`: what stands in that row catches snow on what looks up: 1 on flat parts only, 2 on
- * slopes too, without it none. `facts`: what the bake knows of a model in a loaded set (`hang`, `head`, `tall`), else null.
+ * (render/gl/land-colours.js). `snow`: snow lies on what stands in that row: 1 along the top of its outline, 2 on whatever
+ * looks up, without it none. `feast`: what a park dressed as a whole changes in the fireworks (sky/fireworks.js). `facts`: what the bake knows of a
+ * model in a loaded set (`hang`, `head`, `tall`), else null.
  * `headOf`: where a hat goes on a shape of a loaded set, else null. Rows 0 to 5 are the paints of shared/palette.js. `paint`: a row of the
  * palette, 0 to 255. `lose`: takes the graphics context away and gives it back, to try that. `map`: the land, and for each
  * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
@@ -139,6 +140,7 @@
  *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
  *   facts?(model: string): BakedModel|null, headOf?(model: string, shape: string): [number, number, number, number]|null,
+ *   feast?: { colours?: number[][], shape?: 'star' },
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
