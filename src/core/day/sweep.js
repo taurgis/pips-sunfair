@@ -10,7 +10,7 @@ import { N } from '../../shared/iso.js';
 import { FRIEND, FRIENDS, T } from './constants.js';
 import { BROOM, RETRY } from './rules.js';
 import { cellAt, xOf, yOf } from './cells.js';
-import { FAR, goalOf } from './fields.js';
+import { FAR } from './fields.js';
 import { findWay, setOff, turnWalk } from './move.js';
 import { visible } from './rides.js';
 import { rnd } from './rnd.js';
@@ -18,8 +18,6 @@ import { newBody } from './trail.js';
 
 /** How often somebody looks whether the bench has more or fewer on it. */
 const MUSTER = 60;
-/** How far a broom reaches from the middle of a quarter tile. */
-const BROOM_REACH = 0.6;
 /** So late in the day nobody begins anything more: they walk home. */
 const LATE = T - 80;
 /** So long after it was built something is new. */
@@ -33,20 +31,14 @@ function onBench({ input }, t) {
   return Math.min(BROOM.most, input.rides.filter(there).length * 2 - busy);
 }
 
-/** The quarters of path from which a broom reaches this paper. */
+/**
+ * The quarters of path from which a broom reaches this paper: those of its own tile, or of the path beside it.
+ * Whole tiles, so that the ways to one tile serve every paper that falls there.
+ */
 function around(sim, paper, t) {
-  const cells = [];
   const centre = cellAt(paper.x, paper.y) >> 2;
-  for (const tile of [centre, centre - 1, centre + 1, centre - N, centre + N]) {
-    if (!sim.ground.open(tile, t)) continue;
-    for (let q = 0; q < 4; q++) {
-      const c = tile * 4 + q;
-      const dx = xOf(c) - paper.x;
-      const dy = yOf(c) - paper.y;
-      if (dx * dx + dy * dy <= BROOM_REACH * BROOM_REACH) cells.push(c);
-    }
-  }
-  return cells;
+  const tile = [centre, centre - 1, centre + 1, centre - N, centre + N].find((one) => sim.ground.open(one, t));
+  return tile === undefined ? [] : [0, 1, 2, 3].map((q) => tile * 4 + q);
 }
 
 /** Sets a friend on the way to a job and on to the gate. Gives the tick at which the job is done, or 0. */
@@ -88,7 +80,7 @@ function paper(sim, crew, w, t, from) {
       crew.beyond.add(one);
       continue;
     }
-    const end = send(sim, w, t, { field: sim.fields(goalOf(cells), t), ticks: BROOM.sweep, code: -2 }, 'bin');
+    const end = send(sim, w, t, { field: sim.fields.near(cells, t, from), ticks: BROOM.sweep, code: -2 }, 'bin');
     if (!end) continue;
     one.gone = end - BROOM.sweep + BROOM.touch;
     return end;
