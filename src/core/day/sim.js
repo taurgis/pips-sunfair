@@ -102,6 +102,14 @@ export function createSim(input) {
   gatherEarly(sim);
   sim.pip = createPip(sim);
 
+  /* The ways to everything, a few at a time: the first one who looks round would work them all out at once. */
+  const goals = [...sim.rides, ...sim.stalls, ...[...sim.benches, ...sim.bins].flatMap((run) => run.seats)].map((run) => run.goal);
+  /** True when all are there. */
+  sim.warm = (most) => {
+    for (let i = 0; i < most && goals.length; i++) sim.fields(goals.pop(), 0);
+    return !goals.length;
+  };
+
   sim.run = (most) => {
     for (let i = 0; i < most && heap.size; i++) {
       const event = heap.pop();

@@ -10,7 +10,8 @@ export { buffers } from './pack.js';
 
 /** @typedef {import('../../contracts.js').DayInput} DayInput */
 
-/** So many decisions, or packed bodies, are one small step. */
+/** So many ways, decisions or packed bodies are one small step. */
+const WAYS = 3;
 const DECISIONS = 6;
 const BODIES = 8;
 
@@ -20,11 +21,13 @@ const BODIES = 8;
  */
 export function planDay(input) {
   let sim = null;
+  let warm = false;
   let packer = null;
   let plan = null;
   const step = () => {
     if (plan) return true;
     if (!sim) sim = createSim(input);
+    else if (!warm) warm = sim.warm(WAYS);
     else if (!packer) {
       if (sim.run(DECISIONS)) packer = createPacker(sim);
     } else if (packer.step(BODIES)) plan = readPlan(packer.result());
