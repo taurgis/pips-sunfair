@@ -54,9 +54,9 @@ not with rules that really changed.
 - What stands in front makes way only for wild growth and for the child's stalls and things that give shade or keep dry.
   A ride can still hide whoever walks behind it for a moment.
 - The album with 30 photos on a slow device.
-
-- When this was pushed, one test of others failed on `develop` with and without these commits: the fullest free island
-  in `tests/app/free-island.test.js` (FR) gets two trains where it asks three.
+- When this was pushed, two browser tests of others failed now and then on GitHub: in WebKit `tests/e2e/save.e2e.mjs`
+  found the camera button still hidden (also without the commits of the second round), and the tablet day in
+  `tests/e2e/budget.e2e.mjs` timed out.
 
 ## Changes in files of others
 
