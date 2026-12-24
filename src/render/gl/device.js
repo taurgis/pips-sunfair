@@ -81,10 +81,33 @@ export function createTarget(gl, width, height, { format = gl.RGBA8, smooth = fa
   };
 }
 
-/** Binds a picture to a unit and tells the program which. */
-export function bindTo(gl, location, unit, texture) {
-  if (!location) return;
-  gl.activeTexture(gl.TEXTURE0 + unit);
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.uniform1i(location, unit);
+/**
+ * Binds pictures to units, and says nothing twice: what a unit holds since `forget`, and the unit a program was told. Call
+ * `forget` whenever somebody else may have bound a picture.
+ * @param {WebGL2RenderingContext} gl
+ */
+export function createBinder(gl) {
+  const held = [];
+  const said = new WeakMap();
+  /** @param {number} unit @param {WebGLTexture} texture */
+  const bind = (unit, texture) => {
+    if (held[unit] === texture) return;
+    held[unit] = texture;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+  };
+  return {
+    bind,
+    /** Binds, and tells the program in use which unit. */
+    bindTo(location, unit, texture) {
+      if (!location) return;
+      bind(unit, texture);
+      if (said.get(location) === unit) return;
+      said.set(location, unit);
+      gl.uniform1i(location, unit);
+    },
+    forget() {
+      held.length = 0;
+    },
+  };
 }

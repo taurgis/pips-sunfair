@@ -47,6 +47,8 @@ export function createPainter(canvas, options = {}) {
   const source = options.source ?? webSource(new URL('sheets/', document.baseURI).href);
   const mapData = new Uint8Array(TILES * 4);
   const lightData = new Uint8Array(CODES * 2 * 4);
+  /** The sky, sun and direction that the table of light was last made for. */
+  const lit = new Float32Array(9).fill(-1);
   let quality = /** @type {import('../../contracts/picture.js').Quality} */ ('high');
   let lost = false;
   let ratio = 1;
@@ -61,11 +63,15 @@ export function createPainter(canvas, options = {}) {
     textures.light = createTexture(gl, CODES, 2, gl.RGBA8);
   }
 
+  const names = Object.keys(SHADERS);
+  let built = 0;
   const build = (name) => {
-    programs[name] ??= createProgram(gl, name, SHADERS[name][0], SHADERS[name][1]);
+    if (programs[name]) return;
+    programs[name] = createProgram(gl, name, SHADERS[name][0], SHADERS[name][1]);
+    built++;
   };
   /** One program a frame, behind the start screen. */
-  const compile = () => Promise.all(Object.keys(SHADERS).map((name) => jobs.add(() => build(name))));
+  const compile = () => Promise.all(names.map((name) => jobs.add(() => build(name))));
   let compiled = compile();
   compiled.catch(() => {}); // whoever loads or draws hears of it
 
@@ -103,7 +109,9 @@ export function createPainter(canvas, options = {}) {
   };
   const onRestored = () => {
     lost = false;
-    for (const name of Object.keys(programs)) delete programs[name];
+    for (const name of names) delete programs[name];
+    built = 0;
+    lit.fill(-1);
     compiled = compile();
     compiled.catch(() => {});
     makeTextures();
@@ -118,15 +126,28 @@ export function createPainter(canvas, options = {}) {
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
-  /** @param {import('../../contracts.js').Light} light @param {number} seconds @param {any} extra */
-  function draw(light, seconds, extra) {
-    for (const name of Object.keys(SHADERS)) build(name);
-    const out = view.aim(quality);
-    layers.prepare(out.left / out.scale, out.top / out.scale, (out.left + out.width) / out.scale, (out.top + out.height) / out.scale);
+  /** The table that a pixel looks its light up in, made and sent only when the light changed. */
+  function relight(light) {
+    const { sky, sun, dir } = light;
+    let same = true;
+    for (let k = 0; k < 9; k++) {
+      const value = Math.fround((k < 3 ? sky : k < 6 ? sun : dir)[k % 3]);
+      same &&= lit[k] === value;
+      lit[k] = value;
+    }
+    if (same) return;
     fillLight(lightData, light);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.light);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, 2, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
+  }
+
+  /** @param {import('../../contracts.js').Light} light @param {number} seconds @param {any} extra */
+  function draw(light, seconds, extra) {
+    if (built < names.length) names.forEach(build);
+    const out = view.aim(quality);
+    layers.prepare(out.left / out.scale, out.top / out.scale, (out.left + out.width) / out.scale, (out.top + out.height) / out.scale);
+    relight(light);
     fillGlows(extra?.glows ?? NONE);
     passes.render(out, view.camera, view.size, light, seconds, extra && { ...extra, glowList });
   }

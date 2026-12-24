@@ -51,6 +51,8 @@ export function createLayers(gl, sheets) {
   let live = make();
   const rowsOf = (lists) => Object.fromEntries(KINDS.map((kind) => [kind, lists[kind].rows]));
   let liveRows = rowsOf(live);
+  const pairsOf = () => Object.fromEntries(KINDS.map((kind) => [kind, [still[kind], live[kind]]]));
+  let pairs = pairsOf();
   let shown = -1;
   const one = new Float32Array(ITEM);
   const stats = { blocks: 0 };
@@ -107,12 +109,13 @@ export function createLayers(gl, sheets) {
       for (const kind of KINDS) live[kind].rows.clear();
     },
     /** Both lists of a kind, what stands first. */
-    of: (kind) => [still[kind], live[kind]],
+    of: (kind) => pairs[kind],
     /** After the graphics context came back. */
     restore() {
       still = make();
       live = make();
       liveRows = rowsOf(live);
+      pairs = pairsOf();
       shown = -1;
     },
     get bytes() {

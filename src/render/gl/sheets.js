@@ -12,6 +12,41 @@ const PIECE = 512 * 1024;
 const RECT_ROWS = 32;
 const CAST_ROWS = 4;
 
+/** The numbers of a picture as they are: nothing multiplied in, no colour changed. */
+const EXACT = /** @type {ImageBitmapOptions} */ ({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+
+/** @param {string} url @returns {Promise<HTMLImageElement>} */
+function element(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      // Decoded before the first piece is asked for, so that no step has to wait for it.
+      const ready = () => resolve(image);
+      if (image.decode) image.decode().then(ready, ready);
+      else ready();
+    };
+    image.onerror = () => reject(new Error(`no picture ${url}`));
+    image.src = url;
+  });
+}
+
+/**
+ * A picture in pieces of `rows` rows, each to be brought over in one step.
+ * @param {ImageBitmap|HTMLImageElement} image
+ * @returns {Promise<{ top: number, height: number, from: ImageBitmap|HTMLImageElement, skip: number }[]>}
+ */
+async function cutUp(image, width, height, rows) {
+  const tops = Array.from({ length: Math.ceil(height / rows) }, (_, i) => i * rows);
+  const bitmap = window.ImageBitmap && image instanceof window.ImageBitmap ? image : null;
+  const pieces = await Promise.all(tops.map(async (top) => {
+    const piece = { top, height: Math.min(rows, height - top), from: image, skip: top };
+    if (!bitmap) return piece;
+    return { ...piece, from: await createImageBitmap(bitmap, 0, top, width, piece.height, EXACT), skip: 0 };
+  }));
+  bitmap?.close();
+  return pieces;
+}
+
 /** The sheets as they are served, from `base`. */
 export function webSource(base) {
   return {
@@ -21,19 +56,19 @@ export function webSource(base) {
       if (!answer.ok) throw new Error(`no sheet for ${set}: ${answer.status}`);
       return answer.json();
     },
-    /** @param {string} file @returns {Promise<HTMLImageElement>} */
-    image(file) {
-      return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => {
-          // Decoded before the first piece is asked for, so that no step has to wait for it.
-          const ready = () => resolve(image);
-          if (image.decode) image.decode().then(ready, ready);
-          else ready();
-        };
-        image.onerror = () => reject(new Error(`no picture ${file}`));
-        image.src = `${base}${file}`;
-      });
+    /**
+     * The picture of a page, decoded away from the screen where the browser can. Bringing a piece of an `ImageBitmap` to
+     * the graphics chip costs a fraction of bringing a piece of an image, which is turned into pixels whole each time.
+     * @param {string} file @returns {Promise<ImageBitmap|HTMLImageElement>}
+     */
+    async image(file) {
+      if (window.createImageBitmap) {
+        const answer = await fetch(`${base}${file}`);
+        if (!answer.ok) throw new Error(`no picture ${file}: ${answer.status}`);
+        const bitmap = await createImageBitmap(await answer.blob(), EXACT).catch(() => null);
+        if (bitmap) return bitmap;
+      }
+      return element(`${base}${file}`);
     },
   };
 }
@@ -140,20 +175,19 @@ export function createSheets(gl, jobs, source) {
     const texture = createTexture(gl, page.w, page.h, format);
     const placed = { slot: takeSlot(slots, texture), texture, w: page.w, h: page.h };
     (slots === colour ? entry.pages : entry.shades).push(placed);
-    const rows = Math.max(16, Math.floor(PIECE / page.w));
-    const steps = [];
-    for (let top = 0; top < page.h; top += rows) {
-      steps.push(jobs.add(() => {
-        if (entry.gone) return;
+    const pieces = await cutUp(image, page.w, page.h, Math.max(16, Math.floor(PIECE / page.w)));
+    const steps = pieces.map((piece) => jobs.add(() => {
+      if (!entry.gone) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, top);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, page.w, Math.min(rows, page.h - top), layout, gl.UNSIGNED_BYTE, image);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, piece.skip);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, piece.top, page.w, piece.height, layout, gl.UNSIGNED_BYTE, piece.from);
         gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
-      }));
-    }
+      }
+      if ('close' in piece.from) piece.from.close();
+    }));
     await Promise.all(steps);
     return placed;
   }

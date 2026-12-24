@@ -15,10 +15,20 @@ const MODELS = {
 };
 const CARRIED = ['balloonr', 'balloonb', 'brolr', 'brolb', 'cone', 'paper'];
 
+/** Animals that have a new form since the sketch: no steps of a walk, only standing and sitting, named by the direction. */
+const NEW_FORM = ['rabbit', 'duck'];
+function posed(frame) {
+  const sit = /^sit(\d)$/.exec(frame);
+  return sit ? `sit.${sit[1]}` : `stand.${/^stand(\d)$/.exec(frame)?.[1] ?? /\.(\d)$/.exec(frame)?.[1] ?? 0}`;
+}
+
 /** The model and frame of the game that has the picture of the sketch with this name. */
 export function named(key) {
   let found = /^v(\d+)\.(.*)$/.exec(key);
-  if (found) return [ANIMALS[Math.floor(Number(found[1]) / 3)], `${Number(found[1]) % 3}.${found[2]}`];
+  if (found) {
+    const animal = ANIMALS[Math.floor(Number(found[1]) / 3)];
+    return [animal, `${Number(found[1]) % 3}.${NEW_FORM.includes(animal) ? posed(found[2]) : found[2]}`];
+  }
   found = /^car(\d)\.(.*)$/.exec(key);
   if (found) return ['car', `${found[1]}.${found[2]}`];
   if (key.startsWith('pip.')) return ['pip', key.slice(4)];
@@ -84,6 +94,11 @@ window['park'] = {
     for (const item of live) painter.put(...(/** @type {[number, number, number, number, number, number, number]} */ (item)));
     painter.frame(camera, lightAt(t), 0, { sparks: new Float32Array(sparks), glows: new Float32Array(glows) });
   },
+  /** What moves, put once more. */
+  put() {
+    for (const item of live) painter.put(...(/** @type {[number, number, number, number, number, number, number]} */ (item)));
+  },
+  light: lightAt,
   picture: () => canvas.toDataURL('image/png'),
 };
 window['ready'] = true;

@@ -14,8 +14,11 @@ async function serve(folder, port) {
   return server;
 }
 
-/** @param {{ width?: number, height?: number, engine?: 'chromium'|'webkit', sketch?: boolean }} [how] */
-export async function openPages({ width = 1024, height = 768, engine = 'chromium', sketch = true } = {}) {
+/**
+ * `init`: a script that runs in the painter's page before anything else.
+ * @param {{ width?: number, height?: number, engine?: 'chromium'|'webkit', sketch?: boolean, init?: () => void }} [how]
+ */
+export async function openPages({ width = 1024, height = 768, engine = 'chromium', sketch = true, init } = {}) {
   const game = await serve(root, 4190);
   const old = sketch ? await serve(`${root}docs/reference/park/site`, 4191) : null;
   const browser = await (engine === 'webkit' ? webkit : chromium).launch(engine === 'webkit' ? {} : {
@@ -23,15 +26,16 @@ export async function openPages({ width = 1024, height = 768, engine = 'chromium
     args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
   const problems = [];
-  const open = async (url, ready) => {
+  const open = async (url, ready, first) => {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    if (first) await page.addInitScript(first);
     page.on('pageerror', (error) => problems.push(error.message));
     page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
     await page.goto(url);
     await page.waitForFunction(ready, null, { timeout: 120_000 });
     return page;
   };
-  const painter = await open(`${game.resolvedUrls.local[0]}tests/render/gl/park.html`, () => window['ready']);
+  const painter = await open(`${game.resolvedUrls.local[0]}tests/render/gl/park.html`, () => window['ready'], init);
   const sketchPage = old ? await open(`${old.resolvedUrls.local[0]}index.html`, () => document.body.dataset.ready) : null;
   return {
     painter,

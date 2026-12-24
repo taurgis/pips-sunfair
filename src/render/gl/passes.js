@@ -3,7 +3,7 @@
  * the halo round the lamps, and the enlarging to the screen.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
-import { bindTo, createTarget } from './device.js';
+import { createBinder, createTarget } from './device.js';
 import { PAGES } from './glsl.js';
 
 const PAGE_UNITS = Array.from({ length: PAGES }, (_, i) => i);
@@ -28,6 +28,36 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
   let targets = null;
   const empty = gl.createVertexArray();
   const stats = { calls: 0, sprites: 0 };
+  const binder = createBinder(gl);
+  const { bind, bindTo } = binder;
+  /** What all programs are told alike, and a number that rises when it changes: a program keeps what it was told. */
+  const shared = new Float32Array(15);
+  const told = new WeakMap();
+  /** Programs that already know the units of the pages. */
+  const paged = new WeakSet();
+  let version = 0;
+
+  function share(out, light, t) {
+    const { sky, sun, dir } = light;
+    let same = true;
+    const keep = (i, value) => {
+      const rounded = Math.fround(value);
+      same &&= shared[i] === rounded;
+      shared[i] = rounded;
+    };
+    keep(0, out.left);
+    keep(1, out.top);
+    keep(2, t.world.width);
+    keep(3, t.world.height);
+    keep(4, out.scale);
+    keep(5, light.night);
+    for (let k = 0; k < 3; k++) {
+      keep(6 + k, sky[k]);
+      keep(9 + k, sun[k]);
+      keep(12 + k, dir[k]);
+    }
+    if (!same) version++;
+  }
 
   /** The pictures that are drawn into, made anew when the screen grew or shrank a lot. */
   function sized(width, height) {
@@ -67,17 +97,23 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     stats.calls = 0;
     stats.sprites = 0;
 
+    share(out, light, t);
+    binder.forget();
+
     const use = (name) => {
-      const { program, u } = programs[name];
+      const entry = programs[name];
+      const { program, u } = entry;
       gl.useProgram(program);
-      gl.uniform4f(u.uCam ?? null, out.left, out.top, t.world.width, t.world.height);
-      gl.uniform1f(u.uScale ?? null, out.scale);
-      gl.uniform1i(u.uLv ?? null, out.level);
-      gl.uniform1f(u.uNight ?? null, light.night);
-      gl.uniform1f(u.uTime ?? null, seconds);
-      gl.uniform3fv(u.uSky ?? null, light.sky);
-      gl.uniform3fv(u.uSun ?? null, light.sun);
-      gl.uniform3fv(u.uDir ?? null, light.dir);
+      if (u.uTime) gl.uniform1f(u.uTime, seconds);
+      if (told.get(entry) === version) return u;
+      told.set(entry, version);
+      if (u.uCam) gl.uniform4f(u.uCam, out.left, out.top, t.world.width, t.world.height);
+      if (u.uScale) gl.uniform1f(u.uScale, out.scale);
+      if (u.uLv) gl.uniform1i(u.uLv, out.level);
+      if (u.uNight) gl.uniform1f(u.uNight, light.night);
+      if (u.uSky) gl.uniform3fv(u.uSky, light.sky);
+      if (u.uSun) gl.uniform3fv(u.uSun, light.sun);
+      if (u.uDir) gl.uniform3fv(u.uDir, light.dir);
       return u;
     };
 
@@ -85,11 +121,11 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     const pictures = (u, pages, lists) => {
       const groups = Math.ceil(pages.length / PAGES);
       for (let group = 0; group < groups; group++) {
-        for (let i = 0; i < PAGES; i++) {
-          gl.activeTexture(gl.TEXTURE0 + i);
-          gl.bindTexture(gl.TEXTURE_2D, pages[group * PAGES + i] ?? textures.none);
+        for (let i = 0; i < PAGES; i++) bind(i, pages[group * PAGES + i] ?? textures.none);
+        if (!paged.has(u)) {
+          paged.add(u);
+          gl.uniform1iv(u.uPage, PAGE_UNITS);
         }
-        gl.uniform1iv(u.uPage, PAGE_UNITS);
         gl.uniform1i(u.uGroup, group);
         for (const list of lists) {
           const drawn = list.draw();
@@ -128,11 +164,11 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (Math.max(0, 1 - light.night * 1.1) * (1 - 0.8 * rain) <= 0.08) return;
       let u = use('lean');
-      bindTo(gl, u.uRect, UNIT.rect, sheets.tables.rect);
+      bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
       gl.uniform2f(u.uLean, ((sx - sz) * 32) / HEIGHT_PX, ((sx + sz) * 16) / HEIGHT_PX);
       pictures(u, sheets.colour, layers.of('main'));
       u = use('cast');
-      bindTo(gl, u.uCast, UNIT.rect, sheets.tables.cast);
+      bindTo(u.uCast, UNIT.rect, sheets.tables.cast);
       gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
       pictures(u, sheets.shade, layers.of('cast'));
       if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
@@ -146,7 +182,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
       use('glow');
-      for (const list of [...layers.of('glow'), extra?.glowList]) if (list?.draw()) stats.calls++;
+      for (const list of layers.of('glow')) if (list.draw()) stats.calls++;
+      if (extra?.glowList.draw()) stats.calls++;
       gl.disable(gl.BLEND);
     }
 
@@ -160,29 +197,29 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.depthMask(false);
       let u = use('land');
-      bindTo(gl, u.uMap, 0, textures.map);
-      bindTo(gl, u.uShade, UNIT.shade, t.shade.texture);
-      bindTo(gl, u.uLand, UNIT.palette, rows.land);
-      bindTo(gl, u.uLight, UNIT.light, textures.light);
+      bindTo(u.uMap, 0, textures.map);
+      bindTo(u.uShade, UNIT.shade, t.shade.texture);
+      bindTo(u.uLand, UNIT.palette, rows.land);
+      bindTo(u.uLight, UNIT.light, textures.light);
       gl.uniform1f(u.uWet, light.wet);
       gl.uniform1f(u.uRain, rain);
       const brush = extra?.brush;
       gl.uniform4f(u.uBrush, brush?.[0] ?? 0, brush?.[1] ?? 0, brush?.[2] ?? 0, brush?.[3] ?? 0);
       full();
       u = use('floor');
-      bindTo(gl, u.uRect, UNIT.rect, sheets.tables.rect);
-      bindTo(gl, u.uShade, UNIT.shade, t.shade.texture);
-      bindTo(gl, u.uPalette, UNIT.palette, rows.palette);
-      bindTo(gl, u.uLight, UNIT.light, textures.light);
+      bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
+      bindTo(u.uShade, UNIT.shade, t.shade.texture);
+      bindTo(u.uPalette, UNIT.palette, rows.palette);
+      bindTo(u.uLight, UNIT.light, textures.light);
       pictures(u, sheets.colour, layers.of('floor'));
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
       if (lines.kept.size) tracks(use('lines'), THICK[out.level], false);
       u = use('sprite');
-      bindTo(gl, u.uRect, UNIT.rect, sheets.tables.rect);
-      bindTo(gl, u.uShade, UNIT.shade, t.shade.texture);
-      bindTo(gl, u.uPalette, UNIT.palette, rows.palette);
-      bindTo(gl, u.uLight, UNIT.light, textures.light);
+      bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
+      bindTo(u.uShade, UNIT.shade, t.shade.texture);
+      bindTo(u.uPalette, UNIT.palette, rows.palette);
+      bindTo(u.uLight, UNIT.light, textures.light);
       pictures(u, sheets.colour, layers.of('main'));
       if (extra?.sparks?.length) {
         use('sparks');
@@ -200,13 +237,13 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.viewport(0, 0, first.width, first.height);
       let u = use('keep');
       gl.bindFramebuffer(gl.FRAMEBUFFER, first.frame);
-      bindTo(gl, u.uWorld, 0, t.world.texture);
+      bindTo(u.uWorld, 0, t.world.texture);
       gl.uniform1f(u.uGain, HALO_GAIN[out.level]);
       full();
       u = use('soft');
       for (const [from, to, x, y] of [[first, second, 1 / first.width, 0], [second, first, 0, 1 / first.height]]) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, to.frame);
-        bindTo(gl, u.uPic, 0, from.texture);
+        bindTo(u.uPic, 0, from.texture);
         gl.uniform2f(u.uStep, x, y);
         gl.uniform1f(u.uWide, HALO_WIDE[out.level]);
         full();
@@ -219,9 +256,9 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       const u = use('show');
-      bindTo(gl, u.uWorld, 0, t.world.texture);
-      bindTo(gl, u.uGlow, 1, t.glow.texture);
-      bindTo(gl, u.uHalo, 2, t.halo[0].texture);
+      bindTo(u.uWorld, 0, t.world.texture);
+      bindTo(u.uGlow, 1, t.glow.texture);
+      bindTo(u.uHalo, 2, t.halo[0].texture);
       gl.uniform4f(u.uWin, out.x, out.y, size.width / out.enlarge, size.height / out.enlarge);
       gl.uniform2f(u.uSize, t.world.width, t.world.height);
       gl.uniform1f(u.uSoft, Math.min(1, 1 / (out.enlarge * size.ratio)));
