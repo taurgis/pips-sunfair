@@ -9,6 +9,7 @@ import { chromium, webkit } from 'playwright';
 import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+// Not 4190: WebKit refuses that port, and a page that is asked from it never loads.
 const BROWSERS = {
   chromium: [chromium, { executablePath: process.env.PIP_CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }],
   webkit: [webkit, {}],
@@ -104,7 +105,7 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
   const missing = name === 'webkit' && !process.env.CI;
   test(`no visitor flickers in ${name}`, { timeout: 420_000, skip: missing && 'WebKit is only installed on GitHub' }, async () => {
     const server = await createServer({
-      configFile: false, root, logLevel: 'error', server: { port: 4190, strictPort: false }, optimizeDeps: { noDiscovery: true, include: [] },
+      configFile: false, root, logLevel: 'error', server: { port: 4189, strictPort: false }, optimizeDeps: { noDiscovery: true, include: [] },
     });
     await server.listen();
     const browser = await browserType.launch(options);

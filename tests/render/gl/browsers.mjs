@@ -19,7 +19,7 @@ async function serve(folder, port) {
  * @param {{ width?: number, height?: number, engine?: 'chromium'|'webkit', sketch?: boolean, init?: () => void }} [how]
  */
 export async function openPages({ width = 1024, height = 768, engine = 'chromium', sketch = true, init } = {}) {
-  const game = await serve(root, 4190);
+  const game = await serve(root, 4189);
   const old = sketch ? await serve(`${root}docs/reference/park/site`, 4191) : null;
   const browser = await (engine === 'webkit' ? webkit : chromium).launch(engine === 'webkit' ? {} : {
     executablePath: process.env.PIP_CHROMIUM || undefined,
