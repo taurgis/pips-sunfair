@@ -18,12 +18,39 @@ const ON_RAILS = 1.5;
 /** Where else a line is tried, in tiles, and how small. */
 const ASIDE = [[5, 0], [0, 5], [-5, 0], [0, -5], [9, 0], [0, 9]];
 const SMALLER = 0.7;
+/** Rails that are shown under the finger lie so near its line, in tiles, and so much of both do: else only the line. */
+const NEAR = 2;
+const ALIKE = 0.85;
 
 /** @param {Line} spots @returns {[number, number]} */
 const middleOf = (spots) => [
   spots.reduce((sum, [x]) => sum + x, 0) / spots.length,
   spots.reduce((sum, [, y]) => sum + y, 0) / spots.length,
 ];
+
+/** How far a point lies from a line. @param {number} x @param {number} y @param {Line} line */
+function far(x, y, line) {
+  let least = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1];
+    const [dx, dy] = [line[i][0] - ax, line[i][1] - ay];
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    least = Math.min(least, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+  }
+  return least;
+}
+
+/**
+ * Whether rails look like the line of the finger: nearly all of them lie along it, and nearly all of it has rails. A
+ * line that is half drawn gives a round of its own, which only confuses.
+ * @param {Line} line @param {import('../contracts.js').Track} track
+ */
+export function alike(line, track) {
+  const rails = /** @type {Line} */ ([]);
+  for (let i = 0; i <= track.n; i += 4) rails.push([track.x[i % track.n], track.y[i % track.n]]);
+  const share = (points, other) => points.filter(([x, y]) => far(x, y, other) <= NEAR).length / points.length;
+  return line.length > 1 && share(rails, line) >= ALIKE && share(line, rails) >= ALIKE;
+}
 
 /** The same line a little further along, and last of all smaller. @param {Line} line @returns {Line[]} */
 export function others(line) {
@@ -46,17 +73,22 @@ export function createCoasterLine(desk, {
   /** The rails under the finger, and the line that it has drawn so far. */
   let ghost = null;
   let drawn = /** @type {Line|null} */ (null);
+  /** The finger let go and what comes of the line is being made: the line glows until the station stands. */
+  let busy = false;
+  /** One more with every park: what was asked of the one before is not laid in the next. */
+  let parks = 0;
 
   /** What the finger has drawn, and the rails that would come of it. */
   function show() {
-    if (ghost) desk.view.ghost(drawn ? { line: drawn, coaster: ghost } : { coaster: ghost });
-    else if (drawn) desk.view.ghost({ line: drawn });
+    if (ghost) desk.view.ghost(drawn ? { line: drawn, coaster: ghost, busy } : { coaster: ghost });
+    else if (drawn) desk.view.ghost({ line: drawn, busy });
     else dark();
   }
 
   function clear() {
     ghost = null;
     drawn = null;
+    busy = false;
     dark();
   }
 
@@ -66,6 +98,7 @@ export function createCoasterLine(desk, {
   /** Lays this coaster, and what was made is shown off. */
   function put(what) {
     const before = coasters().map((ride) => ride.id);
+    clear();
     const done = ask(what);
     resume();
     const made = done && coasters().find((ride) => !before.includes(ride.id));
@@ -90,7 +123,7 @@ export function createCoasterLine(desk, {
   });
 
   const lightUp = (answer) => {
-    ghost = answer.ok ? answer.coaster ?? null : null;
+    ghost = answer.ok && answer.coaster && drawn && alike(drawn, answer.coaster) ? answer.coaster : null;
     show();
   };
 
@@ -102,14 +135,17 @@ export function createCoasterLine(desk, {
       const what = { do: 'track', line };
       offer.drop();
       drawn = line;
+      busy = done;
+      if (ghost && !alike(line, ghost)) ghost = null;
       show();
       if (!done) {
         pause();
         steps.want(what, lightUp);
         return;
       }
+      const park = parks;
       steps.finish(what, (answer) => {
-        clear();
+        if (park !== parks) return;
         if (answer.ok === false && answer.why === 'no-room') {
           resume();
           const [first, ...more] = others(line);
@@ -118,7 +154,9 @@ export function createCoasterLine(desk, {
           return;
         }
         // The last of the search and the laying are two steps, each in a picture of its own.
-        frame(() => put(what));
+        frame(() => {
+          if (park === parks) put(what);
+        });
       });
     },
     /** A tap on the rails that are offered is a yes. @returns {boolean} */
@@ -130,6 +168,7 @@ export function createCoasterLine(desk, {
     drop: offer.drop,
     /** Another park, or none. */
     reset() {
+      parks++;
       offer.drop();
       honour.reset();
       clear();

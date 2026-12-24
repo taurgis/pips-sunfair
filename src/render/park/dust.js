@@ -18,6 +18,11 @@ const IN = (EDGE - CORE) / 2;
 /** Seconds that a cloud of dust lasts. */
 const LASTS = 0.9;
 const SAND = [0.93, 0.84, 0.62];
+const GOLD = [1, 0.8, 0.24];
+/** Sparks on a line that is being worked at: so many specks of each gap, running so many specks a second. */
+const GAP = 36;
+const SPARK = 5;
+const RUN = 50;
 
 /** Where each ride and thing stands now: id → x, y, width, depth. */
 function lotsOf(park) {
@@ -40,6 +45,7 @@ export function createDust() {
   let lots = new Map();
   let puffs = [];
   let line = null;
+  let busy = false;
   const data = new Float32Array(MOST * SPECK);
   let count = 0;
 
@@ -68,6 +74,18 @@ export function createDust() {
     }
   }
 
+  /** A line that is being worked at: golden, with sparks that run along it; calm, its gold breathes and nothing runs. */
+  function glowing(seconds, calm) {
+    const breath = 0.5 + 0.5 * Math.sin(seconds * 4);
+    const gold = calm ? [1, 0.78 + 0.18 * breath, 0.2 + 0.5 * breath] : GOLD;
+    const first = calm ? 0 : Math.floor(seconds * RUN);
+    let n = 0;
+    walk((x, y) => {
+      const spark = !calm && (((n++ - first) % GAP) + GAP) % GAP < SPARK;
+      speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, spark ? CORE * 1.7 : CORE, spark ? WHITE : gold, 1);
+    });
+  }
+
   return {
     /** A new park: nothing was put down. */
     reset(park) {
@@ -86,9 +104,10 @@ export function createDust() {
       for (const [id, lot] of lots) if (!next.has(id)) puffs.push({ ...lot, born: seconds });
       lots = next;
     },
-    /** @param {[number, number][]|null} points */
-    line(points) {
+    /** @param {[number, number][]|null} points @param {boolean} [working] the finger let go: it glows until done */
+    line(points, working = false) {
       line = points;
+      busy = working;
     },
     /**
      * The specks of this moment behind those of the land, for `painter.frame`.
@@ -123,7 +142,8 @@ export function createDust() {
       if (line) {
         // All edges first, so that no edge lies over the white middle of the speck before.
         walk((x, y) => speck(x, 0.1, y, EDGE, INK, 1));
-        walk((x, y) => speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, CORE, WHITE, 1));
+        if (busy) glowing(seconds, calm);
+        else walk((x, y) => speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, CORE, WHITE, 1));
       }
       return data.subarray(0, count * SPECK);
     },

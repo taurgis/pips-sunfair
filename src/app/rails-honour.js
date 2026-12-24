@@ -9,8 +9,9 @@ import { isCalm } from '../ui/base/calm.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 
-/** Room that the view keeps free at the sides, and above and below for the bars, in pixels. */
-const SIDE = 40;
+/** Room that the view keeps free at the left, at the right where round buttons stand, and above and below, in pixels. */
+const LEFT = 20;
+const RIGHT = 80;
 const BARS = 100;
 /** How tall a train and its stops stand above the rails, in tiles of height. */
 const TALL = 2;
@@ -36,12 +37,10 @@ export function viewOf({ line }, width, height, zoom) {
     top = Math.min(top, y - (line.h ? line.h[i] + 1 : TALL) * HEIGHT_PX);
     bottom = Math.max(bottom, y);
   }
-  const fits = Math.min((width - 2 * SIDE) / Math.max(1, right - left), (height - 2 * BARS) / Math.max(1, bottom - top));
-  return {
-    middle: fromPixel((left + right) / 2, (top + bottom) / 2),
-    // It only steps back: a child who looks closely at a small loop stays as close.
-    zoom: Math.max(FARTHEST, Math.min(zoom, fits)),
-  };
+  const fits = Math.min((width - LEFT - RIGHT) / Math.max(1, right - left), (height - 2 * BARS) / Math.max(1, bottom - top));
+  // It only steps back: a child who looks closely at a small loop stays as close.
+  const near = Math.max(FARTHEST, Math.min(zoom, fits));
+  return { middle: fromPixel((left + right) / 2 + (RIGHT - LEFT) / 2 / near, (top + bottom) / 2), zoom: near };
 }
 
 /**
