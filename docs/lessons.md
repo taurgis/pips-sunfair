@@ -84,6 +84,7 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | **Links to conversations slipped into commits of a public repository.** The tools propose such a line. Look at `git log -1` before you push | all |
 | Browser tests grew to over ten minutes on one runner. They run on three from the start | A0, D1 |
 | A long line of 1000 characters is under any limit of lines. Lines have a limit too: 160 | A0, all that take code from the sketch |
+| **`page.waitForFunction` does not wait for a promise:** the promise itself counts as true, so an `async` predicate passes at once. Two browser tests looked as if they waited and failed now and then. Ask `page.evaluate` in a loop with an end | all with a browser test |
 
 ## Sound and signs
 

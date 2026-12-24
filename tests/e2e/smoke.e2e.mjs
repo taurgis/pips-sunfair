@@ -25,7 +25,11 @@ test('the page comes up at the size of a small phone, and again with the network
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
     // One visit is enough: the service worker keeps the whole game.
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-    await page.waitForFunction(async () => (await caches.keys()).length > 0);
+    // Asked again and again: `waitForFunction` does not wait for a promise (docs/lessons.md).
+    for (const until = Date.now() + 30_000; !(await page.evaluate(() => caches.keys().then((keys) => keys.length > 0)));) {
+      assert.ok(Date.now() < until, 'the service worker keeps the game');
+      await page.waitForTimeout(100);
+    }
     await context.setOffline(true);
     await page.reload();
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
