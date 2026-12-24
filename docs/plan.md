@@ -237,7 +237,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Needs.** The first pushes of GL, DY, BD and AR. **Files.** `src/render/{park,crowd,rides/index}`, `src/app/{game,sun}.js`, `src/main.js`.
 **Read.** architecture.md sections 1 to 3, `RideShow` and `ParkView` in the contract, `scene.js` of the sketch.
 **Build.**
-1. **First push, for the first look:** a park of twelve rides from a list, visitors from the plan with the animals of the sketch, rides that turn, the sun that is dragged and runs, a view that can be pushed. It is what `#look` at the end of the address opens, until D1. **With the two films.**
+1. **First push, for the first look:** a park of twelve rides from a list, visitors from the plan with the animals of the sketch, rides that turn, the sun that is dragged and runs, a view that can be pushed. It is what `#look` at the end of the address opens, until D1. **With the two films, and a picture beside the sketch** at the same place, moment and zoom, by day and in the evening, so that anything lost of the look that was chosen is seen at once.
 2. The real visitors in their seats, by the anchors of the bake; the line that moves up; posture and picture for each need; who holds an umbrella, an ice cream, a paper.
 3. A new plan takes over without a jump. Putting down, moving and taking away: a cloud of dust, hammering, never a flash.
 4. What a finger hits: a body first, with room round it. The ghost, and trees that step aside for it.
@@ -256,7 +256,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Needs.** AR's first push. **Files.** `art/models/animals/{form,rabbit,duck}.js`, their pictures, `src/render/crowd/looks.js`.
 **Read.** design.md sections 5 and 11, [research/movement.md](research/movement.md), the animals of the sketch (they are the look that was chosen), `docs/research/animals.md` of Burrow.
 **Build.** The figure from all sides, standing, for the owner to see **before** any movement. Then walking in four directions with about eight frames, that follow the ground; waiting, moving up, sitting on a bench, astride, side by side, with a bar, arms up; a posture for each need; cheering, looking up, waving. Scarves and hats, so that a hundred rabbits are not one rabbit. The same figure as shapes for the ride.
-**Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
+**Done when.** Stills from four sides, a film of walking and one of all postures, and **the owner's yes.** When `docs/behaviour.md` is there, its list of postures is in, or the report says which are missing. At 16 pixels a tile rabbit and duck are still told apart in grey. Feet stand still on the ground, with a test. Each posture is told by its shape. All six animals together will fit in 8 MB, by what these two take.
 
 ### V2 Four more visitors
 **Needs.** V1 with the owner's yes. **Files.** `art/models/animals/{hedgehog,penguin,mouse,mole}.js` and their pictures.
@@ -301,7 +301,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### CR The coaster on the screen
 **Needs.** CO, the first pushes of R1 and PK. **Files.** `src/render/track/`, `src/render/rides/coaster.js`, `art/models/rides/{station,car}.js`, their pictures, facts, name and noise.
 **Read.** [rides/coaster.md](rides/coaster.md), design.md section 7.
-**Build.** Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof. A train of six cars that follows the slope. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
+**Build.** Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof. A train of six cars that follows the slope and leans with the track, in the park and in the ride. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
 **Done when.** Every point of the sheet, with a row of pictures over the top of the lift. Wheels on the rail, measured. Three coasters cost at most 12 drawings. The track follows a finger without a step over 16 ms at six times slower.
 
 ### EL The elephant
@@ -333,7 +333,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Goal.** The owner gives it to a child.
 **Needs.** A2, H1, LA, MU, ON, PP, R1, S1, T1, V1. Stand-ins of the sketch where a later package is still at work. **Files.** The shared files, `tests/e2e/`, `docs/playtest.md`, `docs/how-to.md`.
 **Build.** Everything connected; sounds and hooks all called; the start of a visit without a stutter; offline after one visit; updates only while hidden; the sheet for the child test. The numbers of the budget for a real first day, in a test.
-**Done when.** A first and second day can be played at the live address, in Chromium and WebKit, with the network off after one visit. Closing at any moment and coming back loses nothing. Everything in architecture.md section 8, measured, with what is over it named. **The owner has the address and the sheet.** All films of this day in the report's conversation.
+**Done when.** A first and second day can be played at the live address, in Chromium and WebKit, with the network off after one visit. Closing at any moment and coming back loses nothing. Everything in architecture.md section 8, measured, with what is over it named. **The owner has the address and the sheet,** and is asked to open the page once on the oldest iPad; nobody waits for that. All films of this day in the report's conversation.
 
 ## 4. The first week (wave 7 to 9)
 
@@ -345,8 +345,8 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 ### RA Riding along
 **Needs.** CR, PK, V1. **Files.** `src/render/along/`, `src/app/along.js`, `tools/ride-room.mjs`.
 **Read.** architecture.md sections 6 and 8, research/pictures.md, `site/ride/` of the sketch, which works.
-**Build.** The ride of the sketch in small files, from the shapes of AR. Small plants and stalls joined for each block; shadows less often. Everything that moves in the park moves here too, the giants as well. Evening, lamps, rain, fireworks. Looking round. Sound with the speed. Getting off at any moment. Calm: seven views with a veil.
-**Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride. At most 80 drawings and 45,000 triangles in the middle, with shadows. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
+**Build.** The ride of the sketch in small files, from the shapes of AR. Small plants and stalls joined for each block; shadows less often. Everything that moves in the park moves here too, the giants as well. **Pip in the front car is alive:** ears in the wind, a look aside at a giant, paws up over the top, a glance back at the child. Going uphill his head may not fill the view. **The car leans with the track; the horizon stays level.** Giants keep their round shape at the change. Evening, lamps, rain, fireworks. Looking round. Sound with the speed. Getting off at any moment. Calm: seven views with a veil.
+**Done when.** `ride-room` finds nothing that touches the car or the eyes, on 100 tracks of CO's program in full parks, for the whole ride. At most 80 drawings and 45,000 triangles in the middle, with shadows. Pip covers at most a quarter of the picture at any moment, on those 100 tracks. The giants at the change, from close by, beside the pixel park. The two pictures at the change differ by at most 12 of 255 on average, there and back, by day, evening and rain. The picture never tilts and turns at most 45 degrees a second. 20 MB at most, all given back afterwards. **A film for the owner, who has not judged the ride yet.** The numbers of M0 for the ride again, on the real thing.
 
 ### FR The free island
 **Needs.** D1, H1. **Files.** `src/app/islands.js`, its part of H1's screen.
@@ -398,7 +398,7 @@ The packages are written when version 1 has been played, with what it taught. **
 | V1 | Look at rabbit and duck: do they look and walk right? | V2 and PP wait. Everything else goes on with the animals of the sketch |
 | PP | Which Pip: as in the other games, or the new fox of Burrow? | |
 | A2, MU | Listen to effects and music | Goes on, approved in advance |
-| D1 | Play day one with a child, on a real device, with the sheet | Everybody goes on. D2 works in what it shows |
+| D1 | Open the live page once on the oldest iPad. Play day one with a child, on a real device, with the sheet | Everybody goes on. D2 works in what it shows |
 | RA | Take a ride | |
 | BR | Choose an icon | |
 | PC | The iPad once more; version 2 yes or no | |

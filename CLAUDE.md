@@ -70,6 +70,7 @@ A package that waits for yours looks for `Status: done` on `develop`, or for the
 - If you changed a screen, the park or `app/` after D1, `npm run e2e` is green too.
 - Look at your part in the real game (`npm run dev`), not only on a page of its own.
 - For anything visible, take screenshots at 375x667 and 1024x768, and look at them, in grey too. For anything that moves, look at a row of pictures of the whole movement. For a new shape, from four sides. Show them in your conversation, not in the repository.
+- **Films and pictures go in your own conversation,** as files attached to a reply, with one line on what to look at. The coordinator of the build looks at every one and is the only reviewer. Go on meanwhile, unless the plan says to wait for a yes.
 - State what you did not check. A phone-sized browser is not a phone, drawings are not frames per second, and a simulated child is not a child.
 - Update the document your change makes wrong, in the same push. Change only the lines that are wrong, because others edit the same documents. In `docs/research/`, keep what was found and add what changed.
 

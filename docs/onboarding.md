@@ -89,7 +89,8 @@ After D1, with a sheet, `playtest.md`, that D1 writes. No instruction, only "thi
 2. Does the child tap the balloon by itself? What does it think that happened to the sun?
 3. Does it notice that the same rabbit now has an ice cream? Ask: "what is different now?"
 4. Does it drag the sun without being told? On purpose, to see something again?
-5. Does it follow an animal, take a photo, go back to it?
-6. Are three rides on the first day too few, or is it a rest?
-7. When does it want to stop, and what does it want to do next time?
-8. Does it get lost on the island? Does it find Pip?
+5. After turning the sun back and letting go, everything it put down that day is there from that moment on. Does it expect that, or is it surprised?
+6. Does it follow an animal, take a photo, go back to it?
+7. Are three rides on the first day too few, or is it a rest?
+8. When does it want to stop, and what does it want to do next time?
+9. Does it get lost on the island? Does it find Pip?
