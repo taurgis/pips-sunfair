@@ -245,7 +245,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** The first pushes of GL and BD. **Files.** `src/render/land/`, `art/models/land/`.
 **Read.** design.md sections 6 and 11, the land in the sketch.
 **Build.** Six kinds of ground with their edges, paths that grow and look worn, sea with waves and foam, the gate with turnstiles, clouds over closed areas with something sticking out, and the moment they blow away. Grass, ground and paths take their colours from a row of the palette, never from the shader. The gate has points to hang decoration. What grows by itself makes way.
-**Done when.** Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
+**Done when.** **A set of its own, `land`,** for gate, posts, clouds, mountain, arch, lighthouse, big tree and big flower, loaded beside `common`: at most 5 MB (architecture.md section 8). Beside the sketch at three zooms, at least as beautiful. In grey a path, a yard and grass can be told apart. A path that grows costs no step over 8 ms. Clouds away in calm motion too. Inside the drawings of GL's budget.
 
 ### PK The park moves
 **Goal.** The plan on the screen, at any moment, forwards and back.
@@ -280,7 +280,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 ### PP Pip in his park
 **Needs.** V1 with the owner's yes. **Files.** `art/models/pip.js`, `src/render/pip/`, `src/app/help.js`.
 **Build.** **First two stills for the owner: Pip as in the other games, and the new fox of Burrow** ([`src/render/pip/`](https://github.com/taurgis/pips-burrow/tree/develop/src/render/pip)); the coordinator asks which. Then: he walks through the park by the same ways as everybody, waves at the gate, points, builds, sits in the first car, tends the bins. Found at once when zoomed out: his colour, his scarf, a small flag. His head finely finished for the ride, where it comes very near ([rides/pip-in-the-car.md](rides/pip-in-the-car.md)). The three steps of help.
-**Done when.** The owner's choice stands in the report. A film. Nobody passes through him: he is in `clip`. At the smallest zoom somebody finds him within a second on ten pictures. `help` always gives a step that is possible, on 200 parks.
+**Done when.** The owner's choice stands in the report. A film. His pictures in a set of their own, `pip`, at most 2 MB. Nobody passes through him: he is in `clip`. At the smallest zoom somebody finds him within a second on ten pictures. `help` always gives a step that is possible, on 200 parks.
 
 ### T1 Stalls, friends and small things
 **Needs.** AR's and V1's first push. **Files.** `art/models/things/{icecream,chips,drinks,toilet,bin,bench,parasol,shelter,lamp,carried}.js` with pictures, facts, names and voices of each; `src/render/crowd/friends.js`.
@@ -322,26 +322,26 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 2. The clock by its sheet: tree and house as a picture; cabins, ropes, pendulum, hand, bird, doors and animals live. Everything but the cabins follows the tick of the day, with or without riders.
 3. Thirteen animals, each moving as the real one does: look them up. Simple shapes, about 250 triangles each at the middle size. Only one is there at a time.
 4. The chime: six notes of the meadow's tune, then the little bird; silent while the sun is dragged.
-**Done when.** As R2 to R6, with its own sheet, and: a film of the thirteen hours, forward and back; the thirteen beside each other in grey, each known without its name. Roof and cabins inside the lot at every height. For gifts: 1,000 random days with asks, undos, moving, removing and saving; never two of a kind, the cart never wrong.
+**Done when.** As R2 to R6, with its own sheet, and: a film of the thirteen hours, forward and back; the thirteen beside each other in grey, each known without its name. Roof and cabins inside the lot at every height. At most 0.8 MB of pictures. For gifts: 1,000 random days with asks, undos, moving, removing and saving; never two of a kind, the cart never wrong.
 
 ### MF The Moonflower
 **Goal.** The evening of the park gets a middle.
 **Needs.** R1's and V1's first push. For the last part GL's live rides. **Files.** As R1, for `moonflower`, and `art/models/rides/moth.js`.
 **Read.** [rides/moonflower.md](rides/moonflower.md), [`reference/shows/`](reference/shows/README.md), architecture.md section 4, "What moves on a ride".
 **Build.** By its sheet: cup and bridge as a picture; disc, leaves, heart, petals and moth live. **First the petals, shown to the coordinator before the rest:** three or four stiff pieces each, joined with `joins`, from bud to open. Stiff pieces cannot follow every bend of the sketch, so look at the closed bud and at the first crack from all sides. Show both ways of the sheet to stay inside the lot, with riders in their seats and a line in front; the clip test decides what is possible. By day a calm turn with the moth asleep under the bridge. In the evening the whole show. Her light by a row of paint and `glows`. Fireflies as `sparks`. How a hawkmoth hovers and how its wings beat: look it up.
-**Done when.** As R2 to R6, with its own sheet, but with 14,500 triangles close by, 6,000 at normal zoom, 800 far out. No hole in the bud, no petal through a petal, a visitor or the lot's edge, at 60 moments a second of a whole round, measured on the shapes. The light never grows by more than 20% in a third of a second. `npm run days` on 50 parks with the flower: how many of the 18 seats are taken in the evening round. If it is under nine in more than one park in five, tell BH: visitors may like her more from tick 1000 on. A film of an evening round, and one of the day.
+**Done when.** As R2 to R6, with its own sheet, but with 14,500 triangles close by, 6,000 at normal zoom, 800 far out, and at most 0.5 MB of pictures. No hole in the bud, no petal through a petal, a visitor or the lot's edge, at 60 moments a second of a whole round, measured on the shapes. The light never grows by more than 20% in a third of a second. `npm run days` on 50 parks with the flower: how many of the 18 seats are taken in the evening round. If it is under nine in more than one park in five, tell BH: visitors may like her more from tick 1000 on. A film of an evening round, and one of the day.
 
 ### CR The coaster on the screen
 **Needs.** CO, the first pushes of R1 and PK. **Files.** `src/render/track/`, `src/render/rides/coaster.js`, `art/models/rides/{station,car}.js`, their pictures, facts, name and noise.
 **Read.** [rides/coaster.md](rides/coaster.md), design.md section 7.
-**Build.** Drops of at most 40 degrees by CO, and a car as a live part with its exact turn, slope and lean, so that the wheels stand on the rail in both views. Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof. A train of six cars that follows the slope and leans with the track, in the park and in the ride. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
+**Build.** Drops of at most 40 degrees by CO, and a car as a live part with its exact turn, slope and lean, so that the wheels stand on the rail in both views. Rails, ties, spine, supports, chain and brakes as shapes that take the same light, with their shadow. The station with two platforms, gates and roof, in two directions as pictures; cars have no pictures any more. Together at most 2 MB. A train of six cars that follows the slope and leans with the track, in the park and in the ride. The stroke of the finger that becomes a track while drawing; hills that can be pulled.
 **Done when.** Every point of the sheet, with a row of pictures over the top of the lift. Wheels on the rail, measured. Three coasters cost at most 12 drawings. The track follows a finger without a step over 16 ms at six times slower.
 
 ### EL The elephant
 **Needs.** R1's first push. **Files.** `art/models/giants/elephant.js`, `src/render/giants/`, her facts, name, voice and trick.
 **Read.** [rides/elephant.md](rides/elephant.md), research/movement.md, the elephant of the sketch.
 **Build.** Asleep under her cloud: breathing, an ear. Waking slowly, as a real one does, for the moment the clouds go. As a ride: basket with railing, stairs, fourteen seats. Her trick: spraying water; it stays cool round her. Head, ears, trunk and tail apart from the body, as live parts where they turn or bend, so that it costs less and **moves smoothly by the rule of architecture.md section 4:** no point more than 2 pixels between two pictures.
-**Done when.** Her sheet. Film of waking, and in calm motion. Asleep at most 1.5 MB, awake 8 (the sketch took about 16 in the old way). The trick is in the day as `deeds`, and passes all checks of DY.
+**Done when.** Her sheet. Film of waking, and in calm motion. Asleep at most 1.5 MB, awake 4 (the sketch took about 16 in the old way): the body that stands still is a picture, what moves is live. The trick is in the day as `deeds`, and passes all checks of DY.
 
 ### WE Weather and evening
 **Goal.** Weather and evening on the screen. What they do to visitors is in DY.
@@ -404,7 +404,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 **Needs.** D1. **Files.** `src/core/day/passers.js`, `src/render/secrets/`, `art/models/secrets/`, `tools/secrets/`.
 **Read.** [lasting.md](lasting.md), the rules and section 1.
 **Build.** The owl in an old tree, the ducklings that cross in a row, the fireflies, and three of your own, shown to the coordinator as one line each before you make them. Each follows from the park and the tick alone. **Who walks on a path reserves its places in the day like everybody.** The real animal first, as always. No word, no list, no sound that calls.
-**Done when.** A program plays a hundred parks for thirty days and prints when each secret can first happen: spread, never two new ones on the same day in more than one park in ten, and each in at least 80 of the 100. All checks of DY with the ducklings in it. With the sun back and forth a secret is the same each time. A film of each. At most 1.5 MB together.
+**Done when.** A program plays a hundred parks for thirty days and prints when each secret can first happen: spread, never two new ones on the same day in more than one park in ten, and each in at least 80 of the 100. All checks of DY with the ducklings in it. With the sun back and forth a secret is the same each time. A film of each. At most 1 MB together, in a set `secrets`.
 
 ### TH1 Themes, and Christmas
 **Goal.** One ride, an area or the whole park dressed for a feast, with one tap.
@@ -456,7 +456,7 @@ The packages are written when version 1 has been played, with what it taught. **
 | Families who stay together, the lost cuddly toy | Twelve more regular guests |
 | Nine more regular guests, and more animals with their own walk | A splash, a loop and other pieces of track |
 | Tunnel and more for the coaster; riding along in wheel, boat and giants when children ask for it | **TR:** the other fourteen languages, all screens at four sizes |
-| V2 go live, with a check of memory: a second area may never be in memory whole beside the first | **FC:** final check. The privacy page and moving to `main` need the owner |
+| V2 go live, with a check of memory: every ride of every area on one island fits at once (architecture.md section 8) | **FC:** final check. The privacy page and moving to `main` need the owner |
 
 **Moving to `main`,** once everything is finished: the workflow, the `github-pages` environment and `CLAUDE.md` then say `main` and pull requests, as in the other finished games.
 

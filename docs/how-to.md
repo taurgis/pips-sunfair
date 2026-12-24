@@ -28,7 +28,7 @@ One unit is one tile, about 1.2 m. `y` is up and the model stands on 0. It looks
 | Field | What |
 | --- | --- |
 | `name` | One name for one model. It is the name of its files, and of its kind in `shared/catalog/` |
-| `set` | What it is loaded with: `common`, `visitors`, `meadow`, `garden`, `coaster`, `<giant>-asleep`, `<giant>-awake`, an area, `theme-<name>` for what a theme hangs up (at most 1 MB) |
+| `set` | What it is loaded with, and in whose share of the memory it counts ([architecture.md](architecture.md) section 8): `common`, `land`, `pip`, `visitors`, `meadow`, `garden`, `coaster`, `<giant>-asleep`, `<giant>-awake`, an area, `theme-<name>` for what a theme hangs up (at most 1 MB) |
 | `frames` | Name to a function that gives a Three.js object. `e` stands still, `e1` and `e2` are other versions of it (one for each tile); a round is `turns(n, make)`, names `0` to `n-1`; a fence or hedge also has `n`, `ne`, `se`, `sw`, `nw` and `x` |
 | `live: true` | A part that moves on a ride: it has `shapes` and no `frames`. See below |
 | `casts` | A large thing: 13 baked shadows. Small things do without |
