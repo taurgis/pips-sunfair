@@ -148,8 +148,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
 
   /** Does what is lit. */
   function commit() {
-    if (held && !lit.ask) {
-      // Put down where it was picked up: nothing happens.
+    // Put down where it was picked up, by the finger or by the nearest place: nothing happens, and no hammering.
+    if (held && (!lit.ask || String(lit.middle) === String(find.middleOf(held)))) {
       drop();
       return;
     }
