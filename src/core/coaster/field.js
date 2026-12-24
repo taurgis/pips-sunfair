@@ -25,14 +25,16 @@ export function makeField(site) {
   const stands = (x, y) => !near[Math.floor(y) * SIZE + Math.floor(x)]
     ?.some((s) => Math.abs(x - s.x) < s.w + FOOT && Math.abs(y - s.y) < s.h + FOOT);
   const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
-  // the ground is asked thousands of times for every try of a track: it is looked up once
-  const lands = new Uint8Array(SIZE * SIZE);
+  // the ground is asked thousands of times for every try of a track: each tile is looked up once, when it is first
+  // asked for, so that no step has to look at the whole island
+  const lands = new Uint8Array(SIZE * SIZE); // 0 not yet asked, 1 yes, 2 no
   const paths = new Uint8Array(SIZE * SIZE);
-  for (let t = 0; t < SIZE * SIZE; t++) {
-    lands[t] = site.open(t % SIZE, Math.floor(t / SIZE)) ? 1 : 0;
-    paths[t] = site.walk(t % SIZE, Math.floor(t / SIZE)) ? 1 : 0;
-  }
-  const open = (x, y) => inside(x, y) && lands[Math.floor(y) * SIZE + Math.floor(x)] === 1;
+  const known = (kept, ask, x, y) => {
+    const t = Math.floor(y) * SIZE + Math.floor(x);
+    kept[t] ||= ask(Math.floor(x), Math.floor(y)) ? 1 : 2;
+    return kept[t] === 1;
+  };
+  const open = (x, y) => inside(x, y) && known(lands, site.open, x, y);
   /** The top of what stands within reach of a track at this place, 0 for nothing. */
   const top = (x, y, more = 0) => {
     let high = 0;
@@ -41,7 +43,7 @@ export function makeField(site) {
     }
     return high;
   };
-  const walked = (u, v) => inside(u, v) && paths[Math.floor(v) * SIZE + Math.floor(u)] === 1;
+  const walked = (u, v) => inside(u, v) && known(paths, site.walk, u, v);
   /** The lot of the station that is being tried: its rail runs along y + 1, the row under it is its path. */
   let home = null;
   const inRow = (x, y) => home && x >= home.x - SIDE && x < home.x + LOT_W + SIDE && y >= home.y + LOT_H && y < home.y + LOT_H + 1;

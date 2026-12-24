@@ -2,7 +2,7 @@
  * @file The table of docs/rides/coaster.md, held against a finished track. A track that breaks any line of it
  * is never given back. Gives the names of the lines that are broken.
  */
-import { atan, length, radians } from './maths.js';
+import { atan, length, radians, whole } from './maths.js';
 import { crossings, peaks } from './heights.js';
 import { curvature } from './ride.js';
 import { longSpans, supportsOf } from './supports.js';
@@ -42,21 +42,35 @@ function endFaults(track, faults) {
  * @param {import('../../contracts.js').Track} track
  * @param {ReturnType<import('./field.js').makeField>} field
  */
-export function faultsOf(track, field) {
+export const faultsOf = (track, field) => whole(faultsSteps(track, field));
+
+/**
+ * The same in small steps, for a track that is planned while a finger waits.
+ * @param {import('../../contracts.js').Track} track
+ * @param {ReturnType<import('./field.js').makeField>} field
+ * @returns {Generator<void, string[]>}
+ * @yields {void}
+ */
+export function* faultsSteps(track, field) {
   const faults = new Set();
   const { n, step, x, y, h, bank } = track;
   slopeFaults(track, faults);
   endFaults(track, faults);
+  yield;
   const bend = curvature(x, y);
   const roll = radians(ROLL_MAX) * step;
   for (let i = 0; i < n; i++) {
+    if (i % 64 === 63) yield;
     const radius = h[i] > HIGH ? RADIUS_HIGH : RADIUS_LOW;
     if (Math.abs(bend[i]) > 1 / radius) faults.add('bend');
     if (Math.abs(bank[i]) > TAN40 + 1e-6) faults.add('bank');
     if (Math.abs(atan(bank[(i + 1) % n]) - atan(bank[i])) > roll) faults.add('roll');
     if (!field.clear(x[i], y[i], h[i] + 0.01)) faults.add('room');
   }
-  for (const [i, j] of crossings(x, y)) {
+  yield;
+  const crossed = crossings(x, y);
+  yield;
+  for (const [i, j] of crossed) {
     if (length(x[i] - x[j], y[i] - y[j]) < NEAR && Math.abs(h[i] - h[j]) < APART) faults.add('crossing');
   }
   const first = Math.ceil(track.lift.to / step);
@@ -67,6 +81,7 @@ export function faultsOf(track, field) {
     last = h[i];
   }
   if (track.stalls) faults.add('stalls');
+  yield;
   if (!faults.size && longSpans(track, supportsOf(track, field), field).length) faults.add('supports');
   return [...faults];
 }

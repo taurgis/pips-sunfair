@@ -79,7 +79,9 @@ export function* placesFor(base, costs, most = 6) {
       yield;
     }
   }
+  yield;
   found.sort((a, b) => a.cost - b.cost);
+  yield;
   const out = [];
   for (const place of found) {
     const like = out.some((o) => Math.abs(o.dx - place.dx) + Math.abs(o.dy - place.dy) < 4 && Math.abs(o.times - place.times) < 0.2);
@@ -125,6 +127,7 @@ export function* pushed(ring, costs) {
       return to ? [to[0] - x, to[1] - y] : null;
     });
     if (!delta.some(Boolean)) break;
+    yield;
     out = out.map(([x, y], i) => {
       let best = 0;
       let move = [0, 0];
@@ -255,7 +258,11 @@ export function* stationsOn(ring, field, top, most = 4) {
         const start = nearest(cx - dir * 2) + slid;
         const x = dir > 0 ? start : start - STATION;
         const score = Math.abs(y + 1 - cy) + Math.abs(slid) * 0.5 + (1 - Math.abs(tx)) * 10 + bulge;
-        if ((best && score >= best.score) || !straightFits(field, start, y + 1, dir, top) || !field.site.lot(x, y)) continue;
+        if ((best && score >= best.score) || !straightFits(field, start, y + 1, dir, top)) continue;
+        // a lot that is asked for the first time is a search through the park: a step of its own
+        const free = field.site.lot(x, y);
+        yield;
+        if (!free) continue;
         const station = { i, x, y, dir, score };
         const { out } = bent(ring, station);
         station.score += blocked(out, field, top) * 4 + tightIn(out) * 4;

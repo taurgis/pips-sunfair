@@ -40,3 +40,10 @@ export const radians = (d) => d * PI / 180;
 
 /** An angle brought back between 0 and a whole round. */
 export const turnOf = (a) => a - TAU * Math.floor(a / TAU);
+
+/** A piece of work in steps, done in one go. */
+export function whole(steps) {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}

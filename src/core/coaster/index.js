@@ -9,10 +9,10 @@
  */
 import { evenly } from './curve.js';
 import { makeField } from './field.js';
-import { faultsOf } from './check.js';
+import { faultsSteps } from './check.js';
 import { costsOf, placesFor, pushed, stationed, stationsOn, unlike } from './fit.js';
 import { heightsFor } from './heights.js';
-import { clamp, nearest } from './maths.js';
+import { clamp, nearest, whole } from './maths.js';
 import { bareAt, endsAt, opened, roomAt, shifted, tightAt } from './mend.js';
 import { liftLength } from './profile.js';
 import { middleOf, moved, ringOf } from './ring.js';
@@ -20,7 +20,7 @@ import { cleanStroke, lengthOf } from './stroke.js';
 import { stationStart } from './station.js';
 import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
 import { siteOf } from './site.js';
-import { fromLine, fromPoints } from './track.js';
+import { fromPoints, lineSteps, lowOf, remember } from './track.js';
 import { BELOW, CEILING, LIFT_ROUND, RAIL, SHORTEST_STROKE, STATION, STEP, TAN28, TOP_MAX, TOP_MIN } from './rules.js';
 
 export { fromPoints as readTrack };
@@ -96,9 +96,10 @@ function* sampled(way, top, field, pulls) {
 function* judged(way, station, top, field, pulls = []) {
   const { xs, ys, hs } = yield* sampled(way, top, field, pulls);
   if (typeof hs === 'string') return { why: hs, track: null };
-  const track = fromLine(xs, ys, hs);
   yield;
-  const faults = faultsOf(track, field);
+  const track = yield* lineSteps(xs, ys, hs);
+  yield;
+  const faults = yield* faultsSteps(track, field);
   yield;
   if (faults.length) return { why: faults[0], track };
   return { why: fitsPark(track, station, field.site) ? '' : 'park', track };
@@ -168,6 +169,7 @@ const liftFor = (long) => clamp(nearest((2.6 + long / 20) * 4) / 4, TOP_MIN, Mat
  */
 function* optionsFor(base, field, notes) {
   const costs = costsOf(field);
+  yield;
   const options = [];
   for (const place of yield* placesFor(base, costs, PLACES)) {
     const ring = yield* pushed(place.ring, costs);
@@ -262,18 +264,14 @@ function* plain(line, field, high) {
 
 /** What the park needs at the top, and the whole track for whoever draws it. */
 function answer(track, site) {
+  // as it will be read from its points: who lays it has it at once
+  remember(track.data.points, { ...track, data: { ...track.data, low: lowOf(track) } });
   clearing(track, site);
   const { x, y, dir } = track.station;
   return { ok: /** @type {const} */ (true), ...track.data, station: { x, y, dir }, track };
 }
 
 /** Runs a planner to its end. */
-function whole(steps) {
-  let step = steps.next();
-  while (!step.done) step = steps.next();
-  return step.value;
-}
-
 /**
  * The planning of one line in small steps: call `next` until it is done; its value is then the answer of
  * `trackOf`. Each step is a few milliseconds at most.
@@ -285,6 +283,7 @@ function whole(steps) {
  */
 export function* trackSteps(stroke, site, high = []) {
   const field = makeField(site);
+  yield;
   const line = cleanStroke(stroke, site, SHORTEST_STROKE);
   if (!line) return { ok: false, why: 'too-short' };
   yield;
@@ -326,7 +325,9 @@ export function* trackWork(stroke, park, high = []) {
   const { island, open, rides, things, paths, trains } = park.state;
   const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths], trains ?? []]);
   if (key !== asked.key) {
-    const answer = yield* trackSteps(stroke, siteOf(park), high);
+    const site = siteOf(park);
+    yield;
+    const answer = yield* trackSteps(stroke, site, high);
     asked = { key, answer };
   }
   return asked.answer;

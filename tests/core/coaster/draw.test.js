@@ -39,7 +39,7 @@ test('letting go goes on with what was worked out for that line, with more of ea
   const park = {
     *trying(what) {
       started++;
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 40; i++) {
         time += 2;
         yield;
       }
@@ -55,7 +55,8 @@ test('letting go goes on with what was worked out for that line, with more of ea
   while (frames.length) {
     const before = time;
     frames.shift()();
-    assert.ok(time - before <= 10, 'no picture loses more than its slice');
+    // The finger is off the glass: a picture may give more of itself, and stays far under 50 ms at twelve times slower.
+    assert.ok(time - before <= 28, 'no picture loses more than its slice');
     pictures++;
   }
   assert.equal(started, 1);

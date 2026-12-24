@@ -209,7 +209,7 @@ export function* rounded(ring, pinned = null, radius = RADIUS) {
     eased(p, marks, pinned);
     // rounding pulls a curve together: without this, small loops would shrink to a dot
     if (!pinned && pass % 4 === 3) swell(p, long);
-    if (pass % 24 === 23) yield;
+    if (pass % 12 === 11) yield;
   }
   return p;
 }

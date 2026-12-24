@@ -38,9 +38,11 @@ export function others(line) {
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   ask: (what: Ask) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   close: () => void }} hands `close`: puts the strip away
+ *   close: () => void, frame?: (call: () => void) => void }} hands `close`: puts the strip away
  */
-export function createCoasterLine(desk, { steps, ask, pause, resume, dark, close }) {
+export function createCoasterLine(desk, {
+  steps, ask, pause, resume, dark, close, frame = (call) => window.requestAnimationFrame(call),
+}) {
   /** The rails under the finger, and the line that it has drawn so far. */
   let ghost = null;
   let drawn = /** @type {Line|null} */ (null);
@@ -67,7 +69,8 @@ export function createCoasterLine(desk, { steps, ask, pause, resume, dark, close
     const done = ask(what);
     resume();
     const made = done && coasters().find((ride) => !before.includes(ride.id));
-    if (made) honour.show(made, { rails: { line: readTrack(made.track.points) }, sound: null });
+    // Showing it off closes the strip: in the next picture, so that laying it and that are two short steps, not one.
+    if (made) frame(() => honour.show(made, { rails: { line: readTrack(made.track.points) }, sound: null }));
   }
 
   const offer = createOffer(desk, {
@@ -114,7 +117,8 @@ export function createCoasterLine(desk, { steps, ask, pause, resume, dark, close
           offer.make(first, middleOf(line), (shown) => (shown ? desk.say('refused', 'train-offer') : put(what)), more);
           return;
         }
-        put(what);
+        // The last of the search and the laying are two steps, each in a picture of its own.
+        frame(() => put(what));
       });
     },
     /** A tap on the rails that are offered is a yes. @returns {boolean} */

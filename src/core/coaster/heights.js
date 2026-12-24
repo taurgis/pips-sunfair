@@ -219,7 +219,7 @@ export function* heightsFor(xs, ys, top, field, pulls = []) {
   if (over.some(([u, l]) => fixed[u] !== null && fixed[l] !== null && fixed[u] - fixed[l] < APART)) return 'crossing';
   for (let pass = 0; pass < 24; pass++) {
     bend(h, lo, hi, fixed, over, free);
-    if (pass % 6 === 5) yield;
+    yield;
   }
   // a later hill that came out higher than an earlier one: lift the earlier one over it, if the ceiling allows
   for (let round = 0; round < 3; round++) {
@@ -235,7 +235,10 @@ export function* heightsFor(xs, ys, top, field, pulls = []) {
       wrong = true;
     }
     if (!wrong) break;
-    for (let pass = 0; pass < 8; pass++) bend(h, lo, hi, fixed, over, free);
+    for (let pass = 0; pass < 8; pass++) {
+      bend(h, lo, hi, fixed, over, free);
+      yield;
+    }
   }
   return h;
 }

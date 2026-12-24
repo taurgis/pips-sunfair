@@ -15,7 +15,7 @@ import { createRails } from './rails.js';
 /** The time of each picture that goes to what a line would give, in ms. */
 const SLICE = 4;
 /** And once the finger let go: nothing follows it any more, and what it drew should be there soon. */
-const LAST = 10;
+const LAST = 28;
 
 /**
  * One question to the park at a time. While one is worked out, the newest one waits, so that there is always an answer

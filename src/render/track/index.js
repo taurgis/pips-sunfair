@@ -3,16 +3,19 @@
  * piece by piece when the coaster is new, and its lamps in the evening. The station and the train are a ride
  * (render/rides/coaster.js). A track is one set of triangles under its own name, sent again only when it changes.
  */
-import { makeField, readTrack, supportsOf } from '../../core/coaster/index.js';
+import { makeField, supportsOf } from '../../core/coaster/index.js';
+import { readSteps } from '../../core/coaster/track.js';
 import { siteOf } from '../../core/coaster/site.js';
 import { lasting } from '../../shared/clock.js';
 import { lampGlow } from '../sky/index.js';
 import { coloursOf } from './colours.js';
-import { layTrack } from './geometry.js';
+import { PIECE, laying } from './geometry.js';
 import { layGhost } from './ghost.js';
 
 /** Seconds in which a new track is laid before the child's eyes. */
 export const LAYING = 2.5;
+/** Of each picture, the time that goes to the triangles of a track that is new or changed, in ms. */
+const SLICE = 6;
 /** A lamp of a track: how far its light reaches, and how strong it is. */
 const LAMP = [0.55, 0.75];
 const NONE = new Float32Array(0);
@@ -35,30 +38,68 @@ export function createTrack(painter) {
     all.delete(id);
   }
 
-  /** The triangles of the coaster of `ride`, as the park is now; what was drawn already stays when nothing differs. */
-  function build(ride, fresh) {
-    const track = readTrack(ride.track.points);
+  /**
+   * The triangles of the coaster of `ride`, as the park is now, in steps: what follows from its saved points, then
+   * the rails piece by piece. What was drawn already stays when nothing differs.
+   * @param {any} entry @param {boolean} seen whether a new track is seen as it comes
+   * @yields {void}
+   */
+  function* making(entry, seen) {
+    const { ride } = entry;
+    const track = yield* readSteps(ride.track.points);
     const others = park.state.rides.filter((other) => other.id !== ride.id);
     const without = /** @type {import('../../contracts.js').Park} */ ({ state: { ...park.state, rides: others }, world: park.world });
-    const ground = makeField(siteOf(without));
+    const site = siteOf(without);
+    yield;
+    const ground = makeField(site);
     ground.setHome(track.station);
     const posts = supportsOf(track, ground);
     const colours = coloursOf(park, ride);
     const key = JSON.stringify([ride.track.points, posts, colours]);
-    const before = all.get(ride.id);
-    if (before?.key === key) {
-      before.ride = ride;
-      return;
-    }
+    if (entry.key === key) return;
+    entry.key = '';
+    yield;
     /* Nothing that stands there is crossed by a brace. */
     const clear = (x, y, height) => ground.site.solid.every((box) => Math.abs(x - box.x) > box.w + 0.05
       || Math.abs(y - box.y) > box.h + 0.05 || height > box.top + 0.1);
-    const laid = layTrack(track, posts, colours, { clear });
-    all.set(ride.id, {
-      ride, key, ...laid,
+    entry.pieces = Math.ceil(track.length / PIECE);
+    // What was there stays in the picture until the new is whole; what was not is seen as it comes.
+    const partly = seen && !entry.data.length;
+    let step;
+    const work = laying(track, posts, colours, { clear });
+    for (step = work.next(); !step.done; step = work.next()) {
+      if (partly) show(entry, step.value);
+      yield;
+    }
+    show(entry, step.value);
+    entry.key = key;
+  }
+
+  function show(entry, { tris, ends, lamps }) {
+    Object.assign(entry, { data: tris.data(), ends, lamps, drawn: -1 });
+  }
+
+  /** A coaster that comes with its park is there at once; one that is new or changed is made a piece in each picture. */
+  function build(ride, fresh) {
+    const entry = all.get(ride.id) ?? {
+      data: NONE, ends: [], lamps: [], key: '', pieces: 0,
       // How many numbers of `data` are drawn, -1 to draw again; `born`: when the laying began, -1: not yet.
-      drawn: -1, born: -1, laying: before ? before.laying : fresh,
-    });
+      drawn: -1, born: -1, laying: fresh,
+    };
+    all.set(ride.id, entry);
+    entry.ride = ride;
+    entry.work = making(entry, fresh);
+    if (fresh) return;
+    while (!entry.work.next().done);
+    entry.work = null;
+  }
+
+  /** Goes on with the triangles of `entry` for one slice. */
+  function make(entry) {
+    const until = performance.now() + SLICE;
+    let done;
+    do done = entry.work.next().done; while (!done && performance.now() < until);
+    if (done) entry.work = null;
   }
 
   /** @param {import('../../contracts.js').Park|null} next @param {boolean} fresh whether what is new is laid slowly */
@@ -96,21 +137,22 @@ export function createTrack(painter) {
     put(plan, t, manner) {
       lit = 0;
       for (const [id, entry] of all) {
+        if (entry.work) make(entry);
         let drawn = 0;
         if (there(plan, entry.ride, t)) {
           drawn = entry.data.length;
-          if (entry.laying) {
+          if (entry.laying && drawn) {
             if (entry.born < 0) entry.born = manner.seconds;
             const part = manner.calm ? 1 : (manner.seconds - entry.born) / LAYING;
-            if (part >= 1) entry.laying = false;
-            else drawn = entry.ends[Math.floor(part * entry.ends.length)];
+            if (part >= 1 && !entry.work) entry.laying = false;
+            else drawn = entry.ends[Math.floor(part * entry.pieces)] ?? drawn;
           }
         }
         if (drawn !== entry.drawn) {
           entry.drawn = drawn;
           painter.lines(nameOf(id), drawn ? entry.data.subarray(0, drawn) : null);
         }
-        if (drawn === entry.data.length) lit += entry.lamps.length;
+        if (drawn && drawn === entry.data.length) lit += entry.lamps.length;
       }
     },
     /**
@@ -123,7 +165,7 @@ export function createTrack(painter) {
       shine.set(others);
       let at = others.length;
       for (const entry of all.values()) {
-        if (entry.drawn !== entry.data.length) continue;
+        if (!entry.drawn || entry.drawn !== entry.data.length) continue;
         for (const { x, h, y } of entry.lamps) {
           shine.set([x, h, y, LAMP[0], LAMP[1] * lampGlow(x, y, t)], at);
           at += 5;

@@ -10,7 +10,7 @@ import { cornersOf, frameAt } from './frame.js';
 import { add, createBrush } from './ribbon.js';
 
 /** Tiles of track in one piece. */
-const PIECE = 2;
+export const PIECE = 2;
 const TIE_EVERY = 0.5;
 /** The walk beside the lift: how far from the middle line it begins and ends, and its rail. */
 const WALK_FROM = 0.45;
@@ -191,15 +191,18 @@ function between(brush, track, from, to, c) {
 }
 
 /**
+ * Everything of a track, piece by piece, so that the park goes on while a new one is made: after each piece the
+ * triangles so far can be drawn.
  * @param {import('../../contracts.js').Track} track
  * @param {ReturnType<typeof import('../../core/coaster/index.js').supportsOf>} posts
  * @param {ReturnType<typeof import('./colours.js').coloursOf>} c
  * @param {{ bare?: boolean, clear?: (x: number, y: number, height: number) => boolean }} [how] `bare`: rails, ties and
  * spine only, as for a track that is not built yet; `clear`: is there room for a brace at this place
- * @returns `data`: for `Painter.lines`; `ends`: how many of its numbers make the first pieces; `lamps`: their
- * places, each with how far along the track it hangs
+ * @yields {{ tris: ReturnType<typeof createTris>, ends: number[], lamps: { x: number, h: number, y: number, s: number }[] }}
+ * `tris`: for `Painter.lines`; `ends`: how many of its numbers make the first pieces; `lamps`: their places, each
+ * with how far along the track it hangs
  */
-export function layTrack(track, posts, c, { bare = false, clear = () => true } = {}) {
+export function* laying(track, posts, c, { bare = false, clear = () => true } = {}) {
   const tris = createTris();
   const brush = createBrush(tris);
   const side = outerSide(track);
@@ -227,6 +230,7 @@ export function layTrack(track, posts, c, { bare = false, clear = () => true } =
     for (const side2 of [-1, 1]) brush.rod(corners.map((f) => add(f.p, f.right, GAUGE * side2)), RAIL_HALF, c.rail, c.railInk);
     if (!bare && from <= track.lift.to && track.lift.to < to) flags(brush, track, c);
     ends.push(tris.count * 36);
+    yield { tris, ends, lamps };
   }
-  return { data: tris.data(), ends, lamps };
+  return { tris, ends, lamps };
 }
