@@ -1,6 +1,6 @@
 # BH How guests and staff behave
 
-Status: done. One line is short of its mark: a park of four rides is happy in 72 of 100 (the mark is 85). On a slow tablet a whole day of the fullest
+Status: done. One line is short of its mark: a park of four rides is happy in 76 of 100 (the mark is 85). On a slow tablet a whole day of the fullest
 park takes about three seconds in the worker, which is accepted (section 4).
 
 Built: sections 2, 3, 4 and 7 of [behaviour.md](../behaviour.md) for version 1. The numbers are in `src/core/day/rules.js`.
@@ -25,10 +25,13 @@ numbers, because its story rests on them.
 
 | Rides | Visitors | Ordinary | Warm | Rain |
 | --- | --- | --- | --- | --- |
-| 4 | 76 | 72 (72) | 79 (41) | 59 (55) |
-| 9 | 161 | 86 (67) | 83 (60) | 76 (65) |
-| 17 | 297 | 90 (76) | 84 (59) | 78 (60) |
-| 25 | 420 | 86 (66) | 83 (46) | 81 (50) |
+| 4 | 76 | 76 (72) | 64 (41) | 70 (55) |
+| 9 | 161 | 87 (67) | 72 (60) | 74 (65) |
+| 17 | 297 | 91 (76) | 86 (59) | 77 (60) |
+| 25 | 420 | 91 (66) | 79 (46) | 75 (50) |
+
+A single figure here moves by up to 12 when almost nothing changes: the program that plays then puts other things down and ends with another park. On
+the same twelve parks, the last change (where a friend stands to sweep) moved one figure by 3 and no other.
 
 With four rides most of what is still missed is `waiting`: too long in a line. More rides mend that. The balloons stay a true sign: nothing is counted
 less for being swept, played or looked at.
@@ -43,9 +46,13 @@ less for being swept, played or looked at.
 | Every walk has one `why` | `tests/core/day/behaviour.test.js` |
 | A removed path tile empty within 8 ticks | Ten tiles taken away in those parks: nobody walks on one after |
 | A day of 420 visitors 200 ms, build machine | A full park of 365 visitors: about 170 ms in Node once warm |
-| Happy 85 of 100 in built parks of 4 to 24 rides | From 9 rides: 86 to 90. With 4 rides 72: not met |
+| Happy 85 of 100 in built parks of 4 to 24 rides | Ordinary days from 9 rides: 87 to 91. With 4 rides 76: not met. Warm and rain: 64 to 86 |
 | DY: same day in Node and browsers, small part of `npm test` under 10 s | `npm run e2e`, `tests/core/day/` in about 6 s |
 | Friends change the happy visitors by chance only | `behaviour.test.js`: with and without brooms, under 6 of 100 apart |
+| A film at one place for five minutes of a day | Filmed; of 229 visitors none turns back and forth or stands long on a walk. Open: the broom, section 5 |
+
+**Paper on the ground** grows where bins are too few, as meant. The filmed park had no bin: in the five minutes 131 papers fell, 38 were swept and
+97 lay at the end. With five bins in the same park: 40 fell, 19 were swept and 22 lay. Friends alone do not keep up.
 
 ## 3. Lessons
 
@@ -78,6 +85,10 @@ of them. So the first who turns round for something new does so after about 3 s 
 - A child, a real iPad, WebKit on this machine.
 - Friends who walk to their stall in the morning, coasters and shade that moves, which the study did not have.
 - Friends at rides who wave on. The fiddle and the can are for version 2.
+
+**Open, for whoever draws the figures for a turned view:** the broom is drawn towards +y only. A friend now first takes the quarter behind the paper,
+so the brush is within 0.3 tile of it in half the cases (before: one in five). In the other half no way leads there, and the paper goes beside the broom:
+in the middle of all cases 0.56 tile from the brush, in nine of ten under 1.6, at most 2.1. Sweeping pictures in four ways would mend it.
 
 ## 6. Needed in files of others
 
