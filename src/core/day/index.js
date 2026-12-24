@@ -1,24 +1,41 @@
 /**
- * @file The whole day, worked out ahead. A stand-in until package DY: ten visitors walk from the gate to a ride,
- * ride it and walk back, and without a food stall by noon some of them are hungry.
+ * @file The whole day, worked out ahead from the park: decision by decision in order of time, so that the
+ * same park gives the same day everywhere, and nothing before a change ever moves.
  */
-import { createStubPlan } from './stub-plan.js';
+import { createPacker } from './pack.js';
+import { readPlan } from './read.js';
+import { createSim } from './sim.js';
+
+export { buffers } from './pack.js';
 
 /** @typedef {import('../../contracts.js').DayInput} DayInput */
+
+/** So many decisions, or packed bodies, are one small step. */
+const DECISIONS = 6;
+const BODIES = 8;
 
 /**
  * @param {DayInput} input
  * @returns {{ step(): boolean, end(): void, result(): import('../../contracts.js').DayPlan }} `step` is true when done
  */
 export function planDay(input) {
+  let sim = null;
+  let packer = null;
   let plan = null;
   const step = () => {
-    plan ??= createStubPlan(input);
-    return true;
+    if (plan) return true;
+    if (!sim) sim = createSim(input);
+    else if (!packer) {
+      if (sim.run(DECISIONS)) packer = createPacker(sim);
+    } else if (packer.step(BODIES)) plan = readPlan(packer.result());
+    return Boolean(plan);
   };
-  return { step, end: step, result: () => (step(), plan) };
+  const end = () => {
+    while (!step());
+  };
+  return { step, end, result: () => (end(), plan) };
 }
 
-/** A plan as it goes from the worker to the page. DY packs it in typed arrays. */
-export const pack = (plan) => ({ input: plan.input });
-export const unpack = (packed) => planDay(packed.input).result();
+/** A plan as it goes from the worker to the page: plain data and typed arrays. */
+export const pack = (plan) => /** @type {any} */ (plan).packed;
+export const unpack = (packed) => readPlan(packed);

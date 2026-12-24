@@ -1,0 +1,110 @@
+/**
+ * @file How somebody chooses: a list of short rules in a fixed order, each with its one reason. The first
+ * that can be followed is followed. Nobody outside `core/day/` knows any of this.
+ *
+ * A rule gives goals, the best first. It only reads: what is there at tick t, and what this visitor knows.
+ */
+import { BENCH_REACH, CURIOUS, DARE, LONG, REACH, SHORT, SIGHT } from './constants.js';
+import { FAR } from './fields.js';
+import { rnd } from './rnd.js';
+import { rideGoal, visible } from './rides.js';
+import { benchGoal, sells, stallGoal } from './serve.js';
+
+const STALL_NEEDS = [['toilet', 'toilet'], ['hungry', 'food'], ['thirsty', 'drink']];
+
+const nearest = (list) => list.sort((a, b) => a.cost - b.cost || a.run.index - b.run.index);
+
+/** Food, drink or a toilet, when they think of it and a place is near enough. */
+function needs(sim, v, t, from) {
+  const goals = [];
+  for (const [need, why] of STALL_NEEDS) {
+    if (!(v.wish[need] <= t)) continue;
+    const near = [];
+    for (const run of sim.stalls) {
+      if (run.serves !== need || !sells(run, t)) continue;
+      const cost = sim.fields(run.goal, [run.inCell], t)[from];
+      if (cost <= REACH) near.push({ run, cost });
+    }
+    for (const { run } of nearest(near).slice(0, 2)) goals.push(stallGoal(sim, run, why, need));
+  }
+  return goals;
+}
+
+/** Every ride that is there and can be reached, with the way to it and the wait at it. */
+function rides(sim, t, from) {
+  const list = [];
+  for (const run of sim.rides) {
+    if (!visible(run, t)) continue;
+    const far = sim.fields(run.goal, [run.yard.gate], t)[from];
+    const wait = run.cycle * Math.floor(run.line.count / run.spec.seats) + (run.cycle >> 1);
+    if (far < FAR && run.line.count < run.line.length) list.push({ run, far, wait });
+  }
+  return list;
+}
+
+const byCost = (list, cost) => nearest(list.map((r) => ({ run: r.run, cost: cost(r) })));
+
+/** Something that opened after they came in and is near: some go to see it at once. */
+const fresh = (v, list) => byCost(
+  list.filter(({ run, far }) => run.opens > v.from && !v.rode.has(run.id) && far <= SIGHT && run.wild <= v.nerve + DARE && rnd(v.n, run.id, 5) < CURIOUS),
+  ({ far }) => far,
+);
+
+/** A ride from their little book whose line is not too long. */
+const booked = (v, list) => byCost(
+  list.filter(({ run, wait }) => v.book.includes(run.id) && !v.rode.has(run.id) && wait <= LONG),
+  ({ far, wait }) => far + wait / 2 + (wait > SHORT ? 45 : 0),
+);
+
+/** Somewhere with room: first what they have not ridden, then once more. */
+const room = (v, list) => byCost(list.filter(({ run, wait }) => !v.rode.has(run.id) && wait <= LONG), ({ far, wait }) => far + wait);
+const again = (v, list) => byCost(list.filter(({ run, wait }) => v.rode.has(run.id) && run.id !== v.last && wait <= LONG), ({ far, wait }) => far + wait);
+
+const RULES = [['new', fresh], ['book', booked], ['room', room], ['again', again]];
+
+function benches(sim, v, t, from) {
+  const near = [];
+  for (const run of sim.benches) {
+    if (t < run.opens || t >= run.until) continue;
+    run.seats.forEach((seat, i) => {
+      if (seat.holder) return;
+      const cost = sim.fields(`b${run.index}.${i}`, [seat.cell], t)[from];
+      if (cost <= BENCH_REACH) near.push({ run, cost, seat: i });
+    });
+  }
+  return nearest(near).slice(0, 1).map(({ run, seat }) => benchGoal(sim, run, seat));
+}
+
+export function homeGoal(sim, why) {
+  return {
+    more: why ? { why } : {},
+    field: (t) => sim.homeField(t),
+    suits: null,
+    commit: () => null,
+    arrive(v, t) {
+      v.gone = true;
+      v.body.legs[v.body.legs.length - 1].to = t;
+    },
+  };
+}
+
+const standing = (v, t) => {
+  const leg = v.body.legs[v.body.legs.length - 1];
+  return leg.cells[t - leg.from];
+};
+
+export function choose(sim, v, t) {
+  const from = v.place ? v.place.cell : standing(v, t);
+  if (t >= v.until) return v.came ? [homeGoal(sim, 'home')] : [];
+  const goals = needs(sim, v, t, from);
+  const list = rides(sim, t, from);
+  for (const [why, rule] of RULES) {
+    for (const { run } of rule(v, list).slice(0, 2)) {
+      const goal = rideGoal(sim, run, why);
+      const way = sim.fields(run.goal, [run.yard.gate], t)[from];
+      if (goal.inTime(t + 2 + way, v.until)) goals.push(goal);
+    }
+  }
+  if (!goals.length && v.came && v.sat !== t) goals.push(...benches(sim, v, t, from));
+  return goals;
+}

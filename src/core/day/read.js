@@ -1,0 +1,60 @@
+/** @file The calls of a `DayPlan` on the packed day, the same in the worker and on the page. */
+import { ANIMALS } from '../../shared/animals.js';
+import { balloonsOf } from './balloons.js';
+import { createReader } from './where.js';
+import { BODY, KINDS, LEG, MOODS, WHYS } from './words.js';
+
+function legOf(data, i) {
+  const row = i * LEG;
+  const table = data.legs;
+  /** @type {import('../../contracts.js').Leg} */
+  const leg = { kind: /** @type {any} */ (KINDS[table[row]]), from: table[row + 1], to: table[row + 2] };
+  if (table[row + 3] >= 0) leg.why = /** @type {any} */ (WHYS[table[row + 3]]);
+  if (table[row + 4] >= 0) leg.at = table[row + 4];
+  if (table[row + 5] >= 0) leg.round = table[row + 5];
+  if (table[row + 6] >= 0) leg.place = table[row + 6];
+  if (table[row + 10]) leg.cells = data.cells.subarray(table[row + 9], table[row + 9] + table[row + 10]);
+  if (table[row + 12]) {
+    leg.steps = [];
+    for (let s = table[row + 11]; s < table[row + 11] + table[row + 12]; s++) leg.steps.push([data.steps[s * 2], data.steps[s * 2 + 1]]);
+  }
+  return leg;
+}
+
+function body(data, n) {
+  const row = n * BODY;
+  const legs = [];
+  for (let i = data.table[row + 4]; i < data.table[row + 4] + data.table[row + 5]; i++) legs.push(legOf(data, i));
+  return { animal: /** @type {import('../../contracts.js').Animal} */ (ANIMALS[data.table[row]]), legs };
+}
+
+/** @returns {import('../../contracts.js').DayPlan & { packed: any }} */
+export function readPlan(data) {
+  const { input, count, table, troubles } = data;
+  const where = createReader(data);
+  const friends = data.friends.map((at, n) => ({ n, at, ...body(data, count + n) }));
+  const missed = (n) => MOODS.filter((need, bit) => table[n * BODY + 8] & (1 << bit));
+  return {
+    packed: data,
+    input,
+    count,
+    friends,
+    visitor(n) {
+      const row = n * BODY;
+      return /** @type {any} */ ({
+        n, ...body(data, n), look: table[row + 1], party: table[row + 2], umbrella: table[row + 3] === 1, missed: missed(n),
+      });
+    },
+    where: (n, t, out) => (n >= 0 && n < count ? where(n, t, out) : null),
+    friendAt: (n, t, out) => (n >= 0 && n < friends.length ? where(count + n, t, out) : null),
+    rounds: (ride) => data.rounds.filter((round) => round.ride === ride).sort((a, b) => a.from - b.from),
+    troubles,
+    balloons: (most) => balloonsOf(troubles, data.visitors, most),
+    litter: data.litter,
+    score() {
+      const sad = new Set(troubles.map((trouble) => trouble.visitor));
+      const happy = data.rode.filter((n) => !sad.has(n)).length;
+      return { visitors: data.visitors, rode: data.rode.length, happy, hearts: data.rode.length + 2 * happy, wishes: [] };
+    },
+  };
+}
