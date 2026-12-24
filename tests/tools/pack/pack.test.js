@@ -96,8 +96,8 @@ test('the shapes of a set lie in one file, each where the sheet says', () => {
 // Where a set still holds work of the sketch, `now` is its limit, just above what it takes today: the package that
 // finishes the set takes `now` away. The sleeping and the waking giants of later areas are counted below.
 const SHARES = {
-  common: { share: 4 },
-  land: { share: 5 },
+  common: { share: 3 },
+  land: { share: 4.5 },
   pip: { share: 2 },
   visitors: { share: 8 },
   meadow: { share: 4 },
@@ -109,6 +109,7 @@ const SHARES = {
   'goat-awake': { share: 2.5 },
   'octopus-awake': { share: 2.5 },
   'turtle-awake': { share: 2.5 },
+  train: { share: 1 },
   secrets: { share: 1 },
   beach: { share: 4 },
   forest: { share: 4 },
@@ -126,7 +127,7 @@ test('each set keeps to its share of the picture memory', () => {
   }
   const sum = (names) => names.reduce((total, set) => total + size(set), 0);
   const sleeping = sum([...sets.keys()].filter(asleep));
-  assert.ok(sleeping <= 4, `the other giants asleep ${sleeping}`);
+  assert.ok(sleeping <= 2.5, `the other giants asleep ${sleeping}`);
   // At most three themes are in memory at once: 3 MB together, 1 each.
   for (const set of [...sets.keys()].filter((s) => s.startsWith('theme-'))) assert.ok(size(set) <= 1, `${set} ${size(set)}`);
 });
