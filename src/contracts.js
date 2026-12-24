@@ -237,16 +237,19 @@
 
 /**
  * What somebody does, one after the other without a gap. `look`: stands and watches a ride. `sit`: on a bench.
- * `platform`: at a stop of a train, from the path to the seat or back. `train`: sits in it. Later ideas add their own.
+ * `platform`: at a stop of a train, from the path to the seat or back. `train`: sits in it. `sweep`: a friend with the
+ * broom clears up paper; it is only what `Whereabouts.doing` says in the middle of a walk. Later ideas add their own.
  */
 /** `bin` and `wave` are Pip's alone. */
-/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'|'platform'|'train'} LegKind */
+/** @typedef {'walk'|'wait'|'queue'|'ride'|'stall'|'look'|'sit'|'play'|'bin'|'wave'|'platform'|'train'|'sweep'} LegKind */
 /** The one reason for a walk. It is the picture above somebody's head, so it is always true. */
 /** @typedef {'food'|'drink'|'toilet'|'bin'|'shade'|'dry'|'new'|'book'|'room'|'again'|'look'|'wish'|'train'|'home'} Why */
 
 /**
  * One leg, unpacked. `at`: the ride, thing or train. `place`: which place in the line, seat, spot at the stall or on the
  * bench. In a queue somebody moves up: `steps` says when, and to which place. `cells`: one a tick while walking.
+ * In a walk somebody may stand a moment: `steps` then says from when somebody looks at a ride (its id) or sweeps (-2),
+ * and when they go on (-1). `where` tells this as `doing`: `look` or `sweep`.
  * @typedef {{
  *   kind: LegKind, from: Tick, to: Tick, why?: Why, at?: number, round?: number, place?: number,
  *   cells?: Uint16Array, steps?: [Tick, number][],
