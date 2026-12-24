@@ -66,11 +66,12 @@ export const guestRabbit = {
     ball([0, 0.104, 0.004], [0.152, 0.128, 0.128], FUR),
     ball([0, 0.056, 0.1], [0.062, 0.038, 0.042], BELLY),
   ],
-  // the ear at -x stands, longer than any rabbit's; the other folds half way up and sticks out to the side
+  // the ear at -x stands, a little longer than a rabbit's (no longer: on a stair two pass one over the other);
+  // the other folds half way up and sticks out to the side
   ear: {
     at: [0.06, 0.212, -0.014], apart: 0.08, back: 0.05,
     shape: (s) => (s < 0
-      ? mesh([ball([0, 0.146, 0], [0.047, 0.17, 0.03], FUR), ball([0, 0.152, 0.022], [0.025, 0.125, 0.014], INNER)])
+      ? mesh([ball([0, 0.11, 0], [0.047, 0.132, 0.03], FUR), ball([0, 0.114, 0.022], [0.025, 0.096, 0.014], INNER)])
       : mesh([
         ball([0.004, 0.056, 0], [0.046, 0.074, 0.03], FUR),
         ball([0.038, 0.082, 0.006], [0.043, 0.072, 0.028], FUR, { rot: [0, 0, -2.2] }),
@@ -104,7 +105,7 @@ export const guestRabbit = {
     ear: {
       at: [0.056, 0.212, -0.014], apart: 0.1, back: 0.1,
       shape: (s) => (s < 0
-        ? mesh([ball([0, 0.13, 0], [0.047, 0.15, 0.03], FUR), ball([0, 0.136, 0.022], [0.025, 0.11, 0.014], INNER)])
+        ? mesh([ball([0, 0.1, 0], [0.047, 0.122, 0.03], FUR), ball([0, 0.105, 0.022], [0.025, 0.09, 0.014], INNER)])
         : mesh([
           ball([0.002, 0.056, 0], [0.044, 0.074, 0.03], FUR),
           ball([0.036, 0.1, 0.006], [0.038, 0.066, 0.028], FUR, { rot: [0, 0, -1.95] }),

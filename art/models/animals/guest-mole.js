@@ -21,7 +21,7 @@ const VEST = '#4f9a86';
 const WOOD = '#8a5a34';
 
 /** Where the stick is held and where it stands: from the middle to the side, the height and to the front. */
-export const STICK = Object.freeze({ long: 0.2, hand: [0.156, 0.19, 0.08], tip: [0.154, 0.006, 0.105] });
+export const STICK = Object.freeze({ long: 0.2, hand: [0.122, 0.182, 0.11], tip: [0.126, 0.006, 0.142] });
 /** Set down beside him while both paws are busy: it leans on his side. */
 const LEANING = Object.freeze({ tip: [0.166, 0.006, -0.03], top: [0.112, 0.198, -0.03] });
 
@@ -32,7 +32,7 @@ export function lean(pose, tip = STICK.tip) {
   const k = STICK.long / Math.hypot(...d);
   const top = [tip[0] + d[0] * k, tip[1] + d[1] * k, tip[2] + d[2] * k];
   pose.paws = [pose.paws?.[0] ?? null, top];
-  pose.elbow = [-1, -0.4, 0];
+  pose.elbow = [-0.5, -0.9, 0];
   pose.stick = { tip, top };
   return pose;
 }

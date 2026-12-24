@@ -45,7 +45,9 @@ also likes two rides more than others do, and picks them first for its book.
 - *Judge movement as a film:* walking, waving, jumping, the stick and sitting looked at as rows of pictures. How mice,
   rabbits and moles move follows V1's animals; the mole's stick goes down with the opposite foot.
 - *Nobody through anybody:* seated in the caterpillar train and walking beside the swan pond the three are held to the
-  same limits as everybody (the mouse's coat and tail and the rabbit's ears were drawn in for it).
+  same limits as everybody (the mouse's coat and tail and the rabbit's ears were drawn in for it). On the way in and out of
+  the coaster too: the mole holds his stick closer, and the rabbit's standing ear is little longer than a rabbit's, so
+  that on a stair two still pass one over the other.
 
 ## What I did not check
 
