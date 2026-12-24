@@ -42,7 +42,7 @@ function boot() {
   // For the speaker button beside Pip's words, which also works when reading aloud is off.
   const asked = createReader({ getLocale, isEnabled: () => true, isMuted: () => state.save.muted });
   const painter = createPainter(canvas);
-  const view = createParkView(painter);
+  const view = createParkView(painter, { sound: (name) => audio.sfx(name) });
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
   let leavePark = () => {};

@@ -143,13 +143,14 @@ export function createRideDrawing(painter, models) {
     /**
      * Puts every ride that stands there at tick t.
      * @param {number} t @param {boolean} calm @param {number} [picked] id of the chosen one
+     * @param {string|null} [away] a kind that is drawn elsewhere now, such as a giant who is getting up
      */
-    put(t, calm, picked) {
+    put(t, calm, picked, away) {
       count = 0;
       for (const stand of stands.values()) {
         const { ride, spec } = stand;
         stand.count = 0;
-        if (t < stand.from || t >= stand.to) continue;
+        if (t < stand.from || t >= stand.to || ride.kind === away) continue;
         const look = showOf(ride.kind);
         if (!look) continue;
         stand.how = ride.id === picked ? PICKED : 0;

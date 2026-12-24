@@ -48,14 +48,18 @@ function snapshot(from, width, height) {
 
 /**
  * @param {import('../../contracts.js').Painter} painter
+ * @param {{ sound?: (name: string) => void }} [own] `sound` plays an effect
  * @returns {import('../../contracts.js').ParkView}
  */
-export function createParkView(painter) {
+export function createParkView(painter, { sound } = {}) {
   const models = createModels(painter);
   const land = createLand(painter);
   const crowd = createCrowd(painter);
   const rides = createRideDrawing(painter, models);
-  const extras = [createGiants(painter), createPip(painter), createTrack(painter)];
+  const giants = createGiants(painter, { sound });
+  const extras = [giants, createPip(painter), createTrack(painter)];
+  /** How the extras are asked to draw; one object for every frame. */
+  const manner = { how: 0, calm: false };
   const blocks = createBlocks(painter);
   const dust = createDust();
   const extra = { sparks: new Float32Array(0), glows: new Float32Array(0) };
@@ -184,10 +188,12 @@ export function createParkView(painter) {
       calmNow = calm;
       blocks.touch(land.frame(t, seconds, calm));
       blocks.update(t, land.standing);
-      rides.put(t, calm);
+      manner.calm = calm;
+      // A giant who is getting up is not also in her ride.
+      rides.put(t, calm, undefined, giants.waking());
       crowd.put(t, rider, park.state.kind === 'rain', calm);
       rides.flush();
-      for (const part of extras) if (plan) part.put(plan, t);
+      for (const part of extras) if (plan) part.put(plan, t, manner);
       const pip = painter.id('pip', calm ? 'idle0' : `idle${Math.floor(seconds * 2.2) % 6}`);
       if (pip) painter.put(pip, PIP[0], 0, PIP[1], 0, 0, 0);
       drawGhost();
