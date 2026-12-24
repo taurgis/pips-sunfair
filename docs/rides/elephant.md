@@ -27,6 +27,8 @@ Two benches along the spine with an aisle between them, seven on each, looking o
 ## Our drawing
 ![Front and side with measurements in tiles](drawings/elephant.svg)
 
+The drawing shows the first measures; where the table above differs, the table holds.
+
 ## Movement in one round (about 50 s, ours)
 She stays where she is. She breathes, shifts her weight from left to right in 6 s (the basket leans 2 degrees along), flaps her ears one after the other, lifts her trunk once and sprays. A real elephant never jumps: at least one foot is always on the ground. If she ever walks, then left hind, left front, right hind, right front.
 
