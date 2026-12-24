@@ -1,6 +1,6 @@
 # Themes: a ride, an area or the whole park dressed for a feast
 
-Designed and tried on the sketch of the pixel park, 2026-12-24. **The owner chose: Christmas, Chinese New Year and Halloween are all in version 1.** The packages are TH1 to TH3 in [plan.md](plan.md). The room in models, palette and save is in [architecture.md](architecture.md) section 4, "Room for themes". Say "theme" in code; on screen the button is "Feest" (party).
+Designed and tried on the sketch of the pixel park, 2026-12-24; the code of it is in [`reference/themes/`](reference/themes/README.md). **The owner chose: Christmas, Chinese New Year and Halloween are all in version 1.** The packages are TH1 to TH3 in [plan.md](plan.md). The room in models, palette and save is in [architecture.md](architecture.md) section 4, "Room for themes". Say "theme" in code; on screen the button is "Feest" (party).
 
 ## 1. What the child does
 - One button, **Feest**, beside rides and stalls. It opens a row of themes, each with a picture and its name, and "Zonder" (without).
@@ -52,6 +52,16 @@ In calm mode nothing falls.
 
 **Readable without colour.** In grey the three differ by shape: star and fir tree, round lantern and pot, pumpkin and pointed hat.
 
+### The evening
+The evening is where a feast shines, so light gets the most care. All of this also suits an ordinary evening.
+- **Every lamp has a halo.** The picture says itself which pixels are a lamp: the sprite shader writes it into the alpha of the drawn park. One small picture (a quarter of the width and height) keeps only those pixels, is made soft in two passes, and is added when the park is enlarged, in 16 steps so that it stays pixel art. The cost is the same for ten lamps or ten thousand: three drawings and 0.45 MB at 1024x768.
+- **Only true lamps.** On the sketch a yellow chick has the colour of a lamp and shone too. A picture has to say that its lit colour is a lamp.
+- **Lanterns and pumpkins light from inside:** a lamp picture is a little warmer in its middle.
+- **The great piece in the middle is the brightest thing in the park.** In Christmas the glow on the snow is held back a little for it; snow makes every lamp twice as bright.
+- Halloween's grass gets bluer green in the evening. With the light of the evening it became flat brown.
+- **Fireworks:** two of three rockets open into the shape of the feast: a star, a golden chrysanthemum with long tails, a laughing pumpkin. The others, and those of an ordinary evening, are two rings. The shape stands still for a moment, then the sparks fall, twinkle and fade, each at its own time. The sky over the park gets 30% darker beforehand, slowly, or the sparks are lost against the light.
+- A rocket follows from the tick alone, so the sun can be turned back through it (checked: the same picture). At most 11% of the picture gets more than 20% brighter within a third of a second (measured on a film of 9 seconds per theme; the limit is a quarter).
+
 ### Rules for a feast that belongs to people
 1. Take what the people who celebrate it put up themselves, and look up what it means: red lanterns (happiness), mandarin or kumquat trees (wealth and luck), plum and cherry blossom (spring, a new beginning), red and gold.
 2. **No writing that we cannot check.** So no characters on banners. If the owner knows someone who reads it, that can come later.
@@ -83,7 +93,7 @@ Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 
 | Pieces hung in the whole park | 7,837 | 5,726 | 6,216 |
 | List of those pieces (24 bytes each) | 0.19 MB | 0.14 MB | 0.15 MB |
 
-- Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 46 to 49. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
+- Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 49 to 52, of which 3 for the halo. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
 - Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad.
 - The game loads only the themes that are in the park. Allow **at most three at once**, next to paint: 2.4 MB. A fourth: the least used goes plain for the eye, not in the save. Or simply allow all and measure first; five is about 4 MB.
 - Colour rows: four per theme on the sketch, plus one for land. Ten themes is 50 of the 256.
@@ -106,7 +116,7 @@ Nothing of this has been made or heard yet.
 **Later, with the parties of version 2** ([lasting.md](lasting.md)): things that stand alone, such as a string between two lamps, a small dance floor and a party stall. They are ordinary things to put down, dressed by the theme they stand in.
 
 ## 9. Not checked
-An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Riders in a ride have no hat. Of the giants only the elephant is dressed. Pip's lantern is hidden behind the gate where Pip stands. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
+An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Riders in a ride have no hat. Of the giants only the elephant is dressed. Pip's lantern is hidden behind the gate where Pip stands. How the halo runs on an old iPad: it reads the whole drawn park once more for each picture, which is the first thing to measure there. While a child drags the picture, halos of single small lamps may shimmer a little; not looked at in motion. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
 
 ## 10. Looked at
 How parks do it: strings of small lights on trees and roof lines, decorated stalls, one great piece in the middle, and a quick change between Halloween and Christmas.

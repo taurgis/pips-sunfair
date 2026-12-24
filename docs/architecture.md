@@ -126,7 +126,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 | Step | What |
 | --- | --- |
 | 1. Shadows | Into a picture of their own. Leaned pictures and baked ones |
-| 2. Lamps | In the evening, at a quarter of the size |
+| 2. Lamps | In the evening, at a quarter of the size. After step 4 every pixel that is a lamp gets a soft halo, in three drawings however many there are |
 | 3. Land | One drawing: ground, sea, paths, with shadow |
 | 4. Floors, tracks, then everything that stands | Each picture knows for each of its pixels how far to the front it is, so nothing is sorted |
 | 5. Enlarged | The park is drawn at the size of its pixels and then enlarged, so a sharp screen costs no more |
