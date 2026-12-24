@@ -3,10 +3,27 @@
 One sheet per ride, to start its package from. Written 24 December 2026.
 Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [teacups](teacups.md), [sunflower wheel](sunflower-wheel.md), [swan pond](swan-pond.md), [giraffe slide](giraffe-slide.md), [coaster](coaster.md), [elephant](elephant.md), [stalls and small things](stalls.md). And [Pip in the front car](pip-in-the-car.md).
 
+Version 2, beach: [swing boat](swing-boat.md), [octopus mill](octopus-mill.md), [water slide](water-slide.md) (new), [octopus](giant-octopus.md). Wood: [frog tower](frog-tower.md), [turtle mill](turtle-mill.md), [climbing net](climbing-net.md) (new), [giraffe](giant-giraffe.md).
+
+Version 3, red rocks: [mine train](mine-train.md), [balloons](balloons.md), [chair swing](chair-swing.md) (all new), [turtle](giant-turtle.md). Snowy mountain: [sledge run](sledge-run.md), [bob carousel](bob-carousel.md), [chairlift](chairlift.md) (all new), [mountain goat](giant-goat.md).
+
+**The new rides are proposals:** the owner has not said yes to them, and their seats, wildness and lots are suggestions. Each area gets one calm, one middle and one wild ride where it can, and no two rides in the park move in quite the same way:
+
+| Movement | Rides |
+|---|---|
+| Round, level | carousel, turtle mill, teacups (double) |
+| Round, up and down | octopus mill (wave), balloons (one by one), bob carousel (over hills), chair swing (outward) |
+| Round, upright | sunflower wheel |
+| Along a track | caterpillar train, swan pond, mine train, coaster, sledge run (own speed), chairlift (never stops) |
+| Down | giraffe slide (dry), water slide (wet, in a ring) |
+| To and fro | swing boat |
+| Up and down | frog tower |
+| By themselves | climbing net |
+
 How to read a sheet:
 - A number with a link was read on that page, most of them through a summary of the page. **Ours** marks a choice or an estimate of ours. Where no source was found, the sheet says so.
 - "Faults now" is about the models of the first pixel park, looked at from the front, side, back and the slanted view. Worst first.
-- "Seen on photos" lists the photos we looked at, all with a free licence (CC BY), and what only a photo shows. No photo was found of a basket on an elephant or a powered caterpillar train.
+- "Seen on photos" lists the photos we looked at, all with a free licence (CC BY), and what only a photo shows. No photo was found of a basket on an elephant, a powered caterpillar train, a frog tower with a frog or a bob carousel.
 - "Our drawing" is our own design with the main measurements. Where text and drawing differ, the drawing leads.
 - Photos are linked, never copied. We take the type of a ride, never the design, name or figure of one park or maker.
 
@@ -16,7 +33,7 @@ How to read a sheet:
 3. **Around every ride:** a low fence (0.35 tile) with an entrance at the yard and an exit beside it, a step or ramp where people get on, and a small booth with a friend of Pip in it who can see the seats. Real manuals put the operator right in front of the seats with a clear view of all riders ([Frog Hopper manual](https://57acc36863b81bcd004210fb110a2c09.cdn.bubble.io/f1740007691972x719470612865637100/Frog%20Hopper%20D-FRG-MANUAL-2015.pdf)).
 4. **Everybody sits.** Bottom on a seat, face where the seat faces, a bar or belt in front. Getting on: over the step, turn, sit, bar down. Getting off: bar up, the other side out.
 5. **Start and stop are soft.** Of every round about a sixth to speed up and a fifth to slow down (ours). A ride always stops where it can be boarded.
-6. **Slow.** Our turning speeds are the real ones or slower. Real family rides turn at 3 to 7 rounds a minute, so 9 to 20 seconds a turn.
+6. **Slow.** Our turning speeds are the real ones or slower. Real family rides turn at 3 to 7 rounds a minute, so 9 to 20 seconds a turn. Only the two wild round ones, chair swing and bob carousel, turn in 7.
 7. **Evening:** warm lamps along the edge that gives the ride its shape. Steady, or a slow run of light. Never flashing.
 8. **Finished on all sides,** also below and inside, because riding along shows it.
 9. **Room for a theme.** Points to hang decoration on the part that stands still, and colours with a role: [architecture.md](../architecture.md), "Room for themes". Points on the ground stay inside the fence.

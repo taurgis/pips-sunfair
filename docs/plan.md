@@ -150,7 +150,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Needs.** A0's first push. **Files.** `src/core/{world,park}/`, `src/shared/catalog/` (form, and the facts of everything in version 1).
 **Read.** design.md sections 3, 4 and 6, architecture.md sections 2, 6 and 9, `site/js/{world,park}.js` of the sketch, the size and seats in every sheet of `rides/`.
 **Build.**
-1. **First push: the land** of all six areas as data, with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
+1. **First push: the land** of all six areas as data, with room for every giant by the lot in its [sheet](rides/README.md) (the goat 5 by 5, not 4 by 4 as in the sketch), with ids that may not change after D1; `createPark` with rides, stalls, green and paths; the parks of the sketch as test data.
 2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
 3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing and of the park, saved and undone like paint, with a name it does not know written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
@@ -379,8 +379,8 @@ The packages are written when version 1 has been played, with what it taught. **
 | Version 2: beach and forest | Version 3: rocks and mountain |
 | --- | --- |
 | AB and AF: land, green and light of beach and forest, stalls in their own style | AK and AS: rocks and mountain on fixed terraces. **First a package for the terraces:** ground, shadow, walking, tapping |
-| Six rides, one package each: swing boat, octopus ride, water slide, frog tower, turtle ride, climbing nets. **Each needs its sheet first** | Six rides, one package each, with their sheets |
-| Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell |
+| Six rides, one package each: swing boat, octopus mill, water slide, frog tower, turtle mill, climbing net. [Their sheets](rides/README.md) are there; water slide and climbing net still need the owner's yes | Six rides, one package each, all proposals that need the owner's yes: mine train, balloons, chair swing, sledge run, bob carousel, chairlift. [Their sheets](rides/README.md) are there |
+| Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell. **The turtle first on paper:** 16 directions, 8 pictures of walking and two layers may be far over 8 MB. If so: legs baked apart and moved, or fewer directions with the shell apart |
 | Days: school trip, daredevils, shy mice, hungry bears. Courage. The green face | The cricket with a violin, and a parade |
 | Families who stay together, the lost cuddly toy | Twelve more regular guests |
 | Nine more regular guests, and more animals with their own walk | A splash, a loop and other pieces of track |
