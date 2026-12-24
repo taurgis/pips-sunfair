@@ -96,10 +96,10 @@ test('the shapes of a set lie in one file, each where the sheet says', () => {
 // Where a set still holds work of the sketch, `now` is its limit, just above what it takes today: the package that
 // finishes the set takes `now` away. The sleeping and the waking giants of later areas are counted below.
 const SHARES = {
-  common: { share: 3 },
+  common: { share: 3.5 },
   land: { share: 4.5 },
   pip: { share: 2 },
-  visitors: { share: 8 },
+  visitors: { share: 7.5 },
   meadow: { share: 4 },
   garden: { share: 5, now: 5.1 },
   coaster: { share: 2 },

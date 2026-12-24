@@ -232,10 +232,10 @@ The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measu
 
 | Set | What | Now | At most | Whose |
 | --- | --- | --- | --- | --- |
-| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 1.7 | **3** | T1, T2, WE |
+| `common` | Stalls, green, decoration, small things, what visitors carry, umbrella, the friend in a booth | 2.9 | **3.5** | T1, T2, WE |
 | `land` | Gate, posts, clouds, and what stands on the island from the start: mountain, arch, lighthouse, big tree, big flower | 4.0 | **4.5** | LA |
 | `pip` | Pip in his park | 0.2 | **2** | PP |
-| `visitors` | Six animals, every walk and posture | 2.5 | **8** | V1, V2 |
+| `visitors` | Six animals, every walk and posture | 2.5 | **7.5** | V1, V2 |
 | `meadow` | Carousel 1, train 1, teacups 1, Sun Clock 0.8 | 1.4 | **4** | R1, R2, R3, SC |
 | `garden` | Wheel 1, pond 1.5, slide 1.5, Moonflower 0.5 | 4.9 | **5** | R4, R5, R6, MF |
 | `coaster` | The station in its directions. Cars are live | 0.7 | **2** | CR |
