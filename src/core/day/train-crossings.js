@@ -3,11 +3,12 @@
  * it, and the way round for who would stand before them.
  */
 import { tilesOf } from '../train/index.js';
-import { LAST } from './constants.js';
+import { FRIEND, LAST } from './constants.js';
 import { createFields, goalOf } from './fields.js';
+import { turnWalk } from './move.js';
 
-/** Who has to cross later than this after a train comes looks for another way, so that it does not wait long. */
-const SOON = 60;
+/** Who would cross later than this after a train comes looks for another way, so that it does not wait long. */
+const SOON = 40;
 
 /**
  * A train that is taken away still drives, with people on its platforms. A path that is laid from now on over its
@@ -64,6 +65,19 @@ export function lastOn(sim, cells, t) {
   return last;
 }
 
+/**
+ * A friend on the way to a view, or home, goes there another way. One with the broom or off to see something new
+ * walks on: what they came for is counted from the moment they get there.
+ */
+function turnFriend(sim, w, leg, t) {
+  const at = Math.max(t, leg.cellsAt);
+  const [start, end] = leg.steps ?? [];
+  if (start && start[0] <= at && (!end || end[0] > at)) return;
+  const stop = start && start[0] > at
+    ? { field: sim.fields(goalOf([leg.cells[start[0] - leg.from]]), at), ticks: end[0] - start[0], code: start[1] } : undefined;
+  turnWalk(sim, FRIEND + w.n, w.body, at, sim.homeField(at), null, { why: leg.why }, false, stop);
+}
+
 /** Who would cross much later chooses another way to the same goal, round the crossings, when there is one. */
 export function detour(sim, cells, t) {
   const tiles = new Set(cells.map((c) => c >> 2));
@@ -75,11 +89,16 @@ export function detour(sim, cells, t) {
     if (!goals.has(goal)) goals.set(goal, goalOf(goal.cells));
     return round(goals.get(goal), u);
   };
+  /* Who still steps onto the path chooses from there. */
+  const crosses = (leg) => leg.kind === 'walk' && t < leg.to
+    && leg.cells.subarray(Math.max(0, t + SOON - leg.from)).some((c) => tiles.has(c >> 2));
   for (const v of sim.visitors) {
     const leg = v.body.legs[v.body.legs.length - 1];
-    if (!v.came || v.gone || v.place || leg.kind !== 'walk' || t >= leg.to) continue;
-    // Who still steps onto the path chooses from there.
-    if (leg.cells.subarray(Math.max(0, t + SOON - leg.from)).some((c) => tiles.has(c >> 2))) sim.detour(v, Math.max(t, leg.cellsAt));
+    if (v.came && !v.gone && !v.place && crosses(leg)) sim.detour(v, Math.max(t, leg.cellsAt));
+  }
+  for (const w of sim.friends) {
+    const leg = w.body.legs[w.body.legs.length - 1];
+    if (!w.place && leg.why === 'look' && crosses(leg)) turnFriend(sim, w, leg, t);
   }
   sim.fields = fields;
 }
