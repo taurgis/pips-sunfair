@@ -1,0 +1,115 @@
+# Themes: a ride, an area or the whole park dressed for a feast
+
+Designed and tried on the sketch of the pixel park, 2026-12-24. **The owner chose: Christmas, Chinese New Year and Halloween are all in version 1.** The packages are TH1 to TH3 in [plan.md](plan.md). The room in models, palette and save is in [architecture.md](architecture.md) section 4, "Room for themes". Say "theme" in code; on screen the button is "Feest" (party).
+
+## 1. What the child does
+- One button, **Feest**, beside rides and stalls. It opens a row of themes, each with a picture and its name, and "Zonder" (without).
+- Pick a theme, then tap: **a ride or stall** dresses that one; **the grass** dresses that whole area; the button **Heel het park** dresses everything.
+- Everything is free, on any day of the year. The button is on the free island from the start, and in the own park from day 7, so that no day brings two new things ([onboarding.md](onboarding.md)). A theme never goes away by itself and never has to be earned.
+- The largest wins last: dressing an area also changes the rides in it, dressing the park changes everything. A child who taps "whole park" expects the whole park. Undo brings every single choice back.
+- "Zonder" on one ride in a dressed park keeps that ride plain.
+- What the child painted itself stays saved underneath and comes back.
+- **No date is ever a reason.** No theme that is only there in December, no reminder, no countdown. At most Pip wears a hat in December and the matching theme lies first in the row. That is all the calendar may do.
+- A theme changes nothing in the day: nobody gets happier, no wish asks for it. Checked on the sketch: the worked-out day of the full park is identical with and without each theme.
+
+## 2. How a theme is made
+Three layers, so that a new ride gets every theme without extra work.
+
+| Layer | What | Costs |
+| --- | --- | --- |
+| Colour | Rows of the palette: rides and stalls, petals, leaves (two for autumn, so a wood is not one colour), land. Rails and supports of a coaster | Nothing but the row |
+| Hung | 13 to 15 small pieces per theme, on the fixed points | One small sheet per theme, one list to draw |
+| New | One great piece in place of the fountain, a hat or lantern, something that falls, colours of the fireworks and lamps | In the same sheet, the rest is numbers |
+
+**The pieces** are the same in every theme: `cord`, one to three lights, `hang` (what hangs from each hook), `top`, `hub` (heart of a wheel, middle of the gate), `post`, `foot0`, `foot1`, `lamp`, `hat`, `pip`, `giant`, `wonder`. Whoever makes a theme fills in this list and the rows.
+
+**The points** of a ride are `rim`, `top`, `front`, `post`, `foot`, `head`.
+- A ride with a roof: a string round the rim, something on top, two things on the ground.
+- A ride without a roof gets posts at the corners of its own lot with strings over the left, the back and the right. **The front stays open**, or the string hangs before the faces of the riders.
+- A coaster: rails in the colour of the theme and a light on every second piece of track, by turns left and right.
+- A tree: lights in a spiral on the side we see, or three lanterns.
+- Everything on the ground stands inside the outline of the thing itself, so nobody's way changes.
+
+**Snow has no pictures.** The shader makes everything white that faces up. On roofs with stripes only the flat parts, because half-covered stripes look like stains (tried).
+
+**Light.** Only when the whole park wears the theme, the light gets a breath of colour (at most 14%). The sun stays the sun of the game.
+
+## 3. The first three
+
+| | Christmas | Chinese New Year | Halloween |
+| --- | --- | --- | --- |
+| Rides | Red and white, green and white | Red and gold | Orange and cream, purple and white |
+| Ground | Snow, paths stay readable | Grass with blossom | Autumn grass with leaves |
+| Trees | Snow, coloured lights | Pink blossom, lanterns | Orange, yellow, red |
+| Strings | Fir with bows and lights | Gold cord with red lanterns | Lights and small pumpkins |
+| On the ground | Fir tree, presents, snowman | Mandarin tree in a pot, lantern on a stand | Pumpkins, friendly ghost |
+| Middle of the park | Tall fir with presents | Blossom tree with lanterns | Large laughing pumpkin with a hat |
+| Visitors, about half | Red hat | Small lantern in the paw | Pointed hat |
+| Falls | Snow | Blossom, a little | Leaves, a little |
+| Fireworks | White, red, green, gold | Red, gold, pink | Orange, purple, green |
+
+In calm mode nothing falls.
+
+**Readable without colour.** In grey the three differ by shape: star and fir tree, round lantern and pot, pumpkin and pointed hat.
+
+### Rules for a feast that belongs to people
+1. Take what the people who celebrate it put up themselves, and look up what it means: red lanterns (happiness), mandarin or kumquat trees (wealth and luck), plum and cherry blossom (spring, a new beginning), red and gold.
+2. **No writing that we cannot check.** So no characters on banners. If the owner knows someone who reads it, that can come later.
+3. **No costume that makes somebody's looks a joke.** In this theme nobody wears a hat or a dress; they carry a lantern.
+4. White is the colour of mourning in Chinese tradition, so no white decoration.
+5. The name: "Chinees Nieuwjaar", as the owner says it. Lunar New Year is the wider word; Vietnamese Tet and Korean Seollal look different and are not in this theme, so that wider name would promise too much. Have it looked at by somebody who celebrates it before it goes live.
+6. No animal of the year: it would make the theme wrong after a year.
+7. Christmas is trees, snow, lights and presents, no scenes from a church.
+8. Halloween for a seven-year-old: laughing pumpkins, friendly ghosts, warm light. No blood, bones, teeth, spiders on faces, screams or sudden movement.
+
+## 4. More themes, in this order
+Not made yet, only chosen on paper: each brings another mood and can be filled in on the same list.
+1. **Spring:** painted eggs, daffodils, ribbons, a tall flower pole. Bunnies already live in the park.
+2. **Summer sea:** shells, flags of cloth, a ship in the middle, buoys as lights.
+3. **Carnival:** masks on a stick, confetti that falls, streamers. Paper hats for everyone.
+4. **Space:** stars, planets on the strings, a rocket in the middle. Finest in the evening.
+5. **Under water:** coral, bubbles that rise instead of fall, weed on the posts.
+
+Three feasts that people of a faith would want to see (such as the Sugar Feast, Diwali, Hanukkah) deserve the same care as Chinese New Year. Make them only together with somebody who celebrates them.
+
+## 5. What it costs
+Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 420 visitors). Not on a real iPad.
+
+| | Christmas | Chinese New Year | Halloween |
+| --- | --- | --- | --- |
+| Sheet in memory, format of the game (4 bytes, shadow 1) | 0.89 MB | 0.73 MB | 0.81 MB |
+| The same in the format of the sketch | 1.59 MB | 1.34 MB | 1.45 MB |
+| To download (webp, format of the sketch) | 55 KB | 68 KB | 70 KB |
+| Pieces hung in the whole park | 7,837 | 5,726 | 6,216 |
+| List of those pieces (24 bytes each) | 0.19 MB | 0.14 MB | 0.15 MB |
+
+- Drawings: by day from 61 to 65, whole island from 72 to 76, evening from 46 to 49. **About four more, whatever the number of rides**, because one theme is one list. Three themes at once: about eleven more.
+- Changing the theme took 0.2 to 0.3 seconds in all on a computer, most of it loading the sheet and joining the list again. It has to be spread over a few pictures on an old iPad.
+- The game loads only the themes that are in the park. Allow **at most three at once**, next to paint: 2.4 MB. A fourth: the least used goes plain for the eye, not in the save. Or simply allow all and measure first; five is about 4 MB.
+- Colour rows: four per theme on the sketch, plus one for land. Ten themes is 50 of the 256.
+- The pieces are drawn only where the camera looks if the list is cut in blocks like the land. The sketch does not do that yet (it draws all 7,837). Do this in the game: a pad of 2014 does not need the back of the island.
+
+## 6. Riding along in 3D
+Ground, snow and rails already follow the theme in the sketch by themselves, because the ride reads the same map. **Rides, trees and strings do not yet**: they stay plain. Needed: the colour rows on the vertices (same numbers of the palette), and strings joined for each block. Pip's hat is one small mesh. Without this the change from park to car shows, so a theme is only done when the ride has it too.
+
+## 7. Sound
+The same tunes with another set of voices, so nothing new has to be learned or loaded much:
+- Christmas: sleigh bells on the beat, bells on the melody. No existing carol.
+- Chinese New Year: plucked strings and a soft gong at the evening, on our own tune. Not a scale "that sounds Chinese" as a joke: let somebody listen who knows the music.
+- Halloween: pizzicato, a low clarinet, a wooden xylophone. Funny, never frightening.
+Nothing of this has been made or heard yet.
+
+## 8. Adding to it
+**A new ride:** give its points and use the colours with a role. Then look at it in every theme once.
+**A new theme:** fill in the list of section 2, the rows, what falls, the light, the fireworks. Look at it by day, in the evening and in grey.
+
+**Later, with the parties of version 2** ([lasting.md](lasting.md)): things that stand alone, such as a string between two lamps, a small dance floor and a party stall. They are ordinary things to put down, dressed by the theme they stand in.
+
+## 9. Not checked
+An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Riders in a ride have no hat. Of the giants only the elephant is dressed. Pip's lantern is hidden behind the gate where Pip stands. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
+
+## 10. Looked at
+How parks do it: strings of small lights on trees and roof lines, decorated stalls, one great piece in the middle, and a quick change between Halloween and Christmas.
+- Tivoli, Halloween and Christmas: https://www.inparkmagazine.com/halloween-christmas-tivoli-style
+- What the things of Chinese New Year mean: https://thehoneycombers.com and https://www.chinahighlights.com (also on the names, Tet, Seollal and numbers to avoid)
+- Hong Kong Disneyland on flowers for the new year (its blog, 2023)

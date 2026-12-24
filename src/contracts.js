@@ -88,7 +88,7 @@
  */
 /** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number }} Stay */
 /**
- * The name of a theme, such as a feast. There are none yet; this is the room for them (docs/architecture.md section 4).
+ * The name of a theme, such as a feast. Packages TH1 and TH2 make them (docs/themes.md).
  * A theme is only something to look at: no visitor knows of it. A name that this version does not know is drawn plain and
  * saved unchanged.
  */

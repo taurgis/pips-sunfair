@@ -109,7 +109,7 @@ The bake has to give the same bytes on every machine. The first choice is a smal
 
 ### Room for themes
 
-The owner wants single rides and the whole park dressed up for a feast: Christmas, Chinese New Year, Halloween. How that looks, and in which version it comes, is being designed. **Do not build themes yet.** But every model gets the room for them now, because adding it later means touching every model:
+The owner wants single rides and the whole park dressed up for a feast: Christmas, Chinese New Year, Halloween. The design is in [themes.md](themes.md), and packages TH1 to TH3 build it in version 1. **No other package builds a theme.** But every model gets the room for them from the start, because adding it later means touching every model:
 
 - **Points to hang something** (`Hang` in the contract) on the still part of every ride, stall, lamp, tree, gate and station: along edges, on top, on poles, on the front, on the ground. For visitors, friends and Pip a point on the head, for a hat. A point on the ground lies inside the thing's own outline, so decoration never stands in anybody's way.
 - **Colours with a role** (`ColourRole`): roofs, trim, poles, base, cars, cloth, leaves and blossom use the same numbers of the palette in every model, each with a lighter and a darker one and its own ink. A theme is then a row of the palette, as paint is, and needs no new pictures. The land takes its colours from a row too, so snow or fallen leaves is a row.

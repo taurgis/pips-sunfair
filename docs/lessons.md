@@ -60,6 +60,8 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | Booking a seat on deciding lets others push in. The first in the line gets on first | DY |
 | A child reads one picture above a head. So there is one reason, and it is true | DY, BH, U1 |
 | One change may not upset everything else. Visitors keep their small book of rides | DY, BH |
+| New things that all end in the same week leave nothing for the week after. Surprise, never promise; no calendar, no counter ([lasting.md](lasting.md)) | SE, D2 |
+| A theme lives in its own files, and no ride knows of it. If one ride needs a line for one theme, the base is wrong | TH1, TH2 |
 | A solved park stays solved. What makes a child come back is other days, wishes, its own taste, its own coaster | GU, WE, D2 |
 | Seats that are drawn full while nobody rides, or empty while the animal you follow rides: draw the real ones | R1, rides, PK |
 | **A ride seen from the slanted side hides its faults.** In the car a child sees the back, the inside and below | rides, T1, RA |

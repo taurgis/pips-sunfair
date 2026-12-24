@@ -37,7 +37,8 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | 4 | Paper and bins | A bin that eats. Paper lies a little past the food |
 | 5 | **Three letters:** ordinary, warm or rain tomorrow. Shade and shelter | The first evening card with letters. If warm: Pip taps on a tree on the next day. If rain: on a parasol |
 | 6 | Toilet. The first regular guest | Somebody at the gate waves, with a wish in its book |
-| 7 | Nothing new | A day to play |
+| 7 | **Themes:** the button "Feest" ([themes.md](themes.md)) | The button wiggles once. Pip wears a hat. On the free island it was there from the start |
+| 8 | Nothing new | A day to play |
 
 - **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the strip, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
 - The rules of the day know it too (`needsOn(day)`): on day one nobody is thirsty.
@@ -69,6 +70,8 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | Day 5, warm · rain | In de schaduw is het koel. · Straks regent het. Waar kunnen ze schuilen? · *It's cool in the shade. · Rain is coming. Where can they shelter?* |
 | Day 6 | Iemand moet heel nodig. · *Somebody really needs to go.* |
 | A regular guest | Ken jij dat konijntje al? · *Have you met that little rabbit?* |
+| Themes | Zullen we het park versieren? · *Shall we dress up the park?* |
+| Back after a pause | Hier waren we aan het bouwen. · *This is where we were building.* |
 | It came true | Daar droomde hij van! · *That was its dream!* |
 | Something will not go there | Daar is geen plek. Hier wel! · Daar liggen nog wolken. · Dat is zee! · Er is geen vriend meer vrij. Verhuis er een? · *No room there. Here there is! · There are still clouds. · That's the sea! · No friend is free. Move one?* |
 | Cart empty | Morgen komt er een nieuwe wagen. · *A new cart comes tomorrow.* |

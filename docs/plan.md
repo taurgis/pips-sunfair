@@ -33,8 +33,11 @@ flowchart LR
   D1 --> FO[FO Follow, album] & FR[FR Free island] & GU[GU Regular guests] & BR[BR Icon, name]
   CR & PK --> RA[RA Riding along]
   A2 --> MU[MU Music] --> D1
-  FO & FR & GU & RA & R & EL & WE & BH & T2 & V2 --> D2[D2 The first week]
-  D2 & BR --> PC[PC Version 1 checked]
+  GL & LA & T2 & R1 & T1 & PK --> TH1[TH1 Themes, Christmas] --> TH2[TH2 Two more themes]
+  TH1 & RA & MU --> TH3[TH3 Themes in the ride]
+  D1 --> SE[SE Small secrets]
+  FO & FR & GU & RA & R & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
+  D2 & BR & TH3 --> PC[PC Version 1 checked]
 ```
 
 A package can start when what it needs is done, or has made the push that is named. "Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green. The waves are only a way to read it; nobody waits for a whole wave.
@@ -56,12 +59,15 @@ A package can start when what it needs is done, or has made the push that is nam
 | **First look** | The coordinator and the owner see it move | PK's first push |
 | 5 | ON | U1, FI, PK's first push |
 | | CR | CO, R1's and PK's first push |
+| | TH1 | GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1 |
 | 6 | **D1** | A2, H1, LA, MU, ON, PP, R1, S1, T1, V1 |
 | 7 | Child test (people) | D1 |
-| | FO, FR, GU, BR | D1. FR also H1, GU also BH |
+| | FO, FR, GU, BR, SE | D1. FR also H1, GU also BH |
+| | TH2 | TH1 |
 | | RA | CR, PK, V1 |
-| 8 | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, T2, V2 |
-| 9 | PC | D2, BR |
+| 8 | TH3 | TH1, RA, MU |
+| | **D2** | FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SE, T2, TH2, V2 |
+| 9 | PC | D2, BR, TH3 |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
 
@@ -81,9 +87,12 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC |
 | The other files of `src/app/` | The package that names them |
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
-| `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU |
+| `src/core/day/` | DY, then BH. `guests.js` in it belongs to GU, `passers.js` to SE |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
-| `src/shared/palette.js` | AR. Later areas get rows of their own, in a file of their own |
+| `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour |
+| `src/render/along/` | RA, then TH3 |
+| `src/audio/` | A2, MU, then TH3 |
+| `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
 | Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
 | `tests/e2e/` | A0, D1, D2, PC. One file for each feature: `follow.e2e.mjs` belongs to FO |
 | `docs/` except `progress/` | Everybody corrects the lines that their change makes untrue |
@@ -154,7 +163,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 2. The nearest place where it fits, and `can` for the preview: the same answer as `ask`. The way that grows. Yards with their places in a line, in the order of moving up. Every reason for "no".
 3. Undo without limit until the next morning; yesterday's park. Moving, taking away, painting. The theme of a thing, an area and the park, saved and undone like paint; an ask for an area or the park clears the choices under it, and one undo brings them all back. A name it does not know is written back unchanged (architecture.md section 4, "Room for themes"). `dayInput` leaves paint and theme out. Everything put down gets the number of its day (`since`).
 4. **Things come along with the sun** (`turnedTo`): everything put down today opens at u at the latest, and what was taken away today is gone from u on. Exactly the rules of design.md section 3.
-5. Cart, bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
+5. Cart (at forty rides it brings no more), bench, hearts, areas that open, evening and morning. The free island: no cart, bench or clouds.
 6. `packPark` and `readPark`: a short text, versioned, with checks for nonsense. A part or kind that this version does not know is skipped in the park and written back when saving (`kept`), so an older version never throws away something newer.
 **Done when.** 10,000 random asks and undos on 100 parks: undo gives exactly the earlier state, no two things overlap, every ride and stall can be reached from the gate, no low track over a path. `can` and `ask` always agree. The same park with and without paint and themes gives exactly the same `dayInput`. A full island is under 6 KB of text and comes back the same, also with made-up parts of a later version in it. An ask takes under 4 ms.
 
@@ -282,7 +291,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Goal.** One ride completely, and the way in which every other one is made.
 **Needs.** AR's first push. **Files.** `src/render/rides/{form,carousel}.js`, `art/models/rides/{form,carousel}.js`, its pictures, facts, name and noise; `tools/ride-sheet.mjs`.
 **Read.** [rides/README.md](rides/README.md) and [rides/carousel.md](rides/carousel.md), research/movement.md.
-**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, points to hang decoration and colours with a role (architecture.md section 4, "Room for themes"), soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the drawing and points of the sheet beside it. Then the carousel, by its sheet.
+**Build.** The form first, and push it: still part and moving parts, 16 directions, seats, **each seat a part of its own on a mounting point, so that a later ride of the child's own can put a swan on another movement** ([lasting.md](lasting.md) section 4), points to hang decoration and colours with a role (architecture.md section 4, "Room for themes"), soft start and stop, booth, fence, step, entrance and exit; the friend in the booth. A tool that puts our ride on one page: from four sides, a row of pictures of a round, one from a seat, and the drawing and points of the sheet beside it. Then the carousel, by its sheet.
 **Done when.** The page of the tool, with a yes or a reason at **every** point of the sheet, and all faults mended. Eight seats, eight visitors, sitting astride with a paw on the pole; rider and pole do not cut each other, measured on the shapes. Movement in both the park and the ride from the same numbers. At most 2.5 MB. `docs/how-to.md` has a page on making a ride.
 
 ### R2 to R6 The other rides
@@ -358,14 +367,39 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 **Build.** The shy rabbit, the mouse in the raincoat, the old mole, three wishes each. They come as visitors like everybody, and like certain things better. A wish is checked by the plan. A wave at the gate; a book; when it comes true a photo, and now and then a colour.
 **Done when.** Each of the nine wishes comes true in a park where a program tries to grant it within ten changes, in 20 parks out of 20, and is seldom true by itself (the report says how often). A guest never stands in the way of a test of DY.
 
+### SE Small secrets
+**Goal.** Six things that a child finds by accident.
+**Needs.** D1. **Files.** `src/core/day/passers.js`, `src/render/secrets/`, `art/models/secrets/`, `tools/secrets/`.
+**Read.** [lasting.md](lasting.md), the rules and section 1.
+**Build.** The owl in an old tree, the ducklings that cross in a row, the fireflies, and three of your own, shown to the coordinator as one line each before you make them. Each follows from the park and the tick alone. **Who walks on a path reserves its places in the day like everybody.** The real animal first, as always. No word, no list, no sound that calls.
+**Done when.** A program plays a hundred parks for thirty days and prints when each secret can first happen: spread, never two new ones on the same day in more than one park in ten, and each in at least 80 of the 100. All checks of DY with the ducklings in it. With the sun back and forth a secret is the same each time. A film of each. At most 1.5 MB together.
+
+### TH1 Themes, and Christmas
+**Goal.** One ride, an area or the whole park dressed for a feast, with one tap.
+**Needs.** GL, LA and T2 done; the first pushes of BD, PK, R1, T1 and U1. **Files.** `src/shared/themes/`, `art/models/themes/christmas.js`, `src/render/themes/`, `src/ui/play/themes.js`; in turn `src/render/gl/` and `light.js`.
+**Read.** [themes.md](themes.md), architecture.md section 4, "Room for themes".
+**Build.** The button "Feest" with its row of themes and "without"; dressing a thing, an area, the park. Rows of colours. The list of small pieces that hang on the points, cut in blocks like the land. Snow that falls on what faces up, in the shader. What falls through the air, lamps, the shape of the fireworks. Then Christmas complete: rides, stalls, green, land, gate, giants, the great piece in the middle, visitors with hats, Pip.
+**Done when.** A park with every ride and thing of that moment is dressed **without one line in the files of a ride or thing.** The day is byte for byte the same with and without. At most five drawings more, whatever the number of rides, and at most 1 MB for the theme. Changing takes no step over 16 ms at six times slower. Stripes, paths and needs stay readable in grey. Pictures by day and in the evening, of one ride, one area and the whole park. In calm motion nothing falls.
+
+### TH2 Chinese New Year and Halloween
+**Needs.** TH1. **Files.** `art/models/themes/{lunar,halloween}.js`, `src/shared/themes/{lunar,halloween}.js`.
+**Read.** themes.md, section 3 with its rules for a feast that belongs to people.
+**Build.** Only pieces, rows and numbers. If it needs a change in TH1's code, tell TH1.
+**Done when.** As TH1, for each. In grey the three are told apart by shape. Three themes at once in one park stay in the budget of memory. The list of what somebody who celebrates Chinese New Year should look at is in the report.
+
+### TH3 Themes in the ride, and their voices
+**Needs.** TH1, RA, MU. **Files.** In turn `src/render/along/` and `src/audio/`.
+**Build.** The colour rows on the shapes of the ride; strings and pieces joined for each block; hats; falling snow, blossom and leaves; Pip in the front car dressed too. The tunes of the park with other voices, by themes.md section 7: no existing carol, nothing that makes a joke of somebody's music.
+**Done when.** The two pictures at the change differ by at most 12 of 255 in each theme. `ride-room` finds nothing on 100 tracks in dressed parks. RA's limit of drawings with at most five more. Films with sound of each theme.
+
 ### BR Icon and name
 **Needs.** D1. **Files.** `tools/brand/`, `public/icons/`, the pictures of the install window and the README.
 **Build.** Three to five icons for the owner to choose from, with Pip, on a ground that no other Pip game has (taken: `#173f45 #8fd0c2 #353c82 #1d6f91 #c6e9fb #ffc53d`). The name in the letters of the series with something of its own. The tool from Burrow. **Done when.** The owner chose. Readable at 40 px and in grey. Everything made by one command.
 
 ### D2 The first week
 **Needs.** FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, T2, V2. **Files.** The shared files.
-**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest. Everything of the child test of D1 that is agreed.
-**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
+**Build.** Days 2 to 7 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Everything of the child test of D1 that is agreed.
+**Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. All budgets hold in a full island in version 1. The moment the elephant wakes is on film.
 
 ### PC Version 1 checked
 **Needs.** D2, BR. **Files.** Everything, with small repairs.
@@ -374,10 +408,14 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **BH la
 
 ## 5. Versions 2 and 3 in outline
 
-The packages are written when version 1 has been played, with what it taught. **No area needs a change of the land, the save or the day's form:** a ride, thing, animal and giant are files with their name.
+The packages are written when version 1 has been played, with what it taught. **First what keeps the game alive, then new areas,** in the order that the owner chose: parties, a ride of one's own, a park that grows, tours, hide and seek. By then the cart is full and the own park needs them more than another area does. **No area needs a change of the land, the save or the day's form:** a ride, thing, animal and giant are files with their name.
 
 | Version 2: beach and forest | Version 3: rocks and mountain |
 | --- | --- |
+| **FE1, FE2:** a party at a place and an hour, stalls from a chest that leave in the evening, party things for each theme ([lasting.md](lasting.md) section 3). The hunger and thirst of dancers measured on the real day first | **QI1, QI2:** islands with a question, made by a program from good islands with one to four things taken out (section 8) |
+| **OR1, OR2, OR3:** a ride of one's own from parts; the cart brings parts when it is full; a ride that goes back is kept as it was (section 4). First two movements and five seats, with the memory on paper | |
+| **GR1, GR2:** a park that grows along by days that were played: nest, calf, a friend of a guest (section 5) | |
+| **TO:** a tour from photos. **HI:** hide and seek with the sun. Small ones (sections 6 and 7) | |
 | AB and AF: land, green and light of beach and forest, stalls in their own style | AK and AS: rocks and mountain on fixed terraces. **First a package for the terraces:** ground, shadow, walking, tapping |
 | Six rides, one package each: swing boat, octopus mill, water slide, frog tower, turtle mill, climbing net. [Their sheets](rides/README.md) are there; water slide and climbing net still need the owner's yes | Six rides, one package each, all proposals that need the owner's yes: mine train, balloons, chair swing, sledge run, bob carousel, chairlift. [Their sheets](rides/README.md) are there |
 | Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell. **The turtle first on paper:** 16 directions, 8 pictures of walking and two layers may be far over 8 MB. If so: legs baked apart and moved, or fewer directions with the shell apart |
@@ -412,4 +450,4 @@ The packages are written when version 1 has been played, with what it taught. **
 - **BH's study is late:** version 1 goes without it. DY's rules are complete by themselves.
 - **A ride is late:** the ride of the sketch stays in its place. D1 needs only three.
 - **RA is late:** D2 goes without, and "ride along" follows the train from above, as in the sketch.
-- **Everything is late:** leave out, in this order: T2's less common things, two of the three guests, the bandstand, R6. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.
+- **Everything is late:** leave out, in this order: T2's less common things, three of the six secrets, two of the three guests, the bandstand, R6. The themes are the owner's choice for version 1, so only the owner can move them. **Never** the sun, the free island, the tests of architecture.md section 3, or the calm version.

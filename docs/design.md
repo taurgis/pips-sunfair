@@ -53,10 +53,11 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 
 | | |
 | --- | --- |
-| **Rides** | The cart holds three on the first day (carousel, caterpillar train, teacups), and every morning two more. The child chooses which, from the kinds it knows, when it puts one down. What stays on the cart is there tomorrow. The same kind may stand there twice. At most 40 rides on the island |
+| **Rides** | The cart holds three on the first day (carousel, caterpillar train, teacups), and every morning two more. The child chooses which, from the kinds it knows, when it puts one down. What stays on the cart is there tomorrow. The same kind may stand there twice. At most 40 rides on the island. Then the cart is full for good, around day 20; in version 2 it brings parts for rides of one's own instead ([lasting.md](lasting.md)) |
 | **Friends on the bench** | Each ride brings two friends of Pip. A stall for food, drink or a toilet opens when a friend stands in it. When the bench is empty, a friend can be moved: the one with the least to do is offered |
 | **Without end** | Trees, parasols, benches, bins, flowers, lamps, flags, fences and paths |
 | **Changing** | Anything can be picked up and put elsewhere, as often as the child likes. Throwing away asks for a long press and a second tap; a ride goes back on the cart |
+| **Themes** | A thing, an area or the whole park dressed for a feast: Christmas, Chinese New Year, Halloween, on any day of the year. No visitor gets happier from it ([themes.md](themes.md)) |
 | **Colours** | A tent, flags, cars and roofs can be painted. Nothing about beauty gets points |
 | **Undo** | Takes back each step, without limit until the next morning. Yesterday's park is kept too |
 
@@ -174,11 +175,10 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 
 | Version | What is in it | Done when |
 | --- | --- | --- |
-| **1. Meadow and garden** | Six rides and the coaster. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning the sun, following, album, riding along in 3D. The elephant. Three regular guests. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
-| **2. Beach and forest** | Six rides, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
-| **3. Rocks and mountain** | Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
-| Not placed yet | **Themes** for one ride or the whole park: Christmas, Chinese New Year, Halloween. Asked for by the owner. The models and the save have room for them (architecture.md section 4) | Designed first, then the owner says in which version |
-| Later | Seasons, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |
+| **1. Meadow and garden** | Six rides and the coaster. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning the sun, following, album, riding along in 3D. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
+| **2. Beach and forest** | First what the child makes itself: parties, rides of one's own, a park that grows, tours, hide and seek ([lasting.md](lasting.md)). Then six rides, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
+| **3. Rocks and mountain** | Islands with a question. Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
+| Later | More themes, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |
 
 ## 13. What is not proven
 
