@@ -4,14 +4,14 @@
  */
 import { createPacker } from './pack.js';
 import { readPlan } from './read.js';
-import { createSim } from './sim.js';
+import { buildSim } from './sim.js';
 
 export { buffers } from './pack.js';
 
 /** @typedef {import('../../contracts.js').DayInput} DayInput */
 
 /** So many ways, decisions or packed bodies are one small step. */
-const WAYS = 3;
+const WAYS = 2;
 const DECISIONS = 6;
 const BODIES = 8;
 
@@ -20,17 +20,24 @@ const BODIES = 8;
  * @returns {{ step(): boolean, end(): void, result(): import('../../contracts.js').DayPlan }} `step` is true when done
  */
 export function planDay(input) {
+  const setup = buildSim(input);
   let sim = null;
   let warm = false;
   let packer = null;
+  let bodies = false;
+  let packed = null;
   let plan = null;
   const step = () => {
     if (plan) return true;
-    if (!sim) sim = createSim(input);
-    else if (!warm) warm = sim.warm(WAYS);
+    if (!sim) {
+      const next = setup.next();
+      if (next.done) sim = next.value;
+    } else if (!warm) warm = sim.warm(WAYS);
     else if (!packer) {
       if (sim.run(DECISIONS)) packer = createPacker(sim);
-    } else if (packer.step(BODIES)) plan = readPlan(packer.result());
+    } else if (!bodies) bodies = packer.step(BODIES);
+    else if (!packed) packed = packer.result();
+    else plan = readPlan(packed);
     return Boolean(plan);
   };
   const end = () => {

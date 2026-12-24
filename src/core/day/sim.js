@@ -27,8 +27,12 @@ import { decide, detour, think, turn } from './visit.js';
 import { createCalls } from './calls.js';
 import { createSweepers } from './sweep.js';
 
-/** @param {import('../../contracts.js').DayInput} input */
-export function createSim(input) {
+/**
+ * Sets a day up in a few pieces: it hands back control at each `yield`, so that no step is long on an old
+ * tablet. Gives the day when it is done.
+ * @param {import('../../contracts.js').DayInput} input
+ */
+export function* buildSim(input) {
   const world = worldOf(input.island);
   const ground = createGround(input, world);
   const lanes = createLanes();
@@ -58,6 +62,7 @@ export function createSim(input) {
   sim.joined = checks.joined;
   sim.without = checks.without;
   sim.idled = checks.idled;
+  yield;
 
   const stays = [];
   input.rides.forEach((ride) => {
@@ -103,13 +108,16 @@ export function createSim(input) {
     }
   });
 
+  yield;
   createTrains(sim, stays);
   for (const [tile, until] of ground.removals()) sim.push(until, CHANGES, stays.length + tile, (t) => reroute(sim, tile, t));
 
   createCalls(sim);
   createSweepers(sim, checks.needs);
   createCrowd(input).forEach((person) => person && sim.visitors.push(visitor(sim, checks, person)));
+  yield;
   gatherEarly(sim);
+  yield;
   sim.pip = createPip(sim);
 
   /* The ways to everything, a few at a time: the first one who looks round would work them all out at once. */

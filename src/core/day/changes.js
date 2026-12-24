@@ -69,7 +69,8 @@ export function reallyThere(sim) {
     stands.set(run.id, before ? [Math.min(before[0], from), Math.max(before[1], to)] : [from, to]);
   }
   const lies = new Map(sim.ground.removals().map(([tile, until]) => [tile, until]));
-  for (const { body } of sim.visitors.concat(sim.friends, sim.pip)) {
+  /* With no path taken away there is nothing to look for, and every step of everybody is a lot to look at. */
+  for (const { body } of lies.size ? sim.visitors.concat(sim.friends, sim.pip) : []) {
     for (const leg of body.legs) {
       if (leg.kind !== 'walk') continue;
       for (let t = leg.cellsAt; t <= leg.to; t++) {

@@ -126,7 +126,11 @@ export function createPacker(sim) {
   let n = 0;
   return {
     step(most) {
-      store ??= createStore(bodies);
+      /* Making room is a step of its own. */
+      if (!store) {
+        store = createStore(bodies);
+        return false;
+      }
       for (let i = 0; i < most && n < bodies.length; i++, n++) putBody(store, n, bodies[n]);
       return n >= bodies.length;
     },
