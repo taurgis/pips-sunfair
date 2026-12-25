@@ -2,10 +2,11 @@
  * @file The coaster under the finger (docs/rides/coaster.md), drawn and shown as the little train is (rails.js): while
  * a line is drawn, the rails that would come of it lie there at their height; letting go lays them, the view steps back
  * and the train does its first round. A line that finds no room is tried a little aside and smaller, and what does fit
- * is offered.
+ * is offered. A finger that comes down on the top of a hill pulls that hill instead (coaster-pull.js).
  */
 import { readTrack } from '../core/coaster/index.js';
 import { thinned } from '../input/line.js';
+import { createPull } from './coaster-pull.js';
 import { createHonour } from './rails-honour.js';
 import { createOffer } from './rails-offer.js';
 
@@ -122,6 +123,8 @@ export function createCoasterLine(desk, {
     },
   });
 
+  const pull = createPull(desk, { steps, ask, pause, resume, dark, frame });
+
   const lightUp = (answer) => {
     ghost = answer.ok && answer.coaster && drawn && alike(drawn, answer.coaster) ? answer.coaster : null;
     show();
@@ -130,10 +133,11 @@ export function createCoasterLine(desk, {
   return {
     /** A line of a finger. @param {Line} spots in tiles @param {boolean} done whether it let go */
     stroke(spots, done) {
+      offer.drop();
+      if (pull.stroke(spots, done)) return;
       const line = thinned(spots);
       /** @type {Ask} */
       const what = { do: 'track', line };
-      offer.drop();
       drawn = line;
       busy = done;
       if (ghost && !alike(line, ghost)) ghost = null;
@@ -164,11 +168,15 @@ export function createCoasterLine(desk, {
       const [x, y] = desk.painter.toTile(sx, sy);
       return offer.tap(({ line }) => line.x.some((u, k) => Math.hypot(u - x, line.y[k] - y) < ON_RAILS));
     },
-    /** Nothing is offered any more: the finger is busy with something else. */
-    drop: offer.drop,
+    /** Nothing is offered or held any more: the finger is busy with something else. */
+    drop() {
+      pull.drop();
+      offer.drop();
+    },
     /** Another park, or none. */
     reset() {
       parks++;
+      pull.drop();
       offer.drop();
       honour.reset();
       clear();

@@ -47,7 +47,9 @@ export function createTrack(painter) {
   function* making(entry, seen) {
     const { ride } = entry;
     const track = yield* readSteps(ride.track.points);
-    const others = park.state.rides.filter((other) => other.id !== ride.id);
+    // One that was put down when this one went never stood beside it: a coaster that was moved or pulled keeps its posts.
+    const gone = ride.until ?? Infinity;
+    const others = park.state.rides.filter((other) => other.id !== ride.id && other.opens < gone);
     const without = /** @type {import('../../contracts.js').Park} */ ({ state: { ...park.state, rides: others }, world: park.world });
     const site = siteOf(without);
     yield;

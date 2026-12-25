@@ -26,7 +26,7 @@ const HOW = {
 };
 
 /** What takes long is worked out in small steps (`Park.trying`). */
-const STEPPED = { train: rails.draw, stop: rails.pull, track: build.drawTrack };
+const STEPPED = { train: rails.draw, stop: rails.pull, track: build.drawTrack, hill: edit.pull };
 
 function atOnce(steps) {
   for (;;) {

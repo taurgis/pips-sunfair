@@ -71,7 +71,7 @@ function clearing(track, site) {
 }
 
 /** True when the park takes this track: what it covers low is free. */
-function fitsPark(track, station, site) {
+export function fitsPark(track, station, site) {
   clearing(track, site);
   return !site.fits || site.fits(station.x, station.y, track.data.low);
 }

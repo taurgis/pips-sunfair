@@ -1,5 +1,8 @@
 /** @file Changing what stands there: moving, taking away, paths, paint and themes, and opening an area. */
 import { AREAS, RIDES, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { makeField } from '../coaster/field.js';
+import { pullSteps } from '../coaster/pull.js';
+import { siteOf } from '../coaster/site.js';
 import { tallOf } from '../coaster/tall.js';
 import { N, TILES, inIsland } from '../../shared/iso.js';
 import { openArea } from './areas.js';
@@ -111,6 +114,32 @@ export function move({ draft, world }, { id, x, y, face }, at) {
   }
   for (const tile of ways) layPath(draft.paths, tile, at);
   return done({ made: [moved.id], ways, lot });
+}
+
+/**
+ * A hill of a coaster higher or lower (core/coaster/pull.js). As with a move, the coaster that rode today until now
+ * stays as it was.
+ * @yields {void}
+ */
+export function* pull({ draft, world }, { id, hill, by }, at) {
+  const found = find(draft, id);
+  if (!found?.stay.track) return no('no-room');
+  const { list, i, stay } = found;
+  const others = { ...draft, rides: draft.rides.filter((ride) => ride !== stay) };
+  const site = siteOf({ state: others, world });
+  yield;
+  const made = yield* pullSteps(stay.track.points, hill, by, makeField(site));
+  if (!made) return no('no-room');
+  const { round, low } = made.track.data;
+  const moved = { ...stay, track: { ...stay.track, points: made.points, round, low: [...low] } };
+  if (stay.opens >= at) list[i] = moved;
+  else {
+    moved.id = nextId(draft);
+    moved.opens = at;
+    list[i] = { ...stay, until: at };
+    list.push(moved);
+  }
+  return done({ made: [moved.id], coaster: made.track });
 }
 
 /** What needs a path: the row in front of every ride, and the gate of every stall and of what stands beside a path. */

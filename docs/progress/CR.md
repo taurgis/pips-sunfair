@@ -1,7 +1,7 @@
 # CR The coaster on the screen
 
-Status: done, but for two things: hills cannot be pulled yet (no gesture, `high` of the ask is unused), and "no step over
-16 ms" is not wholly met on a slowed processor. Nothing was run on a real iPad.
+Status: done, but for one thing: "no step over 16 ms" is not wholly met on a slowed processor. Nothing was run on a real
+iPad.
 
 The coaster stands in the park with its raised station, a train of six cars that are live parts, its rails, supports, chain,
 brakes, walk beside the lift, flags and lamps. A line of a finger becomes a coaster: the own line lies there, glows after
@@ -66,20 +66,35 @@ As for the little train. Rails show under the finger only once they look like th
 a half drawn line would show a round of its own. What finds no room is tried aside and smaller, and offered. The view only
 steps back, never follows the train, and keeps clear of the round buttons.
 
+## Pulling a hill
+
+With the coaster tool, a finger that comes down on the top of a hill (within 36 pixels) and goes up or down pulls that
+hill; anywhere else it draws as before. The rails that would come of it are lit under the finger, and letting go lays
+them. The line on the ground stays to the last number: only the change in height is added to the saved points, and what
+results passes the same rules as a drawn track. The top of the lift is hill 0; a later hill that goes up takes the lift
+along. It is the ask `{ do: 'hill', id, hill, by }`; the old `high` of the `track` ask is still unused.
+
+- Riders finish their round on the old rails. Until then the new rails stay lit, then the coaster stands. Undo works.
+- Not every hill can move both ways. On 96 planned tracks: the lift up on 95 and down on 63, the second hill up on 59 and
+  down on 86. Where it cannot, nothing changes and Pip says there is no room.
+- Nothing shows a child that a hill can be pulled. A hint of the example hand (ON) would.
+- A fault it brought to light, mended: a coaster that was moved lost its posts for as long as the old one still stood.
+
 ## Not checked
 
-A real iPad, Safari and WebKit on the screen, the sound by ear, a child. The films were made with a stepped clock. In the
+A real iPad, Safari and WebKit on the screen, the sound by ear, a child. Pulling was run in Chromium only, not slowed. The films were made with a stepped clock. In the
 film the camera rides along; the game does not.
 
 ## Changes in files of others (made)
 
 - **CO:** the planner stops more often; `readSteps` and a small memory of tracks that were read; `shape.js` moved here.
-- **BD:** `drawTrack` and the stepped `track` ask; the rule that nothing is put down into the rails.
+- **BD:** `drawTrack` and the stepped `track` ask; the rule that nothing is put down into the rails; `pull` in `edit.js`.
 - **PK, GL:** coaster parts and the lap in `render/park`, `feet.js`; the glowing line in `dust.js`; contracts for the ghost,
   `away` parts and the lap.
 - **TN2:** `building-lines.js` (the last search of a line has more of each picture), `rails-offer.js`, `rails-honour.js` (also for
   the train: the view keeps clear of the buttons at the right), `tris.js` moved to `render/gl/`.
 - **ON:** the example hand goes while a finger draws (a line in ON.md).
+- **ON, wanted:** a hint that a hill can be pulled.
 - `shared/clock.js` has `lasting`.
 
 ## Changes needed in files of others
