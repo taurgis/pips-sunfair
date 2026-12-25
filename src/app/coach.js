@@ -5,13 +5,16 @@
  * What a child has learnt is kept for each island in `help`: 9 means done, and it is never shown again.
  */
 import { isEvening } from '../shared/clock.js';
-import { buttonsOn, itemsOn, newThingsOn } from '../shared/first-days.js';
+import { buttonsOn, newThingsOn } from '../shared/first-days.js';
 import { isCalm } from '../ui/base/calm.js';
 import { createGlad, createRing } from '../ui/play/coach-glad.js';
 import { createHand } from '../ui/play/coach-hand.js';
-import { bubbleArt, coachLine } from '../ui/play/coach.js';
+import { coachLine } from '../ui/play/coach.js';
+import { askAgain, createAgain } from './coach-again.js';
+import { createBack } from './coach-back.js';
+import { createDresser } from './coach-dress.js';
 import { createGestures } from './coach-gestures.js';
-import { createLessons, foodStands, rides } from './coach-lessons.js';
+import { createLessons, rides } from './coach-lessons.js';
 import { createNotes } from './coach-notice.js';
 import { createQuiet } from './coach-quiet.js';
 import { createStory } from './coach-story.js';
@@ -68,10 +71,6 @@ export function createCoach(desk) {
   /** The sun was dragged and has not gone on since. */
   let dragged = false;
   let early = false;
-  /** The picture of the line in the bubble. @type {Node|null} */
-  let art = null;
-  /** @type {Set<string>} */
-  const wiggled = new Set();
   /** What was said on each day of each island: going home and coming back does not say it again. @type {Map<string, Set<string>>} */
   const heard = new Map();
 
@@ -79,12 +78,6 @@ export function createCoach(desk) {
   const learnt = (name) => saved()[name] === DONE;
   function mark(name) {
     if (active && !learnt(name)) desk.keep({ help: { ...saved(), [name]: DONE } });
-  }
-
-  /** The play screen draws its bubble anew when a button changes: the picture of the line goes back in. */
-  function paint() {
-    const slot = art ? /** @type {HTMLElement|null} */ (root()?.querySelector?.('.play-say-art') ?? null) : null;
-    if (slot && slot.firstChild !== art) slot.replaceChildren(art);
   }
 
   /** Put a line in the bubble now. @param {Event} event @param {string} [why] */
@@ -98,6 +91,7 @@ export function createCoach(desk) {
   }
 
   function hush() {
+    back.clear();
     left = 0;
     desk.ui.say(null);
     hand.hide();
@@ -127,6 +121,26 @@ export function createCoach(desk) {
     busy: () => story.running || story.touring, started: (id) => offered.has(id),
   });
   const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
+  const back = createBack(desk, { say: (event) => {
+    queue.length = 0;
+    speak(event);
+    // Until a tap.
+    left = Infinity;
+  }, hush, root });
+  const again = createAgain(desk, {
+    wanted: (name) => saved()[name] === 1, done: mark, gestures, root, tab: () => tab, rail: () => rail, idle: () => idle,
+  });
+  const dresser = createDresser(desk, {
+    learnt,
+    onStrip(next, chosen) {
+      tab = next;
+      if (next === 'track') rail = chosen;
+    },
+    onGuest() {
+      mark('follow');
+      mark('again-follow');
+    },
+  });
 
   /** What was said in the park that is on the screen. */
   function recall() {
@@ -137,7 +151,9 @@ export function createCoach(desk) {
 
   /** What was going on is forgotten. */
   function forget() {
-    for (const set of [offered, shows, wiggled]) set.clear();
+    back.clear();
+    for (const set of [offered, shows]) set.clear();
+    dresser.forget();
     queue.length = 0;
     lesson = null;
     lessonKey = '';
@@ -174,7 +190,8 @@ export function createCoach(desk) {
   }
 
   function teach() {
-    const now = desk.sun.dragging ? null : lessons.now(day);
+    // No hand while the sun is dragged, nor while a child looks at who wakes (after day one the view only goes there).
+    const now = desk.sun.dragging || (day > 1 && story.touring) ? null : lessons.now(day) ?? again.now();
     const key = now ? `${now.id}:${now.phase ?? ''}` : '';
     if (key !== lessonKey) {
       // Its hand goes with the lesson that showed it.
@@ -208,20 +225,11 @@ export function createCoach(desk) {
     }
   }
 
-  /** @param {string} key a button by its `data-key` @returns {boolean} whether it wiggles for the first time now */
-  function wiggleOnce(key) {
-    const node = /** @type {HTMLElement|null} */ (root()?.querySelector?.(`[data-key="${key}"]`) ?? null);
-    if (!node || node.hidden || wiggled.has(key)) return false;
-    wiggled.add(key);
-    node.classList.add('coach-wiggle');
-    return true;
-  }
-
   /** What is new today wiggles once; on the first morning the carousel does. */
   function wiggle() {
-    for (const kind of day === 1 && !rides(desk).length ? ['carousel'] : newThingsOn(day)) wiggleOnce(`item-${kind}`);
+    for (const kind of day === 1 && !rides(desk).length ? ['carousel'] : newThingsOn(day)) dresser.wiggleOnce(`item-${kind}`);
     // The button of the themes, once it is there (package TH1).
-    if (!learnt('theme') && wiggleOnce('feast')) {
+    if (!learnt('theme') && dresser.wiggleOnce('feast')) {
       mark('theme');
       tell('theme', { hand: { key: 'feast' } });
     }
@@ -234,6 +242,8 @@ export function createCoach(desk) {
     const target = /** @type {any} */ (event?.target);
     down = target?.id === 'scene';
     quiet.down(event);
+    // A tap puts the welcome away, but not one to hear it, or one on the photo, which does it itself.
+    if (target && !target.closest?.('.play-say, .play-back')) back.end();
     if (!active || !target) return;
     story.touched();
     if (target.closest?.('[data-key="along"]')) mark('along');
@@ -256,9 +266,10 @@ export function createCoach(desk) {
   window.addEventListener?.('pointerdown', touched, true);
   window.addEventListener?.('pointerup', lifted, true);
   window.addEventListener?.('pointercancel', lifted, true);
-  window.addEventListener?.('keydown', () => {
+  window.addEventListener?.('keydown', (event) => {
     quiet.key();
     idle = 0;
+    if (/** @type {KeyboardEvent} */ (event)?.key !== 'Tab' && !/** @type {any} */ (event?.target)?.closest?.('.play-say, .play-back')) back.end();
   }, true);
 
   return {
@@ -266,6 +277,7 @@ export function createCoach(desk) {
     /** Words that the game asks for now: help, a refusal, the evening. @param {Event} event @param {string} [why] */
     say(event, why) {
       if (ONCE.has(event) && said.has(event)) return;
+      back.clear();
       queue.length = 0;
       if (event !== 'refused') hand.hide();
       // Water or a wall of rides in the way of the little train: what helps is a round.
@@ -274,18 +286,24 @@ export function createCoach(desk) {
     /** @param {number} dt seconds */
     step(dt) {
       quiet.step(dt);
-      paint();
+      dresser.paint();
       if (left > 0) {
         left -= dt;
         age += dt;
         if (left <= 0) desk.ui.say(null);
       }
       if (!active) return;
+      again.step();
+      // Pip says one thing while the child is welcomed back; the park waits for the tap.
+      if (back.showing) return;
       idle += dt;
       hand.step(dt);
       glad.step(dt);
       if (desk.park.state.day !== day) newDay();
-      if (desk.sun.dragging || dragged) mark('sun');
+      if (desk.sun.dragging || dragged) {
+        mark('sun');
+        mark('again-sun');
+      }
       notes.step(day);
       if (isEvening(desk.t)) {
         hand.hide();
@@ -297,7 +315,7 @@ export function createCoach(desk) {
         story.step(dt);
         // Quiet is counted from when the animal has eaten.
         if (running && !story.running) idle = 0;
-      }
+      } else story.view(dt);
       run();
       // The hand waits until the park is there to point in.
       if (desk.plan) teach();
@@ -316,32 +334,13 @@ export function createCoach(desk) {
         desk.buttons();
       }
     },
-    /** What the play screen shows, cut to what belongs to today. @param {import('../contracts.js').PlayUi} ui */
-    dress(ui) {
-      const { strip, buttons, say, guest } = ui;
-      const island = () => (desk.island?.free ? 'free' : 'home');
-      ui.strip = (next, items, chosen, folded) => {
-        tab = next;
-        if (next === 'track') rail = chosen;
-        strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, folded);
-      };
-      ui.buttons = (shown) => {
-        const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall'), turned: desk.turned });
-        buttons(desk.park ? buttonsOn(shown, today()) : shown);
-      };
-      ui.say = (line, options) => {
-        say(line, options);
-        art = line ? bubbleArt(line.key) : null;
-        paint();
-      };
-      ui.guest = (card) => {
-        if (card) mark('follow');
-        guest(card);
-      };
-      return ui;
-    },
-    /** A park of the child's own is on the screen. @param {{ quiet?: boolean }} [how] quiet: it was open already */
-    open({ quiet = false } = {}) {
+    /** What the play screen shows, cut to what belongs to today. */
+    dress: dresser.dress,
+    /**
+     * A park of the child's own is on the screen.
+     * @param {{ quiet?: boolean, away?: boolean }} [how] quiet: it was open already. away: not played for a week or more
+     */
+    open({ quiet = false, away = false } = {}) {
       // The free island knows everything from the start: Pip shows nothing there.
       active = !desk.island.free;
       day = desk.park.state.day;
@@ -350,12 +349,17 @@ export function createCoach(desk) {
       early = day === 1 && !learnt('stall');
       if (quiet) return;
       if (active && count) notes.morning();
+      if (away && count) {
+        hand.hide();
+        if (active) desk.keep({ help: { ...saved(), ...askAgain(learnt) } });
+        back.start();
+        return;
+      }
       if (!active) hush();
       else if (day === 1 && !count) {
         desk.building.tab('rides');
         if (!said.has('welcome')) speak('welcome');
-      } else if (count && !said.has('pause')) speak('pause');
-      else hush();
+      } else hush();
     },
     /** Another park is put on the screen. */
     reset() {
@@ -382,9 +386,11 @@ export function createCoach(desk) {
     },
     /** A tap on a balloon; the sun has gone back already. @param {import('../contracts.js').Balloon} balloon */
     tapped(balloon) {
+      mark('again-balloon');
       // The sun runs again as soon as what it asks for stands.
       if (active && day === 1 && story.tap(balloon)) ran = false;
     },
+    wake: (/** @type {Parameters<typeof story.wake>[0]} */ giant) => story.wake(giant),
     /** Pip is tapped. @returns {boolean} false when the ordinary help has to do it */
     help: () => active && day === 1 && story.help(),
   };

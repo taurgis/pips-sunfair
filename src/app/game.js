@@ -179,7 +179,7 @@ export function createGame({
     onHelp: () => {
       if (!coach.help()) help.tap();
     },
-    onLetter: (kind) => evening.letter(kind),
+    onLetter: (kind) => coach.wake(evening.letter(kind)),
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
@@ -309,9 +309,10 @@ export function createGame({
     /** @param {number} n which island @param {boolean} [free] its free one */
     open(n, free = false) {
       looking = false;
+      const away = visit.away(n);
       const shown = enter({ n, free }, () => islands.load(n, free));
       desk.keep();
-      coach.open();
+      coach.open({ away });
       // With the buttons of this day there, the first view is the middle of what they leave free.
       camera.within(freeOf(desk.ui.root).box());
       return shown;
@@ -381,7 +382,7 @@ export function createGame({
     },
     /** For the browser tests. */
     peek: () => ({
-      island: isOpen ? desk.island : null, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
+      island: isOpen ? desk.island : null, day: desk.park?.state.day, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
       things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
       screenOf: (x, y) => painter.toScreen(x, y), spotOf: (n) => view.spotOf(n, desk.t),
       // For the films of the park that is only looked at.

@@ -2,7 +2,8 @@
  * @file The story of the first day (docs/onboarding.md section 2): one balloon, tapped, the sun goes back, the
  * stall comes, and the same animal eats. coach-balloon.js finds it; coach-lessons.js shows the gestures.
  */
-import { THINGS } from '../shared/catalog/index.js';
+import { RIDES, THINGS } from '../shared/catalog/index.js';
+import { HEIGHT_PX } from '../shared/iso.js';
 import { createFirstBalloon } from './coach-balloon.js';
 import { createGaze } from './coach-gaze.js';
 import { createTour } from './coach-tour.js';
@@ -125,6 +126,9 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     }
   }
 
+  /** The giant who is to be looked at when the view is free, in the park where the cloud blew away. */
+  let due = /** @type {{ x: number, y: number, up: number, of: object }|null} */ (null);
+
   /** The view goes out again when its moment is over. @param {number} dt seconds */
   function watch(dt) {
     if (asking > 0) {
@@ -148,6 +152,21 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
 
   return {
     first,
+    /** Somebody wakes this morning (evening.js). @param {{ kind: string, x: number, y: number }|null|undefined} giant */
+    wake(giant) {
+      const size = giant && RIDES[giant.kind];
+      due = size ? { x: giant.x + size.cx, y: giant.y + size.cy, up: (size.tall * HEIGHT_PX) / 2, of: desk.island } : null;
+    },
+    /** After day one only the view is stepped. @param {number} dt seconds */
+    view(dt) {
+      if (due && due.of !== desk.island) due = null;
+      if (due && tour.giant(due)) {
+        due = null;
+        tell('wake');
+      }
+      tour.step(dt);
+      gaze.step(dt);
+    },
     get tapped() { return tapped; },
     /** The balloon hangs or its animal has not eaten yet: nothing else is suggested meanwhile. */
     get running() { return first.shown && !fed; },

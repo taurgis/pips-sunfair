@@ -18,6 +18,14 @@ export function localDay(now = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** A pause this long, in days, and the game welcomes the child back (docs/lasting.md section 2). */
+export const PAUSE_DAYS = 7;
+
+/** @returns {number} whole local days from the day `from` (YYYY-MM-DD) to now; NaN when `from` is no day */
+export function daysSince(from, now = new Date()) {
+  return Math.round((Date.parse(localDay(now)) - Date.parse(from)) / 86_400_000);
+}
+
 /** @returns {Object} a copy of today's counters; those of another day count for nothing */
 export function today(save, now = new Date()) {
   const day = localDay(now);

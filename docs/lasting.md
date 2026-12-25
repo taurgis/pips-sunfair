@@ -31,6 +31,8 @@ While the park is young (before day 20) each comes only every third day, each on
 ## 2. Coming back softly (version 1, package D2)
 After a pause of a week or more Pip shows the last photo, or else the park as it was, and says in one line what the two of you were doing. The hands that show the gestures come back once, each when it is needed. Never "where were you", never what was missed, never how long it was. A tap puts it away.
 
+As built (D2, `app/visit.js`, `coach-back.js`, `coach-again.js`): a pause is seven days or more since that island was last played (`played` in the save). The line names the rails when they came last, else the building. The gestures that come back are putting down, the balloon, the sun, walking along, drawing rails and drawing the train, each only when the park has a use for it.
+
 ## 3. Giving a party (version 2, two packages)
 The child chooses a party (dancing, lanterns, water), puts it somewhere in the park and picks the hour with the sun. A third of the visitors come, and get hungry and thirsty there. Who gets nothing sways towards a stall for a moment, and dances on. **The stalls for it come out of a party chest and go back in it in the evening.** That is what keeps it alive: the fortieth party asks as much as the first, and with stalls that stay about half after thirty. A party can wear a theme.
 

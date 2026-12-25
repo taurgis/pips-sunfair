@@ -25,6 +25,8 @@ const LONGEST_LATER = 10_000;
 
 export const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
+const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(value))) : 0);
 
 /** A park as `packPark` wrote it. It is never cut: half a park is none. */
@@ -72,7 +74,7 @@ function parental(input) {
 function playToday(input) {
   const raw = isObject(input) ? input : {};
   return withLater(raw, {
-    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '',
+    day: isDay(raw.day) ? raw.day : '',
     seconds: count(raw.seconds, 86400),
     bonus: count(raw.bonus, 1440),
     days: count(raw.days, 9999),
@@ -127,8 +129,10 @@ function island(input) {
     face: count(input.face, 99),
     ...standing(input, 'sun'),
     ...standing(input, 'freeSun'),
+    // The last day on which this island was played, to welcome a child back after a pause.
+    ...(isDay(input.played) ? { played: input.played } : {}),
     ...putBy(input),
-  }, ['sun', 'freeSun', ...PUT_BY]);
+  }, ['sun', 'freeSun', 'played', ...PUT_BY]);
 }
 
 /** @returns {Save} a new object each time, so that nobody changes another's */

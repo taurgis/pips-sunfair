@@ -69,10 +69,10 @@ export function createGestures(desk) {
     return best.tiles;
   }
   /** A spot on the screen for something of this kind, on grass where it fits, or null. @param {string} kind */
-  function freeSpot(kind) {
+  function freeSpot(kind, what = 'ride') {
     const { x, y } = desk.camera.value;
     for (const [dx, dy] of RINGS) {
-      const answer = desk.park.can({ do: 'ride', kind, x: x + dx, y: y + dy });
+      const answer = desk.park.can(/** @type {any} */ ({ do: what, kind, x: x + dx, y: y + dy }));
       if (answer.ok && answer.lot) {
         const [u, v] = [answer.lot.x + answer.lot.w / 2, answer.lot.y + answer.lot.h / 2];
         return () => desk.painter.toScreen(u, v);

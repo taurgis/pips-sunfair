@@ -1,0 +1,62 @@
+/**
+ * @file The play screen as it is on this day: the strip and the buttons cut to what belongs to it, the picture with
+ * Pip's words, and what is new wiggling once.
+ */
+import { buttonsOn, itemsOn } from '../shared/first-days.js';
+import { bubbleArt } from '../ui/play/coach.js';
+import { foodStands } from './coach-lessons.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+
+/**
+ * @param {Desk} desk
+ * @param {{ learnt(name: string): boolean, onStrip(tab: string|null, chosen: any): void, onGuest(): void }} pip
+ */
+export function createDresser(desk, { learnt, onStrip, onGuest }) {
+  /** The picture of the line in the bubble. @type {Node|null} */
+  let art = null;
+  /** What has wiggled in this park. @type {Set<string>} */
+  const wiggled = new Set();
+  const root = () => desk.ui?.root ?? null;
+  const island = () => (desk.island?.free ? 'free' : 'home');
+
+  /** The play screen draws its bubble anew when a button changes: the picture of the line goes back in. */
+  function paint() {
+    const slot = art ? /** @type {HTMLElement|null} */ (root()?.querySelector?.('.play-say-art') ?? null) : null;
+    if (slot && slot.firstChild !== art) slot.replaceChildren(art);
+  }
+
+  /** @param {import('../contracts.js').PlayUi} ui */
+  function dress(ui) {
+    const { strip, buttons, say, guest } = ui;
+    ui.strip = (next, items, chosen, folded) => {
+      onStrip(next, chosen);
+      strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, folded);
+    };
+    ui.buttons = (shown) => {
+      const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall'), turned: desk.turned });
+      buttons(desk.park ? buttonsOn(shown, today()) : shown);
+    };
+    ui.say = (line, options) => {
+      say(line, options);
+      art = line ? bubbleArt(line.key) : null;
+      paint();
+    };
+    ui.guest = (card) => {
+      if (card) onGuest();
+      guest(card);
+    };
+    return ui;
+  }
+
+  /** @param {string} key a button by its `data-key` @returns {boolean} whether it wiggles for the first time now */
+  function wiggleOnce(key) {
+    const node = /** @type {HTMLElement|null} */ (root()?.querySelector?.(`[data-key="${key}"]`) ?? null);
+    if (!node || node.hidden || wiggled.has(key)) return false;
+    wiggled.add(key);
+    node.classList.add('coach-wiggle');
+    return true;
+  }
+
+  return { dress, paint, wiggleOnce, forget: () => wiggled.clear() };
+}

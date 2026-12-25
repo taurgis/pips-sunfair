@@ -6,7 +6,7 @@
 import { isCalm } from '../ui/base/calm.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-/** @typedef {() => ({ x: number, y: number }|null)} Spot a place in tiles, asked on every frame */
+/** @typedef {() => ({ x: number, y: number, whole?: boolean }|null)} Spot a place in tiles, asked on every frame. `whole`: exactly there */
 
 /** How close, on a phone and on a tablet. */
 const CLOSE = () => (window.innerWidth < 700 ? 1.1 : 1.5);
@@ -64,7 +64,8 @@ export function createGaze(desk, ring, free) {
     given = value.zoom;
     // Only when it has moved: while the sun stands, a child can push the park.
     if (at && where !== last) {
-      desk.camera.show(at.x, at.y);
+      if (at.whole) desk.camera.to(at.x, at.y, /** @type {any} */ (null));
+      else desk.camera.show(at.x, at.y);
       gliding = true;
     }
     last = where;

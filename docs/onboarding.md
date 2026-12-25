@@ -35,7 +35,7 @@ for three seconds after a touch: it waits and comes then. A tap on the balloon o
 | Day | New | How it shows itself |
 | --- | --- | --- |
 | 1 | Rides, food, the sun. In the evening the free island opens | Section 2 |
-| 2 | **The coaster, and riding along.** In the evening the clouds over the flower garden go, and the elephant wakes | Pip rolls a chest full of rails into the park. The hand draws one line. A minute later a "ride along" button at the train |
+| 2 | **The coaster, and riding along.** In the evening the clouds over the flower garden go; the next morning the view goes to the elephant, who wakes | Pip rolls a chest full of rails into the park. The hand draws one line. A minute later a "ride along" button at the train |
 | 3 | Drinks | First thirst, first balloon with a drop. The stall is new in the strip and wiggles once |
 | 4 | Paper and bins | A bin that eats. Paper lies a little past the food |
 | 5 | **Three letters:** ordinary, warm or rain tomorrow. Shade and shelter | The first evening card with letters. If warm: Pip taps on a tree on the next day. If rain: on a parasol |
@@ -80,7 +80,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | No room for rails | Hier kan de trein niet door. Teken er eens omheen. · *The train can't get through here. Try drawing around it.* |
 | A regular guest | Ken jij dat konijntje al? · *Have you met that little rabbit?* |
 | Themes | Zullen we het park versieren? · *Shall we dress up the park?* |
-| Back after a pause | Hier waren we aan het bouwen. · *This is where we were building.* |
+| Back after a week or more | Hier waren we aan het bouwen. · *This is where we were building.* After rails: Hier legden we samen rails. · *Here we were laying rails together.* |
 | It came true | Daar droomde hij van! · *That was its dream!* |
 | Something will not go there | Daar is geen plek. Hier wel! · Daar liggen nog wolken. · Dat is zee! · Er is geen vriend meer vrij. Verhuis er een? · *No room there. Here there is! · There are still clouds. · That's the sea! · No friend is free. Move one?* |
 | Cart empty | Morgen komt er een nieuwe wagen. · *A new cart comes tomorrow.* |

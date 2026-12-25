@@ -1,9 +1,12 @@
 /**
  * @file The view goes to see a ride in use: after the ice cream with the animal to the ride it walks to, or to a ride
- * where somebody sits when that walk is long (docs/onboarding.md section 2). A finger ends it at once. While the view is
- * the child's (coach-quiet.js) none starts, and one that waits for a ride goes on waiting.
+ * where somebody sits when that walk is long (docs/onboarding.md section 2), and on the morning after a cloud blew away
+ * to the giant who wakes there. A finger ends it at once. While the view is the child's (coach-quiet.js) none starts, and
+ * one that waits for a ride goes on waiting.
  */
 import { TICKS_PER_SECOND } from '../shared/clock.js';
+import { fromPixel, toPixel } from '../shared/iso.js';
+import { WAKING } from '../shared/elephant/wake.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {{ x: number, y: number }} At */
@@ -56,6 +59,21 @@ export function createTour(desk, gaze, { animal, walking, free }) {
     return true;
   }
 
+  /**
+   * A giant gets up: the view goes to her and stays until she stands, as far away as the child had it. She is tall, so
+   * the middle is half her height above where she lies, and not moved to show more open land (framing.js).
+   * @param {At & { up: number }} at `up`: in pixels of the largest size @returns {boolean}
+   */
+  function giant({ x, y, up }) {
+    if (busy()) return false;
+    tour = { left: WAKING + 1 };
+    const [px, py] = toPixel(.../** @type {[number, number]} */ (desk.painter.seen?.(x, y) ?? [x, y]));
+    const [u, v] = fromPixel(px, py - up);
+    const [mx, my] = desk.painter.back?.(u, v) ?? [u, v];
+    gaze.back(() => ({ x: mx, y: my, whole: true }));
+    return true;
+  }
+
   function stop() {
     if (!tour) return;
     tour = null;
@@ -64,6 +82,7 @@ export function createTour(desk, gaze, { animal, walking, free }) {
   }
 
   return {
+    giant,
     ride,
     stop,
     /** A finger ends the looking, not the waiting for something to look at. */

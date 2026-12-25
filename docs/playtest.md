@@ -23,6 +23,8 @@ One grown-up, one child of about 7, one day in the park (ten to twenty minutes),
 | What is different now? | The rabbit has an ice cream |
 | What do you want to do next time? | Anything: write it down as said |
 
+**At the very end,** turn the park twice yourself (the button with the arrow round the island), give the device back and ask: "Where is your ice cream stall?" and then "How do you get back?". Note whether it finds the stall, and whether it turns back by itself.
+
 **Also tell us:** the device, whether sound was on, when it wanted to stop, and anything that stuttered, flickered or went dark.
 
 ---
@@ -51,5 +53,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, één dag in het park (tien tot
 | Wat gebeurde er toen je op de ballon tikte? | De dag ging terug |
 | Wat is er nu anders? | Het konijn heeft een ijsje |
 | Wat wil je de volgende keer doen? | Alles telt: schrijf het op zoals gezegd |
+
+**Helemaal op het einde:** draai het park zelf twee keer (de knop met de pijl rond het eiland), geef het toestel terug en vraag: "Waar staat jouw ijskraam?" en daarna "Hoe kom je terug?". Noteer of het de kraam vindt, en of het uit zichzelf terugdraait.
 
 **Vertel ons ook:** welk toestel, of het geluid aan stond, wanneer het wou stoppen, en alles wat haperde, flikkerde of donker werd.

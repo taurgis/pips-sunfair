@@ -3,7 +3,8 @@
  * lies under them, and the letter for tomorrow.
  */
 import { packPark } from '../core/park/index.js';
-import { RIDES } from '../shared/catalog/index.js';
+import { RIDES, VERSION_AREAS } from '../shared/catalog/index.js';
+import { GIANTS } from '../shared/catalog/land.js';
 import { clampTick } from '../shared/clock.js';
 import { LETTERS_FROM } from '../shared/first-days.js';
 import { HEIGHT_PX, fromPixel, toPixel } from '../shared/iso.js';
@@ -105,7 +106,8 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       desk.keep();
       const there = Boolean(card) && wait <= 0;
       const { state, world } = desk.park;
-      const next = world.areas.find((area) => area.hearts > state.hearts);
+      // Only an area that this version opens is named (the later ones stay under their clouds).
+      const next = world.areas.find((area) => VERSION_AREAS.includes(area.name) && !state.open.includes(area.name) && area.hearts > state.hearts);
       card = {
         happy: score.happy,
         visitors: score.visitors,
@@ -123,8 +125,12 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       if (there || !rides.length) present();
       else wait = isCalm() ? FADE : GLIDE;
     },
-    /** @param {import('../contracts.js').DayKind} kind */
+    /** @param {import('../contracts.js').DayKind} kind @returns the giant who wakes this morning, if a cloud blew away */
     letter(kind) {
+      // Her area opened in the night: the day that was planned last did not have it yet.
+      const now = /** @type {string[]} */ (desk.park.state.open);
+      const planned = /** @type {string[]|undefined} */ (desk.plan?.input.open);
+      const wakes = GIANTS.find((giant) => now.includes(giant.area) && planned?.includes(giant.area) === false);
       // What the park of the game falls back on. A morning on the free island leaves it alone.
       const last = desk.island.free ? {} : { yesterday: packPark(desk.park.state) };
       desk.park.morning(kind);
@@ -139,6 +145,7 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       const rest = dayDone();
       if (rest === 'limit') onLimit();
       else if (rest === 'break') desk.say('rest');
+      return wakes;
     },
     /** @param {string} area the cloud over it blows away */
     open(area) {

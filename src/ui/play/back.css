@@ -1,0 +1,6 @@
+/* The photo that welcomes a child back: in the middle of the park, under Pip's words and over the strip. */
+.play .play-back {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; padding: 8px 8px 24px; margin: 0;
+  background: var(--paper); border: var(--edge); border-radius: 12px; box-shadow: 0 6px 0 var(--ink); cursor: pointer;
+}
+.play .play-back img { display: block; max-width: min(62vw, 420px); max-height: 38vh; border-radius: 6px; }
