@@ -135,7 +135,8 @@ async function play({ width, height, port }, run) {
 for (const size of SIZES) {
   const name = `${size.width}x${size.height}`;
 
-  test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 300_000 }, async () => {
+  // Two to three and a half minutes on a runner without a graphics chip, and over five on a slow one: the limit is wide.
+  test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 600_000 }, async () => {
     await play(size, async ({ page, standing, until, tab, at, touch }) => {
       const spot = at(0.24, 0.52);
       const line = [at(0.2, 0.44), at(0.42, 0.6)];
