@@ -24,7 +24,7 @@ The station is raised (rail at 1.44, the sheet says how it looks), and where no 
 ## Room for who rides (added by RA)
 A tree that grows by itself and would reach into the cars with its crown makes way too (`crowns.js`), from the saved points alone, so also beside a coaster that was saved before. Its tile stays free. No track changes.
 
-**The first bend may start inside the station,** and was left so: every way tried to keep the rail straight until the station's last post costs shapes. Against 35 and 29 above: no mend in the first 5 to 5.5 tiles gives 33 and 25 (and one program line in a hundred is then refused), no rounding of a tight bend there 33 and 27, turning a bent exit down 33 and 26. On 6 of the 100 full parks of `tools/ride-room.mjs` the car therefore meets the booth or a front post of the roof as it leaves.
+**The first bend may start inside the station,** and was left so: every way tried to keep the rail straight until the station's last post costs shapes. Against 35 and 29 above: no mend in the first 5 to 5.5 tiles gives 33 and 25 (and one program line in a hundred is then refused), no rounding of a tight bend there 33 and 27, turning a bent exit down 33 and 26. The station was changed instead (`art/models/rides/station.js`): the end railings stop halfway the platform, and the front post of the roof at the leaving end stands back at a gate post, with the roof sticking out over it. On 2 of the 100 full parks of `tools/ride-room.mjs` the car still meets an edge of the station as it leaves.
 
 ## For CR and whoever wires the finger
 - **The station** is in the sheet, "The station": deck, stairs, platforms, where visitors get on and off. The lot stays 4 by 3, `door` and `exit` of the ride stay.

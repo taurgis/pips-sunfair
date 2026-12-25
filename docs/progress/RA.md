@@ -1,0 +1,82 @@
+# RA Riding along
+
+Status: built and in the game, but **three lines of "Done when" are not met**: the two pictures at the change differ by up to 17 of 255 (limit 12; about 14 by day), getting on still has steps far over 50 ms on a slowed processor, and on 3 of 100 tracks something touches the car. Not built: Pip's hop when getting on, and preparing while the train is followed. Nothing was run on a real iPad.
+
+A tap on the button and the picture sinks from above into the front car of the coaster, beside Pip, in the child's own park with everything that moves there. Dragging looks round, the cross gets off at any moment, calm motion shows seven still views with a veil.
+
+## Done when
+
+All numbers are from the build machine, which draws with its processor. They say nothing about pictures a second.
+
+| Line | How it was checked | Met |
+|---|---|---|
+| Nothing touches the car or the eyes, on 100 tracks | `node tools/ride-room.mjs 100`: full parks, the whole ride, Pip's raised paw included | **no, on 3:** two bent first curves meet an edge of the station in the first 0.2 s, one placed stone pine reaches the car. Nothing touches the eyes |
+| No step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap to the seat | **no:** about 8 s until the flight starts, the longest step while preparing about 0.57 s, during the flight about 0.33 s |
+| At most 60 drawings and 45,000 triangles in the middle | counted in the real game, over a whole ride | yes: 8 drawings by day, 12 in the evening, 9 in rain; 38,400 to 38,700 triangles in the middle, at most 51,500 |
+| Pip covers at most a quarter | the same 100 tracks, phone upright and lying, tablet | yes: at most 20.4% |
+| The giants at the change, beside the pixel park | the sleeping giraffe from close by, both pictures side by side | yes for her shape. The clouds around her differ most: ours are round where the park's are ragged |
+| The change differs by at most 12 of 255, there and back | the game's own canvas just before and after, 1024x768 | **no:** day 14.3 there and 14.5 back, evening 12.8 and 17.4, rain 12.6 and 10.4 |
+| Never tilts, turns at most 45 degrees a second | `tests/render/along/seat.test.js` | yes: at most 40 |
+| 20 MB at most, all given back | graphics memory counted during the ride; textures, buffers and programs counted before and after | yes: 11.5 to 12.5 MB, the same counts after |
+| A film for the owner | day, evening, rain and an upright phone | made and shown to the coordinator. The owner has not judged them |
+| The numbers of M0 for the ride again | the measuring page has the real ride (M0) | **not run** on a device |
+
+What is left of the difference at the change: live shapes (about a tenth of the triangles of a baked picture) against baked pictures, soft against stepped edges of shadows, the clouds, flower variants that have no shape of their own, and Pip who goes from the path into the car. In the evening, on the way back, also the park's sparks and Pip who reappears.
+
+## The sheet: Pip in the front car
+
+| Point | |
+|---|---|
+| Getting on with a hop | **no:** he sits there when the eyes arrive |
+| Looking aside, to the loveliest within 15 tiles | yes |
+| Leaning forward uphill | yes |
+| Paws up in a drop | yes, one arm (the sheet now says so): with two, his muzzle was a black shape |
+| Ears back | yes |
+| Looking round and waving | yes, not in the station |
+| Leaning along in bends | yes |
+| Blinking | yes |
+| Calm | no paws, waving, leaning or blinking; the views are still |
+| 1. A face finely finished | yes: finer shapes of Pip for the ride |
+| 2. The mouth opens from its hinge | yes |
+| 3. Pip left, in the picture on every screen | yes, tested; looked at at 375x667 |
+| 4. A blue nose on the car | yes (CR's car) |
+| 5. Measured by `ride-room` | yes |
+
+## The Build lines
+
+Built: the ride in small files from the shapes of AR; the eyes as one function of the time along the track (`seat.js`); plants and stalls joined for each block, visitors in one drawing, shadows near by only; giants, evening, lamps and rain; turned rides and stalls stand turned; the car leans, the horizon stays level; sound with the speed; calm views.
+
+Not built:
+
+- **Preparing while the train is followed.** Everything is made after the tap: code, park, shapes, programs. Meanwhile the park comes closer to the station. What could be done earlier, if the real iPad asks for it: bring the code and the sheets as soon as a coaster stands; build the ride's park and its programs while the child follows the train. At twelve times slower, of about 10.7 s the programs took 3.1, the park 2.4, the shapes 1.7 and the code 0.5.
+- **The dive from the side that is seen.** The view cannot be turned in the game yet. When it can, `between` in `camera.js` has to start from `painter.side`, and getting off has to end there.
+
+## Lessons
+
+- Movement as numbers, measured in Node: Pip, the eyes and the camera are plain numbers; a test and `ride-room` ride them.
+- Too fast: the eyes turn at most 40 degrees a second, getting on takes 3.4 s, getting off 2.4.
+- No graphics chip here: drawings, triangles, memory and long steps are counted, no pictures a second are claimed.
+- Six times slower is not slow enough: the steps on getting on are over the limit already, a real old iPad will be slower.
+- Long steps from loading: programs are built one a frame before the ride, still not enough.
+- A ride seen from the slanted side hides faults: from the seat showed a station that looked wrong one way and crowns in the cars.
+- Small things near by: joined for each block of land.
+
+## Not checked
+
+- No iPad or phone. The sound of the ride was not heard by ear.
+- Fireworks seen from the car.
+- Winter and the feast themes from the car.
+
+## Changes in files of others
+
+Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings and front post, and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`.
+
+Still needed:
+
+- **GL:** shapes for the pictures that have none of their own (tulips, roses), so that they do not change at the change.
+- **VW:** the dive from the seen side, above.
+- **CO:** a first bend that starts inside the station costs shapes to prevent, so it was left.
+
+## For the other Pip games
+
+Where a flat picture turns into 3D, compare the two by number: it found missing shadows and a jump that films did not show.
