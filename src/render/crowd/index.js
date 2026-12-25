@@ -163,7 +163,7 @@ export function createCrowd(painter, sky) {
   /** Puts the picture of visitor `n` at `place`, and for a portrait notes how they look our way. */
   function figure(n) {
     const { x, y, height, id, turn } = place;
-    if (n === sitter) facing = Math.cos(2 * Math.PI * (turn - 0.125));
+    if (n === sitter) facing = Math.cos(2 * Math.PI * (turn + (painter.side ?? 0) / 4 - 0.125));
     if (!id) return;
     /* In a photo nobody is lit up as who is followed is. */
     painter.put(id, x, height, y, 0, n === followed && sitter < 0 ? SHADED | PICKED : SHADED, row[n]);

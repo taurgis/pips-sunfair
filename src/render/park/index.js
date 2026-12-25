@@ -36,6 +36,8 @@ const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
 /** In front of somebody who is walked along with, this many tiles each way make room: what stands there may hide them. */
 const ROOM = 3;
+/** The way towards who looks, over the tiles, from each side. */
+const AHEAD = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 /** How far above the ground of an animal the top of its ears is, in tiles; and of the bubble over its head. */
 const EARS = 0.85;
 const BUBBLE = 1.5;
@@ -158,7 +160,11 @@ export function createParkView(painter, { sound } = {}) {
 
   /** Whether an item stands in the lot in front of somebody, at `front`. It stands in the middle of its tile. */
   const before = (item, front) => item.x > front.x && item.x < front.x + ROOM && item.y > front.y && item.y < front.y + ROOM;
-  const lot = (at) => ({ x: Math.floor(at[0]), y: Math.floor(at[1]), w: ROOM, h: ROOM });
+  const lot = (at) => {
+    // In front is towards who looks, which way that is in the park depends on the side that is seen.
+    const [dx, dy] = AHEAD[painter.side ?? 0];
+    return { x: Math.floor(at[0]) - (dx < 0 ? ROOM - 1 : 0), y: Math.floor(at[1]) - (dy < 0 ? ROOM - 1 : 0), w: ROOM, h: ROOM };
+  };
 
   /** Draws with nothing of the child's between the one at `at` and who looks: for a portrait. */
   function clear(at, draw) {
@@ -270,7 +276,7 @@ export function createParkView(painter, { sound } = {}) {
       if (!park) return;
       fit();
       Object.assign(camera, next);
-      inView.aim(camera, size);
+      inView.aim(camera, size, painter.seen);
       seen.t = t;
       seconds = time;
       calmNow = calm;

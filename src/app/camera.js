@@ -9,10 +9,19 @@ const FARTHEST = 0.2;
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
-/** @param {((x: number, y: number) => boolean)|null} [land] what is worth looking at, for `framed` */
-export function createCamera(land = null) {
+/**
+ * @param {((x: number, y: number) => boolean)|null} [land] what is worth looking at, for `framed`
+ * @param {Pick<import('../contracts.js').Painter, 'seen'|'back'>} [round] where a place lies in a turned view, and back
+ */
+export function createCamera(land = null, round = {}) {
   const value = { x: START.x, y: START.y, zoom: 0.5 };
   const screen = { width: 0, height: 0 };
+
+  /** To the flat picture as it is seen now, and back. */
+  const seen = (x, y) => round.seen?.(x, y) ?? [x, y];
+  const back = (x, y) => /** @type {[number, number]} */ (round.back?.(x, y) ?? [x, y]);
+  const pixel = (x, y) => { const [u, v] = seen(x, y); return toPixel(u, v); };
+  const tile = (px, py) => back(...fromPixel(px, py));
 
   function centre(x, y) {
     value.x = clamp(x, 0, N);
@@ -21,8 +30,8 @@ export function createCamera(land = null) {
 
   /** The point of the flat picture in the middle, moved by so many screen pixels at this zoom. */
   function shift(dx, dy) {
-    const [px, py] = toPixel(value.x, value.y);
-    centre(...fromPixel(px + dx / value.zoom, py + dy / value.zoom));
+    const [px, py] = pixel(value.x, value.y);
+    centre(...tile(px + dx / value.zoom, py + dy / value.zoom));
   }
 
   return {
@@ -34,7 +43,9 @@ export function createCamera(land = null) {
      */
     framed(x, y) {
       if (!land || !screen.height) return [x, y];
-      return framed([x, y], { width: screen.width / value.zoom, height: screen.height / value.zoom }, land);
+      const [u, v] = seen(x, y);
+      const at = framed([u, v], { width: screen.width / value.zoom, height: screen.height / value.zoom }, (a, b) => land(...tile(...toPixel(a, b))));
+      return tile(...toPixel(...at));
     },
     /** A new visit starts at the same place, closer on a tablet. @param {number} width @param {number} [height] */
     home(width, height = 0) {
@@ -51,6 +62,15 @@ export function createCamera(land = null) {
     zoom(factor, fromMiddleX = 0, fromMiddleY = 0) {
       shift(fromMiddleX, fromMiddleY);
       value.zoom = clamp(value.zoom * factor, FARTHEST, CLOSEST);
+      shift(-fromMiddleX, -fromMiddleY);
+    },
+    /**
+     * Turns the view in `run`: what lies under a point of the screen stays there.
+     * @param {number} fromMiddleX @param {number} fromMiddleY @param {() => void} run
+     */
+    around(fromMiddleX, fromMiddleY, run) {
+      shift(fromMiddleX, fromMiddleY);
+      run();
       shift(-fromMiddleX, -fromMiddleY);
     },
   };

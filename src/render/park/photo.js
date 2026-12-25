@@ -66,11 +66,12 @@ export function createPortraits(painter, crowd, spot, draw) {
     const sharp = canvas.width / css[0];
     const zoom = DRAWN / sharp;
     const [x, y, up = 0] = at;
-    const [px, py] = toPixel(x, y, up + MIDDLE);
+    const [px, py] = toPixel(...painter.seen?.(x, y) ?? [x, y], up + MIDDLE);
     /* The camera stands so that the pixels of the pictures begin at the corner of the screen. */
     const whole = (middle, side) => Math.round(middle - side / zoom / 2) + side / zoom / 2;
     const [cx, cy] = [whole(px, css[0]), whole(py, css[1])];
-    const [tx, ty] = fromPixel(cx, cy);
+    const flat = fromPixel(cx, cy);
+    const [tx, ty] = painter.back?.(...flat) ?? flat;
     const size = [width, height].map((side, i) => Math.min([canvas.width, canvas.height][i], (side / KEPT) * DRAWN));
     const corner = size.map((side, i) => DRAWN * Math.round(([canvas.width, canvas.height][i] - side) / 2 / DRAWN));
     const part = [...corner, ...size];

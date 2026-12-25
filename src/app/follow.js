@@ -23,13 +23,15 @@ const BESIDE_CARD = 156;
  * Where the middle of the view has to be so that somebody stands a little above the middle of the screen, clear of the
  * card. Somebody high up, on a wheel, is kept in sight up there.
  * @param {import('../contracts.js').Camera} camera @param {[number, number, number?]} spot
+ * @param {{ seen?: (x: number, y: number) => number[], back?: (x: number, y: number) => number[] }} [round] a turned view
  * @returns {[number, number]}
  */
-export function aim(camera, [x, y, height = 0]) {
+export function aim(camera, [x, y, height = 0], { seen = (u, v) => [u, v], back = (u, v) => [u, v] } = {}) {
   const { innerWidth: width, innerHeight: tall } = window;
   const beside = width > tall && tall < 500 ? BESIDE_CARD : 0;
-  const [px, py] = toPixel(x, y, height);
-  return fromPixel(px + beside / camera.zoom, py + (beside ? 0 : tall * 0.1) / camera.zoom);
+  const [u, v] = seen(x, y);
+  const [px, py] = toPixel(u, v, height);
+  return /** @type {[number, number]} */ (back(...fromPixel(px + beside / camera.zoom, py + (beside ? 0 : tall * 0.1) / camera.zoom)));
 }
 
 /** @param {Desk} desk */
@@ -175,7 +177,7 @@ export function createFollow(desk) {
       }
       card();
       const spot = desk.view.spotOf(who, desk.t);
-      if (spot) desk.camera.centre(...aim(desk.camera.value, spot));
+      if (spot) desk.camera.centre(...aim(desk.camera.value, spot, desk.painter));
     },
   };
 }

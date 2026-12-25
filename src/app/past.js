@@ -111,13 +111,13 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
       desk.audio.day(visit.t, visit.park.state.kind, { rain: weatherAt(shower.ticks, visit.t, weather).rain });
     },
     /**
-     * The fingers there: push and zoom the view, nothing else. Outside a visit they do what they did.
+     * The fingers there: push, zoom and turn the view, nothing else. Outside a visit they do what they did.
      * @param {Record<string, (...args: any[]) => void>} calls
      */
     fingers(calls) {
       return Object.fromEntries(Object.entries(calls).map(([name, call]) => [name, (...args) => {
         if (!visit) return call(...args);
-        if (name === 'onZoom') return call(...args);
+        if (name === 'onZoom' || name === 'onTwist' || (name === 'onKey' && String(args[0]).endsWith('round'))) return call(...args);
         if (name === 'onPan') {
           visit.who = null;
           desk.view.follow(null);

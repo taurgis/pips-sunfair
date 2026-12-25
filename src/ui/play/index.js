@@ -53,7 +53,9 @@ export function createPlayUi(parent, callbacks) {
   const album = plain('album', 'album', 'play-small', picture('album'), () => callbacks.onAlbum());
   const photo = plain('photo', 'photo', 'play-small', picture('photo'), () => callbacks.onPhoto());
   const along = plain('along', 'along', 'play-small', picture('along'), () => callbacks.onAlong());
-  const side = el('div', { class: 'play-side' }, [settings, album, photo, along]);
+  const round = plain('round', 'round', 'play-small', picture('round'), () => callbacks.onSide?.());
+  const needle = /** @type {SVGElement} */ (round.querySelector('[data-needle]'));
+  const side = el('div', { class: 'play-side' }, [settings, album, photo, along, round]);
   const help = plain('help', 'help', 'play-pip', pipEmblem(), () => callbacks.onHelp());
   const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onUndo());
 
@@ -125,6 +127,10 @@ export function createPlayUi(parent, callbacks) {
   /** @type {PlayUi} */
   return {
     root,
+    side(side, quarters) {
+      round.classList.toggle('play-round--turned', side !== 0);
+      needle.setAttribute('transform', `translate(24 27) scale(1 .56) rotate(${(45 + quarters * 90).toFixed(1)})`);
+    },
     sun(tick, marks, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
       // Once it is set, the page is not asked for its size again: that would make it lay itself out in every frame.

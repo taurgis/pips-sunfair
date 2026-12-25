@@ -25,13 +25,13 @@ const LATER = 500;
 
 /**
  * The middle of these rails in the flat picture, and how close the view may be so that all of them are in it. Rails
- * with heights of their own (a coaster's) count with those.
+ * with heights of their own (a coaster's) count with those. `seen`: where a place lies in a turned view.
  */
-export function viewOf({ line }, width, height, zoom) {
+export function viewOf({ line }, width, height, zoom, seen = (x, y) => [x, y]) {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let k = 0; k <= line.n; k++) {
     const i = k % line.x.length;
-    const [x, y] = toPixel(line.x[i], line.y[i]);
+    const [x, y] = toPixel(...seen(line.x[i], line.y[i]));
     left = Math.min(left, x);
     right = Math.max(right, x);
     top = Math.min(top, y - (line.h ? line.h[i] + 1 : TALL) * HEIGHT_PX);
@@ -85,8 +85,8 @@ export function createHonour(desk, { close, busy }) {
   /** The view glides to these rails and steps back until all of them are in it. */
   function see(rails) {
     if (frame) window.cancelAnimationFrame(frame);
-    const view = viewOf(rails, window.innerWidth, window.innerHeight, desk.camera.value.zoom);
-    desk.camera.centre(...view.middle);
+    const view = viewOf(rails, window.innerWidth, window.innerHeight, desk.camera.value.zoom, desk.painter.seen);
+    desk.camera.centre(...desk.painter.back?.(...view.middle) ?? view.middle);
     near(view.zoom);
   }
 

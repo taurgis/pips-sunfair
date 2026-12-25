@@ -25,6 +25,7 @@ import { createHanging } from './hanging.js';
 import { guard, report } from './guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
+import { createLookRound } from './look-round.js';
 import { createNoises } from './noises.js';
 import { createPast } from './past.js';
 import { createPipMark } from './pip-mark.js';
@@ -83,17 +84,14 @@ export function createGame({
   const shownSun = { tick: -1, seen: 0, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
   /** A park that is only looked at (`#look`) is never saved. */
   let looking = false;
-  /** Counts the questions to the day maker: only the answer to the last one is taken. */
-  let asked = 0;
+  let asked = 0; // the questions to the day maker: only the answer to the last one is taken
 
   const islands = createIslands(state);
-  const camera = createFlight(createCamera(openLand(() => desk.park)), {
-    calm: isCalm,
-    // A soft change instead of a flight.
-    fade: () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400),
-  });
+  const fade = () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400); // in calm motion, instead of a flight or a turn
+  const camera = createFlight(createCamera(openLand(() => desk.park), painter), { calm: isCalm, fade });
+  const round = createLookRound(painter, camera, { calm: isCalm, fade, onSide: (side, quarters) => desk.ui.side?.(side, quarters) });
   // MU takes what it needs of these: the rides near the middle of the picture are heard.
-  const heard = { audio, park: () => past.park ?? desk.park, plan: () => (past.active ? past.plan : desk.plan) };
+  const heard = { audio, seen: painter.seen, park: () => past.park ?? desk.park, plan: () => (past.active ? past.plan : desk.plan) };
   const around = createAround(heard);
   desk.camera = camera;
   desk.sun = createSun(desk, { onEvening: () => evening.reach(), onDay: () => evening.hide(true) });
@@ -176,6 +174,7 @@ export function createGame({
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
+    onSide: () => round.by(1),
     onAlong: () => {
       follow.follow(null);
       along.start();
@@ -212,12 +211,13 @@ export function createGame({
     },
     onGrab: (sx, sy) => !dressing.open && desk.building.grab(sx, sy),
     onCarry: () => desk.building.carry(),
-    onKey: (name) => desk.building.key(name),
+    onKey: (name) => round.key(name) || desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);
       camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
+    onTwist: (angle, sx, sy) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
     onGlide: () => {},
     onLine: (points, done) => desk.building.line(points, done),
     onCancel: () => desk.building.cancel(),
@@ -280,6 +280,7 @@ export function createGame({
     isOpen = true;
     desk.island = island;
     desk.ui.root.hidden = false;
+    round.reset();
     camera.home(window.innerWidth, window.innerHeight);
     const shown = load(park(), looking ? 0 : visit.sun(island));
     desk.fingers.setEnabled(true);
@@ -320,7 +321,7 @@ export function createGame({
     stow,
     close() {
       if (!isOpen) return;
-      along.stop(); stow(); past.end({ leaving: true });
+      along.stop(); round.reset(); stow(); past.end({ leaving: true });
       isOpen = false;
       asked += 1;
       desk.sun.restart();
@@ -343,13 +344,14 @@ export function createGame({
       playTime.add(dt);
       // While the child rides along the park stands still under the ride, which keeps its own time.
       if (along.riding) return;
-      if (past.active) { past.step(dt); camera.step(dt); around.update(camera.value, past.t); return; }
+      if (past.active) { past.step(dt); camera.step(dt); round.step(dt); around.update(camera.value, past.t); return; }
       desk.sun.step(dt);
       visit.step(dt);
       follow.step(dt);
       guests.step(dt);
       evening.step(dt);
       camera.step(dt);
+      round.step(dt);
       noises.step();
       coach.step(dt);
       drawSun();

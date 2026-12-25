@@ -36,9 +36,18 @@ export function createKeyboard(desk, marks, hands) {
     cursor = null;
   }
 
+  /** An arrow goes the same way over the screen, whatever side is seen. */
+  function inPark(dx, dy) {
+    const [from, to] = [desk.painter.back?.(0, 0) ?? [0, 0], desk.painter.back?.(dx, dy) ?? [dx, dy]];
+    return [Math.round(to[0] - from[0]), Math.round(to[1] - from[1])];
+  }
+
   function walk(dx, dy) {
     if (!cursor) cursor = [Math.floor(desk.camera.value.x), Math.floor(desk.camera.value.y)];
-    else cursor = [Math.max(0, Math.min(N - 1, cursor[0] + dx)), Math.max(0, Math.min(N - 1, cursor[1] + dy))];
+    else {
+      const [across, down] = inPark(dx, dy);
+      cursor = [Math.max(0, Math.min(N - 1, cursor[0] + across)), Math.max(0, Math.min(N - 1, cursor[1] + down))];
+    }
     show();
     if (hands.inHand()) hands.light(...middle());
     else if (pen) {

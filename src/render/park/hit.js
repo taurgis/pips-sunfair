@@ -46,7 +46,8 @@ export function createHit(painter, seen, trains) {
       // Its lot on the ground, or what rises from it.
       const [cx, cy] = painter.toScreen(ride.x + spec.cx, ride.y + spec.cy, (spec.tall ?? 1) / 2);
       const [left] = painter.toScreen(ride.x, ride.y + spec.cy);
-      if ((x >= ride.x && x < ride.x + spec.w && y >= ride.y && y < ride.y + spec.h) || Math.hypot(cx - sx, cy - sy) < cx - left) {
+      // As wide as it is, to whichever side that point lies in a turned view.
+      if ((x >= ride.x && x < ride.x + spec.w && y >= ride.y && y < ride.y + spec.h) || Math.hypot(cx - sx, cy - sy) < Math.abs(cx - left)) {
         return { kind: 'ride', n: ride.id, x, y };
       }
     }

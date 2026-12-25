@@ -7,6 +7,7 @@
 const NAMES = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'enter', ' ': 'enter',
   Escape: 'escape', Delete: 'remove', Backspace: 'remove', r: 'turn', R: 'turn',
+  e: 'round', E: 'round', q: 'back-round', Q: 'back-round',
 };
 const ZOOM = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 const ARROWS = new Set(['left', 'right', 'up', 'down']);

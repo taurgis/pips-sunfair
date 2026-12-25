@@ -59,7 +59,12 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 The park and the crowd pass the face on (TU): a turned ride or stall is drawn with its moving parts, riders, friend and theme on the side it looks to.
 
-**The painter turns the view** (`look`, `side`, `seen`, `back` in `render/gl/`); no finger or button reaches it yet. Everybody goes on giving places in the park:
+**The view turns** as section 1 says: two fingers, the button with the island, `E` and `Q` (`input/`, `app/look-round.js`). The painter does it (`look`, `side`, `seen`, `back` in `render/gl/`), and everybody goes on giving places in the park. Where an app file works with the screen, it asks the painter where a place is seen:
+
+- the camera, framing the evening and the new rails, walking along with somebody, the arrow keys over the tiles, left and right of the sound, portraits, and what makes room in front of who is walked along with.
+- A park opens from the gate side; the side is not kept. Looking back at a photo, the view can be turned as well.
+
+In the painter:
 
 - `view.js` and the shaders turn places, shadows, floors and the direction of the sun. What is drawn live is turned in `live.js`, so it needs no edges of its own for what is off the screen.
 - `sides.js` says what stands for a picture of the front: another frame for who has pictures for every way, another side made on the device for what is built, the same for what is round.

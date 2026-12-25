@@ -46,6 +46,9 @@ export default {
   // The sun on its arc.
   night: '<path d="M33 32A16 16 0 0 1 18 8a17 17 0 1 0 22 21c-2 2-4 3-7 3z" fill="#fff3c9"/>',
   pause: '<path d="M16 10v28M32 10v28" stroke-width="7"/>',
+  round: '<g data-needle transform="translate(24 27) scale(1 .56) rotate(45)">'
+    + '<path d="M-12-12h24v24h-24z" fill="#8ed36b"/><path d="M-4.500 12v-8h9v8" fill="#ff6b57"/></g>'
+    + '<path d="M9 12.500C17 4 31 4 39 12.500" stroke-width="4.200"/><path d="M40.500 4.500v9h-9" stroke-width="4.200"/>',
   photo: '<path d="M5 14h9l4-6h12l4 6h9v28H5z" fill="#fff"/><circle cx="24" cy="27" r="9" fill="#7fd0f0"/><circle cx="24" cy="27" r="3.500" fill="#173f45"/>',
   album: '<path d="M8 6h30a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H8z" fill="#c78d5c"/><path d="M15 12h20v18H15z" fill="#bfe8f6"/>'
     + '<path d="M18 27l6-8 4 5 3-3 2 6z" fill="#6cc35a"/><path d="M8 6v36M15 36h18"/>',

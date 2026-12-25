@@ -42,9 +42,10 @@ function spotsOf(ride) {
 }
 
 /**
- * @param {{ audio: import('../contracts.js').Audio, park: () => Park|null, plan: () => DayPlan|null, now?: () => number }} deps
+ * @param {{ audio: import('../contracts.js').Audio, park: () => Park|null, plan: () => DayPlan|null, now?: () => number,
+ *   seen?: (x: number, y: number) => number[] }} deps `seen`: where a place lies in a turned view, for left and right
  */
-export function createAround({ audio, park, plan, now = () => performance.now() }) {
+export function createAround({ audio, park, plan, now = () => performance.now(), seen = (x, y) => [x, y] }) {
   let calledAt = -Infinity;
   let listenedAt = -Infinity;
   let countedAt = -Infinity;
@@ -82,11 +83,13 @@ export function createAround({ audio, park, plan, now = () => performance.now() 
   function hear(camera, spots) {
     const reach = reachOf(camera);
     let [best, side] = [Infinity, 0];
+    const [mx, my] = seen(camera.x, camera.y);
     for (const [x, y] of spots) {
       const distance = Math.hypot(x - camera.x, y - camera.y);
       if (distance >= best) continue;
       best = distance;
-      side = clamp(((x - y) - (camera.x - camera.y)) * 32 * camera.zoom / SIDE_PX, -1, 1);
+      const [u, v] = seen(x, y);
+      side = clamp(((u - v) - (mx - my)) * 32 * camera.zoom / SIDE_PX, -1, 1);
     }
     return { near: clamp((reach - best) / (reach * 0.7), 0, 1), side };
   }
