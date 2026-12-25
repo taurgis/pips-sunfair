@@ -11,8 +11,11 @@ import { PIECES, fitting, footOf, packPiece, readPiece } from './pieces.js';
 import { CEILING, STEP, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
 
-/** What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. */
-const NEXT = ['loop', 'curls', 'corkscrew', 'roll', 'helix', 'hops', 'drop'];
+/**
+ * What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. The corkscrew and the roll are
+ * not offered: from the side a child looks from they are a plain hill, with no turning over to be seen.
+ */
+const NEXT = ['loop', 'curls', 'helix', 'hops', 'drop'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
 const MORE = { curls: 2.2, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */

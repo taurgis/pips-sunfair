@@ -33,7 +33,7 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: looping, loopings in a row, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
@@ -73,8 +73,8 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Piece | | How, or why not |
 |---|---|---|
 | **Looping** | LO | One small curl. A teardrop, as real ones |
-| **Corkscrew** | LO | By a tap only: from the side the child draws from it reads as two hills, not as curls |
-| **Roll** (heartline roll, in-line twist, zero-g roll, barrel roll) | LO | By a tap only: the names differ in where the middle of the turn lies, which nobody sees at our size. The riders' heads stay in one place |
+| **Corkscrew** | Built, not offered | From the side the child draws from it reads as two hills: no turning over to be seen |
+| **Roll** (heartline roll, in-line twist, zero-g roll, barrel roll) | Built, not offered | The same: at our size the rails that turn over are not seen |
 | Two or three loopings in a row, interlocking corkscrews | LO | "eee", or curls apart from each other. Really through each other: no, there is not room enough for the riders |
 | Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings that turn the train about. **Cobra roll** as the one: seen from the front it is a face of a snake. A heart, two bumps side by side, is its sign |
 | Immelmann, dive loop, cutback, dog tongue, tongue, saxophone, raven turn, scorpion tail, SkyLoop | Later, **one of them** | Half a looping, half a roll, and off the other way. It turns the way over the ground about, so a line has to be drawn for it: a curl with the way on back |
