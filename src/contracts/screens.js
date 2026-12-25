@@ -197,12 +197,13 @@
 /**
  * A photo leads back to the moment: the day, and the park as it was then. Its picture lies in IndexedDB. `t` is a whole
  * tick and `part` what was past it. `mark` sums up where everybody was, so that a later version can tell when the day
- * comes out another way. `guests`: the regular guests who came that day. `visitor`: who was walked along with.
+ * comes out another way. `guests`: the regular guests who came that day. `visitor`: who was walked along with. `side`: how the view was turned, 1 to 3
+ * quarters; left out from the front.
  */
 /**
  * @typedef {{
  *   id: string, day: number, t: Tick, visitor?: number, guest?: string, camera: import('./picture.js').Camera, park: string,
- *   part?: number, mark?: string, guests?: string[],
+ *   part?: number, mark?: string, guests?: string[], side?: number,
  * }} Snapshot
  */
 
