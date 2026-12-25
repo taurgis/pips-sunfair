@@ -155,6 +155,8 @@ export function stallModel({ name, still, gateOf, shutterOf, lit, moving, count,
   // The shape holds all of it for who sits on a ride and sees it. A picture made from it takes the lamps apart and leaves
   // out what moves (shared/shape.js).
   const marked = (part, made) => Object.assign(group(made), { userData: { part } });
-  const shapes = { e: () => group(still(), gateOf(0), marked(LIT, lit()), marked(LEFT_OUT, moving(0))) };
-  return { name, set: 'common', frames, shapes, ...(ride ? { ride } : {}) };
+  const shapes = { e: () => group(still(), marked(LEFT_OUT, gateOf(0)), marked(LIT, lit()), marked(LEFT_OUT, moving(0))) };
+  // From another side each part is printed from a shape of its own, but for the lamps, which are in the shape of `e`.
+  const turned = Object.keys(frames).filter((frame) => frame !== 'e' && frame !== 'lit');
+  return { name, set: 'common', frames, shapes, turned, ...(ride ? { ride } : {}) };
 }

@@ -1,7 +1,7 @@
 {
   "name": "halloween-lamp",
   "set": "theme-halloween",
-  "source": "0465aaf705e9dda3",
+  "source": "771f18143196126a",
   "frames": {
     "e": [{"x":0,"y":0,"w":10,"h":10,"ax":5,"ay":1},{"x":10,"y":0,"w":6,"h":6,"ax":3,"ay":1},{"x":16,"y":0,"w":2,"h":2,"ax":1,"ay":0}]
   },

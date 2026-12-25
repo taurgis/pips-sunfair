@@ -146,12 +146,20 @@ function reach(points) {
   return { centre, radius: Math.ceil(radius * 1000) / 1000 };
 }
 
-/** One shape: `mesh` from `takeApart`, `model` whose `ride` and `live` count. `head`: where a body's hat goes. */
-export function shapeOf(mesh, model) {
+/** So many triangles the one size of a little frame has at most: a door, a shutter, a puff of steam. */
+const SMALL_MOST = 700;
+
+/**
+ * One shape: `mesh` from `takeApart`, `model` whose `ride` and `live` count. `head`: where a body's hat goes. `small`: one
+ * size does for all three.
+ */
+export function shapeOf(mesh, model, small = false) {
   const welded = weld(mesh);
   const head = headOf(mesh.markers);
-  const wants = limitsOf(welded.triangles.length, model.ride, head ? 'body' : model.live && 'live');
-  const sizes = simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept));
+  const count = welded.triangles.length;
+  const wants = small ? [Math.min(count, SMALL_MOST)] : limitsOf(count, model.ride, head ? 'body' : model.live && 'live');
+  const made = simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept));
+  const sizes = small ? [made[0], made[0], made[0]] : made;
   // Where a run of fence begins, which way it goes and how long it is.
   const runs = mesh.markers.filter((m) => m.kind === 'fence')
     .map((m) => [m.x, m.y, m.turn, m.length].map((v) => Math.round(v * 1000) / 1000));
@@ -171,7 +179,10 @@ export function shapeFile(name, shapes) {
   };
   const head = { name, shapes: {} };
   for (const [key, { centre, radius, sizes, head: hat, runs }] of Object.entries(shapes)) {
-    head.shapes[key] = { centre, radius, lods: sizes.map((s) => [put(s.bytes), s.count, put(s.indices), s.used]), head: hat, runs };
+    // A size that is there twice is written once.
+    const written = new Map();
+    const lods = sizes.map((s) => written.get(s) ?? written.set(s, [put(s.bytes), s.count, put(s.indices), s.used]).get(s));
+    head.shapes[key] = { centre, radius, lods, head: hat, runs };
   }
   const text = JSON.stringify(head);
   const json = Buffer.from(text.padEnd(Math.ceil(text.length / 4) * 4, ' '));

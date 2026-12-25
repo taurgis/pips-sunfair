@@ -171,7 +171,7 @@ const leaves = {
 
 export default [
   { name: 'moonflower', set: 'garden', casts: true, ride: { big: 4 }, frames: { e: still } },
-  { name: 'moonflower-fence', set: 'garden', casts: true, frames: fences() },
+  { name: 'moonflower-fence', set: 'garden', casts: true, frames: fences(), turned: Object.keys(fences()) },
   // The booth stands far to one side: a picture of its own, or the flower's picture would be mostly air.
   { name: 'moonflower-booth', set: 'garden', casts: true, frames: { e: () => at(group(booth(SPEC)), -lot.booth[0], 0, -lot.booth[1], 0) } },
   live('moonflower-bridge', bridge, { big: 2, keep: 120 }),

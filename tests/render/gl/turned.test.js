@@ -8,6 +8,7 @@ import { HOW } from '../../../src/render/gl/sprite-shaders.js';
 import { createTurned, frameOfFace, turnsByShape } from '../../../src/render/gl/turned.js';
 import { AHEAD, turnDir } from '../../../src/shared/catalog/facing.js';
 import { toPixel } from '../../../src/shared/iso.js';
+import { MODELS } from '../park/fake.js';
 
 test('a friend at a turned stall stands and walks the way the stall looks', () => {
   // A friend's ways are 0 east, 1 south, 2 west, 3 north; a stall turned once looks east.
@@ -21,15 +22,17 @@ test('a friend at a turned stall stands and walks the way the stall looks', () =
 });
 
 test('what is built is made from its shape; what has no shape yet is left away', () => {
-  assert.ok(['chips', 'toilet', 'carousel', 'sun-clock', 'moonflower-booth'].every(turnsByShape));
+  assert.ok(['chips', 'toilet', 'carousel', 'sun-clock', 'moonflower-booth', 'moonflower-fence'].every(turnsByShape));
   assert.ok(!['coaster', 'elephant', 'bench', 'friend-rabbit'].some(turnsByShape));
-  const sheets = { id: (model, frame) => `${model} ${frame}`, printed: (model, face) => ({ id: 100 + face, lit: { id: 200 + face } }) };
+  const printed = (model, face, frame) => (frame && frame !== 'gate1' ? null : { id: (frame ? 300 : 100) + face, lit: { id: 200 + face } });
+  const sheets = { id: (model, frame) => `${model} ${frame}`, printed };
   const { id } = createTurned({ sheets, live: {}, prints: {}, light: {} });
   assert.equal(id('chips', 'e'), 'chips e');
   assert.equal(id('chips', 'e', 2), 102);
   assert.equal(id('giraffe-slide', 'bare', 1), 101);
   assert.equal(id('chips', 'lit', 3), 203, 'the string of lamps is a picture of its own');
-  assert.equal(id('chips', 'gate1', 2), 0, 'a little picture over a stall');
+  assert.equal(id('chips', 'gate1', 2), 302, 'a little picture over a stall has a shape of its own');
+  assert.equal(id('chips', 'steam', 2), 0, 'and there is none for what has no shape');
   assert.equal(id('friend-rabbit', 'stand.1', 1), 'friend-rabbit stand.0');
 });
 
@@ -96,4 +99,30 @@ test('a lamp lights flat and upright, and only flat through glass', () => {
   assert.deepEqual(got[0], [3.5, 1, 4, 2, 1, 0, 0]);
   glowOf(rows, [[0.5, 0, 1, 2]], 3, 0, 4, HOW.sheer);
   assert.equal(got.length, 3);
+});
+
+test('whatever is drawn of a ride or stall at the front is there on the other three sides too', () => {
+  // Every frame of every model that turns, as the bake wrote it: what the painter would be asked for.
+  const sheets = {
+    id: (model, frame) => (MODELS.get(model).frames[frame] ? 1 : 0),
+    printed: (model, face, frame) => {
+      const about = MODELS.get(model);
+      return frame && !about.turned?.includes(frame) ? null : { id: 1, lit: about.frames.lit ? { id: 1 } : null };
+    },
+  };
+  const { id } = createTurned({ sheets, live: {}, prints: {}, light: {} });
+  const turned = [...MODELS.values()].filter((model) => turnsByShape(model.name));
+  assert.ok(turned.length >= 14, turned.map((model) => model.name).join(' '));
+  for (const face of [1, 2, 3]) {
+    const missing = turned.flatMap((model) => Object.keys(model.frames).filter((frame) => !id(model.name, frame, face))
+      .map((frame) => `${model.name} ${frame}`));
+    assert.deepEqual(missing, [], `face ${face}`);
+    // Who has pictures for every way: the frame that stands for it is there.
+    for (const model of MODELS.values()) {
+      if (!model.name.startsWith('friend-') && model.name !== 'booth-friend') continue;
+      for (const frame of Object.keys(model.frames)) {
+        assert.ok(model.frames[frameOfFace(model.name, frame, face)], `${model.name} ${frame} face ${face}`);
+      }
+    }
+  }
 });

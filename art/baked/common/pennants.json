@@ -1,7 +1,7 @@
 {
   "name": "pennants",
   "set": "common",
-  "source": "e36ecbe73ff4dc32",
+  "source": "213ae0ab0901293b",
   "frames": {
     "e": [{"x":0,"y":0,"w":34,"h":63,"ax":17,"ay":54},{"x":34,"y":0,"w":18,"h":33,"ax":9,"ay":28},{"x":52,"y":0,"w":8,"h":15,"ax":4,"ay":13}]
   },

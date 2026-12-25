@@ -121,6 +121,8 @@ export function createSheets(gl, jobs, source) {
     const info = {
       set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
       cast: model.casts ? casting++ : -1, lamps: model.lamps ?? [], lantern: Boolean(model.lantern),
+      // The frames that have a shape of their name, for another side; and what was made for other sides.
+      parts: new Set(model.turned ?? []), sides: new Map(),
     };
     for (const frame of names) {
       info.frames.set(frame, owners.length);
@@ -174,15 +176,20 @@ export function createSheets(gl, jobs, source) {
    * (turned-light.js). `all`: its lamps, where they are in the shape and where turned; `shines`: those that are seen from
    * this side, once the picture was made. `part`: which part of the shape the picture is of (shared/shape.js), 0 all.
    * @param {string} name @param {number} face 1 to 3
+   * @param {string} [frame] a part that is put over it, which has a shape of its name (`turned` of the baked model)
    */
-  function printed(name, face) {
+  function printed(name, face, frame) {
     const base = models.get(name);
-    if (!base) return null;
-    if (base.turned?.[face]) return base.turned[face];
+    if (!base || (frame && !base.parts.has(frame))) return null;
+    const key = frame ? `${face}/${frame}` : face;
+    const made = base.sides.get(key);
+    if (made) return made;
     const id = owners.length;
     const all = base.lamps.map(([dx, dy, up, radius]) => ({ inShape: [dx, up, dy], turned: [...turnDir([dx, dy], face), up, radius] }));
-    const cast = base.cast >= 0 ? -2 : -1;
-    const info = { ...base, name, face, id, floor: base.floor ? id + 1 : 0, cast, lamps: [], all, shines: null, part: 0, lit: null, turned: null };
+    // A part throws no shadow of its own where the whole, `e`, throws one; a fence has no whole.
+    const cast = base.cast >= 0 && !(frame && base.frames.has('e')) ? -2 : -1;
+    const floor = base.floor && !frame ? id + 1 : 0;
+    const info = { ...base, name, face, frame, id, floor, cast, lamps: [], all, shines: null, part: 0, lit: null };
     owners.push(info);
     if (info.floor) owners.push(info);
     // Turned, it may be as wide on either side of its foot as the baked one is altogether.
@@ -190,13 +197,13 @@ export function createSheets(gl, jobs, source) {
     const reach = [left + right, left + right, up + down, Math.max(down, (left + right) / 2)];
     reaches[id] = reach;
     if (info.floor) reaches[info.floor] = reach;
-    if (base.frames.has('lit')) {
+    if (!frame && base.frames.has('lit')) {
       info.lit = { ...info, id: owners.length, floor: 0, cast: -1, part: LIT, lit: null };
       owners.push(info.lit);
       reaches[info.lit.id] = reach;
     }
     if (owners.length * 6 > 1024 * RECT_ROWS) throw new Error('too many pictures');
-    (base.turned ??= [])[face] = info;
+    base.sides.set(key, info);
     return info;
   }
 

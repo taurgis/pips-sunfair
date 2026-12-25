@@ -1,7 +1,7 @@
 {
   "name": "halloween-pip",
   "set": "theme-halloween",
-  "source": "a68901d841fd9831",
+  "source": "2cece294ac189699",
   "frames": {
     "e": [{"x":0,"y":0,"w":10,"h":10,"ax":5,"ay":7},{"x":10,"y":0,"w":6,"h":6,"ax":3,"ay":4},{"x":16,"y":0,"w":2,"h":2,"ax":1,"ay":1}]
   },

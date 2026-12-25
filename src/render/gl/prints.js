@@ -215,7 +215,7 @@ export function createPrints({ gl, programs, sheets, tools }) {
 
   /** The ride or stall turned, and the fence of its runs; null while a shape is on its way. */
   function shapesOf(shapes, info) {
-    const shape = shapes.find(info.name, 'e');
+    const shape = shapes.find(info.name, info.frame ?? 'e');
     if (!shape) return null;
     const pieces = info.part ? [] : piecesOf(shape.runs ?? [], info.face);
     const found = { post: pieces.length ? shapes.find(PIECE, 'post') : null, rail: pieces.length ? shapes.find(PIECE, 'rail') : null };
@@ -232,7 +232,12 @@ export function createPrints({ gl, programs, sheets, tools }) {
     const found = shapesOf(shapes, info);
     if (!found) return false;
     const { shape, drawn } = found;
-    info.shines ??= info.all.filter((lamp) => !shapes.hides(shape, info.face, lamp.inShape)).map((lamp) => lamp.turned);
+    if (!info.shines) {
+      // What hides a lamp is in the whole, not in a part that is put over it.
+      const whole = info.frame && info.all.length ? shapes.find(info.name, 'e') : shape;
+      if (!whole) return false;
+      info.shines = info.all.filter((lamp) => !shapes.hides(whole, info.face, lamp.inShape)).map((lamp) => lamp.turned);
+    }
     if (!made) make();
     const scale = 1 / (1 << level);
     const [left, top, right, bottom] = shapes.reach(shape, info.face);

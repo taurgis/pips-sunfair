@@ -1,7 +1,7 @@
 {
   "name": "goat-asleep",
   "set": "goat-asleep",
-  "source": "b2d8d9eb1f88f1b1",
+  "source": "46536bf56c2b8029",
   "frames": {
     "e": [{"x":0,"y":0,"w":133,"h":197,"ax":74,"ay":166},{"x":133,"y":0,"w":68,"h":99,"ax":38,"ay":83},{"x":0,"y":256,"w":33,"h":48,"ax":18,"ay":41}]
   },

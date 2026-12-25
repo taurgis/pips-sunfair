@@ -8,6 +8,7 @@ import {
   box, cone, cyl, donut, footPoint, frontPoint, glowing, group, mesh, nub, paintFlat, postPoint, rim, rod, role, topPoint,
 } from '../../kit/index.js';
 import { bulb, facets } from './stall-parts.js';
+import { LEFT_OUT, LIT } from '../../../src/shared/shape.js';
 
 const WALL = '#c6eefb';
 const ROOF = role('car1', 'dark');
@@ -133,10 +134,14 @@ const parts = Object.fromEntries([['L', -1], ['R', 1]].flatMap(([side, s]) => [
   [`taken${side}`, () => sign(s, true)],
 ]));
 
+/** In a picture of another side the doors and signs are put over it, as at the front; the lamps are a picture of their own. */
+const marked = (part, ...made) => Object.assign(group(...made), { userData: { part } });
+
 export default {
   name: 'toilet',
   set: 'common',
   frames: { e: still, shut1: () => shutterOf(0.5), shut2: () => shutterOf(1), lit, ...parts },
-  shapes: { e: () => group(still(), door(-1, 0), door(1, 0), sign(-1, false), sign(1, false), lit()) },
+  shapes: { e: () => group(still(), marked(LEFT_OUT, door(-1, 0), door(1, 0), sign(-1, false), sign(1, false)), marked(LIT, lit())) },
+  turned: ['shut1', 'shut2', ...Object.keys(parts)],
   ride: { big: 2.4 },
 };

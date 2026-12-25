@@ -1,7 +1,7 @@
 {
   "name": "stall-light",
   "set": "common",
-  "source": "2006f7bc1d89aa13",
+  "source": "19f3046f6a686834",
   "frames": {
     "e": [{"x":0,"y":0,"w":3,"h":4,"ax":8,"ay":5},{"x":3,"y":0,"w":3,"h":3,"ax":5,"ay":3},{"x":6,"y":0,"w":1,"h":1,"ax":5,"ay":4}]
   },

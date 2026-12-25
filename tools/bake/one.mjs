@@ -37,8 +37,18 @@ const frameNames = (model) => Object.keys(model.frames ?? {});
 /** The frame in which a thing stands still. */
 const stillName = (model) => (model.frames.e ? 'e' : frameNames(model)[0]);
 
-/** What is seen from a ride: `shapes` of the model, or what stands still. A flat drawing has no shape. */
-const shapeMakers = (model) => (model.flat ? {} : (model.shapes ?? { [stillName(model)]: model.frames[stillName(model)] }));
+/**
+ * What is seen from a ride: `shapes` of the model, or what stands still. A flat drawing has no shape. `turned`: the frames
+ * that are also needed from another side, each a shape of its name.
+ */
+function shapeMakers(model) {
+  if (model.flat) return {};
+  const shapes = model.shapes ?? { [stillName(model)]: model.frames[stillName(model)] };
+  return { ...Object.fromEntries((model.turned ?? []).map((frame) => [frame, model.frames[frame]])), ...shapes };
+}
+
+/** Whether the shape of this name is a little frame of `turned`, which one size does for. */
+const isSmall = (model, name) => name !== stillName(model) && Boolean(model.turned?.includes(name));
 
 /** A `live` model is all shapes: it may have no pictures, which would never be drawn. */
 function checkLive(model) {
@@ -122,12 +132,13 @@ function bakeSolid(model) {
     for (let i = 1; i < mesh.position.length; i += 3) about.tall = Math.max(about.tall, mesh.position[i]);
     if (model.outline !== false) cover(mesh, cells);
   };
-  const source = walk(model, picturesOf, (name, mesh) => (shapes[name] = shapeOf(mesh, model)));
+  const source = walk(model, picturesOf, (name, mesh) => (shapes[name] = shapeOf(mesh, model, isSmall(model, name))));
   const { inside, outline } = closed(cells);
   const out = feet.find((m) => !isInside(inside, m.x, m.y));
   if (out) throw new Error(`${model.name}: the point on the ground at ${out.x.toFixed(2)}, ${out.y.toFixed(2)} is outside its outline`);
   about.outline = outline;
   if (model.lantern) about.lantern = true;
+  if (model.turned) about.turned = model.turned;
   about.tall = Math.round(about.tall * 100) / 100;
   if (Object.keys(seats).length) about.seats = seats;
   if (Object.keys(head).length) about.head = head;

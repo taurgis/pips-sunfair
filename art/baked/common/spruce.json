@@ -1,7 +1,7 @@
 {
   "name": "spruce",
   "set": "common",
-  "source": "5a40e3efb2d450ff",
+  "source": "48a1f8a7ed4bd4f2",
   "frames": {
     "e": [{"x":0,"y":0,"w":41,"h":91,"ax":20,"ay":86},{"x":41,"y":0,"w":21,"h":46,"ax":10,"ay":43},{"x":290,"y":0,"w":10,"h":22,"ax":5,"ay":21}]
   },

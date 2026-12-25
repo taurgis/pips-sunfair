@@ -7,7 +7,7 @@ import { turns } from '../../shared/catalog/facing.js';
 import { HOW } from './sprite-shaders.js';
 
 /** Built things that turn with their ride and are no ride or stall themselves. */
-const WITH_A_RIDE = new Set(['moonflower-booth']);
+const WITH_A_RIDE = new Set(['moonflower-booth', 'moonflower-fence']);
 
 /** Whether `model` turned is a picture made from its shape. */
 export const turnsByShape = (model) => turns(model) || WITH_A_RIDE.has(model);
@@ -44,10 +44,10 @@ export function createTurned({ sheets, live, prints, light }) {
     id(model, frame, face = 0) {
       if (!face) return sheets.id(model, frame);
       if (!turnsByShape(model)) return sheets.id(model, frameOfFace(model, frame, face));
-      // The still picture only, the frame with all of it or the bare one under parts that move, and a stall's lamps.
-      if (frame && frame !== 'e' && frame !== 'bare' && frame !== 'lit') return 0;
-      const info = sheets.printed(model, face);
-      return (frame === 'lit' ? info?.lit?.id : info?.id) ?? 0;
+      // The frame with all of it and the bare one under parts that move are one picture here; the lamps are another, and a
+      // part that is put over it has a shape of its own.
+      if (frame === 'lit') return sheets.printed(model, face)?.lit?.id ?? 0;
+      return sheets.printed(model, face, frame === 'e' || frame === 'bare' ? undefined : frame)?.id ?? 0;
     },
     /** A turned picture that is in view in this frame. */
     see(info, x, height, y, how, paint) {
@@ -66,6 +66,8 @@ export function createTurned({ sheets, live, prints, light }) {
       for (let i = 0; i < count; i++) {
         const { info, x, height, y, how, paint } = list[i];
         if (!prints.has(info, level)) {
+          // A part that is put over it is left away for the moment: it would be the whole thing a second time.
+          if (info.frame) continue;
           part[0].model = info.name;
           part[0].height = height;
           part[0].turn = info.face / 4;

@@ -73,7 +73,7 @@ export function createTurnedLight({ gl, tools }) {
     pose = 0;
     for (let i = 0; i < count; i++) {
       const { info, x, height, y } = list[i];
-      const shape = shapes.find(info.name, 'e');
+      const shape = shapes.find(info.name, info.frame ?? 'e');
       if (!shape) continue;
       part.turn = info.face / 4;
       part.height = height;
