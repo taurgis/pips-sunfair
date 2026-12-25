@@ -6,7 +6,7 @@ import { HOW } from '../gl/sprite-shaders.js';
 import { ITEM } from './record.js';
 import { gait, walkOf } from './motion.js';
 import { stanceOf } from './names.js';
-import { AWAY_BIT, CLOSE_BIT, SEAM_BIT, TALL, WARM_BIT } from './who.js';
+import { AWAY_BIT, CLOSE_BIT, ROOF_BIT, SEAM_BIT, TALL, WARM_BIT } from './who.js';
 
 const TAU = Math.PI * 2;
 /** What `Thing.own` says. */
@@ -98,7 +98,8 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
     made.y = data[at + 3] + Math.cos(stance.turn * TAU) * stance.ahead;
     made.turn = stance.turn + face / 4;
     made.low = stance.low;
-    made.how = data[at + 5] | (fine ? CLOSE_BIT | WARM_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0);
+    made.how = data[at + 5] | (fine ? CLOSE_BIT | WARM_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0)
+      | (model === 'coaster' ? ROOF_BIT : 0);
     made.paint = data[at + 6];
     if (stance.walk >= 0) {
       made.gait = walkOf(model, stance.walk, (gaits[walkers] ??= gait()));

@@ -21,6 +21,9 @@ const REACH = [1.5, 12];
 const ROUND = 1.6;
 /** Also at what lies ahead he keeps this much of his nose to the side of the park: from the child's seat he is more than a back. */
 const NOSE = 0.5;
+/** His nose no higher than this and his ears no flatter, seen from behind (acts.js, `wind`, is made for the coaster). */
+const NOSE_UP = -0.2;
+const FLAT = 0.4;
 /** So long he is up in the wind, and not before this second. */
 const WIND = 3;
 const WIND_FROM = 4.5;
@@ -154,11 +157,13 @@ export function createTrainPip(seconds, where, sights, side, calm) {
       into.lean = sum.low + 0.12 * point;
       into.roll = 0;
       into.pat = Math.max(sum.pat, tap);
-      into.out = sum.out;
-      into.nod = sum.nod - 0.16 * point;
+      // From the bench behind him, ears laid flat and a nose high in the air are a head without ears, with an eye on
+      // top. In the wind his ears go out to the sides more than back, and the nose only so far up.
+      into.out = Math.max(sum.out, 0.8 * sum.back);
+      into.nod = Math.max(NOSE_UP, sum.nod) - 0.16 * point;
       into.tilt = sum.tilt;
       into.up = sum.up + 0.03 * point;
-      into.ears = calm ? 0 : 0.08 + sum.back;
+      into.ears = calm ? 0 : Math.min(FLAT, 0.08 + sum.back);
       into.mouth = Math.min(1, sum.mouth + point * 0.35);
       into.lids = !calm && (shut || sec % BLINK[0] < BLINK[1]);
       return into;

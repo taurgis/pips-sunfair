@@ -17,6 +17,7 @@ import { createPrograms } from './programs.js';
 import { POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
 import { createTargets, showing } from './targets.js';
+import { TOO_NEAR } from './who.js';
 
 const GLOW = 5;
 const SPARK = 8;
@@ -114,9 +115,10 @@ export function createScene(gl, shapes) {
      * @param {string} [now.only] draws nothing that can be seen, and with this program alone: so that the driver readies
      *   one program a frame before the ride, and not all of them in its first picture
      * @param {any} [now.own] what the ride draws of its own (veins.js)
+     * @param {number} [now.roof] how much of a station's roof is gone, 0 to 1 (who.js, `ROOF_FROM`)
      */
     draw(now) {
-      const { recorder, gather, changed, view, light: given, seconds, size, soft, haze, strict, only, own = null } = now;
+      const { recorder, gather, changed, view, light: given, seconds, size, soft, haze, strict, only, own = null, roof = 0 } = now;
       let quiet = false;
       const lit = own?.dim ? dimmed(given, own.dim) : given; // in the shut Moonflower the day comes through petals
       const { width, height } = size, aspect = width / height;
@@ -137,7 +139,7 @@ export function createScene(gl, shapes) {
       fill(puffs, batch.puffs.data, batch.puffs.length);
       const depth = matrixOf(view, aspect, matrix);
       // Nothing while the eyes are in the seat: there they stand `AHEAD` from the point looked at.
-      const near = view.p > 1e-3 ? Math.min(3.2, Math.max(0, 1 / view.p - AHEAD - 0.01) * 0.8) : 0;
+      const near = view.p > 1e-3 ? Math.min(TOO_NEAR, Math.max(0, 1 / view.p - AHEAD - 0.01) * 0.8) : 0;
       /* How far the eyes stand behind the point looked at; far off when the view has no eye. */
       const back = view.p > 1e-4 ? 1 / view.p : 1e6;
       fillLight(lightData, lit);
@@ -153,6 +155,7 @@ export function createScene(gl, shapes) {
         if (u.uMatrix) gl.uniformMatrix4fv(u.uMatrix, false, matrix);
         if (u.uTime) gl.uniform1f(u.uTime, seconds);
         if (u.uCut) gl.uniform1f(u.uCut, near * view.p);
+        if (u.uRoof) gl.uniform1f(u.uRoof, roof);
         if (u.uEyeAt) gl.uniform2f(u.uEyeAt, view.c[0] - view.f[0] * back, view.c[2] - view.f[2] * back);
         if (u.uNight) gl.uniform1f(u.uNight, lit.night);
         if (u.uSky) gl.uniform3fv(u.uSky, lit.sky);

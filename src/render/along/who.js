@@ -26,6 +26,15 @@ export const WARM_BIT = 2048;
 /** A bit of `how`: made of stiff pieces that lie in one face, so no ink along the slight folds between them. */
 export const SEAM_BIT = 4096;
 
+/** A bit of `how`: the station of a coaster, whose roof thins away while the eyes come down through it. */
+export const ROOF_BIT = 8192;
+
+/** Above this many tiles a part of a station is its roof or what holds it (core/coaster/shape.js, `eaves`). */
+export const ROOF_FROM = 2.45;
+
+/** The nearest that anything comes to the eyes on the way to a seat, in tiles; nearer is left out. */
+export const TOO_NEAR = 0.35;
+
 /**
  * Trunks and the signs of the stops stand a few hands from the rails and would fill the picture as they pass, or for as
  * long as the train waits beside one.

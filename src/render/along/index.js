@@ -166,6 +166,8 @@ export function createAlong(painter) {
     scene.draw({
       recorder: world.recorder, gather, changed, view, light: world.recorder.frame.light ?? light, seconds: now,
       size, soft, haze: e * e, strict: e > 0.6, own: way.own,
+      // The roof of a station is gone while the eyes come down where it is, and whole again in the seat.
+      roof: e < 1 ? clamp((e - 0.36) / 0.2, 0, 1) : 0,
       fire: fireworks(t, view, shownSize, size.height, calmNow, /** @type {any} */ (painter).feast),
     });
     if (phase === 'out' && e <= 0) {

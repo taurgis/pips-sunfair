@@ -8,8 +8,9 @@ import { CORNER, FULL, SNOW, TABLE } from '../gl/glsl.js';
 import { LAND_PROGRAMS } from '../gl/land-shader.js';
 import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
-import { AWAY_BIT, CLOSE_BIT, ROOM_AHEAD, SEAM_BIT, WARM_BIT } from './who.js';
+import { AWAY_BIT, CLOSE_BIT, ROOF_BIT, ROOF_FROM, ROOM_AHEAD, SEAM_BIT, WARM_BIT } from './who.js';
 import { ROUND } from './veins.js';
+import { N } from '../../shared/iso.js';
 import { TRAIN } from '../trains/numbers.js';
 
 /** Texels of one pose: three rows of a matrix, then paint, how it is drawn, the number of its thing. */
@@ -19,6 +20,9 @@ export const POSE_WIDTH = POSE * 256;
 const UNIT = 'precision highp usampler2D;';
 /** The colour of eyes (art/kit/colour.js), as a shader writes it. */
 const INK = `vec3(${[0x17, 0x3f, 0x45].map((v) => (v / 255).toFixed(4)).join(', ')})`;
+
+/** A step of alpha that says: this is thinned to every other pixel or so, and the ink draws no line along its holes. */
+const SIEVE = 2;
 
 /**
  * One instance is a block of triangles of one shape: its first corner, the pose, where its points begin, and how many
@@ -61,16 +65,22 @@ void main(){
     vShade = 1.0 - 0.8 * textureLod(uShade, foot.xy / foot.w * 0.5 + 0.5, 0.0).r; }
   gl_Position = uMatrix * vec4(w, 1.0); }`;
 
-const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight;
+const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight, uRoof;
+float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
 in vec3 vNormal; in vec3 vAt; in vec2 vTo; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; flat in float vNear; out vec4 o;
 ${SNOW}
-void main(){
+/** Set by a fragment that was left standing among holes. */
+bool thinned = false;
+void shape(){
   int how = vWhat.w;
   // In the child's own basket the posts and the lamp under the cloth would stand a hand from their eyes.
   if (vOwn > 1.5 && vAt.y > ${(TRAIN.basket.rim + 0.01).toFixed(3)} && vAt.y < ${(TRAIN.basket.roof.edge - 0.03).toFixed(3)}) discard;
-  // A trunk or a sign right before the eyes is thinned away, all of it at once (who.js).
-  if (vNear > 0.0 && vNear > (mod(floor(gl_FragCoord.x), 2.0) * 2.0 + mod(floor(gl_FragCoord.y), 2.0) + 0.5) / 4.0) discard;
+  // A trunk or a sign right before the eyes is thinned away, all of it at once (who.js). The roof of the station thins
+  // evenly while the eyes come down through it, so that no edge of a hole crosses it.
+  float thin = max(vNear, (how & ${ROOF_BIT}) != 0 && vAt.y > ${ROOF_FROM.toFixed(2)} ? uRoof : 0.0);
+  if (thin > 0.0 && thin > bayer2(0.5 * gl_FragCoord.xy) * 0.25 + bayer2(gl_FragCoord.xy) + 0.03125) discard;
   if ((how & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
+  thinned = thin > 0.0 || (how & ${HOW.sheer}) != 0;
   vec3 n = vNormal / max(0.001, abs(vNormal.x) + abs(vNormal.y) + abs(vNormal.z)); vec2 e = n.xz;
   if (n.y < 0.0) e = (1.0 - abs(n.zx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
   int code = int(texelFetch(uCode, ivec2(clamp((e * 0.5 + 0.5) * 64.0, 0.0, 63.0)), 0).r * 255.0 + 0.5);
@@ -90,7 +100,8 @@ void main(){
   // Feathers only half in the clock's light, and yellow eyes nearly all: at full it looked like a lamp itself.
   float warm = uNight * (colour.r > 0.9 && colour.b < 0.4 ? 0.9 : 0.55);
   if ((how & ${WARM_BIT}) != 0) o = vec4(mix(o.rgb, colour * vec3(1.08, 0.98, 0.8) * (0.85 + 0.25 * vNormal.y / length(vNormal)), warm), uNight * 0.25);
-  if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+  if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }
+void main(){ shape(); if (thinned) o.a = ${SIEVE}.0 / 255.0; }`;
 
 /** Laid flat on the ground, `uFall` tiles along x and y for each tile of its height. */
 const CAST = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform vec2 uFall;
@@ -112,6 +123,18 @@ function land() {
     // coarser far off, where one pixel covers many of the park: else the ground glitters
     'float lv = max(1.0, floor(fwidth(vW.x) * 24.0 + 0.5)); vec2 px = vec2((vW.x - vW.y) * 32.0, (vW.x + vW.y) * 16.0);'
     + ' vec2 s0 = floor(px / lv + 0.01) * lv;');
+  // The straight edges of paving and paths are taken on a grid that lies along the tiles. On the park's grid of slanted
+  // pixels they came out as the teeth of a saw when seen from close by.
+  swap('vec2 iso = vec2(w.x - w.y, w.x + w.y) * 32.0;', 'vec2 iso = vec2(w.x - w.y, w.x + w.y) * 32.0;'
+    + ` vec2 q_ = (floor(vW * (32.0 / lv)) + 0.5) * (lv / 32.0) - ${N / 2}.0;`
+    + ` vec2 we = ${N / 2}.0 + vec2(uView.x * q_.x - uView.y * q_.y, uView.y * q_.x + uView.x * q_.y);`);
+  swap('vec2 wj = w + j * 0.10;', 'vec2 wj = we + j * 0.10;');
+  swap('if (yardAt(w)) {', 'if (yardAt(we)) {');
+  swap('vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);', 'vec2 f = fract(we), q4 = fract(we * 3.0); vec2 sq = floor(we * 3.0);');
+  swap('!yardAt(w - vec2(1, 0))', '!yardAt(we - vec2(1, 0))');
+  swap('!yardAt(w + vec2(1, 0))', '!yardAt(we + vec2(1, 0))');
+  swap('!yardAt(w - vec2(0, 1))', '!yardAt(we - vec2(0, 1))');
+  swap('!yardAt(w + vec2(0, 1))', '!yardAt(we + vec2(0, 1))');
   swap('out vec4 o;', 'out vec4 o; in vec2 vW;');
   return text;
 }
@@ -131,6 +154,7 @@ float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.3
 float raw(ivec2 q){ return texelFetch(uDeep, q, 0).r * 2.0 - 1.0; }
 // A piece of a petal is told by its alpha: one step of no light, or one step more than a lamp has (shapeColour).
 bool seam(vec4 of){ int a = int(of.a * 255.0 + 0.5); return a == 1 || a == 129; }
+bool sieve(vec4 of){ return int(of.a * 255.0 + 0.5) == ${SIEVE}; }
 // A piece of a petal within three pixels on this side, a tenth of a tile or more nearer than here; or nothing.
 vec4 pane(ivec2 q, ivec2 to, float z, float per){
   for (int k = 1; k <= 3; k++) { ivec2 p = clamp(q + to * k, ivec2(0), textureSize(uDeep, 0) - 1); vec4 of = texelFetch(uColour, p, 0);
@@ -156,7 +180,8 @@ void main(){
   // Two pixels of the petals' pieces get a line only for a step eight times as high: they fold, and lie over each other.
   for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per;
     float of = bend / (seam(c) && seam(texelFetch(uColour, clamp(q + side[i], ivec2(0), top), 0)) ? 8.0 : 1.0);
-    if (d[i] < z && of > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per) { most = of; near_ = i; } }
+    if (d[i] < z && of > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per && !sieve(texelFetch(uColour, clamp(q + side[i], ivec2(0), top), 0))) {
+      most = of; near_ = i; } }
   float ink = near_ < 0 ? 0.0 : z >= 0.99999 ? step(full, most) : smoothstep(0.8 * full, 1.2 * full, most);
   if (ink > 0.0) {
     vec3 other = texelFetch(uColour, clamp(q + side[near_], ivec2(0), top), 0).rgb;
@@ -199,12 +224,14 @@ void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; vTall = 0.0; vReach = aP
 const PUFF = `uniform mat4 uMatrix; uniform vec3 uR, uU; uniform float uRide; ${CORNER}
 layout(location=0) in vec4 aPos; layout(location=1) in vec4 aHow; out vec2 vP;
 flat out int vHow; flat out float vSeed; flat out float vRide;
-void main(){ vRide = uRide; vP = (corner() * 2.0 - 1.0) * 1.05; vHow = int(aHow.x);
+void main(){
+  // Steam stays where it is (aHow.z); a cloud of the sky lies lower and apart from a seat.
+  float ride = uRide * (1.0 - aHow.z); vRide = ride; vP = (corner() * 2.0 - 1.0) * 1.05; vHow = int(aHow.x);
   vSeed = fract(sin(dot(floor(aPos.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453);
   // From a seat the clouds lie low and apart, so that one looks over them at the sea and what sleeps further off.
-  float gone = step(vSeed, 0.42) * uRide;
-  float size = aPos.w * mix(0.76, 0.5 + 0.4 * fract(vSeed * 7.0), uRide) * (1.0 - gone);
-  vec3 at = aPos.xyz; at.y = mix(at.y, size * 0.45, uRide);
+  float gone = step(vSeed, 0.42) * ride;
+  float size = aPos.w * mix(0.76, 0.5 + 0.4 * fract(vSeed * 7.0), ride) * (1.0 - gone);
+  vec3 at = aPos.xyz; at.y = mix(at.y, size * 0.45, ride);
   vec3 w = at + (uR * vP.x + uU * vP.y) * size; gl_Position = uMatrix * vec4(w, 1.0); }`;
 const puffColour = `${TABLE} in vec2 vP; flat in int vHow; flat in float vSeed; flat in float vRide; out vec4 o;
 void main(){
@@ -252,15 +279,14 @@ void main(){ float z_ = texture(uDeep, gl_FragCoord.xy / uSize).r * 2.0 - 1.0;
 }
 
 /**
- * On the way to the seat and back the camera passes things closely, such as the roof of the station. What is nearer
- * to the eyes than `uCut` says (tiles, over the distance of the eyes from the point looked at) is left out, with a
- * screen of holes where it begins. 0 in the seat and in the park.
+ * On the way to the seat and back the camera passes things closely. What is nearer to the eyes than `uCut` says (tiles,
+ * over the distance of the eyes from the point looked at) is left out: only what would fill the picture (who.js,
+ * `TOO_NEAR`). 0 in the seat and in the park.
  */
 function cut(fragment) {
   if (!fragment.includes('void main(){')) throw new Error('a shader changed: no main to cut in');
   return fragment.replace('void main(){', `uniform float uCut; void main(){
-  float close_ = gl_FragCoord.w * uCut;
-  if (close_ > 1.0 || (close_ > 0.75 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;`);
+  if (gl_FragCoord.w * uCut > 1.0) discard;`);
 }
 
 /**

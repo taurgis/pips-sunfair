@@ -8,6 +8,7 @@ import { BLOCK } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
 import { seen } from './camera.js';
 import { POSE, POSE_WIDTH } from './shaders.js';
+import { VISITORS } from './who.js';
 
 const FLOATS = POSE * 4;
 /** A thing is that large on the picture, in pixels across, before it gets the fine or the middle size. */
@@ -20,6 +21,8 @@ const BEDS = /^(tulip|daisies|rose|lavender|sun|pink|hydrangea|foxglove)$/;
 const BED = 34;
 /** Under so many pixels a thing is left out. */
 const SPECK = 3;
+/** An animal nearer to the eyes than this many tiles is drawn at its finest, however many there are. */
+const PASSED = 2;
 /** Triangles of shapes and shadows in a frame of the ride. */
 const AIM = 43000;
 /** How much sooner the sizes are asked when a frame would be too much: the first that fits is taken. */
@@ -53,7 +56,7 @@ function createFloats(size = 1 << 12) {
 }
 
 /** Models that are round and soft. */
-const SOFT = /^cloud/;
+const SOFT = /^(cloud|train-puff)/;
 const spot = { turn: 0, pitch: 0, roll: 0, x: 0, height: 0, y: 0 };
 
 /** Writes the poses of a thing from pose number `at`: its body and, for a walker, its two feet. */
@@ -100,7 +103,7 @@ export function createBatch(shapes) {
   const poses = createFloats(FLOATS * 512);
   const blocks = createFloats();
   const casts = createFloats();
-  /** Clouds are not drawn from their shapes: each is a round puff facing the eyes, x, height, y, size, how. */
+  /** Clouds and steam are not drawn from their shapes: each is a round puff facing the eyes, x, height, y, size, how. */
   const puffs = createFloats();
   let stillPoses = 0;
   let stillThings = 0;
@@ -155,8 +158,10 @@ export function createBatch(shapes) {
       const throws = shade && !(one.how & HOW.noShadow) && one.model !== 'pip';
       const near = throws && off < SHADOWS + park * PARK_SHADOWS + radius && large;
       if (!near && across < SPECK) continue;
-      // Pip and the car the child sits in are half a tile from their eyes.
-      one.near = one.close || one.model === 'pip' || (one.model === 'coaster-car' && Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]) < 1.3);
+      // Pip and the car the child sits in are half a tile from their eyes. On the way there the camera also passes others
+      // closely: coarse, an animal looks broken from there.
+      const off_ = Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]);
+      one.near = one.close || one.model === 'pip' || (one.model === 'coaster-car' && off_ < 1.3) || (VISITORS.has(one.model) && off_ < PASSED);
       found[count] = one;
       wide[count] = across;
       casting[count++] = near ? 1 : 0;
@@ -200,7 +205,7 @@ export function createBatch(shapes) {
       if (SOFT.test(one.model)) {
         const at = puffs.take(8);
         const { centre, radius } = one.entry;
-        puffs.data.set([one.x, one.h + centre[1], one.y, radius * 0.86, one.how, one.paint, 0, 0], at);
+        puffs.data.set([one.x, one.h + centre[1], one.y, radius * 0.86, one.how, one.paint, one.model === 'train-puff' ? 1 : 0, 0], at);
         stats.triangles += 2;
         continue;
       }
