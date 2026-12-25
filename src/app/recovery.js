@@ -1,4 +1,4 @@
-/** @file Coming back after the browser took the WebGL context away. */
+/** @file Coming back after the browser took the WebGL context away, and what is shown when no park can be drawn. */
 
 import { showNotice } from '../ui/base/notice.js';
 
@@ -18,6 +18,10 @@ export function watchContext(canvas, { onLost, onRestored }) {
     timer = window.setTimeout(() => {
       notice = showNotice('base.contextLost');
     }, PATIENCE_MS);
+  });
+  // The painter could not draw the park, also not the lighter way (render/gl/health.js).
+  canvas.addEventListener('paintfailed', (event) => {
+    showNotice('draw.failed', /** @type {CustomEvent} */ (event).detail);
   });
   canvas.addEventListener('webglcontextrestored', () => {
     window.clearTimeout(timer);

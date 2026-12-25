@@ -109,6 +109,9 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     share(out, light, dir, t);
     binder.forget();
 
+    /** Whether the chip made all of these (health.js): a part of the picture without its programs is left out. */
+    const has = (...names) => names.every((name) => programs[name]);
+
     const use = (name) => {
       const entry = programs[name];
       const { program, u } = entry;
@@ -177,21 +180,25 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       // about (sprite-shaders.js). What is small or moves writes the first only.
       const stillToo = (on) => gl.colorMask(true, on, true, true);
       stillToo(false);
-      let u = use('lean');
-      bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
-      gl.uniform2f(u.uLean, ((sx - sz) * 32) / HEIGHT_PX, ((sx + sz) * 16) / HEIGHT_PX);
-      pictures(u, sheets.colour, layers.of('main'));
+      if (has('lean')) {
+        const u = use('lean');
+        bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
+        gl.uniform2f(u.uLean, ((sx - sz) * 32) / HEIGHT_PX, ((sx + sz) * 16) / HEIGHT_PX);
+        pictures(u, sheets.colour, layers.of('main'));
+      }
       stillToo(true);
-      u = use('cast');
-      bindTo(u.uCast, UNIT.rect, sheets.tables.cast);
-      gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
-      pictures(u, sheets.shade, layers.of('cast'));
-      if (turned.any) {
+      if (has('cast')) {
+        const u = use('cast');
+        bindTo(u.uCast, UNIT.rect, sheets.tables.cast);
+        gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
+        pictures(u, sheets.shade, layers.of('cast'));
+      }
+      if (turned.any && has('turnedShadow')) {
         stats.calls += turned.draw(use('turnedShadow'), px, pz);
         binder.forget();
       }
-      if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
-      if (live.pictured) {
+      if (lines.kept.size && has('lines')) tracks(use('lines'), THICK_SHADOW[out.level], true);
+      if (live.pictured && has('liveShadow')) {
         stillToo(false);
         stats.calls += live.shadows(use('liveShadow'), sx, sz);
         binder.forget();
@@ -241,19 +248,19 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       pictures(u, sheets.colour, layers.of('floor'));
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
-      if (live.pictured) {
+      if (live.pictured && has('livePicture')) {
         live.draw(use('livePicture'), { shade: t.shade.texture, palette: rows.palette, light: textures.light });
         stats.calls++;
         binder.forget();
       }
-      if (lines.kept.size) tracks(use('lines'), THICK[out.level], false);
+      if (lines.kept.size && has('lines')) tracks(use('lines'), THICK[out.level], false);
       u = use('sprite');
       bindTo(u.uRect, UNIT.rect, sheets.tables.rect);
       bindTo(u.uShade, UNIT.shade, t.shade.texture);
       bindTo(u.uPalette, UNIT.palette, rows.palette);
       bindTo(u.uLight, UNIT.light, textures.light);
       pictures(u, sheets.colour, layers.of('main'));
-      if (extra?.sparks?.length) {
+      if (extra?.sparks?.length && has('sparks')) {
         use('sparks');
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
@@ -305,13 +312,13 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       full();
     }
 
-    stats.calls += live.prepare(out, sx, sz);
+    if (has('liveTriangles', 'liveResolve', 'livePicture')) stats.calls += live.prepare(out, sx, sz);
     binder.forget();
     gl.disable(gl.BLEND);
     shadows();
-    if (lamps) glows();
+    if (lamps && has('glow')) glows();
     park();
-    if (lamps) halo();
+    if (lamps && has('glow', 'keep', 'soft')) halo();
     show();
   }
 

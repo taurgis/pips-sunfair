@@ -5,6 +5,7 @@
 import { TILES, N } from '../../shared/iso.js';
 import { createProgram, createTexture } from './device.js';
 import { EFFECT_PROGRAMS } from './effect-shaders.js';
+import { createHealth, isFlat } from './health.js';
 import { createJobs } from './jobs.js';
 import { LAND_PROGRAMS } from './land-shader.js';
 import { createLayers } from './layers.js';
@@ -26,6 +27,10 @@ import { createView, QUALITIES } from './view.js';
 
 const SHADERS = { ...SPRITE_PROGRAMS, ...LAND_PROGRAMS, ...EFFECT_PROGRAMS, ...LIVE_PROGRAMS, ...PRINT_PROGRAMS };
 const NONE = new Float32Array(0);
+/** The sets without which there is nothing to see. */
+const FIRST_SETS = ['common', 'land'];
+/** The pictures of a park after which the screen is looked at, to see that there is something on it. */
+const LOOKS = [3, 30];
 /** Bits of a byte of `map` (contracts/picture.js, `GroundByte`). */
 const KIND = 7;
 const PATH = 8;
@@ -51,6 +56,9 @@ export function createPainter(canvas, options = {}) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'default' });
   if (!gl) throw new Error('webgl2');
   const view = createView();
+  const health = createHealth(gl, canvas);
+  /** Pictures of a park that were drawn, up to the last look at the screen. */
+  let shownFrames = 0;
   const jobs = createJobs();
   const source = options.source ?? webSource(new URL('sheets/', document.baseURI).href);
   const mapData = new Uint8Array(TILES * 4);
@@ -77,12 +85,16 @@ export function createPainter(canvas, options = {}) {
   const names = Object.keys(SHADERS);
   let built = 0;
   const build = (name) => {
-    if (programs[name]) return;
-    programs[name] = createProgram(gl, name, SHADERS[name][0], SHADERS[name][1]);
-    built++;
+    if (programs[name] || health.failed.has(name)) return;
+    const made = health.build(name, () => createProgram(gl, name, SHADERS[name][0], SHADERS[name][1]));
+    if (made) programs[name] = made;
+    if (made || health.failed.has(name)) built++;
   };
   /** One program a frame, behind the start screen. */
-  const compile = () => Promise.all(names.map((name) => jobs.add(() => build(name))));
+  const compile = () => Promise.all(names.map((name) => jobs.add(() => {
+    build(name);
+    if (health.dead) throw new Error('webgl2: no park without its programs');
+  })));
   let compiled = compile();
   compiled.catch(() => {}); // whoever loads or draws hears of it
 
@@ -126,6 +138,7 @@ export function createPainter(canvas, options = {}) {
   };
   const onRestored = () => {
     lost = false;
+    if (health.lost()) lighter();
     for (const name of names) delete programs[name];
     built = 0;
     lit.fill(-1);
@@ -145,6 +158,32 @@ export function createPainter(canvas, options = {}) {
   };
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
+
+  /** Fewer pixels, for a chip that could not do the sharp ones. */
+  function lighter() {
+    quality = 'low';
+    resize(view.size.width, view.size.height, ratio);
+  }
+
+  /** A chip that says something is wrong and shows one colour draws no park: try the lighter way, then tell. */
+  function look() {
+    if (lost || !sheets.has('land') || !LOOKS.includes(++shownFrames)) return;
+    const error = gl.getError();
+    if (error === gl.NO_ERROR || !isFlat(gl)) return;
+    if (quality === 'low') health.tell(`empty picture, error 0x${error.toString(16)}`);
+    else {
+      lighter();
+      shownFrames = 0;
+    }
+  }
+
+  /** The pictures of a set, with a second try. @param {string} set */
+  const bring = (set) => sheets.load(set)
+    .catch(() => new Promise((done) => window.setTimeout(done, 1500)).then(() => sheets.load(set)))
+    .catch((error) => {
+      if (FIRST_SETS.includes(set) && !lost) health.tell(`pictures ${set}: ${error?.message ?? error}`);
+      throw error;
+    });
 
   /** The table that a pixel looks its light up in, made and sent only when the light changed. */
   function relight(light) {
@@ -181,7 +220,7 @@ export function createPainter(canvas, options = {}) {
 
   return {
     gl,
-    load: (set) => compiled.then(() => sheets.load(set))
+    load: (set) => compiled.then(() => bring(set))
       .then(() => live.load(sheets.moving(set, isBuilt), sheets.shapes(set))).then(() => {}),
     drop(set) {
       // The pictures made from its shapes go as well: what is still seen is made again.
@@ -211,10 +250,16 @@ export function createPainter(canvas, options = {}) {
     frame(camera, light, seconds, extra) {
       Object.assign(view.camera, camera);
       // Without a light there is nothing to see by: only the camera is taken over.
-      if (light && !lost) draw(light, seconds, extra);
-      layers.done();
-      turned.done();
-      live.clear();
+      try {
+        if (light && !lost && !health.dead) {
+          health.watch(() => draw(light, seconds, extra));
+          look();
+        }
+      } finally {
+        layers.done();
+        turned.done();
+        live.clear();
+      }
     },
     toScreen: view.toScreen,
     toTile: view.toTile,

@@ -264,7 +264,8 @@ export function createPrints({ gl, programs, sheets, tools }) {
     /** Some of those that are wanted, once a frame, before anything is drawn. */
     step() {
       frame++;
-      if (!wanted.size) {
+      // A chip that will not have these makes no pictures of the other sides (health.js).
+      if (!wanted.size || !programs.printTriangles || !programs.printCopy || !programs.liveResolve) {
         if (samples && ++idle > IDLE) free();
         return;
       }
