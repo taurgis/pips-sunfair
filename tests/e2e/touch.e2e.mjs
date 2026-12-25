@@ -197,3 +197,25 @@ test('after the first ride, Turn, Move and Take away lie free of Pip’s words',
     });
   }
 });
+
+test('a photo takes no tap with it, and the park still moves under the card of a visit to it', { timeout: 120_000 }, async () => {
+  await game({ width: 375, height: 667 }, 4202, async ({ page, middle }) => {
+    // While the white of the flash is there, a finger on Home still finds Home. It is gone in 0.4 s: asked as it comes.
+    await page.evaluate(() => {
+      window['__under'] = new Promise((done) => new MutationObserver((_changes, watch) => {
+        if (!document.querySelector('.album-flash')) return;
+        watch.disconnect();
+        const box = document.querySelector('[data-key="home"]').getBoundingClientRect();
+        done(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('[data-key]')?.getAttribute('data-key'));
+      }).observe(document.body, { childList: true, subtree: true }));
+    });
+    await page.touchscreen.tap(...await middle('photo'));
+    assert.equal(await page.evaluate(() => window['__under']), 'home');
+
+    await page.tap('[data-key="album"]');
+    await page.locator('.album-photo img').first().tap();
+    await page.tap('[data-key="album-go"]');
+    await page.waitForSelector('.album-past');
+    assert.equal(await page.evaluate(() => document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.id), 'scene');
+  }, { save: lateDay(600) });
+});

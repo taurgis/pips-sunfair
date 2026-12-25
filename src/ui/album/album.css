@@ -20,19 +20,20 @@
 .album-lost { margin-bottom: var(--space-2); font-weight: 800; }
 .album-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
 
-.album-past {
+/* Over `#ui-root > *`, which gives every screen its fingers back (ui/base/base.css). */
+#ui-root > .album-past {
   position: fixed; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
   width: 100%; height: 100%; padding: max(6px, var(--safe-top)) max(10px, var(--safe-right)) max(12px, var(--safe-bottom)) max(10px, var(--safe-left));
   pointer-events: none;
 }
-.album-past > * { pointer-events: auto; }
+#ui-root > .album-past > * { pointer-events: auto; }
 .album-past-top { display: flex; align-items: center; gap: var(--space-2); max-width: 420px; padding: 8px 14px; }
 .album-past-top h2 { font-size: 19px; }
 .album-past-line { font-size: 14px; font-weight: 800; line-height: 1.2; }
 .album-past-top img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
 .album-past-home { width: 100%; max-width: 360px; gap: var(--space-2); }
 
-.album-flash {
+#ui-root > .album-flash {
   position: fixed; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; background: #fff; pointer-events: none;
   animation: album-flash 0.4s ease-out forwards;
 }
