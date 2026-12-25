@@ -47,8 +47,18 @@
   stroke-dasharray: 12 14;
 }
 
-.mark-lot--full polygon.mark-lot-edge {
+.mark-lot--full polygon.mark-lot-edge,
+.mark-lot--bare polygon.mark-lot-edge {
   fill: none;
+}
+
+.mark-lot--sway {
+  animation: mark-sway 0.4s ease-in-out;
+}
+
+@keyframes mark-sway {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
 }
 
 .mark-cursor polygon {
@@ -84,6 +94,51 @@
   fill: none;
   stroke: currentcolor;
   stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The buttons of what is chosen. Each says what it does with a picture and a word. */
+.mark-tools {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mark-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 72px;
+  height: 64px;
+  padding: 0 8px;
+  border: var(--edge);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+/* Taking away stands apart, so that a finger on Move does not land on it. */
+.mark-tool--remove {
+  margin-left: 28px;
+}
+
+.mark-tool svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

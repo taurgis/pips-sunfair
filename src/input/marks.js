@@ -1,11 +1,20 @@
 /**
  * @file What fingers and keys need to see on top of the park: the tiles that a place will take, the marker of the
- * keyboard, and the bin that asks for the second tap. All stay on their place in the park while the view moves.
+ * keyboard, the buttons of what is chosen, and the bin that asks for the second tap on a tile of path. All stay on their
+ * place in the park while the view moves.
  */
+import { placeTools } from './tools-place.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 /** A bin with its lid off the rim: readable from its shape. */
 const BIN = 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5';
+/** Round and back to itself; to all four sides. */
+const TURN = 'M19.5 9A8 8 0 0 0 5.2 7.6M4.5 3.5v4.6h4.6M4.5 15a8 8 0 0 0 14.3 1.4M19.5 20.5v-4.6h-4.6';
+const MOVE = 'M12 3v18M3 12h18M9.3 5.7L12 3l2.7 2.7M9.3 18.3L12 21l2.7-2.7M5.7 9.3L3 12l2.7 2.7M18.3 9.3L21 12l-2.7 2.7';
+/** The pictures of the buttons of what is chosen. */
+const TOOLS = { turn: TURN, move: MOVE, remove: BIN };
+/** What of the play screen the buttons of what is chosen never cover. */
+const KEEP = ['.play-tools', '.play-strip', '.play-undo', '.play-pip', '.play-side', '.play-home', '.play-run', '.play-arc', '.coaster-handle'];
 /** The bin stays this far from the edges: left and right, top, bottom. */
 const EDGE = { side: 36, top: 100, bottom: 200 };
 
@@ -37,6 +46,10 @@ function outline(node, [a, b, c, d]) {
   }
 }
 
+/** The parts of the screen that are there now, as boxes. @param {any} root */
+const inTheWay = (root) => KEEP.flatMap((name) => [...(root?.querySelectorAll?.(name) ?? [])])
+  .map((node) => node.getBoundingClientRect()).filter((box) => box.width && box.height);
+
 /** A part of a mark: a shape with a class. */
 function shape(tag, name) {
   const node = document.createElementNS(SVG, tag);
@@ -56,6 +69,8 @@ export function createMarks(parent) {
   let over = null;
   /** @type {{ node: HTMLElement, at: () => [number, number] }|null} */
   let bin = null;
+  /** @type {{ node: HTMLElement, box: () => import('./tools-place.js').Box }|null} */
+  let tools = null;
   let frame = 0;
 
   /** Every frame while something shows: the view may be pushed or may follow somebody. */
@@ -70,7 +85,12 @@ export function createMarks(parent) {
       const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
       bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
     }
-    if (cursor || lot || over || bin) frame = window.requestAnimationFrame(follow);
+    if (tools) {
+      const { offsetWidth: wide, offsetHeight: high } = tools.node;
+      const [x, y] = placeTools(tools.box(), [wide, high], [window.innerWidth, window.innerHeight], inTheWay(parent()));
+      tools.node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    if (cursor || lot || over || bin || tools) frame = window.requestAnimationFrame(follow);
   }
 
   function add(node) {
@@ -81,10 +101,13 @@ export function createMarks(parent) {
     if (!frame) follow();
   }
 
-  /** An edge round four corners on the screen: whole where it fits, broken and crossed where not. */
-  function edge(at, fits) {
+  /**
+   * An edge round four corners on the screen: whole where it fits, broken and crossed where not. `bare`: round what is
+   * chosen, so nothing is filled.
+   */
+  function edge(at, fits, bare = false) {
     if (!at || !parent()?.prepend) return null;
-    const node = shape('svg', fits ? 'mark-lot' : 'mark-lot mark-lot--full');
+    const node = shape('svg', fits ? `mark-lot${bare ? ' mark-lot--bare' : ''}` : 'mark-lot mark-lot--full');
     node.setAttribute('aria-hidden', 'true');
     for (const name of ['mark-lot-under', 'mark-lot-edge']) {
       node.append(shape('polygon', name));
@@ -100,13 +123,21 @@ export function createMarks(parent) {
      * Behind the buttons of the screen.
      * @param {() => [number, number][]} [at] the four corners on the screen
      * @param {boolean} [fits]
+     * @param {boolean} [bare] round what is chosen
      */
-    lot(at, fits = true) {
+    lot(at, fits = true, bare = false) {
       lot?.node.remove();
       over?.node.remove();
       over = null;
-      lot = edge(at, fits);
+      lot = edge(at, fits, bare);
       if (lot) start();
+    },
+    /** What was asked for cannot be done: the edge shakes once, and not in calm motion. */
+    sway() {
+      lot?.node.classList.remove('mark-lot--sway');
+      // Asked for again while it shakes, it starts anew.
+      lot?.node.getBoundingClientRect?.();
+      lot?.node.classList.add('mark-lot--sway');
     },
     /**
      * What is in the way up there, such as a low rail: a tile's worth of it is crossed where it hangs, until the next
@@ -154,7 +185,36 @@ export function createMarks(parent) {
       add(node);
       start();
     },
+    /**
+     * The buttons of what is chosen, in a row close to it.
+     * @param {{ box: () => import('./tools-place.js').Box, tools: { name: 'turn'|'move'|'remove', label: string, run: () => void }[] }} [what]
+     */
+    tools(what) {
+      tools?.node.remove();
+      tools = null;
+      if (!what || !parent()?.append) return;
+      const node = document.createElement('div');
+      node.setAttribute('class', 'mark-tools');
+      for (const { name, label, run } of what.tools) {
+        const button = document.createElement('button');
+        button.setAttribute('class', `mark-tool mark-tool--${name}`);
+        button.setAttribute('type', 'button');
+        button.setAttribute('data-key', `${name}-it`);
+        const words = document.createElement('span');
+        words.textContent = label;
+        button.append(drawing(TOOLS[name]), words);
+        button.addEventListener('click', run);
+        node.append(button);
+      }
+      tools = { node, box: what.box };
+      // Under the balloons: one that hangs or drifts there is tapped, not the button behind it.
+      const balloons = parent().querySelector?.('.play-balloons');
+      if (balloons) parent().insertBefore(node, balloons);
+      else add(node);
+      start();
+    },
     dispose() {
+      this.tools();
       this.lot();
       this.cursor();
       this.bin();

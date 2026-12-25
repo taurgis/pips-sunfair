@@ -1,6 +1,7 @@
 /**
  * @file The bottom of the screen: the tabs, and above them the strip of the open tab with what is left on the
- * cart or who is free on the bench. Buttons are changed in place, so that the keyboard keeps its place.
+ * cart or who is free on the bench. Buttons are changed in place, so that the keyboard keeps its place. On a phone
+ * the strip makes way while something in the park is chosen (dock.css); its tab stays.
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
@@ -26,13 +27,15 @@ export function createDock(callbacks) {
   /** @type {StripItem[]} */
   let items = [];
   let chosen = null;
+  let folded = false;
   let bench = { free: 0, all: 0 };
   let shown = [];
 
   const tools = el('div', { class: 'play-tools', role: 'group' });
   const tabs = TABS.map((name) => {
     const words = el('span', { class: 'play-label' });
-    const node = button(keyOf(name), 'btn play-tab', () => callbacks.onTab(open === name ? null : name), [picture(name), words]);
+    // A tap on the open tab closes it; on one whose row made way, it opens the row again.
+    const node = button(keyOf(name), 'btn play-tab', () => callbacks.onTab(open === name && !away() ? null : name), [picture(name), words]);
     tools.append(node);
     return { name, node, words };
   });
@@ -51,6 +54,9 @@ export function createDock(callbacks) {
     const node = button(`item-${kind}`, 'btn play-item', () => callbacks.onItem(kind), [art, words, mark, bow]);
     return { node, art, words, mark, bow, gift: false, drawn: '' };
   }
+
+  /** Whether the row of the open tab made way, on this screen. */
+  const away = () => folded && !strip.getClientRects?.().length;
 
   function drawItem(item) {
     const found = made.get(item.kind) ?? entry(item.kind);
@@ -116,6 +122,7 @@ export function createDock(callbacks) {
   function draw() {
     drawTabs();
     strip.hidden = !open;
+    strip.classList.toggle('play-strip--folded', folded);
     strip.setAttribute('aria-label', open ? wordOf(open) : '');
     // The same kinds as before keep their buttons, and so the focus and the place of the scroll.
     const nodes = open ? items.map(drawItem) : [];
@@ -126,9 +133,12 @@ export function createDock(callbacks) {
   return {
     nodes: [tools, strip],
     get open() { return open; },
+    /** Whether a row is there to be seen. */
+    get showing() { return Boolean(open) && !away(); },
     label: draw,
-    /** @param {Tab|null} tab @param {StripItem[]} next @param {string|null} picked */
-    strip(tab, next, picked) {
+    /** @param {Tab|null} tab @param {StripItem[]} next @param {string|null} picked @param {boolean} [fold] */
+    strip(tab, next, picked, fold = false) {
+      folded = fold;
       if (tab !== open) list.scrollLeft = 0;
       open = tab;
       items = next;

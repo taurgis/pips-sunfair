@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openSite } from './fake-site.js';
+import { fourSides, openSite } from './fake-site.js';
 import { packPark, readPark } from '../../src/core/park/index.js';
 
 /** The same numbers on every run. */
@@ -61,13 +61,35 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and n
   assert.ok(done > 800 && refused > 0, `${done} put down, ${refused} refused`);
 });
 
-test('a ride is picked up with a tap and put elsewhere, or back where it was by a second tap', () => {
+test('until a kind can be drawn from all sides it has no Turn button, and R leaves it', () => {
+  const site = openSite();
+  const carousel = site.put('rides', 'carousel', 24, 46);
+  if (!site.marks.shown.tools) site.tap(...site.middle(carousel));
+  assert.deepEqual(site.marks.shown.tools.tools.map((tool) => tool.name), ['move', 'remove']);
+  const before = packPark(site.park.state);
+  site.glass.key('r');
+  assert.equal(packPark(site.park.state), before);
+});
+
+test('a tap chooses a ride and shows its buttons; it moves only after Move, and a tap on itself lets it be', () => fourSides(['carousel'], () => {
   const site = openSite();
   const carousel = site.put('rides', 'carousel', 24, 46);
   const home = [carousel.x, carousel.y];
   const [sx, sy] = site.middle(carousel);
+  const buttons = () => site.marks.shown.tools?.tools.map((tool) => tool.name) ?? [];
+
+  site.tap(...site.screen(38, 50));
+  assert.deepEqual(buttons(), [], 'a tap on the grass lets go');
+  site.tap(sx, sy);
+  assert.deepEqual(buttons(), ['turn', 'move', 'remove']);
+  assert.equal(site.building.chosen, null, 'it is not in the hand');
+  assert.equal(site.ghost, null);
+  site.tap(...site.screen(38, 50));
+  assert.deepEqual(buttons(), []);
+  assert.deepEqual([site.rides[0].x, site.rides[0].y], home, 'a tap elsewhere moves nothing');
 
   site.tap(sx, sy);
+  site.button('move');
   assert.equal(site.building.chosen, 'carousel', 'it is in the hand');
   assert.deepEqual([site.ghost.x, site.ghost.y], home);
   site.tap(sx, sy);
@@ -75,63 +97,102 @@ test('a ride is picked up with a tap and put elsewhere, or back where it was by 
   assert.equal(site.ghost, null);
   assert.deepEqual([site.rides[0].x, site.rides[0].y], home, 'nothing moved');
 
-  site.tap(sx, sy);
+  site.button('move');
   site.tap(...site.screen(37, 50));
   assert.equal(site.building.chosen, null);
   assert.notDeepEqual([site.rides[0].x, site.rides[0].y], home);
   assert.equal(site.park.state.cart, 2, 'moving costs nothing');
+}));
+
+test('Turn turns it where it stands, four times brings everything back, and each is one step of undo', () => {
+  fourSides(['carousel', 'caterpillar-train', 'icecream', 'teacups'], () => {
+    for (const [tab, kind] of [['rides', 'carousel'], ['rides', 'caterpillar-train'], ['stalls', 'icecream']]) {
+      const site = openSite();
+      if (tab === 'stalls') site.put('rides', 'teacups', 37, 48);
+      const stay = site.put(tab, kind, 24, 46);
+      if (!site.marks.shown.tools) site.tap(...site.middle(stay));
+      const there = () => [...site.park.state.rides, ...site.park.state.things].find((other) => other.kind === kind && other.until === undefined);
+      const states = [packPark(site.park.state)];
+      for (let n = 1; n <= 4; n++) {
+        const face = there().face ?? 0;
+        site.button('turn');
+        assert.equal(there().face ?? 0, (face + 1) % 4, `${kind}, turn ${n}`);
+        const [[x0, y0], [x1, y1]] = [site.middle(stay), site.middle(there())];
+        assert.ok(Math.hypot(x1 - x0, y1 - y0) < 150, `${kind} stays where it was`);
+        states.push(packPark(site.park.state));
+      }
+      assert.equal(states[4], states[0], `${kind} is back, with its path`);
+      for (let n = 3; n >= 0; n--) {
+        site.building.undo();
+        assert.equal(packPark(site.park.state), states[n], `${kind}, undo to ${n}`);
+      }
+    }
+  });
 });
 
-test('a ride that is dragged can move by a single tile', () => {
+test('the key R turns what is in the hand too, and then the park keeps that way', () => fourSides(['carousel', 'icecream'], () => {
+  const site = openSite();
+  site.building.tab('stalls');
+  site.put('rides', 'carousel', 24, 46);
+  site.building.tab('stalls');
+  site.building.item('icecream');
+  site.glass.key('ArrowRight');
+  const way = site.ghost.face ?? 0;
+  site.glass.key('r');
+  assert.equal(site.ghost.face ?? 0, (way + 1) % 4);
+  site.glass.key('ArrowLeft');
+  assert.equal(site.ghost.face ?? 0, (way + 1) % 4);
+  site.glass.key('Enter');
+  assert.equal(site.park.state.things[0].face ?? 0, (way + 1) % 4);
+}));
+
+test('a finger that starts on what is selected carries it, also by a single tile; elsewhere it pushes the park', () => {
   const site = openSite();
   const carousel = site.put('rides', 'carousel', 24, 46);
   const [sx, sy] = site.middle(carousel);
+  const pull = () => {
+    const [tx, ty] = site.screen(carousel.x + 2.5, carousel.y + 2);
+    site.glass.finger(1).down(sx, sy).move(sx + 14, sy + 4).move(tx, ty).up();
+  };
+  site.tap(...site.screen(38, 50));
+  const eye = { ...site.desk.camera.value };
+  site.glass.finger(1).down(...site.screen(34, 52)).move(...site.screen(35, 53)).up();
+  assert.deepEqual([site.rides[0].x, site.rides[0].y], [carousel.x, carousel.y], 'not selected: nothing moves');
+  Object.assign(site.desk.camera.value, eye);
   site.tap(sx, sy);
-  const [tx, ty] = site.screen(carousel.x + 2.5, carousel.y + 2);
-  const finger = site.glass.finger(1).down(sx, sy);
-  finger.move(sx + 14, sy + 4).move(tx, ty).up();
+  pull();
   assert.deepEqual([site.rides[0].x, site.rides[0].y], [carousel.x + 1, carousel.y]);
 });
 
-test('a long press brings the bin, and only the second tap takes away: the ride goes back on the cart', () => {
+test('Take away takes it away at once: the ride goes back on the cart, and undo brings it back', () => {
   const site = openSite();
   const carousel = site.put('rides', 'carousel', 24, 46);
-  const [sx, sy] = site.middle(carousel);
-
-  site.long(sx, sy);
-  assert.equal(site.marks.shown.bin.label.length > 0, true);
-  assert.equal(site.rides.length, 1, 'a long press alone takes nothing');
-  site.tap(...site.screen(38, 50));
-  assert.equal(site.marks.shown.bin, null, 'a tap elsewhere lets it be');
-  assert.equal(site.rides.length, 1);
-  assert.deepEqual([site.rides[0].x, site.rides[0].y], [carousel.x, carousel.y], 'and moves nothing');
-
-  site.long(sx, sy);
-  site.tap(sx, sy);
+  if (!site.marks.shown.tools) site.tap(...site.middle(carousel));
+  site.button('remove');
   assert.equal(site.rides.length, 0);
   assert.equal(site.park.state.cart, 3);
+  assert.equal(site.marks.shown.tools, null);
   assert.ok(site.sounds.includes('remove'));
   site.building.undo();
   assert.equal(site.rides.length, 1, 'and even that can be taken back');
 });
 
-test('the bin itself is the second tap too', () => {
+test('a long press takes nothing and moves nothing, and leaves it selected', () => {
   const site = openSite();
   const carousel = site.put('rides', 'carousel', 24, 46);
+  site.tap(...site.screen(38, 50));
   site.long(...site.middle(carousel));
-  site.marks.shown.bin.onRemove();
-  assert.equal(site.rides.length, 0);
+  assert.ok(site.marks.shown.tools);
+  assert.deepEqual([site.rides[0].x, site.rides[0].y], [carousel.x, carousel.y]);
 });
 
-test('a long press that goes on into a drag carries it away, without a bin', () => {
+test('a long press that goes on into a drag carries it away', () => {
   const site = openSite();
   const carousel = site.put('rides', 'carousel', 24, 46);
-  const [sx, sy] = site.middle(carousel);
-  const finger = site.glass.finger(1).down(sx, sy);
+  site.tap(...site.screen(38, 50));
+  const finger = site.glass.finger(1).down(...site.middle(carousel));
   site.glass.wait(600);
-  assert.ok(site.marks.shown.bin);
   finger.move(...site.screen(36, 49)).move(...site.screen(38, 49));
-  assert.equal(site.marks.shown.bin, null);
   finger.up();
   assert.equal(site.rides.length, 1);
   assert.notEqual(site.rides[0].x, carousel.x);
@@ -150,7 +211,7 @@ test('flowers stay in the hand for the next one; a ride does not', () => {
   // A small thing is found also a little beside it.
   const [sx, sy] = site.screen(27.5, 42.5);
   site.tap(sx + 14, sy - 6);
-  assert.equal(site.building.chosen, 'tulip');
+  assert.deepEqual(site.marks.shown.tools.tools.map((tool) => tool.name), ['move', 'remove'], 'a flower does not turn');
 });
 
 test('a somebody under the finger is followed, not built on', () => {
@@ -218,16 +279,19 @@ test('by keyboard: walk, choose, put down, pick up, throw away, let go', () => {
   site.glass.key('Enter');
   assert.deepEqual([site.rides[0].x, site.rides[0].y], lit);
 
+  site.glass.key('Escape');
+  site.glass.key('ArrowUp');
   site.glass.key('Enter');
-  assert.equal(site.building.chosen, 'carousel');
+  assert.ok(site.marks.shown.tools, 'the first Enter selects');
+  site.glass.key('Enter');
+  assert.equal(site.building.chosen, 'carousel', 'the second takes it into the hand');
   site.glass.key('Escape');
   assert.equal(site.building.chosen, null);
   assert.equal(site.rides.length, 1);
 
+  site.building.tap(...site.middle(site.rides[0]));
   site.glass.key('ArrowUp');
   site.glass.key('Delete');
-  assert.ok(site.marks.shown.bin);
-  site.glass.key('Enter');
   assert.equal(site.rides.length, 0);
 });
 
@@ -250,8 +314,8 @@ test('while the sun runs, between two ticks, what is put down and taken away can
   assert.ok(carousel && Number.isInteger(carousel.opens), 'put down on a whole tick');
   assert.ok(readBack());
   site.desk.t = 40.2;
-  site.long(...site.middle(carousel));
-  site.marks.shown.bin.onRemove();
+  site.tap(...site.middle(carousel));
+  site.button('remove');
   assert.equal(site.rides.length, 0);
   assert.ok(readBack());
   site.building.undo();
@@ -265,8 +329,11 @@ test('the tiles that would be taken are edged while the place is lit, and only t
   const finger = site.glass.finger(1).down(...site.screen(24, 46));
   const { at, fits } = site.marks.shown.lot;
   const { x, y } = site.ghost;
+  const [w, h] = site.ghost.face ? [4, 3] : [3, 4];
   assert.equal(fits, site.ghost.fits);
-  assert.deepEqual(at(), [[x, y], [x + 3, y], [x + 3, y + 4], [x, y + 4]].map(([u, v]) => site.screen(u, v)));
+  assert.deepEqual(at(), [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([u, v]) => site.screen(u, v)));
   finger.up();
+  assert.ok(site.marks.shown.lot && site.marks.shown.tools, 'then the edge says what is selected');
+  site.building.close();
   assert.equal(site.marks.shown.lot, null);
 });

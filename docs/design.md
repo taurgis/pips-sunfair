@@ -58,7 +58,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 | **The train** | From day 8: one stroke lays rails through the whole park, with stops and crossings by themselves ([park-train.md](rides/park-train.md)). Free, at most three. A calm ride with a view more than a way to get somewhere, because the park is small |
 | **Friends on the bench** | Each ride brings two friends of Pip. A stall for food, drink or a toilet opens when a friend stands in it. When the bench is empty, a friend can be moved: the one with the least to do is offered |
 | **Without end** | Trees, parasols, benches, bins, flowers, lamps, flags, fences and paths |
-| **Changing** | A tap chooses what stands there and shows three buttons under it: Turn, Move, Take away. As often as the child likes; a ride goes back on the cart ([turning.md](turning.md); until package TU is there a tap picks it up, and throwing away asks for a long press and a second tap) |
+| **Changing** | A tap chooses what stands there and shows three buttons under it: Turn, Move, Take away. As often as the child likes; a ride goes back on the cart. Turn shows for a kind once the painter draws its four sides ([turning.md](turning.md)) |
 | **Themes** | A thing, an area or the whole park dressed for a feast: Christmas, Chinese New Year, Halloween, on any day of the year. No visitor gets happier from it ([themes.md](themes.md)) |
 | **Colours** | A tent, flags, cars and roofs can be painted. Nothing about beauty gets points |
 | **Undo** | Takes back each step, without limit until the next morning. Yesterday's park is kept too |

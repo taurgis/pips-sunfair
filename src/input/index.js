@@ -85,6 +85,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     if (gesture?.type !== 'one' || gesture.moved) return;
     gesture.held = true;
     callbacks.onHold?.(gesture.x, gesture.y);
+    gesture.grabs = mode === 'look' && Boolean(callbacks.onGrab?.(gesture.x, gesture.y));
   }
 
   function begin(event, { x, y }) {
@@ -95,6 +96,8 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       else callbacks.onHover(x, y, false);
     } else {
       const g = gesture;
+      // A finger that lands on what is chosen takes it along as soon as it moves.
+      g.grabs = mode === 'look' && Boolean(callbacks.onGrab?.(x, y));
       // A busy page runs a timer before a release that is waiting already: that one is heard first, then the hold.
       g.timer = clock.later(() => (g.timer = clock.frame(hold)), HOLD_MS);
     }
@@ -148,7 +151,11 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       if (distance(x, y, g.x0, g.y0) < SLOP) return;
       g.moved = true;
       endOne();
-      if (mode === 'look') callbacks.onCancel();
+      if (g.grabs) {
+        // It comes along: from here on the finger holds it, and `mode` lets a finger that holds something go on.
+        g.held = true;
+        callbacks.onCarry?.();
+      } else if (mode === 'look') callbacks.onCancel();
     }
     if (mode === 'place') {
       if (distance(x, y, g.sx, g.sy) <= STEADY) return;

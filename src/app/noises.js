@@ -4,7 +4,7 @@
  */
 import { NOISES } from '../audio/noises/index.js';
 import { movingOf } from '../render/rides/form.js';
-import { RIDES } from '../shared/catalog/index.js';
+import { RIDES, specOf } from '../shared/catalog/index.js';
 import { TICKS_PER_HOUR } from '../shared/clock.js';
 
 /** So many tiles from the middle of the picture a ride is heard. */
@@ -22,7 +22,7 @@ export function createNoises(desk) {
   function take() {
     plan = desk.plan;
     rides = (plan?.input.rides ?? []).filter((ride) => RIDES[ride.kind]).map((ride) => ({
-      x: ride.x + RIDES[ride.kind].cx, y: ride.y + RIDES[ride.kind].cy,
+      x: ride.x + specOf(ride).cx, y: ride.y + specOf(ride).cy,
       strikes: NOISES[ride.kind]?.strikes,
       rounds: plan.rounds(ride.id).map((round) => ({ from: round.from, sets: movingOf(round)[0] })),
     }));

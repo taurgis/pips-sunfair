@@ -72,7 +72,7 @@ export function createPlayUi(parent, callbacks) {
 
   /** After anything that moves a button. */
   function settle() {
-    root.classList.toggle('play--strip', Boolean(dock.open));
+    root.classList.toggle('play--strip', dock.showing);
     root.classList.toggle('play--card', !evening.node.hidden || guest.shown);
     const box = side.getBoundingClientRect?.();
     column = box?.width ? {
@@ -135,8 +135,8 @@ export function createPlayUi(parent, callbacks) {
     balloons(list) {
       balloons.show(list);
     },
-    strip(tab, items, chosen) {
-      dock.strip(tab, items, chosen);
+    strip(tab, items, chosen, folded) {
+      dock.strip(tab, items, chosen, folded);
       settle();
     },
     bench(free, all) {
@@ -147,6 +147,9 @@ export function createPlayUi(parent, callbacks) {
       say.show(line, options);
     },
     buttons,
+    undoLit(on) {
+      undo.classList.toggle('play-undo--lit', on);
+    },
     running(on) {
       if (running === on) return;
       running = on;

@@ -1,7 +1,8 @@
 /** @file What there is to build and what a finger means: the strip, what lies under the finger, and the bench. */
 import { trainsCome } from '../core/park/index.js';
+import { lotOf } from '../core/park/stays.js';
 import { t } from '../i18n/index.js';
-import { RIDES, THINGS } from '../shared/catalog/index.js';
+import { RIDES, THINGS, turnSize } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
 import { nameKey } from '../ui/names/index.js';
 import { TRAIN_CARD } from './rails-card.js';
@@ -13,9 +14,11 @@ import { TRAIN_CARD } from './rails-card.js';
 /** A small thing is caught when the finger is this near to it, in screen pixels: small fingers do not aim. */
 const NEAR = 30;
 
-/** The tiles that a kind takes: a ride its lot, a stall itself and the place in front, anything else one. */
-export const sizeOf = (kind) => (RIDES[kind] ? [RIDES[kind].w, RIDES[kind].h] : [1, THINGS[kind]?.friend ? 2 : 1]);
-export const cornerOf = (stay, ride) => (ride ? [stay.x, stay.y] : xyOf(stay.tile));
+/**
+ * The tiles that a kind takes, the way it looks: a ride its lot, a stall itself and the place in front, anything else one.
+ * @param {string} kind @param {number} [face]
+ */
+export const sizeOf = (kind, face) => turnSize(RIDES[kind]?.w ?? 1, RIDES[kind]?.h ?? (THINGS[kind]?.friend ? 2 : 1), face);
 
 /** @param {Desk} desk */
 export function createFind(desk) {
@@ -31,10 +34,22 @@ export function createFind(desk) {
   }
 
   /** Whether the tile under a point belongs to this ride or thing. */
-  function covers(stay, ride, tx, ty) {
-    const [x, y] = cornerOf(stay, ride);
-    const [w, h] = sizeOf(stay.kind);
+  function covers(stay, tx, ty) {
+    const { x, y, w, h } = lotOf(stay);
     return tx >= x && tx < x + w && ty >= y && ty < y + h;
+  }
+
+  /** The stall that stands under the finger, from its foot to its roof, the nearest to the child first. */
+  function stallUnder(sx, sy) {
+    let best = null;
+    for (const thing of things()) {
+      if (!THINGS[thing.kind]?.serves) continue;
+      const [x, y] = xyOf(thing.tile);
+      const [px, foot] = desk.painter.toScreen(x + 0.5, y + 0.5, 0);
+      const [, roof] = desk.painter.toScreen(x + 0.5, y + 0.5, 1.5);
+      if (Math.abs(sx - px) < NEAR && sy < foot + 12 && sy > roof - 8 && (!best || foot > best.foot)) best = { thing, foot };
+    }
+    return best?.thing ?? null;
   }
 
   /**
@@ -43,6 +58,9 @@ export function createFind(desk) {
    */
   function under(sx, sy) {
     const hit = desk.view.hit(sx, sy);
+    // The friend behind a counter belongs to it, and so does its roof: a finger means the stall.
+    const stall = hit?.kind === 'visitor' || hit?.kind === 'pip' ? null : stallUnder(sx, sy);
+    if (stall) return found(stall, false);
     if (hit && ['visitor', 'friend', 'pip', 'cloud'].includes(hit.kind)) return { body: true };
     if (hit?.kind === 'train') return { train: hit.n, at: desk.painter.toTile(sx, sy) };
     if (hit?.n !== undefined && ['ride', 'thing', 'giant'].includes(hit.kind)) {
@@ -59,10 +77,10 @@ export function createFind(desk) {
     }
     if (best) return found(best, false);
     const [tx, ty] = desk.painter.toTile(sx, sy);
-    const ride = rides().find((other) => covers(other, true, tx, ty));
+    const ride = rides().find((other) => covers(other, tx, ty));
     if (ride) return found(ride, true);
-    const stall = things().find((other) => covers(other, false, tx, ty));
-    return stall ? found(stall, false) : null;
+    const other = things().find((thing) => covers(thing, tx, ty));
+    return other ? found(other, false) : null;
   }
 
   /** The cards of the strip. @param {import('../contracts.js').Tab} tab */
@@ -97,10 +115,15 @@ export function createFind(desk) {
   return {
     items,
     stayOf,
+    /** What stands there with this number, as `under` gives it. */
+    found(id) {
+      const there = stayOf(id);
+      return there && found(there.stay, there.ride);
+    },
     covers,
     under,
     /** Whether the tile under the point is taken by a ride or thing. */
-    taken: (tx, ty) => rides().some((ride) => covers(ride, true, tx, ty)) || things().some((thing) => covers(thing, false, tx, ty)),
+    taken: (tx, ty) => rides().some((ride) => covers(ride, tx, ty)) || things().some((thing) => covers(thing, tx, ty)),
     /** A path tile of the child's own under the point. @returns {Found|null} */
     pathAt(tx, ty) {
       if (!inIsland(tx, ty)) return null;
@@ -116,8 +139,7 @@ export function createFind(desk) {
       }
       const there = stayOf(what.id);
       if (!there) return null;
-      const [x, y] = cornerOf(there.stay, there.ride);
-      const [w, h] = sizeOf(there.stay.kind);
+      const { x, y, w, h } = lotOf(there.stay);
       return [x + w / 2, y + h / 2];
     },
     /** The stall whose friend moves to a new one, when nobody sits on the bench. @returns {number|undefined} */

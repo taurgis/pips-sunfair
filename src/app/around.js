@@ -3,7 +3,7 @@
  * which area's tune plays, how many animals and how much sea are near, and whether the sun is being dragged.
  */
 import { SHOWS } from '../render/rides/index.js';
-import { RIDES, THINGS } from '../shared/catalog/index.js';
+import { THINGS, specOf } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
 import { createRailVoices } from './rails-noises.js';
 
@@ -34,7 +34,7 @@ const there = (stay, t) => stay.opens <= t && (stay.until === undefined || stay.
 
 /** The places of a ride from which it is heard: its middle, and along its track. */
 function spotsOf(ride) {
-  const spec = RIDES[ride.kind];
+  const spec = specOf(ride);
   const spots = [[ride.x + (spec?.cx ?? 1.5), ride.y + (spec?.cy ?? 1.5)]];
   const points = ride.track?.points ?? [];
   for (let i = 0; i + 1 < points.length; i += 12) spots.push([points[i] / 16, points[i + 1] / 16]);

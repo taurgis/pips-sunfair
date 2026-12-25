@@ -314,10 +314,10 @@ export function createCoach(desk) {
     dress(ui) {
       const { strip, buttons, say, guest } = ui;
       const island = () => (desk.island?.free ? 'free' : 'home');
-      ui.strip = (next, items, chosen) => {
+      ui.strip = (next, items, chosen, folded) => {
         tab = next;
         if (next === 'track') rail = chosen;
-        strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen);
+        strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, folded);
       };
       ui.buttons = (shown) => {
         const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall') });

@@ -1,0 +1,144 @@
+/**
+ * @file What a tap chose: the edge round it, its buttons, turning it where it stands, and the finger that takes it along
+ * (docs/turning.md). The Turn button and `R` come with the pictures of all four sides: a kind says `sides: 4` then.
+ */
+import { lotOf, turnOnSpot } from '../core/park/stays.js';
+import { t } from '../i18n/index.js';
+import { RIDES, facesOf } from '../shared/catalog/index.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** @typedef {Extract<import('./building-find.js').Found, { id: number }>} Standing */
+
+/** So far beside what is chosen a finger still takes it along, in pixels. */
+const GRAB = 16;
+/** How high something is to a finger, in tiles, when no list says so. */
+const HIGH = 1.6;
+
+const giant = (kind) => Boolean(RIDES[kind]?.giant);
+export const turnable = (kind) => Boolean(kind) && facesOf(kind).length > 1;
+
+/** How far a point is from the line between two others. */
+function fromLine([px, py], [ax, ay], [bx, by]) {
+  const [dx, dy] = [bx - ax, by - ay];
+  const along = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - ax - along * dx, py - ay - along * dy);
+}
+
+/** Whether a point is inside a ring of corners, or within `by` of it. @param {[number, number][]} ring */
+function within(point, ring, by) {
+  let inside = false;
+  const [x, y] = point;
+  for (let i = 0; i < ring.length; i++) {
+    const [a, b] = [ring[i], ring[(i + 1) % ring.length]];
+    if (fromLine(point, a, b) <= by) return true;
+    if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * @param {Desk} desk
+ * @param {{
+ *   find: ReturnType<typeof import('./building-find.js').createFind>, marks: ReturnType<typeof import('../input/marks.js').createMarks>,
+ *   ask: (what: import('../contracts.js').Ask, sound?: any) => { made: number[] }|false, drop: () => void, lift: (what: Standing) => void,
+ *   chosen: () => void,
+ * }} hand `chosen`: something was chosen with a tap, or with one of its buttons
+ */
+export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
+  /** @type {Standing|null} */
+  let picked = null;
+
+  /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
+  function shape() {
+    const there = picked && find.stayOf(picked.id);
+    if (!there) return null;
+    const { x, y, w, h } = lotOf(there.stay);
+    const tall = RIDES[there.stay.kind]?.tall ?? HIGH;
+    const corners = /** @type {[number, number][]} */ ([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+    const on = (high) => corners.map(([u, v]) => desk.painter.toScreen(u, v, high));
+    return { ground: on(0), roof: on(tall) };
+  }
+
+  /** The box round all of it on the screen, for the buttons. */
+  function box(at) {
+    const points = [...at.ground, ...at.roof];
+    const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  }
+
+  /** @param {Standing} what */
+  function select(what) {
+    if (picked?.id !== what.id) drop();
+    picked = what;
+    const there = find.stayOf(what.id);
+    let last = shape();
+    if (!there || !last) return false;
+    // It may have gone in the very frame that draws it: then the last place holds until the buttons are gone too.
+    const now = () => (last = shape() ?? last);
+    marks.lot(() => now().ground, true, true);
+    if (giant(what.kind)) return true;
+    const tools = [
+      ...(turnable(what.kind) ? [{ name: /** @type {const} */ ('turn'), label: t('input.turn'), run: turn }] : []),
+      { name: /** @type {const} */ ('move'), label: t('input.move'), run: carry },
+      { name: /** @type {const} */ ('remove'), label: t('input.remove'), run: remove },
+    ];
+    marks.tools({ box: () => box(now()), tools });
+    return true;
+  }
+
+  /** It goes into the hand. */
+  function carry() {
+    const it = picked;
+    if (!it || giant(it.kind)) return;
+    drop();
+    chosen();
+    lift(it);
+  }
+
+  function remove() {
+    const it = picked;
+    if (!it || giant(it.kind)) return;
+    drop();
+    ask({ do: 'remove', id: it.id }, 'remove');
+  }
+
+  /** A quarter turn further, where it stands. With no room for that it stays as it is, and what is in the way lights up. */
+  function turn() {
+    const there = picked && find.stayOf(picked.id);
+    if (!there || !turnable(picked.kind)) return;
+    const face = /** @type {import('../contracts.js').Face} */ (((there.stay.face ?? 0) + 1) % 4);
+    const [x, y] = turnOnSpot(there.stay, face);
+    /** @type {import('../contracts.js').Ask} */
+    const what = { do: 'move', id: picked.id, x, y, face };
+    const can = desk.park.can(what);
+    const answer = ask(what, 'pick');
+    if (!answer) {
+      marks.sway();
+      if (can.ok === false && can.where) marks.over(can.where, (u, v, high) => desk.painter.toScreen(u, v, high));
+      return;
+    }
+    chosen();
+    select(/** @type {Standing} */ (find.found(answer.made[0])));
+  }
+
+  return {
+    get id() { return picked?.id ?? null; },
+    select, carry, turn, remove,
+    /** The edge and the buttons again, after something else was lit. */
+    again() {
+      if (picked) select(picked);
+    },
+    forget() {
+      picked = null;
+      marks.tools();
+    },
+    /** Whether a finger that lands here takes it along: on its tiles or what stands on them, and a little beside. */
+    grab(sx, sy) {
+      const at = picked && !giant(picked.kind) && shape();
+      if (!at) return false;
+      const [, right, bottom, left] = at.ground;
+      const [top, rightUp, , leftUp] = at.roof;
+      return within([sx, sy], [bottom, right, rightUp, top, leftUp, left], GRAB);
+    },
+  };
+}

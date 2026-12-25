@@ -1,12 +1,12 @@
 /**
  * @file The keyboard on the park: the arrows walk a marker over the tiles, Enter or space puts down or picks up,
- * Escape lets go, Delete asks to throw away, plus and minus zoom. Keys that belong to a button, a slider, a
+ * Escape lets go, Delete asks to throw away, R turns, plus and minus zoom. Keys that belong to a button, a slider, a
  * field or a dialog are left alone.
  */
 
 const NAMES = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'enter', ' ': 'enter',
-  Escape: 'escape', Delete: 'remove', Backspace: 'remove',
+  Escape: 'escape', Delete: 'remove', Backspace: 'remove', r: 'turn', R: 'turn',
 };
 const ZOOM = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 };
 const ARROWS = new Set(['left', 'right', 'up', 'down']);

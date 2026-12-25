@@ -189,7 +189,7 @@ for (const size of SIZES) {
     });
   });
 
-  test(`picking up, throwing away and zooming at ${name}`, { timeout: 300_000 }, async () => {
+  test(`choosing, moving, taking away and zooming at ${name}`, { timeout: 300_000 }, async () => {
     await play(size, async ({ page, saved, standing, count, tab, at, touch }) => {
       await tab('rides');
       await page.tap('[data-key="item-carousel"]');
@@ -198,17 +198,16 @@ for (const size of SIZES) {
       await page.touchscreen.tap(...middle);
       await count('rides', 2);
 
-      // A long press brings the bin; the second tap takes away, undo brings back.
-      await tab('rides');
-      await touch.long(middle);
-      await page.tap('[data-key="bin-it"]');
+      // What was just put down is chosen: Take away takes it at once, undo brings it back.
+      await page.tap('[data-key="remove-it"]');
       await count('rides', 1);
       await page.tap('[data-key="undo"]');
       await count('rides', 2);
 
-      // Picked up with a tap, carried elsewhere with a drag. The tap on a button right after it is not lost.
+      // Chosen with a tap, then a finger that starts on it carries it elsewhere. The tap on a button right after is not lost.
       const before = await saved();
       await page.touchscreen.tap(...middle);
+      await page.waitForSelector('[data-key="move-it"]');
       await touch.stroke(middle, at(0.78, 0.56));
       await tab('stalls');
       await page.waitForFunction(([key, old]) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park !== old, [KEY, before]);
@@ -222,9 +221,8 @@ for (const size of SIZES) {
       assert.equal(await page.locator('.mark-cursor').count(), 1);
       await page.keyboard.press('Enter');
       await count('rides', 3);
+      await page.waitForSelector('[data-key="remove-it"]');
       await page.keyboard.press('Delete');
-      await page.waitForSelector('[data-key="bin-it"]');
-      await page.keyboard.press('Enter');
       await count('rides', 2);
 
       // Two fingers zoom the park and put nothing down, also with something chosen.
