@@ -140,9 +140,14 @@ function land(name) {
   return text;
 }
 
+/**
+ * So far under 0 the land lies, in tiles. A floor lies a few thousandths over 0: closer than that, the two changed
+ * places from one picture to the next and a whole floor blinked into the grass.
+ */
+export const LAND_UNDER = 0.02;
 const GROUND = `uniform mat4 uMatrix; uniform vec2 uAt; out vec2 vW;
 void main(){ vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); vW = uAt + (c - 0.5) * 300.0;
-  gl_Position = uMatrix * vec4(vW.x, 0.0, vW.y, 1.0); }`;
+  gl_Position = uMatrix * vec4(vW.x, ${-LAND_UNDER}, vW.y, 1.0); }`;
 
 /**
  * The ink round what stands in front of something else, the sky where nothing is, and haze far off. Depth is linear in
