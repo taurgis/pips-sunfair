@@ -188,7 +188,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     }
   }
 
-  function drawStall(painter, stall, t, seconds, calm, inView) {
+  function drawStall(painter, stall, t, seconds, calm, inView, lift) {
     const { thing, x, y, face } = stall;
     const kind = thing.kind;
     const paint = paintOf(thing);
@@ -216,7 +216,7 @@ export function createStallShow(plan, paintOf = () => 0) {
       const turn = calm || !open ? 0.12 : (seconds / 9) % 1;
       painter.live?.(x, y, 0, paint, [{ model: 'icecream-cone', frame: 'e', x: 0, y: 0, height: CONE_TIP, turn: turn + face / 4, live: true }], 1);
     }
-    if (at) drawFriend(painter, stall, at, serve, t, calm);
+    if (at) drawFriend(painter, stall, at, serve, t, calm, lift);
     return serve;
   }
 
@@ -230,7 +230,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     stall.heard = serve;
   }
 
-  function drawFriend(painter, stall, { where, home, dx, dy }, serve, t, calm) {
+  function drawFriend(painter, stall, { where, home, dx, dy }, serve, t, calm, lift) {
     const animal = stall.friend.animal;
     const model = `friend-${animal}`;
     // the minder of the toilet has no counter before them, and a wall behind
@@ -241,7 +241,8 @@ export function createStallShow(plan, paintOf = () => 0) {
     // The frames at the counter are those of a stall that looks south; a step on the way already looks where it goes.
     const put = (frame, face = stall.face) => painter.put(painter.id(model, frame, face), px, 0, py, 0, 0, 0);
     if (!home) {
-      put(gait(stall.friend, where, t), 0);
+      // On the way the friend may cross a bridge.
+      painter.put(painter.id(model, gait(stall.friend, where, t), 0), px, lift?.(px, py) ?? 0, py, 0, 0, 0);
       return;
     }
     if (!serve) {
@@ -270,11 +271,11 @@ export function createStallShow(plan, paintOf = () => 0) {
   }
 
   /** Those who have no stall walk about, and sweep (core/day/sweep.js). */
-  function drawRound(painter, t, calm, inView) {
+  function drawRound(painter, t, calm, inView, lift) {
     for (const friend of round) {
       if (!plan.friendAt(friend.n, t, spot) || (inView && !inView.foot(spot.x, spot.y))) continue;
       const frame = spot.doing === 'sweep' ? `sweep.${Math.floor(t / (calm ? CALM_STROKE : STROKE)) % 2}` : gait(friend, spot, t);
-      painter.put(painter.id(`friend-${friend.animal}`, frame), spot.x, 0, spot.y, 0, 0, 0);
+      painter.put(painter.id(`friend-${friend.animal}`, frame), spot.x, lift?.(spot.x, spot.y) ?? 0, spot.y, 0, 0, 0);
     }
   }
 
@@ -304,20 +305,21 @@ export function createStallShow(plan, paintOf = () => 0) {
     draw(painter, t, {
       seconds = 0, calm = false, sfx = /** @type {((name: string) => void)|null} */ (null),
       inView = /** @type {{ foot(x: number, y: number): boolean }|null} */ (null),
+      lift = /** @type {((x: number, y: number) => number)|null} */ (null),
     } = {}) {
       for (const stall of stalls) {
         // What stands till the end of the day is still there at its last tick.
       if (t < stall.from || (t >= stall.to && stall.to < T)) continue;
-        const serve = drawStall(painter, stall, t, seconds, calm, inView);
+        const serve = drawStall(painter, stall, t, seconds, calm, inView, lift);
         if (sfx) listen(stall, serve, t, sfx);
       }
       // a friend whose stall has gone walks home
       for (const stall of stalls) {
         if (!stall.friend || stall.to >= T || t < stall.to) continue;
         const at = friendAt(stall, t);
-        if (at && (!inView || inView.foot(at.where.x, at.where.y))) drawFriend(painter, stall, at, undefined, t, calm);
+        if (at && (!inView || inView.foot(at.where.x, at.where.y))) drawFriend(painter, stall, at, undefined, t, calm, lift);
       }
-      drawRound(painter, t, calm, inView);
+      drawRound(painter, t, calm, inView, lift);
     },
   };
 }

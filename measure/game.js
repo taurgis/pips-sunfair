@@ -16,7 +16,7 @@ import { getOn } from './game-aboard.js';
 import { cell, sec, timed, watch } from './game-frames.js';
 import { layLines } from './game-lines.js';
 import { liveSteps, watchLive } from './game-live.js';
-import { dayOf, fullPark, layingPark, quietPark } from './game-parks.js';
+import { dayOf, fullPark, lakePark, layingPark, quietPark } from './game-parks.js';
 import { turns } from './game-view.js';
 
 const NOON = tickOf(12), EVENING = tickOf(19.5);
@@ -207,6 +207,18 @@ export async function fullSection(given) {
   await pictures(g, CENTRE.full, given);
   const around = cameraOn(CENTRE.full);
   await turns(g, () => painted(g, around, NOON), given);
+  await lake(g, given);
+}
+
+/** A lake that fills the screen: by day, and in the evening with the lamps in it. Under 25 a second, the light in it goes. */
+async function lake(g, { note, short }) {
+  const { park, middle, water } = lakePark();
+  await show(g, park);
+  const camera = cameraOn(middle, ZOOMS[1][1]);
+  const run = { ms: short ? 0 : 1100, least: short ? 3 : 10 };
+  const noon = await timed(() => painted(g, camera, NOON), run);
+  const evening = await timed(() => painted(g, camera, EVENING), run);
+  await note(`a lake of ${water} tiles, close: noon ${cell(noon)}, evening ${cell(evening)}`);
 }
 
 /** A new day of the full island: in the worker while the page draws on, and on the page itself. */

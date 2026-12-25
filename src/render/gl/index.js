@@ -40,7 +40,9 @@ const YARD = 32;
 /** The map as the land reads it: kind (with yard and wear above it), path, puddle and row of colours for each tile. */
 function mapPixels(into, ground, paint) {
   for (let i = 0; i < TILES; i++) {
-    into[i * 4] = (ground[i] & KIND) | (ground[i] & YARD ? 8 : 0) | ((ground[i] >> 6) << 4);
+    // A yard is always a path too: the bit of a yard alone is water that a child drew.
+    const wet = ground[i] & YARD && !(ground[i] & PATH);
+    into[i * 4] = (ground[i] & KIND) | (wet ? 64 : ground[i] & YARD ? 8 : 0) | (wet ? 0 : (ground[i] >> 6) << 4);
     into[i * 4 + 1] = ground[i] & PATH ? 255 : 0;
     into[i * 4 + 2] = ground[i] & PUDDLE ? 255 : 0;
     into[i * 4 + 3] = paint?.[i] ?? 0;

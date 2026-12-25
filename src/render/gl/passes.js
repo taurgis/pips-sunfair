@@ -5,6 +5,7 @@
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget } from './device.js';
 import { PAGES } from './glsl.js';
+import { MIRRORS } from './water.js';
 
 const PAGE_UNITS = Array.from({ length: PAGES }, (_, i) => i);
 /** Units after those of the pages. */
@@ -27,6 +28,7 @@ const SUNS = 13;
  * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture }} parts.textures
  */
 export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned, view, textures }) {
+  const mirrorData = new Float32Array(MIRRORS * 4);
   let targets = null;
   const empty = gl.createVertexArray();
   const stats = { calls: 0, sprites: 0 };
@@ -238,6 +240,11 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform1f(u.uRain, rain);
       const brush = extra?.brush;
       gl.uniform4f(u.uBrush, brush?.[0] ?? 0, brush?.[1] ?? 0, brush?.[2] ?? 0, brush?.[3] ?? 0);
+      mirrorData.fill(0);
+      const mirrors = extra?.mirrors;
+      for (let i = 0; i < (mirrors?.length ?? 0) / 3 && i < MIRRORS; i++) mirrorData.set(mirrors.subarray(i * 3, i * 3 + 3), i * 4);
+      gl.uniform4fv(u.uMirrors, mirrorData);
+      gl.uniform1f(u.uCalm, extra?.calm ? 1 : 0);
       full();
       u = use('floor');
       bindTo(u.uRect, UNIT.rect, sheets.tables.rect);

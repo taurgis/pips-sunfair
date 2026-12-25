@@ -30,7 +30,7 @@ How water is laid, what crosses it, and which rides use it. The rides have sheet
 ## 2. What it looks like
 
 - The water lies 0.15 tile below the grass. Seen from the front that shows a **bank: a dark wall under a light rim**. That edge, and the flat light strokes on the water, tell it from grass in grey too.
-- The strokes run along the screen in every view. In the trial they stand upright from two of the four sides: mend that.
+- The strokes run along the screen in every view. (In the trial they stood upright from two of the four sides.)
 - The corners are round, as those of paths are. The same rounding goes for a stream of one tile.
 - Trees and bridges throw their shadow on it. No mirror image: it would cost a second drawing of everything.
 - **Evening.** In the trial the water is dark and flat at dusk, next to warm paths. It has to hold light: the colour of the evening sky, pink to violet, in its strokes and strongest towards the far bank, and under every lamp a warm streak of 3 to 5 broken strokes that runs down the screen. Darkest blue only at night. No mirror image for it: a colour, and the lamps that the land shader knows already.
@@ -115,7 +115,7 @@ Measured in the trial at 1024x768 on a build machine without a graphics chip; **
 | Pictures of the lily boats | 15 kB file, about 0.2 MB on the chip | a ride 1 MB |
 | Shapes, sent | 25 kB quay, 9 kB boat | everything in the build: 9.77 of 10 MB |
 | Triangles, a boat | 3,960 at its finest | a ride 4,500 with riders seen normally |
-| Triangles, a bridge | 216 a tile, 31 kB on the chip | see below |
+| Triangles, a bridge | trial: 216 a tile; built: 150 a tile of arch or ramp, at most 56 a tile of low deck | 216 and 60 |
 | Drawings | 2 to 6 more | 80 |
 | A frame without water in view | the same, within what differs from run to run | |
 | A frame with water, whole park view | 8 percent more | |
@@ -124,8 +124,8 @@ Measured in the trial at 1024x768 on a build machine without a graphics chip; **
 | Finding a place for the quay | 2.5 ms; swan pond 2.6 ms | 4 ms |
 
 - Water costs four texture reads more on a pixel of water, none on dry land.
-- **Bridges are the dear part.** 216 triangles a tile, against 64 for rails. A deck without railings needs about 60. So: at most 60 for a tile of low deck, 216 only for an arch, and at most 2 MB for all bridges. Beyond that the planks become one flat board.
-- The estimate of the build machine says nothing about the graphics chip of an iPad. The land is the dearest step there (8.4 ms). WA2 adds a lake to the measuring page, and one run on the old iPad decides whether strokes and rim stay as they are.
+- **Bridges are the dear part,** against 64 triangles a tile for rails. At most 60 for a tile of low deck, 216 only for an arch, and at most 2 MB for all bridges. As built (WA2) they stay under it: 80 tiles of arch are 1.7 MB, so no flat board is needed.
+- The estimate of the build machine says nothing about the graphics chip of an iPad. The land is the dearest step there (8.4 ms). The measuring page has a lake that fills the screen, with lamps and two bridges; one run on the old iPad decides whether strokes and rim stay as they are.
 - **The download is the narrowest.** All files of the build came to 9.77 of 10 MB on 25 December 2026, of which 1.45 MB are sets that no visitor gets yet. Water itself adds code only. The lily boats add 50 kB. The caves and every later ride go in sets that are fetched when they can stand in the park.
 - Memory of all rides together: 0.2 for the lily boats, and an estimated 0.3 for each other one with a hall or a quay, 1 for the caves: about 3 MB. Of the 100 MB about 10 are not given out yet (architecture.md section 8).
 

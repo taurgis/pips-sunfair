@@ -192,8 +192,9 @@ export function createCrowd(painter, sky) {
      * at 10 whether they get on
      * @param {boolean} rain @param {boolean} calm
      * @param {{ foot(x: number, y: number): boolean }} [inView] says who could be seen; without it everybody is drawn
+     * @param {(x: number, y: number) => number} [lift] how high somebody stands on a bridge
      */
-    put(t, rider, rain, calm, inView) {
+    put(t, rider, rain, calm, inView, lift) {
       const all = frames.all;
       if (!all || !plan) return;
       const things = carried();
@@ -220,6 +221,7 @@ export function createCrowd(painter, sky) {
           place.height = now.doing === 'sit' && !moving ? BENCH : now.height ?? 0;
           place.turn = 1.25 - now.turn;
         }
+        if (!riding && lift) place.height += lift(place.x, place.y);
         if (!riding) place.height += sky?.outdoors(beast[n], n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
         const { x, y, height } = place;
         if (n === followed) Object.assign(drawn, { there: true, x, y, height, t, bubble: false });
@@ -237,7 +239,7 @@ export function createCrowd(painter, sky) {
       const litter = plan.litter;
       for (let i = 0; i < litter.length; i++) {
         const paper = litter[i];
-        if (t >= paper.tick && t < lasting(paper.gone)) painter.put(things.paper, paper.x, 0, paper.y, 0, SHADED, 0);
+        if (t >= paper.tick && t < lasting(paper.gone)) painter.put(things.paper, paper.x, lift?.(paper.x, paper.y) ?? 0, paper.y, 0, SHADED, 0);
       }
     },
     dispose() {

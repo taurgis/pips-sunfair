@@ -23,7 +23,8 @@ export function skyOf(night, rain) {
 /** The map as the land reads it, as `Painter.map` does (render/gl/index.js). */
 export function mapPixels(into, ground, paint) {
   for (let i = 0; i < TILES; i++) {
-    into[i * 4] = (ground[i] & 7) | (ground[i] & 32 ? 8 : 0) | ((ground[i] >> 6) << 4);
+    const wet = ground[i] & 32 && !(ground[i] & 8);
+    into[i * 4] = (ground[i] & 7) | (wet ? 64 : ground[i] & 32 ? 8 : 0) | (wet ? 0 : (ground[i] >> 6) << 4);
     into[i * 4 + 1] = ground[i] & 8 ? 255 : 0;
     into[i * 4 + 2] = ground[i] & 16 ? 255 : 0;
     into[i * 4 + 3] = paint?.[i] ?? 0;

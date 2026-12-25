@@ -1,9 +1,10 @@
 /**
  * @file The land in one drawing that fills the screen: sea, six kinds of ground, paths of stones, puddles and the tile that is
  * lit up. Taken over from the first pixel park. `uMap` holds for each tile: the kind of ground (`GROUNDS`), whether there is
- * a path or yard, whether a puddle can grow, and the row of its colours.
+ * a path or yard, whether a puddle can grow, and the row of its colours. Water that a child drew is in it too (water.js).
  */
 import { N } from '../../shared/iso.js';
+import { MIRRORS, WATER, WATER_PARTS } from './water.js';
 import { GROUNDS } from '../../shared/catalog/index.js';
 import { landRow, THEMES } from '../../shared/themes/index.js';
 import { FULL, SEEN, TABLE } from './glsl.js';
@@ -17,7 +18,8 @@ const lies = (what) => Object.values(THEMES).map((theme, i) => (theme.ground ===
 const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, ivec2(${i}, row), 0).rgb`).join('\n');
 
 const LAND = `${TABLE} ${SEEN} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush;
-uniform sampler2D uMap, uShade, uLand; out vec4 o;
+uniform sampler2D uMap, uShade, uLand;
+uniform float uNight, uCalm; uniform vec4 uMirrors[${MIRRORS}]; out vec4 o;
 ${slots}
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -27,7 +29,8 @@ bool inside(vec2 w){ return w.x >= 0.0 && w.y >= 0.0 && w.x < ${N}.0 && w.y < ${
 int codeAt(vec2 w){ return int(map(w).r * 255.0 + 0.5); }
 int kindAt(vec2 w){ return codeAt(w) & 7; }
 bool yardAt(vec2 w){ return inside(w) && (codeAt(w) & 8) != 0; }
-float wearAt(vec2 w){ return float(codeAt(w) >> 4) / 3.0; }
+float wearAt(vec2 w){ return float((codeAt(w) >> 4) & 3) / 3.0; }
+${WATER_PARTS}
 bool shoreAt(vec2 w){ return inside(w) && kindAt(w) != ${G.sea}; }
 /** How far this spot of the sea is from the coast, in tiles, up to 1. */
 float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
@@ -85,9 +88,13 @@ void main(){
     }
   }
   vec2 wj = w + j * 0.10; vec2 pw = wj - 0.5; vec2 pi = floor(pw), pf = pw - pi;
-  float p = mix(mix(map(pi).g, map(pi + vec2(1, 0)).g, pf.x), mix(map(pi + vec2(0, 1)).g, map(pi + vec2(1, 1)).g, pf.x), pf.y);
-  if (w.x < 0.0 || w.y < 0.0 || w.x > ${N}.0 || w.y > ${N}.0) p = 0.0;
-  if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
+  vec4 m0 = map(pi), m1 = map(pi + vec2(1, 0)), m2 = map(pi + vec2(0, 1)), m3 = map(pi + vec2(1, 1));
+  float p = mix(mix(m0.g, m1.g, pf.x), mix(m2.g, m3.g, pf.x), pf.y);
+  float wet = mix(mix(wetOf(m0), wetOf(m1), pf.x), mix(wetOf(m2), wetOf(m3), pf.x), pf.y);
+  if (w.x < 0.0 || w.y < 0.0 || w.x > ${N}.0 || w.y > ${N}.0) { p = 0.0; wet = 0.0; }
+  bool poured = wet > 0.5, snowy = g == ${G.snow} || (${lies('drifts')}); float warm = 0.0;
+  ${WATER}
+  else if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
     vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);
     c = mod(sq.x + sq.y, 2.0) < 1.0 ? c_yard : c_yardDark;
     if (min(q4.x, q4.y) < 0.11) c = c_yardLine;
@@ -121,7 +128,7 @@ void main(){
   }
   // what a feast leaves lying: fallen leaves, or petals and scraps of red paper, most of all along the edges of the paths
   bool leaves = ${lies('leaves')}, petals = ${lies('petals')};
-  if ((leaves || petals) && g != ${G.sea} && g != ${G.snow} && !yardAt(w)) {
+  if (!poured && (leaves || petals) && g != ${G.sea} && g != ${G.snow} && !yardAt(w)) {
     vec2 lc = floor(s0 / vec2(8.0, 6.0)); float lh = hash(lc + 41.0); float thick = smoothstep(0.35, 0.65, noise(iso / 34.0 + 17.0));
     float many = p > 0.40 && p < 0.60 ? 0.62 : p > 0.28 && p < 0.72 ? 0.3 : p > 0.40 ? 0.03 : 0.04 + 0.2 * thick;
     if (lh < many) {
@@ -134,7 +141,7 @@ void main(){
       if (shape) c = kind < 0.45 ? c_petalPink : kind < 0.75 ? c_petalYellow : c_petalWhite;
     }
   }
-  if (uWet > 0.0 && g != ${G.sea}) { // the ground gets darker, and in the low places of the paths puddles grow and dry up again
+  if (!poured && uWet > 0.0 && g != ${G.sea}) { // the ground gets darker, and in the low places of the paths puddles grow and dry up again
     c *= mix(vec3(1.0), vec3(0.88, 0.91, 0.95), min(1.0, uWet * 1.5));
     if (p > 0.55) {
       vec2 wv = w + j * 0.16 - 0.5; vec2 wi = floor(wv), wf = wv - wi; wf = wf * wf * (3.0 - 2.0 * wf);
@@ -156,6 +163,6 @@ void main(){
   }
   if (uBrush.w > 0.5 && !out_) { // the tiles that are lit up: where something would come
     vec2 b = abs(w - uBrush.xy) - uBrush.zw * 0.5; float m = max(b.x, b.y); if (m < 0.0) c = mix(c, vec3(1.0, 1.0, 0.85), m > -0.09 ? 0.85 : 0.38); }
-  o = vec4(lit(c, 1, sh), 0.0); }`;
+  o = vec4(mix(lit(c, 1, sh), vec3(1.0, 0.8, 0.42), warm), 0.0); }`;
 
 export const LAND_PROGRAMS = { land: [FULL, LAND] };

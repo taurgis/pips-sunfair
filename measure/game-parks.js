@@ -3,6 +3,7 @@
  * on which the rails are laid. All are made and read by the game's own rules.
  */
 import { createPark, newState, readPark } from '../src/core/park/index.js';
+import { N } from '../src/shared/iso.js';
 import { FULL_PARK } from './game-full-park.js';
 
 /** Rides and things near the avenue, as a child might put them on the first day. */
@@ -45,3 +46,17 @@ const oval = ([cx, cy, rx, ry]) => Array.from({ length: 49 }, (_, i) => {
 /** Strokes to try for a coaster and then for a train on the island with room: the first one that the park takes is used. */
 export const COASTER_LINES = [[6, 34], [44, 34], [8, 8]].map(([x, y]) => straight(x, y));
 export const TRAIN_LINES = [[46, 46, 8, 6], [46, 52, 8, 6], [40, 58, 8, 6]].map(oval);
+
+/**
+ * A lake that fills the screen, with lamps on its banks and two bridges over it (docs/water.md): is the water light
+ * enough on an old iPad? `middle`: where the camera looks.
+ */
+export function lakePark() {
+  const park = createPark(newState('free'));
+  const [left, top, wide, deep] = [34, 38, 10, 14];
+  const tiles = (w, h, at) => Array.from({ length: w * h }, (_, i) => (at[1] + Math.floor(i / w)) * N + at[0] + (i % w));
+  park.ask({ do: 'water', tiles: tiles(wide, deep, [left, top]) }, 0);
+  for (const y of [top + 4, top + 9]) park.ask({ do: 'path', tiles: tiles(wide + 2, 1, [left - 1, y]) }, 0);
+  for (let y = top; y < top + deep; y += 3) for (const x of [left - 1, left + wide]) park.ask({ do: 'thing', kind: 'lamp', x, y }, 0);
+  return { park, middle: [left + wide / 2, top + deep / 2], water: park.state.water?.size ?? 0 };
+}

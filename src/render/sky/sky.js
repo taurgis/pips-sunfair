@@ -150,9 +150,9 @@ export function createSky(painter) {
     },
     /**
      * What `painter.frame` gets besides the camera and the light.
-     * @param {{ sparks?: Float32Array, glows?: Float32Array }} others
+     * @param {{ sparks?: Float32Array, glows?: Float32Array, mirrors?: Float32Array, calm?: boolean }} others
      */
-    extra: (others) => ({ rain: weather.rain, sparks: specks.with(others.sparks), glows: others.glows }),
+    extra: ({ sparks, glows, mirrors, calm }) => ({ rain: weather.rain, sparks: specks.with(sparks), glows, mirrors, calm }),
     /** Another park: everything is looked up again. */
     forget() {
       plan = null;

@@ -88,8 +88,9 @@ export function createPip(painter) {
     get onWay() { return Boolean(boarding?.onWay); },
     /**
      * @param {import('../../contracts.js').DayPlan} plan @param {number} t
-     * @param {{ calm: boolean, seconds?: number, ghost?: { x: number, y: number }|null }} manner `seconds`: of the
-     * screen, so that he blinks while the sun stands. `ghost`: the place of what is being put down.
+     * @param {{ calm: boolean, seconds?: number, ghost?: { x: number, y: number }|null, lift?: (x: number, y: number) => number }} manner
+     * `seconds`: of the screen, so that he blinks while the sun stands. `ghost`: the place of what is being put down.
+     * `lift`: how high somebody stands on a bridge.
      */
     put(plan, t, manner) {
       const ids = look();
@@ -120,9 +121,14 @@ export function createPip(painter) {
         out.kind = 'walk';
         chosen = ids;
       }
-      painter.put(chosen[out.kind][out.way * COUNTS[out.kind] + out.n], here.x, 0, here.y, 0, 0, 0);
-      if (over.high >= TALL_FLAG && zoomAt(here.x, here.y) < FAR) painter.put(large, here.x, 0, here.y, 0, NO_SHADOW, 0);
-      else painter.live?.(here.x, here.y, NO_SHADOW, 0, flag.set(out.way, PIVOT[out.kind], over.top), 3);
+      const up = manner.lift?.(here.x, here.y) ?? 0;
+      painter.put(chosen[out.kind][out.way * COUNTS[out.kind] + out.n], here.x, up, here.y, 0, 0, 0);
+      if (over.high >= TALL_FLAG && zoomAt(here.x, here.y) < FAR) painter.put(large, here.x, up, here.y, 0, NO_SHADOW, 0);
+      else {
+        const parts = flag.set(out.way, PIVOT[out.kind], over.top);
+        for (let i = 0; i < 3; i++) parts[i].height += up;
+        painter.live?.(here.x, here.y, NO_SHADOW, 0, parts, 3);
+      }
     },
     changed() {},
     dispose() {},

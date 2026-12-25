@@ -21,7 +21,7 @@ const there = (stay, t) => (t >= stay.opens && (stay.until === undefined || t < 
 /** The ticks at which something on the ground appears or goes, in order. Between two of them the ground does not change. */
 export function changesOf(state) {
   const ticks = new Set();
-  for (const stay of [...state.rides, ...state.things, ...state.paths.values()]) {
+  for (const stay of [...state.rides, ...state.things, ...state.paths.values(), ...(state.water?.values() ?? [])]) {
     ticks.add(stay.opens);
     if (stay.until !== undefined) ticks.add(stay.until);
     for (const [from, to] of stay.before ?? []) ticks.add(from).add(to);
@@ -37,6 +37,20 @@ const puddleAt = (x, y) => low(x, y) && !low(x - 1, y) && !low(x, y - 1) && !low
 export function pathsAt(world, state, t, out = new Uint8Array(TILES)) {
   out.set(world.road);
   for (const [tile, stay] of state.paths) if (there(stay, t)) out[tile] = 1;
+  return out;
+}
+
+/** Where water that a child drew lies at tick t. 1 for each. */
+export function waterAt(state, t, out = new Uint8Array(TILES)) {
+  out.fill(0);
+  for (const [tile, stay] of state.water ?? []) if (there(stay, t)) out[tile] = 1;
+  return out;
+}
+
+/** The tiles that boats sail on at tick t. 1 for each. */
+export function sailedAt(state, t, out = new Uint8Array(TILES)) {
+  out.fill(0);
+  for (const ride of state.rides) if (ride.boats && there(ride, t)) for (const tile of ride.boats.way) out[tile] = 1;
   return out;
 }
 
@@ -105,13 +119,17 @@ export function goalsAt(state, t) {
 /**
  * The bytes of `painter.map`.
  * @param {Uint8Array} ground to write, one byte a tile
- * @param {{ world: any, paths: Uint8Array, yards: Uint8Array, wear: Uint8Array, hidden?: (tile: number) => boolean }} parts
- *   `hidden`: tiles of a path that has not grown that far yet
+ * @param {{ world: any, paths: Uint8Array, yards: Uint8Array, wear: Uint8Array, hidden?: (tile: number) => boolean,
+ *   water?: Uint8Array, bare?: (tile: number) => boolean }} parts `hidden`: tiles of a path or of water that has not come
+ *   that far yet. `water`: where it lies; a path over it is a bridge, which the land does not draw. `bare`: path tiles
+ *   that show no stones, because a ramp stands on them
  */
-export function fillGround(ground, { world, paths, yards, wear, hidden }) {
+export function fillGround(ground, { world, paths, yards, wear, hidden, water, bare }) {
   for (let tile = 0; tile < TILES; tile++) {
     let byte = world.ground[tile];
-    if (byte && (paths[tile] || yards[tile]) && !hidden?.(tile)) {
+    // The bit of a yard without the bit of a path: water (`GroundByte`).
+    if (byte && water?.[tile] && !hidden?.(tile)) byte |= YARD;
+    else if (byte && (paths[tile] || yards[tile]) && !hidden?.(tile) && !bare?.(tile)) {
       byte |= PATH;
       if (yards[tile] && !paths[tile]) byte |= YARD;
       else byte |= wear[tile] * WEAR;

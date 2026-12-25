@@ -62,7 +62,7 @@ export function createParkView(painter, { sound } = {}) {
   const extras = /** @type {any[]} */ ([giants, pip, track]);
   const stalls = createStalls(painter, sound);
   /** How the extras are asked to draw; one object for every frame. `ghost`: the tile that a finger holds something over. */
-  const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
+  const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null), lift: (x, y) => land.lift(x, y) };
   const blocks = createBlocks(painter);
   const dust = createDust();
   const inView = createInView();
@@ -74,7 +74,10 @@ export function createParkView(painter, { sound } = {}) {
   const camera = { x: 32, y: 40, zoom: 0.5 };
   // What the sky is given each frame: the same two objects, filled anew.
   const seenNow = { x: 0, y: 0, zoom: 1, width: 0, height: 0 };
-  const more = { sparks: /** @type {Float32Array|undefined} */ (undefined), glows: /** @type {Float32Array|undefined} */ (undefined) };
+  const more = {
+    sparks: /** @type {Float32Array|undefined} */ (undefined), glows: /** @type {Float32Array|undefined} */ (undefined),
+    mirrors: /** @type {Float32Array|undefined} */ (undefined), calm: false,
+  };
   const size = { width: 0, height: 0, ratio: 0 };
   let ghost = /** @type {any} */ (null);
   let calmNow = false;
@@ -156,7 +159,7 @@ export function createParkView(painter, { sound } = {}) {
   function spot(n, t) {
     const last = n === followed ? crowd.drawn() : null;
     if (last && Math.abs(last.t - t) < 1) return [last.x, last.y, last.height];
-    return seen.plan?.where(n, t, where) ? [where.x, where.y, where.height ?? 0] : null;
+    return seen.plan?.where(n, t, where) ? [where.x, where.y, (where.height ?? 0) + land.lift(where.x, where.y)] : null;
   }
 
   /** Whether an item stands in the lot in front of somebody, at `front`. It stands in the middle of its tile. */
@@ -297,17 +300,19 @@ export function createParkView(painter, { sound } = {}) {
       seenNow.under = framed ? 0 : undefined;
       seenNow.buttons = framed ? 0 : undefined;
       sky.frame(plan, t, seconds, calm, seenNow);
-      crowd.put(t, rider, sky.raining, calm, inView);
+      crowd.put(t, rider, sky.raining, calm, inView, land.lift);
       sky.finish(land.lamps());
       rides.flush();
       trains.flush();
-      stalls.put(t, seconds, calm, sky.raining, inView);
+      stalls.put(t, seconds, calm, sky.raining, inView, land.lift);
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
       dust.facing(painter);
       more.sparks = dust.specks(seconds, calm, secrets.sparks(own.sparks));
       more.glows = both(own.glows, track.glows(trains.glows(rides.glows()), t));
+      more.mirrors = own.mirrors;
+      more.calm = calm;
       const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
       const last = followed === null ? null : crowd.drawn();

@@ -1,20 +1,25 @@
 /**
- * @file The island itself on the screen: the map of the ground (paths that grow, yards, puddles, the colours), what grows,
- * the wonders, the lamps beside the paths, the sleeping giants and the clouds over the areas that are closed, with the
- * moment they blow away. The park view (render/park/) calls it and gives its standing items to `painter.still`.
+ * @file The island itself on the screen: the map of the ground (paths that grow, water that runs in, yards, puddles, the
+ * colours), the bridges, what grows, the wonders, the lamps beside the paths and in the water, the sleeping giants and the
+ * clouds over the areas that are closed, with the moment they blow away. The park view (render/park/) calls it and gives
+ * its standing items to `painter.still`.
  */
 import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { standingWild } from '../../core/park/wild.js';
 import { TILES } from '../../shared/iso.js';
 import { createBlow } from './blow.js';
+import { createBridges } from './bridges.js';
 import { SHAPES, SIZES, clearView, cloudsOf, makeRoom } from './clouds.js';
-import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
+import { changesOf, fillGround, goalsAt, pathsAt, sailedAt, waterAt, wearOf, yardsAt } from './ground.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
 import { lampGlow, lampPaint, lampStep, lightAt } from '../sky/index.js';
+import { lampsInWater } from './mirrors.js';
 import { BLOCKS, blocksOf, createBlocks, giantPlace, growsAt, howOf, inLot, lampsAlong, paintOf, pictureOf } from './scenery.js';
 
-/** Seconds between one tile of a new path and the next. */
+/** Seconds between one tile of a new path and the next, and of water that runs in, which takes a second at most. */
 const GROW = 0.07;
+const POUR = 0.04;
+const POURING = 1;
 const ALL = (1 << BLOCKS) - 1;
 
 /** @param {import('../../contracts.js').Painter} painter */
@@ -43,8 +48,13 @@ export function createLand(painter) {
   const rows = new Uint8Array(TILES);
   const paths = new Uint8Array(TILES);
   const yards = new Uint8Array(TILES);
+  const water = new Uint8Array(TILES);
+  const sailed = new Uint8Array(TILES);
+  const bridges = createBridges(painter);
+  const bare = (tile) => bridges.ramps[tile] === 1;
+  let mirrors = /** @type {Float32Array} */ (new Float32Array(0));
   let wear = new Uint8Array(TILES);
-  /** tile → the second at which a new path reaches it. */
+  /** tile → the second at which a new path or new water reaches it. */
   const growing = new Map();
   /** @type {{ blow: ReturnType<typeof createBlow>, from: number }[]} */
   let blows = [];
@@ -65,6 +75,7 @@ export function createLand(painter) {
   /** 1 for an open area, looked up once: it is asked for every tile. */
   const opened = new Uint8Array(AREAS.length);
   const had = new Uint8Array(TILES);
+  const poured = new Uint8Array(TILES);
 
   function look() {
     const names = park.state.open;
@@ -81,7 +92,7 @@ export function createLand(painter) {
       rows[tile] = world.ground[tile] ? blowing(area)?.row(tile) ?? (areaOpen(area) ? 0 : MIST) : 0;
     }
     ground.set(world.ground);
-    fillGround(ground, { world, paths, yards, wear, hidden: growing.size ? (tile) => growing.has(tile) : undefined });
+    fillGround(ground, { world, paths, yards, wear, water, bare, hidden: growing.size ? (tile) => growing.has(tile) : undefined });
     painter.map(ground, rows);
   }
 
@@ -92,20 +103,33 @@ export function createLand(painter) {
     stale = false;
   }
 
-  /** The new tiles come one after the other, from where there already was a path. */
-  function grow(before) {
-    const fresh = [];
-    for (let tile = 0; tile < TILES; tile++) if ((paths[tile] || yards[tile]) && !before[tile]) fresh.push(tile);
-    if (!fresh.length || fresh.length > 120 || calm) return;
+  /** The new tiles in waves, from those beside `from`, or else from the first one. @returns {number[][]} */
+  function waves(fresh, from) {
     const waiting = new Set(fresh);
-    let edge = fresh.filter((tile) => [-64, -1, 1, 64].some((way) => before[tile + way]));
-    for (let depth = 1; edge.length; depth++) {
-      for (const tile of edge) {
-        waiting.delete(tile);
-        growing.set(tile, now + depth * GROW);
-      }
+    let edge = fresh.filter((tile) => [-64, -1, 1, 64].some((way) => from[tile + way]));
+    const all = [];
+    while (edge.length || waiting.size) {
+      if (!edge.length) edge = [waiting.values().next().value];
+      for (const tile of edge) waiting.delete(tile);
+      all.push(edge);
       edge = edge.flatMap((tile) => [-64, -1, 1, 64].map((way) => tile + way)).filter((tile) => waiting.delete(tile));
     }
+    return all;
+  }
+
+  /** New paths and new water come one tile after the other, from where there already was some. */
+  function grow() {
+    if (calm) return;
+    const come = (list, step) => list.forEach((wave, depth) => wave.forEach((tile) => growing.set(tile, now + (depth + 1) * step)));
+    const [fresh, wet] = [[], []];
+    for (let tile = 0; tile < TILES; tile++) {
+      // A path that is new over water is a bridge: the water under it stays.
+      if ((paths[tile] || yards[tile]) && !had[tile] && !water[tile]) fresh.push(tile);
+      if (water[tile] && !poured[tile]) wet.push(tile);
+    }
+    if (fresh.length <= 120) come(waves(fresh, had), GROW);
+    const list = waves(wet, poured);
+    come(list, Math.min(POUR, POURING / list.length));
   }
 
   /**
@@ -116,14 +140,19 @@ export function createLand(painter) {
   function rebuild(t) {
     const later = changed;
     changed = false;
-    if (later) for (let tile = 0; tile < TILES; tile++) had[tile] = paths[tile] || yards[tile] ? 1 : 0;
+    if (later) {
+      for (let tile = 0; tile < TILES; tile++) had[tile] = paths[tile] || yards[tile] ? 1 : 0;
+      poured.set(water);
+    }
     look();
     const state = park.state;
     pathsAt(world, state, t, paths);
     yardsAt(state, t, yards);
+    waterAt(state, t, water);
+    bridges.lay(paths, water, sailedAt(state, t, sailed));
     wear = wearOf(paths, world.gates, goalsAt(state, t));
     growing.clear();
-    if (later) grow(had);
+    if (later) grow();
     sendMap();
     pending = later;
     if (later) return 0;
@@ -175,6 +204,7 @@ export function createLand(painter) {
       blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8, CLOUD);
     }
     glows = new Float32Array(glow);
+    mirrors = lampsInWater(water, lamps, state, t);
   }
 
   /** Paths that are growing. @returns {boolean} true when the map changed */
@@ -234,6 +264,8 @@ export function createLand(painter) {
       growing.clear();
       paths.fill(0);
       yards.fill(0);
+      water.fill(0);
+      bridges.forget();
       ready = true;
       land.changed();
       read();
@@ -307,10 +339,12 @@ export function createLand(painter) {
     },
     /** The seven numbers of `painter.still` for one block. @param {number} block */
     standing: (block) => blocks.take(block),
+    /** How high somebody at (x, y) stands on a bridge. */
+    lift: (x, y) => bridges.lift(x, y),
     /** Where the posts of the path lamps stand, for who walks past with an umbrella. */
     lamps: () => lamps,
-    /** The specks of this frame and the soft light beside the paths, for `painter.frame`. */
-    extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows }),
+    /** The specks of this frame, the soft light beside the paths and the lamps beside water, for `painter.frame`. */
+    extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows, mirrors, calm }),
     /** The clouds of an area blow away. @param {string} name */
     blow(name) {
       const area = AREAS.findIndex((other) => other.name === name);

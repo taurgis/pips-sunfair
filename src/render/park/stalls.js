@@ -22,7 +22,10 @@ export function createStalls(painter, sound) {
   let bins = [];
   let shelters = [];
   /** How the show is asked to draw; one object for every frame. */
-  const how = { seconds: 0, calm: false, sfx: sound ?? null, inView: /** @type {import('./view.js').InView|null} */ (null) };
+  const how = {
+    seconds: 0, calm: false, sfx: sound ?? null, inView: /** @type {import('./view.js').InView|null} */ (null),
+    lift: /** @type {((x: number, y: number) => number)|null} */ (null),
+  };
 
   const small = (thing, from, to) => {
     const [x, y] = xyOf(thing.tile);
@@ -47,8 +50,9 @@ export function createStalls(painter, sound) {
     /**
      * @param {number} t @param {number} seconds @param {boolean} calm @param {boolean} rain
      * @param {import('./view.js').InView} [inView] without it everything is drawn
+     * @param {(x: number, y: number) => number} [lift] how high a friend on the way stands on a bridge
      */
-    put(t, seconds, calm, rain, inView) {
+    put(t, seconds, calm, rain, inView, lift) {
       for (const bin of bins) {
         if (t < bin.from || t >= bin.to) continue;
         const id = painter.id('bin', binFrame(seconds, calm, bin.tile)) || painter.id('bin', 'e');
@@ -63,6 +67,7 @@ export function createStalls(painter, sound) {
       how.seconds = seconds;
       how.calm = calm;
       how.inView = inView ?? null;
+      how.lift = lift ?? null;
       show?.draw(painter, t, how);
     },
   };

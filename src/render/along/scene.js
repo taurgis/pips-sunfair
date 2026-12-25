@@ -14,6 +14,7 @@ import { AHEAD, K, matrixOf } from './camera.js';
 import { CORNERS, createLines, LINE } from './lines.js';
 import { createOwn, dimmed } from './own.js';
 import { createPrograms } from './programs.js';
+import { MIRRORS } from '../gl/water.js';
 import { POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
 import { createTargets, showing } from './targets.js';
@@ -22,6 +23,7 @@ import { TOO_NEAR } from './who.js';
 const GLOW = 5;
 const SPARK = 8;
 const NONE = new Float32Array(0);
+const NO_MIRRORS = new Float32Array(MIRRORS * 4);
 const HALO = [0.34, 0.24];
 
 /**
@@ -255,6 +257,9 @@ export function createScene(gl, shapes) {
       gl.uniform1f(u.uWet, lit.wet);
       gl.uniform1f(u.uRain, rain);
       gl.uniform4f(u.uBrush, 0, 0, 0, 0);
+      // no streaks of lamps in the water here: they hang on the screen of the park, and this eye looks another way
+      gl.uniform4fv(u.uMirrors, NO_MIRRORS);
+      gl.uniform1f(u.uCalm, 0);
       gl.bindVertexArray(empty);
       paint(gl.TRIANGLE_STRIP, 4);
       stats.calls++;
