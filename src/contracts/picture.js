@@ -103,8 +103,8 @@
 
 /**
  * A byte of `map` for one tile: bits 0 to 2 the kind of ground (its number in `GROUNDS`), 8 a path or a yard, 16 a puddle
- * grows here when it is wet, 32 (with 8) a yard, which is paved unlike a path, 64 and 128 together how worn a path is,
- * 0 to 3. `paint` of `map`: the row of colours of each tile, without it row 0.
+ * grows here when it is wet, 32 with 8 a yard, which is paved unlike a path, 32 without 8 water that a child drew, 64 and 128
+ * together how worn a path is, 0 to 3. `paint` of `map`: the row of colours of each tile, without it row 0.
  */
 /** @typedef {number} GroundByte */
 
@@ -135,6 +135,8 @@
  * comes down over the whole picture, such as snow: red, green, blue (0 to 1) and how much; after that, and without it
  * snow, its shape (0 flakes, 1 petals, 2 leaves), a second red, green and blue, and what rises in the evening (0 nothing,
  * 1 sky lanterns, 2 little ghosts). Not given in calm motion. `pool`: the colour that lamp light gives what it falls on.
+ * `mirrors`: the lamps beside water that a child drew, x, y and how strong (1), at most 16: each shows in the water as a
+ * broken warm streak. `calm`: the rings of rain on that water stand still.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -143,7 +145,8 @@
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
  *   frame(camera: Camera, light: Light, seconds: number,
- *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[], pool?: number[] }): void,
+ *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[], pool?: number[],
+ *       mirrors?: Float32Array, calm?: boolean }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
  *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number, home?: { x: number, y: number }): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
