@@ -113,15 +113,16 @@ export function createOffer(desk, {
      * @param {[number, number][]} line @param {[number, number]} near where the child drew, in tiles
      * @param {(offered: boolean) => void} told
      * @param {[number, number][][]} [more] lines to try after this one, if it cannot be
+     * @param {number} [since] when the finger let go, where a child waits for this
      */
-    make(line, near, told, more = []) {
+    make(line, near, told, more = [], since = undefined) {
       waiting = true;
       steps.want(what(line), (answer) => {
         if (!waiting) return;
         waiting = false;
         const rails = found(answer);
         if (!rails) {
-          if (more.length) this.make(more[0], near, told, more.slice(1));
+          if (more.length) this.make(more[0], near, told, more.slice(1), since);
           else told(false);
           return;
         }
@@ -133,7 +134,7 @@ export function createOffer(desk, {
         see(shown.rails);
         told(true);
         follow();
-      });
+      }, undefined, since);
     },
     /**
      * A tap on the ghost is a yes too.

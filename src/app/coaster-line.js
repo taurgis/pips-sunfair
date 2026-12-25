@@ -25,6 +25,8 @@ const NEAR = 2;
 const ALIKE = 0.85;
 /** A round with pieces is laid so that they come where they were drawn, and its station a little further from the line. */
 const ALIKE_PIECES = 0.75;
+/** A line that found no room only after this long, in ms, is said so at once: what fits elsewhere may take as long. */
+const SLOW = 300;
 
 /** @param {Line} spots @returns {[number, number]} */
 const middleOf = (spots) => [
@@ -157,13 +159,16 @@ export function createCoasterLine(desk, {
         return;
       }
       const park = parks;
+      const since = performance.now();
       steps.finish(what, (answer) => {
         if (park !== parks) return;
         if (answer.ok === false && answer.why === 'no-room') {
           resume();
           const [first, ...more] = others(line);
-          // Pip speaks of what is offered; only when nothing can be, of what was in the way.
-          offer.make(first, middleOf(line), (shown) => (shown ? desk.say('refused', 'train-offer') : put(what)), more);
+          // Pip speaks of what is offered, and when nothing can be, of what was in the way. A child who has waited for
+          // this hears that first. The other places get as much of each picture as the line itself got.
+          if (performance.now() - since > SLOW) desk.say('refused', answer.why);
+          offer.make(first, middleOf(line), (shown) => (shown ? desk.say('refused', 'train-offer') : put(what)), more, since);
           return;
         }
         // The last of the search and the laying are two steps, each in a picture of its own.

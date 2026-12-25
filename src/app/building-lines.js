@@ -35,7 +35,7 @@ export function createSteps(desk, {
 } = {}) {
   /**
    * @typedef {{ what: Ask, tell: Tell, rough?: (rough: any) => void, final: boolean, since?: number,
-   *   work?: Iterator<any, any> }} Job `since`: when the finger let go
+   *   work?: Iterator<any, any> }} Job `since`: when the finger let go, for what a child is waiting for
    */
   /** @type {Job|null} */
   let running = null;
@@ -54,7 +54,7 @@ export function createSteps(desk, {
     const job = running;
     job.work ??= desk.park.trying(job.what);
     let slice = SLICE;
-    if (job.final) slice = now() - job.since > PATIENCE ? LATE : LAST;
+    if (job.since !== undefined) slice = now() - job.since > PATIENCE ? LATE : LAST;
     const until = all ? Infinity : now() + slice;
     let got;
     do {
@@ -83,11 +83,12 @@ export function createSteps(desk, {
   return {
     /**
      * The finger is still down: tell what this would give, once there is time for it. `rough`: told what is known on
-     * the way.
-     * @param {Ask} what @param {Tell} tell @param {(rough: any) => void} [rough]
+     * the way. With `since`, when the finger let go, a child is waiting for it: then it gets the time of a line that was
+     * let go, and can still be dropped.
+     * @param {Ask} what @param {Tell} tell @param {(rough: any) => void} [rough] @param {number} [since]
      */
-    want(what, tell, rough) {
-      put({ what, tell, rough, final: false });
+    want(what, tell, rough, since) {
+      put({ what, tell, rough, final: false, since });
     },
     /**
      * The finger let go: this is worked out to the end, whatever was running, and then told.
