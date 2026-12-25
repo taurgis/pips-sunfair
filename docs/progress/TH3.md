@@ -16,6 +16,17 @@ All numbers are from the build machine, which draws with its processor.
 | RA's limit of drawings with at most five more | drawings counted in the real game at 14 moments of the three kinds of ride, per theme | yes: at most 2 more (10 to 13 undressed, 11 to 15 dressed). Triangles go up to about 110,000 in one frame against about 86,000 undressed: the undressed look park is already over RA's 45,000 in the middle |
 | Films with sound of each theme | 24 s on the coaster each, the game's music and ride sounds rendered into it | yes, made and shown to the coordinator |
 
+**The change, what it would take.** The park's picture here is taken a moment after the ride's, from the same camera. The two differ
+where something has moved between them (visitors, turning rides, the waves) and along the outline of nearly everything. To meet the line
+both pictures have to be taken at one tick and one screen clock, which needs a hook that holds both; what is then left is the ride's own
+way of drawing the park at the change (RA, RS). The limit was not raised. For the package that checks the whole (PC).
+
+## Mended on the way
+
+- A dressed coaster car and the little train changed colour as they went, in the park and in the ride: the theme took the row from the
+  tile under the middle of the train. `Painter.live` now says where such a thing is at home (`themes/moving.test.js`).
+- Pip's Christmas hat close by was drawn coarse, and its bobble was a spike.
+
 ## What differs from the park
 
 - **Strings** are one mesh for the island (`feast-strings.js`): thin rods and small bulbs. As pieces they would be thousands of shapes.
@@ -45,6 +56,7 @@ All numbers are from the build machine, which draws with its processor.
 - No iPad, phone or WebKit for the ride's feasts. How many pictures a second a dressed ride makes is not known.
 - **Nobody who celebrates Chinese New Year has heard its voices,** and nobody has listened to any of the voices by ear.
 - No child has seen it.
+- Whether the ducklings, the cat and the peacock, which walk too, change colour in a dressed park.
 - The evening's warm light was looked at in the dressed parks; in an undressed park it is the same code.
 - Upright phone: one still at 375x667, of the coaster at Christmas. The other feasts and rides were not looked at upright.
 
@@ -52,6 +64,9 @@ All numbers are from the build machine, which draws with its processor.
 
 - `app/around.js` (MU): two lines, which tell the music which feast dresses the place. With the coordinator's leave.
 - `contracts/screens.js`: the `feast` field, in a commit of its own (affects MU only).
+- `contracts/picture.js`: `home` for `Painter.live`, in a commit of its own (themes, rides, trains).
+- `render/themes/index.js` (TH1), `render/park/rides.js` and `render/trains/` (RS, TR): a line or a few each for the colour of what
+  runs about. `render/along/batch.js` (RA): the hat close by. With the coordinator's leave.
 - `render/along/coaster-ride.js`, `seated-ride.js`, `train-ride.js`, `gather.js`, `who.js`, `world.js`, `scene.js` (RA, RS): a few lines
   each for the feasts and the warm light.
 - Still needed, from RS: close by, some trees show a bare pointed trunk with the crown floating above it (seen beside the train's track
