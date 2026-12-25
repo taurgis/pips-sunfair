@@ -19,7 +19,7 @@
  *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean, shower?: [Tick, Tick]|null): void,
  *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
  *   strip(tab: Tab|null, items: StripItem[], chosen: string|null, folded?: boolean): void, bench(free: number, all: number): void,
- *   undoLit?(on: boolean): void,
+ *   undoLit?(on: boolean): void, cart?(count: number|null): void, stepped?(): void,
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
  *   buttons(shown: string[]): void, running(on: boolean): void,
  *   evening(card: EveningCard|null): void,
@@ -54,8 +54,10 @@
 /** `feast`: dressing the park up (docs/themes.md); its items are the themes, not things to put down. */
 /** @typedef {'rides'|'stalls'|'green'|'path'|'track'|'feast'} Tab */
 /** `left`: how many there are; without it there is no end to them. `picture`: a data URL made from the baked model. */
+/** `cart`: the number on the Build button, null without rides. `stepped`: something was just done, so Undo is there for a while. */
+/** `group`: things of one group stand together, with a thin line to the next one. */
 /** `gift`: one of a kind that costs nothing on the cart (`RideSpec.once`); it stands in front, with a bow. */
-/** @typedef {{ kind: string, name: string, picture: string, left?: number, gift?: true, ready: boolean }} StripItem */
+/** @typedef {{ kind: string, name: string, picture: string, left?: number, gift?: true, group?: string, ready: boolean }} StripItem */
 /**
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
