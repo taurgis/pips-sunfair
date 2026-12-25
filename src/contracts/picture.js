@@ -254,19 +254,20 @@
  */
 
 /**
- * Riding along in 3D (render/along/): the same shapes, colours, light and pixel size as the park, seen from the first car,
- * or later from another seat, where the eyes follow `carry` of its `RideShow` instead of a track.
+ * Riding along in 3D (render/along/): the same shapes, colours, light and pixel size as the park, seen from the first car
+ * of a coaster, from a seat where the eyes follow `carry` of its `RideShow`, or from a train (`of.train`); `spot`: where they are.
  * It is loaded only when somebody gets on. `ready` prepares it from the park and the day that are shown. `enter` goes down
  * from the park to the car; in calm motion there is no flight, and `view(k)` shows one of seven still views from the track,
  * giving the share of the way behind it. `course`: the ticks between which the child's train is on its way, null when it
  * goes by itself (`go` sends it off then). `seconds`: how long the way takes. `look`: how far the child turned their head.
  * `leave` works at any moment. `seconds` of `draw`: the clock of the screen, when the caller keeps one.
  * @typedef {{
- *   ready(ride: number, of?: { park: import('../contracts.js').Park, plan: DayPlan, t: number }): Promise<boolean>,
+ *   ready(ride: number, of?: { park: import('../contracts.js').Park, plan: DayPlan, t: number, train?: boolean }): Promise<boolean>,
  *   enter(ride: number, t: number, camera: Camera, calm: boolean): Promise<void>,
  *   draw(t: number, light: Light, seconds?: number): void, look(across: number, up: number): void, view(k: number): number,
  *   go(): void, readonly course: { from: number, to: number }|null, readonly seconds: number,
  *   leave(): Promise<Camera>, dispose(): void,
+ *   readonly spot?: { x: number, y: number }|null,
  *   readonly stats: { calls: number, triangles: number, bytes: number },
  * }} Along
  */
