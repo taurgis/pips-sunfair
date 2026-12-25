@@ -113,6 +113,24 @@ void main(){
 
 const white = 'out vec4 o; void main(){ o = vec4(1.0); }';
 
+/**
+ * Far off, where one pixel of the ride covers several of the park, the small things of the ground would be there in one
+ * picture and gone in the next as the view turns. So they fade there into the colour round them; near by all stays.
+ */
+function calmFarOff(swap) {
+  const fade = (mark, colour) => swap(`c = ${colour};`, `c = mix(${colour}, ${mark}, far_);`);
+  swap('(hash(s0) - 0.5) * 0.12;', '(hash(s0) - 0.5) * 0.12 * (1.0 - far_);');
+  swap('(h - 0.5) * 0.08;', '(h - 0.5) * 0.08 * (1.0 - far_);');
+  for (const colour of ['c_sandSpeck', 'c_rockSpeck', 'c_snowSpeck', 'c_forestTuft', 'c_forestSpeck', 'y ? c_gardenTuft : c_meadowTuft',
+    'hc > 0.965 ? c_petalWhite : hc > 0.9 ? c_petalPink : c_petalYellow', 'c_petalHeart', 'c_yardLine']) fade('c', colour);
+  swap('c = id > 0.7 ? c_stone : id > 0.35 ? c_stoneMid : c_stoneDark;',
+    'c = mix(id > 0.7 ? c_stone : id > 0.35 ? c_stoneMid : c_stoneDark, c_stoneMid, far_);');
+  swap('if (sqrt(d2) - sqrt(d1) < 0.11) c *= vec3(0.86, 0.83, 0.82);',
+    'c *= mix(sqrt(d2) - sqrt(d1) < 0.11 ? vec3(0.86, 0.83, 0.82) : vec3(1.0), vec3(0.97, 0.965, 0.96), far_);');
+  fade('c_worn', 'h > 0.9 ? c_wornDark : c_worn');
+  swap('> 0.9) c = c_wornDark;', '> 0.9) c = mix(c_wornDark, c, far_);');
+}
+
 /** The land of the park, looked up by the place on the ground and not by the pixel. */
 function land(name) {
   let text = LAND_PROGRAMS[name][1];
@@ -122,13 +140,15 @@ function land(name) {
   };
   swap('vec2 px = floor(vec2(gl_FragCoord.x, uCam.w - gl_FragCoord.y) + uCam.xy); vec2 s0 = floor(px / uScale + 0.01);',
     // coarser far off, where one pixel covers many of the park: else the ground glitters
-    'float lv = max(1.0, floor(fwidth(vW.x) * 24.0 + 0.5)); vec2 px = vec2((vW.x - vW.y) * 32.0, (vW.x + vW.y) * 16.0);'
+    'float ax_ = length(dFdx(vW)) * 32.0, ay_ = length(dFdy(vW)) * 32.0; float far_ = smoothstep(1.5, 3.5, max(ax_, ay_));'
+    + ' float lv = max(1.0, floor(fwidth(vW.x) * 24.0 + 0.5)); vec2 px = vec2((vW.x - vW.y) * 32.0, (vW.x + vW.y) * 16.0);'
     + ' vec2 s0 = floor(px / lv + 0.01) * lv;');
   // The straight edges of paving and paths are taken on a grid that lies along the tiles. On the park's grid of slanted
   // pixels they came out as the teeth of a saw when seen from close by.
   swap('vec2 iso = vec2(w.x - w.y, w.x + w.y) * 32.0;', 'vec2 iso = vec2(w.x - w.y, w.x + w.y) * 32.0;'
     + ` vec2 q_ = (floor(vW * (32.0 / lv)) + 0.5) * (lv / 32.0) - ${N / 2}.0;`
     + ` vec2 we = ${N / 2}.0 + vec2(uView.x * q_.x - uView.y * q_.y, uView.y * q_.x + uView.x * q_.y);`);
+  calmFarOff(swap);
   swap('vec2 wj = w + j * 0.10;', 'vec2 wj = we + j * 0.10;');
   swap('if (yardAt(w)) {', 'if (yardAt(we)) {');
   swap('vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);', 'vec2 f = fract(we), q4 = fract(we * 3.0); vec2 sq = floor(we * 3.0);');

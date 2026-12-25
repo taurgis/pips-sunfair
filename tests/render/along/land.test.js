@@ -38,3 +38,12 @@ test('no top of a floor could change places with the land', async () => {
   assert.ok(looked.includes('chair-swing') && looked.length > 10, `${looked}`);
   assert.deepEqual([...new Set(near)], []);
 });
+
+test('far off, the small things of the ground fade, dry and wet, and the eyes near by see them all', () => {
+  for (const name of ['land', 'landWet']) {
+    const text = ALONG_PROGRAMS[name][1];
+    // Nothing fades where one pixel of the ride covers one or two of the park.
+    assert.ok(text.includes('far_ = smoothstep(1.5, 3.5,'), name);
+    assert.ok(text.split('far_').length > 12, name);
+  }
+});
