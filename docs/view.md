@@ -29,22 +29,22 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 ## 3. What has a direction, and what becomes of it
 
-| What | In the prototype | Still to do |
+| What | In a turned view now | Not done |
 | --- | --- | --- |
-| Land, sea, beach, paths, floors, shadows, light | done | |
-| Stalls, rides, gate, benches, lamps, coaster rails, live parts and riders | done | |
-| Small frames that lie over a stall: its door while somebody is served, shut, lit, the friend's handiwork, the doors of the toilet, dripping of the shelter, fence of the Moonflower | left out in a turned view | shapes for them in the bake |
-| Friends in the booth | one pose, turned | their serving poses from more sides |
-| Visitors | walk right on all sides | wanting, sad and eating always look at the child. That is good: it is what the child has to read. To look at |
-| Giants | turned | heads on the lawn need free room for side 0 only (`makeRoom`); the elephant asleep has no shape |
-| Fireworks, rainbow, dust, glitter of the sea | screen maths of side 0 | through `painter.seen` |
-| Sound to the left and right | side 0 | the same |
-| What is left out because it is off the screen (`render/gl/live-cull.js`, made after the prototype; `live.prepare` is told where shadows fall) | not in it | its projection and the fall of shadows turn along, else parts and shadows go missing at the edges |
-| Finger on a tall thing | works | the left edge is worked out for side 0 (`park/hit.js`) |
-| Photos in the album | the picture is right | a photo leads back to its moment and should lead back to its side |
-| Diving into a ride | starts from side 0 | starts from the side that is seen |
-| The coach's hand and the first days | side 0 | the hand follows `toScreen`; no first day asks for turning |
-| Snow and themes | not looked at in a turned view | looked at, all three |
+| Land, sea, beach, paths, floors, shadows, light | turns | |
+| Stalls, rides, gate, benches, lamps, coaster rails, live parts and riders, the small frames over a stall, the Moonflower's fence | turns | what drips off a shelter is left out |
+| Friends in the booth | one pose for two quarters | their serving poses from more sides |
+| Visitors | walk right on all sides; who wants something, is sad or eats looks at the child from every side | |
+| Giants | turned | their heads on the lawn have free room kept for side 0 only (`makeRoom`) |
+| Clouds over closed areas | those that would cover the open land hang lower or are left out (`clearView`) | |
+| Fireworks, rainbow, hearts, dust, the rain clouds' drops | placed by the screen's way (`screenRight`) | |
+| Sound to the left and right | follows the view | |
+| What is left out because it is off the screen (`render/gl/live-cull.js`) | follows the view | |
+| Finger on a tall thing | follows the view | |
+| Photos in the album | the picture is as seen | going back to its moment keeps the side that is looked from now |
+| Diving into a ride | starts from the side that is seen | |
+| The coach's hand and the first days | the hand follows `toScreen`; no first day asks for turning | |
+| Snow and themes | | not looked at in a turned view |
 
 ## 4. What it costs
 

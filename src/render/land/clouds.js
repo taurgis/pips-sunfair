@@ -94,6 +94,28 @@ export function makeRoom(clouds, giants) {
   });
 }
 
+/**
+ * In a turned view other clouds hang before the open land. Those that would cover it hang lower and are smaller; one right
+ * at its edge is not drawn.
+ * @param {Cloud[]} clouds @param {(x: number, y: number) => boolean} open
+ * @param {Required<Pick<import('../../contracts.js').Painter, 'seen'|'back'>>} view
+ * @returns {Cloud[]}
+ */
+export function clearView(clouds, open, view) {
+  return clouds.flatMap((cloud) => {
+    const [x, y] = view.seen(cloud.x, cloud.y);
+    /** Is there open land this far behind the cloud, as it is seen now? */
+    const before = (far) => {
+      const [u, v] = view.back(x - far, y - far);
+      return open(u, v);
+    };
+    if (before(0.8)) return [];
+    if (before(1.7)) return [{ ...cloud, size: 2, h: LOWEST }];
+    if (before(2.6)) return [{ ...cloud, size: Math.max(1, cloud.size), h: Math.min(cloud.h, 0.4) }];
+    return [cloud];
+  });
+}
+
 /** Seconds until the last wisp has gone, and the same in calm motion. */
 export const BLOW_SECONDS = 9;
 export const CALM_SECONDS = 6;

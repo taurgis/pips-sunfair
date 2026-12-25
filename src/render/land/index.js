@@ -7,7 +7,7 @@ import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { standingWild } from '../../core/park/wild.js';
 import { TILES } from '../../shared/iso.js';
 import { createBlow } from './blow.js';
-import { SHAPES, SIZES, cloudsOf, makeRoom } from './clouds.js';
+import { SHAPES, SIZES, clearView, cloudsOf, makeRoom } from './clouds.js';
 import { changesOf, fillGround, goalsAt, pathsAt, wearOf, yardsAt } from './ground.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
 import { lampGlow, lampPaint, lampStep, lightAt } from '../sky/index.js';
@@ -36,6 +36,8 @@ export function createLand(painter) {
   /** `lampStep` of the lamps as they were placed. */
   let lit = 0;
   let ready = false;
+  /** The side that the clouds were hung for. */
+  let side = 0;
   const blocks = createBlocks();
   const ground = new Uint8Array(TILES);
   const rows = new Uint8Array(TILES);
@@ -155,7 +157,13 @@ export function createLand(painter) {
       const much = lampGlow(x, y, t);
       if (much > 0) glow.push(x + 0.18, 0.4, y + 0.18, 2.5, much);
     }
-    for (const cloud of clouds) {
+    const free = (x, y) => {
+      if (x < 0 || y < 0 || x >= 64 || y >= 64) return false;
+      const tile = Math.floor(y) * 64 + Math.floor(x);
+      return world.ground[tile] > 0 && open(tile);
+    };
+    const { seen, back } = painter;
+    for (const cloud of side && seen && back ? clearView(clouds, free, { seen, back }) : clouds) {
       if (areaOpen(cloud.area) || blowing(cloud.area)) continue;
       blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8, CLOUD);
     }
@@ -248,6 +256,11 @@ export function createLand(painter) {
         if (level !== dusk) sendCloud(painter, (dusk = level));
       }
       let dirty = 0;
+      if ((painter.side ?? 0) !== side) {
+        side = painter.side ?? 0;
+        standing(t);
+        dirty = ALL;
+      }
       if (pending) {
         pending = false;
         standing(t);

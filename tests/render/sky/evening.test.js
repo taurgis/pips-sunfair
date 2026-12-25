@@ -129,3 +129,12 @@ test('the rainbow comes softly after the shower, stays clear of the arc and goes
     }
   }
 });
+
+test('a turned view: what is placed as it is seen on the screen goes the screen\'s way, not the park\'s', () => {
+  const specks = createSpecks();
+  // Turned once: the park's x is the screen's y.
+  specks.facing({ back: (x, y) => [y, -x] });
+  assert.deepEqual(specks.right, [-1, -1]);
+  specks.at(10, 0, 10, 64, 0, 1, [1, 1, 1], 1);
+  assert.deepEqual([...specks.with()].slice(0, 3), [9, 0, 9]);
+});

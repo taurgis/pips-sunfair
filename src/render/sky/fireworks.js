@@ -67,7 +67,7 @@ export function burstAt(k, width, height, under = UNDER, buttons = BUTTONS) {
 }
 
 /** The burst that is being drawn: its place in the park and the size of one square on the screen. */
-const place = { x: 0, y: 0, height: 0, unit: 1, zoom: 1, dot: 8 };
+const place = { x: 0, y: 0, height: 0, unit: 1, zoom: 1, dot: 8, right: /** @type {[number, number]} */ ([1, -1]) };
 /** The feast of the frame that is being drawn, if there is one. */
 let feast = /** @type {Feast|undefined} */ (undefined);
 
@@ -88,8 +88,8 @@ function shapeOf(k) {
 
 function centre(seen, at) {
   const across = (at.x - seen.width / 2) / (TILE_W * seen.zoom);
-  place.x = seen.x + across;
-  place.y = seen.y - across;
+  place.x = seen.x + across * place.right[0];
+  place.y = seen.y + across * place.right[1];
   place.height = seen.height / 2 - at.y;
   place.unit = 1 / (TILE_W * seen.zoom);
   place.zoom = seen.zoom;
@@ -99,13 +99,15 @@ function centre(seen, at) {
 /** One square with its middle (across, up) pixels from the burst, `size` pixels wide. */
 function dot(specks, across, up, size, colour, much) {
   const a = (across - size / 2) * place.unit;
-  specks.add(place.x + a, (place.height + up + size / 2) / (HEIGHT_PX * place.zoom), place.y - a, size / place.zoom, colour, much);
+  const [rx, ry] = place.right;
+  specks.add(place.x + a * rx, (place.height + up + size / 2) / (HEIGHT_PX * place.zoom), place.y + a * ry, size / place.zoom, colour, much);
 }
 
 /** A round soft light `wide` pixels wide and half as high, around (across, up): a negative size (render/gl/). */
 function halo(specks, across, up, wide, colour, much) {
   const a = across * place.unit;
-  specks.add(place.x + a, (place.height + up) / (HEIGHT_PX * place.zoom), place.y - a, -wide / place.zoom, colour, much);
+  const [rx, ry] = place.right;
+  specks.add(place.x + a * rx, (place.height + up) / (HEIGHT_PX * place.zoom), place.y + a * ry, -wide / place.zoom, colour, much);
 }
 
 /** Small white twinkles round a spark that is going out, two or three times a second. */
@@ -198,6 +200,7 @@ function still(specks, k, u, size) {
  * @param {Specks} specks @param {number} t @param {Seen} seen @param {boolean} calm @param {Feast} [dressed]
  */
 export function fireworks(specks, t, seen, calm, dressed) {
+  place.right = specks.right;
   if (t < FIRST || t > LAST_TICK) return;
   feast = dressed;
   lights(specks, t, seen);

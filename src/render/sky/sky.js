@@ -104,6 +104,7 @@ export function createSky(painter) {
       if (next && next !== plan) take(next);
       tick = t;
       specks.clear();
+      specks.facing(painter);
       weatherAt(shower, t, weather);
       Object.assign(walkers.now, { shower, t, wet: weather.wet, seconds, calm });
       walkers.begin();

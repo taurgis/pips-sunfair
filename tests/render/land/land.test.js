@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPark } from '../../../src/core/park/index.js';
-import { BLOW_SECONDS, CALM_SECONDS, cloudsOf, makeRoom } from '../../../src/render/land/clouds.js';
+import { BLOW_SECONDS, CALM_SECONDS, cloudsOf, clearView, makeRoom } from '../../../src/render/land/clouds.js';
 import { PATH, YARD } from '../../../src/render/land/ground.js';
 import { createLand } from '../../../src/render/land/index.js';
 import { giantPlace } from '../../../src/render/land/scenery.js';
@@ -164,4 +164,16 @@ test('the clouds before the face of the sleeping elephant hang low', () => {
   assert.ok(before.filter(near).some((cloud) => cloud.h > 0.8));
   assert.ok(after.filter(near).every((cloud) => cloud.x + cloud.y > x + y + 5 || cloud.h < 0.8));
   assert.ok(before.length - after.length < 12, 'the sky stays full');
+});
+
+test('in a turned view a cloud before the open land is not drawn or hangs low, and one far from it hangs as it did', () => {
+  // Turned twice: what lies behind on the screen lies towards +x +y in the park. Open land: beyond 20.
+  const view = { seen: (x, y) => [64 - x, 64 - y], back: (u, v) => /** @type {[number, number]} */ ([64 - u, 64 - v]) };
+  const open = (x, y) => x >= 20 && y >= 20;
+  const cloud = (x) => ({ area: /** @type {const} */ ('snow'), x, y: x, h: 1.2, size: 0, shape: 0, seed: 0 });
+  const [low, lower, far, ...more] = clearView([cloud(19.4), cloud(18.6), cloud(17.8), cloud(10)], open, view);
+  assert.equal(more.length, 0, 'the one right at the edge is left out');
+  assert.deepEqual([low.size, low.h], [2, 0.15]);
+  assert.deepEqual([lower.size, lower.h], [1, 0.4]);
+  assert.deepEqual(far, cloud(10));
 });

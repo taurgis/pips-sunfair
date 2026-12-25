@@ -5,6 +5,7 @@
 import { lotOf } from '../../core/park/stays.js';
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { HEIGHT_PX } from '../../shared/iso.js';
+import { screenRight } from '../sky/specks.js';
 
 /** Numbers of one speck in `painter.frame`'s sparks. */
 const SPECK = 8;
@@ -42,6 +43,7 @@ export function createDust() {
   let busy = false;
   const data = new Float32Array(MOST * SPECK);
   let count = 0;
+  let right = screenRight();
 
   function speck(x, height, y, size, colour, much) {
     if (count >= MOST) return;
@@ -76,7 +78,7 @@ export function createDust() {
     let n = 0;
     walk((x, y) => {
       const spark = !calm && (((n++ - first) % GAP) + GAP) % GAP < SPARK;
-      speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, spark ? CORE * 1.7 : CORE, spark ? WHITE : gold, 1);
+      speck(x + (IN * right[0]) / 64, 0.1 - IN / HEIGHT_PX, y + (IN * right[1]) / 64, spark ? CORE * 1.7 : CORE, spark ? WHITE : gold, 1);
     });
   }
 
@@ -97,6 +99,10 @@ export function createDust() {
       }
       for (const [id, lot] of lots) if (!next.has(id)) puffs.push({ ...lot, born: seconds });
       lots = next;
+    },
+    /** How the view lies now. @param {Parameters<typeof screenRight>[0]} painter */
+    facing(painter) {
+      right = screenRight(painter);
     },
     /** @param {[number, number][]|null} points @param {boolean} [working] the finger let go: it glows until done */
     line(points, working = false) {
@@ -137,7 +143,7 @@ export function createDust() {
         // All edges first, so that no edge lies over the white middle of the speck before.
         walk((x, y) => speck(x, 0.1, y, EDGE, INK, 1));
         if (busy) glowing(seconds, calm);
-        else walk((x, y) => speck(x + IN / 64, 0.1 - IN / HEIGHT_PX, y - IN / 64, CORE, WHITE, 1));
+        else walk((x, y) => speck(x + (IN * right[0]) / 64, 0.1 - IN / HEIGHT_PX, y + (IN * right[1]) / 64, CORE, WHITE, 1));
       }
       return data.subarray(0, count * SPECK);
     },

@@ -29,6 +29,7 @@ export function rainbow(specks, much, seen) {
   const radius = Math.min(seen.width, seen.height) * 0.42;
   const band = radius * 0.028;
   const down = UNDER + radius - seen.height / 2;
+  const [rx, ry] = specks.right;
   for (let n = 0; n < BANDS.length; n++) {
     const r = radius - n * band;
     for (let i = 0; i <= STEPS; i++) {
@@ -36,7 +37,7 @@ export function rainbow(specks, much, seen) {
       // Pixels from the middle of the screen, then the place in the park that is drawn there.
       const across = (Math.cos(a) * r) / (TILE_W * seen.zoom);
       const up = (Math.sin(a) * r - down) / (HEIGHT_PX * seen.zoom);
-      specks.add(seen.x + across, up, seen.y - across, (band * 1.6) / seen.zoom, BANDS[n], much * 0.34);
+      specks.add(seen.x + across * rx, up, seen.y + across * ry, (band * 1.6) / seen.zoom, BANDS[n], much * 0.34);
     }
   }
 }

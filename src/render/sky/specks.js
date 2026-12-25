@@ -6,9 +6,23 @@ import { HEIGHT_PX } from '../../shared/iso.js';
 
 const SPECK = 8;
 
+/**
+ * The way to the right on the screen as it lies in the park, in pixels at 64 to a tile along x and y: (1, -1) as the park
+ * is baked, another way in a turned view.
+ * @param {Partial<Pick<import('../../contracts.js').Painter, 'back'>>} [painter]
+ * @returns {[number, number]}
+ */
+export function screenRight(painter) {
+  if (!painter?.back) return [1, -1];
+  const [x0, y0] = painter.back(0, 0);
+  const [x1, y1] = painter.back(1, -1);
+  return [x1 - x0, y1 - y0];
+}
+
 export function createSpecks(most = 6000) {
   const data = new Float32Array(most * SPECK);
   let count = 0;
+  let right = screenRight();
 
   /** @param {number} x @param {number} height @param {number} y @param {number} size @param {number[]} c @param {number} much */
   function add(x, height, y, size, c, much) {
@@ -26,9 +40,16 @@ export function createSpecks(most = 6000) {
 
   return {
     add,
+    /** How the view lies now, for what is placed as it is seen on the screen; once a frame. */
+    facing(painter) {
+      right = screenRight(painter);
+    },
+    get right() {
+      return right;
+    },
     /** A square `across` pixels to the right and `up` pixels above a place, as seen on the screen. */
     at(x, height, y, across, up, size, c, much) {
-      add(x + across / 64, height + up / HEIGHT_PX, y - across / 64, size, c, much);
+      add(x + (across * right[0]) / 64, height + up / HEIGHT_PX, y + (across * right[1]) / 64, size, c, much);
     },
     clear() {
       count = 0;

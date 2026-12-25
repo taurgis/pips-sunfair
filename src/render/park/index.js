@@ -304,6 +304,7 @@ export function createParkView(painter, { sound } = {}) {
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
       const own = land.extra();
+      dust.facing(painter);
       more.sparks = dust.specks(seconds, calm, secrets.sparks(own.sparks));
       more.glows = both(own.glows, track.glows(trains.glows(rides.glows()), t));
       const air = sky.extra(more);
