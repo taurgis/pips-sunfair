@@ -1,7 +1,9 @@
 /**
  * @file Fingers on the park. One finger pushes the view, or puts down or draws what is chosen; two zoom and push.
  * A finger held still is a long press. Every finger that lands or leaves at a wrong moment is let go quietly:
- * nothing is ever put down by a second finger, a resting hand or a finger that slid off the park.
+ * nothing is ever put down by a second finger that came at once, a resting hand or a finger that slid off the park.
+ * A thumb that has lain still for a while does not count: another finger taps as if it were alone, and as soon as either
+ * of the two moves they are two fingers, to zoom and turn with.
  *
  * In `place` mode `onHover` says what should light up and `onPlace` is always given the point of the last
  * `onHover`, never where the finger happened to leave the glass. `dragged`: the finger moved.
@@ -23,6 +25,8 @@ const HOLD_MS = 550;
 const STEADY = 8;
 /** A line gets a new point when the finger is this far from the last one. */
 const LINE_STEP = 4;
+/** A finger that has not moved for so long is resting, in ms. */
+const REST_MS = 500;
 
 /**
  * Two fingers turn the view only after a twist of so much, in radians; after a clear pinch of more. As in Pocket Forts, but
@@ -68,7 +72,8 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   /** @type {'look'|'place'|'draw'} */
   let mode = 'look';
   let enabled = true;
-  /** The fingers that count: never more than two. @type {Map<number, { x: number, y: number }>} */
+  /** The fingers that count: never more than two. `rx`, `ry`, `since`: where it has been still, and from when. */
+  /** @type {Map<number, { x: number, y: number, rx: number, ry: number, since: number }>} */
   const fingers = new Map();
   /** @type {any} null, one finger, two, or `rest`: waiting until the glass is empty. */
   let gesture = null;
@@ -150,9 +155,38 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     } catch {
       // A pointer that is gone already cannot be captured.
     }
-    fingers.set(event.pointerId, spot(event));
-    if (fingers.size === 1) begin(event, spot(event));
+    const { x, y } = spot(event);
+    const other = [...fingers.keys()][0];
+    fingers.set(event.pointerId, { x, y, rx: x, ry: y, since: clock.now() });
+    if (other === undefined) begin(event, { x, y });
+    else if (rests(other)) beside(event, { x, y }, other);
     else beginTwo();
+  }
+
+  /** Whether this finger only lies there: still for a while, and it neither draws a line nor carries anything. */
+  function rests(id) {
+    if (clock.now() - fingers.get(id).since < REST_MS) return false;
+    if (gesture?.type === 'rest') return true;
+    return gesture?.type === 'one' && !(mode !== 'look' && (gesture.moved || gesture.held));
+  }
+
+  /** A finger beside a resting one is as good as alone, until one of the two moves. */
+  function beside(event, at, resting) {
+    if (gesture.type === 'one') {
+      endOne();
+      callbacks.onCancel();
+    }
+    begin(event, at);
+    const { x, y } = fingers.get(resting);
+    gesture.aside = { id: resting, x, y };
+  }
+
+  /** Whether the two of them turn out to be two fingers after all, to zoom and turn with. */
+  function together() {
+    const { aside, x0, y0, held } = gesture;
+    if (!aside || held) return false;
+    const resting = fingers.get(aside.id), own = fingers.get(gesture.id);
+    return distance(resting.x, resting.y, aside.x, aside.y) >= SLOP || distance(own.x, own.y, x0, y0) >= SLOP;
   }
 
   /** Turns the view once the twist is clearly meant; from there on, not from where the fingers landed, so nothing jumps. */
@@ -230,8 +264,11 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       return;
     }
     Object.assign(finger, spot(event));
+    if (distance(finger.x, finger.y, finger.rx, finger.ry) >= SLOP) Object.assign(finger, { rx: finger.x, ry: finger.y, since: clock.now() });
     if (gesture?.type === 'two') moveTwo();
-    else if (gesture?.type === 'one' && gesture.id === event.pointerId) moveOne(finger);
+    else if (gesture?.type !== 'one') return;
+    else if (together()) beginTwo();
+    else if (gesture.id === event.pointerId) moveOne(finger);
   }
 
   /** One of two fingers left: the other does nothing more. */
@@ -240,8 +277,22 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     gesture = fingers.size ? { type: 'rest' } : null;
   }
 
+  /** The resting finger left from beside the one that does something: that one goes on alone. */
+  function leftAside(id) {
+    if (gesture?.type !== 'one' || gesture.aside?.id !== id) return false;
+    gesture.aside = null;
+    return true;
+  }
+
+  /** A drawn line that ends on a button or off the park ends where it last was on the park. */
+  function onTheGrass(line) {
+    let n = line.length;
+    while (n && !over(line[n - 1][0], line[n - 1][1])) n--;
+    return line.slice(0, n);
+  }
+
   function up(event) {
-    if (!fingers.delete(event.pointerId)) return;
+    if (!fingers.delete(event.pointerId) || leftAside(event.pointerId)) return;
     if (gesture?.type !== 'one' || gesture.id !== event.pointerId) {
       rest();
       return;
@@ -250,21 +301,25 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     // And the other way round: a release that is heard before the timer of a finger that stayed long enough.
     if (g.timer && !g.held && event.timeStamp - g.at >= HOLD_MS) hold();
     endOne();
-    gesture = null;
-    // Slid off the park, onto the strip or past the edge: a finger that changed its mind.
-    if (mode !== 'look' && !over(event.clientX, event.clientY)) callbacks.onCancel();
+    // A resting finger may still lie there.
+    gesture = fingers.size ? { type: 'rest' } : null;
+    // Slid off the park, onto the strip or past the edge: a finger that changed its mind. A long line is not thrown away
+    // for that: a child lets go wherever the round is done.
+    const off = mode !== 'look' && !over(event.clientX, event.clientY);
+    const line = mode === 'draw' && g.moved ? onTheGrass(g.line) : null;
+    if (line?.length > 1) callbacks.onLine(line, true);
+    else if (off) callbacks.onCancel();
     else if (mode === 'place') {
       if (!g.held || g.moved) callbacks.onPlace(g.sx, g.sy, g.moved);
-    } else if (mode === 'draw' && g.moved) callbacks.onLine(g.line, true);
-    else if (!g.moved && !g.held) callbacks.onTap(g.x0, g.y0);
+    } else if (!g.moved && !g.held) callbacks.onTap(g.x0, g.y0);
     else if (mode === 'look' && g.moved) glide.start(g.trail);
   }
 
   function cancel(event) {
-    if (!fingers.delete(event.pointerId)) return;
+    if (!fingers.delete(event.pointerId) || leftAside(event.pointerId)) return;
     if (gesture?.type === 'one' && gesture.id === event.pointerId) {
       endOne();
-      gesture = null;
+      gesture = fingers.size ? { type: 'rest' } : null;
       callbacks.onCancel();
     } else rest();
   }

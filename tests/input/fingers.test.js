@@ -127,6 +127,77 @@ test('a second finger or a resting hand never puts anything down, and a third is
   assert.deepEqual(of('onPlace'), []);
 });
 
+test('a thumb that has lain still does not count: another finger puts down and taps, time after time', () => {
+  const placing = setup({ mode: 'place' });
+  const thumb = placing.glass.finger(1).down(40, 500);
+  placing.glass.wait(700);
+  placing.glass.finger(2).down(200, 200).up();
+  placing.glass.finger(2).down(250, 220).up(253, 222);
+  assert.deepEqual(placing.of('onPlace'), [[200, 200, false], [250, 220, false]]);
+  thumb.up();
+  assert.equal(placing.of('onPlace').length, 2, 'the thumb puts nothing down when it leaves');
+  assert.equal(placing.of('onZoom').length, 0);
+
+  const looking = setup();
+  looking.glass.finger(1).down(40, 500);
+  looking.glass.wait(700);
+  looking.glass.finger(2).down(200, 200).up();
+  assert.deepEqual(looking.of('onTap'), [[200, 200]]);
+
+  const lifted = setup({ mode: 'place' });
+  const first = lifted.glass.finger(1).down(40, 500);
+  lifted.glass.wait(700);
+  const tapping = lifted.glass.finger(2).down(200, 200);
+  first.up();
+  tapping.up();
+  assert.deepEqual(lifted.of('onPlace'), [[200, 200, false]], 'the thumb left first');
+});
+
+test('beside a resting finger a second one still zooms, and so does the thumb that starts to move', () => {
+  for (const mode of ['look', 'place', 'draw']) {
+    const { glass, of } = setup({ mode });
+    const one = glass.finger(1).down(100, 300);
+    glass.wait(700);
+    const two = glass.finger(2).down(200, 300);
+    two.move(230, 300).move(260, 300).move(300, 300);
+    const zoom = of('onZoom').reduce((all, [factor]) => all * factor, 1);
+    assert.ok(zoom > 1.4, `${mode} ${zoom}`);
+    one.up();
+    two.up();
+    assert.deepEqual([of('onTap'), of('onPlace'), of('onLine').filter(([, done]) => done)], [[], [], []], mode);
+  }
+  const pinch = setup();
+  const thumb = pinch.glass.finger(1).down(100, 300);
+  pinch.glass.wait(700);
+  pinch.glass.finger(2).down(200, 300);
+  thumb.move(70, 300).move(40, 300).move(10, 300);
+  assert.ok(pinch.of('onZoom').length > 0);
+  assert.deepEqual(pinch.of('onTap'), []);
+});
+
+test('a finger that draws or carries is not resting, however still it is', () => {
+  const drawing = setup({ mode: 'draw' });
+  const pen = drawing.glass.finger(1).down(100, 100).move(150, 100);
+  drawing.glass.wait(700);
+  const hand = drawing.glass.finger(2).down(300, 600);
+  hand.up();
+  pen.up();
+  assert.deepEqual(drawing.of('onTap'), []);
+  assert.deepEqual(drawing.of('onLine').filter(([, done]) => done), [], 'the two of them were a pinch, as before');
+});
+
+test('a drawn line that ends on a button or off the park ends where it last was on the park', () => {
+  const { glass, of } = setup({ mode: 'draw', over: (x, y) => y < 500 });
+  glass.finger(1).down(100, 100).move(100, 300).move(100, 480).move(100, 540).move(100, 600).up();
+  assert.deepEqual(of('onLine').at(-1), [[[100, 100], [100, 300], [100, 480]], true]);
+  assert.deepEqual(of('onCancel'), []);
+
+  const short = setup({ mode: 'draw', over: (x, y) => y < 500 });
+  short.glass.finger(1).down(100, 499).move(100, 560).up();
+  assert.deepEqual(short.of('onLine').filter(([, done]) => done), [], 'nothing of it was on the park but its start');
+  assert.equal(short.of('onCancel').length, 1);
+});
+
 test('the lit place holds still while a finger trembles, and letting go is given that place', () => {
   const { glass, of } = setup({ mode: 'place' });
   glass.finger(1).down(100, 100).move(104, 104).move(96, 97).move(105, 101).up(106, 106);
