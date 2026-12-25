@@ -82,9 +82,13 @@ export function createLessons(desk, know) {
     return { id: 'follow', say: 'follow', hand: gestures.visitor() };
   }
 
+  /** The day on which the train was taught, while the park stays open. */
+  let trainDay = null;
+
   /** @returns {Lesson|null} from the eighth day: a round for the little train */
   function train() {
     if (!trainsCome(desk.park.state) || learnt('train')) return null;
+    trainDay = desk.park.state.day;
     const lesson = { id: 'train', say: 'train' };
     if (know.tab() !== 'track') return { ...lesson, phase: 'tab', hand: { key: 'tab-track' } };
     if (know.rail() !== 'train') return { ...lesson, phase: 'item', hand: { key: 'item-train' } };
@@ -119,7 +123,9 @@ export function createLessons(desk, know) {
       return { id: 'track', say: 'track', phase: drawing ? 'draw' : 'tab', hand: drawing ? gestures.track() : { key: 'tab-track' } };
     }
     const there = desk.park.state.rides.some((other) => other.track && other.opens <= desk.t);
-    return there && !learnt('along') ? { id: 'along', say: 'along', hand: { key: 'along' } } : null;
+    // Not on the day of the train: right after its toot, "coming along?" would sound like the train, and it is not.
+    const free = there && !learnt('along') && desk.park.state.day !== trainDay;
+    return free ? { id: 'along', say: 'along', hand: { key: 'along' } } : null;
   }
 
   /** @returns {Lesson|null} the first warm and the first rainy day: a tree, a parasol */

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createLessons } from '../../src/app/coach-lessons.js';
 import { createPark, newState, packPark, readPark, trainsCome } from '../../src/core/park/index.js';
 import { weeks } from '../../tools/days/weeks.mjs';
 
@@ -49,4 +50,21 @@ test('a park saved before there were trains has the train at once when it is old
   assert.ok(trainsCome(state));
   const { answer } = firstTrain(state);
   assert.notEqual(answer.ok === false && answer.why, 'clouds');
+});
+
+test('on the day of the train the hand does not go on to the ride along on the coaster', () => {
+  const learnt = new Set(['track']);
+  const state = { ...newState('home'), day: 8, known: ['coaster'], rides: [{ kind: 'coaster', track: {}, opens: 0 }] };
+  const desk = { park: { state }, t: 100 };
+  const know = {
+    learnt: (name) => learnt.has(name), tab: () => null, rail: () => 'coaster', tapped: () => false,
+    root: () => null, gestures: {}, first: {},
+  };
+  const lessons = createLessons(/** @type {any} */ (desk), /** @type {any} */ (know));
+  assert.ok(trainsCome(state));
+  assert.equal(lessons.now(8)?.id, 'train');
+  learnt.add('train');
+  assert.equal(lessons.now(8), null);
+  state.day = 9;
+  assert.equal(lessons.now(9)?.id, 'along');
 });
