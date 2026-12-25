@@ -1,0 +1,9 @@
+/* Stepping back (stepback.js): all but the tray while a finger is busy on the park, the top buttons while none is. */
+.play :is(.play-home, .play-run, .play-arc, .play-arc-touch, .play-side, .play-sack, .play-pip, .play-say, .play-undo, .play-build, .play-held,
+  .play-drop, .play-guest, .play-evening, .play-balloons, .ride-here) { transition: opacity 0.2s; }
+.play.play--away :is(.play-home, .play-run, .play-arc, .play-side, .play-sack, .play-pip, .play-say, .play-undo, .play-build, .play-held,
+  .play-drop, .play-guest, .play-evening, .play-balloons, .ride-here) { opacity: 0.25; }
+.play.play--away :is(.play-home, .play-run, .play-arc, .play-arc-touch, .play-side, .play-sack, .play-pip, .play-say, .play-undo, .play-build,
+  .play-held, .play-drop, .play-guest, .play-evening, .play-balloons, .ride-here),
+.play.play--away :is(.play-arc, .play-side, .play-say, .play-guest, .play-evening, .play-balloons, .ride-here) * { pointer-events: none; }
+.play.play--idle :is(.play-home, .play-side) { opacity: 0.5; }

@@ -27,6 +27,7 @@ import messages from './messages.js';
 import { createPack } from './pack.js';
 import { picture } from './pictures/index.js';
 import { createSay } from './say.js';
+import { createStepBack } from './stepback.js';
 
 registerMessages('play', messages);
 
@@ -64,6 +65,7 @@ export function createPlayUi(parent, callbacks) {
 
   /** Where no button is (free.js): told after anything that moves one. */
   const free = freeOf(root);
+  const stepBack = createStepBack(root);
   const balloons = createBalloons(callbacks, () => free);
   /** Whether the screen was measured once, on the page. */
   let settled = false;
@@ -210,6 +212,7 @@ export function createPlayUi(parent, callbacks) {
       clearTimeout(cooling);
       window.removeEventListener?.('resize', resized);
       pack.dispose();
+      stepBack.dispose();
       say.dispose();
       unheard();
       root.remove();

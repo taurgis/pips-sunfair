@@ -54,8 +54,7 @@ export function createPack(callbacks, moved) {
   });
   const turned = plain('turned', 'round', 'play-small play-turned', picture('round'), () => callbacks.onSide?.());
   turned.hidden = true;
-  const along = plain('along', 'along', 'play-small', picture('along'), () => callbacks.onAlong());
-  const side = el('div', { class: 'play-side' }, [pack, photo, turned, along]);
+  const side = el('div', { class: 'play-side' }, [pack, photo, turned]);
   const needles = [round, turned].map((node) => /** @type {SVGElement|null} */ (node.querySelector?.('[data-needle]') ?? null));
 
   /** A tap beside the open backpack closes it, and still does what it does. */
@@ -110,7 +109,6 @@ export function createPack(callbacks, moved) {
       photo.hidden = !shown.includes('photo');
       album.hidden = !shown.includes('album');
       round.hidden = !shown.includes('round');
-      along.hidden = !shown.includes('along');
     },
     /** @param {number} view which side of the park is in front, 0 as it began @param {number} quarters */
     turned(view, quarters) {

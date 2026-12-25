@@ -12,6 +12,7 @@ import { createPlayUi } from '../ui/play/index.js';
 import { createFingers } from '../input/index.js';
 import { createPhotos } from './album.js';
 import { createAlongRide } from './along.js';
+import { createRideHere } from './ride-here.js';
 import { createAround } from './around.js';
 import { createBuilding } from './building.js';
 import { createCamera } from './camera.js';
@@ -43,7 +44,7 @@ import { createVisit } from './visit.js';
  *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
  *   state(): ReturnType<typeof import('./state.js').createState>,
  *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
- *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void,
+ *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
  *   read(line: import('../contracts.js').Line): void,
  *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
  * }} Desk
@@ -115,6 +116,8 @@ export function createGame({
   });
   const follow = createFollow(desk);
   const along = createAlongRide(desk, { onLayer });
+  desk.ride = (one) => { follow.follow(null); along.start(one); };
+  const rideHere = createRideHere(desk, { quiet: () => along.riding || Boolean(desk.building.chosen || dressing.open), ridden: () => coach.learnt('along') });
   const past = createPast(desk, { dayMaker, follow, dressing });
   const photos = createPhotos(desk, { follow, past });
   const guests = createGuests(desk, follow, photos);
@@ -184,10 +187,7 @@ export function createGame({
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
     onSide: () => round.by(1),
-    onAlong: () => {
-      follow.follow(null);
-      along.start();
-    },
+    onAlong: () => desk.ride(),
     onAlbum: () => photos.open(),
     onRead: (line) => onReadAsked(t(line.key, line.vars)),
     onHome,
@@ -223,7 +223,7 @@ export function createGame({
     onKey: (name) => round.key(name) || desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);
-      camera.pan(dx, dy);
+      return camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
     onTwist: (angle, sx, sy, seen) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2, seen),
@@ -368,6 +368,7 @@ export function createGame({
       coach.step(dt);
       drawSun();
       balloons.draw();
+      rideHere.draw();
       mark.step(evening.showing || Boolean(desk.building.chosen) || follow.who !== null);
       air.sound();
       around.update(camera.value, desk.t);

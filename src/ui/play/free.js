@@ -116,14 +116,14 @@ function measuring(root) {
     /** Where the buttons are now. */
     taken: buttons,
     /** And, measured now, the buttons beside what is chosen (input/marks.js): balloons keep clear of those too. */
-    over: () => [...buttons(), ...boxesOf(root, ['.mark-tools'])],
+    over: () => [...buttons(), ...boxesOf(root, ['.mark-tools', '.ride-here'])],
     bounds,
     /** The largest part of the park that no button covers. */
     box: () => largestFree(wholeScreen(), buttons()),
     /** `clearSpot` among the buttons. @param {[number, number]} want @param {Reach} reach */
     spot: (want, reach) => clearSpot(want, reach, bounds(), buttons()),
     /** The buttons and, measured now, the balloons with their numbers: what a thought keeps clear of. */
-    crowded: () => [...buttons(), ...boxesOf(root, ['.play-balloon'])
+    crowded: () => [...buttons(), ...boxesOf(root, ['.mark-tools', '.ride-here']), ...boxesOf(root, ['.play-balloon'])
       .map(({ left, right, top, bottom }) => ({ left, right: right + BADGE, top: top - BADGE, bottom }))],
   };
 }

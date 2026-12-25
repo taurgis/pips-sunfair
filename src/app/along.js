@@ -142,9 +142,10 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
   /** Right after the next picture of the park, which the canvas still holds then. */
   const parkDrawn = (session) => new Promise((done) => { session.drawn = () => done(undefined); });
 
-  async function start() {
+  /** @param {import('./along-where.js').Aboard} [one] which; else the nearest to the middle of the screen */
+  async function start(one) {
     if (now) return;
-    const found = nearest(aboard(desk), desk.camera.value);
+    const found = one ?? nearest(aboard(desk), desk.camera.value);
     if (!found) return;
     desk.sun.run(false);
     const session = {

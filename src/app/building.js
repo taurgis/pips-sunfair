@@ -339,6 +339,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     },
     hold,
     grab: pick.grab,
+    get train() { return lines.trains.openId; },
     carry: pick.carry,
     hover(sx, sy, dragged = false) {
       keyboard.hide();

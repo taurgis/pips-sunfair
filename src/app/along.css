@@ -77,3 +77,10 @@
 .along-flow--gone {
   opacity: 0;
 }
+
+/* On a ride in the park: ride along in it (ride-here.js). */
+.play .ride-here {
+  position: absolute; top: 0; left: 0; width: 56px; height: 56px; min-width: 56px; padding: 0; border-radius: 50%; background: var(--sun);
+}
+.play .ride-here .play-picture { width: 40px; height: 40px; }
+.play.play--card .ride-here, .play.play--evening .ride-here { display: none; }

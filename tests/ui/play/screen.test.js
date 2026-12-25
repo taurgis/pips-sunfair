@@ -13,19 +13,19 @@ function screen() {
 
 test('the buttons that come later are not there at the start', () => {
   const { ui, key } = screen();
-  assert.deepEqual(['help', 'undo', 'photo', 'album', 'along'].map((name) => key(name).hidden), [false, true, true, true, true]);
+  assert.deepEqual(['help', 'undo', 'photo', 'album'].map((name) => key(name).hidden), [false, true, true, true]);
   ui.buttons(['help', 'undo', 'photo']);
   assert.deepEqual(['undo', 'photo', 'album'].map((name) => key(name).hidden), [false, false, true]);
 });
 
 test('every button has words for a screen reader', () => {
   const { ui } = screen();
-  ui.buttons(['help', 'undo', 'photo', 'album', 'along']);
+  ui.buttons(['help', 'undo', 'photo', 'album']);
   ui.strip('rides', [{ kind: 'carousel', name: 'Draaimolen', picture: '', ready: true, left: 3 }], null);
   ui.evening({ happy: 1, visitors: 2, hearts: 3, next: null, opens: null, letters: ['plain'] });
   const seen = (node) => !node || (!node.hidden && seen(node.parent));
   const buttons = under(ui.root).filter((one) => one.tagName === 'BUTTON' && seen(one));
-  assert.ok(buttons.length > 12);
+  assert.ok(buttons.length > 11);
   for (const button of buttons) {
     const words = button.getAttribute('aria-label') ?? under(button).map((one) => one.textContent).join('');
     assert.ok(words.length > 1, `words for ${button.getAttribute('data-key')}`);

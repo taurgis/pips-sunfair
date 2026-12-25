@@ -1,6 +1,6 @@
 # More room for the park: the play screen
 
-Design of 25 December 2026. It is built in steps (section 11). **Built so far:** steps 1 to 4: the free part of the park is measured (`src/ui/play/free.js`), the slim sun, Build with its tray and the hand (`src/ui/play/dock.js`), the backpack (`src/ui/play/pack.js`), Pip's words as his balloon, the plate and the two cards. Riding along still stands under the camera. The rest of this text is what comes.
+Design of 25 December 2026. It is built in steps (section 11). **Built:** steps 1 to 5: the free part of the park is measured (`src/ui/play/free.js`), the slim sun, Build with its tray and the hand (`src/ui/play/dock.js`), the backpack (`src/ui/play/pack.js`), Pip's words as his balloon, the plate, the two cards, riding along on the ride, stepping back (`stepback.js`) and the park that slides under a finger at the edge (`src/input/edge.js`).
 
 ## 1. What was wrong
 
@@ -41,7 +41,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
 
-**Riding along** leaves the side column. It is a button on the coaster or train itself: a round one above the station when it is new, and a fourth one beside Turn, Move and Take away. It stays on the card of a visitor.
+**Riding along** is a button on the ride itself (`src/app/ride-here.js`): a round one above the station until the child has ridden once, and above the little train that was tapped. A chosen coaster, Moonflower or Sun Clock has it beside Turn, Move and Take away. It stays on the card of a visitor.
 
 **Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it. Nothing important is said only in words, so nothing is lost.
 
@@ -84,7 +84,7 @@ Words in the tray at least 16 px on a tablet and 14 on a phone; when a language 
 
 ## 7. Pushing with something in the hand
 
-**Keep the choice in design.md:** one finger carries what is in the hand. It lights the place before it is taken, and that is why a finger never has to aim. What goes wrong is that a child cannot reach the rest of the park. Two things mend that: the tray is gone while something is in the hand, so far more of the park is in sight; and **when the finger comes within 48 px of the edge, the park slides along,** slowly at first. The same while drawing a path, coaster or train. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
+**Keep the choice in design.md:** one finger carries what is in the hand. It lights the place before it is taken, and that is why a finger never has to aim. What goes wrong is that a child cannot reach the rest of the park. Two things mend that: the tray is gone while something is in the hand, so far more of the park is in sight; and **when the finger comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. The same while drawing a path, coaster or train. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
 
 ## 8. Small ones
 - A fade at the bottom of the settings when there is more below.
@@ -124,7 +124,7 @@ Other moments, before and in the drawing: something in the hand 32 to 6 (iPad on
 2. The slim sun with its large area, the evening by dragging. **Built.**
 3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none. **Built.** For a left hand on a phone on its side the column of camera and settings changes sides too.
 4. Backpack, words, plate, visitor's card, evening card. **Built,** and the smaller wishes with it.
-5. Stepping back, and the park that slides at the edge.
+5. Stepping back, and the park that slides at the edge. **Built.**
 
 ## 12. Where the ideas come from
 - Apple, [Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls): show and hide controls with what the player does, let players touch things in the game instead of adding buttons, put seldom-used ones at the top and often-used ones near the thumb.

@@ -244,7 +244,7 @@ export function createCoach(desk) {
     if (target && !target.closest?.('.play-say, .play-back')) back.end();
     if (!active || !target) return;
     story.touched();
-    if (target.closest?.('[data-key="along"]')) mark('along');
+    if (target.closest?.('[data-key="along"], [data-key="along-it"]')) mark('along');
     if (target.closest?.('[data-key="sun"]')) dragged = true;
     // The child looks somewhere else: the view stays where it is put.
     if (target.id === 'scene') {
@@ -271,7 +271,7 @@ export function createCoach(desk) {
   }, true);
 
   return {
-    hush,
+    hush, learnt,
     /** Words that the game asks for now: help, a refusal, the evening. @param {Event} event @param {string} [why] */
     say(event, why) {
       if (ONCE.has(event) && said.has(event)) return;

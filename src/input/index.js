@@ -5,15 +5,19 @@
  * A thumb that has lain still for a while does not count: another finger taps as if it were alone, and as soon as either
  * of the two moves they are two fingers, to zoom and turn with.
  *
+ * A finger that carries or draws near the edge of the screen takes the park along (edge.js).
+ *
  * In `place` mode `onHover` says what should light up and `onPlace` is always given the point of the last
  * `onHover`, never where the finger happened to leave the glass. `dragged`: the finger moved.
  */
 import './input.css';
 import { onLocale, registerMessages, t } from '../i18n/index.js';
 import { fromPixel } from '../shared/iso.js';
+import { createEdge } from './edge.js';
 import { createGlide } from './glide.js';
 import { createKeys } from './keys.js';
 import messages from './messages.js';
+import { clamp, distance, onPark, pageClock, turned } from './tools.js';
 
 registerMessages('input', messages);
 
@@ -37,27 +41,6 @@ const TWIST_PINCH = 0.5;
 /** The fingers came so much nearer or further: a pinch, as a logarithm. */
 const PINCH = 0.22;
 
-/** The least turn between two angles. */
-const turned = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-const distance = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-
-/** The clock, timers and frames of the page. A test gives its own. */
-const pageClock = () => ({
-  now: () => performance.now(),
-  later(run, ms) {
-    const id = setTimeout(run, ms);
-    return () => clearTimeout(id);
-  },
-  frame(run) {
-    const id = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(id);
-  },
-});
-
-/** Whether this point of the screen still shows the park, and not a button or card over it. */
-const onPark = (canvas) => (x, y) => !document.elementFromPoint || document.elementFromPoint(x, y) === canvas;
-
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').FingerCallbacks} callbacks
@@ -80,11 +63,27 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   /** Where the mouse last lit a place without a button held. @type {{ x: number, y: number }|null} */
   let lit = null;
   const glide = createGlide((dx, dy) => callbacks.onPan(dx, dy), clock, calm);
+  const edge = createEdge({ clock, page, slide });
 
   const spot = (event) => ({ x: event.clientX, y: event.clientY });
 
   function endOne() {
     gesture?.timer?.();
+    edge.stop();
+  }
+
+  /** The park slides under a finger at the edge: what it lit or drew stays on the same ground. */
+  function slide(dx, dy) {
+    const g = gesture;
+    if (g?.type !== 'one' || mode === 'look') return;
+    // Less than asked at the rim of the island.
+    const moved = callbacks.onPan(dx, dy);
+    if (mode === 'place') return void callbacks.onHover(g.sx, g.sy, true);
+    const [mx, my] = Array.isArray(moved) ? moved : [dx, dy];
+    g.line = g.line.map(([x, y]) => [x + mx, y + my]);
+    const [px, py] = g.line[g.line.length - 1];
+    if (distance(g.x, g.y, px, py) >= LINE_STEP) g.line.push([g.x, g.y]);
+    callbacks.onLine(g.line, false);
   }
 
   /** Lets go of everything. @param {boolean} tell whether what was lit goes dark */
@@ -230,6 +229,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
         callbacks.onCarry?.();
       } else if (mode === 'look') callbacks.onCancel();
     }
+    if (mode !== 'look') edge.at(x, y);
     if (mode === 'place') {
       if (distance(x, y, g.sx, g.sy) <= STEADY) return;
       [g.sx, g.sy] = [x, y];

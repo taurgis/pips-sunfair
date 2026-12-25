@@ -11,8 +11,10 @@ const BIN = 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5';
 /** Round and back to itself; to all four sides. */
 const TURN = 'M19.5 9A8 8 0 0 0 5.2 7.6M4.5 3.5v4.6h4.6M4.5 15a8 8 0 0 0 14.3 1.4M19.5 20.5v-4.6h-4.6';
 const MOVE = 'M12 3v18M3 12h18M9.3 5.7L12 3l2.7 2.7M9.3 18.3L12 21l2.7-2.7M5.7 9.3L3 12l2.7 2.7M18.3 9.3L21 12l-2.7 2.7';
+/** Somebody's head over the car of a ride, on two wheels. */
+const RIDE = 'M9 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3.5 12.5h17l-2 5h-13zM8 20.5h.01M16 20.5h.01';
 /** The pictures of the buttons of what is chosen. */
-const TOOLS = { turn: TURN, move: MOVE, remove: BIN };
+const TOOLS = { along: RIDE, turn: TURN, move: MOVE, remove: BIN };
 /** What moves over the park and the buttons of what is chosen never cover: hills' handles and a guest's thought. */
 const ALSO = ['.coaster-handle', '.guest-thought'];
 
@@ -192,7 +194,7 @@ export function createMarks(parent, free = () => null) {
     },
     /**
      * The buttons of what is chosen, in a row close to it.
-     * @param {{ box: () => import('./tools-place.js').Box, tools: { name: 'turn'|'move'|'remove', label: string, run: () => void }[] }} [what]
+     * @param {{ box: () => import('./tools-place.js').Box, tools: { name: 'along'|'turn'|'move'|'remove', label: string, run: () => void }[] }} [what]
      */
     tools(what) {
       tools?.node.remove();

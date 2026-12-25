@@ -5,6 +5,7 @@
 import { lotOf, turnOnSpot } from '../core/park/stays.js';
 import { t } from '../i18n/index.js';
 import { RIDES, facesOf } from '../shared/catalog/index.js';
+import { aboard } from './along-where.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {Extract<import('./building-find.js').Found, { id: number }>} Standing */
@@ -79,7 +80,9 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     const now = () => (last = shape() ?? last);
     marks.lot(() => now().ground, true, true);
     if (giant(what.kind)) return true;
+    const seat = aboard(desk).find((one) => one.kind !== 'train' && one.id === what.id);
     const tools = [
+      ...(seat ? [{ name: /** @type {const} */ ('along'), label: t('input.along'), run: () => { desk.building.close(); desk.ride?.(seat); } }] : []),
       ...(turnable(what.kind) ? [{ name: /** @type {const} */ ('turn'), label: t('input.turn'), run: turn }] : []),
       { name: /** @type {const} */ ('move'), label: t('input.move'), run: carry },
       { name: /** @type {const} */ ('remove'), label: t('input.remove'), run: remove },

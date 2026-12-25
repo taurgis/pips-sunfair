@@ -295,6 +295,7 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark, clos
 
   return {
     get isOpen() { return open !== null; },
+    get openId() { return open?.id ?? null; },
     stroke,
     open: openOn,
     close,

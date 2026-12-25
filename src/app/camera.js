@@ -61,9 +61,15 @@ export function createCamera(land = null, round = {}) {
     within(box) {
       shift((screen.width - box.left - box.right) / 2, (screen.height - box.top - box.bottom) / 2);
     },
-    /** A finger pushes the park: what was under it stays under it. */
+    /**
+     * A finger pushes the park: what was under it stays under it. Says how far the picture went, less at the rim.
+     * @returns {[number, number]}
+     */
     pan(dx, dy) {
+      const [px, py] = pixel(value.x, value.y);
       shift(-dx, -dy);
+      const [qx, qy] = pixel(value.x, value.y);
+      return [(px - qx) * value.zoom, (py - qy) * value.zoom];
     },
     /** @param {number} factor @param {number} fromMiddleX screen pixels from the middle to the fingers @param {number} fromMiddleY */
     zoom(factor, fromMiddleX = 0, fromMiddleY = 0) {
