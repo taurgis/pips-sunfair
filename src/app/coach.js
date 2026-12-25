@@ -13,6 +13,7 @@ import { bubbleArt, coachLine } from '../ui/play/coach.js';
 import { createGestures } from './coach-gestures.js';
 import { createLessons, foodStands, rides } from './coach-lessons.js';
 import { createNotes } from './coach-notice.js';
+import { createQuiet } from './coach-quiet.js';
 import { createStory } from './coach-story.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -37,6 +38,7 @@ export function createCoach(desk) {
   const glad = createGlad(root);
   const ring = createRing(root);
   const gestures = createGestures(desk);
+  const quiet = createQuiet(desk);
 
   /** An own park of the game is open, so there is something to teach. */
   let active = false;
@@ -117,7 +119,7 @@ export function createCoach(desk) {
   }
 
   const story = createStory(desk, {
-    learnt, mark, tell, speak, hand, glad, ring,
+    learnt, mark, tell, speak, hand, glad, ring, free: quiet.free,
     walking: () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width),
   });
   const lessons = createLessons(desk, {
@@ -231,6 +233,7 @@ export function createCoach(desk) {
     idle = 0;
     const target = /** @type {any} */ (event?.target);
     down = target?.id === 'scene';
+    quiet.down(event);
     if (!active || !target) return;
     story.touched();
     if (target.closest?.('[data-key="along"]')) mark('along');
@@ -245,7 +248,8 @@ export function createCoach(desk) {
     }
   }
 
-  const lifted = () => {
+  const lifted = (event) => {
+    quiet.up(event);
     down = false;
     idle = 0;
   };
@@ -253,6 +257,7 @@ export function createCoach(desk) {
   window.addEventListener?.('pointerup', lifted, true);
   window.addEventListener?.('pointercancel', lifted, true);
   window.addEventListener?.('keydown', () => {
+    quiet.key();
     idle = 0;
   }, true);
 
@@ -268,6 +273,7 @@ export function createCoach(desk) {
     },
     /** @param {number} dt seconds */
     step(dt) {
+      quiet.step(dt);
       paint();
       if (left > 0) {
         left -= dt;

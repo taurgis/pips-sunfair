@@ -252,9 +252,14 @@ test('after the ice cream the view goes to a ride in use, and a finger ends that
   await kid.play(30, () => camera().zoom > home + 0.3);
   assert.ok(camera().zoom > home + 0.3 , 'close to a ride');
 
-  kid.park.browser.window.dispatch('pointerdown', { target: kid.park.browser.document.body });
-  await kid.play(3);
-  assert.ok(Math.abs(camera().zoom - home) < 0.05, 'out again at once');
+  const finger = { target: kid.park.browser.document.body, pointerId: 1, isPrimary: true };
+  kid.park.browser.window.dispatch('pointerdown', finger);
+  kid.park.browser.window.dispatch('pointerup', finger);
+  const touched = camera();
+  await kid.play(2);
+  assert.deepEqual(camera(), touched, 'it ends at once: nothing moves under the finger');
+  await kid.play(4);
+  assert.ok(Math.abs(camera().zoom - home) < 0.05, 'out again when the child leaves it');
   await kid.play(30);
   assert.ok(Math.abs(camera().zoom - home) < 0.05, 'and it stays out');
 });

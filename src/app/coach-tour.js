@@ -1,6 +1,7 @@
 /**
  * @file The view goes to see a ride in use: after the ice cream with the animal to the ride it walks to, or to a ride
- * where somebody sits when that walk is long (docs/onboarding.md section 2). A finger ends it at once.
+ * where somebody sits when that walk is long (docs/onboarding.md section 2). A finger ends it at once. While the view is
+ * the child's (coach-quiet.js) none starts, and one that waits for a ride goes on waiting.
  */
 import { TICKS_PER_SECOND } from '../shared/clock.js';
 
@@ -19,9 +20,10 @@ const WAIT = 20;
 /**
  * @param {Desk} desk
  * @param {ReturnType<typeof import('./coach-gaze.js').createGaze>} gaze
- * @param {{ animal(): (At|null), walking(): boolean }} story `walking`: the child walks along with somebody itself
+ * @param {{ animal(): (At|null), walking(): boolean, free(): boolean }} story `walking`: the child walks along with
+ *   somebody itself. `free`: the view may move now
  */
-export function createTour(desk, gaze, { animal, walking }) {
+export function createTour(desk, gaze, { animal, walking, free }) {
   /** `board`: the tick at which the animal gets on. `wait`: seconds for a ride in use. `left`: seconds of looking. */
   let tour = /** @type {{ board?: number, wait?: number, left?: number }|null} */ (null);
 
@@ -43,7 +45,7 @@ export function createTour(desk, gaze, { animal, walking }) {
     return best;
   }
 
-  const busy = () => Boolean(desk.building.chosen) || desk.sun.dragging || walking();
+  const busy = () => !free() || walking();
 
   /** Closer to a ride in use, if there is one. @param {At|null} [near] @returns {boolean} */
   function ride(near = null) {
@@ -64,6 +66,10 @@ export function createTour(desk, gaze, { animal, walking }) {
   return {
     ride,
     stop,
+    /** A finger ends the looking, not the waiting for something to look at. */
+    interrupt() {
+      if (tour?.wait === undefined) stop();
+    },
     get running() { return tour !== null; },
     /** Without a word to the view: another park, or the evening. */
     forget() {
@@ -85,7 +91,7 @@ export function createTour(desk, gaze, { animal, walking }) {
     step(dt) {
       if (!tour) return;
       if (busy()) {
-        stop();
+        if (tour.wait === undefined) stop();
       } else if (tour.board !== undefined) {
         if (desk.t < tour.board) return;
         // It is on: the view rests on the ride, not on the seat that goes round.

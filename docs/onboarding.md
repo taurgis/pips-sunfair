@@ -25,6 +25,9 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | 9 | The sun sinks, the lamps go on, fireworks | Drags the sun to noon and back | A hand shows it once, when the child has not touched the sun yet |
 | 10 | Hearts drift to a cloud. It gets thinner, and a large grey ear sticks out | Waves the animals goodbye. **Stops, or begins day two.** Both buttons are equally friendly | |
 
+**The view is the child's first.** Pip's story never moves it while something is in the hand or chosen, while a finger drags or draws, or
+for three seconds after a touch: it waits and comes then. A tap on the balloon or on Pip asks for it, so then it goes at once.
+
 **The moment that counts is minute 4:** does a child see that it was the same rabbit, and that the day is now another day? The child test looks at that first.
 
 ## 3. The days after

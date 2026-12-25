@@ -23,6 +23,9 @@ were red on one test that is GL's, "no visitor flickers in webkit".
 
 - The view comes close to the rabbit of the story as it gets hungry and as it gets its ice cream, with a ring that stays on it in
   between. In calm motion it cuts. A child that pinches keeps its own zoom.
+- The story never moves the view while something is in the child's hand or chosen by them, while a finger drags or draws,
+  or for three seconds after a touch (`coach-quiet.js`): a small finger would land on another thing than it aimed at. It
+  comes afterwards; a tap on the balloon or on Pip asks for the view, so then it goes at once. Added after the report.
 - A tap on a balloon ends walking along: the card of who walks along hides the strip that is needed then.
 - On day one the sun runs on by itself three seconds after a drag. A child may not know the button yet.
 - Green and the camera come on day one once a food stall stands, or from 14:00. Paths come on day 2, which onboarding.md does not name.

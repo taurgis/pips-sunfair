@@ -88,3 +88,20 @@ test('beside an animal that stands on a ride a finger means the ride, on the ani
   const free = site.desk.painter.toScreen(38, 50, 0.3);
   assert.equal(site.building.tap(free[0] + 20, free[1]), false, 'on open ground its room stays its own');
 });
+
+test('what was only just put down does not hold the view; what the child chose does', () => {
+  const site = openSite();
+  site.building.tab('rides');
+  site.building.item('carousel');
+  assert.equal(site.building.holds, true, 'in the hand');
+  site.tap(...site.screen(26.5, 48));
+  assert.ok(site.marks.shown.tools);
+  assert.equal(site.building.holds, false);
+  site.building.tidy();
+  assert.equal(site.marks.shown.tools, null, 'its buttons go before the view does');
+  site.tap(...site.middle(site.rides[0]));
+  assert.equal(site.building.holds, true, 'chosen with a tap');
+  site.building.tidy();
+  site.building.tab(null);
+  assert.ok(site.marks.shown.tools && site.building.holds, 'and stays so when the row closes');
+});

@@ -32,11 +32,12 @@ const ASKS = 8;
  *   glad: ReturnType<typeof import('../ui/play/coach-glad.js').createGlad>,
  *   ring: ReturnType<typeof import('../ui/play/coach-glad.js').createRing>,
  *   walking(): boolean,
- * }} pip `walking`: the child walks along with an animal
+ *   free(asked?: boolean): boolean,
+ * }} pip `walking`: the child walks along with an animal. `free`: the view may move now (coach-quiet.js)
  */
-export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, walking }) {
+export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, walking, free }) {
   const first = createFirstBalloon(desk);
-  const gaze = createGaze(desk, ring);
+  const gaze = createGaze(desk, ring, free);
   let tapped = false;
   /** The seconds the view has left close to the animal that asks. */
   let asking = 0;
@@ -58,7 +59,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   const animal = () => first.balloon();
   const there = () => desk.plan?.where(first.pick.n, desk.t, /** @type {any} */ ({})) ?? null;
 
-  const tour = createTour(desk, gaze, { animal, walking });
+  const tour = createTour(desk, gaze, { animal, walking, free: () => free() });
   /** All three rides stand and nothing is asked yet: close to the first who go round, once. */
   let looked = false;
   function looks() {
@@ -67,15 +68,15 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   }
 
   /** It got hungry: close to it for a moment, with the ring that stays on it until it has eaten. */
-  function asks() {
+  function asks(wanted = false) {
     tour.stop();
     seen = true;
     asking = ASKS;
     gaze.mark(there);
-    gaze.look(animal);
+    gaze.look(animal, wanted);
   }
 
-  /** The animal and the place for the stall together. @param {import('./coach-balloon.js').Pick} pick */
+  /** The animal and the place for the stall together, after a tap on the balloon or on Pip. @param {import('./coach-balloon.js').Pick} pick */
   function show({ lot }) {
     tour.stop();
     asking = 0;
@@ -83,7 +84,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     gaze.back(() => {
       const at = animal();
       return at && { x: (at.x + lot.x + lot.w / 2) / 2, y: (at.y + lot.y + lot.h / 2) / 2 };
-    });
+    }, true);
   }
 
   /** @param {Balloon} balloon @returns {boolean} whether it was the balloon of the story */
@@ -103,7 +104,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     const stall = desk.park.state.things.find((thing) => thing.until === undefined && THINGS[thing.kind]?.serves === 'hungry');
     const leg = first.served(stall.opens);
     if (!leg) return;
-    if (!eating && desk.t >= leg.from - EARLY && desk.t <= leg.to && !desk.building.chosen && !desk.sun.dragging) {
+    if (!eating && desk.t >= leg.from - EARLY && desk.t <= leg.to && free()) {
       eating = true;
       counter = leg;
       tour.stop();
@@ -113,6 +114,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     }
     // It has what it came for in its paws: now the words.
     if (desk.t >= leg.to) {
+      // The view could not come to the counter: it goes after the animal all the same, later.
+      if (!eating) [eating, counter] = [true, leg];
       tell('stall', { still: () => desk.t >= leg.to && desk.t <= leg.to + LATE });
       const { n } = first.pick;
       const spot = /** @type {any} */ ({});
@@ -139,7 +142,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     }
     tour.step(dt);
     // Who walks along with somebody is not pulled away: the balloon waits at the edge.
-    if (first.shown && !seen && !fed && !desk.building.chosen && !desk.sun.dragging && !walking()) asks();
+    if (first.shown && !seen && !fed && free() && !walking()) asks();
     gaze.step(dt);
   }
 
@@ -154,7 +157,10 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     /** The view is off to see a ride. */
     get touring() { return tour.running; },
     /** A finger anywhere ends that. */
-    touched: () => tour.stop(),
+    touched() {
+      tour.interrupt();
+      gaze.touched();
+    },
     /** The child looks somewhere else: the view stays where it is put, only not so close. */
     letGo() {
       asking = 0;
@@ -217,7 +223,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       helped = (helped % 3) + 1;
       const balloon = first.balloon();
       if (helped === 1) {
-        asks();
+        asks(true);
         speak('balloon');
         hand.show({ key: 'balloon-0' });
         return true;

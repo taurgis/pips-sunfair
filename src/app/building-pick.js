@@ -47,6 +47,8 @@ function within(point, ring, by) {
 export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
   /** @type {Standing|null} */
   let picked = null;
+  /** The child chose it: what stays chosen only because it was just put down does not count. */
+  let own = false;
 
   /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
   function shape() {
@@ -117,12 +119,17 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       if (can.ok === false && can.where) marks.over(can.where, (u, v, high) => desk.painter.toScreen(u, v, high));
       return;
     }
-    chosen();
+    // First the new one, then that the child chose it: choosing another lets go of the old one.
     select(/** @type {Standing} */ (find.found(answer.made[0])));
+    chosen();
   }
 
   return {
     get id() { return picked?.id ?? null; },
+    get own() { return own && picked !== null; },
+    claim() {
+      own = true;
+    },
     select, carry, turn, remove,
     /** The edge and the buttons again, after something else was lit. */
     again() {
@@ -130,6 +137,7 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     },
     forget() {
       picked = null;
+      own = false;
       marks.tools();
     },
     /** Whether a finger that lands here takes it along: on its tiles or what stands on them, and a little beside. */

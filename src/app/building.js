@@ -155,6 +155,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
   /** Something was chosen in the park: the row of the strip makes way. */
   function fold() {
     folded = true;
+    pick.claim();
     draw();
   }
 
@@ -282,6 +283,10 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
 
   return {
     get chosen() { return chosen ?? held?.kind ?? null; },
+    /** Something is in the child's hand, or chosen by them. */
+    get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
+    /** Lets go of what was only just put down, with its buttons: the view is about to go elsewhere. */
+    tidy: () => (!pick.own && pick.id !== null ? drop() : undefined),
     draw,
     ask,
     /** @param {import('../contracts.js').Tab|null} next */
@@ -289,9 +294,9 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
       tab = next;
       folded = false;
       // The row also closes by itself, when the cart is empty: what was just put down keeps its buttons.
-      const kept = next === null ? pick.id : null;
+      const [kept, mine] = next === null ? [pick.id, pick.own] : [null, false];
       choose(null);
-      if (kept !== null) select(find.found(kept));
+      if (kept !== null && select(find.found(kept)) && mine) pick.claim();
     },
     /** @param {string} kind a second tap puts it back */
     item(kind) {
