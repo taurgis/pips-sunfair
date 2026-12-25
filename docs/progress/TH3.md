@@ -70,9 +70,7 @@ way of drawing the park at the change (RA, RS). The limit was not raised. For th
 - `render/along/coaster-ride.js`, `seated-ride.js`, `train-ride.js`, `gather.js`, `who.js`, `world.js`, `scene.js` (RA, RS): a few lines
   each for the feasts and the warm light.
 - Still needed, from RS: close by, some trees show a bare pointed trunk with the crown floating above it (seen beside the train's track
-  and from the coaster), also without a feast.
-- Still needed, from RS: at the end of a coaster ride in the evening the car is gone from under Pip for the last two seconds, so Pip and
-  a rider hang in the air on the way out, also without a feast.
+  and from the coaster), also without a feast. RS has a change for large trees on the way.
 
 ## For the other Pip games
 
