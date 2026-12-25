@@ -12,6 +12,21 @@ import { exportSave } from '../../src/platform/store.js';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 667, height: 375 }, { width: 1024, height: 768 }];
 
+/** Two fingers that land at `a` and `b` and move apart. */
+async function spread(page, touch, a, b) {
+  const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [u, v] = [(b[0] - a[0]) / far, (b[1] - a[1]) / far];
+  await touch('touchStart', [a]);
+  await touch('touchStart', [a, b]);
+  for (let step = 1; step <= 10; step++) {
+    const by = step * 12;
+    await touch('touchMove', [[a[0] - u * by, a[1] - v * by], [b[0] + u * by, b[1] + v * by]]);
+    await page.waitForTimeout(30);
+  }
+  await touch('touchEnd', []);
+  await page.waitForTimeout(400);
+}
+
 const KEY = 'pip-sunfair.v1';
 
 /** A save of day nine with one ride, the sun so many ticks before the end of the day. */
@@ -63,19 +78,8 @@ async function game(size, port, run, { play = true, save = null, before = null }
 test('two fingers on two buttons do not zoom the page', { timeout: 180_000 }, async () => {
   for (const size of SIZES) {
     await game(size, 4197, async ({ page, touch, middle }) => {
-      for (const [one, two] of [['tab-rides', 'tab-stalls'], ['home', 'run']]) {
-        const [a, b] = [await middle(one), await middle(two)];
-        const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const [u, v] = [(b[0] - a[0]) / far, (b[1] - a[1]) / far];
-        await touch('touchStart', [a]);
-        await touch('touchStart', [a, b]);
-        for (let step = 1; step <= 10; step++) {
-          const by = step * 12;
-          await touch('touchMove', [[a[0] - u * by, a[1] - v * by], [b[0] + u * by, b[1] + v * by]]);
-          await page.waitForTimeout(30);
-        }
-        await touch('touchEnd', []);
-        await page.waitForTimeout(400);
+      for (const [one, two] of [['tab-rides', 'tab-stalls'], ['home', 'run'], ['item-carousel', 'help']]) {
+        await spread(page, touch, await middle(one), await middle(two));
         assert.equal(await page.evaluate(() => window.visualViewport.scale), 1, `${one} and ${two} at ${size.width}x${size.height}`);
       }
       // Safari on iOS has events of its own for a pinch, which it keeps to even where `touch-action` says no.
@@ -86,6 +90,24 @@ test('two fingers on two buttons do not zoom the page', { timeout: 180_000 }, as
       }));
       assert.deepEqual(stopped, [true, true]);
     });
+  }
+});
+
+test('nor on the start screen and in the settings: a page that was zoomed there would stay so in the park', { timeout: 180_000 }, async () => {
+  for (const size of SIZES) {
+    await game(size, 4201, async ({ page, touch, middle }) => {
+      const scale = () => page.evaluate(() => window.visualViewport.scale);
+      await spread(page, touch, await middle('play'), await middle('settings'));
+      assert.equal(await scale(), 1, `the start screen at ${size.width}x${size.height}`);
+      await page.tap('[data-key="settings"]');
+      const card = page.locator('.modal-card').last();
+      await card.waitFor();
+      const box = await card.boundingBox();
+      assert.ok(box);
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await spread(page, touch, [x - 30, y], [x + 30, y]);
+      assert.equal(await scale(), 1, `the settings at ${size.width}x${size.height}`);
+    }, { play: false });
   }
 });
 
