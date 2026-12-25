@@ -59,6 +59,11 @@ test('walking along, a photo, back to it and home again', { timeout: 180_000 }, 
       const button = await card.locator(`[data-key="${key}"]`).boundingBox();
       assert.ok(button && Math.min(button.width, button.height) >= 44, `${key} is large enough`);
     }
+    // The cross is as large as the design asks, and not up against the camera.
+    const [cross, camera] = [await card.locator('[data-key="follow"]').boundingBox(), await card.locator('[data-key="guest-photo"]').boundingBox()];
+    assert.ok(cross && camera && Math.min(cross.width, cross.height) >= 52, `the cross is ${cross?.width}x${cross?.height}`);
+    const apart = Math.hypot(Math.max(0, camera.x - cross.x - cross.width, cross.x - camera.x - camera.width), Math.max(0, camera.y - cross.y - cross.height));
+    assert.ok(apart >= 8, `${apart} px between the cross and the camera`);
     await page.tap('[data-key="guest-photo"]');
     const taken = await t();
     await page.tap('[data-key="follow"]');
