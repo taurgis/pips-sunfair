@@ -1,7 +1,9 @@
-/** The voices of the feasts: the same tunes, another band, and never more memory than the park may take. */
+/** The music of the feasts: a tune and a band of their own, and never more memory than the park may take. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../src/audio/music/themes.js';
+import { FEAST_TUNES } from '../../src/audio/music/tunes.js';
+import { phraseAt } from '../../src/audio/music/lines.js';
 import { voiced } from '../../src/audio/music/feast.js';
 import { composeBar, stepsPerBar } from '../../src/audio/music/composer.js';
 import { createBank, notesFor, INSTRUMENT_OF, isHard } from '../../src/audio/music/bank.js';
@@ -18,21 +20,52 @@ const bars = (theme, seed = 3, count = 64) => {
   return Array.from({ length: count }, (_, bar) => composeBar(theme, seed, bar, cache).byStep.flat());
 };
 
-test('every feast has a band of its own for every place, and leaves the tune as it is', () => {
+test('every feast has a tune and a band of its own, and plays them in turn with the tune of the place', () => {
   for (const theme of park) {
     for (const name of NAMES) {
       const feast = voiced(theme, name);
       assert.notEqual(feast, theme, `${theme.id} ${name}`);
       assert.equal(feast, voiced(theme, name), 'one object for one feast');
-      assert.equal(feast.song.tune, theme.song.tune, 'no carol: the tune of the place');
+      assert.equal(feast.other.tune, theme.song.tune, 'the place stays itself');
       assert.notDeepEqual(feast.song.band, theme.song.band);
-      const notes = (of) => bars(of).flat().filter((event) => event.layer === 'melody').map((event) => [event.step, event.midi]);
-      assert.deepEqual(notes(feast).map((note) => note[1] % 12), notes(theme).map((note) => note[1] % 12), `${theme.id} ${name}`);
+      assert.equal(feast.bpm, theme.bpm);
+      const own = FEAST_TUNES[name];
+      const shape = (tune) => tune.map(([step, midi], i) => [step, midi - tune[Math.max(0, i - 1)][1]]);
+      assert.deepEqual(shape(feast.song.tune), shape(own.tune), 'moved as a whole');
+      assert.equal((feast.song.tune[0][1] - theme.tonic - (own.tune[0][1] - own.tonic)) % 12, 0, `${theme.id} ${name}: in the key of the place`);
+      const pitches = feast.song.tune.map((note) => note[1]);
+      assert.ok(Math.min(...pitches) >= 64 && Math.max(...pitches) <= 89, `${theme.id} ${name}: ${Math.min(...pitches)} to ${Math.max(...pitches)}`);
+      // Four phrases of the feast, four of the place, and so on, each beginning as written.
+      const turns = [0, 4, 8, 12].map((index) => phraseAt(feast, 3, index).theme.song.tune);
+      assert.deepEqual(turns.map((tune) => tune === feast.song.tune), [true, false, true, false]);
+      assert.equal(phraseAt(feast, 3, 4).role, 'tune');
     }
   }
+  assert.equal(new Set(NAMES.map((name) => JSON.stringify(FEAST_TUNES[name].tune))).size, NAMES.length);
   assert.equal(voiced(THEMES.menu, 'christmas'), THEMES.menu, 'the start screen is never dressed');
   assert.equal(voiced(THEMES.meadow, 'plain'), THEMES.meadow);
   assert.equal(voiced(THEMES.meadow, null), THEMES.meadow);
+});
+
+test('where a feast begins its own tune is heard at once, in the same bar of the tune', () => {
+  const ctx = new FakeContext();
+  const engine = new MusicEngine(ctx, { music: ctx.destination }, { seed: 5 });
+  engine.setTheme('meadow');
+  const q = stepSecondsFor(THEMES.meadow.bpm);
+  let step = 0;
+  const run = (count) => { for (let i = 0; i < count; i++, step++) engine.onStep(step, step * q); };
+  run(18 * 16 + 1);
+  engine.setFeast('christmas');
+  run(16);
+  assert.equal(engine.bar.barIndex, 3, 'bar 19, the last of a question, in the first turn');
+  assert.equal(engine.bar.plan.song, voiced(THEMES.meadow, 'christmas').song);
+  run(4 * 16);
+  engine.setTheme('garden');
+  run(16);
+  assert.equal(engine.bar.barIndex, 8, 'from one dressed place to the next it goes on');
+  engine.setFeast(null);
+  run(16);
+  assert.equal(engine.bar.barIndex, 9);
 });
 
 test('sleigh bells on every beat, a gong once a phrase in the evening, a low clarinet and a xylophone', () => {

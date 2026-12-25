@@ -27,7 +27,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 - No names or addresses of people, no links to conversations, projects or private files, in code, documents, commits or comments. The only names are the author in `LICENSE` and the attribution lines of a commit.
 - **A commit message ends with its `Co-Authored-By:` line and nothing after it.** No `Claude-Session:` line, also when your tools propose one. Look at `git log -1` before you push.
 - No doubts about names or brands. Put such a question to the owner.
-- The tunes were written by an AI. README and `THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
+- The tunes come from AI-made tracks. README and `THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
 - No recordings, downloaded models or pictures of others: photos of real rides are linked, never copied. No screenshots or measurements, except the few pictures that the documents show and what `npm run bake`, `npm run images` and `npm run beginnings` make.
 
 ## How we work in parallel

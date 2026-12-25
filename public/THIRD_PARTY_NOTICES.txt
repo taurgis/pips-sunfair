@@ -6,9 +6,11 @@ Grotesque. The 3D models, pictures, icons and sound effects are made by the
 game's own code and tools. Three.js is used by those tools to make the
 pictures; none of it is part of the game.
 
-The tunes were written by an AI (Claude) for this game. We claim no rights in
-the tunes themselves. The game plays them with its own code; there are no
-recordings.
+The tunes of the music themes come from tracks generated with Google Flow
+Music (AI). They were arranged for this game with software and by AI. Only the
+Moonflower's own little waltz was written by an AI (Claude) without a track.
+We claim no rights in the tunes themselves. The game plays them with its own
+code; there are no recordings.
 
 Parts of the code come from Pip's Burrow, Pip's Penguins, Pip's Starfish,
 Pip's Fireflies, Pip's Wind-Ups and Pip's Pocket Forts (MIT), by the same

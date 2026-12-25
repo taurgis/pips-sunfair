@@ -162,15 +162,40 @@ function bells(theme, half) {
   return holdOn([...kept, ...written.filter(([step]) => step >= 3 * s)], written.at(-1)[2]);
 }
 
-/** Phrase `index` of the piece: its role, which half of the tune, its notes and the first note after it. */
-export function phraseAt(theme, seed, index) {
+/** A theme with two tunes (`theme.other`) plays them in turn, so many phrases of each. */
+export const TURN = 4;
+const apart = new WeakMap();
+
+/** The themes with one tune each that this theme is made of: itself, or two. */
+export function tunesOf(theme) {
+  if (!theme.other) return [theme];
+  if (!apart.has(theme)) {
+    apart.set(theme, [theme.song, theme.other].map((song) => Object.freeze({ ...theme, song, other: undefined })));
+  }
+  return apart.get(theme);
+}
+
+/** Whose tune phrase `index` plays, and how many phrases of that tune came before it. */
+function turnOf(theme, index) {
+  const tunes = tunesOf(theme);
+  const turn = Math.floor(index / TURN);
+  if (tunes.length === 1) return { theme, own: index };
+  return { theme: tunes[turn % 2], own: (turn >> 1) * TURN + (index % TURN) };
+}
+
+/**
+ * Phrase `index` of the piece: its role, which half of the tune, its notes, the first note
+ * after it, and the theme with the tune (and so the chords) that it plays.
+ */
+export function phraseAt(piece, seed, index) {
+  const { theme, own: count } = turnOf(piece, index);
   const half = index % 2;
-  const role = ROLES[index % ROLES.length];
-  const next = phraseOf(theme, 1 - half)[0][1];
+  const role = ROLES[count % ROLES.length];
+  const next = phraseOf(turnOf(piece, index + 1).theme, 1 - half)[0][1];
   const rng = mulberry32(hashSeed(seed, theme.id, 'phrase', index));
   let line;
   if (role === 'tune') line = phraseOf(theme, half);
   else if (role === 'bells') line = bells(theme, half);
   else line = (role === 'own' ? own : vary)(theme, half, rng, next);
-  return { role, half, line, next };
+  return { role, half, line, next, theme };
 }

@@ -11,6 +11,6 @@ Code to read, not to import. Nothing here reaches the game; lint, types and dead
 | [`shows/`](shows/README.md) | The Sun Clock, the Moonflower and a ship in a bottle: rides that look at the hour | SC, MF, RS |
 | [`train/`](train/README.md) | A train on rails that a finger draws, with stops, crossings and visitors in it | TN1, TN2, RS |
 | [`live/`](live/README.md) | Rides that move live from their shapes, in the same pixels as the pictures | GL, M0, PK, RA |
-| [`music/`](music/README.md) | Eight tunes in which each kind of ride has its own voice, with their tests | MU |
+| [`music/`](music/README.md) | The first eight tunes, since replaced, in which each kind of ride has its own voice, with their tests | MU |
 
 The documents in `docs/` lead where they differ from this code.

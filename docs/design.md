@@ -14,7 +14,7 @@ Players are about 7. They play on a tablet or phone, often without reading much.
 | Animals | Every animal moves like the real one, with a calm version. Nobody walks through anybody or anything. Both are measured |
 | Rides | Each starts from a real one ([rides/](rides/README.md)). A demand of the owner |
 | Coming back | No calendar, no presents for returning, no "one more day". Who stays away for a month finds everything as it was |
-| Music | Eight tunes and the Moonflower's own little waltz, approved by the owner in advance on 2026-12-24, played by the game's own instruments, one voice for each ride |
+| Music | Twelve tunes from tracks that the owner made with Google Flow Music (one for the start, seven for places and the evening, a second for the garden, three for the feasts) and the Moonflower's own little waltz, approved by the owner in advance, played by the game's own instruments, one voice for each ride |
 | Languages | Dutch and English from the first version, all 16 of the other Pip games in version 3 |
 | Data | No ads, tracking, accounts or purchases. Crash reports are off until an adult turns them on |
 

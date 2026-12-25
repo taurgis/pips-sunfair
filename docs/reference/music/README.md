@@ -1,5 +1,7 @@
 # Music for Pip's Sunfair: eight tunes and the voices of the rides
 
+**The game has moved on:** since 2026-12-25 it plays other tunes, from tracks of the owner, with better sound ([MU2](../../progress/MU2.md)). `src/audio/music/` leads. What stands here is how the first eight tunes and the voices of the rides came to be.
+
 Made on 2026-12-24. For the other Pip games the owner supplied tracks. **These tunes were written by an AI (Claude) for this game,** at the owner's request and based on the other games, and approved by the owner in advance. The owner may still replace them. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings.
 
 All tests here are green in a copy of Pip's Burrow (develop 45b7f25). Everything below is measured, not heard.

@@ -73,7 +73,7 @@ export function parkLine(theme, name, { half, seed, index, tune, before, others 
       if (strong && !fits[i][j]) return Infinity;
       let cost = Math.abs(midi - want) * (name === 'coaster' ? 0.3 : 0.12) + (fits[i][j] ? 0 : 0.6) + chance + Math.abs(midi - (low + high) / 2) * end;
       for (const [at, pitch] of sounding) {
-        if (rub(pitch, midi)) cost += at <= step + 2 ? Infinity : 3;
+        if (rub(pitch, midi)) cost += at <= step + 2 ? Infinity : 12;
         if (pitch === midi) cost += 1.5;
       }
       for (const [, pitch] of under) {

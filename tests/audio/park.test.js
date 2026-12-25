@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../src/audio/music/themes.js';
+import { voiced } from '../../src/audio/music/feast.js';
+import { THEMES as FEASTS } from '../../src/shared/themes/index.js';
 import { composeBar, stepsPerBar } from '../../src/audio/music/composer.js';
 import { VOICE_OF, VOICES } from '../../src/audio/music/park.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
@@ -16,6 +18,9 @@ const NEXT_TO = [
   ['beach', 'rocks'], ['rocks', 'mountain'], ['mountain', 'wood'],
 ];
 const park = Object.values(THEMES).filter((theme) => theme.parts);
+/** Every place and the evening, and each of them dressed for each feast. */
+const dressed = park.flatMap((theme) => [theme, ...Object.keys(FEASTS).map((name) => voiced(theme, name))]);
+const nameOf = (theme) => `${theme.id} ${theme.feast ?? ''}`.trim();
 const SEEDS = [1, 2, 3];
 const BARS = 160;
 /** Sharps of a major key, flats below zero. */
@@ -34,8 +39,8 @@ const played = (theme, seed) => {
     seconds: event.dur * q,
   }))).flat().sort((a, b) => a.at - b.at);
 };
-const scores = new Map(park.map((theme) => [theme.id, SEEDS.map((seed) => played(theme, seed))]));
-const pitched = (note) => note.voice !== 'brush' && note.voice !== 'wood';
+const scores = new Map(dressed.map((theme) => [theme, SEEDS.map((seed) => played(theme, seed))]));
+const pitched = (note) => !['brush', 'wood', 'sleigh', 'gong'].includes(note.voice);
 
 test('one beat for all places, and neighbours differ by at most one sharp or flat; so does the evening', () => {
   assert.deepEqual(park.map((theme) => theme.id), [...PLACES, 'evening']);
@@ -46,26 +51,26 @@ test('one beat for all places, and neighbours differ by at most one sharp or fla
 });
 
 test('no voice is lost against the tune: the coaster and the calm one play their whole rhythm', () => {
-  for (const theme of park) {
-    for (const notes of scores.get(theme.id)) {
+  for (const theme of dressed) {
+    for (const notes of scores.get(theme)) {
       for (const name of ['coaster', 'calm']) {
         const mine = notes.filter((note) => note.part === name);
         const want = (BARS / 2) * (theme.parts[name].steps[0].length + theme.parts[name].steps[1].length);
-        assert.equal(mine.length, want, `${theme.id} ${name}`);
+        assert.equal(mine.length, want, `${nameOf(theme)} ${name}`);
       }
     }
   }
 });
 
 test('a voice alone on the ground never waits long, and the ground alone never falls silent', () => {
-  for (const theme of park) {
+  for (const theme of dressed) {
     const beat = 60 / theme.bpm;
-    for (const notes of scores.get(theme.id)) {
+    for (const notes of scores.get(theme)) {
       for (const name of VOICES) {
         const heard = notes.filter((note) => pitched(note) && (note.part === 'ground' || note.part === name) && note.layer !== 'pad');
         for (let i = 1; i < heard.length; i++) {
           const gap = heard[i].at - heard[i - 1].at;
-          assert.ok(gap <= beat * 1.55 + 0.05, `${theme.id} ${name}: ${gap.toFixed(2)} s in bar ${heard[i].bar}`);
+          assert.ok(gap <= beat * 1.55 + 0.05, `${nameOf(theme)} ${name}: ${gap.toFixed(2)} s in bar ${heard[i].bar}`);
         }
       }
     }
@@ -73,8 +78,8 @@ test('a voice alone on the ground never waits long, and the ground alone never f
 });
 
 test('coaster, calm voice, tune and chords are never struck a semitone apart', () => {
-  for (const theme of park) {
-    for (const notes of scores.get(theme.id)) {
+  for (const theme of dressed) {
+    for (const notes of scores.get(theme)) {
       const found = [];
       const lines = notes.filter((note) => ['carousel', 'coaster', 'calm'].includes(note.part));
       let first = 0;
@@ -84,7 +89,7 @@ test('coaster, calm voice, tune and chords are never struck a semitone apart', (
           const line = lines[i];
           if (line.part === note.part || Math.abs(line.midi - note.midi) !== 1) continue;
           if (note.at < line.at + line.seconds - 0.06) found.push(
-             `${theme.id} bar ${note.bar} step ${note.step}: ${note.part} ${note.midi} on ${line.part} ${line.midi}`);
+             `${nameOf(theme)} bar ${note.bar} step ${note.step}: ${note.part} ${note.midi} on ${line.part} ${line.midi}`);
         }
       }
       assert.deepEqual(found, []);
@@ -93,17 +98,17 @@ test('coaster, calm voice, tune and chords are never struck a semitone apart', (
 });
 
 test('the coaster climbs and dives, the calm voice walks', () => {
-  for (const theme of park) {
-    for (const notes of scores.get(theme.id)) {
+  for (const theme of dressed) {
+    for (const notes of scores.get(theme)) {
       const moves = (name) => {
         const line = notes.filter((note) => note.part === name);
         return line.slice(1).map((note, i) => Math.abs(note.midi - line[i].midi));
       };
       const coaster = notes.filter((note) => note.part === 'coaster').map((note) => note.midi);
-      assert.ok(Math.max(...coaster) - Math.min(...coaster) >= 12, theme.id);
-      for (const name of ['coaster', 'calm']) assert.ok(Math.max(...moves(name)) <= 12, `${theme.id} ${name}: ${Math.max(...moves(name))}`);
+      assert.ok(Math.max(...coaster) - Math.min(...coaster) >= 12, nameOf(theme));
+      for (const name of ['coaster', 'calm']) assert.ok(Math.max(...moves(name)) <= 12, `${nameOf(theme)} ${name}: ${Math.max(...moves(name))}`);
       const calm = moves('calm');
-      assert.ok(calm.filter((move) => move <= 4).length > calm.length * 0.7, theme.id);
+      assert.ok(calm.filter((move) => move <= 4).length > calm.length * 0.7, nameOf(theme));
     }
   }
 });
@@ -164,10 +169,10 @@ test('from place to place the song goes on in the next bar; from the start scree
   run(14);
   assert.equal(engine.song.theme.id, 'garden');
   assert.equal(engine.bar.barIndex, 6);
-  run(12);
+  run(16);
   assert.equal(engine.bar.barIndex, 7);
   engine.setTheme('rocks');
-  run(12);
+  run(16);
   assert.equal(engine.bar.barIndex, 8);
   assert.equal(engine.song.theme.id, 'rocks');
   engine.restart();

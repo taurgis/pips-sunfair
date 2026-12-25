@@ -1,7 +1,7 @@
 // The Moonflower's own little waltz for her evening show. To correct a note, change it here.
 //
-// Written for this game by an AI (Claude), without a recording or an existing tune as a source, as the other tunes
-// (tunes.js). It grows from their four notes backwards. A bar is "step:note", 12 steps to the bar; "-" is a breath.
+// Written for this game by an AI (Claude), without a recording or an existing tune as a source; the other tunes
+// (tunes.js) come from tracks. It grows from four notes: three, five, two, one. A bar is "step:note", 12 steps to the bar; "-" is a breath.
 // It follows the seconds of the show (docs/rides/moonflower.md): the music box alone while the petals come up round
 // everybody, long chords and climbing notes while the bud is shut, the waltz as she opens, a flute as the hawkmoth
 // comes, hardly anything while it drinks, and the four notes again as she comes to rest.

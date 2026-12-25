@@ -36,7 +36,7 @@ npm run images               # the icons, the launch images, the name and the pi
 
 ## Credits
 
-The 3D models, pictures, icons and sound effects are made by the game's own code and tools. The tunes were written by an AI (Claude) for this game. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. Parts of the code come from [Pip's Burrow](https://github.com/taurgis/pips-burrow), [Pip's Penguins](https://github.com/taurgis/pips-penguins), [Pip's Starfish](https://github.com/taurgis/pips-starfish), [Pip's Fireflies](https://github.com/taurgis/pips-fireflies), [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups) and [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author.
+The 3D models, pictures, icons and sound effects are made by the game's own code and tools. The tunes of the music themes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. Only the Moonflower's own little waltz was written by an AI (Claude) without a track. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. Parts of the code come from [Pip's Burrow](https://github.com/taurgis/pips-burrow), [Pip's Penguins](https://github.com/taurgis/pips-penguins), [Pip's Starfish](https://github.com/taurgis/pips-starfish), [Pip's Fireflies](https://github.com/taurgis/pips-fireflies), [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups) and [Pip's Pocket Forts](https://github.com/taurgis/pips-pocket-forts), by the same author.
 
 ## Licence
 

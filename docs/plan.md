@@ -132,7 +132,7 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/core/park/` | BD, then SC for gifts only, TN1 for trains only, TU, then WA1 |
 | `src/core/coaster/`, `src/render/track/` | CO and CR, then LO, LO2, WA5 and WA6. `site.js`: TN1 for the rails of the train, WA1 for posts at water |
 | `src/app/building*.js` | FI, then SC for gifts, CR and TN2, each for its own line of the finger, then TU, WA3 and WA5 |
-| `src/audio/` | A2, MU, then TH3 |
+| `src/audio/` | A2, MU, then TH3, then MU2 |
 | `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
 | Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
 | `tests/e2e/` | A0, D1, D2, PC. One file for each feature: `follow.e2e.mjs` belongs to FO |
@@ -240,7 +240,7 @@ The border holds: nobody outside `core/day/` knows how somebody chooses. **DY ma
 ### MU Music
 **Goal.** Every ride plays its own voice of one song, and a fuller park makes a fuller song.
 **Needs.** A2's first push. **Files.** `src/audio/{music,voices}/`, `src/app/around.js`.
-**Read.** [`reference/music/`](reference/music/README.md), which leads; design.md section 11. The tunes were approved by the owner in advance; use them as they are.
+**Read.** [`reference/music/`](reference/music/README.md), which led until [MU2](progress/MU2.md) replaced the tunes; design.md section 11.
 **Build.** The files of the reference over the engine of A2, with their tests. The door `setVoices`, and the rule which ride has which voice, one line in `voices/<kind>.js`. How near each kind is to the place you look at, from the camera and the plan; a ride that stands still is silent. The place changes only when it has been in the middle for two seconds. When the sun is dragged the music goes soft, never a screech. Notes are made when no finger is on the screen. README and `THIRD_PARTY_NOTICES.txt` name the origin.
 **Done when.** All tests of the reference. Music between -21 and -25 LUFS with everything on, in every theme. Notes at most 8 MB in all, and the report says what it costs to go back to 4. Work in Chromium at six times slower beside a full park: no step over 16 ms. No flicker at the border of two areas, in a recorded walk. `tools/sounds.html` lets the owner hear one, three and ten rides.
 
@@ -482,7 +482,7 @@ What looks east, north or west stands turned that many quarters in the ride too 
 
 ### TH3 Themes in the ride, and their voices
 **Needs.** TH1, RA, MU, RS. **Files.** In turn `src/render/along/` and `src/audio/`.
-**Build.** The colour rows on the shapes of the ride; strings and pieces joined for each block; hats; falling snow, blossom and leaves; Pip in the front car dressed too. The tunes of the park with other voices, by themes.md section 7: no existing carol, nothing that makes a joke of somebody's music.
+**Build.** The colour rows on the shapes of the ride; strings and pieces joined for each block; hats; falling snow, blossom and leaves; Pip in the front car dressed too. The music of the feasts, by themes.md section 7: no existing carol, nothing that makes a joke of somebody's music.
 **Done when.** The two pictures at the change differ by at most 12 of 255 in each theme. `ride-room` finds nothing on 100 tracks in dressed parks. RA's limit of drawings with at most five more. Films with sound of each theme.
 
 ### BR Icon and name

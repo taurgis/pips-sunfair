@@ -2,14 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../src/audio/music/themes.js';
+import { voiced } from '../../src/audio/music/feast.js';
+import { openOn } from '../../src/audio/music/tunes.js';
+import { THEMES as FEASTS } from '../../src/shared/themes/index.js';
 import { composeBar, stepsPerBar } from '../../src/audio/music/composer.js';
-import { phraseAt, phraseOf, ROLES } from '../../src/audio/music/lines.js';
+import { phraseAt, phraseOf, tunesOf, ROLES, TURN } from '../../src/audio/music/lines.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
 import { createAudio } from '../../src/audio/index.js';
 import { FakeContext, fakeWindow } from './fake-audio.js';
 
-const songs = Object.values(THEMES).filter((theme) => theme.song);
+/** Every theme, and every place as each feast plays it. */
+const pieces = Object.values(THEMES).flatMap((theme) => [theme, ...(theme.parts ? Object.keys(FEASTS).map((name) => voiced(theme, name)) : [])]);
+const nameOf = (theme) => `${theme.id} ${theme.feast ?? ''}`.trim();
+/** The same with one tune each, so that every tune is looked at in every key it is played in. */
+const songs = [...new Map(pieces.flatMap(tunesOf).map((theme) => [JSON.stringify([theme.id, theme.song.tune]), theme])).values()];
 const SEEDS = [1, 2, 3, 4, 5];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const mod = (n, m) => ((n % m) + m) % m;
@@ -21,7 +28,7 @@ const chordOn = (theme, degree) => [0, 2, 4].map((up) => mod(theme.tonic + MAJOR
  * The rules for a tune, written out on their own (the game has its own check for
  * the variations it makes): a reason for every fault of a phrase of four bars.
  */
-function lineFaults(theme, line, { half, next, bells = false }) {
+function lineFaults(theme, line, { half, next, bells = false, turns = false }) {
   const s = theme.song.beats * 4;
   const faults = [];
   const chordAt = (step) => theme.song.chords[half * 4 + Math.floor(step / s)][step % s < 8 ? 0 : 1];
@@ -55,13 +62,17 @@ function lineFaults(theme, line, { half, next, bells = false }) {
     if (!MAJOR.includes(mod(midi - theme.tonic, 12))) faults.push(`key ${where}`);
   });
   const [lastStep, lastMidi] = line.at(-1);
+  const home = theme.song.home ?? 0;
   if (half === 0) {
-    if (theme.song.chords[3][1] !== 4 || !chordOn(theme, 4).includes(mod(lastMidi, 12))) faults.push('7: the question does not end on the V');
+    const open = openOn(home);
+    if (theme.song.chords[3][1] !== open || !chordOn(theme, open).includes(mod(lastMidi, 12))) faults.push('7: the question does not end on the V');
   } else {
-    const home = line.some(([step, midi, length]) => step >= 3 * s && length >= 2 && chordAt(step) === 0 && chordOn(theme, 0).includes(mod(midi, 12)));
-    if (!home) faults.push('7: the answer does not come home');
+    const rests = line.some(([step, midi, length]) => step >= 3 * s && length >= 2 && chordAt(step) === home
+      && chordOn(theme, home).includes(mod(midi, 12)));
+    if (!rests) faults.push('7: the answer does not come home');
   }
-  if (Math.abs(next - lastMidi) > 9) faults.push(`7: ${next - lastMidi} to the next phrase after step ${lastStep}`);
+  // After its breath another tune may begin in another register; the same one goes on where it was.
+  if (Math.abs(next - lastMidi) > (turns ? 24 : 9)) faults.push(`7: ${next - lastMidi} to the next phrase after step ${lastStep}`);
   const pitches = line.map((note) => note[1]);
   if (Math.max(...pitches) - Math.min(...pitches) > 17) faults.push('8: more than 17 semitones');
   return faults;
@@ -90,14 +101,18 @@ test('the line checks catch a broken tune', () => {
 });
 
 test('every phrase that can be played passes the line checks, also where one joins the next', () => {
-  for (const theme of songs) {
+  for (const theme of pieces) {
     for (const seed of SEEDS) {
       let before = null;
       for (let index = 0; index < 80; index++) {
         const phrase = phraseAt(theme, seed, index);
-        const faults = lineFaults(theme, phrase.line, { half: phrase.half, next: phrase.next, bells: phrase.role === 'bells' });
+        const turns = Boolean(theme.other) && index % TURN === TURN - 1;
+        const faults = lineFaults(phrase.theme, phrase.line, { half: phrase.half, next: phrase.next, bells: phrase.role === 'bells', turns });
         assert.deepEqual(faults, [], `${theme.id} seed ${seed} phrase ${index} (${phrase.role})`);
-        if (before) assert.ok(Math.abs(phrase.line[0][1] - before.line.at(-1)[1]) <= 9, `${theme.id} seed ${seed}: join before phrase ${index}`);
+        if (before && before.theme === phrase.theme) {
+          const leap = Math.abs(phrase.line[0][1] - before.line.at(-1)[1]);
+          assert.ok(leap <= 9, `${theme.id} seed ${seed}: join before phrase ${index}`);
+        }
         before = phrase;
       }
     }
@@ -144,22 +159,22 @@ function performance(theme, seed, bars) {
   }))).flat().sort((a, b) => a.at - b.at);
 }
 
-const percussion = (note) => note.voice === 'brush' || note.voice === 'wood';
+const percussion = (note) => ['brush', 'wood', 'sleigh'].includes(note.voice);
 
 test('for 160 bars the band never waits longer than 0.65 s with a new note', () => {
-  for (const theme of songs) {
+  for (const theme of pieces) {
     for (const seed of SEEDS) {
       const notes = performance(theme, seed, 160).filter((note) => !percussion(note));
       for (let i = 1; i < notes.length; i++) {
         const gap = notes[i].at - notes[i - 1].at;
-        assert.ok(gap <= 0.65, `${theme.id} seed ${seed}: ${gap.toFixed(2)} s before ${notes[i].at.toFixed(1)} s`);
+        assert.ok(gap <= 0.65, `${nameOf(theme)} seed ${seed}: ${gap.toFixed(2)} s before ${notes[i].at.toFixed(1)} s`);
       }
     }
   }
 });
 
 test('no accompanying note is struck a semitone from a sounding tune note', () => {
-  for (const theme of songs) {
+  for (const theme of pieces) {
     for (const seed of SEEDS) {
       const notes = performance(theme, seed, 160).filter((note) => !percussion(note));
       const tune = notes.filter((note) => note.layer === 'melody');
@@ -167,20 +182,20 @@ test('no accompanying note is struck a semitone from a sounding tune note', () =
         if (note.layer === 'melody') continue;
         // 60 ms either way: a tune note that starts while the other one is being struck, or is just being let go.
         const rub = tune.find((sung) => Math.abs(sung.midi - note.midi) === 1 && sung.at < note.at + 0.06 && note.at < sung.at + sung.seconds - 0.06);
-        assert.ok(!rub, `${theme.id} seed ${seed}: ${note.layer} ${note.midi} against ${rub?.midi} at ${note.at.toFixed(1)} s`);
+        assert.ok(!rub, `${nameOf(theme)} seed ${seed}: ${note.layer} ${note.midi} against ${rub?.midi} at ${note.at.toFixed(1)} s`);
       }
     }
   }
 });
 
 test('in 40 phrases at least 36 differ, and none comes back within 10', () => {
-  for (const theme of songs) {
+  for (const theme of pieces) {
     for (const seed of SEEDS) {
       const cache = new Map();
       const phrases = Array.from({ length: 40 }, (_, index) => JSON.stringify([0, 1, 2, 3].map((bar) => composeBar(theme, seed, index * 4 + bar, cache)
         .byStep.flat().map((e) => [e.step, e.layer, e.voice, e.midi, e.dur]))));
-      assert.ok(new Set(phrases).size >= 36, `${theme.id} seed ${seed}: ${new Set(phrases).size}`);
-      phrases.forEach((phrase, i) => assert.ok(!phrases.slice(i + 1, i + 10).includes(phrase), `${theme.id} seed ${seed}: phrase ${i} returns`));
+      assert.ok(new Set(phrases).size >= 36, `${nameOf(theme)} seed ${seed}: ${new Set(phrases).size}`);
+      phrases.forEach((phrase, i) => assert.ok(!phrases.slice(i + 1, i + 10).includes(phrase), `${nameOf(theme)} seed ${seed}: phrase ${i} returns`));
     }
   }
 });
@@ -224,7 +239,7 @@ function engineOn(theme) {
   return { ctx, engine, run };
 }
 
-test('a change from four to three quarter time and back falls on a bar line', () => {
+test('a change of theme falls on a bar line', () => {
   const { engine, run } = engineOn('menu');
   const starts = [];
   const start = engine._startSong.bind(engine);
@@ -237,7 +252,7 @@ test('a change from four to three quarter time and back falls on a bar line', ()
   run(20);
   engine.setTheme('beach');
   run(20);
-  assert.deepEqual(starts, [['menu', 0], ['garden', 16], ['beach', 28]]);
+  assert.deepEqual(starts, [['menu', 0], ['garden', 16], ['beach', 32]]);
 });
 
 test('a new song starts at full level and the old one dies quickly', () => {

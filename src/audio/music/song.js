@@ -12,6 +12,7 @@ import { triad, scaleNote, nearestScaleIndex } from './theory.js';
 import { phraseAt, ROLES, BARS_PER_PHRASE } from './lines.js';
 import { arrangePark, parkRanges } from './park.js';
 import { HALF, fold, octaveFor, openBar } from './bar.js';
+import { express } from './express.js';
 
 // The band per phrase of four bars, in step with ROLES; chords are always there. `lead`: 1 the first
 // instrument, 2 the second, 3 the first with a bell an octave up, 4 bells.
@@ -75,11 +76,12 @@ function accent(step, beats) {
 }
 
 /** The tune, with a grace note now and then, a bell an octave up or thirds under it. */
-function sing({ theme, part, name, up, base, rng, melody, chordOf, put }) {
+function sing({ theme, part, name, up, base, rng, s, melody, inTune, chordOf, put }) {
   const { band } = theme.song;
+  const each = express(melody, { song: theme.song, from: inTune * s, rootOf: (step) => chordOf(step)[0] });
   melody.forEach(([step, midi, length], k) => {
-    const dur = Math.max(1.4, length * (length <= 2 ? 0.94 : 0.98));
-    const velocity = (part.lead === 4 ? 0.8 : 0.9) * accent(step, theme.song.beats) * (1 + (midi - up - 74) * 0.006);
+    const dur = Math.max(1.1, length * each[k].hold);
+    const velocity = (part.lead === 4 ? 0.8 : 0.9) * accent(step, theme.song.beats) * each[k].gain;
     if (part.grace && dur >= 3 && step % 4 === 0 && rng() < 0.3) {
       // A grace note from the step above, not where it would rub against the chord.
       const above = scaleNote('major', base, nearestScaleIndex('major', base, midi) + 1);
@@ -268,7 +270,7 @@ function arrangePhrase(theme, seed, index) {
     return open.byStep;
   });
 
-  return { index, section, role: phrase.role, half: phrase.half, line: phrase.line, lead: name, bars };
+  return { index, section, role: phrase.role, half: phrase.half, song: theme.song, line: phrase.line, lead: name, bars };
 }
 
 /** composeBar for a theme with a song. */
@@ -283,7 +285,7 @@ export function composeSongBar(theme, seed, barIndex, planCache = null) {
       if (planCache.size > 4) planCache.delete(planCache.keys().next().value);
     }
   }
-  const [degree] = theme.song.chords[(plan.half * BARS_PER_PHRASE + barInPhrase) % 8];
+  const [degree] = plan.song.chords[(plan.half * BARS_PER_PHRASE + barInPhrase) % 8];
   const base = 48 + (theme.tonic % 12);
   const chord = { degree, root: scaleNote('major', base, degree), tones: triad('major', base, degree) };
   return { barIndex, phraseIndex, barInPhrase, chord, plan, byStep: plan.bars[barInPhrase] };

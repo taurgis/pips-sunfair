@@ -110,12 +110,12 @@ The ride dresses its park with the very code that dresses the park, so colours, 
 - **In the evening** Pip and whoever is close by are drawn in a warm lamp's light, so that a face can be read (`who.js`).
 
 ## 7. Sound
-The same tunes with another set of voices, so nothing new has to be learned or loaded much:
+Each feast has a tune and a set of voices of its own (since 2026-12-25; before that only the voices changed). A dressed place plays the feast's tune, four phrases long, and then its own, in turn, with the voices of the feast. So the feast is heard at once, every place stays itself, and nothing plays all day. The feast's tune is moved to the key of the place and takes its tempo, so that going from place to place still works, dressed or not:
 - Christmas: hand bells sing the tune, and sleigh bells walk with the beat. No existing carol.
-- Chinese New Year: plucked strings sing and run, and in the evening a soft gong sounds once in a phrase, on our own tune. Not a scale "that sounds Chinese" as a joke: let somebody listen who knows the music. Nobody has yet.
+- Chinese New Year: plucked strings sing and run, and in the evening a soft gong sounds once in a phrase. The tune uses five notes, as its track does. No borrowed tune, and nothing "that sounds Chinese" as a joke: let somebody listen who knows the music. Nobody has yet.
 - Halloween: pizzicato, a low clarinet, a wooden xylophone. Funny, never frightening.
 
-The feast of the area that is looked at, or of the whole park, decides (`audio/music/feast.js`); the voices change at the next bar line, and the
+The feast of the area that is looked at, or of the whole park, decides (`audio/music/feast.js`); tune and voices change at the next bar line, in the same bar of the tune, and the
 ride keeps them. A ride dressed on its own does not change the music. The notes of an undressed park are not held beside those of a dressed one.
 
 ## 8. Adding to it
