@@ -28,6 +28,8 @@ async function spread(page, touch, a, b) {
 }
 
 const KEY = 'pip-sunfair.v1';
+/** The lightest picture, and nothing else chosen yet. */
+const NEW = exportSave(sanitize({ locale: 'en', quality: 'low' }));
 
 /** A save of day nine with one ride, the sun so many ticks before the end of the day. */
 function lateDay(before) {
@@ -38,8 +40,18 @@ function lateDay(before) {
   return exportSave(sanitize({ locale: 'en', quality: 'low', islands: [{ park: packPark(park.state), sun: 1200 - before }] }));
 }
 
+/**
+ * Nothing is drawn: a machine without a graphics chip takes half a minute to draw a park the first time, and these tests
+ * are about fingers, which meet the buttons and the canvas whether there is a picture in it or not. Runs in the page.
+ */
+function blind() {
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    window.WebGL2RenderingContext.prototype[name] = () => {};
+  }
+}
+
 /** The built game in a browser with fingers, at the start screen, or on the park with `play`. */
-async function game(size, port, run, { play = true, save = null, before = null } = {}) {
+async function game(size, port, run, { play = true, save = NEW, before = null } = {}) {
   const server = await preview({ preview: { port, strictPort: false } });
   const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
   try {
@@ -49,14 +61,16 @@ async function game(size, port, run, { play = true, save = null, before = null }
     page.on('pageerror', (error) => problems.push(error.message));
     await page.addInitScript(([key, text]) => {
       window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
-      if (text && !window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
+      if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
     }, [KEY, save]);
+    await page.addInitScript(blind);
     if (before) await page.addInitScript(before);
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
     if (play) {
       await page.tap('[data-key="play"]');
-      await page.waitForFunction(() => window['__peek']().ready);
+      // Room for a runner that is busy with the other test files.
+      await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 90_000 });
     }
     const session = await context.newCDPSession(page);
     const touch = (type, points) => session.send('Input.dispatchTouchEvent', {
@@ -76,27 +90,29 @@ async function game(size, port, run, { play = true, save = null, before = null }
 }
 
 test('two fingers on two buttons do not zoom the page', { timeout: 180_000 }, async () => {
-  for (const size of SIZES) {
-    await game(size, 4197, async ({ page, touch, middle }) => {
+  await game(SIZES[0], 4197, async ({ page, touch, middle }) => {
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
       for (const [one, two] of [['tab-rides', 'tab-stalls'], ['home', 'run'], ['item-carousel', 'help']]) {
         await spread(page, touch, await middle(one), await middle(two));
         assert.equal(await page.evaluate(() => window.visualViewport.scale), 1, `${one} and ${two} at ${size.width}x${size.height}`);
       }
-      // Safari on iOS has events of its own for a pinch, which it keeps to even where `touch-action` says no.
-      const stopped = await page.evaluate(() => ['gesturestart', 'gesturechange'].map((type) => {
-        const event = new Event(type, { bubbles: true, cancelable: true });
-        document.querySelector('[data-key="home"]')?.dispatchEvent(event);
-        return event.defaultPrevented;
-      }));
-      assert.deepEqual(stopped, [true, true]);
-    });
-  }
+    }
+    // Safari on iOS has events of its own for a pinch, which it keeps to even where `touch-action` says no.
+    const stopped = await page.evaluate(() => ['gesturestart', 'gesturechange'].map((type) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      document.querySelector('[data-key="home"]')?.dispatchEvent(event);
+      return event.defaultPrevented;
+    }));
+    assert.deepEqual(stopped, [true, true]);
+  });
 });
 
-test('nor on the start screen and in the settings: a page that was zoomed there would stay so in the park', { timeout: 180_000 }, async () => {
-  for (const size of SIZES) {
-    await game(size, 4201, async ({ page, touch, middle }) => {
-      const scale = () => page.evaluate(() => window.visualViewport.scale);
+test('nor on the start screen and in the settings: a page that was zoomed there would stay so in the park', { timeout: 120_000 }, async () => {
+  await game(SIZES[0], 4201, async ({ page, touch, middle }) => {
+    const scale = () => page.evaluate(() => window.visualViewport.scale);
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
       await spread(page, touch, await middle('play'), await middle('settings'));
       assert.equal(await scale(), 1, `the start screen at ${size.width}x${size.height}`);
       await page.tap('[data-key="settings"]');
@@ -107,8 +123,10 @@ test('nor on the start screen and in the settings: a page that was zoomed there 
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
       await spread(page, touch, [x - 30, y], [x + 30, y]);
       assert.equal(await scale(), 1, `the settings at ${size.width}x${size.height}`);
-    }, { play: false });
-  }
+      await page.keyboard.press('Escape');
+      await card.waitFor({ state: 'detached' });
+    }
+  }, { play: false });
 });
 
 test('the settings and the grown-ups corner still scroll with one finger', { timeout: 90_000 }, async () => {
