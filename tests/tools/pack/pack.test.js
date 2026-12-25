@@ -6,6 +6,7 @@ import { decode } from '../../../tools/bake/png.mjs';
 import { readShape } from '../../../tools/bake/shapes.mjs';
 import { shelves } from '../../../tools/pack/shelves.mjs';
 import { bakedSets, bytesOf, sheetsOf } from '../../../tools/pack/sheets.mjs';
+import { LATER_SETS } from '../../../tools/pack/later.mjs';
 import { root } from '../../helpers/files.mjs';
 import { partOnly } from '../../helpers/part.mjs';
 
@@ -144,16 +145,20 @@ test('each set keeps to its share of the picture memory', () => {
 const largest = (bytes) =>
   [...sets.keys()].map((set) => [set, bytes(set)]).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([set, n]) => `${set} ${(n / MB).toFixed(2)}`).join(', ');
-const total = (bytes) => [...sets.keys()].reduce((sum, set) => sum + bytes(set), 0) / MB;
+/** Of the sets that are downloaded. */
+const total = (bytes) => [...sets.keys()].filter((set) => !LATER_SETS.includes(set)).reduce((sum, set) => sum + bytes(set), 0) / MB;
+
+test('what stays out of the download is what no park of this version draws', () => {
+  assert.deepEqual([...LATER_SETS].sort(), ['beach', 'forest', 'giraffe-awake', 'goat-awake', 'octopus-awake', 'rocks', 'snow', 'turtle-awake']);
+});
 
 test('the files of the shapes keep to their limit', () => {
   const shapes = (set) => sets.get(set).reduce((sum, b) => sum + (b.shape?.length ?? 0), 0);
-  // Back to 10 once the areas that version 1 does not have are out of the download (docs/architecture.md section 8).
-  assert.ok(total(shapes) <= 10.5, `shapes ${total(shapes).toFixed(2)} MB of 10.5, the largest: ${largest(shapes)}`);
+  assert.ok(total(shapes) <= 10, `shapes ${total(shapes).toFixed(2)} MB of 10, the largest: ${largest(shapes)}`);
 });
 
 test('pictures and shapes together keep to their limit as they are sent', () => {
   const sent = new Map([...sheets].map(([set, { files }]) => [set, files.reduce((sum, [, bytes]) => sum + gzipSync(bytes).length, 0)]));
   const of = (set) => sent.get(set);
-  assert.ok(total(of) <= 9.5, `sent ${total(of).toFixed(2)} MB of 9.5, the largest: ${largest(of)}`);
+  assert.ok(total(of) <= 8.5, `sent ${total(of).toFixed(2)} MB of 8.5, the largest: ${largest(of)}`);
 });

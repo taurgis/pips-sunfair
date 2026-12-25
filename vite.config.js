@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { LATER_SETS } from './tools/pack/later.mjs';
 
 export default defineConfig({
   base: './',
@@ -52,8 +53,11 @@ export default defineConfig({
         // `bin`, `json` and `webp`: the baked pictures and shapes of the park.
         globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,txt,bin,json}'],
         // Install icons are only fetched when the game is put on the device. The
-        // measuring page is not part of the app.
-        globIgnores: ['**/node_modules/**/*', 'icons/**', 'splash/**', 'measure/**'],
+        // measuring page is not part of the app. The sets of later versions would never be drawn.
+        globIgnores: [
+          '**/node_modules/**/*', 'icons/**', 'splash/**', 'measure/**',
+          ...LATER_SETS.flatMap((set) => [`sheets/${set}.*`, `sheets/${set}-*`]),
+        ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/measure(\/|$)/],
