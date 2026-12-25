@@ -14,6 +14,16 @@ const SEATED = new Set(['moonflower', 'sun-clock']);
  * for the train the platform of one of its stops, in tiles
  */
 
+/** Who sits down in which ride, looked up once for a day: the button asks on every frame. @type {WeakMap<object, Map<number, boolean>>} */
+const sat = new WeakMap();
+
+function anybody(plan, ride) {
+  const day = sat.get(plan) ?? new Map();
+  sat.set(plan, day);
+  if (!day.has(ride)) day.set(ride, plan.rounds(ride).some((round) => Array.from(round.seats).some((who) => who >= 0)));
+  return day.get(ride);
+}
+
 /** @param {import('./game.js').Desk} desk @returns {Aboard[]} */
 export function aboard({ park, plan, t }) {
   if (!park || !plan) return [];
@@ -21,7 +31,7 @@ export function aboard({ park, plan, t }) {
   for (const ride of park.state.rides) {
     if (ride.opens > t) continue;
     if (ride.track) list.push({ kind: 'coaster', id: ride.id, x: ride.x + 2, y: ride.y + 1.5 });
-    else if (SEATED.has(ride.kind) && plan.rounds(ride.id).some((round) => Array.from(round.seats).some((who) => who >= 0))) {
+    else if (SEATED.has(ride.kind) && anybody(plan, ride.id)) {
       const spec = specOf(ride);
       list.push({ kind: 'seat', id: ride.id, x: ride.x + spec.cx, y: ride.y + spec.cy });
     }

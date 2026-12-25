@@ -1,7 +1,8 @@
 /**
  * @file Stepping back (docs/screen.md): while a finger pushes the park, draws or carries something, all but the tray
- * fades and lets the finger through. After a while without a touch the buttons at the top fade to half. Nothing goes
- * away, and with the keyboard nothing fades.
+ * fades and lets the finger through. Once it is lifted the buttons answer again, also while they are still faint: else
+ * a child who grabs the sun at once would push the park instead. After a while without a touch the buttons at the top
+ * fade to half. Nothing goes away, and with the keyboard nothing fades.
  */
 import './stepback.css';
 
@@ -26,6 +27,7 @@ export function createStepBack(root, doc = globalThis.document) {
   /** Where each finger on the park landed. @type {Map<number, [number, number]>} */
   const down = new Map();
   let back = null;
+  let answering = null;
   let resting = null;
 
   function wake() {
@@ -48,13 +50,18 @@ export function createStepBack(root, doc = globalThis.document) {
     const from = down.get(event.pointerId);
     if (!from || Math.hypot(event.clientX - from[0], event.clientY - from[1]) < SLOP) return;
     clearTimeout(back);
+    clearTimeout(answering);
     root.classList.add('play--away');
+    root.classList.add('play--through');
   }
 
   function lift(event) {
     rest();
     if (!down.delete(event.pointerId) || down.size) return;
     clearTimeout(back);
+    clearTimeout(answering);
+    // Not before this lift is over: input/ asks what lies where the finger left, and a button there is off the park.
+    answering = later(() => root.classList.remove('play--through'), 0);
     back = later(() => root.classList.remove('play--away'), BACK);
   }
 
@@ -64,6 +71,7 @@ export function createStepBack(root, doc = globalThis.document) {
     clearTimeout(back);
     down.clear();
     root.classList.remove('play--away');
+    root.classList.remove('play--through');
   }
 
   const heard = { pointerdown: land, pointermove: move, pointerup: lift, pointercancel: lift, keydown: keys };
@@ -73,6 +81,7 @@ export function createStepBack(root, doc = globalThis.document) {
   return {
     dispose() {
       clearTimeout(back);
+      clearTimeout(answering);
       clearTimeout(resting);
       for (const [type, listener] of Object.entries(heard)) doc?.removeEventListener?.(type, listener, true);
     },

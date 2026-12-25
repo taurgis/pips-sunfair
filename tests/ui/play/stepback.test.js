@@ -22,8 +22,12 @@ test('a push makes them step back, and they are back half a second after the las
   assert.ok(!classes.has('play--away'), 'a tap that trembles hides nothing');
   send('pointermove', 140, 100);
   assert.ok(classes.has('play--away'));
+  assert.ok(classes.has('play--through'), 'and let the finger through');
   send('pointerup', 140, 100);
-  t.mock.timers.tick(BACK - 1);
+  assert.ok(classes.has('play--through'), 'still while the lift is heard');
+  t.mock.timers.tick(1);
+  assert.ok(!classes.has('play--through'), 'a finger that comes down again at once is heard, also by a faint button');
+  t.mock.timers.tick(BACK - 2);
   assert.ok(classes.has('play--away'));
   t.mock.timers.tick(1);
   assert.ok(!classes.has('play--away'));

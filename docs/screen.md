@@ -53,7 +53,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
 
-**Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through; half a second after letting go it is back. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
+**Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through. Once the finger is lifted it answers again, and half a second later it is back in full. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
 
 ## 4. Sizes
 
