@@ -15,13 +15,13 @@ All numbers are from the build machine, which draws with its processor. They say
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game, over a whole ride | yes in a full park of 10 rides: 8 drawings by day, 12 in the evening, 9 in rain; 38,400 to 38,700 triangles in the middle, at most 51,500. **No on the fullest island** (30 rides, 254 things): 10 drawings, but 63,000 triangles in the middle and 113,000 at most, because big things close by are drawn at their finest |
 | Pip covers at most a quarter | the same 100 tracks, phone upright and lying, tablet | yes: at most 20.4% |
 | The giants at the change, beside the pixel park | the sleeping giraffe from close by, both pictures side by side | yes for her shape. The clouds around her differ most: ours are round where the park's are ragged |
-| The change differs by at most 12 of 255, there and back | the game's own canvas just before and after, 1024x768 | **no:** day 14.3 there and 14.5 back, evening 12.8 and 17.4, rain 12.6 and 10.4; on the fullest island by day 18.1 and 18.2. **Turned views** (small park by day, sides 1 to 3): 21 to 25 there, 20 to 25 back |
+| The change differs by at most 12 of 255, there and back | the game's own canvas just before and after, 1024x768 | **no:** day 14.3 there and 14.5 back, evening 12.8 and 17.4, rain 12.6 and 10.4; on the fullest island by day 18.1 and 18.2. **Turned views** (small park by day, sides 1 to 3): about 20 to 25, there and back |
 | Never tilts, turns at most 45 degrees a second | `tests/render/along/seat.test.js` | yes: the eyes at most 40 on the ride, at most 44 on the way to the seat and back, from all four sides |
 | 20 MB at most, all given back | graphics memory counted during the ride; textures, buffers and programs counted before and after | yes: 11.5 to 12.5 MB, the same counts after |
 | A film for the owner | day, evening, rain and an upright phone | made and shown to the coordinator. The owner has not judged them |
 | The numbers of M0 for the ride again | the measuring page has the real ride (M0) | **not run** on a device |
 
-What is left of the difference at the change: live shapes (about a tenth of the triangles of a baked picture) against baked pictures, soft against stepped edges of shadows, the clouds, flower variants that have no shape of their own, and Pip who goes from the path into the car. In the evening, on the way back, also the park's sparks and Pip who reappears. Seen turned, the park's pictures are made on the device and differ more from the live shapes; from side 2 the park's coaster station also lacks the near deck and railing that the ride shows.
+What is left of the difference at the change: live shapes (about a tenth of the triangles of a baked picture) against baked pictures, soft against stepped edges of shadows, the clouds, flower variants that have no shape of their own, and Pip who goes from the path into the car. In the evening, on the way back, also the park's sparks and Pip who reappears. Seen turned, the park's pictures are made on the device and differ more from the live shapes.
 
 ## The sheet: Pip in the front car
 
@@ -65,7 +65,7 @@ Not built:
 ## Not checked
 
 - No iPad or phone. The sound of the ride was not heard by ear.
-- Turning is not wired to a button yet: the four sides were checked by turning the painter by hand.
+- The four sides were checked by turning the painter by hand, not with the turning button, which came later.
 - Fireworks seen from the car.
 - Winter and the feast themes from the car.
 
@@ -76,7 +76,6 @@ Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`,
 Still needed:
 
 - **GL:** shapes for the pictures that have none of their own (tulips, roses), so that they do not change at the change.
-- **VW:** the coaster station seen from side 2 (and to the eye 3) lacks the near deck and railing.
 - **CO:** a first bend that starts inside the station costs shapes to prevent, so it was left.
 - **CR:** the booth at the front end of the back platform is in the way of those bends.
 
