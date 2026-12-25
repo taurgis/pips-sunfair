@@ -131,6 +131,19 @@ export function createLand(painter) {
     return ALL;
   }
 
+  /**
+   * The clouds as they hang now: none covers open land, and from the front the giants keep their heads free. `but`: an area
+   * that is not counted as open, for the clouds that are about to blow away from it.
+   */
+  function hung(but = -1) {
+    const free = (x, y) => {
+      const tile = y * 64 + x;
+      return world.ground[tile] > 0 && world.area[tile] !== but && open(tile);
+    };
+    const clear = clearView(clouds, free, side);
+    return side ? clear : makeRoom(clear, asleep);
+  }
+
   function standing(t) {
     const state = park.state;
     blocks.clear();
@@ -157,13 +170,7 @@ export function createLand(painter) {
       const much = lampGlow(x, y, t);
       if (much > 0) glow.push(x + 0.18, 0.4, y + 0.18, 2.5, much);
     }
-    const free = (x, y) => {
-      if (x < 0 || y < 0 || x >= 64 || y >= 64) return false;
-      const tile = Math.floor(y) * 64 + Math.floor(x);
-      return world.ground[tile] > 0 && open(tile);
-    };
-    const { seen, back } = painter;
-    for (const cloud of side && seen && back ? clearView(clouds, free, { seen, back }) : clouds) {
+    for (const cloud of hung()) {
       if (areaOpen(cloud.area) || blowing(cloud.area)) continue;
       blocks.add(painter.id(SHAPES[cloud.shape], SIZES[cloud.size]), cloud.x, cloud.h, cloud.y, -0.8, 8, CLOUD);
     }
@@ -221,7 +228,7 @@ export function createLand(painter) {
       sendMist(painter);
       dusk = -1;
       dusked = -1;
-      clouds = makeRoom(cloudsOf(world), asleep);
+      clouds = cloudsOf(world);
       blows = [];
       pending = false;
       growing.clear();
@@ -313,7 +320,7 @@ export function createLand(painter) {
       const giant = asleep.find((other) => other.area === area);
       const blow = createBlow({
         world, area, calm, middle: giant ? [giant.x, giant.y] : AREAS[area].middle,
-        clouds: clouds.filter((cloud) => cloud.area === area),
+        clouds: hung(area).filter((cloud) => cloud.area === area),
         grows: wild.filter((grows) => world.area[grows.tile] === area),
       });
       blows.push({ blow, from: now });

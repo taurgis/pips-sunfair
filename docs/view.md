@@ -36,7 +36,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 | Friends in the booth | one pose for two quarters | their serving poses from more sides |
 | Visitors | walk right on all sides; who wants something, is sad or eats looks at the child from every side | |
 | Giants | turned | their heads on the lawn have free room kept for side 0 only (`makeRoom`) |
-| Clouds over closed areas | those that would cover the open land hang lower or are left out (`clearView`) | |
+| Clouds over closed areas | none covers any open land, from any side: one that would hangs lower, is smaller, gives way into the closed land or is left out (`clearView`) | |
 | Fireworks, rainbow, hearts, dust, the rain clouds' drops | placed by the screen's way (`screenRight`) | |
 | Sound to the left and right | follows the view | |
 | What is left out because it is off the screen (`render/gl/live-cull.js`) | follows the view | |

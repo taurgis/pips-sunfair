@@ -7,6 +7,8 @@ import { PATH, YARD } from '../../../src/render/land/ground.js';
 import { createLand } from '../../../src/render/land/index.js';
 import { giantPlace } from '../../../src/render/land/scenery.js';
 import { MIST } from '../../../src/render/land/mist.js';
+import { turnDir } from '../../../src/shared/catalog/facing.js';
+import { HEIGHT_PX, toPixel } from '../../../src/shared/iso.js';
 import { AREAS } from '../../../src/shared/catalog/index.js';
 import { sketchPark } from '../../core/park/parks.js';
 
@@ -166,14 +168,31 @@ test('the clouds before the face of the sleeping elephant hang low', () => {
   assert.ok(before.length - after.length < 12, 'the sky stays full');
 });
 
-test('in a turned view a cloud before the open land is not drawn or hangs low, and one far from it hangs as it did', () => {
-  // Turned twice: what lies behind on the screen lies towards +x +y in the park. Open land: beyond 20.
-  const view = { seen: (x, y) => [64 - x, 64 - y], back: (u, v) => /** @type {[number, number]} */ ([64 - u, 64 - v]) };
-  const open = (x, y) => x >= 20 && y >= 20;
-  const cloud = (x) => ({ area: /** @type {const} */ ('snow'), x, y: x, h: 1.2, size: 0, shape: 0, seed: 0 });
-  const [low, lower, far, ...more] = clearView([cloud(19.4), cloud(18.6), cloud(17.8), cloud(10)], open, view);
-  assert.equal(more.length, 0, 'the one right at the edge is left out');
-  assert.deepEqual([low.size, low.h], [2, 0.15]);
-  assert.deepEqual([lower.size, lower.h], [1, 0.4]);
-  assert.deepEqual(far, cloud(10));
+test('from no side a cloud covers any of the open land, and the closed land keeps its clouds', () => {
+  const { world } = sketchPark();
+  const free = (x, y) => world.ground[y * 64 + x] > 0 && AREAS[world.area[y * 64 + x]].name === 'meadow';
+  const all = cloudsOf(world).filter((cloud) => AREAS[cloud.area].name !== 'meadow');
+  /* Half the width and the height of each size on the screen, as clouds.js has them. */
+  const reach = [[70, 88], [46, 58], [27, 34]];
+  for (const side of [0, 1, 2, 3]) {
+    const seen = (x, y) => {
+      const [u, v] = turnDir([x - 32, y - 32], side);
+      return [u + 32, v + 32];
+    };
+    const tiles = [];
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (free(x, y)) tiles.push(seen(x + 0.5, y + 0.5));
+    const kept = clearView(all, free, side);
+    assert.ok(kept.length > all.length * 0.7, `${kept.length} of ${all.length} clouds, turned ${side}`);
+    for (const cloud of kept) {
+      const [across, ground] = toPixel(...seen(cloud.x, cloud.y));
+      const [half, above] = reach[cloud.size];
+      const top = ground - above - cloud.h * HEIGHT_PX;
+      for (const [u, v] of tiles) {
+        const [middle, low] = toPixel(u + 0.5, v + 0.5);
+        const behind = u + v < toPixel(...seen(cloud.x, cloud.y))[1] / 16;
+        const beside = Math.abs(toPixel(u, v)[0] - across) >= half + 32;
+        assert.ok(!behind || beside || low <= top + 0.01, `turned ${side}: a cloud at ${cloud.x}, ${cloud.y} covers ${middle}`);
+      }
+    }
+  }
 });

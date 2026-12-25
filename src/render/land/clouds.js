@@ -3,7 +3,8 @@
  * back under them. Everything is a function of the time since the wind rose, so the same moment always looks the same.
  */
 import { rnd } from '../../core/world/noise.js';
-import { HEIGHT_PX, N, tileOf, toPixel } from '../../shared/iso.js';
+import { turnDir } from '../../shared/catalog/facing.js';
+import { HEIGHT_PX, N, TILE_H, TILE_W, tileOf, toPixel } from '../../shared/iso.js';
 
 /** Tiles between the middles of the clouds. */
 const APART = 3;
@@ -94,25 +95,75 @@ export function makeRoom(clouds, giants) {
   });
 }
 
+/** How far into the closed land a cloud may give way in a turned view, in tiles towards who looks. */
+const BACK = [0, 1, 2, 3];
+const SEA = N / 2;
+
+/** A place of the island as it is seen after `side` quarters of the view, and back with `4 - side`. */
+const turned = (x, y, side) => {
+  const [u, v] = turnDir([x - SEA, y - SEA], side % 4);
+  return [u + SEA, v + SEA];
+};
+
 /**
- * In a turned view other clouds hang before the open land. Those that would cover it hang lower and are smaller; one right
- * at its edge is not drawn.
- * @param {Cloud[]} clouds @param {(x: number, y: number) => boolean} open
- * @param {Required<Pick<import('../../contracts.js').Painter, 'seen'|'back'>>} view
+ * For every column of tiles down the screen (u - v) and every depth (u + v): the depth of the nearest open tile of that
+ * column that lies behind it, -1000 for none.
+ */
+function openBehind(open, side) {
+  const rows = 2 * N + 1;
+  const best = new Int16Array(rows * rows).fill(-1000);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if (!open(x, y)) continue;
+      const [u, v] = turned(x + 0.5, y + 0.5, side);
+      const column = Math.round(u - v) + N;
+      const depth = Math.round(u + v);
+      best[column * rows + depth] = depth;
+    }
+  }
+  for (let column = 0; column < rows; column++) {
+    for (let depth = 1; depth < rows; depth++) best[column * rows + depth] = Math.max(best[column * rows + depth], best[column * rows + depth - 1]);
+  }
+  /** The depth of the open tile nearest to who looks, behind `depth`, among the columns from `left` to `right`. */
+  return (left, right, depth) => {
+    let found = -1000;
+    const at = Math.max(0, Math.min(rows - 1, Math.floor(depth)));
+    for (let column = Math.max(-N, left); column <= Math.min(N, right); column++) found = Math.max(found, best[(column + N) * rows + at]);
+    return found;
+  };
+}
+
+/**
+ * No cloud covers any of the open land, seen from any side: what stands there is seen and can be tapped. A cloud that
+ * would hang before it hangs lower, is smaller, or gives way into the closed land; where none of that helps it is left out.
+ * @param {Cloud[]} clouds @param {(x: number, y: number) => boolean} open is this tile open land?
+ * @param {number} side how far the view is turned, 0 to 3 quarters
  * @returns {Cloud[]}
  */
-export function clearView(clouds, open, view) {
+export function clearView(clouds, open, side) {
+  const behind = openBehind(open, side);
+  /** The cloud at this place as it is seen and of this size, or null when it would cover open land there. */
+  const fits = (cloud, u, v, size) => {
+    const [across, ground] = toPixel(u, v);
+    const [half, above] = REACH[size];
+    // A tile reaches half a tile to either side of its middle, and half its height below it.
+    const wide = half + TILE_W / 2;
+    const depth = behind(Math.ceil((across - wide) / (TILE_W / 2)), Math.floor((across + wide) / (TILE_W / 2)), u + v + 1);
+    const most = (ground - above - ((depth + 1) * TILE_H) / 2) / HEIGHT_PX;
+    if (most < LOWEST) return null;
+    const [x, y] = turned(u, v, 4 - side);
+    return { ...cloud, x, y, size, h: Math.min(cloud.h, most) };
+  };
   return clouds.flatMap((cloud) => {
-    const [x, y] = view.seen(cloud.x, cloud.y);
-    /** Is there open land this far behind the cloud, as it is seen now? */
-    const before = (far) => {
-      const [u, v] = view.back(x - far, y - far);
-      return open(u, v);
-    };
-    if (before(0.8)) return [];
-    if (before(1.7)) return [{ ...cloud, size: 2, h: LOWEST }];
-    if (before(2.6)) return [{ ...cloud, size: Math.max(1, cloud.size), h: Math.min(cloud.h, 0.4) }];
-    return [cloud];
+    const [u, v] = turned(cloud.x, cloud.y, side);
+    for (const back of BACK) {
+      for (let size = cloud.size; size < REACH.length; size++) {
+        const kept = fits(cloud, u + back, v + back, size);
+        // One that hangs free where and how it was stays the very same, to the last bit.
+        if (kept) return [!back && size === cloud.size && kept.h === cloud.h ? cloud : kept];
+      }
+    }
+    return [];
   });
 }
 
