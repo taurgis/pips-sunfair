@@ -6,11 +6,21 @@
 import { turns } from '../../shared/catalog/facing.js';
 import { HOW } from './sprite-shaders.js';
 
+/** What is built and looks different from another side, besides the rides and stalls that the child can turn. */
+const BUILT = new Set(['coaster', 'elephant', 'moonflower-booth', 'moonflower-fence', 'lamp', 'planter', 'shelter', 'signpost',
+  'bandstand', 'birdhouse', 'castle', 'snowman', 'gate', 'arch', 'lighthouse', 'mountain', 'post', 'pennants', 'lights', 'train-stop']);
+
+/** @param {string} model whether its other sides, seen or turned to, are pictures of their own, made from its shape */
+export const isBuilt = (model) => BUILT.has(model) || turns(model) || model.endsWith('-asleep');
+
 /** Built things that turn with their ride and are no ride or stall themselves. */
 const WITH_A_RIDE = new Set(['moonflower-booth', 'moonflower-fence']);
 
-/** Whether `model` turned is a picture made from its shape. */
+/** Whether the child can have `model` turned: what the park puts down looking another way, and what goes with it. */
 export const turnsByShape = (model) => turns(model) || WITH_A_RIDE.has(model);
+
+/** A frame that is the shape `e` from another side: the giant's ride stands in the park without her and who rides. */
+const AS_E = { elephant: 'stand' };
 
 /** Frames of a friend that stand facing south only: turned, they are the friend standing that way. */
 const SOUTH_ONLY = /^(serve|yawn|wave|look|sweep)\./;
@@ -53,11 +63,11 @@ export function createTurned({ sheets, live, prints, light }) {
     /** As `Painter.id`: 0 for a small picture that lies over a stall and has no shape yet. */
     id(model, frame, face = 0) {
       if (!face) return sheets.id(model, frame);
-      if (!turnsByShape(model)) return sheets.id(model, frameOfFace(model, frame, face));
+      if (!isBuilt(model)) return sheets.id(model, frameOfFace(model, frame, face));
       // The frame with all of it and the bare one under parts that move are one picture here; the lamps are another, and a
       // part that is put over it has a shape of its own.
       if (frame === 'lit') return sheets.printed(model, face)?.lit?.id ?? 0;
-      return sheets.printed(model, face, frame === 'e' ? undefined : frame)?.id ?? 0;
+      return sheets.printed(model, face, frame === 'e' || frame === AS_E[model] ? undefined : frame)?.id ?? 0;
     },
     shape,
     /**

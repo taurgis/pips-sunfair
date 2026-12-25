@@ -1,7 +1,7 @@
 {
   "name": "palm",
   "set": "common",
-  "source": "b1bee3b06a57a3af",
+  "source": "73e48a83dd3e1c8a",
   "frames": {
     "e": [{"x":0,"y":0,"w":87,"h":89,"ax":36,"ay":86},{"x":87,"y":0,"w":44,"h":45,"ax":18,"ay":43},{"x":715,"y":0,"w":21,"h":22,"ax":9,"ay":21}]
   },

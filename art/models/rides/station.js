@@ -7,10 +7,11 @@
  */
 import * as THREE from 'three';
 import {
-  box, cyl, floor, footPoint, frontPoint, glowing, group, lamp, mesh, nub, paintFlat, rim, rod, role, topPoint,
+  box, cyl, fenceRun, floor, footPoint, frontPoint, glowing, group, lamp, mesh, nub, paintFlat, rim, rod, role, topPoint,
 } from '../../kit/index.js';
 import { CAR_GAP } from '../../../src/core/coaster/rules.js';
 import { STATION, rowAt } from '../../../src/core/coaster/shape.js';
+import { LEFT_OUT } from '../../../src/shared/shape.js';
 
 const { platform, edge, front, back, rail, tread, up, down, steps, gate, eaves } = STATION;
 /** The deck ends here along the rail, to both sides. */
@@ -111,6 +112,13 @@ function railing() {
   return parts;
 }
 
+/** The railing as a shape holds it: who rides along sees it, a picture of another side draws it as a run of fence. */
+function railingRuns() {
+  const [z, inner, x] = [-back + 0.03, -(back + edge) / 2, END - 0.04];
+  return group(Object.assign(group(mesh(railing())), { userData: { part: LEFT_OUT } }),
+    fenceRun([-x, z], [x, z], platform), fenceRun([-x, z], [-x, inner], platform), fenceRun([x, z], [x, inner], platform));
+}
+
 /** A gabled roof along the rail, in stripes, open at both ends. */
 function roof(dir) {
   const parts = [];
@@ -152,14 +160,14 @@ function booth(dir) {
   ];
 }
 
-function station(dir) {
+function station(dir, shape = false) {
   const decking = floor(mesh([...boards(), ...flight({ from: up.ground, to: up.top }), ...flight({ from: down.ground, to: down.top })]));
   const built = mesh([
     ...frame(),
     ...handRail({ from: up.ground, to: up.top }),
     ...handRail({ from: down.ground, to: down.top }),
     ...gatePosts(dir),
-    ...railing(),
+    ...(shape ? [] : railing()),
     ...roof(dir),
     ...booth(dir),
   ]);
@@ -167,6 +175,7 @@ function station(dir) {
   return group(
     decking,
     built,
+    ...(shape ? [railingRuns()] : []),
     rim(edges(EAVE_Z)),
     rim(edges(-EAVE_Z)),
     topPoint(-END - 0.08, RIDGE + 0.09, 0),
@@ -194,7 +203,7 @@ export default [
     casts: true,
     frames: { e: () => station(1), w: () => station(-1) },
     // Both ways round in 3D too: the booth, the gates and the posts stand by the way the trains go.
-    shapes: { e: () => station(1), w: () => station(-1) },
+    shapes: { e: () => station(1, true), w: () => station(-1, true) },
   },
   { name: 'coaster-gate', set: 'coaster', outline: false, live: true, ride: { keep: 60 }, frames: {}, shapes: { e: bar } },
 ];

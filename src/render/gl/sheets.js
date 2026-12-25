@@ -188,17 +188,19 @@ export function createSheets(gl, jobs, source) {
     const base = models.get(name);
     const bare = frame === 'bare';
     const named_ = bare ? undefined : frame;
-    if (!base || (named_ && !base.parts.has(named_))) return null;
+    if (!base || (named_ && !base.parts.has(named_) && !INSTEAD[name]?.includes(named_))) return null;
     const key = frame ? `${face}/${frame}` : face;
     const made = base.sides.get(key);
     if (made) return made;
+    // Who has no shape `e`, such as a giant asleep under her own name of frames, is printed from the shape of the first.
+    const shaped = named_ ?? (base.frames.has('e') ? undefined : base.first);
     const id = owners.length;
     const all = base.lamps.map(([dx, dy, up, radius]) => ({ inShape: [dx, up, dy], turned: [...turnDir([dx, dy], face), up, radius] }));
     const over = named_ !== undefined && !INSTEAD[name]?.includes(named_);
     // A part throws no shadow of its own where the whole, `e`, throws one; a fence has no whole.
     const cast = base.cast >= 0 && !(over && base.frames.has('e')) ? -2 : -1;
     const floor = base.floor && !over ? id + 1 : 0;
-    const info = { ...base, name, face, frame: named_, over, bare, id, floor, cast, lamps: [], all, shines: null, part: 0, lit: null, around: null };
+    const info = { ...base, name, face, frame: shaped, over, bare, id, floor, cast, lamps: [], all, shines: null, part: 0, lit: null, around: null };
     owners.push(info);
     if (info.floor) owners.push(info);
     // Turned, it may be as wide on either side of its foot as the baked one is altogether.

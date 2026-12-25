@@ -160,9 +160,9 @@ export function shapeOf(mesh, model, small = false) {
   const wants = small ? [Math.min(count, SMALL_MOST)] : limitsOf(count, model.ride, head ? 'body' : model.live && 'live');
   const made = simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept));
   const sizes = small ? [made[0], made[0], made[0]] : made;
-  // Where a run of fence begins, which way it goes and how long it is.
+  // Where a run of fence begins, which way it goes and how long it is; and how high, where it is not on the ground.
   const runs = mesh.markers.filter((m) => m.kind === 'fence')
-    .map((m) => [m.x, m.y, m.turn, m.length].map((v) => Math.round(v * 1000) / 1000));
+    .map((m) => [m.x, m.y, m.turn, m.length, ...(m.height ? [m.height] : [])].map((v) => Math.round(v * 1000) / 1000));
   return { ...reach(welded.points), head, ...(runs.length ? { runs } : {}), sizes };
 }
 

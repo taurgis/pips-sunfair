@@ -1,7 +1,7 @@
 {
   "name": "christmas-lamp",
   "set": "theme-christmas",
-  "source": "625253bc9ca669d8",
+  "source": "7b8e35ea3b5aec60",
   "frames": {
     "e": [{"x":0,"y":0,"w":12,"h":12,"ax":6,"ay":6},{"x":12,"y":0,"w":8,"h":7,"ax":4,"ay":3},{"x":20,"y":0,"w":2,"h":2,"ax":1,"ay":1}]
   },

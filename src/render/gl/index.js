@@ -21,7 +21,7 @@ import { createSheets, webSource } from './sheets.js';
 import { createSides } from './sides.js';
 import { SPRITE_PROGRAMS } from './sprite-shaders.js';
 import { createTurnedLight } from './turned-light.js';
-import { createTurned, turnsByShape } from './turned.js';
+import { createTurned, isBuilt } from './turned.js';
 import { createView, QUALITIES } from './view.js';
 
 const SHADERS = { ...SPRITE_PROGRAMS, ...LAND_PROGRAMS, ...EFFECT_PROGRAMS, ...LIVE_PROGRAMS, ...PRINT_PROGRAMS };
@@ -182,7 +182,7 @@ export function createPainter(canvas, options = {}) {
   return {
     gl,
     load: (set) => compiled.then(() => sheets.load(set))
-      .then(() => live.load(sheets.moving(set, turnsByShape), sheets.shapes(set))).then(() => {}),
+      .then(() => live.load(sheets.moving(set, isBuilt), sheets.shapes(set))).then(() => {}),
     drop(set) {
       // The pictures made from its shapes go as well: what is still seen is made again.
       prints.clear();

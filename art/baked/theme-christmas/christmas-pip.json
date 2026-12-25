@@ -1,7 +1,7 @@
 {
   "name": "christmas-pip",
   "set": "theme-christmas",
-  "source": "3be5699ca1964961",
+  "source": "6d5866c1c1c86702",
   "frames": {
     "e": [{"x":0,"y":0,"w":12,"h":11,"ax":6,"ay":8},{"x":12,"y":0,"w":8,"h":7,"ax":4,"ay":5},{"x":20,"y":0,"w":2,"h":3,"ax":1,"ay":2}]
   },

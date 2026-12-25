@@ -1,7 +1,7 @@
 {
   "name": "halloween-light1",
   "set": "theme-halloween",
-  "source": "2c6756c368f876d4",
+  "source": "7007b17142029b86",
   "frames": {
     "e": [{"x":0,"y":0,"w":4,"h":6,"ax":2,"ay":3},{"x":4,"y":0,"w":4,"h":4,"ax":2,"ay":2},{"x":8,"y":0,"w":1,"h":1,"ax":4,"ay":4}]
   },

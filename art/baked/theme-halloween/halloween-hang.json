@@ -1,7 +1,7 @@
 {
   "name": "halloween-hang",
   "set": "theme-halloween",
-  "source": "b9ad801763538be6",
+  "source": "dae9a28fa95597ac",
   "frames": {
     "e": [{"x":0,"y":0,"w":8,"h":8,"ax":4,"ay":1},{"x":8,"y":0,"w":6,"h":5,"ax":3,"ay":1},{"x":14,"y":0,"w":2,"h":1,"ax":1,"ay":0}]
   },

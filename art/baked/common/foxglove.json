@@ -1,7 +1,7 @@
 {
   "name": "foxglove",
   "set": "common",
-  "source": "ab75a5336321c571",
+  "source": "dd615fbf774cdbed",
   "frames": {
     "e": [{"x":0,"y":0,"w":32,"h":52,"ax":16,"ay":47},{"x":32,"y":0,"w":17,"h":27,"ax":9,"ay":24},{"x":49,"y":0,"w":7,"h":11,"ax":4,"ay":10}]
   },

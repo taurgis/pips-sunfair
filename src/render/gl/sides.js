@@ -3,16 +3,11 @@
  * what is built is seen from another side (a picture made on the device), and what is round stays as it is. What lies flat,
  * shadows and floors, is turned by the shaders.
  */
-import { turnDir, turns } from '../../shared/catalog/facing.js';
+import { turnDir } from '../../shared/catalog/facing.js';
 import { LIT } from '../../shared/shape.js';
-import { frameOfFace } from './turned.js';
+import { frameOfFace, isBuilt } from './turned.js';
 
-/** What is built and looks different from another side, besides the rides and stalls that the child can turn. */
-const BUILT = new Set(['coaster', 'elephant', 'moonflower-booth', 'moonflower-fence', 'lamp', 'planter', 'shelter', 'signpost',
-  'bandstand', 'birdhouse', 'castle', 'snowman', 'gate', 'arch', 'lighthouse', 'mountain', 'post', 'pennants', 'lights', 'train-stop']);
-
-/** @param {string} model whether its other sides are pictures of their own, made from its shape */
-export const isBuilt = (model) => BUILT.has(model) || turns(model) || model.endsWith('-asleep');
+export { isBuilt };
 
 /** The corners of a fence or hedge, and the four benches, in the order in which a turn takes one to the next. */
 const CORNERS = ['ne', 'se', 'sw', 'nw'];
@@ -68,7 +63,9 @@ export function createSides(sheets, idOf) {
     if (!info) return id;
     const { name, face = 0 } = info;
     const frame = !face ? sheets.frameOf(id) : info.part === LIT ? 'lit' : info.frame ?? (info.bare ? 'bare' : 'e');
-    seen = (isBuilt(name) ? idOf(name, frame, (face + v) % 4) : sheets.id(name, frameSeen(name, frame, v))) || id;
+    seen = (isBuilt(name) ? idOf(name, frame, (face + v) % 4) : sheets.id(name, frameSeen(name, frame, v)))
+      // What drips off a roof has no other side: better left out than hung beside it.
+      || (frame.startsWith('drip') ? 0 : id);
     known[v].set(id, seen);
     return seen;
   }

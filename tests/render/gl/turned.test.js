@@ -1,7 +1,7 @@
 /** @file Another way to look: the frame of who has pictures for every way, the number of a picture, and which way is which. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { piecesOf } from '../../../src/render/gl/fence.js';
+import { piecesOf, posePiece } from '../../../src/render/gl/fence.js';
 import { derive, glowOf } from '../../../src/render/gl/layers.js';
 import { createShapes } from '../../../src/render/gl/shapes.js';
 import { HOW } from '../../../src/render/gl/sprite-shaders.js';
@@ -38,6 +38,7 @@ test('what is built is made from its shape; what has no shape yet is left away',
   assert.equal(id('chips', 'gate1', 2), 302, 'a little picture over a stall has a shape of its own');
   assert.equal(id('chips', 'steam', 2), 0, 'and there is none for what has no shape');
   assert.equal(id('friend-rabbit', 'stand.1', 1), 'friend-rabbit stand.0');
+  assert.equal(id('elephant', 'stand', 2), 102, 'the park draws the giant\'s ride without her: that is her shape');
 });
 
 /** One point of a shape, half a tile to the south of its middle. */
@@ -129,4 +130,13 @@ test('whatever is drawn of a ride or stall at the front is there on the other th
       }
     }
   }
+});
+
+test('what is no piece of fence is posed on the ground, and a run above it as high as it is', () => {
+  const poses = new Float32Array(40);
+  posePiece(poses, 0, { x: 0, y: 0, turn: 0.25, stretch: 1 });
+  assert.ok([...poses].every(Number.isFinite), 'a shape has no height of its own');
+  const [rail] = piecesOf([[0, 0, 0.25, 1, 1.5]], 0);
+  posePiece(poses, 0, rail);
+  assert.ok([...poses].includes(1.5));
 });

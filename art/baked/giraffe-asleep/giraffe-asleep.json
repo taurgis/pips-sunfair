@@ -1,7 +1,7 @@
 {
   "name": "giraffe-asleep",
   "set": "giraffe-asleep",
-  "source": "b4defe50b08b8db1",
+  "source": "c9e714e636fe5e2d",
   "frames": {
     "e": [{"x":0,"y":0,"w":198,"h":434,"ax":96,"ay":343},{"x":198,"y":0,"w":100,"h":218,"ax":49,"ay":172},{"x":327,"y":577,"w":49,"h":109,"ax":24,"ay":86}]
   },
