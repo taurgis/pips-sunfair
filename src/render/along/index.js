@@ -177,18 +177,44 @@ export function createAlong(painter) {
     }
   }
 
-  /**
-   * A small picture of which nothing is seen: what it needs is readied by the driver and brought to the chip.
-   * @param {number} t @param {import('./camera.js').View} view @param {string} only the one program that draws, '' none
-   */
-  function unseen(t, view, only) {
+  /** What stands where at tick `t`, for a picture of which nothing is seen; whether what stands still is new. */
+  function laid(t) {
     world.record(t, window.performance.now() / 1000, false);
     const changed = gather.take();
     way?.add(gather, 0, 0);
+    return changed;
+  }
+
+  /**
+   * A small picture of which nothing is seen: what it needs is readied by the driver and brought to the chip.
+   * @param {boolean} changed @param {import('./camera.js').View} view @param {string} only the one program that draws, '' none
+   */
+  function unseen(changed, view, only) {
     scene.draw({
       recorder: world.recorder, gather, changed, view, light: /** @type {any} */ (world.recorder.frame.light), seconds: 0,
       size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only, fire: new Float32Array(8),
     });
+  }
+
+  /**
+   * The first picture of each of these programs, so that the driver readies it: as many a turn as it manages in a few
+   * milliseconds, one on a slow one.
+   * @param {number} t @param {import('./camera.js').View} view @param {string[]} names
+   */
+  async function first(t, view, names) {
+    await next();
+    if (gone) return;
+    let changed = laid(t);
+    let from = window.performance.now();
+    for (const only of names) {
+      if (window.performance.now() - from > 8) {
+        await next();
+        if (gone) return;
+        from = window.performance.now();
+      }
+      unseen(changed, view, only);
+      changed = false;
+    }
   }
 
   /** How the screen is seen from the park's view (`e` 0) on the way to the seat (1). */
@@ -204,23 +230,22 @@ export function createAlong(painter) {
    */
   async function makeReady(of) {
     world = createWorld(painter);
-    await world.prepare(of.park, of.plan, of.t);
-    if (gone) return false;
     scene = createScene(gl, world.shapes);
-    while (scene.build()) {
-      await next();
-      if (gone) return false;
-    }
-    await scene.rods(world.recorder, next);
+    // The programs are built while the park is made, one a frame beside it: neither waits for the other.
+    const building = (async () => {
+      while (!gone && scene.build()) await next();
+    })();
+    await world.prepare(of.park, of.plan, of.t);
+    await building;
     if (gone) return false;
     gather = createGather(world.recorder, world.shapes);
     const at = { ...camera, ...of.at };
-    for (const only of scene.programs) {
-      await next();
-      if (gone) return false;
-      unseen(of.t, onWay(0, at), only);
-    }
-    return true;
+    // The rails are made round meanwhile; the program that draws them has its first picture when they are.
+    const rails = scene.rods(world.recorder, next);
+    await first(of.t, onWay(0, at), scene.programs.filter((name) => name !== 'lines'));
+    await rails;
+    if (!gone) await first(of.t, onWay(0, at), ['lines']);
+    return !gone;
   }
 
   return /** @type {any} */ ({
@@ -260,7 +285,7 @@ export function createAlong(painter) {
         await next();
         if (gone) return false;
         way.frame(0);
-        unseen(of.t, onWay(e, { ...camera, ...of.at }), '');
+        unseen(laid(of.t), onWay(e, { ...camera, ...of.at }), '');
       }
       return true;
     },

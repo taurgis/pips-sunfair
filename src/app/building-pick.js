@@ -85,6 +85,7 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     marks.lot(() => now().ground, true, true);
     if (giant(what.kind)) return true;
     const seat = aboard(desk).find((one) => one.kind !== 'train' && one.id === what.id);
+    if (seat) desk.rideSoon?.();
     const tools = [
       ...(seat ? [{ name: /** @type {const} */ ('along'), label: t('input.along'), run: () => { desk.building.close(); desk.ride?.(seat); } }] : []),
       ...(turnable(what.kind) ? [{ name: /** @type {const} */ ('turn'), label: t('input.turn'), run: turn }] : []),

@@ -39,11 +39,12 @@ All numbers are from the build machine, which draws with its processor. They say
 
 The same for all four rides.
 
-- **Ahead of the tap.** While somebody is followed and there is something to ride, the code, the park of the ride and the programs are made ready (`app/along-ahead.js`), and kept for 20 s after.
+- **Ahead of the tap.** While somebody is followed and there is something to ride, or the card of a ride with a seat is open, the code, the park of the ride and the programs are made ready (`app/along-ahead.js`), and kept for 20 s after.
+- **Side by side.** The programs are built while the park is made, the common shapes are fetched meanwhile, and the rails are made round while the other programs draw their first picture.
 - **In shares.** The rods of the rails, the way of the eyes on a seat, the room that a feast has to leave free and the shapes are done a little each frame. The bit patterns of the live shapes were the longest single step (0.38 s); they are worked out once now.
 - **Pip.** At a coaster he walks along the back platform, where nobody else walks, hops into the front car, and blinks and lifts a paw while he waits. The station is drawn half there, or the roof hid the whole walk from two sides. While the train is out he waits on the platform.
-- **Times,** at six times slower, from the tap until the flight starts: 10 to 13 s when nothing was followed (before: about 8 s, as each share now waits for a frame of the park), 3.4 to 6.3 s after following for 30 s.
-- **Steps of our own:** the longest takes in the park once more, up to 0.1 s; the others stay under 80 ms. **Frames** are still long: up to 0.5 s while preparing and 0.6 s for the first frame of the flight (the park's picture stands over it then), where the machine compiles shaders in software. How long that is on a real iPad is not known.
+- **Times** from the tap until the flight starts, on a coaster, at six times slower: 4.8 s when the card was open for 2 s first, 6.1 s when nothing was made ready (before: 10 to 13 s). Not slowed down: 3.3 s after the card. Of this, 1.6 s are Pip's walk and hop. All of it with the graphics in software.
+- **Frames** that are still long, at six times slower: up to 0.45 s while preparing and 0.3 s for the first frame of the flight (before: 0.5 and 0.6 s; the park's picture stands over that frame). What is left is the first compiling of a program, which the graphics driver does. How long that is on a real iPad is not known.
 
 ## After the day's end
 
@@ -56,7 +57,7 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 | What | Needed | Size |
 |---|---|---|
 | The two pictures at the change | Getting on and off now flows (0.4 s, `app/along-flow.js`), so a child sees no jump. The pictures themselves still differ: to bring them within 12 the near clouds need the park's ragged edges, the wish bubbles have to stay during the flight, and the shadows need stepped edges | about half a day, with no certainty |
-| Long frames while loading | A measurement on a real iPad first: what is left is the first drawing with each program and the first frame at full size, which the graphics driver does | not known before the measurement |
+| Long frames while loading | A measurement on a real iPad first: what is left is the first drawing with each program, which the graphics driver does | not known before the measurement |
 
 ## Lessons
 
@@ -79,6 +80,8 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 Made, with the coordinator's leave where asked: finer shapes of the visitors (`art/models/animals/`, `near.js` new; V1, V2), of the train's riders and a shape for the lamp of a train stop (`art/models/train/`, TN2); `Along` in `contracts/picture.js` (affects TH3); `tools/ride-room.mjs` gives out `shareOf` (RA); the limit in `tests/tools/pack/pack.test.js` and the line in `docs/architecture.md`.
 
 Made for getting on, small changes each: `render/park/index.js` and `rides.js` draw one station half there, `render/pip/` walks him into a car, `render/gl/device.js` builds a program in two steps and `live-poses.js` keeps its codes, `app/game.js` one line, `contracts/picture.js` (in a commit of its own).
+
+Made for the wait: `app/building-pick.js` and `app/game.js` make the ride ready when a card opens, `along/feast.js` works out the ridden room only when a string hangs.
 
 Made for the day's end, one line each: `shared/clock.js`, `render/sky/sky.js` and `awnings.js`, `render/crowd/index.js`.
 

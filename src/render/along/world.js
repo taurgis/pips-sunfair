@@ -14,6 +14,12 @@ import { FINER } from './who.js';
 /** A zoom at which the park view takes the whole island for seen. */
 const ALL = 0.2;
 
+/** What every ride shows, whatever the park holds: brought while the park is made. */
+const STOCK = [
+  'pip', 'coaster-car', 'coaster-gate', 'coaster', 'visitors', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck',
+  ...FINER.values(),
+];
+
 /** A turn of its own, so that getting ready is not one long step. */
 const next = () => new Promise((done) => {
   window.setTimeout(done, 0);
@@ -53,9 +59,9 @@ export function createWorld(painter) {
   const feast = dressRide(recorder);
   const view = feast.view(createParkView(feast.painter));
   const shapes = createShapes(painter.gl, source);
-  /** model → its set, and the sets whose shapes are known */
+  /** model → its set, and of each set that was asked for when its shapes are known */
   const sets = new Map();
-  const known = new Set();
+  const known = new Map();
 
   async function readIndex() {
     const answer = await fetch(`${base}index.json`);
@@ -70,9 +76,10 @@ export function createWorld(painter) {
    */
   async function bring(models) {
     const wanted = [...models].filter((model) => sets.has(model));
-    const fresh = [...new Set(wanted.map((model) => sets.get(model)))].filter((set) => !known.has(set));
-    for (const set of fresh) known.add(set);
-    for (const sheet of await Promise.all(fresh.map((set) => source.sheet(set)))) shapes.register(sheet.shapes);
+    await Promise.all([...new Set(wanted.map((model) => sets.get(model)))].map((set) => {
+      if (!known.has(set)) known.set(set, source.sheet(set).then((sheet) => shapes.register(sheet.shapes)));
+      return known.get(set);
+    }));
     // One of each set first, all at once, which brings the files; then the others are only read, each in its turn.
     const files = new Map(wanted.map((model) => [sets.get(model), model]));
     await Promise.all([...files.values()].map((model) => shapes.request(model)));
@@ -81,8 +88,7 @@ export function createWorld(painter) {
 
   /** The models that the last recorded frame names. */
   function named() {
-    const models = new Set(['pip', 'coaster-car', 'coaster-gate', 'coaster', 'visitors', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck']);
-    for (const name of FINER.values()) models.add(name);
+    const models = new Set(STOCK);
     for (const [model] of recorder.names.values()) models.add(model);
     for (let c = 0; c < recorder.live.count; c++) {
       const call = recorder.live.calls[c];
@@ -110,13 +116,16 @@ export function createWorld(painter) {
     async prepare(park, plan, t) {
       await readIndex();
       if (gone) return;
+      const stock = bring(STOCK);
+      // Waited for below: said there when it fails.
+      stock.catch(() => {});
       await view.setPark(park);
       await next();
       if (gone) return;
       view.show(plan);
       // The land and the lamps follow a change one frame later each, and a feast goes over one block a frame.
       await feast.settle((i) => { if (!gone) record(t, i / 30, false); }, next);
-      if (!gone) await bring(named());
+      if (!gone) await Promise.all([stock, bring(named())]);
       if (!gone) feast.build(shapes);
     },
     /** The train of this ride does a round of its own, which the next records show. @param {number} id */

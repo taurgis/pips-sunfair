@@ -60,8 +60,10 @@ export function createScene(gl, shapes) {
   const lines = createLines(gl, buffers);
   const extras = createOwn(gl, buffers, LINE, CORNERS);
 
-  function takeRecords(recorder) {
-    lines.take(recorder);
+  /** @param {string} [only] a program that draws by itself, to ready it: the rails wait for their own */
+  function takeRecords(recorder, only) {
+    // Rails that are not yet made round would be made so here, all at once.
+    if (!only || only === 'lines') lines.take(recorder);
     for (const row of recorder.newColours) rows.set(row, recorder.colours.get(row));
     recorder.newColours.clear();
     if (recorder.map.version !== mapVersion && recorder.map.ground) {
@@ -130,7 +132,7 @@ export function createScene(gl, shapes) {
       const fallX = -lit.dir[0] / lit.dir[1];
       const fallY = -lit.dir[2] / lit.dir[1];
       stats.calls = 0;
-      takeRecords(recorder);
+      takeRecords(recorder, only);
       if (changed) batch.still(gather.still.list, gather.still.count);
       const all = batch.frame(gather, view, aspect, height, sun, strict, Math.max(0, 1 - Math.sqrt(haze) / 0.6));
       sendPoses(all, changed ? 0 : batch.fixed);

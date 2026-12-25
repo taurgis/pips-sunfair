@@ -195,7 +195,8 @@ export function dressRide(recorder) {
       return looks.get(name);
     };
     const mesh = createMesh();
-    const way = taken();
+    // With no string up there is nothing to keep out of the way, and the room takes long to work out.
+    const way = blocks.size ? taken() : null;
     for (const { cords, lights } of blocks.values()) {
       /** The pieces of cord of the strings that are left out: their lights go with them. */
       const gone = [];

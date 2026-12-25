@@ -246,6 +246,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     },
     /** On every frame of the park: while the child walks along with somebody, the ride is made ready. */
     ahead: (following, dt) => ahead.step(following, dt),
+    /** The child may be about to ride: a ride with a seat was chosen. */
+    soon: () => ahead.soon(),
     /**
      * A frame of the ride instead of one of the park; false when nobody rides.
      * @param {number} dt seconds since the last one

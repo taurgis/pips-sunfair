@@ -45,6 +45,7 @@ import { createVisit } from './visit.js';
  *   state(): ReturnType<typeof import('./state.js').createState>,
  *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
  *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
+ *   rideSoon?(): void,
  *   read(line: import('../contracts.js').Line): void,
  *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
  * }} Desk
@@ -117,6 +118,7 @@ export function createGame({
   const follow = createFollow(desk);
   const along = createAlongRide(desk, { onLayer });
   desk.ride = (one) => { follow.follow(null); along.start(one); };
+  desk.rideSoon = along.soon;
   const rideHere = createRideHere(desk, { quiet: () => along.riding || Boolean(desk.building.chosen || dressing.open), ridden: () => coach.learnt('along') });
   const past = createPast(desk, { dayMaker, follow, dressing });
   const photos = createPhotos(desk, { follow, past });

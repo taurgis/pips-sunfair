@@ -1,7 +1,7 @@
 /**
- * @file The ride made ready before it is asked for. While the child walks along with somebody, what does not hang on the
- * ride is built (`prepare` of render/along/), so that getting on then waits for nothing. And Pip's way into the front
- * car, which he goes while the rest is made.
+ * @file The ride made ready before it is asked for. While the child walks along with somebody, or has the card of a
+ * ride with a seat open, what does not hang on the ride is built (`prepare` of render/along/), so that getting on then
+ * waits for nothing. And Pip's way into the front car, which he goes while the rest is made.
  */
 import { aboard } from './along-where.js';
 
@@ -41,21 +41,29 @@ export function createAhead(desk) {
     await mine.along.prepare(of());
   }
 
+  function start() {
+    begin().catch((error) => {
+      console.warn('The ride could not be made ready', error);
+      drop();
+    });
+  }
+
   return {
     /** What `ready` of the ride is told about the park. */
     of,
     drop,
+    /** A ride with a seat was chosen: its card is open, and the button to ride along is on it. */
+    soon() {
+      if (early && !fits(early)) drop();
+      if (early) early.left = KEEP;
+      else if (desk.plan) start();
+    },
     /** On every frame of the park. @param {boolean} following @param {number} dt seconds */
     step(following, dt) {
       if (following && desk.plan && aboard(desk).length) {
         if (early && !fits(early)) drop();
         if (early) early.left = KEEP;
-        else {
-          begin().catch((error) => {
-            console.warn('The ride could not be made ready', error);
-            drop();
-          });
-        }
+        else start();
       } else if (early && (early.left -= dt) <= 0) drop();
     },
     /** What was made ready for this park and day, which is the caller's from now on; else null. */
