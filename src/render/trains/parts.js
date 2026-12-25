@@ -30,6 +30,8 @@ export function createPartList() {
     count: 0,
     x: 0,
     y: 0,
+    /** Where it belongs, for what runs about (`Painter.live`). @type {{ x: number, y: number }|undefined} */
+    home: undefined,
     start(x, y) {
       self.x = x;
       self.y = y;

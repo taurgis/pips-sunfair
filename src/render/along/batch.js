@@ -161,7 +161,9 @@ export function createBatch(shapes) {
       // Pip and the car the child sits in are half a tile from their eyes. On the way there the camera also passes others
       // closely: coarse, an animal looks broken from there.
       const off_ = Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]);
-      one.near = one.close || one.model === 'pip' || (one.model === 'coaster-car' && off_ < 1.3) || (VISITORS.has(one.model) && off_ < PASSED);
+      // Pip's feast hat is as close as he is, and coarse its bent tip was a spike; a hat of who is passed likewise.
+      const dressed = one.model.endsWith('-pip') || ((VISITORS.has(one.model) || one.model.endsWith('-hat')) && off_ < PASSED);
+      one.near = one.close || one.model === 'pip' || (one.model === 'coaster-car' && off_ < 1.3) || dressed;
       found[count] = one;
       wide[count] = across;
       casting[count++] = near ? 1 : 0;

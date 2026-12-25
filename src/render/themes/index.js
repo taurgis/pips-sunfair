@@ -267,8 +267,9 @@ export function createThemes(painter) {
       else painter.put(id, x, height, y, front, how, paint < 16 && kind !== 'lamp' ? rowFor(t, grown(t, model), x, y) : paint);
       if (!kind) worn.onFoot(t, id, x, height, y, how, paint);
     },
-    live(x, y, how, paint, parts, count) {
-      const [px, py] = x || y || !count ? [x, y] : [parts[0].x, parts[0].y];
+    live(x, y, how, paint, parts, count, home) {
+      // What runs out on a track wears what it wears at home, the whole way round.
+      const [px, py] = home ? [home.x, home.y] : x || y || !count ? [x, y] : [parts[0].x, parts[0].y];
       const t = dressed && !(how & SHEER) ? themeAt(px, py) : 0;
       if (!t) painter.live?.(x, y, how, paint, parts, count);
       else worn.live(t, x, y, how, paint < 16 ? rowFor(t, '', px, py) : paint, parts, count);

@@ -61,9 +61,13 @@ export function createTrains(painter) {
     all.clear();
     for (const train of park?.state.trains ?? []) {
       const rails = read(train);
+      const { gate } = rails.stops[0];
+      const cars = createPartList();
+      // It is at home in its first station.
+      cars.home = { x: (gate % N) + 0.5, y: Math.floor(gate / N) + 0.5 };
       all.set(train.id, {
         rails, at: {}, there: false, day: null, times: [], own: null, units: [0, 0, 0, 0],
-        cars: createPartList(), air: createPartList(), beam: new Float32Array(5 * BEAM.length),
+        cars, air: createPartList(), beam: new Float32Array(5 * BEAM.length),
         // Each crossing by itself: the painter draws what was given together in one picture.
         arms: rails.crossings.map((_, n) => ({ gates: gatesOf(rails).filter((gate) => gate.crossing === n), list: createPartList() })),
       });
@@ -214,7 +218,7 @@ export function createTrains(painter) {
     /** Sends what was gathered. Call it after everybody who rides has had `rider`. */
     flush() {
       const send = (parts) => {
-        if (parts.count) painter.live?.(parts.x, parts.y, 0, 0, parts.list, parts.count);
+        if (parts.count) painter.live?.(parts.x, parts.y, 0, 0, parts.list, parts.count, parts.home);
       };
       for (const entry of all.values()) {
         send(entry.cars);

@@ -276,7 +276,7 @@ export function createRideDrawing(painter, models) {
         if (stand.count) painter.live?.(stand.x, stand.y, stand.how, stand.paint, stand.list, stand.count);
         if (stand.farCount) {
           const [mx, my] = stand.middle;
-          painter.live?.(stand.x + mx, stand.y + my, stand.how, stand.paint, stand.far, stand.farCount);
+          painter.live?.(stand.x + mx, stand.y + my, stand.how, stand.paint, stand.far, stand.farCount, stand);
         }
       }
     },
