@@ -316,6 +316,8 @@ export function createLive({ gl, programs, source }) {
   return {
     add: list.add,
     prepare,
+    /** What prints.js and turned-shadows.js draw with as well: the shapes, and the light codes and inks. */
+    tools: () => ({ shapes, code: made.code, ink: made.ink }),
     /** Whether there is a picture to put into the park. */
     get pictured() {
       return drawn.quad > 0;

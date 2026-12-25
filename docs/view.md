@@ -53,6 +53,12 @@ The child can walk round the park in four steps, and a ride or stall can look to
 - **Work:** about 1 ms or less for each picture that is made, spread out over frames; in a full park 0.8 to 1.2 ms a frame, the same as from the front. 20 drawings a frame instead of 14, 27 instead of 21 in the evening.
 - **Not known:** the graphics chip of an old iPad. That decides whether the turn runs at 60 or 30 frames. If it cannot reach 25, that device gets the fade of calm motion.
 
-## 5. For who takes the prototype over
+## 5. What is built, and what is not yet
+
+**Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-shadows.js` lays its shadow. While a picture is being made, the shape is drawn live. What moves on a stall is in its shape for who rides along; the bake marks it (`LEFT_OUT` in `shared/shape.js`) and a picture leaves it out.
+
+Not yet: the small frames over a stall (they are not drawn on a turned one), and **thin details of rides**: a shape has about a tenth of the triangles of the picture's model, so on a turned side the fence of a ride is thinner and has gaps, and small colour on it is gone. Stalls look the same as baked.
+
+## 6. For who takes the prototype over
 
 `src/render/gl/` went on after it was made. `live-cull.js` leaves out parts and shadows beyond the edge of the screen, and works with the straight view. In a turned view it has to be given what is seen: the poses after `seenPose`, the middle of the ride through `view.seen`, and the fall of the shadow (`fallX`, `fallY` of `live.prepare`) turned as well. Else parts at the edge go missing. Pictures for another side (`live.print`) have no edge of the screen. To look at: a full park in every view and halfway, zoomed in, with long evening shadows.

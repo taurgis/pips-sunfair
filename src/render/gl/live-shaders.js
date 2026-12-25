@@ -19,12 +19,15 @@ const UINT = 'precision highp usampler2D;';
  * An instance is one block of triangles of one part: the block, the pose and where the points of its shape begin. Finds the
  * corner: its place and colour `a`, its normal and whether it is a lamp `b` (unpacked from the 12 bytes of the file), and
  * where it is from the middle of the ride, `w`, with the three rows of the part's matrix and the texel `q` of its pose.
+ * `partByte`: the number of the part of the model that the point belongs to.
  */
-const CORNER_OF_PART = `${UINT} layout(location=0) in vec3 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
+export const CORNER_OF_PART = `${UINT} layout(location=0) in vec3 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
+int partByte;
 void corner(out ivec4 a, out ivec4 b, out vec3 w, out vec4 X, out vec4 Y, out vec4 Z, out ivec2 q){
   int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
   int n = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
   uvec4 d = texelFetch(uPoints, ivec2(n % ${POINTS_WIDE}, n / ${POINTS_WIDE}), 0);
+  partByte = int((d.g >> 16) & 255u);
   a = ivec4(int(d.r << 16) >> 16, int(d.r) >> 16, int(d.g << 16) >> 16, int(d.g >> 24));
   b = ivec4(int(d.b << 24) >> 24, int(d.b << 16) >> 24, int(d.b << 8) >> 24, int(d.b >> 24));
   int k = int(aBlock.y) * ${POSE}; q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
@@ -41,7 +44,7 @@ void main(){
   gl_Position = vec4(s / uSize * 2.0 - 1.0, -((w.x + w.z) * 0.6124 + w.y * 0.5) / 24.0, 1.0); }`;
 
 /** Colour number, light code, depth and part, as a baked picture holds them. */
-const trianglesColour = `uniform sampler2D uCode; flat in ivec2 vNumber; in vec3 vNormal; in float vDepth; out vec4 o;
+export const TRIANGLES_COLOUR = `uniform sampler2D uCode; flat in ivec2 vNumber; in vec3 vNormal; in float vDepth; out vec4 o;
 void main(){
   vec3 n = vNormal / (abs(vNormal.x) + abs(vNormal.y) + abs(vNormal.z)); vec2 e = n.xz;
   if (n.y < 0.0) e = (1.0 - abs(n.zx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
@@ -130,7 +133,7 @@ const shadowColour = 'out vec4 o; void main(){ o = vec4(1.0); }';
 
 export const LIVE_PROGRAMS = {
   liveShadow: [SHADOW, shadowColour],
-  liveTriangles: [TRIANGLES, trianglesColour],
+  liveTriangles: [TRIANGLES, TRIANGLES_COLOUR],
   liveResolve: [FULL, resolveColour],
   livePicture: [PICTURE, pictureColour],
 };

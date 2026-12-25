@@ -22,11 +22,12 @@ export function derive(into, sheets, items, i) {
   const paint = items[i + 6];
   const info = sheets.of(id);
   if (!info) return;
-  const casts = info.cast >= 0;
+  // -2: turned, its shadow is laid from its shape (turned-shadows.js).
+  const casts = info.cast !== -1;
   const flags = how | (casts ? HOW.casts : 0) | (info.lantern ? HOW.lantern : 0);
   into.main.add(x, height, y, front, id, flags, paint);
   if (info.floor) into.floor.add(x, height, y, front, info.floor, how, paint);
-  if (casts && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
+  if (info.cast >= 0 && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
   // By number, here and inside: this runs for every picture that moves, in every frame.
   for (let n = 0; n < info.lamps.length; n++) {
     const { 0: dx, 1: dy, 2: up, 3: radius } = info.lamps[n];
@@ -50,8 +51,22 @@ function boxOf(items, count, sheets) {
   return box;
 }
 
-/** @param {any} sheets from createSheets */
-export function createLayers(gl, sheets) {
+/** Those of these items that are pictures made on the device. */
+function turnedOf(items, count, sheets) {
+  const out = [];
+  for (let i = 0; i < count * ITEM; i += ITEM) {
+    const info = sheets.of(items[i]);
+    if (info?.face) out.push({ info, x: items[i + 1], height: items[i + 2], y: items[i + 3], how: items[i + 5], paint: items[i + 6] });
+  }
+  return out;
+}
+
+/**
+ * @param {any} sheets from createSheets
+ * @param {(info: any, x: number, height: number, y: number, how: number, paint: number) => void} see told of every picture
+ *   made on the device that is in view, in each frame (turned.js)
+ */
+export function createLayers(gl, sheets, see) {
   /** What was given for each block, kept to build the lists again. */
   const blocks = Array.from({ length: BLOCKS }, () => null);
   const make = () => Object.fromEntries(KINDS.map((kind) => [kind, createList(gl)]));
@@ -76,6 +91,7 @@ export function createLayers(gl, sheets) {
         for (let i = 0; i < count * ITEM; i += ITEM) derive(rows, sheets, items, i);
         blocks[block] = {
           box: boxOf(items, count, sheets),
+          turned: turnedOf(items, count, sheets),
           ...Object.fromEntries(KINDS.map((kind) => [kind, rows[kind].data.slice(0, rows[kind].count * ITEM)])),
         };
       }
@@ -90,6 +106,8 @@ export function createLayers(gl, sheets) {
       one[5] = how;
       one[6] = paint;
       derive(liveRows, sheets, one, 0);
+      const info = sheets.of(id);
+      if (info?.face) see(info, x, height, y, how, paint);
     },
     /** Sends what is in view. `x0`..`y1`: the view in large pixels. */
     prepare(x0, y0, x1, y1) {
@@ -100,6 +118,7 @@ export function createLayers(gl, sheets) {
         if (!block || block.box[2] < x0 || block.box[0] > x1 || block.box[3] < y0 || block.box[1] > y1) continue;
         mask |= 1 << i;
         count++;
+        for (const t of block.turned) see(t.info, t.x, t.height, t.y, t.how, t.paint);
       }
       stats.blocks = count;
       if (mask !== shown) {

@@ -2,6 +2,7 @@
  * @file The sheets of pictures on the graphics chip (tools/pack/ makes them, `SetSheet` in contracts/picture.js). A set comes
  * in pieces and can be dropped. Every picture of every model has a number that stays the same, loaded or not.
  */
+import { turnDir } from '../../shared/catalog/facing.js';
 import { createTexture } from './device.js';
 
 /** @typedef {import('../../contracts/picture.js').SetSheet} SetSheet */
@@ -166,6 +167,42 @@ export function createSheets(gl, jobs, source) {
     sendTables();
   }
 
+  /**
+   * What a model looks like turned `face` quarters, made on the device (prints.js): a number for its picture and one for
+   * its floor, empty until they are stamped. `cast` -2: its shadow is laid from its shape (turned-shadows.js).
+   * @param {string} name @param {number} face 1 to 3
+   */
+  function printed(name, face) {
+    const base = models.get(name);
+    if (!base) return null;
+    if (base.turned?.[face]) return base.turned[face];
+    const id = owners.length;
+    const lamps = base.lamps.map(([dx, dy, up, radius]) => [...turnDir([dx, dy], face), up, radius]);
+    const info = { ...base, name, face, id, floor: base.floor ? id + 1 : 0, cast: base.cast >= 0 ? -2 : -1, lamps, turned: null };
+    owners.push(info);
+    if (info.floor) owners.push(info);
+    if (owners.length * 6 > 1024 * RECT_ROWS) throw new Error('too many pictures');
+    // Turned, it may be as wide on either side of its foot as the baked one is altogether.
+    const [left, right, up, down] = reaches[base.frames.get(base.first)];
+    const reach = [left + right, left + right, up + down, Math.max(down, (left + right) / 2)];
+    reaches[id] = reach;
+    if (info.floor) reaches[info.floor] = reach;
+    (base.turned ??= [])[face] = info;
+    return info;
+  }
+
+  /** The place of a picture made on the device, or nothing for it again; `sendRects` after the last. */
+  function stamp(id, level, cut, slot) {
+    if (cut) write(rects, id * 3 + level, cut, slot);
+    else rects.fill(0, (id * 3 + level) * 8, (id * 3 + level + 1) * 8);
+  }
+
+  function sendRects() {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tables.rect);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, RECT_ROWS, gl.RGBA, gl.FLOAT, rects);
+  }
+
   function takeSlot(slots, texture) {
     let slot = slots.indexOf(null);
     if (slot < 0) slot = slots.length;
@@ -264,8 +301,11 @@ export function createSheets(gl, jobs, source) {
     restore,
     /** @param {string} set */
     has: (set) => Boolean(sets.get(set)?.ready),
-    /** The models of a loaded set that move live: they have shapes instead of pictures. @param {string} set */
-    moving: (set) => Object.entries(sets.get(set)?.sheet?.models ?? {}).filter(([, model]) => model.live).map(([name]) => name),
+    /**
+     * The models of a loaded set that move live: they have shapes instead of pictures; and those that `also` names.
+     * @param {string} set @param {(name: string) => boolean} also
+     */
+    moving: (set, also) => Object.entries(sets.get(set)?.sheet?.models ?? {}).filter(([name, model]) => model.live || also(name)).map(([name]) => name),
     /** Where the shapes of a loaded set lie, when it has them in one file. @param {string} set */
     shapes: (set) => sets.get(set)?.sheet?.shapes,
     /** The number of a picture, or 0 for one that no loaded set ever had. @param {string} model @param {string} [frame] */
@@ -283,6 +323,14 @@ export function createSheets(gl, jobs, source) {
     reach: (id) => reaches[id] ?? reaches[0],
     colour,
     shade,
+    printed,
+    stamp,
+    sendRects,
+    /** A place among the pages for a picture that is made on the device, and that place given back. */
+    takeSlot: (texture) => takeSlot(colour, texture),
+    freeSlot(slot) {
+      colour[slot] = null;
+    },
     get tables() {
       return tables;
     },
