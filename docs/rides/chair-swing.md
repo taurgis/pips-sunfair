@@ -1,6 +1,6 @@
 # Chair swing (new)
 
-A proposal for the wild ride of the red rocks. Seen from far it is the most graceful ride there is.
+The first wild ride of the park. The owner asked for it. Seen from far it is the most graceful ride there is.
 
 ## Real examples
 - [Zamperla Swing Ride](https://zamperla.com/product/swing-ride): 4.7 m high, 9.4 m across, 20 seats, 10 turns a minute. **Closest to ours.**

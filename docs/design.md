@@ -73,6 +73,8 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 
 **The free island** opens after the first evening: a second island without cart or bench, up to forty rides at once. Every area that exists is open from the start; the clouds over the later areas stay, with their giants asleep. Its balloons are off until the child turns them on. One can always change between the two.
 
+**The free island has more than one beginning** (packages TP1 and TP2): an empty island, a village fair, a wood with stories, a lake in the west. A child taps a picture and the park stands there, with the sun already moving. Everything in it can be changed or taken away. Each is a park of its own that stays as it was left. They look like kinds of parks that a child knows, and never like one real park. The own park keeps beginning empty: there, building it is the game.
+
 **Three islands,** so that a brother or sister has a park of their own. Each has its own free island.
 
 ## 5. Visitors
@@ -102,14 +104,16 @@ Later: families who stay together, an ice cream before the coaster (a green face
 | --- | --- | --- | --- | --- | --- |
 | Meadow | Start | Fresh green | Carousel, caterpillar train, teacups | | Pip starts here |
 | Flower garden | 200 | Pink and yellow | Sunflower wheel, swan pond, giraffe slide | Elephant | It stays cool around her on a warm day, and once a day she sprays water |
-| Beach | 900 | Sand and turquoise | Swing boat, octopus ride, water slide | Octopus | Holds up its arms as a roof when it rains |
+| Beach | 900 | Sand and turquoise | Octopus ride, water slide, a third | Octopus | Holds up its arms as a roof when it rains |
 | Forest | 3000 | Dark green, light between leaves | Frog tower, turtle ride, climbing nets | Giraffe | Sees everything, finds cuddly toys |
-| Red rocks | 7000 | Orange, on a terrace | Three new, such as a mine cart | Turtle | Walks with visitors on her back; the child draws her way |
+| Red rocks | 7000 | Orange, on a terrace | New ones, such as balloons | Turtle | Walks with visitors on her back; the child draws her way |
 | Snow mountain | 13000 | White and blue, on a terrace | Three new, such as a sledge | Mountain goat | Rings a bell; while it sounds, shy animals dare something wild |
 
 - Every giant sleeps under its cloud from the first day, and something of it sticks out. When the cloud goes she wakes slowly, as the real animal does. From then on she is a ride as well.
 - A giant does her trick once a day, at the hour the child chooses with the sun. Whoever is near comes to look.
 - **All six areas are in the land from version 1,** so a park from then still fits later. Clouds that no version opens yet stay closed. Hearts go on counting. Nothing says "more is coming".
+
+**New rides that wait for no area:** swing boat, chair swing, mine train, story corners, tumble house, little cars, story ride. The owner asked for the rides that children know from a day out and that were missing here. On the free island they are there at once. On the own island they come one at a time ([plan.md](plan.md), "New rides").
 
 **Every ride** is recognised at a glance from above and is finished from all sides, because a child rides past it in 3D. It moves with the rhythm of the real one, on the slow side, and it is empty when nobody is in it.
 
@@ -180,7 +184,7 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 | Version | What is in it | Done when |
 | --- | --- | --- |
 | **1. Meadow and garden** | Six rides, the coaster, a train through the park, the Sun Clock and the Moonflower. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning and moving what stands there, and turning the view. Turning the sun, following, album, riding along in 3D, on the coaster, in the train and in those two. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
-| **2. Beach and forest** | First what the child makes itself: parties, rides of one's own, a park that grows, tours, hide and seek ([lasting.md](lasting.md)). Then six rides, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
+| **2. Beach and forest** | First what the child makes itself: parties, rides of one's own, a park that grows, tours, hide and seek ([lasting.md](lasting.md)). Then rides of beach and forest, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
 | **3. Rocks and mountain** | Islands with a question. Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
 | Later | More themes, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |
 

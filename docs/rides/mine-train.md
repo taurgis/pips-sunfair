@@ -1,6 +1,6 @@
 # Mine train (new)
 
-A proposal for the first ride of the red rocks: the mine car from the plan. A **powered** train that goes round and through a rock. The child's own coaster stays the only real coaster, with a lift and big drops.
+It brings its own red rock, so it can stand anywhere. The owner asked for it. A **powered** train that goes round and through a rock. The child's own coaster stays the only real coaster, with a lift and big drops.
 
 ## Real examples
 - [A small mine train](https://coasterpedia.net/wiki/Wild_West_Mine_Train_(Axels_Nojesfalt)): 4.2 m high, on 20 by 12 m, 18 riders. **Closest to ours.**

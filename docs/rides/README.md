@@ -3,28 +3,31 @@
 One sheet per ride, to start its package from. Written 24 December 2026.
 Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [teacups](teacups.md), [sunflower wheel](sunflower-wheel.md), [swan pond](swan-pond.md), [giraffe slide](giraffe-slide.md), [coaster](coaster.md), [elephant](elephant.md), [stalls and small things](stalls.md). **One of a kind,** each with a story of its own: [Sun Clock](sun-clock.md), [Moonflower](moonflower.md). **Through the whole park:** [the train](park-train.md). And [Pip in the front car](pip-in-the-car.md).
 
-Version 2, beach: [swing boat](swing-boat.md), [octopus mill](octopus-mill.md), [water slide](water-slide.md) (new), [octopus](giant-octopus.md). Wood: [frog tower](frog-tower.md), [turtle mill](turtle-mill.md), [climbing net](climbing-net.md) (new), [giraffe](giant-giraffe.md).
+**New rides,** package by package in [the plan](../plan.md): [swing boat](swing-boat.md), [chair swing](chair-swing.md), [mine train](mine-train.md), [story corner](story-corner.md), [tumble house](tumble-house.md), [little cars](little-cars.md), [story ride](story-ride.md). In outline: [sky rail](sky-rail.md). They wait for no area.
 
-Version 3, red rocks: [mine train](mine-train.md), [balloons](balloons.md), [chair swing](chair-swing.md) (all new), [turtle](giant-turtle.md). Snowy mountain: [sledge run](sledge-run.md), [bob carousel](bob-carousel.md), [chairlift](chairlift.md) (all new), [mountain goat](giant-goat.md).
+Version 2, beach: [octopus mill](octopus-mill.md), [water slide](water-slide.md) (new), [octopus](giant-octopus.md). Wood: [frog tower](frog-tower.md), [turtle mill](turtle-mill.md), [climbing net](climbing-net.md) (new), [giraffe](giant-giraffe.md).
 
-**The new rides are proposals:** the owner has not said yes to them, and their seats, wildness and lots are suggestions. Each area gets one calm, one middle and one wild ride where it can, and no two rides in the park move in quite the same way:
+Version 3, red rocks: [balloons](balloons.md) (new), [turtle](giant-turtle.md). Snowy mountain: [sledge run](sledge-run.md), [bob carousel](bob-carousel.md), [chairlift](chairlift.md) (all new), [mountain goat](giant-goat.md).
+
+**The new rides of versions 2 and 3 are proposals:** the owner has not said yes to them. The owner did ask, on 25 December 2026, to build rides that are missing: those are the "New rides" above. Seats, wildness and lots are suggestions for all of them. Each area gets one calm, one middle and one wild ride where it can, and no two rides in the park move in quite the same way:
 
 | Movement | Rides |
 |---|---|
 | Round, level | carousel, turtle mill, teacups (double) |
 | Round, up and down | octopus mill (wave), balloons (one by one), bob carousel (over hills), chair swing (outward) |
-| Round, upright | sunflower wheel |
-| Along a track | caterpillar train, swan pond, mine train, coaster, sledge run (own speed), chairlift (never stops), park train (stops, crosses paths) |
+| Round, upright | sunflower wheel, tumble house (the bench stays level) |
+| Along a track | caterpillar train, swan pond, mine train, coaster, little cars (own speed, a drawn road), story ride (turns its nose), sledge run (own speed), chairlift (never stops), park train (stops, crosses paths) |
 | Down | giraffe slide (dry), water slide (wet, in a ring) |
 | To and fro | swing boat |
 | Up and down | frog tower |
 | By themselves | climbing net |
+| Standing still, and what they look at moves | story corner |
 | Along with the hour | Sun Clock (two cabins that balance each other), Moonflower (turns, rises, leans) |
 
 How to read a sheet:
 - A number with a link was read on that page, most of them through a summary of the page. **Ours** marks a choice or an estimate of ours. Where no source was found, the sheet says so.
 - "Faults now" is about the models of the first pixel park, looked at from the front, side, back and the slanted view. Worst first.
-- "Seen on photos" lists the photos we looked at, all with a free licence (CC BY), and what only a photo shows. No photo was found of a basket on an elephant, a powered caterpillar train, a frog tower with a frog or a bob carousel.
+- "Seen on photos" lists the photos we looked at, all with a free licence (CC BY), and what only a photo shows. No photo was looked at yet for the story corner, tumble house, little cars and story ride; their packages begin with that. No photo was found of a basket on an elephant, a powered caterpillar train, a frog tower with a frog or a bob carousel.
 - "Our drawing" is our own design with the main measurements. Where text and drawing differ, the drawing leads.
 - Photos are linked, never copied. We take the type of a ride, never the design, name or figure of one park or maker.
 

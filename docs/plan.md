@@ -45,6 +45,12 @@ flowchart LR
   FO & FR & GU & RA & R & SC & MF & TN2 & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
   CR & RA & VW --> LO[LO Loopings and other pieces] --> LO2[LO2 More pieces] --> PC
   D2 & BR & TH3 --> PC[PC Version 1 checked]
+  D2 --> R7[R7 Swing boat] & R8[R8 Chair swing] --> R9[R9 Mine train] & SN[SN Story corners] & TY[TY Tumble house]
+  T2 & TU --> PG[PG Plants to put down]
+  D2 --> TP1[TP1 Four beginnings] --> TP2[TP2 Story wood, western lake]
+  PG & R7 & SN --> TP2
+  RS --> LC[LC Little cars] & ST[ST Story ride]
+  TY --> ST
 ```
 
 A package can start when what it needs is done, or has made the push that is named. "Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green. The waves are only a way to read it; nobody waits for a whole wave.
@@ -82,7 +88,10 @@ A package can start when what it needs is done, or has made the push that is nam
 | | LO | CO, CR, RA and VW done |
 | | LO2 | LO |
 | | **D2** | TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
-| 9 | PC | D2, BR, TH3, LO2 |
+| | R7, R8 | D2. Then R9, SN and TY; then LC and ST ("New rides") |
+| | PG | T2, TU |
+| | TP1 | D2, FR, H1, S1. Then TP2: PG, R7, SN, and boats on drawn water |
+| 9 | PC | D2, BR, TH3, LO2. It waits for none of the new rides, and counts those that are there |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
 
@@ -121,9 +130,9 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R9, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU, SN, TY, LC, ST) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
-**Every ride package** (R1 to R6, SC, MF, TN2, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
+**Every ride package** (R1 to R9, SC, MF, TN2, CR, EL, T1, SN, TY, LC, ST) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
 ## 2. Foundation (wave 1 and 2)
 
@@ -532,6 +541,62 @@ What looks east, north or west stands turned that many quarters in the ride too 
 **Build.** One piece at a time, each with its sketch in the real park first and a push of its own. A real one is looked up before each. A piece that is dull or unclear at our size is left out, with the reason.
 **Done when.** For each piece everything that LO asks for. A tunnel looks right from four sides, nobody is seen through the rock, and `ride-room` finds nothing that touches the eyes in it. The splash wets no visitor. A tap still shows every piece that fits and ends where it began. Three coasters with every piece on a full island keep to the budgets of drawings, triangles and memory. A film of each.
 
+### New rides
+The owner asked, on 25 December 2026, to build the rides that children know from a day out and that were missing. **None waits for version 2.** Seven packages, each with the text for ride packages in section 1.
+
+| | Ride | Sheet | Lot | Needs, beside R1, V1 and D2 |
+| --- | --- | --- | --- | --- |
+| **R7** | Swing boat | [sheet](rides/swing-boat.md) | 4 x 3 | |
+| **R8** | Chair swing | [sheet](rides/chair-swing.md) | 5 x 5 | |
+| **R9** | Mine train | [sheet](rides/mine-train.md) | 6 x 5 | |
+| **SN** | Story corners | [sheet](rides/story-corner.md) | 4 x 4 | |
+| **TY** | Tumble house | [sheet](rides/tumble-house.md) | 4 x 5 | |
+| **LC** | Little cars | [sheet](rides/little-cars.md) | station 4 x 3 | TN2, RS |
+| **ST** | Story ride | [sheet](rides/story-ride.md) | 6 x 6 | RS, TY's report |
+
+**Order.** R7 and R8 first: nearly every park has them, and their sheets are complete. Then R9, SN and TY at the same time. LC and ST last, they are the large ones. **When drawing water gets its packages,** LC comes after the first of them, because both touch the line of the finger. The sky rail has [an outline](rides/sky-rail.md) and no package: first a sketch in the real park.
+
+**For all of them:**
+- **Where they come from.** `area: 'garden'` in the catalog, so that they stand in the tray of the free island at once. On the own island they do not all come when the garden opens: **one at a time, on the long way from 200 to 900 hearts,** by a small list as the one for gifts (SC). R7 makes that list, with itself at 350 hearts and R8 at 500; who comes later adds a line. Nothing says beforehand that something is coming.
+- **What they weigh.** A set of its own for each, at most 1 MB of pictures, 1.5 for R9, 4 for SN and 5 for ST. R7, R8 and R9 bring the megabyte that was kept for them in the areas they leave (architecture.md section 8). For the other four the sum of that section is made again before the first is built.
+- **The download is nearly full:** on 25 December everything in `dist` was 9.77 of 10 MB, of which 1.45 are sets that a visitor does not get yet. R7 looks first at what may be sent later: a set that is fetched when its ride first stands in a park, or after the first screen, and is there offline from then on.
+- **No name, figure, setting or tune of a real park or of one of its rides,** also not in a sheet or a commit. Old tales are everybody's; the way somebody drew them is not.
+
+**Done when,** for each: as R2 to R6, with its own sheet. `npm run days` still brings the garden when it did, and no day brings two new things. And:
+- **R7.** The boat never comes nearer than its sheet says to frame or line, at 40 degrees too.
+- **R8.** Speed and angle belong together from start to stop. Nothing that is put down beside it comes under a flying chair.
+- **R9.** Nobody is seen through the rock, from four sides. `ride-room` finds nothing that touches the eyes in the tunnel.
+- **SN.** One ride kind with four stories, changed by a tap. The turnip first, with a still from four sides and a film, then the other three. Who stands behind still sees the stage.
+- **TY.** At 64 turns nothing of the room comes inside the circle of the drawing. At most 4,500 triangles with its six riders.
+- **LC.** The planner of the train with other numbers, not a copy. The road and its timetable in Node first, with `clip`: a hundred drawn roads, what was stays, and a park from before opens as it was. Then the cars, then the seat at the wheel.
+- **ST.** One room with one wagon first, sketched in the real park and shown. Then the other two, then riding along.
+
+### PG Plants to put down
+**Goal.** What grows by itself on beach, wood and rocks can be planted anywhere.
+**Needs.** T2 and TU. **Files.** `src/shared/catalog/things/{cactus,redrock,palm,pine}.js`, their lines in the index and in `src/ui/names/`, their share in the tray.
+**Build.** The four have pictures in `common`. They lack a spec, a name, a place in the tray and a voice. Look at how a red rock stands in the way of who walks, of the train and of the posts of a coaster.
+**Done when.** `verify` and `clip` are green with a hundred of each on a full island. The tray reads at 375x667, in grey too: a cactus is no small tree.
+
+### TP1 Four beginnings
+**Goal.** Who opens the free island chooses a picture and has a whole park at once, which is theirs to change. The owner chose this on 25 December 2026, with names and a look of our own.
+**Needs.** D2, FR, H1, S1. **Files.** `src/app/beginnings/`, `src/ui/beginnings/` with its CSS and messages, `tools/beginnings/`, their tests; in turn `src/app/islands.js` and its lines in `src/ui/home/index.js`, `src/app/game.js`, `src/platform/save-shape.js`, `contracts/screens.js`.
+**Read.** architecture.md section 6; FR's report; [design.md](design.md) section 4; the rules under TP2.
+**Build.**
+1. The contract in a commit of its own: beside `free`, an island keeps a park for each beginning, with its own `unread`, `spare` and place of the sun. `free` stays what it is and becomes the card "empty island". A save from before opens as it was.
+2. **A recipe is a list of placings in tiles,** played by the park's own rules (`npm run beginnings`), which writes the text of `packPark` to a file. The device only reads that text. The large things first: one of a kind, train, coaster; then rides, paths, stalls, green. In another order a coaster loses its looping. A placing that is refused or that lands more than 4 tiles away is a fault, never a silence.
+3. **The screen:** cards with a picture and a name: empty island, village fair, and later story wood and western lake. A tap opens the park. **Each card is a park of its own,** so nothing is ever written over and nothing has to be asked. A card that was changed shows its own last picture and says "go on building"; a small button begins it anew, with undo, and the park that stood there goes to `spare`.
+4. A beginning that nobody changed takes no room in the save.
+5. **The village fair,** from rides that are there now, on meadow and garden, without water or train. In a trial with 11 rides and 120 things it was the fullest of three to look at when it opened: 82,000 triangles of live rides in view, and 72 MB on a phone. So **at most ten rides and 120 things, spread out:** no more than five that turn in the opening view.
+**Done when.** For each beginning: its text gives the same day in Node, Chromium and WebKit. `clip` finds nothing, also after a hundred random changes. Everything in it can be moved, turned, taken away and put down again from the tray. At most 12 rides, 180 things, one train and 3,000 characters. At most 80 drawings, 90 MB on a tablet and 65 on a phone, at three zooms, by day and in the evening; at most 65,000 triangles of live rides in the opening view, and the number is in the report. Three islands with all their parks full and ninety photos stay under 300 KB of text. Changing one card never changes another. By keyboard and by screen reader. At 320x568, 375x667, 667x375 and 1024x768, in grey.
+**To show.** The screen at both sizes, the fair by day and in the evening, and ten seconds from the tap to the first change.
+
+### TP2 Story wood and western lake
+**Goal.** Two beginnings that a family recognises as a kind of park, and that are nobody's.
+**Needs.** TP1, PG, R7 and SN done, drawing water and the first boats on it, and the owner's look at both. **Files.** The two recipes in `tools/beginnings/`, their texts, pictures and names.
+**Build.** The wood: a lake of about 9 by 11 tiles with boats, the train all round, the Moonflower, the Sun Clock, a carousel, three story corners, dark trees and toadstools. The west: a lake of the same size with a coaster that makes its looping above the water, swing boat, wheel, red rocks and cactuses, and the train along the shore. The mine train comes in when it is there.
+**What may not be in it.** No name, figure, building, emblem or tune of a real park, and nothing that sounds or looks like one. No map of a real park beside you while you draw: each beginning has a plan of its own. The game says nowhere that a park is like a real one.
+**Done when.** All that TP1 asks. Somebody who was told nothing names the kind of park. The owner has seen both parks and their names before they go online.
+
 ### D2 The first week
 **Needs.** TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
 **Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
@@ -539,7 +604,8 @@ What looks east, north or west stands turned that many quarters in the ride too 
 
 ### PC Version 1 checked
 **Needs.** D2, BR, TH3, LO2. **Files.** Everything, with small repairs.
-**Build.** All budgets again on the real game, the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
+**Build.** All budgets again on the real game (the points below), the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
+**Counted on 25 December,** in a browser without a graphics chip, on a tablet with double pixels: the fullest free island of version 1 holds 74 MB of pictures and has up to 125,000 triangles of live rides in view, where 45,000 is asked. In a trial with all six areas open, forty rides and 400 things it was 141 MB and 245,000: over the limit of 100, so that has to be solved before version 2 opens an area. **For whoever takes the triangles** (`src/render/gl/`): taking two of eleven rides out of a park did not lower the most in view, so look first at the padding of a shape's last block and at what rides at the edge and far out cost.
 **Done when.** Version 1 of design.md section 12 is complete, and everything that is not is named. Then the coordinator and the owner decide on version 2.
 
 ## 5. Versions 2 and 3 in outline
@@ -553,7 +619,7 @@ The packages are written when version 1 has been played, with what it taught. **
 | **GR1, GR2:** a park that grows along by days that were played: nest, calf, a friend of a guest (section 5) | |
 | **TO:** a tour from photos. **HI:** hide and seek with the sun. Small ones (sections 6 and 7) | |
 | AB and AF: land, green and light of beach and forest, stalls in their own style | AK and AS: rocks and mountain on fixed terraces. **First a package for the terraces:** ground, shadow, walking, tapping |
-| Six rides, one package each: swing boat, octopus mill, water slide, frog tower, turtle mill, climbing net. [Their sheets](rides/README.md) are there; water slide and climbing net still need the owner's yes | Six rides, one package each, all proposals that need the owner's yes: mine train, balloons, chair swing, sledge run, bob carousel, chairlift. [Their sheets](rides/README.md) are there |
+| Five rides, one package each: octopus mill, water slide, frog tower, turtle mill, climbing net. [Their sheets](rides/README.md) are there; water slide and climbing net still need the owner's yes | Four rides, one package each, all proposals that need the owner's yes: balloons, sledge run, bob carousel, chairlift. [Their sheets](rides/README.md) are there |
 | **One of a kind,** each a gift with its area, as SC and MF: a ship in a bottle where the sea climbs over you (beach; tried out in [`reference/shows/`](reference/shows/README.md)), a house of slippers where a family of mice has a day of its own (forest) | An organ of rocks on which the visitors are the notes (red rocks), a flight with geese through a mountain where it is summer (snow). Lots up to 8 by 9 are there already |
 | Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell. **The turtle first on paper:** as live parts (shell with deck, head, four legs) she needs hardly any pictures |
 | Days: school trip, daredevils, shy mice, hungry bears. Courage. The green face | The cricket with a violin, and a parade |

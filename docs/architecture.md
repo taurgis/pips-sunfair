@@ -264,6 +264,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | **Version 1, everything on one island** | | | **68.25** | |
 | While the view turns | Its own picture, for a second | 12 in the prototype | **12** more, and the 7 for live rides back | VW |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
+| Swing boat, chair swing and mine train | A set each, out of the share of beach and rocks below | | **3**, in those | R7, R8, R9 |
 | Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.3 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
 | **The whole game, everything on one island** | | | **90.25** | |
