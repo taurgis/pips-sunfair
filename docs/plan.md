@@ -90,7 +90,7 @@ A package can start when what it needs is done, or has made the push that is nam
 | | **D2** | TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
 | | R7, R8 | D2. Then R9, SN and TY; then LC and ST ("New rides") |
 | | PG | T2, TU |
-| | TP1 | D2, FR, H1, S1. Then TP2: PG, R7, SN, and boats on drawn water |
+| | TP1 | D2, FR, H1, S1. Then TP2: PG, R7, SN and WA4 (Lily boats on drawn water) |
 | 9 | PC | D2, BR, TH3, LO2. It waits for none of the new rides, and counts those that are there |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
@@ -551,10 +551,10 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 | **R9** | Mine train | [sheet](rides/mine-train.md) | 6 x 5 | |
 | **SN** | Story corners | [sheet](rides/story-corner.md) | 4 x 4 | |
 | **TY** | Tumble house | [sheet](rides/tumble-house.md) | 4 x 5 | |
-| **LC** | Little cars | [sheet](rides/little-cars.md) | station 4 x 3 | TN2, RS |
+| **LC** | Little cars | [sheet](rides/little-cars.md) | station 4 x 3 | TN2, RS, WA1 |
 | **ST** | Story ride | [sheet](rides/story-ride.md) | 6 x 6 | RS, TY's report |
 
-**Order.** R7 and R8 first: nearly every park has them, and their sheets are complete. Then R9, SN and TY at the same time. LC and ST last, they are the large ones. **When drawing water gets its packages,** LC comes after the first of them, because both touch the line of the finger. The sky rail has [an outline](rides/sky-rail.md) and no package: first a sketch in the real park.
+**Order.** R7 and R8 first: nearly every park has them, and their sheets are complete. Then R9, SN and TY at the same time. LC and ST last, they are the large ones. **LC comes after WA1** (water in the rules, a package of the plan for water that is on its way here), because both touch the line of the finger. The sky rail has [an outline](rides/sky-rail.md) and no package: first a sketch in the real park.
 
 **For all of them:**
 - **Where they come from.** `area: 'garden'` in the catalog, so that they stand in the tray of the free island at once. On the own island they do not all come when the garden opens: **one at a time, on the long way from 200 to 900 hearts,** by a small list as the one for gifts (SC). R7 makes that list, with itself at 350 hearts and R8 at 500; who comes later adds a line. Nothing says beforehand that something is coming.
@@ -592,8 +592,8 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 
 ### TP2 Story wood and western lake
 **Goal.** Two beginnings that a family recognises as a kind of park, and that are nobody's.
-**Needs.** TP1, PG, R7 and SN done, drawing water and the first boats on it, and the owner's look at both. **Files.** The two recipes in `tools/beginnings/`, their texts, pictures and names.
-**Build.** The wood: a lake of about 9 by 11 tiles with boats, the train all round, the Moonflower, the Sun Clock, a carousel, three story corners, dark trees and toadstools. The west: a lake of the same size with a coaster that makes its looping above the water, swing boat, wheel, red rocks and cactuses, and the train along the shore. The mine train comes in when it is there.
+**Needs.** TP1, PG, R7, SN and WA4 done, and the owner's look at both. **Files.** The two recipes in `tools/beginnings/`, their texts, pictures and names.
+**Build.** The wood: a lake of about 9 by 11 tiles with boats, the train all round, the Moonflower, the Sun Clock, a carousel, three story corners, dark trees and toadstools. The west: a lake of the same size with a coaster that makes its looping above the water, swing boat, wheel, red rocks and cactuses, and the train along the shore. The mine train comes in when it is there. **Round the lake:** a bridge over the way of the boats needs a straight path, with a ramp at each end and no side path on a ramp; and nothing high grows in front of a quay, or it hides the boats.
 **What may not be in it.** No name, figure, building, emblem or tune of a real park, and nothing that sounds or looks like one. No map of a real park beside you while you draw: each beginning has a plan of its own. The game says nowhere that a park is like a real one.
 **Done when.** All that TP1 asks. Somebody who was told nothing names the kind of park. The owner has seen both parks and their names before they go online.
 
