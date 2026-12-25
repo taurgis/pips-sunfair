@@ -11,7 +11,7 @@ for a place, and stand beside a ride.
 ## The "Done when" lines (screen.md section 10)
 
 1. **The table:** day 9, share of the screen under buttons, in per cent. At rest and with the green row open every
-   screen is within 2 points of the drawing. `tests/e2e/screen.e2e.mjs` holds 1024x768 and 375x667.
+   screen is within 2 points of the drawing. `tests/e2e/zones.e2e.mjs` holds 1024x768 and 375x667.
 
    | Screen | Nothing open | Rides | Green |
    | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ for a place, and stand beside a ride.
 3. **Nothing under a button:** balloons, thoughts, bells, the offer of the train, the bin and the plate take their
    place from `ui/play/free.js`. The test asks it for balloons at rest; the other states were looked at.
 4. **Day one:** `first-day.e2e.mjs` passes, the keyboard child too.
-5. **A tulip:** four taps the first time, three the next: `screen.e2e.mjs`.
+5. **A tulip:** four taps the first time, three the next: `zones.e2e.mjs`.
 6. **Words:** `words.e2e.mjs` passes at 320 and up, in the languages that exist.
 7. **The sun:** `touch.e2e.mjs` and the tests of the arc.
 8. **Grey:** looked at, 1024x768 and 375x667. Calm motion: the one rule of `base.css` stops the fading too; not looked
