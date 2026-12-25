@@ -3,6 +3,7 @@
  * sitting or riding, with what they carry and what they miss. The friends at their stalls are drawn by friends.js.
  */
 import { ANIMALS } from '../../shared/animals.js';
+import { lasting } from '../../shared/clock.js';
 import { HANDED } from './friends.js';
 import { HATS, createFrames, fromModel, guestKind, quarterOf, stepOf } from './frames.js';
 import { paintOf, pictureAt, seatShape } from './looks.js';
@@ -236,7 +237,7 @@ export function createCrowd(painter, sky) {
       const litter = plan.litter;
       for (let i = 0; i < litter.length; i++) {
         const paper = litter[i];
-        if (t >= paper.tick && t < (paper.gone ?? 1201)) painter.put(things.paper, paper.x, 0, paper.y, 0, SHADED, 0);
+        if (t >= paper.tick && t < lasting(paper.gone)) painter.put(things.paper, paper.x, 0, paper.y, 0, SHADED, 0);
       }
     },
     dispose() {

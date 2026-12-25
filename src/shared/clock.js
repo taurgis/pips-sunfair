@@ -12,5 +12,8 @@ export const hourOf = (t) => FIRST_HOUR + t / TICKS_PER_HOUR;
 export const tickOf = (hour) => clampTick((hour - FIRST_HOUR) * TICKS_PER_HOUR);
 export const isEvening = (t) => t >= DAY_TICKS;
 
-/** The tick at which something goes; what stays to the end of the day (tick 1200) never does. */
-export const lasting = (to) => ((to ?? DAY_TICKS) >= DAY_TICKS ? DAY_TICKS + 1 : to);
+/**
+ * The tick at which something goes; what stays to the end of the day (tick 1200) never does: who rides along in the
+ * evening is still under way after it.
+ */
+export const lasting = (to) => ((to ?? DAY_TICKS) >= DAY_TICKS ? Infinity : to);

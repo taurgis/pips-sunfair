@@ -3,6 +3,7 @@
  * low, beside the post of a lamp it is folded in.
  */
 import { THINGS } from '../../shared/catalog/index.js';
+import { lasting } from '../../shared/clock.js';
 import { xyOf } from '../../shared/iso.js';
 
 /** Half the width of the roof of a stall and of a parasol, and how high a shade may be held under each. */
@@ -24,7 +25,7 @@ export function createAwnings() {
         const roof = spec?.serves ? STALL : thing.kind === 'parasol' ? PARASOL : null;
         if (!roof) continue;
         const [x, y] = xyOf(thing.tile);
-        roofs.push({ x: x + 0.5, y: y + 0.5, ...roof, from: thing.opens, to: thing.until ?? 1201 });
+        roofs.push({ x: x + 0.5, y: y + 0.5, ...roof, from: thing.opens, to: lasting(thing.until) });
       }
     },
     /**

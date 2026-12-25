@@ -29,7 +29,7 @@ function pathsOf(input) {
   const world = worldOf(input.island);
   const open = (tile) => input.open.includes(world.areas[world.area[tile]]?.name);
   const paths = [];
-  for (let tile = 0; tile < TILES; tile++) if (world.road[tile] && open(tile)) paths.push([tile, 0, 1201]);
+  for (let tile = 0; tile < TILES; tile++) if (world.road[tile] && open(tile)) paths.push([tile, 0, Infinity]);
   for (const [tile, from, to] of input.paths) if (open(tile)) paths.push([tile, from, to]);
   return paths.map(([tile, from, to]) => {
     const [x, y] = xyOf(tile);
