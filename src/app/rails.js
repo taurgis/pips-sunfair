@@ -7,6 +7,7 @@ import { pointAt, readTrain } from '../core/train/index.js';
 import { N } from '../shared/iso.js';
 import { registerMessages, t } from '../i18n/index.js';
 import { thinned } from '../input/line.js';
+import { freeOf } from '../ui/play/free.js';
 import { createHonour } from './rails-honour.js';
 import { createOffer } from './rails-offer.js';
 import words from './rails.messages.js';
@@ -27,10 +28,9 @@ const ON_RAILS = 1.5;
 const APART = 72;
 /** How far along the rails an arrow key moves a stop, in tiles. */
 const HOP = 2;
-/** A bell stays this far from the edges of the screen, above and below clear of the bars: as the bin does. */
-const EDGE = { side: 36, top: 100, bottom: 200 };
-
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+/** Half a bell, which covers no button (ui/play/free.js). */
+const HALF = 30;
+const ROUND = { left: HALF, right: HALF, up: HALF, down: HALF };
 
 /** The middle of the platform of a stop, in tiles. @returns {[number, number]} */
 function platformMiddle({ platform }) {
@@ -161,10 +161,11 @@ export function createRails(desk, { steps, marks, ask, pause, resume, dark, clos
   function follow() {
     frame = 0;
     if (!open) return;
+    const free = freeOf(desk.ui.root);
     open.bells.forEach((node, n) => {
-      const [x, y] = pull?.n === n && pull.at ? pull.at : desk.painter.toScreen(...platformMiddle(open.rails.stops[n]), 0.8);
-      const left = clamp(x, EDGE.side, window.innerWidth - EDGE.side);
-      const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
+      const want = pull?.n === n && pull.at ? pull.at : desk.painter.toScreen(...platformMiddle(open.rails.stops[n]), 0.8);
+      // Under the finger it goes where the finger goes.
+      const [left, top] = pull?.n === n && pull.at ? want : free.spot(want, ROUND);
       node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -50%)`;
     });
     frame = window.requestAnimationFrame(follow);

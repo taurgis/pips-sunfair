@@ -9,6 +9,7 @@
 import { lotOf } from '../core/park/stays.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { createMarks } from '../input/marks.js';
+import { freeOf } from '../ui/play/free.js';
 import { createAsk } from './building-ask.js';
 import { createFind } from './building-find.js';
 import { createFriend } from './building-friend.js';
@@ -27,7 +28,7 @@ import { createScrap } from './building-scrap.js';
  * @param {Desk} desk
  * @param {ReturnType<typeof createMarks>} [marks]
  */
-export function createBuilding(desk, marks = createMarks(() => desk.ui.root)) {
+export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () => freeOf(desk.ui?.root))) {
   const find = createFind(desk);
   const friend = createFriend(desk, find);
   const lamp = createLight(desk, marks, friend);

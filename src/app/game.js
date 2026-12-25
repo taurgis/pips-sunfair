@@ -7,6 +7,7 @@ import { createDayAir } from './day-air.js';
 import { DAY_TICKS, clampTick, isEvening } from '../shared/clock.js';
 import { isCalm } from '../ui/base/calm.js';
 import { createAlbum } from '../ui/album/index.js';
+import { freeOf } from '../ui/play/free.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { createFingers } from '../input/index.js';
 import { createPhotos } from './album.js';
@@ -311,6 +312,8 @@ export function createGame({
       const shown = enter({ n, free }, () => islands.load(n, free));
       desk.keep();
       coach.open();
+      // With the buttons of this day there, the first view is the middle of what they leave free.
+      camera.within(freeOf(desk.ui.root).box());
       return shown;
     },
     /**

@@ -21,6 +21,7 @@ import { createArc } from './arc.js';
 import { createBalloons } from './balloons.js';
 import { createDock, keyOf } from './dock.js';
 import { createEveningCard } from './evening.js';
+import { freeOf } from './free.js';
 import { createGuestCard } from './guest.js';
 import messages from './messages.js';
 import { picture } from './pictures/index.js';
@@ -59,9 +60,11 @@ export function createPlayUi(parent, callbacks) {
   const help = plain('help', 'help', 'play-pip', pipEmblem(), () => callbacks.onHelp());
   const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onUndo());
 
-  /** What a balloon keeps clear of: the buttons at the side. Measured when they change, not on every frame. */
-  let column = null;
-  const balloons = createBalloons(callbacks, () => column);
+  /** Where no button is (free.js): told after anything that moves one. */
+  const free = freeOf(root);
+  const balloons = createBalloons(callbacks, () => free);
+  /** Whether the screen was measured once, on the page. */
+  let settled = false;
   const dock = createDock(callbacks);
   const say = createSay(callbacks, root);
   const evening = createEveningCard(callbacks);
@@ -76,13 +79,9 @@ export function createPlayUi(parent, callbacks) {
   function settle() {
     root.classList.toggle('play--strip', dock.showing);
     root.classList.toggle('play--card', !evening.node.hidden || guest.shown);
-    const box = side.getBoundingClientRect?.();
-    column = box?.width ? {
-      left: box.left < window.innerWidth / 2 ? box.right : 0,
-      right: box.left < window.innerWidth / 2 ? 0 : box.left,
-      bottom: box.bottom,
-    } : null;
+    settled = Boolean(root.clientWidth);
     say.point();
+    free.changed();
   }
 
   function words() {
@@ -92,6 +91,7 @@ export function createPlayUi(parent, callbacks) {
       node.setAttribute('title', text);
     }
     for (const part of [arc, balloons, dock, say, evening, guest]) part.label();
+    free.changed();
   }
 
   // Escape closes the strip, and leaves the focus on its tab.
@@ -134,7 +134,7 @@ export function createPlayUi(parent, callbacks) {
     sun(tick, marks, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
       // Once it is set, the page is not asked for its size again: that would make it lay itself out in every frame.
-      if (!column && root.clientWidth) settle();
+      if (!settled && root.clientWidth) settle();
       root.classList.toggle('play--night', night);
       arc.update(tick, marks, night, shower);
     },
@@ -145,12 +145,14 @@ export function createPlayUi(parent, callbacks) {
       dock.strip(tab, items, chosen, folded);
       settle();
     },
-    bench(free, all) {
-      dock.bench(free, all);
+    bench(seats, all) {
+      dock.bench(seats, all);
       say.point();
+      free.changed();
     },
     say(line, options) {
       say.show(line, options);
+      free.changed();
     },
     buttons,
     undoLit(on) {

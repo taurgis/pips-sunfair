@@ -5,12 +5,18 @@
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { clearSpot } from './free.js';
 import { picture } from './pictures/index.js';
 
 /** Half a balloon's width. */
 const HALF = 30;
 /** At an edge the hand sticks out this far from the middle of the balloon: it stays on the screen. */
 const HAND = 66;
+/** What a balloon covers round the point of its place, with its number; past the edge it stands round that point. */
+const REACH = { left: HALF, right: HALF + 9, up: 78, down: 0 };
+const EDGE_REACH = { left: HALF, right: HALF + 9, up: HALF + 8, down: HALF };
+/** Moved further than this from its place, a balloon points to it with its hand. */
+const MOVED = 2;
 
 /** Which way the hand points, in degrees: 0 is up, clockwise. From the middle of the screen to the balloon. */
 export function handAngle([x, y], width, height) {
@@ -19,9 +25,9 @@ export function handAngle([x, y], width, height) {
 
 /**
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
- * @param {() => ({ left: number, right: number, bottom: number }|null)} column the buttons at the side, which a balloon keeps clear of
+ * @param {() => { taken(): import('./free.js').Box[], bounds(): import('./free.js').Box }} free where the buttons are (free.js)
  */
-export function createBalloons(callbacks, column) {
+export function createBalloons(callbacks, free) {
   const node = el('div', { class: 'play-balloons' });
   const news = el('p', { class: 'play-unseen', role: 'status' });
   /** @type {ReturnType<typeof slot>[]} */
@@ -45,18 +51,24 @@ export function createBalloons(callbacks, column) {
     made.button.setAttribute('aria-label', t('play.balloon', { need: t(`play.need.${made.balloon.need}`), count: made.balloon.count }));
   }
 
-  /** On the screen with its hand, away from the buttons at the side and from a balloon that is there already. */
-  function settle(x, y, edge, taken) {
-    if (edge) x = Math.max(HAND, Math.min(window.innerWidth - HAND, x));
-    const side = column();
-    // At an edge the hand sticks out too: it keeps clear of the buttons with the balloon.
-    const reach = edge ? HAND : HALF;
-    if (side && y - 2 * HALF < side.bottom) {
-      if (side.right > 0 && x + reach > side.right) x = side.right - reach;
-      if (side.left > 0 && x - reach < side.left) x = side.left + reach;
+  /**
+   * Over its place; where that is under a button, under another balloon or off the screen, close by with its hand.
+   * @param {[number, number]} want @param {import('./free.js').Box[]} taken
+   * @returns {{ at: [number, number], edge: boolean }}
+   */
+  function settle(want, edge, taken) {
+    const around = free();
+    const bounds = around.bounds();
+    if (!edge) {
+      const at = clearSpot(want, REACH, bounds, [...around.taken(), ...taken]);
+      if (Math.hypot(at[0] - want[0], at[1] - want[1]) <= MOVED) return { at, edge };
     }
-    while (taken.some(([tx, ty]) => Math.abs(tx - x) < 2 * HALF && Math.abs(ty - y) < 2 * HALF)) y += 2 * HALF;
-    return [Math.round(x), Math.round(y)];
+    // The hand stays on the screen too.
+    const inner = {
+      left: Math.max(bounds.left, HAND - HALF), right: Math.min(bounds.right, window.innerWidth - HAND + EDGE_REACH.right),
+      top: Math.max(bounds.top, HAND - EDGE_REACH.up), bottom: Math.min(bounds.bottom, window.innerHeight - HAND + HALF),
+    };
+    return { at: clearSpot(want, EDGE_REACH, inner, [...around.taken(), ...taken]), edge: true };
   }
 
   return {
@@ -78,9 +90,10 @@ export function createBalloons(callbacks, column) {
           }
           return;
         }
-        const { balloon, edge } = entry;
-        const [x, y] = settle(entry.at[0], entry.at[1], edge, taken);
-        taken.push([x, y]);
+        const { balloon } = entry;
+        const { at, edge } = settle(entry.at, entry.edge, taken);
+        const [x, y] = at.map(Math.round);
+        taken.push({ left: x - HALF, right: x + HALF, top: y - (edge ? HALF : 70), bottom: y + (edge ? HALF : 0) });
         const key = `${balloon.need} ${balloon.count} ${x} ${y} ${edge}`;
         made.balloon = balloon;
         if (key === made.key) return;

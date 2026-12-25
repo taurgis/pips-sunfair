@@ -7,6 +7,7 @@ import { GUESTS, guestIn, parseGuest, wishDone } from '../core/wishes/index.js';
 import { t } from '../i18n/index.js';
 import { createSitting } from './guest-photo.js';
 import { createThoughts } from '../ui/guest/index.js';
+import { clearSpot, freeOf } from '../ui/play/free.js';
 import { picture } from '../ui/play/pictures/index.js';
 
 /** How high over the ground a guest's head is, in tiles. */
@@ -90,7 +91,10 @@ export function createGuests(desk, follow, photos) {
     step(dt) {
       sitting.step(dt);
       if (!desk.plan) return thoughts?.clear();
-      thoughts ??= createThoughts(desk.ui.root, picture, tap);
+      thoughts ??= createThoughts(desk.ui.root, picture, tap, (want, reach, others) => {
+        const free = freeOf(desk.ui.root);
+        return clearSpot(want, reach, free.bounds(), [...free.crowded(), ...others]);
+      });
       for (const guest of guests()) {
         celebrate(guest);
         thought(guest);

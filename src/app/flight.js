@@ -44,6 +44,9 @@ export function createFlight(camera, { calm, fade }) {
       flying = false;
       camera.home(width, height);
     },
+    within(box) {
+      camera.within(box);
+    },
     pan(dx, dy) {
       flying = false;
       camera.pan(dx, dy);

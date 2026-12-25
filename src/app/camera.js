@@ -54,6 +54,13 @@ export function createCamera(land = null, round = {}) {
       value.zoom = width < 700 ? 0.7 : Math.min(1.5, Math.max(1.1, width / 930));
       centre(START.x, START.y);
     },
+    /**
+     * What is in the middle of the screen is shown in the middle of this part of it instead: where no button is.
+     * @param {{ left: number, right: number, top: number, bottom: number }} box
+     */
+    within(box) {
+      shift((screen.width - box.left - box.right) / 2, (screen.height - box.top - box.bottom) / 2);
+    },
     /** A finger pushes the park: what was under it stays under it. */
     pan(dx, dy) {
       shift(-dx, -dy);

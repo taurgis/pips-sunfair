@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { createBalloons, handAngle } from '../../../src/ui/play/balloons.js';
 import { classed, drawings, installPlayDom, keyed, recorder } from './dom.js';
 
-function balloons(column = null) {
+function balloons(taken = []) {
   installPlayDom();
   const { asked, callbacks } = recorder();
-  const made = createBalloons(callbacks, () => column);
+  const made = createBalloons(callbacks, () => ({ taken: () => taken, bounds: () => ({ left: 0, top: 0, right: 375, bottom: 667 }) }));
   const [node, news] = made.nodes;
   return { ...made, node, news, asked, at: (n) => keyed(node, `balloon-${n}`) };
 }
@@ -40,10 +40,26 @@ test('past the edge the balloon stays on the screen with its hand', () => {
   assert.equal(handAngle([375, 333], 374, 666), 90);
 });
 
-test('two balloons do not cover each other, nor the buttons at the side', () => {
-  const { show, at } = balloons({ left: 0, right: 311, bottom: 260 });
+/** Whether a balloon, with its number, lies over a button. */
+const covers = ([x, y], box, edge) => x + 39 > box.left && x - 30 < box.right && y + (edge ? 30 : 0) > box.top && y - (edge ? 38 : 78) < box.bottom;
+
+test('two balloons do not cover each other, nor a button', () => {
+  const column = { left: 311, right: 375, top: 80, bottom: 260 };
+  const { show, at } = balloons([column]);
   show([entry('hot', 2, [330, 200]), entry('paper', 2, [280, 200])]);
   const [first, second] = [place(at(0)), place(at(1))];
-  assert.equal(first[0], 281);
+  for (const [button, spot] of [[at(0), first], [at(1), second]]) {
+    assert.ok(!covers(spot, column, button.classList.contains('play-balloon--edge')), `${spot} lies over the button`);
+  }
   assert.ok(Math.abs(first[0] - second[0]) >= 60 || Math.abs(first[1] - second[1]) >= 60);
+});
+
+test('a balloon whose place is under a button stands beside it and points with its hand', () => {
+  const strip = { left: 0, right: 375, top: 480, bottom: 590 };
+  const { show, at } = balloons([strip]);
+  show([entry('thirsty', 1, [180, 540]), entry('hot', 1, [180, 300])]);
+  assert.ok(at(0).classList.contains('play-balloon--edge'));
+  assert.ok(!covers(place(at(0)), strip, true));
+  assert.ok(!at(1).classList.contains('play-balloon--edge'), 'a balloon in the open stays on its place');
+  assert.deepEqual(place(at(1)), [180, 300]);
 });

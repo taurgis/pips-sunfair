@@ -7,8 +7,6 @@
 
 /** Balloons at once: fewer on a phone. */
 const most = () => (Math.min(window.innerWidth, window.innerHeight) < 600 ? 2 : 3);
-/** Room a balloon keeps from the edges of the screen, in pixels: left and right, top, bottom. */
-const EDGE = { side: 48, top: 150, bottom: 190 };
 
 /**
  * @param {Desk} desk
@@ -50,11 +48,9 @@ export function createHanging(desk, { quiet, pick }) {
       }
       desk.ui.balloons(shown.map((balloon) => {
         const [x, y] = desk.painter.toScreen(balloon.x, balloon.y, 1.5);
-        const inside = [
-          Math.max(EDGE.side, Math.min(window.innerWidth - EDGE.side, x)),
-          Math.max(EDGE.top, Math.min(window.innerHeight - EDGE.bottom, y)),
-        ];
-        return { balloon, at: /** @type {[number, number]} */ (inside), edge: inside[0] !== x || inside[1] !== y };
+        // The play screen moves it where no button is (ui/play/balloons.js).
+        const off = x < 0 || x > window.innerWidth || y < 0 || y > window.innerHeight;
+        return { balloon, at: /** @type {[number, number]} */ ([x, y]), edge: off };
       }));
     },
   };

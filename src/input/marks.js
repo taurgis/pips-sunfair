@@ -13,12 +13,8 @@ const TURN = 'M19.5 9A8 8 0 0 0 5.2 7.6M4.5 3.5v4.6h4.6M4.5 15a8 8 0 0 0 14.3 1.
 const MOVE = 'M12 3v18M3 12h18M9.3 5.7L12 3l2.7 2.7M9.3 18.3L12 21l2.7-2.7M5.7 9.3L3 12l2.7 2.7M18.3 9.3L21 12l-2.7 2.7';
 /** The pictures of the buttons of what is chosen. */
 const TOOLS = { turn: TURN, move: MOVE, remove: BIN };
-/** What of the play screen the buttons of what is chosen never cover. */
-const KEEP = ['.play-tools', '.play-strip', '.play-undo', '.play-pip', '.play-side', '.play-home', '.play-run', '.play-arc', '.coaster-handle'];
-/** The bin stays this far from the edges: left and right, top, bottom. */
-const EDGE = { side: 36, top: 100, bottom: 200 };
-
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+/** What moves over the park and the buttons of what is chosen never cover: hills' handles and a guest's thought. */
+const ALSO = ['.coaster-handle', '.guest-thought'];
 
 function drawing(path) {
   const svg = document.createElementNS(SVG, 'svg');
@@ -46,10 +42,6 @@ function outline(node, [a, b, c, d]) {
   }
 }
 
-/** The parts of the screen that are there now, as boxes. @param {any} root */
-const inTheWay = (root) => KEEP.flatMap((name) => [...(root?.querySelectorAll?.(name) ?? [])])
-  .map((node) => node.getBoundingClientRect()).filter((box) => box.width && box.height);
-
 /** A part of a mark: a shape with a class. */
 function shape(tag, name) {
   const node = document.createElementNS(SVG, tag);
@@ -57,10 +49,21 @@ function shape(tag, name) {
   return node;
 }
 
+/** The boxes of what is there of these, under `root`. @param {any} root */
+const boxesOf = (root) => ALSO.flatMap((name) => [...(root?.querySelectorAll?.(name) ?? [])])
+  .map((node) => node.getBoundingClientRect?.()).filter((box) => box && box.width && box.height);
+
+/**
+ * Where no button of the play screen is, as it tells (ui/play/free.js).
+ * @typedef {{ taken(): import('./tools-place.js').Box[],
+ *   spot(want: [number, number], reach: { left: number, right: number, up: number, down: number }): [number, number] }} Free
+ */
+
 /**
  * @param {() => HTMLElement|null|undefined} parent where the marks go: the play screen
+ * @param {() => Free|null} [free]
  */
-export function createMarks(parent) {
+export function createMarks(parent, free = () => null) {
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
   let cursor = null;
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
@@ -80,14 +83,16 @@ export function createMarks(parent) {
     if (lot) outline(lot.node, lot.at());
     if (over) outline(over.node, over.at());
     if (bin) {
-      const [x, y] = bin.at();
-      const left = clamp(x, EDGE.side, window.innerWidth - EDGE.side);
-      const top = clamp(y, EDGE.top, window.innerHeight - EDGE.bottom);
+      const [wide, high] = [bin.node.offsetWidth || 64, bin.node.offsetHeight || 64];
+      const want = bin.at();
+      // It stands on its point.
+      const [left, top] = free()?.spot(want, { left: wide / 2, right: wide / 2, up: high, down: 0 }) ?? want;
       bin.node.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -100%)`;
     }
     if (tools) {
       const { offsetWidth: wide, offsetHeight: high } = tools.node;
-      const [x, y] = placeTools(tools.box(), [wide, high], [window.innerWidth, window.innerHeight], inTheWay(parent()));
+      const avoid = [...(free()?.taken() ?? []), ...boxesOf(parent())];
+      const [x, y] = placeTools(tools.box(), [wide, high], [window.innerWidth, window.innerHeight], avoid);
       tools.node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
     if (cursor || lot || over || bin || tools) frame = window.requestAnimationFrame(follow);

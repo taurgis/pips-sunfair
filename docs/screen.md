@@ -1,0 +1,131 @@
+# More room for the park: the play screen
+
+Design of 25 December 2026. It is built in steps (section 11). **Built so far:** step 1, the free part of the park is measured (`src/ui/play/free.js`). The rest of this text is what comes.
+
+## 1. What was wrong
+
+At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its side. With a row open it was 31%, in the evening 28%. What took most: two rows of cards at the bottom, a sun bar of 640 x 84 px that was mostly empty, and five buttons that are seldom used.
+
+## 2. The idea
+
+**The screen shows what the child does now, and nothing else.** Watching, choosing, holding something, walking along and the evening each have their own few buttons. The same places on every screen, also on a phone on its side.
+
+| Moment | Top left | Top middle | Top right | Bottom left | Bottom right |
+|---|---|---|---|---|---|
+| Watching | Home | Run, sun | Camera, backpack | Pip | **Build** |
+| Choosing a kind | same | same | same | Pip (not on an upright phone) | Tray with the kinds, and a cross |
+| Choosing a thing | same | same | same | same | Tray with the things, and a cross |
+| Something in the hand | same | same | same | Pip | What is held, with a cross; Undo beside it |
+| Following | Home | Run, sun | | | The visitor's card, in the middle |
+| Evening | | Sun | | | The evening card, in the middle |
+
+## 3. The parts
+
+**Build.** One yellow button with a hammer and the word. The largest on the screen: 100 x 80 on a tablet, 84 x 72 on a phone. The number on it says how many rides are on the cart; without rides, no number. For a left hand it changes places with Pip.
+
+**The tray.** One row, never two. First the kinds (Rides, Stalls, Green, Path, Coaster, Party), each with its word. A tap on a kind puts its things in the same place. In front stands the kind in yellow with a small arrow: back to the kinds.
+- On an upright phone the kinds stand in two rows of three, so that each is about 97 x 66 with a readable word.
+- Build opens at the kind that was used last. In [a review of a city builder](https://www.imore.com/pocket-city-review), starting at the beginning each time was the complaint.
+- The tray closes with the cross, with a tap on empty grass, or when something is chosen. It stays open while the park is pushed.
+- No cart or bench chip any more. The cart is the number on Build and on Rides; free friends are a number on Stalls.
+- Path has nothing to choose: a tap goes straight to the hand.
+- A row that goes on shows half a card at its end.
+- Green: the last four that were planted first, then trees, flowers, and other things, with a thin line between the groups.
+
+**In the hand.** The tray goes away, and the thing is shown in the place of Build, in yellow, with a small cross. A tap on it opens the tray at that kind; a tap on the cross lets go. The cross answers over at least 44 x 44. After a ride or stall has been put down: back to watching. While the first cart is being emptied (day one), the tray comes back by itself as long as rides are left on it.
+
+**Undo** stands beside the hand and beside Build, and only while the last step was less than about 20 seconds ago or something is in the hand. It still lights up and hops after Take away. The keyboard has it always.
+
+**The sun.** A slim bar, 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
+- The evening comes only by dragging, or by a tap on the little moon at the end of the bar. A tap elsewhere stops at 19:30. A finger nearer to the sun than to the moon takes the sun.
+
+**The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
+
+**Riding along** leaves the side column. It is a button on the coaster or train itself: a round one above the station when it is new, and a fourth one beside Turn, Move and Take away. It stays on the card of a visitor.
+
+**Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it. Nothing important is said only in words, so nothing is lost.
+
+**Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen.
+
+**The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera.
+
+**The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
+
+**Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through; half a second after letting go it is back. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
+
+## 4. Sizes
+
+What is drawn may be small; what answers may not. Give each button an unseen edge (`::after`) up to the edge of the screen and to half the space between two buttons, so that there is no dead strip.
+
+| | Tablet: drawn, answers | Phone: drawn, answers |
+|---|---|---|
+| Build, hand | 100 x 80, 112 x 92 | 84 x 72, 92 x 80 |
+| Kind in the tray | 92 x 86 | 97 x 66 |
+| Thing in the tray | from 90 x 86 | from 76 x 76 |
+| Home, camera, backpack | 56, 64 or more | 48, 60 or more |
+| Run | 48, 56 x 64 | 44, 52 x 64 |
+| Sun | bar 38, answers 64 high | bar 34, answers 64 high |
+| Pip | 72, 84 | 60, 68 |
+
+Words in the tray at least 16 px on a tablet and 14 on a phone; when a language needs more room the card grows, and under 13 the word goes over two lines.
+
+## 5. The free part of the park is measured (built)
+
+`src/ui/play/free.js` gives the boxes of the buttons that are there now and the largest part of the park that none of them covers. It measures only when something on the play screen changed. Balloons, the thoughts of guests, the bells and the offer of the train, the bin and the buttons of what is chosen, and the first view of a park use it instead of fixed numbers. A balloon whose place lies under a button stands beside it and points to the place with its hand.
+
+## 6. What the first days need
+
+- **Day one starts with the tray open at Rides:** the three rides are in sight and the carousel wiggles. So Build is learnt by closing and opening it, not by finding it.
+- **Pip's hand must be able to point at something that is folded away.** When its button is in a closed tray, it points at Build, then at the kind, then at the thing. One function does this for `coach-lessons.js`, `help.js` and `say(line, { point })`.
+- Something new in the tray wiggles on Build first.
+- Keep the `data-key` names (`tab-rides`, `item-carousel`, `sun`, `undo`, `help`): the browser tests, Pip's hand and the children that the computer plays use them. New: `build`, `tray-close`, `hand`, `bag`.
+
+## 7. Pushing with something in the hand
+
+**Keep the choice in design.md:** one finger carries what is in the hand. It lights the place before it is taken, and that is why a finger never has to aim. What goes wrong is that a child cannot reach the rest of the park. Two things mend that: the tray is gone while something is in the hand, so far more of the park is in sight; and **when the finger comes within 48 px of the edge, the park slides along,** slowly at first. The same while drawing a path, coaster or train. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
+
+## 8. Small ones
+- A fade at the bottom of the settings when there is more below.
+- The left hand on a phone on its side comes by itself, because the places are the same everywhere.
+
+## 9. How much it helps
+
+Share of the screen under controls, day 9 (first number before, second in the drawing of the design):
+
+| Screen | Nothing open | Rides | Stalls | Green |
+|---|---|---|---|---|
+| iPad on its side 1024x768 | 18, **5** | 24, **8** | 26, **10** | 34, **14** |
+| The same in Safari 1024x698 | 20, **6** | 27, **9** | 29, **10** | 37, **15** |
+| iPad upright 768x1024 | 16, **5** | 22, **8** | 24, **10** | 28, **11** |
+| iPad Pro on its side | 10, **3** | 14, **5** | 15, **5** | 22, **10** |
+| Phone 375x667 | 22, **10** | 35, **16** | 36, **17** | 36, **17** |
+| Phone on its side 667x375 | 24, **12** | 36, **18** | 38, **20** | 39, **24** |
+
+Other moments, before and in the drawing: something in the hand 32 to 6 (iPad on its side) and 35 to 11 (phone); following 16 to 7 and 28 to 14; evening 28 to 14 and 51 to 32; drawing a coaster 21 to 2 and 28 to 3. Buttons at rest on day 9: 13 to 7.
+
+## 10. Done when
+
+1. The table above, measured in the built game, is within 2 points of the drawing on every screen. A browser test holds it: at rest at most 7% on 1024x768 and 12% on 375x667, with the green row open at most 17 and 20.
+2. Every button that answers is at least 52 px, with no dead strip to the edge, measured by `elementFromPoint`.
+3. No balloon, bell, offer or tool lies under a button, in any state, on the screens of the checklist.
+4. Day one still goes as in [onboarding.md](onboarding.md): the five children of `first-day.e2e.mjs` reach the evening, also the one with only a keyboard.
+5. From watching to a planted tulip takes four taps the first time (Build, Green, Tulips, grass) and three when Green was used last.
+6. Words fit in all languages that exist (`words.e2e.mjs`), at 320 px too.
+7. A finger that drags the sun from its lower edge (64 px down) holds it. A tap at the right end does not make it evening.
+8. Looked at in grey and with calm motion, and shown at 375x667 and 1024x768, before and after.
+
+**Not proven:** no child and no real iPad has tried this. The risk is that a child does not find something that is folded away. In websites, hidden menus were found over 20% less often than visible ones ([Nielsen Norman Group](https://www.nngroup.com/articles/hamburger-menus/)). That is why Build is the largest button, in colour, with a word, and is open at the start. The child test asks: after closing the tray, does it find Build again by itself? Does it find its photos?
+
+## 11. Order of the steps
+
+1. `free.js`, and balloons, bells and tools on it. Works with the old layout too. **Built.**
+2. The slim sun with its large area, the evening by dragging.
+3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none.
+4. Backpack, words, plate, visitor's card, evening card.
+5. Stepping back, and the park that slides at the edge.
+
+## 12. Where the ideas come from
+- Apple, [Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls): show and hide controls with what the player does, let players touch things in the game instead of adding buttons, put seldom-used ones at the top and often-used ones near the thumb.
+- City builders on tablets: [Pocket City](https://www.imore.com/pocket-city-review) has one Build button that opens the kinds. Its successor is [praised on iPad and iPhone](https://toucharcade.com/2023/04/18/pocket-city-2-review-mobile-iphone-ipad-premium-city-builder/), but "some things feel a bit too buried in menus": so at most two steps here.
+- [Toca Builders](https://joanganzcooneycenter.org/?p=10255), for children: no menus full of small icons; what a tool does should be plain from its picture.
+- Thumbs on a tablet: near the palm is most comfortable, the middle and top left least ([study with 16 adults](https://pmc.ncbi.nlm.nih.gov/articles/PMC7641204)). So Build stands in a lower corner.

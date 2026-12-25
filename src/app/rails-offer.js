@@ -5,20 +5,17 @@
  */
 import { readTrain } from '../core/train/index.js';
 import { t } from '../i18n/index.js';
+import { freeOf } from '../ui/play/free.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
-/** The button stays clear of the edges, the sun's arc above, the column at the right, and Pip's words and the strip. */
-const EDGE = { left: 12, right: 88, top: 132, bottom: 340 };
 /** How far the button stands above the rails, in pixels. */
 const ABOVE = 40;
 /** Pictures between two looks for the best place: the view still glides while the offer comes. */
 const AGAIN = 20;
 /** Half the height of the button. */
 const HALF = 28;
-
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 function button() {
   const node = document.createElement('button');
@@ -55,12 +52,11 @@ export function createOffer(desk, {
   let waiting = false;
   let frame = 0;
 
-  /** Where the button would stand by point `k` of the offered line, inside the clear part of the screen. */
+  /** Where the button would stand by point `k` of the offered line, where no button of the screen is. */
   function beside(k, half) {
     const { line } = shown.rails;
     const [x, y] = desk.painter.toScreen(line.x[k % line.x.length], line.y[k % line.x.length], line.h?.[k % line.x.length] ?? 0);
-    const left = clamp(x, EDGE.left + half, window.innerWidth - EDGE.right - half);
-    const top = clamp(y - ABOVE, EDGE.top, Math.max(EDGE.top, window.innerHeight - EDGE.bottom));
+    const [left, top] = freeOf(desk.ui.root).spot([x, y - ABOVE], { left: half, right: half, up: HALF, down: HALF });
     return { left, top, off: Math.hypot(left - x, top - (y - ABOVE)) };
   }
 
