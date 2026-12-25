@@ -110,8 +110,8 @@ export function createGame({
   const help = createHelp(desk);
   const evening = createEvening(desk, {
     dayDone: () => playTime.dayDone(), onLimit: () => onHome(),
-    // Who is walking along when the day ends lets go: their card would lie over the letters.
-    onCard: () => follow.leave(),
+    // When the day ends, who walks along lets go and what was chosen is let go: nothing may lie over the letters.
+    onCard: () => { follow.leave(); desk.building.close(); dressing.close(); },
   });
   const follow = createFollow(desk);
   const along = createAlongRide(desk, { onLayer });

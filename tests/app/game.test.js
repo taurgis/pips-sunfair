@@ -87,6 +87,22 @@ test('dragging the sun to the end brings the evening, and a letter the next morn
   assert.equal(park.questions.at(-1).input.day, 2);
 });
 
+test('when the evening begins the strip closes and what was chosen is let go', async () => {
+  const park = openGame();
+  await park.open();
+  await park.putRide();
+  park.hooks.ui.onTab('rides');
+  park.hooks.ui.onItem(park.last('ui', 'strip')[1][0].kind);
+  assert.equal(park.last('ui', 'strip')[0], 'rides');
+  assert.equal(park.last('fingers', 'mode')[0], 'place');
+  park.hooks.ui.onSun(DAY_TICKS, 'end');
+  park.run(2);
+
+  assert.ok(park.last('ui', 'evening')[0]);
+  assert.equal(park.last('ui', 'strip')[0], null);
+  assert.equal(park.last('fingers', 'mode')[0], 'look');
+});
+
 test('when play time is up, the park closes after the day, never in the middle of one', async () => {
   const park = openGame({ rest: 'limit' });
   await park.open();

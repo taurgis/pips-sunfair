@@ -15,7 +15,7 @@ import { createBack } from './coach-back.js';
 import { createDresser } from './coach-dress.js';
 import { createGestures } from './coach-gestures.js';
 import { createLessons, rides } from './coach-lessons.js';
-import { createNotes } from './coach-notice.js';
+import { createNotes, NEW_NEEDS } from './coach-notice.js';
 import { createQuiet } from './coach-quiet.js';
 import { createStory } from './coach-story.js';
 
@@ -31,8 +31,6 @@ const IDLE = 20;
 const DONE = 9;
 /** Said at most once a day, whoever asks. */
 const ONCE = new Set(['evening', 'letters', 'wake', 'rest']);
-/** What somebody misses for the first time, and the line that goes with it. */
-const NEW_NEEDS = ['thirsty', 'paper', 'toilet'];
 
 /** @param {Desk} desk */
 export function createCoach(desk) {

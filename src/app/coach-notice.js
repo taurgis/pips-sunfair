@@ -1,8 +1,11 @@
 /** @file What the child has just done and what a new morning brings: the lines that follow, and what counts as learnt. */
-import { RIDES } from '../shared/catalog/index.js';
+import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { rides } from './coach-lessons.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
+
+/** What somebody misses for the first time, and the line that goes with it (coach.js). */
+export const NEW_NEEDS = ['thirsty', 'paper', 'toilet'];
 
 /**
  * @param {Desk} desk
@@ -54,6 +57,11 @@ export function createNotes(desk, { learnt, mark, tell, tab }) {
       trains = running();
       if (now.some((ride) => ride.kind === 'coaster')) mark('track');
       if (now.some((ride) => RIDES[ride.kind]?.once)) mark('gift');
+      // Who put down what helps before anybody missed it has understood it: that line is skipped (onboarding.md 5).
+      for (const thing of state.things) {
+        const { serves, helps = [] } = thing.until === undefined ? THINGS[thing.kind] ?? {} : {};
+        for (const need of [serves, ...helps]) if (need && NEW_NEEDS.includes(need) && !learnt(need)) mark(need);
+      }
       const kind = state.kind === 'warm' ? 'tree' : 'parasol';
       if (state.kind !== 'plain' && state.things.some((thing) => thing.kind === kind && thing.since === state.day)) mark(state.kind);
       if (state.open.length > open) {
