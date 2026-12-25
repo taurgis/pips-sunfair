@@ -67,7 +67,7 @@ export function createGather(recorder, shapes, hidden = () => false) {
   function pictured(into, data, at) {
     const named = recorder.names.get(data[at]);
     if (!named) return null;
-    const [model, frame] = named;
+    const [model, frame, face] = named;
     // Pip is in the car beside the child: not on the paths too.
     if (model === 'pip' || model === 'pip-low') return null;
     const stance = stanceOf(model, frame, (name) => Boolean(shapes.find(model, name)));
@@ -82,7 +82,7 @@ export function createGather(recorder, shapes, hidden = () => false) {
     made.x = data[at + 1] + Math.sin(stance.turn * TAU) * stance.ahead;
     made.h = data[at + 2];
     made.y = data[at + 3] + Math.cos(stance.turn * TAU) * stance.ahead;
-    made.turn = stance.turn;
+    made.turn = stance.turn + face / 4;
     made.low = stance.low;
     made.how = data[at + 5];
     made.paint = data[at + 6];

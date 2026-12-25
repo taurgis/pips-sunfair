@@ -11,6 +11,8 @@
 
 /** Numbers of one item of `still` and `put`: id, x, height, y, front, how, paint. */
 export const ITEM = 7;
+/** Far above any number of a picture. */
+const SIDE = 1 << 20;
 
 /** A list of numbers that grows and is filled again each frame. */
 function createRows() {
@@ -68,7 +70,7 @@ function createLiveList() {
 
 /** @param {Painter} real the painter that has the sheets */
 export function createRecorder(real) {
-  /** id → [model, frame] */
+  /** id → [model, frame, face] */
   const names = new Map();
   /** For each block of 16 by 16 tiles what stands there, and a number that rises when it changes. */
   const blocks = Array.from({ length: 16 }, () => ({ data: new Float32Array(0), count: 0, version: 0 }));
@@ -89,9 +91,12 @@ export function createRecorder(real) {
     load: (set) => real.load(set),
     drop: () => {},
     has: (set) => real.has(set),
-    id(model, shot) {
-      const id = real.id(model, shot);
-      if (id && !names.has(id)) names.set(id, [model, shot ?? 'e']);
+    id(model, shot, face = 0) {
+      // The shape is turned here, so the real painter need not make a picture of this side: its number for the front one,
+      // with the side above it, says both.
+      const front = real.id(model, shot);
+      const id = front && front + face * SIDE;
+      if (id && !names.has(id)) names.set(id, [model, shot ?? 'e', face]);
       return id;
     },
     facts: (model) => real.facts?.(model) ?? null,
