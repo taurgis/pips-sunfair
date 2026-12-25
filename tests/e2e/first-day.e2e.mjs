@@ -41,8 +41,13 @@ function everywhere(size) {
   };
   return async (page) => {
     for (let i = 0; i < 3; i++) await page.touchscreen.tap(below(size.width), below(size.height));
-    // Who went home comes straight back.
-    if (await page.locator('[data-key="play"]:visible').count()) await page.tap('[data-key="play"]');
+    // Who went home comes straight back. Where the button is, is asked and tapped as a child does it: the start screen
+    // may go in between, when one of the taps above was on Play already, and waiting for the button would then fail.
+    const at = await page.evaluate(() => {
+      const box = document.querySelector('[data-key="play"]')?.getBoundingClientRect();
+      return box?.width ? [box.x + box.width / 2, box.y + box.height / 2] : null;
+    });
+    if (at) await page.touchscreen.tap(at[0], at[1]);
   };
 }
 

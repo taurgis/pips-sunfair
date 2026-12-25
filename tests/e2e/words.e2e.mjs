@@ -32,8 +32,11 @@ function languages() {
   return [...seen.values()];
 }
 
+/** A word is fitted to its button in the frame after the button gets its size (ui/play/fit.js): two frames on, it is. */
+const fitted = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+
 /** The words that are on the screen, with less than their room or cut off (a word wider than its place ends in dots). */
-const tight = (page) => page.evaluate((room) => [...document.querySelectorAll('.play-tab, .play-item')].flatMap((button) => {
+const tight = async (page) => await fitted(page) && page.evaluate((room) => [...document.querySelectorAll('.play-tab, .play-item')].flatMap((button) => {
   const label = /** @type {HTMLElement} */ (button.querySelector('.play-label'));
   if (!button.getClientRects().length || !label.getClientRects().length) return [];
   const range = document.createRange();
@@ -99,6 +102,9 @@ async function open(browser, url, locale, free) {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
   const page = await context.newPage();
   await page.addInitScript(([key, value]) => {
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      window.WebGL2RenderingContext.prototype[name] = () => {};
+    }
     window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
     window.localStorage.setItem(key, value);
   }, ['pip-sunfair.v1', save]);
@@ -110,34 +116,35 @@ async function open(browser, url, locale, free) {
   return { context, page };
 }
 
-test('the words on the two bottom rows fit their buttons, on small phones, in every language', { timeout: 600_000 }, async () => {
-  const server = await preview({ preview: { port: 4196, strictPort: false } });
-  const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
-  try {
-    for (const locale of languages()) {
-      for (const free of [false, true]) {
-        const { context, page } = await open(browser, server.resolvedUrls.local[0], locale, free);
-        try {
-          const { found, seen } = await rows(page);
-          assert.deepEqual(found, [], `${locale}${free ? ', free island' : ''}`);
-          assert.ok(seen >= SIZES.length * 2, `only ${seen} cards were chosen`);
-          if (free) continue;
-          // Words as long as other languages have them, in the tabs as they are.
-          for (const [width, height] of [[320, 568], [568, 320]]) {
-            await page.setViewportSize({ width, height });
-            await kinds(page);
-            for (const long of LONG) {
-              await page.evaluate(say, long);
-              assert.deepEqual(await tight(page), [], `${width}x${height}: every tab says ${long}`);
-            }
+/**
+ * One test for each language and island, each with its own time: all of them in one took up to ten minutes on GitHub.
+ * Nothing of the park is drawn, as only the buttons are measured and a drawing takes long without a graphics chip.
+ */
+for (const [i, locale] of languages().entries()) {
+  for (const free of [false, true]) {
+    const where = `${locale}${free ? ', free island' : ''}`;
+    test(`the words on the two bottom rows fit their buttons, on small phones: ${where}`, { timeout: 600_000 }, async () => {
+      const server = await preview({ preview: { port: 4196 + i * 2 + Number(free), strictPort: false } });
+      const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+      try {
+        const { page } = await open(browser, server.resolvedUrls.local[0], locale, free);
+        const { found, seen } = await rows(page);
+        assert.deepEqual(found, [], where);
+        assert.ok(seen >= SIZES.length * 2, `only ${seen} cards were chosen`);
+        if (free) return;
+        // Words as long as other languages have them, in the tabs as they are.
+        for (const [width, height] of [[320, 568], [568, 320]]) {
+          await page.setViewportSize({ width, height });
+          await kinds(page);
+          for (const long of LONG) {
+            await page.evaluate(say, long);
+            assert.deepEqual(await tight(page), [], `${width}x${height}: every tab says ${long}`);
           }
-        } finally {
-          await context.close();
         }
+      } finally {
+        await browser.close();
+        await server.close();
       }
-    }
-  } finally {
-    await browser.close();
-    await server.close();
+    });
   }
-});
+}
