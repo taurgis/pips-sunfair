@@ -13,6 +13,8 @@ import { TRAIN_CARD } from './rails-card.js';
 
 /** A small thing is caught when the finger is this near to it, in screen pixels: small fingers do not aim. */
 const NEAR = 30;
+/** A finger this near to the middle of an animal is on it, as a part of the width of a tile on the screen. */
+const ON_ANIMAL = 0.4;
 
 /**
  * The tiles that a kind takes, the way it looks: a ride its lot, a stall itself and the place in front, anything else one.
@@ -52,15 +54,31 @@ export function createFind(desk) {
     return best?.thing ?? null;
   }
 
+  /** Whether the finger is on the animal itself: the room that it has round it is wider than it is. */
+  function onAnimal(hit, sx, sy) {
+    if (hit.x === undefined) return true;
+    const [x, y] = desk.painter.toScreen(hit.x, hit.y, 0.3);
+    const wide = Math.abs(desk.painter.toScreen(hit.x + 1, hit.y, 0)[0] - desk.painter.toScreen(hit.x, hit.y, 0)[0]);
+    return Math.hypot(sx - x, sy - y) <= ON_ANIMAL * wide;
+  }
+
   /**
-   * A body, else a ride or thing, a small thing also a little beside it.
+   * A body, else a ride or thing, a small thing also a little beside it. Only beside an animal, on a stall or a ride,
+   * a finger means those: people queue there, and their room would cover them.
    * @returns {{ body: true }|{ train: number, at: [number, number] }|Extract<Found, { id: number }>|null}
    */
   function under(sx, sy) {
     const hit = desk.view.hit(sx, sy);
     // The friend behind a counter belongs to it, and so does its roof: a finger means the stall.
-    const stall = hit?.kind === 'visitor' || hit?.kind === 'pip' ? null : stallUnder(sx, sy);
+    const animal = hit?.kind === 'visitor' || hit?.kind === 'pip';
+    const beside = animal && !onAnimal(hit, sx, sy);
+    const stall = animal && !beside ? null : stallUnder(sx, sy);
     if (stall) return found(stall, false);
+    if (beside) {
+      const [tx, ty] = desk.painter.toTile(sx, sy);
+      const ride = rides().find((other) => !RIDES[other.kind]?.giant && covers(other, tx, ty));
+      if (ride) return found(ride, true);
+    }
     if (hit && ['visitor', 'friend', 'pip', 'cloud'].includes(hit.kind)) return { body: true };
     if (hit?.kind === 'train') return { train: hit.n, at: desk.painter.toTile(sx, sy) };
     if (hit?.n !== undefined && ['ride', 'thing', 'giant'].includes(hit.kind)) {

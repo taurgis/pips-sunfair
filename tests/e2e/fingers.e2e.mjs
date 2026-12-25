@@ -197,6 +197,10 @@ for (const size of SIZES) {
       const middle = at(0.22, 0.5);
       await page.touchscreen.tap(...middle);
       await count('rides', 2);
+      // Pip lets the day run now. It is stopped, so that nobody walks under the finger and the view stays.
+      await page.waitForSelector('[data-key="run"][aria-pressed="true"]');
+      await page.tap('[data-key="run"]');
+      await page.waitForSelector('[data-key="run"][aria-pressed="false"]');
 
       // What was just put down is chosen: Take away takes it at once, undo brings it back.
       await page.tap('[data-key="remove-it"]');

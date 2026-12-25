@@ -28,6 +28,11 @@ the themes draw a ride or stall on the side that it looks to (`facing.js` is the
    (sizes as on screen, not every kind by name). Grey and colour looked at; calm motion stops the hop and the sway.
 7. **Film:** recorded on a phone-sized screen with all four sides switched on in a local build, not in the game.
 
+**Mended afterwards.** The browser test of choosing failed once on GitHub. A finger up to 24 px beside an animal was
+for the animal, also on a ride with a line in front: the ride was not chosen, and a long press did nothing. Now that
+room yields to a ride or stall under the finger. The test also stops the day, which runs by itself on day one:
+animals walk exactly under the finger (still theirs), and later the story of Pip moves the view.
+
 ## docs/lessons.md
 
 - A finger never has to aim; what lights up is what letting go does: 2,000 tries, `can` and `ask` agree.

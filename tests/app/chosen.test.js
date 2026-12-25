@@ -61,3 +61,30 @@ test('when something is taken away or carried off, the sun hastens to when the l
   await new Promise((done) => setImmediate(done));
   assert.deepEqual(to, [90]);
 });
+
+test('beside an animal that stands on a ride a finger means the ride, on the animal the animal', () => {
+  const site = openSite();
+  const carousel = site.put('rides', 'carousel', 24, 46);
+  const away = () => {
+    site.hit = null;
+    site.building.tap(...site.screen(38, 50));
+    assert.equal(site.marks.shown.tools, null);
+  };
+  away();
+  const [x, y] = site.desk.painter.toTile(...site.middle(carousel));
+  const animal = site.desk.painter.toScreen(x, y, 0.3);
+  const beside = /** @type {[number, number]} */ ([animal[0] + 20, animal[1]]);
+  site.hit = /** @type {any} */ ({ kind: 'visitor', n: 0, x, y });
+  assert.equal(site.building.tap(...animal), false, 'the tap is for the animal');
+  assert.equal(site.marks.shown.tools, null);
+  assert.equal(site.building.tap(...beside), true);
+  assert.ok(site.marks.shown.tools, 'the ride is chosen');
+  away();
+  site.hit = /** @type {any} */ ({ kind: 'visitor', n: 0, x, y });
+  site.long(...beside);
+  assert.ok(site.marks.shown.tools, 'by a long press too');
+  away();
+  site.hit = /** @type {any} */ ({ kind: 'visitor', n: 0, x: 38, y: 50 });
+  const free = site.desk.painter.toScreen(38, 50, 0.3);
+  assert.equal(site.building.tap(free[0] + 20, free[1]), false, 'on open ground its room stays its own');
+});

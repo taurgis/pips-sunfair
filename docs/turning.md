@@ -23,6 +23,7 @@ What a child can do with a ride or stall that stands there, and how something ne
 - A tap elsewhere lets go of it and does nothing else. Until now a tap picked something up, and the next tap anywhere moved it.
 - What was just put down is chosen at once. So Turn is there when it is wanted, without looking for it.
 - A stall is touched from its foot to its roof. The friend behind the counter counts as the stall: small fingers land on the friend.
+- **Beside somebody who queues means the ride or stall.** A finger on an animal is for the animal. The room round it, which makes it easy to tap, yields to a ride or stall that the finger is on: else the line in front would cover them.
 - A long press selects as a tap does, and carries when the finger goes on. The bin that asked for a second tap stays for a tile of path only.
 - Flowers, trees, lamps and other small things have Move and Take away: they look the same from every side, so there is nothing to turn. A giant has no buttons. A train keeps its bells. A coaster has Move and Take away; its station follows its track.
 - **The buttons stay with the thing,** at most 24 px from its edge or its roof: under it, else pushed sideways along the edge, else beside it, else right above the roof, and over the thing itself before they go far away. On the screen, at least 64 px high, and clear of the strip, Undo, Pip and the buttons at the top right. In the prototype they jump to above the roof at once, which for a carousel is too far.
