@@ -121,6 +121,8 @@ function boot() {
   }
 
   state = createState({ audio, painter }, { onApplied: menus.applied, onCrash: menus.crashed, onTakenOver: game.reload });
+  // Safari on iOS zooms by these events too, also from a pinch that starts on a button (ui/base/base.css).
+  for (const name of ['gesturestart', 'gesturechange']) document.addEventListener(name, (event) => event.preventDefault(), { passive: false });
   watchContext(canvas, {
     onLost: () => loop.cover('lost', true),
     onRestored: () => loop.cover('lost', false),

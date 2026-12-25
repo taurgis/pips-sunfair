@@ -1,5 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--room); }
+/* No zoom of the page, wherever two fingers land: on two buttons it took the park off the screen, and a pinch on the park
+ * zooms the park, so there was no way back. One finger still scrolls what scrolls. Safari is also told in main.js. */
+html { touch-action: pan-x pan-y; }
 body {
   font-family: var(--font);
   line-height: var(--line);

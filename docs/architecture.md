@@ -326,6 +326,7 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 - **A module worker and Vite:** `worker.format: 'iife'`. The service worker has to keep it for offline use.
 - **A photo with an old park** plays the day of that park. A photo also keeps a short mark of where everybody was (`app/moment.js`). When its day comes out with another mark, under other rules, the picture is shown beside it with the kind words that the day looked a little different then. While a child is there, the park of today stays as it is and nothing is saved.
 - **Pan and zoom on iOS:** `touch-action: none` on the canvas, no long-press menu, and a swipe from the edge of an iPhone is the browser's "back".
+- **The page never zooms.** `touch-action: pan-x pan-y` on the page, and `gesturestart` and `gesturechange` stopped for Safari: without this, two fingers on two buttons zoom everything, and no pinch on the park brings it back.
 - **Shared origin.** Never `localStorage.clear()`, never delete a database that is not ours.
 - **Manifest.** `id: '/pips-sunfair/'`, `start_url` and `scope` relative.
 - **Updates** only while the app is hidden with no dialog open, or when someone taps Update on the start screen.
