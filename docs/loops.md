@@ -57,8 +57,8 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | **Steep drop** | LO | One sharp point, 84 degrees: nearly straight, so that it does not read as a hill |
 | **Steep first drop** | LO | A point just after the lift, or a tap on the lift, 68 degrees |
 | Vertical drop, beyond vertical | No | From the slanted view it is one line, and the train hides in it. 84 degrees looks upright already, and a little of its face still shows |
-| Double drop, double up, triple drop | LO2 | A point with a step in it. Is a hill with a level place halfway |
-| Pre-drop (a little dip before the first drop) | LO2 | By itself with a steep first drop. Only seen when riding along |
+| Double drop, double up, triple drop | No | Tried: at our size the level place halfway does not read as a stair from any of the four views, and it is a hill with a dent |
+| Pre-drop (a little dip before the first drop) | Later | By itself with a steep first drop. Only seen when riding along |
 | Top hat, twisted top hat, twisted arch | Later | Needs a launch to get over it; without one it is our steep drop |
 | Hammerhead turn, wave turn, outward banked hill or turn | Later | A bend with a lean of its own. Small in our view, so only for riding along |
 | Overbanked turn, overbanked pretzel | LO2 | A tap on a hill handle by a wide bend: it leans further than 90 degrees. No sign to draw needed |
@@ -66,7 +66,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Horseshoe, horseshoe helix, high five, Jr. Immelmann, twisted horseshoe | Later | A narrow U that goes up and leans. The way over the ground already turns about; needs a sign that is no bend |
 | **Helix**, vertical spiral, wagon wheel | LO | A snail |
 | Bowl of rails, pretzel curve, hairpin dive | Now | Comes from the line itself: draw the bends |
-| Trick track (leans left and right) | LO2 | Tiny zigzag would be a row of hills, so by a tap only |
+| Trick track (leans left and right) | Later | Tiny zigzag would be a row of hills, so by a tap only |
 | Windcatcher tower, octopus arm, kickflip, Jr. scorpion tail, non-inverted loop, non-inverted cobra roll | No | One of a kind, of one maker or park, and in our small size like a piece that we have |
 
 ### Upside down
@@ -94,7 +94,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Turntable, switch track, tilting track, vertical rollback, drop track | No | The train stands still or goes back. The day is worked out for one round without a stop |
 | Two trains that race or meet | Later | Two rounds beside each other; asks for more than one train in the rules of the day |
 
-**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: corkscrew, tunnel, double drop, leaning looping, sea serpent (for the cobra roll), overbanked turn; the splash after the water. The pre-drop and the trick track come in LO2 only when they cost little. The rest waits for a wish.
+**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: corkscrew, tunnel, leaning looping, sea serpent (for the cobra roll), overbanked turn; the splash after the water. The rest waits for a wish.
 
 ### Styles
 Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whole coaster**, not pieces. The mine train and the sledge run have a sheet of their own. A choice of style belongs with colours and themes ([themes.md](themes.md)), not in the line.
@@ -163,7 +163,6 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 |---|---|---|
 | **Tunnel** | A tap on a hill handle | A grassy hill over a straight stretch of free grass, never over a tree, a path, water or a thing. Nothing is put down under it. From four sides the train goes in and comes out, and is not drawn through the earth. Riding along it is dark for a moment, with lamps and light at the end, never a fright. Where a tunnel would have come but there is no room, the handle says so with a picture |
 | **Splash** | By itself, where a low, level stretch runs over water: the sea, or water that the child drew ([water.md](water.md)) | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
-| **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
 | **Sea serpent** | A tap on a leaning looping | Up into a half looping, upside down, upright in the dip, the same again and down: from most sides two humps. It reaches about 1.4 tiles to either side. Each top is held by a gate, or where the other half is in the way by a mast with an arm |
 | **Leaning looping** | A tap on a looping | Tipped 35 degrees to one side, so from most sides it reads as a slanted eye. It leans to the side where there is room. Its gate stands wider on one side than on the other where that is what fits. It is not laid where a bend of the way would give its rails a corner |
 | **Overbanked turn** | A tap on a hill handle by a wide bend | Rises and leans to 100 degrees into the bend, past upright, with a board under the rails that shows how far. Only where the way turns there by 50 degrees or more, never tighter than 3 tiles round; of the bends near the handle, one that is seen well from the first view. Held from outside by columns with arms, so nobody comes near a post |
