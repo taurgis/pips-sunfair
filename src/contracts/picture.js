@@ -243,7 +243,7 @@
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
  *   ghost(what: null | { kind: string, x: number, y: number, fits: boolean, face?: 0|1|2|3 } | { line: [number, number][], busy?: boolean } |
  *     { train: import('../contracts.js').Train } |
- *     { line?: [number, number][], busy?: boolean, coaster: import('../contracts.js').Track }): void,
+ *     { line?: [number, number][], busy?: boolean, coaster: import('../contracts.js').Track | import('../contracts.js').Track[] }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number,

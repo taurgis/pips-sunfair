@@ -112,7 +112,8 @@
 
 /**
  * A coaster as it is saved: whole numbers only, so that it is the same on every device. `points`: the
- * line in sixteenths of a tile, x, y and height one after the other, station first. What comes out of it for the
+ * line in sixteenths of a tile, x, y and height one after the other, station first. `pieces`: what of real coasters stands
+ * in it (docs/loops.md), each `kind at size count side` in whole numbers; without them the track is as it always was. What comes out of it for the
  * rules (`round`, and `low`: tiles where the track is too low to walk under) is worked out once and saved.
  * @typedef {{ points: number[], round: Tick, low: Tile[], pieces?: string[] }} TrackData
  */
@@ -124,12 +125,17 @@
  * once from the start of the station, `step` tiles apart: `x`, `y`, the height `h`, the `speed` there, and `bank`,
  * the lean as its tangent. `time`: seconds from leaving to each sample. `hills`: the top of the lift first.
  * `room`: for each tile under or beside the rails, the lowest they come there.
+ * A track with pieces (docs/loops.md) has more: `pieces`, from sample `from` to `to`, highest at `peak`; `frames`, how the rails
+ * are turned at each sample, since there no slope tells it; and `base`, the plain track without them.
  * @typedef {{
  *   data: TrackData, station: Station, n: number, step: number, length: number,
  *   x: Float64Array, y: Float64Array, h: Float64Array, top: number,
  *   lift: { from: number, to: number }, brakes: { from: number, to: number },
  *   speed: Float64Array, stalls: boolean, time: Float64Array, seconds: number, bank: number[] | Float64Array,
- *   hills: { s: number, x: number, y: number, height: number }[], room: Map<Tile, number>,
+ *   hills: { s: number, x: number, y: number, height: number, piece?: number, kind?: string }[], room: Map<Tile, number>,
+ *   pieces?: { kind: import('./core/coaster/pieces.js').PieceKind, at: number, size: number, count: number, side: 1|-1,
+ *     index: number, from: number, to: number, peak: number }[],
+ *   frames?: { turn: Float64Array, pitch: Float64Array, roll: Float64Array }, base?: Track,
  * }} Track
  */
 /**
@@ -179,14 +185,15 @@
  * `face`: it looks this way and no other; without it the park takes the way that suits the paths there. A `move` to where it
  * stands with another `face` turns it. `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
  * `hill`: one of `Track.hills` of the coaster `id` (0 is the top of the lift) goes `by` tiles higher or lower, as far as the rules
- * let it. The line on the ground stays; the answer has `coaster`, and 'no-room' says that the hill cannot move that way.
+ * let it. A piece grows and shrinks so, and goes when it is pulled far down. `next`: another piece comes in its place, and `by`
+ * is not looked at. The line on the ground stays; the answer has `coaster`, and 'no-room' says that the hill cannot move that way.
  */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[] } |
- *   { do: 'hill', id: number, hill: number, by: number } |
+ *   { do: 'hill', id: number, hill: number, by: number, next?: true } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |
  *   { do: 'move', id: number, x: number, y: number, face?: Face } |
