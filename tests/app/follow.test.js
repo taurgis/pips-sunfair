@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aim, createFollow, STEP } from '../../src/app/follow.js';
+import { aim, BYE, createFollow, STEP } from '../../src/app/follow.js';
 import { planDay } from '../../src/core/day/index.js';
 import { createPark } from '../../src/core/park/index.js';
 import { COLOURS, colourOf, roleOf } from '../../src/ui/play/pictures/follow.js';
@@ -146,4 +146,27 @@ test('every colour that a visitor wears has its word', () => {
       }
     }
   }
+});
+
+test('who has gone home is waved off, and the view goes back to where the child stood', () => {
+  const park = createPark(sketchPark().state);
+  const plan = dayOf(park.dayInput());
+  const { desk, said } = fakeDesk();
+  desk.camera.centre = (x, y) => Object.assign(desk.camera.value, { x, y });
+  const leaves = (n) => plan.visitor(n).legs.at(-1).to;
+  const n = Array.from({ length: plan.count }, (_, i) => i).find((i) => leaves(i) < 1200);
+  Object.assign(desk, { t: leaves(n) - 20, plan });
+  const follow = createFollow(desk);
+  follow.follow(n);
+  follow.step(0.1);
+  assert.notDeepEqual([desk.camera.value.x, desk.camera.value.y], [32, 50], 'the view walked along');
+  desk.t = leaves(n) + 1;
+  follow.step(0.1);
+  assert.equal(follow.who, n, 'the card says goodbye first');
+  assert.equal(said.card.now.key, 'play.follow.left');
+  for (let s = 0; s < BYE; s += 0.1) follow.step(0.1);
+  assert.equal(follow.who, null);
+  assert.equal(said.card, null);
+  for (let s = 0; s < 4; s += 0.1) follow.step(0.1);
+  assert.deepEqual([desk.camera.value.x, desk.camera.value.y], [32, 50]);
 });

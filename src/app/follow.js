@@ -1,6 +1,7 @@
 /**
  * @file Follow somebody: the view comes close and walks along all day, an arrow stays over their head and a small card
- * says who it is. When the day is worked out anew it walks on with the same one.
+ * says who it is. When the day is worked out anew it walks on with the same one. Who goes home is waved off, and the
+ * view goes back to where the child was looking.
  */
 import { fromPixel, toPixel } from '../shared/iso.js';
 import { createArrow } from '../ui/play/arrow.js';
@@ -18,6 +19,8 @@ const closeUp = (width) => (width < 700 ? 1.4 : 1.6);
 const PACE = 4;
 /** On a phone on its side the card stands beside them: half its width, in pixels of the screen. */
 const BESIDE_CARD = 156;
+/** So long, in seconds, the card says goodbye to who has left the park, before it closes. */
+export const BYE = 2.5;
 
 /**
  * Where the middle of the view has to be so that somebody stands a little above the middle of the screen, clear of the
@@ -50,6 +53,12 @@ export function createFollow(desk) {
   let zoomTo = /** @type {number|null} */ (null);
   /** The zoom as it was left here: another one is a child who pinches, or the game looking elsewhere. */
   let zoomed = 0;
+  /** Where the middle of the view was before walking along. @type {[number, number]|null} */
+  let stood = null;
+  /** The way back there: where to, and where the view was left on the way. @type {{ to: number[], at: number[] }|null} */
+  let home = null;
+  /** How long who is followed has been out of the park, in seconds. */
+  let gone = 0;
   const arrow = createArrow(() => /** @type {Element|null} */ (desk.ui?.root?.parentNode));
   desk.view.mark?.(arrow);
 
@@ -70,6 +79,36 @@ export function createFollow(desk) {
     zoomed = Math.abs(zoomTo - next) < 0.01 ? zoomTo : next;
     value.zoom = zoomed;
     if (zoomed === zoomTo) zoomTo = null;
+  }
+
+  /** A step of the way back; in calm motion there at once. A child who pushes the park takes it over. */
+  function goBack(dt) {
+    if (!home) return;
+    const { value } = desk.camera;
+    const [x, y] = home.to;
+    const [left, top] = home.at;
+    if (value.x !== left || value.y !== top) {
+      home = null;
+      return;
+    }
+    const part = 1 - Math.exp(-PACE * dt);
+    const there = isCalm() || Math.hypot(x - value.x, y - value.y) < 0.05;
+    desk.camera.centre(there ? x : value.x + (x - value.x) * part, there ? y : value.y + (y - value.y) * part);
+    home = there ? null : { to: home.to, at: [value.x, value.y] };
+  }
+
+  /** Whether who is followed has been through the gate, and is gone for today. */
+  function hasLeft() {
+    const legs = person?.legs;
+    return Boolean(legs?.length) && desk.t >= legs[legs.length - 1].to;
+  }
+
+  /** The card closes by itself, and the view shows the park again. */
+  function seeOff() {
+    const to = stood;
+    follow(null);
+    const { value } = desk.camera;
+    if (to) home = { to, at: [value.x, value.y] };
   }
 
   const same = (other) => other.animal === person?.animal && other.look % 3 === person.look % 3;
@@ -101,13 +140,18 @@ export function createFollow(desk) {
   /** @param {number|null} n @param {number|null} [from] the zoom to go back to, when not the one of now */
   function follow(n, from = null) {
     if (n !== null) {
-      if (who === null) returnTo = from ?? desk.camera.value.zoom;
+      if (who === null) {
+        returnTo = from ?? desk.camera.value.zoom;
+        stood = [desk.camera.value.x, desk.camera.value.y];
+      }
       towards(Math.max(desk.camera.value.zoom, closeUp(window.innerWidth)));
     } else if (returnTo !== null) {
       towards(returnTo);
       returnTo = null;
     }
     who = n;
+    home = null;
+    gone = 0;
     desk.view.follow(n);
     if (n === null) arrow(null);
     meet(n);
@@ -169,6 +213,7 @@ export function createFollow(desk) {
     /** @param {number} [dt] seconds since the last one */
     step(dt = 0) {
       glide(dt);
+      goBack(dt);
       if (who === null) return;
       if (desk.plan !== plan && desk.plan) {
         if (person) again();
@@ -176,6 +221,11 @@ export function createFollow(desk) {
         if (who === null) return;
       }
       card();
+      gone = hasLeft() ? gone + dt : 0;
+      if (gone >= BYE) {
+        seeOff();
+        return;
+      }
       const spot = desk.view.spotOf(who, desk.t);
       if (spot) desk.camera.centre(...aim(desk.camera.value, spot, desk.painter));
     },

@@ -45,9 +45,9 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it. Nothing important is said only in words, so nothing is lost.
 
-**Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen.
+**Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen. What was only just put down keeps its plate for five seconds, or until the child pushes the park or takes the sun.
 
-**The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera.
+**The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera. When who is followed has gone home, the card says goodbye for a moment and closes by itself, and the view goes back to where the child was looking.
 
 **Wishes** hang in small balloons (48 px, the button 52 wide), so that they cover less of the park than the buttons. One hangs for a place: where two are within 6.5 tiles, the larger group shows and the other comes after it. A balloon that would hang in front of a ride stands beside it, at most 150 px from its place (`src/app/hanging.js`). The one that a hand points at is larger.
 

@@ -48,6 +48,8 @@ export function createGuestCard(callbacks) {
   const who = el('span', { class: 'follow-face' });
   const name = el('h2');
   const says = el('p', { class: 'play-unseen' });
+  /** Said on the card, where the book was, to who goes home. */
+  const bye = el('p', { class: 'follow-bye', hidden: '' });
   const book = el('ul', { class: 'play-book' });
   const to = button('guest-to', 'follow-to', () => card && callbacks.onRead?.(doing(card)));
   const ride = button('guest-along', 'follow-along', () => callbacks.onAlong());
@@ -56,9 +58,11 @@ export function createGuestCard(callbacks) {
   photo.append(picture('photo'));
   const stop = button('follow', 'btn--small play-close', () => callbacks.onFollow(null));
   stop.append(icon('close', 'play'));
-  const node = el('section', { class: 'card play-guest', hidden: '' }, [who, name, book, says, to, photo, stop]);
+  const node = el('section', { class: 'card play-guest', hidden: '' }, [who, name, book, bye, says, to, photo, stop]);
 
   let riding = false;
+  /** What is on the card, in order. */
+  const parts = () => [who, name, book, bye, says, to, ...(riding ? [ride] : []), photo, stop];
 
   function drawBook() {
     const pages = card.book.map((entry, i) => el('li', {
@@ -74,7 +78,7 @@ export function createGuestCard(callbacks) {
     const wanted = Boolean(along && card.sits !== false);
     if (wanted === riding) return;
     riding = wanted;
-    node.replaceChildren(...[who, name, book, says, to, ...(wanted ? [ride] : []), photo, stop]);
+    node.replaceChildren(...parts());
   }
 
   function draw() {
@@ -100,7 +104,17 @@ export function createGuestCard(callbacks) {
     ride.setAttribute('aria-label', t('play.along'));
     stop.setAttribute('aria-label', t('play.followStop'));
     drawBook();
+    drawBye();
     drawRide();
+  }
+
+  /** Who has gone home is waved off. */
+  function drawBye() {
+    const left = card.now.key === 'play.follow.left';
+    bye.hidden = !left;
+    bye.textContent = left ? t('play.follow.bye') : '';
+    who.setAttribute('class', left ? 'follow-face follow-face--wave' : 'follow-face');
+    if (left) book.hidden = true;
   }
 
   return {

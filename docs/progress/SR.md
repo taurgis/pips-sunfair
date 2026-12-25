@@ -58,14 +58,22 @@ games were searched for the same mistake: none has it. The fix is in a file of H
 
 The new browser test is called `zones.e2e.mjs` so that it sorts last: GitHub's runners get the files in turn.
 
+## A second round, asked by the coordinator
+
+Done in files of other packages:
+
+- **The card of who goes home** (FO): it says "Tot ziens!", the face waves, and after 2.5 seconds it closes by itself;
+  the view goes back to where the child was looking. Looked at in stills at 1024x768 and 375x667; the wave itself was
+  not filmed.
+- **A ride just put down** (D1) keeps its plate for 5 seconds, or until the park is pushed or the sun taken.
+- **The child that taps** (ON): it asked whether Play was there and then waited for it, while one of its own taps could
+  have started the park already. It now taps where the button is, once.
+- **The words test** (TU): four tests, one for each language and island, and nothing of the park is drawn.
+
 ## Changes in the files of others
 
-- **ON** (`tests/e2e/first-day.e2e.mjs`, the child that taps): it taps Play when it sees it, and once on GitHub the
-  button was on its way out at that moment, so the test waited 30 seconds for nothing and failed.
-- **Owner of `tests/e2e/words.e2e.mjs`:** on GitHub it takes 5 to 10 minutes of its 10, and was over once.
-- **FO:** the card of somebody followed stays after that animal has left the park.
-- **D1:** on day one the ride that was just put down stays chosen, with its plate, until a tap elsewhere. It was so
-  before; with less around it, it stands out more.
+- **PC:** on a phone on its side the open Rides row covers 22% of the screen, the drawing says 18. All of it can be
+  reached; it may stay.
 
 ## For the other Pip games
 
