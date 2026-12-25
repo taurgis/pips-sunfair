@@ -8,6 +8,7 @@
 // the live voice of voices.js plays it, so the first tap never waits.
 
 import { THEMES } from './themes.js';
+import { voiced } from './feast.js';
 import { composeBar, stepsPerBar } from './composer.js';
 import { stepSecondsFor, VoiceBudget } from './sequencer.js';
 import { playVoice, soundingLength } from './voices.js';
@@ -30,11 +31,13 @@ const PRIORITY_LAYERS = new Set(['melody', 'bass']);
 const SAMPLE_TRIM = Object.freeze({
   kalimba: 0.62, marimba: 0.62, celesta: 0.34, felt: 0.5, pizz: 0.5, bass: 0.6, flute: 0.4, clarinet: 0.4, organ: 0.36,
   pad: 0.2, brush: 0.3, wood: 0.16,
+  handbell: 0.32, zither: 0.52, xylo: 0.58, sleigh: 0.16, gong: 0.4,
 });
 // Where each instrument sits (-1 left, 1 right) and how far apart its low and high notes lie.
 const SEATS = Object.freeze({
   kalimba: [0.1, 0.4], marimba: [-0.12, 0.4], celesta: [0.3, 0.4], felt: [-0.05, 0.4], pizz: [0.35, 0.4],
   bass: [0, 0], flute: [-0.2, 0.25], clarinet: [-0.34, 0.25], organ: [0.16, 0.25], pad: [0, 0.8], brush: [-0.45, 0.2], wood: [0.5, 0.2],
+  handbell: [0.12, 0.4], zither: [-0.1, 0.4], xylo: [-0.22, 0.4], sleigh: [0.28, 0.2], gong: [0, 0],
 });
 // Instruments whose note ends when it is let go, with the time that takes (s).
 // The rest is struck or plucked and rings on by itself, under the next note.
@@ -63,6 +66,8 @@ export class MusicEngine {
     this.bank = createBank(ctx, now ? { now } : {});
     this.song = null;
     this.pendingTheme = null;
+    /** The feast that dresses the place, or null (feast.js). */
+    this.feast = null;
     this.restarting = false;
     this.songCount = 0;
     this.retired = [];
@@ -94,6 +99,11 @@ export class MusicEngine {
     this.pendingTheme = this.song && this.song.theme.id === id ? null : id;
   }
 
+  /** Whose voices play the park's tunes from the next bar line on. */
+  setFeast(name) {
+    this.feast = name ?? null;
+  }
+
   /**
    * After a silence a song starts again with its question at bar 1 instead of
    * going on in the middle of a bar.
@@ -122,7 +132,7 @@ export class MusicEngine {
 
   /** All notes of a theme at once, for tools and tests that do not run in real time. */
   prepare(themeId = this.themeId || 'menu') {
-    this.bank.use(THEMES[themeId]);
+    this.bank.use(voiced(THEMES[themeId], this.feast));
     this.bank.buildAll();
   }
 
@@ -154,8 +164,9 @@ export class MusicEngine {
     const live = ctx.createGain();
     live.gain.value = LIVE_TRIM;
     live.connect(bus);
-    this.song = { theme: THEMES[themeId], seed, startStep, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
-    this.bank.use(THEMES[themeId]);
+    const theme = voiced(THEMES[themeId], this.feast);
+    this.song = { theme, seed, startStep, bus, live, planCache: new Map(), seats: new Map(), sides: 0 };
+    this.bank.use(theme);
     this.bar = null;
   }
 
@@ -180,7 +191,7 @@ export class MusicEngine {
     const wanted = this.pendingTheme || this.song.theme.id;
     const barLine = songStep % stepsPerBar(this.song.theme) === 0;
     // A change waits for the bar line; after a silence there is none to wait for.
-    if (this.restarting || (barLine && wanted !== this.song.theme.id)) {
+    if (this.restarting || (barLine && voiced(THEMES[wanted], this.feast) !== this.song.theme)) {
       this._startSong(wanted, step, time);
       this.pendingTheme = null;
       songStep = step - this.song.startStep;

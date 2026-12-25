@@ -31,7 +31,10 @@ export function createParkDoor(win) {
   for (const [type, listener] of LISTENERS) win?.addEventListener?.(type, listener, true);
 
   return {
-    /** @param {{ kind: string, near: number, playing: boolean }[]} voices @param {{ area?: string, evening?: boolean, dragged?: boolean }} where */
+    /**
+     * @param {{ kind: string, near: number, playing: boolean }[]} voices
+     * @param {{ area?: string, evening?: boolean, dragged?: boolean, feast?: string }} where
+     */
     hear(voices = [], where = {}) {
       heard = voices;
       place = where;
@@ -39,6 +42,8 @@ export function createParkDoor(win) {
     },
     /** The show whose own tune is to be played on this scene, if any. */
     show: (scene) => (scene === PARK ? show : null),
+    /** The feast that dresses the place that is looked at, or null. */
+    feast: (scene) => (scene === PARK ? place.feast ?? null : null),
     theme(scene) {
       if (scene !== PARK) return themeForScene(scene);
       if (place.evening) return 'evening';

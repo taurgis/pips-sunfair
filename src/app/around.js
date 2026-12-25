@@ -203,7 +203,10 @@ export function createAround({ audio, park, plan, now = () => performance.now(),
       const tune = settle(t >= EVENING_TICK ? 'evening' : under, at);
       const evening = tune === 'evening';
       const heard = evening ? under : /** @type {import('../contracts.js').AreaName} */ (tune);
-      audio.around(voicesAt(camera, t), { animals, sea: seaAt(camera), area: heard, evening, dragged });
+      const { state } = park();
+      const dressed = state.themes?.[heard] ?? state.theme;
+      const feast = dressed === 'plain' ? undefined : dressed;
+      audio.around(voicesAt(camera, t), { animals, sea: seaAt(camera), area: heard, evening, dragged, ...(feast && { feast }) });
     },
   };
 }

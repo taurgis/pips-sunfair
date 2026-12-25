@@ -178,6 +178,7 @@ const RECIPES = {
 /** The instruments of a song without a recipe of their own borrow the nearest one until their notes are built. */
 const STAND_IN = Object.freeze({
   celesta: 'bell', pizz: 'pluck', felt: 'kalimba', clarinet: 'flute', organ: 'flute', brush: 'shaker', wood: 'tick',
+  handbell: 'bell', zither: 'pluck', xylo: 'marimba', sleigh: 'shaker', gong: 'bell',
 });
 
 /**

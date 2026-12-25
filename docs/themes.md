@@ -110,10 +110,12 @@ The ride dresses its park with the very code that dresses the park, so colours, 
 
 ## 7. Sound
 The same tunes with another set of voices, so nothing new has to be learned or loaded much:
-- Christmas: sleigh bells on the beat, bells on the melody. No existing carol.
-- Chinese New Year: plucked strings and a soft gong at the evening, on our own tune. Not a scale "that sounds Chinese" as a joke: let somebody listen who knows the music.
+- Christmas: hand bells sing the tune, and sleigh bells walk with the beat. No existing carol.
+- Chinese New Year: plucked strings sing and run, and in the evening a soft gong sounds once in a phrase, on our own tune. Not a scale "that sounds Chinese" as a joke: let somebody listen who knows the music. Nobody has yet.
 - Halloween: pizzicato, a low clarinet, a wooden xylophone. Funny, never frightening.
-Nothing of this has been made or heard yet.
+
+The feast of the area that is looked at, or of the whole park, decides (`audio/music/feast.js`); the voices change at the next bar line, and the
+ride keeps them. A ride dressed on its own does not change the music. The notes of an undressed park are not held beside those of a dressed one.
 
 ## 8. Adding to it
 **A new ride:** give its points and use the colours with a role. Then look at it in every theme once.

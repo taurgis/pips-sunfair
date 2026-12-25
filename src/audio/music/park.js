@@ -17,10 +17,12 @@ import { scaleNote } from './theory.js';
 import { phraseAt, ROLES, BARS_PER_PHRASE } from './lines.js';
 import { parkLine } from './voices-park.js';
 import { fold, octaveFor, openBar } from './bar.js';
+import { feastPart, feastRanges } from './feast.js';
 
 /** Which voice of the park plays a layer. */
 export const VOICE_OF = Object.freeze({
   melody: 'carousel', arp: 'coaster', counter: 'calm', bell: 'stall', shaker: 'stall', tick: 'stall', pad: 'ground', keys: 'ground', bass: 'ground',
+  feast: 'ground',
 });
 export const VOICES = Object.freeze(['ground', 'carousel', 'coaster', 'calm', 'stall']);
 
@@ -44,7 +46,7 @@ export function parkRanges(theme) {
   ];
   if (band.shaker || band.wood) ranges.push(['brush', 'shaker', 60, 60]);
   if (band.wood) ranges.push(['wood', 'tick', 60, 60]);
-  return ranges;
+  return [...ranges, ...feastRanges(theme)];
 }
 
 /** Bass, chords and pad: enough to stand alone, so soft that nobody has to listen. */
@@ -135,6 +137,7 @@ export function arrangePark(theme, seed, index) {
       .some(([from, pitch, dur]) => Math.abs(pitch - midi) === 1 && from < at + step + 2 && from + dur > at + step);
     ground({ ...open, bar, clear });
     stall({ ...open, bar });
+    feastPart({ ...open, bar });
     return open.byStep;
   });
   return { index, section, role: phrase.role, half: phrase.half, line: phrase.line, lead: band.lead, coaster, calm, bars };

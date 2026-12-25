@@ -7,6 +7,7 @@
 import { noteJob } from './instruments.js';
 import { songRanges } from './song.js';
 import { THEMES } from './themes.js';
+import { voiced } from './feast.js';
 
 /** Semitones between two built notes. */
 const SPACING = 4;
@@ -19,11 +20,13 @@ export const INSTRUMENT_OF = Object.freeze({
   bass: 'bass', pad: 'pad', shaker: 'brush', tick: 'wood',
   // A theme with a song names the instrument itself.
   celesta: 'celesta', felt: 'felt', pizz: 'pizz', clarinet: 'clarinet', organ: 'organ', brush: 'brush', wood: 'wood',
+  // And what only a feast plays (feast.js).
+  handbell: 'handbell', zither: 'zither', xylo: 'xylo', sleigh: 'sleigh', gong: 'gong',
 });
 /** Instruments with a soft take for the accompaniment and a hard one for the tune. */
 const TWO_TAKES = new Set(['kalimba', 'marimba']);
 /** Instruments without a pitch: one buffer does it all. */
-const UNPITCHED = new Set(['brush', 'wood']);
+const UNPITCHED = new Set(['brush', 'wood', 'sleigh']);
 /** The lowest and highest note the composer gives each part (tests keep this true). */
 const RANGE = Object.freeze({ lead: [57, 88], arp: [55, 86], bell: [72, 90], bass: [36, 59], pad: [48, 72] });
 
@@ -91,7 +94,8 @@ export function createBank(ctx, { now = () => globalThis.performance.now() } = {
       own = new Set(wanted.keys());
       if (theme.parts) {
         for (const other of Object.values(THEMES)) {
-          if (other.parts) for (const [key, note] of notesFor(other)) if (!wanted.has(key)) wanted.set(key, note);
+          // Of a dressed park the other places are dressed too, so the undressed notes are not held beside them.
+          if (other.parts) for (const [key, note] of notesFor(voiced(other, theme.feast))) if (!wanted.has(key)) wanted.set(key, note);
         }
       }
       for (const key of buffers.keys()) if (!wanted.has(key)) buffers.delete(key);
