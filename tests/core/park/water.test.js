@@ -128,7 +128,7 @@ test('a line that comes round fills, up to 150 tiles; grass over the water empti
 test('every way that boats find is one ring without a tile twice', () => {
   const pick = chance(11);
   let ways = 0;
-  for (let n = 0; n < (PART ? 2000 : 20000) && ways < 500; n++) {
+  for (let n = 0; n < (PART ? 4000 : 20000) && ways < 500; n++) {
     const wet = new Uint8Array(TILES);
     for (let k = 2 + pick(5); k > 0; k--) for (const tile of block(20 + pick(8), 20 + pick(8), 2 + pick(6), 2 + pick(5))) wet[tile] = 1;
     for (let k = pick(6); k > 0; k--) for (const tile of block(20 + pick(12), 20 + pick(12), 1 + pick(2), 1 + pick(2))) wet[tile] = 0;
