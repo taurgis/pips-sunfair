@@ -13,12 +13,14 @@ import { no } from './build.js';
 import { balance } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
+import { gapsUnder } from './pour.js';
 import { builtOn, hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { railsOver } from './room.js';
 import { areaOf, beside, liveRides, liveThings, lotOf, nextId, rideTiles, turnOnSpot } from './stays.js';
 import { standingWild } from './wild.js';
 import { clearsTrains } from './train.js';
 import { wayTo } from './ways.js';
+import { drain, pour } from './water.js';
 
 const done = (more = {}) => ({ ok: /** @type {const} */ (true), made: /** @type {number[]} */ ([]), ways: /** @type {number[]} */ ([]), ...more });
 
@@ -155,9 +157,13 @@ export function* pull({ draft, world }, { id, hill, by, next }, at) {
   const found = find(draft, id);
   if (!found?.stay.track) return no('no-room');
   const { list, i, stay } = found;
+  // For a splash the grass that its own feet left in a pond counts as water, and is filled when one comes.
+  const gaps = next ? gapsUnder(draft, world, stay) : [];
+  if (gaps.length) pour(draft, gaps, at);
   const field = around(draft, world, stay);
   yield;
   const made = next ? yield* nextPiece(stay.track, hill, field) : yield* pulled(stay.track, hill, by, field);
+  if (gaps.length && !made?.track.pieces?.some((one) => one.kind === 'splash')) drain(draft, gaps, at);
   if (!made) return no('no-room');
   const { round, low, pieces } = made.track.data;
   const { pieces: _pieces, ...rest } = stay.track;

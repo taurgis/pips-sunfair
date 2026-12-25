@@ -1,12 +1,15 @@
 # LO2 More pieces of real coasters
 
-Status: done, but for the splash. Nothing was run on a real iPad.
+Status: done. Nothing was run on a real iPad.
 
-New in the line of a child, each with a sketch in the real park first: the corkscrew that visibly rolls (a row of e's), and by a tap on a hill handle the leaning looping, the sea serpent, the overbanked turn and the tunnel. [loops.md](../loops.md) says how they behave.
+New in the line of a child, each with a sketch in the real park first: the corkscrew that visibly rolls (a row of e's), and by a tap on a hill handle the leaning looping, the sea serpent, the overbanked turn and the tunnel. Later, when drawn water was there: **the splash**, by itself over a large pond. [loops.md](../loops.md) says how they behave.
+
+The splash, in short: the rails come down to just over the water, without posts or a strip of land under them; a crown of water where the first car touches it, much larger than what follows; long drops and broad water beside every car; seen from the seat a wall at both sides, a few drops on the picture and the sound of rushing water; riders squeeze their eyes shut and shake themselves, about six times a second, head first for Pip. With calm motion only foam and shut eyes. A tile from every path and boat.
 
 ## Missing
 
-- **The splash is not built.** It waited for water; WA2 and WA3 are there now, so it can be made. WA5 (the Moon ferry) needs it.
+- **The splash needs a large pond.** On 6 of 13 drawn ovals over large ponds it came by itself, and by a tap in 5 of 11; on small ponds rarely. A child who draws over a puddle gets a plain coaster. It never comes over the sea: rails cannot go there.
+- **Visitors on the bank are not splashed,** and do not look or cheer at it.
 - **The double drop is left out.** With a level place halfway it fitted on 31 of 48 ovals, and from none of the four views it read as a stair.
 - **The overbanked turn reads less well from the first view** than after a quarter turn of the look: its lean is then seen along its own line.
 - **The cobra roll is the sea serpent.** A real cobra roll turns the train about, so it fits only where the line turns back.
@@ -20,7 +23,7 @@ New in the line of a child, each with a sketch in the real park first: the corks
 | Fits where it is tapped | counted on 48 ovals: leaning looping 47, sea serpent 40, overbanked turn 46. Where one does not fit, the tap goes on to the next | yes |
 | Nobody through anything, riders past the pieces | `tests/render/rides/coaster-pieces.test.js`, and a copy of `ride-room` over several parks for each piece | yes |
 | A tunnel from four sides, nobody seen through the hill | the sheet from four sides; the built one from the first view and riding along, 84 pictures in a row without flicker | yes, but the built one was not looked at from all four sides |
-| The splash, also over drawn water | | **no** |
+| The splash, over drawn water, a tile from every path, wetting no visitor | `tests/core/coaster/splash.test.js`, `tests/render/sky/spray.test.js`; films from the built game | yes; over the sea it cannot come |
 | A tap shows every piece that fits and ends where it began | the row in `refit.js`; after the last one comes the plain hill, then the first again | yes, tests cover a part of the row |
 | Three coasters with every piece keep to the budgets | a free island with three coasters that hold a looping, corkscrew, sea serpent, overbanked turn, steep first drop and leaning looping, at both sizes and three zooms: at most 28 drawings of 80, 39,168 triangles of live rides of 45,000, 44.5 MB of 100 (36 of 70 on a phone). The rails themselves add about 85,000 triangles that stand still | yes, but without a tunnel in that park, and no time per picture measured |
 | A film of each | each of the five in the park and riding along, shown to the coordinator | yes |
@@ -56,6 +59,7 @@ A real iPad, a real phone, Safari itself apart from the checks on GitHub, the so
 
 - `src/app/building-lines.js`, `src/app/rails-offer.js`: the search for another place is paced like a line that was let go, asked for and allowed by the coordinator.
 - `tools/ride-room.mjs`: one line, so that it rides a track with its pieces.
+- For the splash: `art/models/animals/visitor.js` and `art/baked/visitors/` (one more shape a look, `sit-shut`: a sixth more shape data for riders); `src/render/park/rides.js` (which shape a rider with shut eyes gets); `src/render/along/coaster-ride.js` (Pip shuts his eyes and shakes); `src/render/land/index.js` (tells the spray where water is).
 
 ## For the other Pip games
 

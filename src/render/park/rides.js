@@ -53,7 +53,7 @@ export function createRideDrawing(painter, models, lift) {
   /** The ride that somebody rides along on. */
   let ridden = -1;
   /** Where a rider is, for the crowd: see `rider`. */
-  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
   const pools = new Float32Array(5 * POOLS);
   let lit = pools.subarray(0, 0);
@@ -181,7 +181,8 @@ export function createRideDrawing(painter, models, lift) {
     const far = Boolean(look.middle);
     const part = next(stand, far);
     part.model = who.model;
-    part.frame = (look.sits && who[look.sits]) || (at[11] && who.up) || (at[5] ? who.straddle : who.sit);
+    const shut = at[12] ? who.sit.replace(/sit$/, 'sit-shut') : null;
+    part.frame = shut || (look.sits && who[look.sits]) || (at[11] && who.up) || (at[5] ? who.straddle : who.sit);
     part.x = far ? at[0] - stand.middle[0] : at[0];
     part.y = far ? at[1] - stand.middle[1] : at[1];
     part.height = at[2];
@@ -338,6 +339,8 @@ export function createRideDrawing(painter, models, lift) {
       at[7] = seat[5] ?? 0;
       at[8] = seat[6] ?? 0;
       at[11] = seat[7] ?? 0;
+      // 1 while their eyes are squeezed shut against water.
+      at[12] = seat[8] ?? 0;
       // The show has its riders in the ride that looks south. What walks is measured there, and then turned with it.
       const sx = at[0];
       const sy = at[1];

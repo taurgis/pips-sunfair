@@ -5,6 +5,7 @@
  * docs/architecture.md section 6).
  */
 import { levelOf } from '../gl/view.js';
+import { watching } from '../sky/spray.js';
 import { between, flightSeconds, isoHalf, seatFov } from './camera.js';
 import { boardingOf, coasterRide } from './coaster-ride.js';
 import { createRideFireworks } from './fireworks.js';
@@ -146,7 +147,10 @@ export function createAlong(painter) {
     }
 
     way.frame(sec);
+    // The water of a splash is drawn otherwise for who sits in the train.
+    watching(true);
     world.record(t, way.clock(sec, now, still !== null), calmNow);
+    watching(false);
     world.keepUp();
     const changed = gather.take();
     way.add(gather, sec, now);

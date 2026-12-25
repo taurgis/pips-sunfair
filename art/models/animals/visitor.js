@@ -44,6 +44,8 @@ export function visitor(animal) {
       const who = way === 'stand' ? animal : sitter;
       shapes[`${l}.${way}`] = () => shaped(who, way === 'stand' ? after(pose(who), 'stand', 0) : pose(who), look);
     }
+    // as `sit`, with the eyes squeezed shut: who is splashed (render/rides/coaster-wet.js)
+    shapes[`${l}.sit-shut`] = () => shaped(sitter, { ...sit(sitter), eyes: 'shut' }, look);
   });
   // six kinds with eighteen shapes each are loaded for a ride: each a little coarser than a thing
   return { name: animal.name, set: 'visitors', outline: false, frames, shapes, ride: { big: 0.75, cap: [600] } };

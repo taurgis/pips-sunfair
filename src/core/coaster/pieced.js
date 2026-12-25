@@ -7,6 +7,7 @@ import { atan, cos, length, sin } from './maths.js';
 import { crossings } from './heights.js';
 import { PIECES, footOf, packPiece } from './pieces.js';
 import { banks, roundOf, speeds, timetable } from './ride.js';
+import { pondsFit } from './splash.js';
 import { APART, BRAKE, NEAR } from './rules.js';
 import { longSpans, supportsOf } from './supports.js';
 import { woven } from './weave.js';
@@ -55,7 +56,8 @@ export function pieced(base, pieces) {
   const [lift, ...later] = track.hills;
   const own = made.places.filter((one) => one.kind !== 'plunge').map(({ from, to, peak, index, kind }) => {
     // a tunnel is level under its hill: its handle is on the top of that, over its middle
-    const [at, over] = kind === 'tunnel' ? [Math.round((from + to) / 2), HANDLE_OVER] : [peak, 0];
+    // a splash is level: the handle of it, as of a tunnel, is over its middle
+    const [at, over] = kind === 'tunnel' || kind === 'splash' ? [Math.round((from + to) / 2), kind === 'tunnel' ? HANDLE_OVER : 0] : [peak, 0];
     return { s: at * base.step, x: track.x[at], y: track.y[at], height: track.h[at] + over, piece: index, kind };
   });
   track.hills = [lift, ...[...later, ...own].sort((a, b) => a.s - b.s)];
@@ -109,7 +111,7 @@ export function* pieceFaults(track, field) {
     if (length(x[i] - x[j], y[i] - y[j]) < NEAR && Math.abs(h[i] - h[j]) < APART) faults.add('piece-crossing');
   }
   yield;
-  if (!hillsFree(track, field)) faults.add('piece-room');
+  if (!hillsFree(track, field) || !pondsFit(track, field)) faults.add('piece-room');
   if (track.stalls) faults.add('piece-stalls');
   for (const one of pieces) if (PIECES[one.kind].over && speed[one.peak] < LEAST_OVER) faults.add('piece-slow');
   // laid on a bend of the way, a looping that leans out sideways can come to a corner: then it leans the other way

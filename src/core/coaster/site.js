@@ -93,12 +93,15 @@ export function siteOf({ state, world }) {
     reach: (WIDE[grows.kind] ?? 0.53) + SIDE,
     top: tallOf(grows.kind),
   }));
+  // Where boats go, or went today: who is still out on one comes past there.
+  const boated = new Set(state.rides.flatMap((ride) => ride.boats?.way ?? []));
   return {
     solid: solidsOf(state, world, grid.sailed()),
     open: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)),
     // Water is no path: rails run low over it and posts stand in it.
     walk: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)) && !grid.free(tileOf(tx, ty)) && !grid.openWater(tileOf(tx, ty)),
     wet: (tx, ty) => inIsland(tx, ty) && Boolean(grid.water[tileOf(tx, ty)]),
+    pond: (tx, ty) => inIsland(tx, ty) && grid.openWater(tileOf(tx, ty)) && !boated.has(tileOf(tx, ty)),
     lot(tx, ty) {
       const key = ty * N + tx;
       if (!lots.has(key)) lots.set(key, at(tx, ty, []));

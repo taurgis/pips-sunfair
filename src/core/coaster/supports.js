@@ -77,6 +77,8 @@ function pastSolids(solids, a, b) {
   return true;
 }
 
+const wetAt = (ground, x, y) => ground.site?.wet?.(Math.floor(x), Math.floor(y)) === true;
+
 /** A support at sample `i`, or null when none can stand there. */
 function postAt(track, cells, bends, i, ground) {
   const { n, x, y, h, lift } = track;
@@ -89,7 +91,8 @@ function postAt(track, cells, bends, i, ground) {
   const steep = Math.abs(track.frames?.pitch[i] ?? 0) > STEEP;
   const [sx, sy, spine] = steep ? outside(track, i) : [x[i], y[i], height - SPINE];
   const at = { s, x: sx, y: sy, top: spine };
-  if (height < BLOCKS_UNDER) return { ...at, kind: 'block', feet: [] };
+  // in water there is no block to see
+  if (height < BLOCKS_UNDER) return { ...at, kind: 'block', feet: [], ...(wetAt(ground, x[i], y[i]) && { wet: true }) };
   // the deck of the station stands on its own posts
   if (s <= STATION) return { ...at, kind: 'column', feet: [[x[i], y[i]]] };
   const onGround = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1]);
@@ -185,7 +188,8 @@ export function supportsOf(track, ground) {
       }
     }
   }
-  return out.sort((p, q) => p.s - q.s);
+  // what stands in water goes down into it
+  return out.sort((p, q) => p.s - q.s).map((post) => (post.feet.some(([u, v]) => wetAt(ground, u, v)) ? { ...post, wet: true } : post));
 }
 
 /**

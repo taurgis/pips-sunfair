@@ -16,6 +16,7 @@ import { rainbow, rainbowAt } from './rainbow.js';
 import { sendLampRow } from './lamps.js';
 import { puddleTile } from './puddles.js';
 import { createSpecks } from './specks.js';
+import { spray } from './spray.js';
 import { createWalkers } from './walkers.js';
 import { showerOf, weatherAt } from './weather.js';
 
@@ -108,6 +109,7 @@ export function createSky(painter) {
       weatherAt(shower, t, weather);
       Object.assign(walkers.now, { shower, t, wet: weather.wet, seconds, calm });
       walkers.begin();
+      spray(specks.add, calm);
       if (!plan) return;
       clouds(specks, painter, shower, t, seconds, calm);
       lying(t);

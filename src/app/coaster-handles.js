@@ -4,6 +4,7 @@
  * asks which of them it came down on (coaster-pull.js). What can move is worked out a little in each picture.
  */
 import './coaster-handles.css';
+import { splashInSeat } from './coaster-drops.js';
 import { keyOf, readTrack } from '../core/coaster/index.js';
 import { hillWays } from '../core/park/index.js';
 import { el } from '../ui/base/dom.js';
@@ -42,6 +43,7 @@ const SIGNS = {
   hops: 'M1.5 17c3 0 2.5-9 5.5-9s2.5 9 5 9 2.5-7 5-7 2.5 7 5.5 7',
   drop: 'M2 18c5 0 7-13 10.5-13 3 0 1.5 13 9 13',
   overbank: 'M3 19C3 10 8 5 13 5s8 4 8 8M5.5 10.5l4 3M13 5l-.5 5M19.5 8.5l-3.5 3.5',
+  splash: 'M2 7c4 0 5 9 10 9s6-9 10-9M3 20.500c2-1.500 4 1.500 6 0s4 1.500 6 0 4-1.500 6 0M12 11V5M8.500 11.500L6 7.500M15.500 11.500L18 7.500',
   tunnel: 'M2 18c2.5-9 5.5-12 10-12s7.500 3 10 12M8.5 18v-3a3.500 3.500 0 0 1 7 0v3',
 };
 
@@ -67,6 +69,7 @@ function handle() {
 export function createHandles(desk, {
   shows, busy, frame = (call) => window.requestAnimationFrame(call), now = () => performance.now(),
 }) {
+  splashInSeat(desk);
   /** @type {Map<number, { key: string, ways: { up: Track|null, down: Track|null }[] }>} by the number of the coaster */
   const known = new Map();
   /** @type {Map<string, ReturnType<typeof handle>>} by coaster and hill */

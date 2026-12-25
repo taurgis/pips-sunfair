@@ -25,6 +25,7 @@ import { siteOf } from './site.js';
 import { fromPoints, lineSteps, lowOf, pieceSteps, remember } from './track.js';
 import { levelsOf, placed, roundFor as longFor, topOf, turnsFor, wantedFor, within } from './marks.js';
 import { pieceFaults } from './pieced.js';
+import { splashed } from './refit.js';
 import { readSigns } from './signs.js';
 import { CEILING, DROP, RAIL, SHORTEST_STROKE, STATION, STEP, TOP_MAX, TOP_MIN } from './rules.js';
 
@@ -324,7 +325,8 @@ export function* trackSteps(stroke, site, high = []) {
   yield;
   // the line's own shape first; a plain round only when that cannot be built
   const last = (yield* shaped(stroke, field, high, [])) ?? (yield* plain(line, field, high));
-  return last ? answer(last, site) : { ok: false, why: 'no-room' };
+  if (!last) return { ok: false, why: 'no-room' };
+  return answer(yield* splashed(last, field), site);
 }
 
 /**
@@ -357,8 +359,8 @@ export function trackOf(stroke, park, high = []) {
  * @yields {void}
  */
 export function* trackWork(stroke, park, high = []) {
-  const { island, open, rides, things, paths, trains } = park.state;
-  const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths], trains ?? []]);
+  const { island, open, rides, things, paths, water, trains } = park.state;
+  const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths], [...(water ?? [])], trains ?? []]);
   if (key !== asked.key) {
     const site = siteOf(park);
     yield;

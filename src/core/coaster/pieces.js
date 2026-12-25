@@ -7,6 +7,7 @@
  */
 import { atan, clamp, cos, radians, sin, TAU } from './maths.js';
 import { serpent } from './serpent.js';
+import { SPLASH } from './splash.js';
 import { corkscrew, leaned, RISE } from './twists.js';
 
 const DS = 0.05; // tiles between two places of a curve
@@ -36,6 +37,7 @@ export const PIECES = Object.freeze({
   drop: { least: 4.25, usual: 4.5, most: 5.5, counts: [1, 1], give: 0.6, over: false },
   plunge: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
   tunnel: { least: 0, usual: 0, most: 0, counts: [1, 3], give: 0, over: false },
+  splash: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
 });
 
 /** @typedef {keyof typeof PIECES} PieceKind */
@@ -214,6 +216,7 @@ export function curveOf(kind, size, count, side) {
   else if (kind === 'roll') curve = roll(size);
   else if (kind === 'helix') curve = helix(count, atan(0.72));
   else if (kind === 'tunnel') curve = level(2.5 + 1.5 * count);
+  else if (kind === 'splash') curve = level(SPLASH.long);
   else if (kind === 'hops') curve = chained(...Array.from({ length: count }, (_, k) => hill(size * (1 - 0.1 * k), radians(32), radians(32), 1.3, 1.9)));
   // up at an easy slope and down almost straight: which side the train falls is seen at once
   else if (kind === 'drop') curve = hill(size, radians(32), radians(84), 1.2, 1.9);

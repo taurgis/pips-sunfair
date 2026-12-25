@@ -11,6 +11,7 @@ import { createBlow } from './blow.js';
 import { createBridges } from './bridges.js';
 import { SHAPES, SIZES, clearView, cloudsOf, makeRoom } from './clouds.js';
 import { changesOf, fillGround, goalsAt, pathsAt, sailedAt, waterAt, wearOf, yardsAt } from './ground.js';
+import { setWater } from '../sky/spray.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
 import { lampGlow, lampPaint, lampStep, lightAt } from '../sky/index.js';
 import { lampsInWater } from './mirrors.js';
@@ -150,6 +151,7 @@ export function createLand(painter) {
     yardsAt(state, t, yards);
     waterAt(state, t, water);
     bridges.lay(paths, water, sailedAt(state, t, sailed));
+    setWater(water, paths, sailed);
     wear = wearOf(paths, world.gates, goalsAt(state, t));
     growing.clear();
     if (later) grow();

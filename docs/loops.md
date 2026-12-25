@@ -33,7 +33,7 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, leaning looping, sea serpent, corkscrew, loopings in a row, helix, row of hills, steep drop, overbanked turn, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: splash (only where there is water), looping, leaning looping, sea serpent, corkscrew, loopings in a row, helix, row of hills, steep drop, overbanked turn, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
@@ -87,14 +87,14 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Piece | | How, or why not |
 |---|---|---|
 | **Tunnel** | LO2 | A tap, on a straight stretch over free grass: a grassy hill comes over the rails. |
-| **Splashdown, splash effect, water brakes, water spout** | LO2 | A low stretch over water throws it up by itself, no sign. |
+| **Splashdown, splash effect, water brakes, water spout** | LO2 | Over a large pond the rails come down to the water by themselves, no sign. Only on water the child drew: rails cannot go over the sea. |
 | Head chopper, foot chopper, supports close by | No | Built to frighten. Also against the free room round the riders |
 | Photo along the way | Now | The camera of the game does it |
 | **Launch** (tyres or magnets), rolling launch | Later | A tap on the lift would make it a launch. Then all heights and speeds are worked out another way |
 | Turntable, switch track, tilting track, vertical rollback, drop track | No | The train stands still or goes back. The day is worked out for one round without a stop |
 | Two trains that race or meet | Later | Two rounds beside each other; asks for more than one train in the rules of the day |
 
-**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: corkscrew, tunnel, leaning looping, sea serpent (for the cobra roll), overbanked turn; the splash after the water. The rest waits for a wish.
+**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: corkscrew, tunnel, leaning looping, sea serpent (for the cobra roll), overbanked turn, splash. The rest waits for a wish.
 
 ### Styles
 Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whole coaster**, not pieces. The mine train and the sledge run have a sheet of their own. A choice of style belongs with colours and themes ([themes.md](themes.md)), not in the line.
@@ -162,9 +162,11 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 | Piece | How a child gets it | What to watch |
 |---|---|---|
 | **Tunnel** | A tap on a hill handle | A grassy hill over a straight stretch of free grass, never over a tree, a path, water or a thing. Nothing is put down under it. From four sides the train goes in and comes out, and is not drawn through the earth. Riding along it is dark for a moment, with lamps and light at the end, never a fright. Where a tunnel would have come but there is no room, the handle says so with a picture |
-| **Splash** | By itself, where a low, level stretch runs over water: the sea, or water that the child drew ([water.md](water.md)) | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
+| **Splash** | By itself, when rails are drawn over a large pond; on a coaster that is there already, a tap on the handle of a hill over water | The rails come down to just over the water, with no posts and no strip of land under them. A crown of water where the first car touches it, sheets beside every car, foam behind; seen from the seat a wall of water at both sides and a few drops on the picture. Riders squeeze their eyes shut and shake themselves. Water only: it stops a tile from paths and boats. Calm: only foam, and eyes shut |
 | **Sea serpent** | A tap on a leaning looping | Up into a half looping, upside down, upright in the dip, the same again and down: from most sides two humps. It reaches about 1.4 tiles to either side. Each top is held by a gate, or where the other half is in the way by a mast with an arm |
 | **Leaning looping** | A tap on a looping | Tipped 35 degrees to one side, so from most sides it reads as a slanted eye. It leans to the side where there is room. Its gate stands wider on one side than on the other where that is what fits. It is not laid where a bend of the way would give its rails a corner |
 | **Overbanked turn** | A tap on a hill handle by a wide bend | Rises and leans to 100 degrees into the bend, past upright, with a board under the rails that shows how far. Only where the way turns there by 50 degrees or more, never tighter than 3 tiles round; of the bends near the handle, one that is seen well from the first view. Held from outside by columns with arms, so nobody comes near a post |
 
-None of them has been tried out: each begins with a sketch in the real park, shown before it is finished. A piece that turns out dull or unclear at our size is left out, with the reason in the report.
+Each began with a sketch in the real park, shown before it was built. A piece that turns out dull or unclear at our size is left out, with the reason in the report.
+
+**The splash.** Its heights are laid after those of the other pieces: the way is flattened and drawn down to the water (`core/coaster/splash.js`), so no other line changes. It needs a long stretch of open water under the low part (a large pond does; a small one gets a plain coaster), with nothing built on or over it and no boats. When the water goes, the rails stay low and throw nothing; when it comes back, so does the splash. The rails count as a bank for boats. The sound is the one of the elephant's spray.

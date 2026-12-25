@@ -95,7 +95,7 @@ The water slide has a [sheet](rides/water-slide.md) already and stays with the b
 
 ## 6. Getting wet, kindly
 
-- Water flies up beside and behind the boat, never over who stands there. Spray stays 1 tile from every path; where a path lies closer, the splash is lower.
+- Water flies up beside and behind the boat, never over who stands there. Spray stays 1 tile from every path and from where boats sail; where a path lies closer, the splash is lower (`render/sky/spray.js`).
 - Riders get a few drops, shut their eyes and laugh, then shake themselves dry, each as its animal does. Nobody is cross.
 - On a hot day it counts as cooling down, as the elephant's spray does. In rain and snow the wet rides are loved less, but stay open.
 - Calm: rings in the water, no spray.

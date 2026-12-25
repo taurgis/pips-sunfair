@@ -7,6 +7,7 @@ import { crossings } from './heights.js';
 import { busyUnder } from './hill.js';
 import { gatesOf } from './piece-posts.js';
 import { liftLength } from './profile.js';
+import { BESIDE, drySplash } from './splash.js';
 import { PIECES, curveOf, fitting, footOf, highOf } from './pieces.js';
 import { CEILING, DROP, LEVEL_IN, RAIL, STATION, STEP, WALK } from './rules.js';
 
@@ -94,6 +95,8 @@ function costAt(piece, at, line, field, bends, crossed) {
   if (piece.kind === 'corkscrew') cost += sideOn(xs[from], ys[from], xs[to], ys[to]);
   // a hill needs free grass all round it
   if (piece.kind === 'tunnel') cost += busyUnder({ n, step: STEP, x: xs, y: ys }, at, at + curve[curve.length - 1].g, field) * 4;
+  // a splash needs water under it, and before and after it
+  if (piece.kind === 'splash') cost += drySplash({ x: xs, y: ys, step: STEP }, at, field) * 6;
   if (HUNG.has(piece.kind)) {
     // where each of its tops is, a gate has to stand
     let top = 0;
@@ -144,7 +147,8 @@ export function placed(wanted, line, turned, top, field, keep = KEEP) {
   const plunge = there.find((one) => one.kind === 'plunge')
     ?? there.find((one) => one.kind === 'drop' && Math.abs(one.want - liftEnd - 1) < first + footOf(one) / 2 - one.want);
   const rest = there.filter((one) => one !== plunge);
-  const feet = rest.map(footOf);
+  const pads = rest.map(padOf);
+  const feet = rest.map((one, k) => footOf(one) + 2 * pads[k]);
   let after = feet.reduce((sum, foot) => sum + foot + GAP, 0);
   if (first + after > last + GAP) return null;
   const bends = new Float64Array(n);
@@ -163,20 +167,24 @@ export function placed(wanted, line, turned, top, field, keep = KEEP) {
     const end = last - after - feet[k];
     let best = null;
     for (let at = begin; at <= end + 1e-9; at += 0.5) {
-      const here = Math.abs(at + feet[k] / 2 - one.want) * keep + costAt(one, at, line, field, bends, crossed);
+      const here = Math.abs(at + feet[k] / 2 - one.want) * keep + costAt(one, at + pads[k], line, field, bends, crossed);
       if (!best || here < best.cost) best = { at, cost: here };
     }
     best ??= { at: begin, cost: 99 };
     cost += best.cost;
-    pieces.push(fitting({ ...one, at: best.at }));
+    pieces.push(fitting({ ...one, at: best.at + pads[k] }));
     begin = best.at + feet[k] + GAP;
   });
   return { pieces, cost };
 }
 
 /** The level stretches that the pieces lie over: from a little before each to a little after it. */
-export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge')
+/** A splash is none of them: its way is drawn down after the heights are laid (splash.js). */
+export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge' && one.kind !== 'splash')
   .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5, ...(one.kind === 'tunnel' && { low: RAIL }) }));
+
+/** The tiles of the way that a piece has to itself before and after its own. */
+const padOf = ({ kind }) => (kind === 'splash' ? BESIDE - GAP / 2 : 0);
 
 // How many tries each turn of the search gets: near the line, anywhere on it, with smaller or fewer pieces, and for hills
 const TRIES_NEAR = 6;

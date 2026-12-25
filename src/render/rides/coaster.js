@@ -12,6 +12,8 @@ import { CARS, CAR_SHAPES, carAt, frontOf } from './coaster-cars.js';
 import { CAR, STATION, placeAt, rowAt } from '../../core/coaster/shape.js';
 import { wayTo } from './coaster-walk.js';
 import { WALK, livePart, movingOf, partList, place, turn01 } from './form.js';
+import { drenched, splashing } from '../sky/spray.js';
+import { wetPose } from './coaster-wet.js';
 
 const TAU = Math.PI * 2;
 const { seat: SEAT } = CAR;
@@ -73,7 +75,7 @@ function showOf(ride) {
   for (let i = 0; i < CARS; i++) Object.assign(list[FIRST_CAR + i], { away: true });
   const car = [0, 0, 0, 0, 0, 0];
   const probe = [0, 0, 0, 0];
-  const out = [0, 0, 0, 0, 0, 0, 0, 0];
+  const out = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const seated = [0, 0, 0, 0, 0, 0, 0];
   const ways = { in: [], out: [] };
   /** number of round and seat → the tick at which they get off, as the day says it */
@@ -115,13 +117,19 @@ function showOf(ride) {
     out[6] = at[5];
     // arms up over the top and down the drops
     out[7] = !calm && k > 0 && k < 1 && at[4] > DOWN ? 1 : 0;
+    // wet through: eyes shut, and then a shake
+    const wet = wetPose(drenched(track, k, carOf(n)), calm, n);
+    out[3] += wet.turn;
+    out[6] += wet.roll;
+    out[8] = wet.shut ? 1 : 0;
+    if (wet.shut) out[7] = 0;
     return out;
   }
 
   function walking(at, turned) {
     out[3] = turned;
     out[4] = 1;
-    out[5] = out[6] = out[7] = 0;
+    out[5] = out[6] = out[7] = out[8] = 0;
     return at;
   }
 
@@ -144,6 +152,7 @@ function showOf(ride) {
     parts(k, round, calm) {
       station(list, 0, k, calm, dir);
       const front = frontOf(track, k);
+      splashing(track, k, front);
       for (let i = 0; i < CARS; i++) {
         carAt(track, i, k, car, front);
         livePart(list[FIRST_CAR + i], 'coaster-car', car[0] - mx, car[1] - my, car[2], car[3], car[4], car[5], CAR_SHAPES[i]);

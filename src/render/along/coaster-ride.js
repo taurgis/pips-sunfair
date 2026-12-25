@@ -3,7 +3,9 @@
  * to ride. The train sets off with the next round of the day, or by itself when none comes soon.
  */
 import { readTrack } from '../../core/coaster/index.js';
+import { wetPose } from '../rides/coaster-wet.js';
 import { movingOf } from '../rides/form.js';
+import { drenched } from '../sky/spray.js';
 import { LAYING } from '../track/index.js';
 import { createPipWear } from './feast-pip.js';
 import { coasterRoomSteps, isWorn } from './feast-room.js';
@@ -42,7 +44,8 @@ export function boardingOf(park, plan, id, t) {
 export function coasterRide({ park, plan, world }, id) {
   const ride = park.state.rides.find((one) => one.id === id && one.track);
   if (!ride) return null;
-  const seat = createSeat(readTrack(ride.track));
+  const track = readTrack(ride.track);
+  const seat = createSeat(track);
   const inTheWay = treeRoom(world.shapes, seat);
   let pip = null;
   let figure = null;
@@ -65,6 +68,7 @@ export function coasterRide({ park, plan, world }, id) {
   /** What the ride takes up, worked out when the child first gets on: what of a feast would be in it is left out. */
   let room = null;
   let wear = null;
+  let calmNow = false;
 
   /**
    * The round of the day that the child rides in: the one that begins next. The ticks at which its train leaves and
@@ -80,6 +84,7 @@ export function coasterRide({ park, plan, world }, id) {
     get seconds() { return seat.seconds + (course ? 0 : LAYING); },
     length: seat.seconds,
     enter(t, calm) {
+      calmNow = calm;
       enteredAt = t;
       room ??= coasterRoomSteps(seat);
       world.feast?.keepOut(room);
@@ -138,6 +143,14 @@ export function coasterRide({ park, plan, world }, id) {
       pipCar.set([ct * cr + st * sp * sr, -ct * sr + st * sp * cr, st * cp, spot.x, cp * sr, cp * cr, -sp, spot.h,
         -st * cr + ct * sp * sr, st * sr + ct * sp * cr, ct * cp, spot.y]);
       pip.at(sec, pipMoment);
+      // Splashed, Pip squeezes his eyes shut and shakes his head with his ears flying, like everybody in the train.
+      const wet = wetPose(drenched(track, sec / seat.seconds, 0), calmNow, 0);
+      if (wet.shut) {
+        pipMoment.lids = true;
+        pipMoment.turn += wet.turn * TAU * 1.6;
+        pipMoment.tilt += wet.roll * TAU;
+        pipMoment.ears += Math.abs(wet.turn) * 6;
+      }
       figure.pose(pipMoment, pipCar, now, pipPoses);
       const one = gather.moving.next();
       Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: WARM_BIT, poses: PIECES, matrices: pipPoses, model: 'pip' });

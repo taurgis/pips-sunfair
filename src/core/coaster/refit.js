@@ -5,20 +5,21 @@
 import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
 import { fitsPark } from './fits.js';
-import { levelsOf, placed, topOf } from './marks.js';
+import { firstDrop, levelsOf, placed, topOf } from './marks.js';
+import { BESIDE, SPLASH, dipped, dipsOf, drySplash, pondNear, restored, spotsFor } from './splash.js';
 import { length } from './maths.js';
 import { pieceFaults } from './pieced.js';
 import { curvature } from './ride.js';
 import { PIECES, fitting, footOf, packPiece, readPiece } from './pieces.js';
-import { CEILING, STEP, TOP_MIN } from './rules.js';
+import { CEILING, LEVEL_IN, STEP, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
 
 /**
  * What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. A tap on a corkscrew gives
  * loopings in a row, for one who meant those with a row of e's. The roll is not offered: from the side a child looks from it
- * is a plain hill, with no turning over to be seen.
+ * is a plain hill, with no turning over to be seen. The splash comes first: only where there is water by the hill.
  */
-const NEXT = ['loop', 'lean', 'serpent', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'overbank', 'tunnel'];
+const NEXT = ['splash', 'loop', 'lean', 'serpent', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'overbank', 'tunnel'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
 const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2, tunnel: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
@@ -26,6 +27,7 @@ const GONE = 0.7;
 /** So much less is tried each time that a pull does not fit, in tiles. */
 const LESS = 0.25;
 const STAY = 5; // what a tile of moving costs a piece that is there already
+const TRIES = 4; // places by the water that are tried for a splash
 
 const topIn = (points) => Math.ceil(Math.max(...points.filter((_, i) => i % 3 === 2)) / 4) / 4;
 
@@ -39,6 +41,43 @@ function resized(piece, by) {
   }
   const size = piece.size + by;
   return size < least - GONE ? null : fitting({ ...piece, size });
+}
+
+const piecesOf = (data) => (data.pieces ?? []).map(readPiece).filter((one) => one !== null);
+
+/** Not a splash whose water has gone: its rails are laid as any others again when something else changes. */
+const stillWet = (one, way, field) => one.kind !== 'splash' || !drySplash(way, one.at, field);
+
+/**
+ * The track with a splash near `near` tiles along it, or at the best place when `near` is null. `others`: its pieces,
+ * none of them a splash. Null when no water, or no place by it, will do.
+ * @yields {void}
+ */
+function* withSplash(data, track, others, near, field) {
+  const way = track.base ?? track;
+  const taken = others.map((one) => [one.at, one.at + (one.kind === 'plunge' ? firstDrop(track.top) : footOf(one))]);
+  const to = way.length - LEVEL_IN - SPLASH.long - BESIDE;
+  const from = track.lift.to + BESIDE;
+  const spots = spotsFor(way, field, { from, to, taken, near });
+  const by = spots.filter((spot) => near === null || Math.abs(spot + SPLASH.long / 2 - near) < 9);
+  for (const at of by.slice(0, TRIES)) {
+    const one = fitting({ kind: 'splash', at, size: 0, count: 1, side: 1 });
+    const made = yield* refitSteps(data, { pieces: [...others, one].sort((a, b) => a.at - b.at) }, field);
+    // never at the cost of a piece that the child drew
+    if (made && made.track.pieces?.length === others.length + 1) return made;
+  }
+  return null;
+}
+
+/**
+ * The track of a new line with a splash where it goes over water, or the same when there is no room for one.
+ * @param {import('../../contracts.js').Track} track
+ * @yields {void}
+ */
+export function* splashed(track, field) {
+  const pieces = piecesOf(track.data);
+  if (pieces.some((one) => one.kind === 'splash')) return track;
+  return (yield* withSplash(track.data, track, pieces, null, field))?.track ?? track;
 }
 
 /**
@@ -62,21 +101,26 @@ export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
   const levels = levelsOf(laid.pieces);
   const after = yield* heightsFor(x, y, wanted, field, pulls, levels);
   if (typeof after === 'string') return null;
-  const old = yield* heightsFor(x, y, before, field, [], levelsOf((data.pieces ?? []).map(readPiece).filter((one) => one !== null)));
+  const old = yield* heightsFor(x, y, before, field, [], levelsOf(piecesOf(data)));
   const apart = plain.length / (data.points.length / 3);
   const at = (row, s) => row[Math.round(s / plain.step) % row.length];
   const inLevel = (s) => levels.some(({ from, to }) => s > from - 1 && s < to + 1);
+  // splashes that are not where they were: there the heights come back
+  const stay = new Set(laid.pieces.map(packPiece));
+  const gone = piecesOf(data).filter((one) => !stay.has(packPiece(one)));
   // hills that were pulled before stay so where nothing changes; where that does not go, everything is laid anew
   for (const keeps of typeof old === 'string' ? [false] : [true, false]) {
-    const points = data.points.map((value, i) => {
+    const level = data.points.map((value, i) => {
       if (i % 3 !== 2) return value;
       const s = (i - 2) / 3 * apart;
       return keeps && !inLevel(s) ? value + Math.round((at(after, s) - at(old, s)) * 16) : Math.round(at(after, s) * 16);
     });
+    const back = restored(level, gone, apart, (s) => at(after, s));
+    const points = dipped(back, laid.pieces, apart, { from: plain.lift.to, to: plain.length - LEVEL_IN });
     const next = { points, pieces: laid.pieces.map(packPiece) };
     const made = yield* readSteps(next.pieces.length ? next : points);
     const base = made.base ?? made;
-    const faults = (yield* faultsSteps(base, field)).filter((fault) => !next.pieces.length || fault !== 'supports');
+    const faults = (yield* faultsSteps(base, field, { dips: dipsOf(laid.pieces) })).filter((fault) => !next.pieces.length || fault !== 'supports');
     if (faults.length || (made.pieces && (yield* pieceFaults(made, field)).length)) continue;
     const track = { ...made, data: { ...made.data, low: [...made.data.low] } };
     if (fitsPark(track, plain.station, field.site)) return { points, track };
@@ -84,7 +128,6 @@ export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
   return null;
 }
 
-const piecesOf = (data) => (data.pieces ?? []).map(readPiece).filter((one) => one !== null);
 
 /**
  * A hill or a piece pulled by `by` tiles, on a track with pieces.
@@ -94,7 +137,9 @@ export function* pullPieces(data, hill, by, field) {
   const track = yield* readSteps(data);
   const held = track.hills[hill];
   if (!held) return null;
-  const pieces = piecesOf(data);
+  const all = piecesOf(data);
+  const mine = held.piece === undefined ? null : all[held.piece];
+  const pieces = all.filter((one) => one === mine || stillWet(one, track.base ?? track, field));
   const top = topIn(data.points);
   if (held.piece === undefined) {
     const wanted = hill === 0 || by > 0 ? Math.min(CEILING, top + by) : top;
@@ -104,13 +149,13 @@ export function* pullPieces(data, hill, by, field) {
     const made = yield* refitSteps(data, { pieces, top: Math.max(TOP_MIN, wanted), pulls }, field);
     return made && Math.abs(made.track.top - track.top) + Math.abs(by) * (hill ? 1 : 0) > 0.12 ? made : null;
   }
-  let last = packPiece(pieces[held.piece]);
+  let last = packPiece(mine);
   // Pulled further than it goes, it stays at the largest or smallest that fits: what was lit is what comes.
   for (let far = by; far * by > 0; far -= Math.sign(by) * LESS) {
-    const next = resized(pieces[held.piece], far);
+    const next = resized(mine, far);
     if (next && packPiece(next) === last) continue;
     last = next ? packPiece(next) : '';
-    const made = yield* refitSteps(data, { pieces: pieces.flatMap((one, k) => (k !== held.piece ? [one] : next ? [next] : [])) }, field);
+    const made = yield* refitSteps(data, { pieces: pieces.flatMap((one) => (one !== mine ? [one] : next ? [next] : [])) }, field);
     if (made) return made;
   }
   return null;
@@ -161,7 +206,7 @@ export function* nextPiece(data, hill, field) {
   if (!held) return null;
   const pieces = piecesOf(data);
   const now = held.piece === undefined ? null : pieces[held.piece];
-  const others = pieces.filter((one) => one !== now);
+  const others = pieces.filter((one) => one !== now && stillWet(one, track.base ?? track, field));
   if (hill === 0 || now?.kind === 'plunge') {
     const steep = pieces.find((one) => one.kind === 'plunge');
     const next = steep ? pieces.filter((one) => one !== steep) : [fitting({ kind: 'plunge', at: track.lift.to, size: 0, count: 1, side: 1 }), ...pieces];
@@ -176,6 +221,12 @@ export function* nextPiece(data, hill, field) {
       return plain && missed ? { ...plain, missed: /** @type {const} */ ('tunnel') } : plain;
     }
     const kind = /** @type {import('./pieces.js').PieceKind} */ (NEXT[k]);
+    if (kind === 'splash') {
+      const by = !others.some((one) => one.kind === 'splash') && pondNear(field, held.x, held.y);
+      const made = by ? yield* withSplash(data, track, others, middle, field) : null;
+      if (made) return made;
+      continue;
+    }
     const { usual, counts } = PIECES[kind];
     // as many as there were, where the next piece comes in a row too
     const mine = now?.side ?? 1;

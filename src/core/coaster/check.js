@@ -27,14 +27,14 @@ function slopeFaults(track, faults) {
 }
 
 /** The station is level and straight along x, and the last tiles before it are level. */
-function endFaults(track, faults) {
+function endFaults(track, faults, dips) {
   const { n, step, y, h } = track;
   const long = n * step;
   for (let i = 0; i < n; i++) {
     const s = i * step;
     if (s <= STATION - 0.5 && (Math.abs(h[i] - RAIL) > 0.02 || Math.abs(y[i] - y[0]) > 0.02)) faults.add('station');
     if (s >= long - BRAKE && Math.abs(h[i] - RAIL) > 0.02) faults.add('brakes');
-    if (h[i] < RAIL - 0.02) faults.add('ground');
+    if (h[i] < RAIL - 0.02 && !dips.some(([from, to]) => s > from && s < to)) faults.add('ground');
   }
 }
 
@@ -49,16 +49,17 @@ export const faultsOf = (track, field) => whole(faultsSteps(track, field));
  * which is all that a try needs to know; `posts` false: what holds it up is looked at later, with its pieces in it.
  * @param {import('../../contracts.js').Track} track
  * @param {ReturnType<import('./field.js').makeField>} field
- * @param {{ first?: boolean, posts?: boolean }} [how]
+ *   `dips`: stretches, in tiles, where the way may be lower than the station: down to the water of a splash.
+ * @param {{ first?: boolean, posts?: boolean, dips?: number[][] }} [how]
  * @returns {Generator<void, string[]>}
  * @yields {void}
  */
-export function* faultsSteps(track, field, { first: one = false, posts = true } = {}) {
+export function* faultsSteps(track, field, { first: one = false, posts = true, dips = [] } = {}) {
   const faults = new Set();
   const enough = () => one && faults.size > 0;
   const { n, step, x, y, h, bank } = track;
   slopeFaults(track, faults);
-  endFaults(track, faults);
+  endFaults(track, faults, dips);
   if (enough()) return [...faults];
   yield;
   const bend = curvature(x, y);

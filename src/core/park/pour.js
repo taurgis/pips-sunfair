@@ -28,14 +28,33 @@ function feetNear(draft, world, tiles) {
     }
   }
   if (!tiles.some((tile) => near.has(tile))) return feet;
-  for (const ride of coasters) {
-    const track = ride.track.pieces?.length ? fromPoints(ride.track) : trackOfRide(ride);
-    const others = { ...draft, rides: draft.rides.filter((other) => other !== ride) };
-    const ground = makeField(siteOf(/** @type {any} */ ({ state: others, world })));
-    ground.setHome(track.station);
-    for (const post of supportsOf(track, ground)) for (const [x, y] of post.feet) feet.add(tileOf(Math.floor(x), Math.floor(y)));
-  }
+  for (const ride of coasters) for (const tile of feetOf(draft, world, ride)) feet.add(tile);
   return feet;
+}
+
+/** The tiles where one coaster stands on a foot. */
+function feetOf(draft, world, ride) {
+  const track = ride.track.pieces?.length ? fromPoints(ride.track) : trackOfRide(ride);
+  const others = { ...draft, rides: draft.rides.filter((other) => other !== ride) };
+  const ground = makeField(siteOf(/** @type {any} */ ({ state: others, world })));
+  ground.setHome(track.station);
+  return supportsOf(track, ground).flatMap((post) => post.feet.map(([x, y]) => tileOf(Math.floor(x), Math.floor(y))));
+}
+
+/** Whether there is water within two tiles of this one to both sides, along x or along y. */
+function ringed(wet, tile) {
+  return [1, N].some((step) => [-1, 1].every((side) => wet[tile + side * step] || wet[tile + 2 * side * step]));
+}
+
+/**
+ * The patches of grass that the feet of a coaster left in water that was drawn round them: they go when its rails come
+ * down there to splash.
+ */
+export function gapsUnder(draft, world, ride) {
+  if (!draft.water?.size) return [];
+  const wet = waterNow(draft);
+  const grid = gridOf(draft, world);
+  return [...new Set(feetOf(draft, world, ride))].filter((tile) => !wet[tile] && grid.pours(tile) && ringed(wet, tile));
 }
 
 /**

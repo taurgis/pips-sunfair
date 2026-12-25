@@ -33,9 +33,10 @@ function support(brush, post, c) {
   const { tris } = brush;
   const top = [post.x, post.top, post.y];
   const rod = (a, b, half = 0.034) => brush.rod([a, b], half, c.post, c.postInk);
-  const stone = ([x, y]) => tris.box([x, y], [1, 0], 0.17, 0.17, 0, 0.09, c.stone);
+  const stone = ([x, y]) => tris.box([x, y], [1, 0], 0.17, 0.17, post.wet ? -0.3 : 0, 0.09, c.stone);
   if (post.kind === 'block') {
-    tris.box([post.x, post.y], [1, 0], 0.2, 0.2, 0, Math.max(0.06, post.top), c.stone);
+    // in the water of a splash there is nothing: the rails go through it
+    if (!post.wet) tris.box([post.x, post.y], [1, 0], 0.2, 0.2, 0, Math.max(0.06, post.top), c.stone);
     return;
   }
   const feet = post.feet.map(([x, y]) => [x, 0.07, y]);
