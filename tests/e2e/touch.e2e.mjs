@@ -32,12 +32,12 @@ const KEY = 'pip-sunfair.v1';
 const NEW = exportSave(sanitize({ locale: 'en', quality: 'low' }));
 
 /** A save of day nine with one ride, the sun so many ticks before the end of the day. */
-function lateDay(before) {
+function lateDay(before, settings = {}) {
   const state = newState();
   state.day = 9;
   const park = createPark(state);
   assert.ok(park.ask({ do: 'ride', kind: 'carousel', x: 40, y: 44 }, 0).ok);
-  return exportSave(sanitize({ locale: 'en', quality: 'low', islands: [{ park: packPark(park.state), sun: 1200 - before }] }));
+  return exportSave(sanitize({ locale: 'en', quality: 'low', ...settings, islands: [{ park: packPark(park.state), sun: 1200 - before }] }));
 }
 
 /**
@@ -218,4 +218,18 @@ test('a photo takes no tap with it, and the park still moves under the card of a
     await page.waitForSelector('.album-past');
     assert.equal(await page.evaluate(() => document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.id), 'scene');
   }, { save: lateDay(600) });
+});
+
+test('for a left hand, on a phone on its side, Pip’s words keep off the tabs', { timeout: 120_000 }, async () => {
+  await game({ width: 667, height: 375 }, 4203, async ({ page }) => {
+    await page.tap('[data-key="help"]');
+    await page.waitForSelector('.play-say:not([hidden])');
+    // Between the two columns of buttons, at whatever height the words stand.
+    const [tabs, words, side] = await page.evaluate(() => {
+      const boxes = (name) => [...document.querySelectorAll(name)].map((node) => node.getBoundingClientRect()).filter((box) => box.width);
+      const [say] = boxes('.play-say');
+      return [Math.max(...boxes('.play-tools .btn').map((box) => box.right)), [say.left, say.right], boxes('.play-side')[0].left];
+    });
+    assert.ok(words[0] >= tabs && words[1] <= side, `the words from ${words} between ${tabs} and ${side}`);
+  }, { save: lateDay(900, { leftHanded: true }) });
 });

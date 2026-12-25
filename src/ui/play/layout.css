@@ -87,7 +87,10 @@
 :root.left-handed .play-side { right: auto; left: var(--left); }
 :root.left-handed .play .play-undo { right: auto; left: var(--left); }
 :root.left-handed .play .play-pip { left: auto; right: var(--right); }
-:root.left-handed .play-say { left: calc(var(--left) + 66px); right: calc(var(--right) + 70px); }
+/* Not on a phone on its side: the words stand between the two columns of buttons there, whatever the hand. */
+@media (orientation: portrait), (min-height: 501px) {
+  :root.left-handed .play-say { left: calc(var(--left) + 66px); right: calc(var(--right) + 70px); }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   :root.left-handed .play .play-undo { left: auto; right: var(--right); }
   :root.left-handed .play .play-pip { left: auto; right: calc(var(--right) + 62px); }
