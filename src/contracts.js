@@ -378,6 +378,10 @@
 /** @typedef {import('./contracts/screens.js').Prompts} Prompts */
 /** @typedef {import('./contracts/screens.js').HomeCallbacks} HomeCallbacks */
 /** @typedef {import('./contracts/screens.js').HomeUi} HomeUi */
+/** @typedef {import('./contracts/screens.js').Beginning} Beginning */
+/** @typedef {import('./contracts/screens.js').BeginningCard} BeginningCard */
+/** @typedef {import('./contracts/screens.js').BeginningCallbacks} BeginningCallbacks */
+/** @typedef {import('./contracts/screens.js').BeginningsUi} BeginningsUi */
 /** @typedef {import('./contracts/screens.js').AlbumCallbacks} AlbumCallbacks */
 /** @typedef {import('./contracts/screens.js').AlbumUi} AlbumUi */
 /** @typedef {import('./contracts/screens.js').PlayCallbacks} PlayCallbacks */

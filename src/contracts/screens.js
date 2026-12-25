@@ -155,10 +155,32 @@
  * }} Prompts
  */
 
+/* ------------------------------------------------------- the choice of a beginning (TP1) */
+
+/** A ready-made park to begin with. The empty island has no name of its own: it is the free island as it was. */
+/** @typedef {'fair'} Beginning */
+/**
+ * One card. `name`: null for the empty island. `picture`: the child's own last picture of this card, or null.
+ * `changed`: the child built here, so the card says "go on building" and offers to begin anew. `undo`: it was just
+ * begun anew and nothing was built since, so the park that stood there can be brought back.
+ * @typedef {{ name: Beginning|null, picture: Promise<Blob|null>|null, park: string|null, changed: boolean, undo: boolean }} BeginningCard
+ */
+/**
+ * What `ui/beginnings/` asks of `app/`. `cards` is read on every redraw; `onAnew` and `onBack` change the save at once.
+ * @typedef {{
+ *   cards(): BeginningCard[], onPick(name: Beginning|null): void, onAnew(name: Beginning|null): void,
+ *   onBack(name: Beginning|null): void, onClose(): void, onSfx(name: string): void,
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ * }} BeginningCallbacks
+ */
+/** Made by `ui/beginnings/`: `createBeginnings(root, callbacks)`. */
+/** @typedef {{ open(): void, close(): void, refresh(): void }} BeginningsUi */
+
 /* ------------------------------------------------------- start screen and album */
 
 /**
  * `islands`: which of the three holds a park. `onPlay`: the island that was tapped, and whether its free island.
+ * The free island opens the choice of a beginning (TP1); `app/` then plays the card that was picked.
  * `picture`: how the park of an island looked when it was left, for behind the start screen; without it, or with null,
  * the screen paints its own island. `free`: for each island whether its free island is offered ('new': not visited yet),
  * null or left out for not yet.
@@ -216,6 +238,8 @@
  * (left out means no). A field that a version does not know is kept and written back (platform/save-shape.js).
  * `unread`, `freeUnread`: a park or free island that could not be read, kept until it can be and then put back. `spare`,
  * `freeSpare`: one that stood in such a place meanwhile. Nothing in these four is ever thrown away (app/islands.js).
+ * Each beginning keeps its own four beside them (`fair`, `fairSun`, `fairUnread`, `fairSpare`), left out until it
+ * was changed; flat fields, so that an older version writes them back (shared/beginnings.js).
  * @typedef {{
  *   version: 1, islands: (IslandSave|null)[], last: number,
  *   muted: boolean, soundChosen: boolean, mix: Record<string, number>, locale: string, localeChosen: boolean, quality: string, calm: boolean|null,
@@ -228,6 +252,7 @@
  *   park: string, yesterday: string|null, free: string|null, album: Snapshot[], help: Record<string, number>,
  *   guests: Record<string, number>, face: number, sun?: Tick, freeSun?: Tick,
  *   unread?: string, spare?: string, freeUnread?: string, freeSpare?: string,
+ *   fair?: string|null, fairSun?: Tick, fairUnread?: string|null, fairSpare?: string|null,
  * }} IslandSave
  */
 
