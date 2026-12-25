@@ -14,14 +14,14 @@ const TAU = Math.PI * 2;
  * @typedef {{
  *   entry: any, x: number, h: number, y: number, turn: number, pitch: number, roll: number, paint: number, how: number,
  *   low: number, poses: number, gait: import('./motion.js').Gait|null, id: number, model: string,
- *   matrices: Float32Array|null, near: boolean, own: boolean
+ *   matrices: Float32Array|null, near: boolean, own: boolean, whole: number
  * }} Thing `matrices`: a pose of its own for each piece, such as Pip's; `near`: within reach of the eyes;
- * `own`: the car the child sits in
+ * `own`: the car the child sits in; `whole`: for a piece of a larger thing, how large it is judged at least
  */
 
 const thing = () => ({
   entry: null, x: 0, h: 0, y: 0, turn: 0, pitch: 0, roll: 0, paint: 0, how: 0, low: 1, poses: 1, gait: null,
-  id: 0, model: '', matrices: null, near: false, own: false,
+  id: 0, model: '', matrices: null, near: false, own: false, whole: 0,
 });
 
 /** A list of things that is filled again and keeps its objects. */
@@ -41,6 +41,7 @@ function createThings() {
       made.gait = null;
       made.matrices = null;
       made.own = false;
+      made.whole = 0;
       return made;
     },
     /** Takes back the last one. */
@@ -112,10 +113,23 @@ export function createGather(recorder, shapes, hidden = () => false) {
     return true;
   }
 
+  /** The largest piece of one live call: its model, and how far it reaches from its middle. */
+  function largest(call) {
+    let reach = 0;
+    let model = '';
+    for (let i = 0; i < call.count; i++) {
+      const entry = shapes.find(call.parts[i].model, call.parts[i].frame);
+      if (entry && entry.radius > reach) [reach, model] = [entry.radius, call.parts[i].model];
+    }
+    return { reach, model };
+  }
+
   function parts() {
     const { calls, count } = recorder.live;
     for (let c = 0; c < count; c++) {
       const call = calls[c];
+      // A large thing of pieces keeps its thin ones: each counts as half the largest, or the elephant loses her trunk.
+      const body = largest(call);
       for (let i = 0; i < call.count; i++) {
         const part = call.parts[i];
         const entry = shapes.find(part.model, part.frame);
@@ -127,6 +141,7 @@ export function createGather(recorder, shapes, hidden = () => false) {
         made.entry = entry;
         made.model = part.model;
         made.own = part.model === 'coaster-car' && part.frame === '0';
+        made.whole = part.model === body.model ? body.reach / 2 : 0;
         made.x = x;
         made.h = part.height;
         made.y = y;

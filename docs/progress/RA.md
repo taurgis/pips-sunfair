@@ -62,6 +62,7 @@ Not built:
 - A ride seen from the slanted side hides faults: from the seat showed a station that looked wrong one way and crowns in the cars.
 - Small things near by: joined for each block of land.
 - What the park lays flat for the eye of the child (ribbons for rods, ink behind them) is wrong from a seat: there the ride makes its own (`along/rods.js`). Look at every thin thing from close by, by day and in the evening.
+- A thing of pieces is judged as one: each piece alone is small, and the tight triangle budget left the elephant without her trunk (`along/gather.js`, `whole`).
 
 ## Not checked
 

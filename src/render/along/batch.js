@@ -147,7 +147,7 @@ export function createBatch(shapes) {
       const one = things[i];
       const { centre, radius } = one.entry;
       const h = one.h + centre[1] * one.low;
-      const across = seen(view, aspect, high, one.x, h, one.y, radius + Math.hypot(centre[0], centre[2])) * radius * 2;
+      const across = seen(view, aspect, high, one.x, h, one.y, radius + Math.hypot(centre[0], centre[2])) * Math.max(radius, one.whole) * 2;
       const off = Math.hypot(one.x - view.c[0], one.y - view.c[2]);
       // Near by everything that is not tiny throws its shadow, further off only what is large.
       const large = park > 0 || radius > (off < SHADOWS / 2 ? 0.3 : 0.8);
