@@ -292,10 +292,12 @@ test('on the eighth day Pip asks for a round for the little train, says what hel
     for (const [name, line] of park.calls.ui) if (name === 'say' && line) said.push(line.key);
     park.calls.ui.length = 0;
   };
-  park.state.island(0, { park: packPark({ ...newState('home'), day: 8 }) });
+  const start = newState('home');
+  // The chest of rails came on day two, and no coaster was ever drawn.
+  park.state.island(0, { park: packPark({ ...start, day: 8, known: [...start.known, 'coaster'] }) });
   await park.open(0);
   await run(10);
-  
+
   assert.ok(said.includes('coach.train'), said.join());
 
   park.hooks.ui.onTab('track');
@@ -316,4 +318,7 @@ test('on the eighth day Pip asks for a round for the little train, says what hel
   await run(8);
   assert.equal(said.filter((key) => key === 'coach.toot').length, 1, said.join());
   assert.equal(park.state.save.islands[0].help.train, 9);
+  // Rails lie there now, and the train is what is chosen: no asking for a track.
+  await run(30);
+  assert.ok(!said.includes('coach.track'), said.join());
 });

@@ -113,7 +113,8 @@ export function createLessons(desk, know) {
   function coaster(day) {
     if (day < 2 || !desk.park.state.known.includes('coaster')) return null;
     const stands = rides(desk).some((other) => other.kind === 'coaster');
-    if (!stands && !learnt('track')) {
+    // Who has chosen the little train is laying rails already: a coaster is not asked for over it.
+    if (!stands && !learnt('track') && know.rail() !== 'train') {
       const drawing = know.tab() === 'track';
       return { id: 'track', say: 'track', phase: drawing ? 'draw' : 'tab', hand: drawing ? gestures.track() : { key: 'tab-track' } };
     }
