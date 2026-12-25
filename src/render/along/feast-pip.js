@@ -10,7 +10,7 @@ import { landRow, THEMES } from '../../shared/themes/index.js';
  * On his head, in the numbers of his shape: how high, how far ahead, how far tipped forward, how large, and how much
  * taller than that: a hat as low as a visitor's would be hidden by his head from where the child sits.
  */
-export const HAT = Object.freeze({ up: 0.47, ahead: 0.12, tip: 0.25, size: 0.6, tall: 1.8 });
+export const HAT = Object.freeze({ up: 0.47, ahead: 0.13, tip: 0.25, size: 0.7, tall: 1.4 });
 /** On the nose of a car of a coaster: how far to the child's side of its middle, where Pip does not hide it, how high and far ahead. */
 export const LANTERN = Object.freeze({ aside: -0.13, up: 0.27, ahead: 0.29, size: 0.4 });
 
