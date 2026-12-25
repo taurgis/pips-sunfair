@@ -238,6 +238,8 @@
  * `busy`: the finger let go and what comes of the line is
  * being made, so the line glows and lives until it is there.
  * `lap`: this train or coaster was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
+ * `pipGo`: Pip walks and hops into a car, along these pieces of a way (render/pip/boarding.js) and stays there until told null,
+ * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
@@ -247,6 +249,8 @@
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number,
+ *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
+ *   pipOnWay?(): boolean,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,
  *   picture(width: number, height: number, midday?: boolean, of?: number): Promise<Blob>,
  *   pose?(n: number, width: number, height: number): { facing: number, clear: number, eyes: number, file: () => Blob }|null,
@@ -256,14 +260,21 @@
 /**
  * Riding along in 3D (render/along/): the same shapes, colours, light and pixel size as the park, seen from the first car
  * of a coaster, from a seat where the eyes follow `carry` of its `RideShow`, or from a train (`of.train`); `spot`: where they are.
- * It is loaded only when somebody gets on. `ready` prepares it from the park and the day that are shown. `enter` goes down
+ * `prepare` makes ready what does not hang on the ride, once, while somebody is followed; `ready` the rest, and `prepare` too
+ * where it was not called. `at`: where the park's view looks. `boarding`: the way of Pip into the front car of a coaster, from
+ * `behind` to `beside` it on the platform and on into his `seat`, and whether the train is `home` in the station; null for
+ * another ride. `enter` goes down
  * from the park to the car, after `hold` seconds at the park's own view, in which the caller lets its picture fade off the
  * first one; in calm motion there is no flight, and `view(k)` shows one of seven still views from the track,
  * giving the share of the way behind it. `course`: the ticks between which the child's train is on its way, null when it
  * goes by itself (`go` sends it off then). `seconds`: how long the way takes. `look`: how far the child turned their head.
  * `leave` works at any moment. `seconds` of `draw`: the clock of the screen, when the caller keeps one.
  * @typedef {{
- *   ready(ride: number, of?: { park: import('../contracts.js').Park, plan: DayPlan, t: number, train?: boolean }): Promise<boolean>,
+ *   prepare(of: { park: import('../contracts.js').Park, plan: DayPlan, t: number, at?: Camera }): Promise<boolean>,
+ *   ready(ride: number, of?: { park: import('../contracts.js').Park, plan: DayPlan, t: number, at?: Camera, train?: boolean }):
+ *     Promise<boolean>,
+ *   boarding(ride: number, of: { park: import('../contracts.js').Park, plan: DayPlan, t: number }):
+ *     { home: boolean, seat: Place3, beside: Place3, behind: Place3 }|null,
  *   enter(ride: number, t: number, camera: Camera, calm: boolean, hold?: number): Promise<void>,
  *   draw(t: number, light: Light, seconds?: number): void, look(across: number, up: number): void, view(k: number): number,
  *   go(): void, readonly course: { from: number, to: number }|null, readonly seconds: number,
@@ -272,5 +283,6 @@
  *   readonly stats: { calls: number, triangles: number, bytes: number },
  * }} Along
  */
+/** @typedef {{ x: number, h: number, y: number }} Place3 a place in the park, with its height, in tiles */
 
 export {};
