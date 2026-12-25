@@ -22,18 +22,23 @@ export function derive(into, sheets, items, i) {
   const paint = items[i + 6];
   const info = sheets.of(id);
   if (!info) return;
-  // -2: turned, its shadow is laid from its shape (turned-shadows.js).
+  // -2: turned, its shadow is laid from its shape (turned-light.js).
   const casts = info.cast !== -1;
   const flags = how | (casts ? HOW.casts : 0) | (info.lantern ? HOW.lantern : 0);
   into.main.add(x, height, y, front, id, flags, paint);
   if (info.floor) into.floor.add(x, height, y, front, info.floor, how, paint);
   if (info.cast >= 0 && !(how & (HOW.noShadow | HOW.sheer))) into.cast.add(x, height, y, 0, info.cast, 0, 0);
+  glowOf(into.glow, info.lamps, x, height, y, how);
+}
+
+/** The soft lights of the lamps of a picture that stands there, into the rows of a list of glows. */
+export function glowOf(rows, lamps, x, height, y, how) {
   // By number, here and inside: this runs for every picture that moves, in every frame.
-  for (let n = 0; n < info.lamps.length; n++) {
-    const { 0: dx, 1: dy, 2: up, 3: radius } = info.lamps[n];
-    into.glow.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
+  for (let n = 0; n < lamps.length; n++) {
+    const { 0: dx, 1: dy, 2: up, 3: radius } = lamps[n];
+    rows.add(x + dx, height + up, y + dy, radius, 1, 0, 0);
     // The same lamp lights what stands near it, upright: the friend at a stall and who is in front.
-    if (!(how & HOW.sheer)) into.glow.add(x + dx, height + up / 2, y + dy, radius, WARM, radius, 0);
+    if (!(how & HOW.sheer)) rows.add(x + dx, height + up / 2, y + dy, radius, WARM, radius, 0);
   }
 }
 

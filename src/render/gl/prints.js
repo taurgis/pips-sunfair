@@ -4,10 +4,11 @@
  * snow, ink and who stands before whom need nothing new. Only what is seen is made, in the size that is drawn, a few in a
  * frame, onto pages of shelves; when they are full, the page seen longest ago is emptied.
  */
-import { createBinder, createTarget } from './device.js';
-import { poseOf } from './live-poses.js';
-import { FLOOR, STANDING } from './print-shaders.js';
 import { PALETTE } from '../../shared/palette.js';
+import { createBinder, createTarget, createTexture } from './device.js';
+import { PIECE, piecesOf, posePiece } from './fence.js';
+import { POSE, POSE_WIDTH } from './live-shaders.js';
+import { FLOOR, STANDING } from './print-shaders.js';
 import { BLOCK } from './shapes.js';
 
 const WIDE = 1024;
@@ -22,6 +23,7 @@ const IDLE = 90;
 /** How far the depth must jump for a line inside, as in the bake; none at the smallest size. */
 const INSIDE = [4, 7, 0];
 const EYE = PALETTE.indexOf('#173f45');
+const PER_ROW = POSE_WIDTH / POSE;
 
 /**
  * @param {Object} given
@@ -38,7 +40,6 @@ export function createPrints({ gl, programs, sheets, tools }) {
   const ready = new Map();
   /** number × 3 + level → { info, level } */
   const wanted = new Map();
-  const pose = new Float32Array(5 * 4);
   let made = null;
   let samples = null;
   let idle = 0;
@@ -53,13 +54,7 @@ export function createPrints({ gl, programs, sheets, tools }) {
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
     gl.vertexAttribDivisor(0, 1);
     gl.bindVertexArray(null);
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 5, 1);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    made = { array, buffer, pose: texture, empty: gl.createVertexArray() };
+    made = { array, buffer, pose: null, rows: 0, empty: gl.createVertexArray() };
   }
 
   /** The picture of the samples and the small one, at least so large. */
@@ -128,19 +123,35 @@ export function createPrints({ gl, programs, sheets, tools }) {
     return room(level, w, h);
   }
 
-  /** The samples of one shape, turned, into the small picture: its box in large pixels, at this scale. */
-  function draw(shapes, code, shape, face, level, cell) {
-    const size = shapes.size(shape, level === 2 ? 1 : 0);
-    poseOf(pose, 0, { turn: face / 4, pitch: 0, roll: 0, x: 0, y: 0, height: 0 });
-    pose.set([-cell.x0, -cell.y0, 1 / (1 << level), 0, 0, 0, 0, 0], 12);
+  /** The poses of the shapes to draw and their blocks of triangles; returns how many blocks. */
+  function place(shapes, drawn, level, cell) {
+    const rows = Math.ceil(drawn.length / PER_ROW);
+    const poses = new Float32Array(rows * POSE_WIDTH * 4);
+    const sizes = drawn.map(({ shape }) => shapes.size(shape, level === 2 ? 1 : 0));
+    const blocks = new Float32Array(sizes.reduce((sum, size) => sum + size.blocks, 0) * 3);
+    let block = 0;
+    drawn.forEach((one, n) => {
+      const at = n * POSE * 4;
+      posePiece(poses, at, one);
+      poses.set([-cell.x0, -cell.y0, 1 / (1 << level), 0, 0, 0, 0, 0], at + 12);
+      const size = sizes[n];
+      for (let k = 0; k < size.blocks; k++, block++) blocks.set([size.from + k, n, size.points], block * 3);
+    });
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, made.pose);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 5, 1, gl.RGBA, gl.FLOAT, pose);
-    const blocks = new Float32Array(size.blocks * 3);
-    for (let k = 0; k < size.blocks; k++) blocks.set([size.from + k, 0, size.points], k * 3);
+    if (rows > made.rows) {
+      if (made.pose) gl.deleteTexture(made.pose);
+      made.pose = createTexture(gl, POSE_WIDTH, rows, gl.RGBA32F);
+      made.rows = rows;
+    } else gl.bindTexture(gl.TEXTURE_2D, made.pose);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, POSE_WIDTH, rows, gl.RGBA, gl.FLOAT, poses);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, blocks, gl.STREAM_DRAW);
+    return block;
+  }
 
+  /** The samples of the shapes, turned, into the small picture: its box in large pixels, at this scale. */
+  function draw(shapes, code, drawn, part, level, cell) {
+    const count = place(shapes, drawn, level, cell);
     const { big, small } = sized(cell.w, cell.h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, big.frame);
     gl.viewport(0, 0, big.width, big.height);
@@ -154,6 +165,7 @@ export function createPrints({ gl, programs, sheets, tools }) {
     gl.frontFace(gl.CW);
     let { program, u } = programs.printTriangles;
     gl.useProgram(program);
+    gl.uniform1i(u.uPart, part);
     binder.forget();
     const textures = shapes.textures;
     binder.bindTo(u.uPoints, 0, textures.points);
@@ -162,7 +174,7 @@ export function createPrints({ gl, programs, sheets, tools }) {
     binder.bindTo(u.uCode, 2, code);
     gl.uniform2f(u.uSize, small.width, small.height);
     gl.bindVertexArray(made.array);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, size.blocks);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, count);
     gl.disable(gl.CULL_FACE);
     gl.frontFace(gl.CCW);
 
@@ -201,11 +213,26 @@ export function createPrints({ gl, programs, sheets, tools }) {
     return to;
   }
 
-  /** One picture and its floor, or false while the shape is on its way. */
+  /** The ride or stall turned, and the fence of its runs; null while a shape is on its way. */
+  function shapesOf(shapes, info) {
+    const shape = shapes.find(info.name, 'e');
+    if (!shape) return null;
+    const pieces = info.part ? [] : piecesOf(shape.runs ?? [], info.face);
+    const found = { post: pieces.length ? shapes.find(PIECE, 'post') : null, rail: pieces.length ? shapes.find(PIECE, 'rail') : null };
+    if (pieces.length && !(found.post && found.rail)) return null;
+    return {
+      shape,
+      drawn: [{ shape, x: 0, y: 0, turn: info.face / 4, stretch: 1 }, ...pieces.map((piece) => ({ ...piece, shape: found[piece.name] }))],
+    };
+  }
+
+  /** One picture and its floor, or false while a shape is on its way. */
   function print(info, level) {
     const { shapes, code, ink } = tools();
-    const shape = shapes.find(info.name, 'e');
-    if (!shape) return false;
+    const found = shapesOf(shapes, info);
+    if (!found) return false;
+    const { shape, drawn } = found;
+    info.shines ??= info.all.filter((lamp) => !shapes.hides(shape, info.face, lamp.inShape)).map((lamp) => lamp.turned);
     if (!made) make();
     const scale = 1 / (1 << level);
     const [left, top, right, bottom] = shapes.reach(shape, info.face);
@@ -213,7 +240,7 @@ export function createPrints({ gl, programs, sheets, tools }) {
     const cell = { x0, y0, w: Math.ceil(right * scale) + 3 - x0, h: Math.ceil(bottom * scale) + 3 - y0 };
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
-    draw(shapes, code, shape, info.face, level, cell);
+    draw(shapes, code, drawn, info.part, level, cell);
     if (!copy(level, cell, info.floor ? STANDING : 0, ink, info.id * 3 + level)) console.warn(`no room for ${info.name}`);
     else if (info.floor) copy(level, cell, FLOOR, ink, info.floor * 3 + level);
     return true;

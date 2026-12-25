@@ -19,7 +19,7 @@ import { PRINT_PROGRAMS } from './print-shaders.js';
 import { createPrints } from './prints.js';
 import { createSheets, webSource } from './sheets.js';
 import { SPRITE_PROGRAMS } from './sprite-shaders.js';
-import { createTurnedShadows } from './turned-shadows.js';
+import { createTurnedLight } from './turned-light.js';
 import { createTurned, turnsByShape } from './turned.js';
 import { createView, QUALITIES } from './view.js';
 
@@ -89,11 +89,11 @@ export function createPainter(canvas, options = {}) {
   const sparks = createSparks(gl);
   const live = createLive({ gl, programs, source });
   const prints = createPrints({ gl, programs, sheets, tools: live.tools });
-  const casts = createTurnedShadows({ gl, tools: live.tools });
-  const turned = createTurned({ sheets, live, prints, casts });
+  const turnedLight = createTurnedLight({ gl, tools: live.tools });
+  const turned = createTurned({ sheets, live, prints, light: turnedLight });
   const layers = createLayers(gl, sheets, turned.see);
   let glowList = createList(gl);
-  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, casts, textures });
+  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned: turnedLight, textures });
   let passes = makePasses();
 
   /** The soft lights that are given for this frame only. @param {Float32Array} glows */
@@ -132,7 +132,7 @@ export function createPainter(canvas, options = {}) {
     layers.restore();
     live.restore();
     prints.lost();
-    casts.lost();
+    turnedLight.lost();
     glowList = createList(gl);
     passes = makePasses();
     sheets.restore().catch((error) => console.warn('The pictures did not come back', error));
@@ -222,7 +222,7 @@ export function createPainter(canvas, options = {}) {
         return layers.stats.blocks;
       },
       get bytes() {
-        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + live.bytes + prints.bytes + casts.bytes
+        return sheets.bytes + rows.bytes + passes.bytes + layers.bytes + lines.bytes + live.bytes + prints.bytes + turnedLight.bytes
           + mapData.length + lightData.length;
       },
       get pixels() {
@@ -239,7 +239,7 @@ export function createPainter(canvas, options = {}) {
       canvas.removeEventListener('webglcontextrestored', onRestored);
       prints.clear();
       for (const set of sheets.names) sheets.drop(set);
-      casts.free();
+      turnedLight.free();
       passes.free();
       layers.free();
       lines.free();

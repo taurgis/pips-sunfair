@@ -1,7 +1,7 @@
 {
   "name": "christmas-hang",
   "set": "theme-christmas",
-  "source": "d860db9c913a0cef",
+  "source": "d07f4afb54b28917",
   "frames": {
     "e": [{"x":0,"y":0,"w":8,"h":6,"ax":4,"ay":2},{"x":8,"y":0,"w":4,"h":3,"ax":2,"ay":1},{"x":12,"y":0,"w":1,"h":1,"ax":4,"ay":4}]
   },

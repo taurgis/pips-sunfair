@@ -55,11 +55,17 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 ## 5. What is built, and what is not yet
 
-**Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-shadows.js` lays its shadow. While a picture is being made, the shape is drawn live. What moves on a stall is in its shape for who rides along; the bake marks it (`LEFT_OUT` in `shared/shape.js`) and a picture leaves it out.
+**Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-light.js` lays its shadow and gives its lamps their soft light. While a picture is being made, the shape is drawn live. No kind has `sides: 4` yet.
 
 The park and the crowd pass the face on (TU): a turned ride or stall is drawn with its moving parts, riders, friend and theme on the side it looks to.
 
-Not yet: the small frames over a stall (they are not drawn on a turned one), and **thin details of rides**: a shape has about a tenth of the triangles of the picture's model, so on a turned side the fence of a ride is thinner and has gaps, and small colour on it is gone. Stalls look the same as baked.
+Three things a shape cannot do by itself, so that a turned side looks like the baked one. The parts it marks are in `shared/shape.js`:
+
+- **The fence.** Thin rods fall apart when the triangles are made fewer. The bake writes where each run of fence is into the shape, and the picture draws posts and rails there from one shared piece, `fence-piece`. Who rides along still sees the fence of the shape.
+- **The floor** is what the model calls floor, as in the bake, not what happens to lie low.
+- **Lamps.** A lamp gives its soft light only where the shape does not hide it from that side. A stall's string of lamps is a picture of its own (`lit`), as at the front; what moves on a stall is left out.
+
+Not yet: the small frames over a stall (they are not drawn on a turned one), so on a turned side the toilet doors stand still and shut; the Moonflower's own fence does not turn yet. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles.
 
 ## 6. For who takes the prototype over
 

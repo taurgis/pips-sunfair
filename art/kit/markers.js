@@ -18,6 +18,10 @@ function marker(kind, data, x, y, z, turn = 0) {
  */
 export const seat = (x, y, z, turn = 0, way = 'sit') => marker('seat', { way }, x, y, z, turn);
 
+/** A straight run of fence from [x0, z0] to [x1, z1]; its turn is the way it runs, a quarter to +x. */
+export const fenceRun = ([x0, z0], [x1, z1]) =>
+  marker('fence', { length: Math.hypot(x1 - x0, z1 - z0) }, x0, 0, z0, Math.atan2(x1 - x0, z1 - z0) / (Math.PI * 2));
+
 /** A light in the evening, with the radius of its glow in tiles. */
 export const lamp = (x, y, z, radius = 1) => marker('lamp', { radius }, x, y, z);
 

@@ -189,14 +189,28 @@ const lanterns = () => group(
   lamp(-0.95, 5.55, BODY.front + 0.12, 1.1), lamp(0.95, 5.55, BODY.front + 0.12, 1.1),
 );
 
-/** A round wooden step with a yellow ring, open in the middle, where a cabin comes to rest. */
-function landing([x, y]) {
+/**
+ * A round wooden step with a yellow ring, open in the middle, where a cabin comes to rest. In the shape the ring is a flat
+ * band of colour: a thin round rod would be lost when its triangles are made fewer.
+ */
+function landing([x, y], flat) {
   const { r, hole, height } = LANDING;
-  const profile = [[hole, 0], [hole, height], [r, height], [r + 0.02, 0]].map(([a, b]) => new Vector2(a, b));
+  const lathe = (points, colour) => paintFlat(new LatheGeometry(points.map(([a, b]) => new Vector2(a, b)).reverse(), 40), colour);
   return at(floor(mesh([
-    paintFlat(new LatheGeometry(profile.reverse(), 40), role('base', 'dark')),
-    donut(r - 0.03, 0.018, role('trim'), [0, height + 0.006, 0], [Math.PI / 2, 0, 0]),
+    lathe([[hole, 0], [hole, height], [r, height], [r + 0.02, 0]], role('base', 'dark')),
+    flat ? lathe([[r - 0.06, height + 0.008], [r - 0.005, height + 0.008]], role('trim'))
+      : donut(r - 0.03, 0.018, role('trim'), [0, height + 0.006, 0], [Math.PI / 2, 0, 0]),
   ])), x, 0, y, 0);
+}
+
+/** All that stands still; `flat`: as a shape. */
+function whole(flat) {
+  return group(
+    at(group(tree(), house(), roof(), beams(), dial(), porch(), lanterns(), frontPoint(0, 4.0, PORCH.front)), 0, 0, 0, HOUSE * TAU),
+    ...CABINS.map((cabin) => landing(cabin, flat)),
+    around(spec), booth(spec),
+    footPoint(-0.3, 0.25), footPoint(0.3, -0.2), postPoint(0, 3.5, 0.45),
+  );
 }
 
 export default {
@@ -204,12 +218,6 @@ export default {
   set: 'meadow',
   casts: true,
   ride: { big: 4 },
-  frames: {
-    e: () => group(
-      at(group(tree(), house(), roof(), beams(), dial(), porch(), lanterns(), frontPoint(0, 4.0, PORCH.front)), 0, 0, 0, HOUSE * TAU),
-      ...CABINS.map(landing),
-      around(spec), booth(spec),
-      footPoint(-0.3, 0.25), footPoint(0.3, -0.2), postPoint(0, 3.5, 0.45),
-    ),
-  },
+  frames: { e: () => whole(false) },
+  shapes: { e: () => whole(true) },
 };

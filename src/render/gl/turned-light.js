@@ -1,12 +1,16 @@
 /**
- * @file The shadows of turned rides: the baked ones are for the side that is baked, so those of another side are laid flat
- * from the shape (`turnedShadow` in print-shaders.js). What stands still and is large, so
- * in both layers of the shade.
+ * @file The shadows and the lamps of turned rides. The baked shadows are for the side that is baked, so those of another
+ * side are laid flat from the shape (`turnedShadow` in print-shaders.js): what stands still and is large, so in both layers
+ * of the shade. A lamp gives its soft light only from a side that sees it (prints.js), not through a roof or a trunk.
  */
 import { createTexture } from './device.js';
+import { PIECE, piecesOf, posePiece } from './fence.js';
+import { createList } from './instances.js';
+import { glowOf } from './layers.js';
 import { poseOf } from './live-poses.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK } from './shapes.js';
+import { HOW } from './sprite-shaders.js';
 
 /** The size of the shape that casts: the middle one of the three. */
 const LOD = 1;
@@ -17,10 +21,12 @@ const PER_ROW = POSE_WIDTH / POSE;
  * @param {WebGL2RenderingContext} given.gl
  * @param {() => { shapes: any }} given.tools of the live drawing
  */
-export function createTurnedShadows({ gl, tools }) {
+export function createTurnedLight({ gl, tools }) {
   const list = [];
   let count = 0;
   let made = null;
+  let glows = null;
+  let block = 0, pose = 0;
   let poses = new Float32Array(POSE_WIDTH * 4);
   let blocks = new Float32Array(768);
   const part = { turn: 0, pitch: 0, roll: 0, x: 0, y: 0, height: 0 };
@@ -44,29 +50,39 @@ export function createTurnedShadows({ gl, tools }) {
     return next;
   };
 
+  /** One shape into the lists: its pose, filled in by `put`, standing at x, y, and its blocks. */
+  function lay(shapes, shape, x, y, put) {
+    const size = shapes.size(shape, LOD);
+    poses = grow(poses, Math.ceil((pose + 1) / PER_ROW) * POSE_WIDTH * 4);
+    const at = pose * POSE * 4;
+    put(poses, at);
+    poses[at + 17] = x;
+    poses[at + 18] = y;
+    blocks = grow(blocks, (block + size.blocks) * 3);
+    for (let k = 0; k < size.blocks; k++, block++) {
+      blocks[block * 3] = size.from + k;
+      blocks[block * 3 + 1] = pose;
+      blocks[block * 3 + 2] = size.points;
+    }
+    pose++;
+  }
+
   /** The poses and the blocks of triangles of those whose shape is here; returns how many blocks. */
   function fill(shapes) {
-    let block = 0, pose = 0;
+    block = 0;
+    pose = 0;
     for (let i = 0; i < count; i++) {
       const { info, x, height, y } = list[i];
       const shape = shapes.find(info.name, 'e');
       if (!shape) continue;
-      const size = shapes.size(shape, LOD);
-      const rows = Math.ceil((pose + 1) / PER_ROW);
-      poses = grow(poses, rows * POSE_WIDTH * 4);
       part.turn = info.face / 4;
       part.height = height;
-      const at = pose * POSE * 4;
-      poseOf(poses, at, part);
-      poses[at + 17] = x;
-      poses[at + 18] = y;
-      blocks = grow(blocks, (block + size.blocks) * 3);
-      for (let k = 0; k < size.blocks; k++, block++) {
-        blocks[block * 3] = size.from + k;
-        blocks[block * 3 + 1] = pose;
-        blocks[block * 3 + 2] = size.points;
+      lay(shapes, shape, x, y, (into, at) => poseOf(into, at, part));
+      // Its fence too: what is left of it in the shape at this size is too thin to cast a line.
+      for (const piece of piecesOf(shape.runs ?? [], info.face)) {
+        const found = shapes.find(PIECE, piece.name);
+        if (found) lay(shapes, found, x, y, (into, at) => posePiece(into, at, piece, height));
       }
-      pose++;
     }
     const rows = Math.ceil(pose / PER_ROW);
     if (rows) {
@@ -85,19 +101,22 @@ export function createTurnedShadows({ gl, tools }) {
   }
 
   return {
-    /** A turned ride that is seen in this frame. */
-    add(info, x, height, y) {
+    /** A turned picture that is seen in this frame, and how (`HOW` in sprite-shaders.js). */
+    add(info, x, height, y, how) {
+      if (info.shines?.length) glowOf((glows ??= createList(gl)).rows, info.shines, x, height, y, how);
+      if (info.cast !== -2 || how & (HOW.noShadow | HOW.sheer)) return;
       const item = (list[count++] ??= { info, x, height, y });
       item.info = info;
       item.x = x;
       item.height = height;
       item.y = y;
     },
+    /** Whether something is to be cast. */
     get any() {
       return count > 0;
     },
     /**
-     * Lays them into the picture of the shadows. The program `turnedShadow` is in use and was told about the camera; whoever
+     * Lays the shadows into the picture of the shadows. The program `turnedShadow` is in use and was told about the camera; whoever
      * calls forgets what was bound.
      * @param {Record<string, WebGLUniformLocation>} u @param {number} fallX @param {number} fallY tiles for a tile of height
      * @returns {number} how many drawings that took
@@ -120,17 +139,28 @@ export function createTurnedShadows({ gl, tools }) {
       gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, total);
       return 1;
     },
+    /** The soft lights of their lamps, with the program `glow` in use. @returns {number} how many drawings */
+    lights() {
+      if (!glows?.rows.count) return 0;
+      glows.send();
+      glows.draw();
+      return 1;
+    },
     /** The frame is drawn: they are given anew for the next one. */
     clear() {
       count = 0;
+      glows?.rows.clear();
     },
     lost() {
       made = null;
+      glows = null;
     },
     get bytes() {
-      return (made?.rows ?? 0) * POSE_WIDTH * 16;
+      return (made?.rows ?? 0) * POSE_WIDTH * 16 + (glows?.bytes ?? 0);
     },
     free() {
+      glows?.free();
+      glows = null;
       if (!made) return;
       if (made.pose) gl.deleteTexture(made.pose);
       gl.deleteVertexArray(made.array);

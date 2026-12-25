@@ -1,7 +1,7 @@
 {
   "name": "lunar-foot0",
   "set": "theme-lunar",
-  "source": "5b8cd9587d82dacb",
+  "source": "aef8fa9b8f054d48",
   "frames": {
     "e": [{"x":0,"y":0,"w":18,"h":25,"ax":9,"ay":22},{"x":18,"y":0,"w":10,"h":14,"ax":5,"ay":12},{"x":28,"y":0,"w":4,"h":5,"ax":2,"ay":5}]
   },

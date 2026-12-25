@@ -31,6 +31,23 @@ export function cornersOf(bytes, at, used) {
   return out;
 }
 
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** How far along `way` from `from` the triangle a, b, c is met (Möller and Trumbore), or 0 when it is not. */
+export function crosses(from, way, a, b, c) {
+  const one = minus(b, a), two = minus(c, a);
+  const p = cross(way, two);
+  const det = dot(one, p);
+  if (Math.abs(det) < 1e-9) return 0;
+  const s = minus(from, a);
+  const u = dot(s, p) / det;
+  const q = cross(s, one);
+  const v = dot(way, q) / det;
+  return u < 0 || v < 0 || u + v > 1 ? 0 : Math.max(0, dot(two, q) / det);
+}
+
 /** The head of a `.shape.bin`, and the bytes to which its offsets count. @param {Uint8Array} file */
 export function readShape(file) {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
@@ -121,7 +138,8 @@ export function createShapes(gl, source) {
       if (entry) return entry;
       const about = file?.head?.shapes[name];
       if (!about) return null;
-      file.found.set(name, (entry = { centre: about.centre, radius: about.radius, lods: about.lods, data: file.data, sizes: [] }));
+      const { centre, radius, lods, runs } = about;
+      file.found.set(name, (entry = { centre, radius, lods, runs, data: file.data, sizes: [] }));
       return entry;
     },
     /** Where a hat goes on a shape, or null while its file is on its way. @param {string} model @param {string} name */
@@ -152,6 +170,26 @@ export function createShapes(gl, source) {
         box[3] = Math.max(box[3], down);
       }
       return box;
+    },
+    /**
+     * Whether something of a shape lies between a point of it, x, height, y, and the eye that sees it `face` quarters turned.
+     * What is nearer to the point than a quarter of a tile does not count: a lamp is inside its own lantern.
+     */
+    hides(entry, face, [x, h, y]) {
+      const [at, count, indices, used] = entry.lods[1];
+      const list = pointsOf(entry.data, at, count);
+      const corners = new DataView(entry.data.buffer, entry.data.byteOffset + indices, used * 2);
+      // Towards the eye: the screen looks down along (1, 1) of the ground, turned back into the shape.
+      const [cos, sin] = [[1, 0], [0, 1], [-1, 0], [0, -1]][face];
+      const way = [cos - sin, 32 / HEIGHT_PX, sin + cos];
+      const point = (k) => {
+        const i = corners.getUint16(k * 2, true) * 4;
+        return [((list[i] << 16) >> 16) / 2000, (list[i] >> 16) / 2000, ((list[i + 1] << 16) >> 16) / 2000];
+      };
+      for (let t = 0; t < used; t += 3) {
+        if (crosses([x, h, y], way, point(t), point(t + 1), point(t + 2)) > 0.25) return true;
+      }
+      return false;
     },
     /** The two pictures, to bind. */
     get textures() {

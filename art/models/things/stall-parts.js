@@ -7,7 +7,7 @@
  * walks in through the gate in its middle (docs/rides/stalls.md). Nothing at the height of a body passes z = 0.52.
  */
 import * as THREE from 'three';
-import { LEFT_OUT } from '../../../src/shared/shape.js';
+import { LEFT_OUT, LIT } from '../../../src/shared/shape.js';
 import { ball, box, cyl, group, mesh, nub, glowing, paintFlat } from '../../kit/index.js';
 
 /** The top of a counter. */
@@ -152,8 +152,9 @@ export function stallModel({ name, still, gateOf, shutterOf, lit, moving, count,
     lit,
     ...Object.fromEntries(Array.from({ length: count }, (_, k) => [`move${k}`, () => moving(k / count)])),
   };
-  // What moves is in the shape for who sits on a ride and sees it; a picture made from the shape leaves it out.
-  const resting = () => Object.assign(group(moving(0)), { userData: { part: LEFT_OUT } });
-  const shapes = { e: () => group(still(), gateOf(0), lit(), resting()) };
+  // The shape holds all of it for who sits on a ride and sees it. A picture made from it takes the lamps apart and leaves
+  // out what moves (shared/shape.js).
+  const marked = (part, made) => Object.assign(group(made), { userData: { part } });
+  const shapes = { e: () => group(still(), gateOf(0), marked(LIT, lit()), marked(LEFT_OUT, moving(0))) };
   return { name, set: 'common', frames, shapes, ...(ride ? { ride } : {}) };
 }

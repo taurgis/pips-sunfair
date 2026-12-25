@@ -1,7 +1,7 @@
 {
   "name": "christmas-post",
   "set": "theme-christmas",
-  "source": "4db5fcd54ba33238",
+  "source": "c49f539a2b6327cb",
   "frames": {
     "e": [{"x":0,"y":0,"w":10,"h":64,"ax":5,"ay":61},{"x":10,"y":0,"w":6,"h":33,"ax":3,"ay":31},{"x":16,"y":0,"w":2,"h":16,"ax":1,"ay":15}]
   },

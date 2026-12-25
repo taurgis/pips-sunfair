@@ -1,7 +1,8 @@
 /** @file Another way to look: the frame of who has pictures for every way, the number of a picture, and which way is which. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { derive } from '../../../src/render/gl/layers.js';
+import { piecesOf } from '../../../src/render/gl/fence.js';
+import { derive, glowOf } from '../../../src/render/gl/layers.js';
 import { createShapes } from '../../../src/render/gl/shapes.js';
 import { HOW } from '../../../src/render/gl/sprite-shaders.js';
 import { createTurned, frameOfFace, turnsByShape } from '../../../src/render/gl/turned.js';
@@ -22,11 +23,12 @@ test('a friend at a turned stall stands and walks the way the stall looks', () =
 test('what is built is made from its shape; what has no shape yet is left away', () => {
   assert.ok(['chips', 'toilet', 'carousel', 'sun-clock', 'moonflower-booth'].every(turnsByShape));
   assert.ok(!['coaster', 'elephant', 'bench', 'friend-rabbit'].some(turnsByShape));
-  const sheets = { id: (model, frame) => `${model} ${frame}`, printed: (model, face) => ({ id: 100 + face }) };
-  const { id } = createTurned({ sheets, live: {}, prints: {}, casts: {} });
+  const sheets = { id: (model, frame) => `${model} ${frame}`, printed: (model, face) => ({ id: 100 + face, lit: { id: 200 + face } }) };
+  const { id } = createTurned({ sheets, live: {}, prints: {}, light: {} });
   assert.equal(id('chips', 'e'), 'chips e');
   assert.equal(id('chips', 'e', 2), 102);
   assert.equal(id('giraffe-slide', 'bare', 1), 101);
+  assert.equal(id('chips', 'lit', 3), 203, 'the string of lamps is a picture of its own');
   assert.equal(id('chips', 'gate1', 2), 0, 'a little picture over a stall');
   assert.equal(id('friend-rabbit', 'stand.1', 1), 'friend-rabbit stand.0');
 });
@@ -57,4 +59,41 @@ test('a turned ride brings no baked shadow, and its picture is not leaned over e
   assert.equal(got.main[0][5], HOW.casts);
   assert.equal(got.floor[0][4], 8);
   assert.equal(got.cast.length, 0);
+});
+
+test('the fence of a turned ride: posts along each run, its rails as long as the run, turned with the ride', () => {
+  // One tile long, from the middle towards +x.
+  const [rail, ...posts] = piecesOf([[0, 0, 0.25, 1]], 0);
+  assert.deepEqual([rail.name, rail.stretch, rail.turn], ['rail', 1, 0.25]);
+  assert.equal(posts.length, 4);
+  assert.ok(posts.every((p) => p.name === 'post' && Math.abs(p.y) < 1e-9));
+  assert.ok(Math.abs(posts[3].x - 1) < 1e-9);
+  // Turned once, what ran east runs north, as `turnDir` says.
+  const turned = piecesOf([[0, 0, 0.25, 1]], 1);
+  assert.equal(turned[0].turn, 0.5);
+  assert.ok(Math.abs(turned[4].x) < 1e-9 && Math.abs(turned[4].y + 1) < 1e-9);
+});
+
+test('a lamp behind a wall gives no light from that side, and its own lantern does not hide it', () => {
+  // One wall, south east of the middle of the shape: three points and a triangle.
+  const data = new Uint8Array(3 * 12 + 6);
+  const view = new DataView(data.buffer);
+  [[1.3, 0.3, 0.7], [0.7, 0.3, 1.3], [1, 1.6, 1]].forEach((point, i) => point.forEach((v, k) => view.setInt16(i * 12 + k * 2, v * 2000, true)));
+  [0, 1, 2].forEach((n, i) => view.setUint16(36 + i * 2, n, true));
+  const entry = { lods: [null, [0, 3, 36, 3]], data };
+  const shapes = createShapes(/** @type {any} */ ({ createTexture: () => ({}), bindTexture: () => {}, activeTexture: () => {},
+    texStorage2D: () => {}, texParameteri: () => {} }), { file: async () => null });
+  assert.equal(shapes.hides(entry, 0, [0, 0.2, 0]), true);
+  assert.equal(shapes.hides(entry, 2, [0, 0.2, 0]), false);
+  assert.equal(shapes.hides(entry, 0, [0.9, 0.9, 0.9]), false, 'the wall is closer to it than a lantern is wide');
+});
+
+test('a lamp lights flat and upright, and only flat through glass', () => {
+  const got = [];
+  const rows = /** @type {any} */ ({ add: (...args) => got.push(args) });
+  glowOf(rows, [[0.5, 0, 1, 2]], 3, 0, 4, 0);
+  assert.equal(got.length, 2);
+  assert.deepEqual(got[0], [3.5, 1, 4, 2, 1, 0, 0]);
+  glowOf(rows, [[0.5, 0, 1, 2]], 3, 0, 4, HOW.sheer);
+  assert.equal(got.length, 3);
 });

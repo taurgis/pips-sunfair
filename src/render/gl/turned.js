@@ -31,9 +31,9 @@ export function frameOfFace(model, frame, face) {
 /**
  * @param {Object} given
  * @param {any} given.sheets from createSheets @param {any} given.live from createLive
- * @param {any} given.prints from createPrints @param {any} given.casts from createTurnedShadows
+ * @param {any} given.prints from createPrints @param {any} given.light from createTurnedLight
  */
-export function createTurned({ sheets, live, prints, casts }) {
+export function createTurned({ sheets, live, prints, light }) {
   /** What `see` was told of in this frame. */
   const list = [];
   let count = 0;
@@ -44,9 +44,10 @@ export function createTurned({ sheets, live, prints, casts }) {
     id(model, frame, face = 0) {
       if (!face) return sheets.id(model, frame);
       if (!turnsByShape(model)) return sheets.id(model, frameOfFace(model, frame, face));
-      // The still picture only: the frame with all of it, or the bare one under parts that move.
-      if (frame && frame !== 'e' && frame !== 'bare') return 0;
-      return sheets.printed(model, face)?.id ?? 0;
+      // The still picture only, the frame with all of it or the bare one under parts that move, and a stall's lamps.
+      if (frame && frame !== 'e' && frame !== 'bare' && frame !== 'lit') return 0;
+      const info = sheets.printed(model, face);
+      return (frame === 'lit' ? info?.lit?.id : info?.id) ?? 0;
     },
     /** A turned picture that is in view in this frame. */
     see(info, x, height, y, how, paint) {
@@ -69,13 +70,13 @@ export function createTurned({ sheets, live, prints, casts }) {
           part[0].height = height;
           part[0].turn = info.face / 4;
           live.add(x, y, how | HOW.unlit, paint, part, 1);
-        } else if (info.cast === -2 && !(how & (HOW.noShadow | HOW.sheer))) casts.add(info, x, height, y);
+        } else light.add(info, x, height, y, how);
       }
     },
     /** The frame is drawn. */
     done() {
       count = 0;
-      casts.clear();
+      light.clear();
     },
   };
 }

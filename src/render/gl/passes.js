@@ -22,10 +22,10 @@ const SUNS = 13;
  * @param {WebGL2RenderingContext} parts.gl
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} parts.programs
  * @param {any} parts.sheets @param {any} parts.layers @param {any} parts.rows @param {any} parts.lines @param {any} parts.sparks
- * @param {any} parts.live @param {any} parts.casts the shadows of what is turned (turned-shadows.js)
+ * @param {any} parts.live @param {any} parts.turned the shadows and lamps of what is turned (turned-light.js)
  * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture }} parts.textures
  */
-export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, casts, textures }) {
+export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned, textures }) {
   let targets = null;
   const empty = gl.createVertexArray();
   const stats = { calls: 0, sprites: 0 };
@@ -177,8 +177,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       bindTo(u.uCast, UNIT.rect, sheets.tables.cast);
       gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
       pictures(u, sheets.shade, layers.of('cast'));
-      if (casts.any) {
-        stats.calls += casts.draw(use('turnedShadow'), sx, sz);
+      if (turned.any) {
+        stats.calls += turned.draw(use('turnedShadow'), sx, sz);
         binder.forget();
       }
       if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
@@ -200,7 +200,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       use('glow');
       for (const list of layers.of('glow')) if (list.draw()) stats.calls++;
       if (extra?.glowList.draw()) stats.calls++;
-      stats.calls += live.lights();
+      stats.calls += turned.lights() + live.lights();
       gl.disable(gl.BLEND);
     }
 

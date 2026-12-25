@@ -5,8 +5,9 @@
 import { numberOf } from './colours.mjs';
 import { headOf } from './points.mjs';
 import { simplify } from './simplify.mjs';
-import { LAMP } from './triangles.mjs';
+import { FLOOR, LAMP } from './triangles.mjs';
 import { INK } from '../../art/kit/index.js';
+import { FLOOR_PART } from '../../src/shared/shape.js';
 
 /** The colour of eyes and mouths. */
 const INK_NUMBER = numberOf(...[1, 3, 5].map((i) => parseInt(INK.slice(i, i + 2), 16)));
@@ -58,12 +59,13 @@ function weld(mesh) {
   for (let t = 0; t < mesh.flags.length; t++) {
     const number = mesh.slot[t] || colourOf(mesh.colour, t);
     const lamp = mesh.flags[t] & LAMP ? 1 : 0;
-    const key = `${number},${lamp},${mesh.part[t]}`;
+    const part = mesh.part[t] || (mesh.flags[t] & FLOOR ? FLOOR_PART : 0);
+    const key = `${number},${lamp},${part}`;
     const own = [];
     const v = [0, 1, 2].map((c) => {
       const o = t * 9 + c * 3;
       const place = [mesh.position[o], mesh.position[o + 1], mesh.position[o + 2]];
-      const id = `${mesh.part[t]},${place.map((n) => Math.round(n * 1000))}`;
+      const id = `${part},${place.map((n) => Math.round(n * 1000))}`;
       let i = at.get(id);
       if (i === undefined) {
         at.set(id, (i = points.length / 3));
@@ -76,7 +78,7 @@ function weld(mesh) {
       return i;
     });
     const mark = number === INK_NUMBER;
-    if (v[0] !== v[1] && v[1] !== v[2] && v[2] !== v[0]) triangles.push({ v, key, number, lamp, mark, part: mesh.part[t], own });
+    if (v[0] !== v[1] && v[1] !== v[2] && v[2] !== v[0]) triangles.push({ v, key, number, lamp, mark, part, own });
   }
   return { points, normals, triangles };
 }
@@ -150,7 +152,10 @@ export function shapeOf(mesh, model) {
   const head = headOf(mesh.markers);
   const wants = limitsOf(welded.triangles.length, model.ride, head ? 'body' : model.live && 'live');
   const sizes = simplify(welded.points, welded.triangles, wants).map((kept) => pack(welded, kept));
-  return { ...reach(welded.points), head, sizes };
+  // Where a run of fence begins, which way it goes and how long it is.
+  const runs = mesh.markers.filter((m) => m.kind === 'fence')
+    .map((m) => [m.x, m.y, m.turn, m.length].map((v) => Math.round(v * 1000) / 1000));
+  return { ...reach(welded.points), head, ...(runs.length ? { runs } : {}), sizes };
 }
 
 /** The bytes of a `.shape.bin`: 'PSH1', the length of the head, the head, the points and indices. */
@@ -165,8 +170,8 @@ export function shapeFile(name, shapes) {
     return at;
   };
   const head = { name, shapes: {} };
-  for (const [key, { centre, radius, sizes, head: hat }] of Object.entries(shapes)) {
-    head.shapes[key] = { centre, radius, lods: sizes.map((s) => [put(s.bytes), s.count, put(s.indices), s.used]), head: hat };
+  for (const [key, { centre, radius, sizes, head: hat, runs }] of Object.entries(shapes)) {
+    head.shapes[key] = { centre, radius, lods: sizes.map((s) => [put(s.bytes), s.count, put(s.indices), s.used]), head: hat, runs };
   }
   const text = JSON.stringify(head);
   const json = Buffer.from(text.padEnd(Math.ceil(text.length / 4) * 4, ' '));

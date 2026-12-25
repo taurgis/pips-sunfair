@@ -4,9 +4,10 @@
  * the model `booth-friend`. The places come from render/rides/form.js, so that nobody walks through a post.
  */
 import {
-  INK, at, ball, both, box, cone, cyl, floor, footPoint, frontPoint, group, look, mesh, nub, postPoint, rod, role, striped, topPoint,
+  INK, at, ball, both, box, cone, cyl, fenceRun, floor, footPoint, frontPoint, group, look, mesh, nub, postPoint, rod, role, striped, topPoint,
 } from '../../kit/index.js';
 import { lotOf } from '../../../src/render/rides/form.js';
+import { FENCE_POSTS, FENCE_RAILS, LEFT_OUT } from '../../../src/shared/shape.js';
 
 /** A flat round step to get on the ride, `height` high. */
 export const step = (radius, height = 0.08) => floor(mesh([
@@ -14,17 +15,27 @@ export const step = (radius, height = 0.08) => floor(mesh([
   cyl(radius - 0.06, radius - 0.06, 0.012, role('base'), [0, height + 0.004, 0], 56),
 ]));
 
-const post = (x, z, height) => [cyl(0.022, 0.026, height, role('post'), [x, height / 2, z], 6), nub([x, height + 0.012, z], [0.03, 0.03, 0.03], role('trim'))];
+export const post = (x, z, height) => [
+  cyl(0.022, 0.026, height, role('post'), [x, height / 2, z], 6),
+  nub([x, height + 0.012, z], [0.03, 0.03, 0.03], role('trim')),
+];
 
 /** A run of the fence from [x0, z0] to [x1, z1]: posts and two rails, 0.35 high. */
 export function fence([x0, z0], [x1, z1]) {
   const length = Math.hypot(x1 - x0, z1 - z0);
-  const n = Math.max(1, Math.round(length / 0.34));
+  const n = Math.max(1, Math.round(length / FENCE_POSTS));
   const parts = [];
   for (let i = 0; i <= n; i++) parts.push(...post(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n, 0.3));
-  for (const y of [0.13, 0.25]) parts.push(rod([[x0, y, z0], [(x0 + x1) / 2, y, (z0 + z1) / 2], [x1, y, z1]], 0.012, role('post'), 8));
+  for (const y of FENCE_RAILS) parts.push(rod([[x0, y, z0], [(x0 + x1) / 2, y, (z0 + z1) / 2], [x1, y, z1]], 0.012, role('post'), 8));
   return mesh(parts);
 }
+
+/**
+ * A run of fence as a shape holds it: who rides along sees it, and a picture of another side draws it from the shared
+ * piece (`fence-piece`) as sharp as the baked one, told where by the run.
+ */
+export const run = (from, to, made = fence(from, to)) =>
+  group(Object.assign(group(made), { userData: { part: LEFT_OUT } }), fenceRun(from, to));
 
 /** A gate post: a point on the way in, a flat button on the way out, so that they differ in shape too. */
 function gatePost(x, z, way) {
@@ -45,10 +56,10 @@ export function around(spec) {
   const { left, right, back, front, door, exit, booth: hut } = lotOf(spec);
   const cut = (x) => Math.max(left, Math.min(right, x));
   return group(
-    fence([left, back], [hut[0] - 0.22, back]),
-    fence([right, hut[1] + 0.22], [right, front]),
-    fence([left, back], [left, front]),
-    fence([cut(exit[0] + 0.2), front], [cut(door[0] - 0.2), front]),
+    run([left, back], [hut[0] - 0.22, back]),
+    run([right, hut[1] + 0.22], [right, front]),
+    run([left, back], [left, front]),
+    run([cut(exit[0] + 0.2), front], [cut(door[0] - 0.2), front]),
     gate(door, front, 'in'),
     gate(exit, front, 'out'),
   );

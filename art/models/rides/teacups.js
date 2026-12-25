@@ -11,7 +11,7 @@ import {
 import { lotOf } from '../../../src/render/rides/form.js';
 import { CUPS, POSITIONS } from '../../../src/render/rides/teacups.js';
 import teacups from '../../../src/shared/catalog/rides/teacups.js';
-import { around, booth } from './form.js';
+import { around, booth, gate, run } from './form.js';
 
 const TAU = Math.PI * 2;
 const WHITE = '#ffffff';
@@ -206,19 +206,20 @@ const still = () => group(
 );
 
 /**
- * The same as a shape, to be seen from further off: the fence is a rail with posts at its corners, so that it does
- * not fall apart into loose sticks at the smaller sizes.
+ * The same as a shape, to be seen from further off: the fence is a rail with posts at its corners, so that it does not
+ * fall apart into loose sticks at the smaller sizes. A picture of another side draws it from the fence piece instead.
  */
 const rails = () => {
-  const { left, right, back, front, door, exit, booth: [bx, bz] } = lotOf(teacups);
+  const { left, right, back, front, door: inAt, exit: outAt, booth: [bx, bz] } = lotOf(teacups);
   const lines = [
     [[left, back], [bx - 0.22, back]], [[right, bz + 0.22], [right, front]], [[left, back], [left, front]],
-    [[exit[0] + 0.2, front], [door[0] - 0.2, front]],
+    [[outAt[0] + 0.2, front], [inAt[0] - 0.2, front]],
   ];
-  return group(mesh(lines.flatMap(([a, b]) => [
+  const rail = ([a, b]) => mesh([
     rod([[a[0], 0.3, a[1]], [b[0], 0.3, b[1]]], 0.035, role('post'), 1),
     ...[a, b].map(([x, z]) => cyl(0.045, 0.045, 0.36, role('post'), [x, 0.18, z], 5)),
-  ])));
+  ]);
+  return group(...lines.map((line) => run(line[0], line[1], rail(line))), gate(inAt, front, 'in'), gate(outAt, front, 'out'));
 };
 
 const plain = () => group(ring(), disc(), pot(), rails(), booth(teacups));

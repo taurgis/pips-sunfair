@@ -3,6 +3,7 @@
  * in pieces and can be dropped. Every picture of every model has a number that stays the same, loaded or not.
  */
 import { turnDir } from '../../shared/catalog/facing.js';
+import { LIT } from '../../shared/shape.js';
 import { createTexture } from './device.js';
 
 /** @typedef {import('../../contracts/picture.js').SetSheet} SetSheet */
@@ -168,8 +169,10 @@ export function createSheets(gl, jobs, source) {
   }
 
   /**
-   * What a model looks like turned `face` quarters, made on the device (prints.js): a number for its picture and one for
-   * its floor, empty until they are stamped. `cast` -2: its shadow is laid from its shape (turned-shadows.js).
+   * What a model looks like turned `face` quarters, made on the device (prints.js): a number for its picture, one for its
+   * floor and one for its string of lamps, empty until they are stamped. `cast` -2: its shadow is laid from its shape
+   * (turned-light.js). `all`: its lamps, where they are in the shape and where turned; `shines`: those that are seen from
+   * this side, once the picture was made. `part`: which part of the shape the picture is of (shared/shape.js), 0 all.
    * @param {string} name @param {number} face 1 to 3
    */
   function printed(name, face) {
@@ -177,16 +180,22 @@ export function createSheets(gl, jobs, source) {
     if (!base) return null;
     if (base.turned?.[face]) return base.turned[face];
     const id = owners.length;
-    const lamps = base.lamps.map(([dx, dy, up, radius]) => [...turnDir([dx, dy], face), up, radius]);
-    const info = { ...base, name, face, id, floor: base.floor ? id + 1 : 0, cast: base.cast >= 0 ? -2 : -1, lamps, turned: null };
+    const all = base.lamps.map(([dx, dy, up, radius]) => ({ inShape: [dx, up, dy], turned: [...turnDir([dx, dy], face), up, radius] }));
+    const cast = base.cast >= 0 ? -2 : -1;
+    const info = { ...base, name, face, id, floor: base.floor ? id + 1 : 0, cast, lamps: [], all, shines: null, part: 0, lit: null, turned: null };
     owners.push(info);
     if (info.floor) owners.push(info);
-    if (owners.length * 6 > 1024 * RECT_ROWS) throw new Error('too many pictures');
     // Turned, it may be as wide on either side of its foot as the baked one is altogether.
     const [left, right, up, down] = reaches[base.frames.get(base.first)];
     const reach = [left + right, left + right, up + down, Math.max(down, (left + right) / 2)];
     reaches[id] = reach;
     if (info.floor) reaches[info.floor] = reach;
+    if (base.frames.has('lit')) {
+      info.lit = { ...info, id: owners.length, floor: 0, cast: -1, part: LIT, lit: null };
+      owners.push(info.lit);
+      reaches[info.lit.id] = reach;
+    }
+    if (owners.length * 6 > 1024 * RECT_ROWS) throw new Error('too many pictures');
     (base.turned ??= [])[face] = info;
     return info;
   }

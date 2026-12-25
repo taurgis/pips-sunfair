@@ -1,7 +1,7 @@
 {
   "name": "halloween-rim",
   "set": "theme-halloween",
-  "source": "0d0068a640969a44",
+  "source": "5eea8af95b2e9e2d",
   "frames": {
     "e": [{"x":0,"y":0,"w":43,"h":24,"ax":22,"ay":13},{"x":43,"y":0,"w":22,"h":13,"ax":11,"ay":7},{"x":65,"y":0,"w":10,"h":5,"ax":5,"ay":3}]
   },
