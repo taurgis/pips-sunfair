@@ -45,6 +45,10 @@ The same for all four rides.
 - **Times,** at six times slower, from the tap until the flight starts: 10 to 13 s when nothing was followed (before: about 8 s, as each share now waits for a frame of the park), 3.4 to 6.3 s after following for 30 s.
 - **Steps of our own:** the longest takes in the park once more, up to 0.1 s; the others stay under 80 ms. **Frames** are still long: up to 0.5 s while preparing and 0.6 s for the first frame of the flight (the park's picture stands over it then), where the machine compiles shaders in software. How long that is on a real iPad is not known.
 
+## After the day's end
+
+A round that the child rides in the evening may end after tick 1200, the end of the day. From tick 1201 on, what "stays to the end of the day" counted as gone: the coaster, its rails and station, the stalls, the lamps and awnings. The car vanished from under Pip. What stays now never goes (`shared/clock.js`, `lasting`), measured in `tests/render/along/after-day.test.js`.
+
 ## Still to do
 
 The sizes are estimates for one Claude thread. Both touch files that the coaster ride shares (`along/index.js`, `scene.js`, `world.js`, `app/along.js`), so they would mend RA's two lines as well.
@@ -75,6 +79,8 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 Made, with the coordinator's leave where asked: finer shapes of the visitors (`art/models/animals/`, `near.js` new; V1, V2), of the train's riders and a shape for the lamp of a train stop (`art/models/train/`, TN2); `Along` in `contracts/picture.js` (affects TH3); `tools/ride-room.mjs` gives out `shareOf` (RA); the limit in `tests/tools/pack/pack.test.js` and the line in `docs/architecture.md`.
 
 Made for getting on, small changes each: `render/park/index.js` and `rides.js` draw one station half there, `render/pip/` walks him into a car, `render/gl/device.js` builds a program in two steps and `live-poses.js` keeps its codes, `app/game.js` one line, `contracts/picture.js` (in a commit of its own).
+
+Made for the day's end, one line each: `shared/clock.js`, `render/sky/sky.js` and `awnings.js`, `render/crowd/index.js`.
 
 Still needed:
 
