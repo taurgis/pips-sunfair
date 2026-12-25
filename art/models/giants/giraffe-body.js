@@ -33,11 +33,25 @@ export function giraffe() {
     radius: () => 0.14,
     color: solid('#5fc4ee'),
   });
+  // Its last piece lies on the ground: from a seat on a coaster one sees under it.
+  const runOut = tube({
+    path: [
+      [1.02, 0.33, 1.18],
+      [1.12, 0.11, 1.27],
+      [1.32, 0.07, 1.39],
+    ],
+    steps: 6,
+    ring: 8,
+    radius: () => 0.135,
+    color: solid('#5fc4ee'),
+  });
   const body = mesh([
     B([0, 0.95, -0.15], [0.46, 0.42, 0.68], c),
     ...both((s) => both((q) => cyl(0.1, 0.11, 0.75, c, [0.27 * s, 0.37, -0.15 + 0.42 * q], 10))),
     neck,
     slide,
+    runOut,
+    B([1.32, 0.07, 1.39], [0.14, 0.07, 0.14], '#5fc4ee'),
     ...[
       [0.4, 1.05, 0.1],
       [-0.4, 1.0, -0.2],

@@ -68,11 +68,14 @@ Not built:
 - No iPad or phone. The sound of the ride was not heard by ear.
 - The four sides were checked by turning the painter by hand, not with the turning button, which came later.
 - WebKit: there is none where this was built, and no browser test rides along.
-- Fireworks seen close from the car: their squares are kept small, but no show was filmed from a seat.
+- Fireworks from a seat were looked at in single frames of an evening ride, not as a whole show, and not heard.
 
 ## Changes in files of others
 
-Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings, its front roof post at the leaving end (out at the corner of the platform), and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`.
+Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings, its front roof post at the leaving end (out at the corner of the platform), and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`; the pieces of the walk and its rail meet (`render/track/geometry.js`); the sky skips its fireworks for a view without
+a screen, which is the ride's recorder (`render/sky/sky.js`, one line; the ride lays out its own in `along/fireworks.js`); the giant
+giraffe's slide runs out on the ground (`art/models/giants/giraffe-body.js`); Pip in the car has his tail against his flank and no
+crack at his neck (`art/models/pip.js`, PP).
 
 Still needed:
 

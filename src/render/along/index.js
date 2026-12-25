@@ -9,6 +9,7 @@ import { movingOf } from '../rides/form.js';
 import { LAYING } from '../track/index.js';
 import { between, flightSeconds, isoHalf, seatFov } from './camera.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
+import { createRideFireworks } from './fireworks.js';
 import { createGather } from './gather.js';
 import { createPipMoves, moment } from './pip.js';
 import { createScene } from './scene.js';
@@ -72,6 +73,7 @@ export function createAlong(painter) {
   const behind = [0, 0, 0, 0, 0, 0];
   const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
   const size = { width: 1, height: 1 };
+  const fireworks = createRideFireworks();
   let last = 0;
   let lastTick = 0;
 
@@ -190,7 +192,7 @@ export function createAlong(painter) {
     const view = between(e, camera, isoHalf(height, camera.zoom), eye, seatFov(width, height));
     scene.draw({
       recorder: world.recorder, gather, changed, view, light: world.recorder.frame.light ?? light, seconds: now,
-      size, soft, haze: e * e, strict: e > 0.6,
+      size, soft, haze: e * e, strict: e > 0.6, fire: fireworks(t, view, shownSize, size.height, calmNow, /** @type {any} */ (painter).feast),
     });
     if (phase === 'out' && e <= 0) {
       phase = 'gone';
@@ -214,7 +216,7 @@ export function createAlong(painter) {
       const changed = gather.take();
       scene.draw({
         recorder: world.recorder, gather, changed, view, light: /** @type {any} */ (world.recorder.frame.light), seconds: 0,
-        size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only,
+        size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only, fire: new Float32Array(8),
       });
     }
   }

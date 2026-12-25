@@ -155,9 +155,9 @@ function walk(brush, track, from, to, side, c, lamps) {
       lamps.push(bulb);
     }
   }
-  // the rail and the beams of this piece reach the first post of the next
+  // the rail and the beams of this piece go on to where those of the next begin
   if (rail.length && to < lift.to) {
-    const f = frameAt(track, to);
+    const f = frameAt(track, Math.min(lift.to, lift.from + Math.ceil((to - lift.from) / step) * step));
     rail.push(add([f.p[0], f.p[1] + 0.3, f.p[2]], f.flat, WALK_TO * side));
     [WALK_FROM, WALK_TO].forEach((w, i) => beams[i].push(add([f.p[0], f.p[1] - 0.035, f.p[2]], f.flat, w * side)));
   }

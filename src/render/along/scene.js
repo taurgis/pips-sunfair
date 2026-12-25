@@ -9,6 +9,7 @@ import { createColourRows } from '../gl/rows.js';
 import { BLOCK } from '../gl/shapes.js';
 import { N, TILES } from '../../shared/iso.js';
 import { createBatch, rowsOf } from './batch.js';
+import { createBuffers } from './buffers.js';
 import { AHEAD, K, matrixOf } from './camera.js';
 import { roundRods } from './rods.js';
 import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
@@ -47,35 +48,7 @@ export function createScene(gl, shapes) {
   const empty = gl.createVertexArray();
   const stats = { calls: 0, triangles: 0, bytes: 0 };
 
-  /** A buffer with its attributes, each `[location, size, offset]` in floats. */
-  function buffer(stride, attributes, divisor) {
-    const made = { buffer: gl.createBuffer(), array: gl.createVertexArray(), room: 0 };
-    gl.bindVertexArray(made.array);
-    gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
-    for (const [location, size, offset] of attributes) {
-      gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
-      gl.vertexAttribDivisor(location, divisor);
-    }
-    gl.bindVertexArray(null);
-    return made;
-  }
-
-  function fill(into, data, length) {
-    // With a length of 0 WebGL would take all that the array holds.
-    if (!length) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, into.buffer);
-    if (length > into.room) {
-      into.room = length * 2;
-      gl.bufferData(gl.ARRAY_BUFFER, into.room * 4, gl.DYNAMIC_DRAW);
-    }
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, length);
-  }
-
-  const free = (made) => {
-    gl.deleteBuffer(made.buffer);
-    gl.deleteVertexArray(made.array);
-  };
+  const { buffer, fill, free } = createBuffers(gl);
 
   const block = [[0, 4, 0]];
   const instances = buffer(4, block, 1);
@@ -151,10 +124,12 @@ export function createScene(gl, shapes) {
      * @param {{ width: number, height: number }} now.size of the picture that is drawn
      * @param {number} now.soft how sharp it is enlarged @param {number} now.haze 0 to 1
      * @param {boolean} now.strict whether it keeps to its triangles
+     * @param {Float32Array} now.fire the fireworks of this frame (fireworks.js)
      * @param {string} [now.only] draws nothing that can be seen, and with this program alone: so that the driver readies
      *   one program a frame before the ride, and not all of them in its first picture
      */
-    draw({ recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict, only }) {
+    draw(now) {
+      const { recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict, only } = now;
       let quiet = false;
       const { width, height } = size;
       const aspect = width / height;
@@ -217,6 +192,24 @@ export function createScene(gl, shapes) {
         paint(gl.TRIANGLES, BLOCK * 3, count);
         gl.disable(gl.CULL_FACE);
         stats.calls++;
+      };
+      /** The sparks' buffer, laid over what is there by its alpha. */
+      const blended = (drawing) => {
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+        gl.bindVertexArray(sparks.array);
+        drawing();
+        gl.disable(gl.BLEND);
+        stats.calls++;
+      };
+      /** The fireworks hang in the sky, so they are drawn after it. */
+      const hang = (fire) => {
+        if (!fire.length) return;
+        fill(sparks, fire, fire.length);
+        const u = use('fire');
+        binder.bindTo(u.uDeep, 1, t.world.deep);
+        gl.uniform2f(u.uSize, width, height);
+        blended(() => paint(gl.TRIANGLE_STRIP, 4, fire.length / SPARK));
       };
       const tracks = (flat) => {
         if (!lines.size) return;
@@ -293,14 +286,9 @@ export function createScene(gl, shapes) {
         u = use('sparks');
         gl.uniform2f(u.uSize, width, height);
         gl.uniform1f(u.uPixel, height / 2 / (view.half * K));
-        gl.enable(gl.BLEND);
-        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
         gl.depthMask(false);
-        gl.bindVertexArray(sparks.array);
-        paint(gl.TRIANGLE_STRIP, 4, spark.length / SPARK);
+        blended(() => paint(gl.TRIANGLE_STRIP, 4, spark.length / SPARK));
         gl.depthMask(true);
-        gl.disable(gl.BLEND);
-        stats.calls++;
       }
 
       gl.disable(gl.DEPTH_TEST);   // The lamps' pools come after the world: what stands before their ground takes none of their light.
@@ -339,6 +327,7 @@ export function createScene(gl, shapes) {
       gl.uniform4f(u.uLens, view.half * aspect, view.half, 0, 0);
       gl.uniform1f(u.uHaze, haze);
       full();
+      hang(now.fire);
 
       if (lamps) {
         const [first, second] = t.halo;

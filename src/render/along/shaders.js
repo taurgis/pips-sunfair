@@ -113,17 +113,19 @@ void main(){
   // tiles that one step of the raw depth is here
   float depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z), w = 1.0 + uDepth.z * depth;
   float per = w * w / (uDepth.x - uDepth.z * uDepth.y);
-  int near_ = -1; float most = 0.18 + 0.012 * max(0.0, w);
+  // A step about as high as the ink asks for would come out as dots along its length: there the line fades in.
+  int near_ = -1; float full = 0.18 + 0.012 * max(0.0, w), most = 0.8 * full;
   // A curved face seen almost along itself bends by little more than it slopes: ink there came out as dots.
   for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per;
     if (d[i] < z && bend > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per) { most = bend; near_ = i; } }
-  if (near_ >= 0) {
+  float ink = near_ < 0 ? 0.0 : z >= 0.99999 ? step(full, most) : smoothstep(0.8 * full, 1.2 * full, most);
+  if (ink > 0.0) {
     vec3 other = texelFetch(uColour, clamp(q + side[near_], ivec2(0), top), 0).rgb;
     vec3 line = mix(other * 0.42, vec3(0.09, 0.2, 0.25), 0.45);
     // what is white and bluish, such as a cloud, has a soft edge
     if (other.r > 0.72 && other.b > other.r + 0.008) line = mix(other, line, 0.3);
-    c = vec4(line, 0.0); z = d[near_];
-    depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z); w = 1.0 + uDepth.z * depth;
+    c = vec4(mix(c.rgb, line, ink), ink > 0.5 ? 0.0 : c.a);
+    if (ink > 0.5) { z = d[near_]; depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z); w = 1.0 + uDepth.z * depth; }
   }
   if (z >= 0.99999) {
     vec2 s = gl_FragCoord.xy / vec2(textureSize(uDeep, 0)) * 2.0 - 1.0;
@@ -217,6 +219,18 @@ function cut(fragment) {
   if (close_ > 1.0 || (close_ > 0.75 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;`);
 }
 
+/**
+ * A spark of the fireworks (fireworks.js): a round dot of `aPos.w` pixels, a soft light where that is negative. They
+ * are drawn after the sky, and only where nothing of the park stands.
+ */
+const FIRE = `uniform mat4 uMatrix; uniform vec2 uSize; ${CORNER}
+layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC; out vec2 vP; flat out float vSoft;
+void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 1.0;
+  vec4 at = uMatrix * vec4(aPos.xyz, 1.0); at.xy += vP * abs(aPos.w) / uSize * at.w; gl_Position = at; }`;
+const fireColour = `uniform sampler2D uDeep; in vec4 vC; in vec2 vP; flat in float vSoft; out vec4 o;
+void main(){ if (texelFetch(uDeep, ivec2(gl_FragCoord.xy), 0).r < 0.99999) discard;
+  float d = 1.0 - length(vP); if (d < -0.05) discard; o = vC; if (vSoft > 0.0) o.a *= max(0.0, d); }`;
+
 export const ALONG_PROGRAMS = {
   shape: [SHAPE, cut(shapeColour)],
   cast: [CAST, white],
@@ -226,6 +240,7 @@ export const ALONG_PROGRAMS = {
   lines: [LINES, cut(EFFECT_PROGRAMS.lines[1])],
   glow: [GLOW, behind(EFFECT_PROGRAMS.glow[1])],
   sparks: [SPARKS, cut(EFFECT_PROGRAMS.sparks[1])],
+  fire: [FIRE, fireColour],
   keep: EFFECT_PROGRAMS.keep,
   soft: EFFECT_PROGRAMS.soft,
   show: EFFECT_PROGRAMS.show,

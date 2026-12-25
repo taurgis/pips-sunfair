@@ -100,7 +100,7 @@ function posed(sheet, turn, { face = {}, carries = false, far = FORWARD } = {}) 
   return group(fox.group);
 }
 
-/** Which bone moves which part of Pip in the car. His tail lies under him there, so it is left out. */
+/** Which bone moves which part of Pip in the car. His tail lies under him there, curled against his flank: it is of his body. */
 const PARTS = {
   head: 1, gaze: 1, earL: 2, earR: 3, upperL: 4, foreL: 4, handL: 4, pawL: 4, upperR: 5, foreR: 5, handR: 5, pawR: 5, mouth: 6, lids: 7,
 };
@@ -235,14 +235,13 @@ function friend() {
   for (let i = 0; i < geometry.index.count; i += 3) {
     const three = [0, 1, 2].map((k) => geometry.index.getX(i + k));
     const names = three.map(boneOf);
-    if (names.some((name) => name.startsWith('tail'))) continue;
     const part = Math.max(...names.map((name) => PARTS[name] ?? 0));
     // What of his neck is inside his head turns with it: else it comes through his cheek when he looks far round.
     const turns = part === 0 && three.every((j) => places[j * 3 + 1] > high && !scarf(j));
     corners[turns ? 1 : part].push(...three);
     if (turns) neck.push(...three);
     // His shoulders are on his body too, just under those of his legs: where a leg turns away, one sees fur there.
-    if ((part === 4 || part === 5) && !names.some((name) => /^(fore|hand|paw)/.test(name))) under.push(...three);
+    if ((part === 4 || part === 5) && !names.every((name) => /^(fore|hand|paw)/.test(name))) under.push(...three);
   }
   const at = (name) => new THREE.Vector3().setFromMatrixPosition(bones.find((bone) => bone.name === name).matrixWorld);
   const collar = collarOf(places, color, boneOf, scarf, at('head').sub(at('neck')).normalize());
@@ -259,9 +258,10 @@ function friend() {
       for (let i = 0; i < keep.length; i += 3) made3.push(...cut(keep.slice(i, i + 3).map((j) => corner(j))).flat());
       if (part === 0) {
         for (let i = 0; i < under.length; i += 3) made3.push(...cut(under.slice(i, i + 3).map((j) => corner(j, UNDER))).flat());
-        for (let i = 0; i < neck.length; i += 3) {
-          made3.push(...cut(neck.slice(i, i + 3).map((j) => corner(j))).flat().map((one) => ({ ...one, position: collar.narrow(one.position) })));
-        }
+        // Where the neck meets the rest of him it is not drawn in: there a crack would show.
+        const seam = new Set(keep);
+        const drawn = (j) => (seam.has(j) ? corner(j) : { ...corner(j), position: collar.narrow(corner(j).position) });
+        for (let i = 0; i < neck.length; i += 3) made3.push(...cut(neck.slice(i, i + 3).map(drawn)).flat());
         made3.push(...collar.dome());
       }
       for (const [name, field] of [['position', 'position'], ['normal', 'normal'], ['color', 'colour']]) {
