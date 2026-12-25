@@ -34,7 +34,10 @@ export function createHome(parent, callbacks) {
   /** The sun and the room for the island, as they lie on the page now. */
   let places = null;
   let listening = false;
-  let waiting = 0;
+  /** The frame and then the timer that a painting waits for. Each kind is numbered by itself: a number goes back only
+   * to the kind it came from, or it calls off somebody else's frame (the loading of a park, for one). */
+  let frame = 0;
+  let timer = 0;
 
   function soundButton() {
     const button = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
@@ -150,16 +153,22 @@ export function createHome(parent, callbacks) {
   }
 
   function stopWaiting() {
-    window.clearTimeout?.(waiting);
-    window.cancelAnimationFrame?.(waiting);
+    if (frame) window.cancelAnimationFrame?.(frame);
+    if (timer) window.clearTimeout?.(timer);
+    frame = 0;
+    timer = 0;
   }
 
   /** Paint once the screen has been shown: the buttons come first, and the page is laid out by then. */
   function paintSoon() {
     if (!window.requestAnimationFrame) return;
     stopWaiting();
-    waiting = window.requestAnimationFrame(() => {
-      waiting = window.setTimeout(paint, 0);
+    frame = window.requestAnimationFrame(() => {
+      frame = 0;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        paint();
+      }, 0);
     });
   }
 
