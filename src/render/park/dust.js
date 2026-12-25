@@ -2,8 +2,9 @@
  * @file A cloud of dust where something was put down, moved or taken away, so that it never just flashes into being;
  * and the dots of a line that a finger draws.
  */
+import { lotOf } from '../../core/park/stays.js';
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
-import { HEIGHT_PX, xyOf } from '../../shared/iso.js';
+import { HEIGHT_PX } from '../../shared/iso.js';
 
 /** Numbers of one speck in `painter.frame`'s sparks. */
 const SPECK = 8;
@@ -27,19 +28,12 @@ const RUN = 50;
 /** Where each ride and thing stands now: id → x, y, width, depth. */
 function lotsOf(park) {
   const lots = new Map();
-  for (const ride of park.state.rides) {
-    const spec = RIDES[ride.kind];
-    if (spec) lots.set(ride.id, { x: ride.x, y: ride.y, w: spec.w, h: spec.h, until: ride.until });
-  }
-  for (const thing of park.state.things) {
-    if (!THINGS[thing.kind]) continue;
-    const [x, y] = xyOf(thing.tile);
-    lots.set(thing.id, { x, y, w: 1, h: thing.front === undefined ? 1 : 2, until: thing.until });
-  }
+  for (const ride of park.state.rides) if (RIDES[ride.kind]) lots.set(ride.id, { ...lotOf(ride), until: ride.until });
+  for (const thing of park.state.things) if (THINGS[thing.kind]) lots.set(thing.id, { ...lotOf(thing), until: thing.until });
   return lots;
 }
 
-const same = (a, b) => a.x === b.x && a.y === b.y && a.until === b.until;
+const same = (a, b) => a.x === b.x && a.y === b.y && a.face === b.face && a.until === b.until;
 
 export function createDust() {
   let lots = new Map();

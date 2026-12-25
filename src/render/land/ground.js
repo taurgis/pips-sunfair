@@ -2,7 +2,7 @@
  * @file The bytes of the ground for `painter.map` at one moment: the land, paths, yards, how worn they are, where a puddle
  * can grow, and for each tile the row that its colours come from (`GroundByte` in contracts/picture.js).
  */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, unturnPoint } from '../../shared/catalog/index.js';
 import { rideTiles } from '../../core/park/stays.js';
 import { PIP_HOME } from '../../core/world/index.js';
 import { rnd } from '../../core/world/noise.js';
@@ -47,8 +47,13 @@ export function yardsAt(state, t, out = new Uint8Array(TILES)) {
   for (const ride of state.rides) {
     const spec = RIDES[ride.kind];
     if (!spec || !there(ride, t)) continue;
-    const from = ride.y + Math.min(spec.h - 1, Math.floor(spec.front + 0.1));
-    for (const tile of rideTiles(ride).lot) if (tile >= 0 && Math.floor(tile / N) >= from) out[tile] = 1;
+    // The yard lies ahead of the ride, on the side that it looks to.
+    const from = Math.min(spec.h - 1, Math.floor(spec.front + 0.1));
+    for (const tile of rideTiles(ride).lot) {
+      if (tile < 0) continue;
+      const [x, y] = xyOf(tile);
+      if (unturnPoint([x + 0.5 - ride.x, y + 0.5 - ride.y], spec.w, spec.h, ride.face)[1] >= from) out[tile] = 1;
+    }
   }
   for (const thing of state.things) if (THINGS[thing.kind] && thing.front !== undefined && there(thing, t)) out[thing.front] = 1;
   return out;

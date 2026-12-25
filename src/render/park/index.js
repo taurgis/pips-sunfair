@@ -2,7 +2,7 @@
  * @file The park on the screen (`ParkView` in contracts/picture.js): loads the pictures, and on every frame puts the
  * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
-import { RIDES, THINGS } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, turnPoint, turnSize } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
 import { createCrowd } from '../crowd/index.js';
@@ -120,6 +120,8 @@ export function createParkView(painter, { sound } = {}) {
         model: thing.kind,
         frame: thing.kind === 'bench' ? benchFrame(thing) : VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
         x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0, from, to,
+        // Only a stall looks another way.
+        face: spec.friend ? thing.face ?? 0 : 0,
       };
       items.push(item);
       if (spec.serves || spec.helps?.some((need) => need === 'hot' || need === 'wet')) canopies.push(item);
@@ -181,17 +183,20 @@ export function createParkView(painter, { sound } = {}) {
     if (changed) blocks.touch(0xffff);
     if (!ghost || !('kind' in ghost)) return /** @type {any} */ (land).aside?.(front);
     const ride = RIDES[ghost.kind];
-    const deep = THINGS[ghost.kind]?.serves ? 2 : 1;
-    return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w: ride?.w ?? 1, h: ride?.h ?? deep });
+    const [w, h] = turnSize(ride?.w ?? 1, ride?.h ?? (THINGS[ghost.kind]?.serves ? 2 : 1), ghost.face);
+    return /** @type {any} */ (land).aside?.({ x: ghost.x, y: ghost.y, w, h });
   }
 
   function drawGhost() {
     if (!ghost || !('kind' in ghost)) return;
     // Where it fits it is there for sure: whole, picked out and without a shadow. Where not, half away.
     const how = ghost.fits ? PICKED | NO_SHADOW : GHOST;
-    if (rides.hold(ghost.kind, ghost.x, ghost.y, how, calmNow)) return;
-    const id = painter.id(ghost.kind, 'e');
-    if (id) painter.put(id, ghost.x + 0.5, 0, ghost.y + 0.5, 0.5, how, 0);
+    const face = ghost.face ?? 0;
+    if (rides.hold(ghost.kind, ghost.x, ghost.y, how, calmNow, face)) return;
+    const id = painter.id(ghost.kind, 'e', face);
+    // Its first tile is that of the lot; the stall itself stands on another one when it looks north or west.
+    const [dx, dy] = turnPoint([0.5, 0.5], 1, THINGS[ghost.kind]?.friend ? 2 : 1, face);
+    if (id) painter.put(id, ghost.x + dx, 0, ghost.y + dy, 0.5, how, 0);
   }
 
   let together = new Float32Array(0);

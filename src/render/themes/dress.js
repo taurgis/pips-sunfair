@@ -4,6 +4,8 @@
  * a new ride is dressed without a line of its own.
  */
 
+import { turnDir } from '../../shared/catalog/index.js';
+
 /** The pieces that grow, and so wear the row of what grows. */
 export const GROWN = new Set(['foot0']);
 
@@ -24,6 +26,17 @@ const POST_TOP = 1.42;
 export const newDressing = () => ({ pieces: [], glows: [] });
 
 const hashOf = (x, y) => ((Math.round(x * 8) * 73) ^ (Math.round(y * 8) * 151)) >>> 0;
+
+/**
+ * Where a theme hangs its things on what looks another way: the facts are those of the picture that looks south.
+ * @param {import('../../contracts/picture.js').BakedModel|null} facts @param {number} face
+ */
+export function turnedHang(facts, face) {
+  if (!face || !facts?.hang) return facts;
+  const at = (point) => [...turnDir([point[0], point[1]], face), ...point.slice(2)];
+  const hang = Object.entries(facts.hang).map(([name, list]) => [name, list.map((item) => (Array.isArray(item[0]) ? item.map(at) : at(item)))]);
+  return { ...facts, hang: /** @type {any} */ (Object.fromEntries(hang)) };
+}
 
 /** A ring is pushed out a little, so that its string does not hide in the edge of the roof. */
 function outward(row) {

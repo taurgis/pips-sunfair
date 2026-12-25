@@ -14,7 +14,7 @@ export const blockOf = (x, y) => Math.max(0, Math.min(ACROSS - 1, (y / SIDE) | 0
 
 /**
  * @typedef {{ model: string, x: number, y: number, height: number, how: number, paint: number, from: number, to: number,
- *   frame?: string }} Item
+ *   frame?: string, face?: import('../../contracts.js').Face }} Item
  */
 
 /** @param {import('../../contracts.js').Painter} painter */
@@ -78,7 +78,7 @@ export function createBlocks(painter) {
         for (const item of items) {
           if (t < item.from || t >= item.to) continue;
           // A kind without another version keeps the one it has.
-          const id = painter.id(item.model, item.frame ?? 'e') || painter.id(item.model, 'e');
+          const id = painter.id(item.model, item.frame ?? 'e', item.face) || painter.id(item.model, 'e', item.face);
           if (!id) continue;
           const i = count++ * ITEM;
           data[i] = id;

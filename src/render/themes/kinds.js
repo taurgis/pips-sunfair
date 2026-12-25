@@ -2,7 +2,7 @@
  * @file What each model is, for a theme: how it is dressed, and whether it grows. All of it from the catalog, so that a
  * new ride, stall or tree is dressed without a line here. A model that is not in the catalog is a part of a ride.
  */
-import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
+import { RIDES, THINGS, WILD, specOf } from '../../shared/catalog/index.js';
 
 /** Animals and what they carry keep their own colours; colours of balloons say what somebody wants. */
 const OWN = new Set(['rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck', 'pip', 'balloons', 'carried', 'booth-friend', 'stall-light',
@@ -50,17 +50,20 @@ export function grows(model, snow) {
 export function createKinds() {
   const models = /** @type {string[]} */ ([]);
   const frames = /** @type {string[]} */ ([]);
+  const faces = /** @type {number[]} */ ([]);
   return {
-    /** @param {number} id @param {string} model @param {string} [frame] */
-    note(id, model, frame) {
+    /** @param {number} id @param {string} model @param {string} [frame] @param {number} [face] of a picture that is turned */
+    note(id, model, frame, face) {
       models[id] = model;
       frames[id] = frame ?? '';
+      faces[id] = face ?? 0;
     },
     modelOf: (id) => models[id] ?? '',
     frameOf: (id) => frames[id] ?? '',
+    faceOf: (id) => faces[id] ?? 0,
     kindOf,
     grows,
-    /** @param {string} model */
-    lot: (model) => RIDES[model],
+    /** The lot of a ride as it lies. @param {string} model @param {number} face */
+    lot: (model, face) => specOf({ kind: model, face }),
   };
 }

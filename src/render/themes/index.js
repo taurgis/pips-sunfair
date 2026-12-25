@@ -7,6 +7,7 @@
  */
 import { paletteRow } from '../../shared/palette.js';
 import { PIECES, ROW, ROWS_A_THEME, THEME_ROW, THEMES } from '../../shared/themes/index.js';
+import { frameOfFace, turnsByShape } from '../gl/turned.js';
 import * as dress from './dress.js';
 import { createKinds } from './kinds.js';
 import { createWorn } from './worn.js';
@@ -99,8 +100,8 @@ export function createThemes(painter) {
 
   /* -------------------------------------------------------------- what stands */
 
-  function dressItem(into, kind, model, x, y, garland) {
-    const facts = painter.facts?.(model) ?? null;
+  function dressItem(into, kind, model, x, y, garland, face) {
+    const facts = dress.turnedHang(painter.facts?.(model) ?? null, face);
     if (kind === 'roofed') dress.roofed(into, facts, x, y, garland);
     else if (kind === 'edged') dress.edged(into, facts, x, y, garland);
     else if (kind === 'tree') dress.tree(into, facts, x, y, garland);
@@ -139,13 +140,15 @@ export function createThemes(painter) {
       if (swapped) items[i] = pieceId(t, 'wonder');
       // The great piece in the middle always wears the first row of what is built, so that it looks the same everywhere.
       if (items[i + 6] < 16 && kind !== 'lamp') items[i + 6] = swapped ? baseOf(t) + ROW.built : rowFor(t, grown(t, model), x, y);
-      dressItem(dressing(t), kind, model, x, y, THEMES[NAMES[t - 1]].string);
+      dressItem(dressing(t), kind, model, x, y, THEMES[NAMES[t - 1]].string, kinds.faceOf(given.items[i]));
     }
     for (const [id, x, y] of rides.values()) {
       const t = themeAt(x, y);
       if (!t || blockOf(x, y) !== block) continue;
       const model = kinds.modelOf(id);
-      dress.ride(dressing(t), painter.facts?.(model) ?? null, { x, y, lot: kinds.lot(model), garland: THEMES[NAMES[t - 1]].string });
+      const face = kinds.faceOf(id);
+      const facts = dress.turnedHang(painter.facts?.(model) ?? null, face);
+      dress.ride(dressing(t), facts, { x, y, lot: kinds.lot(model, face), garland: THEMES[NAMES[t - 1]].string });
     }
     let count = given.count;
     for (const { pieces } of byTheme.values()) count += pieces.length;
@@ -227,9 +230,11 @@ export function createThemes(painter) {
 
   const wrapped = /** @type {import('../../contracts.js').Painter} */ (Object.create(painter));
   Object.assign(wrapped, {
-    id(model, frame) {
-      const id = painter.id(model, frame);
-      if (id) kinds.note(id, model, frame);
+    id(model, frame, face) {
+      const id = painter.id(model, frame, face);
+      // Built things are printed turned; who has pictures for every way takes another frame, which is the one a hat needs.
+      const printed = face && turnsByShape(model);
+      if (id) kinds.note(id, model, face && !printed ? frameOfFace(model, frame, face) : frame, printed ? face : 0);
       return id;
     },
     still(block, items, count) {

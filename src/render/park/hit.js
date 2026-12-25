@@ -1,7 +1,7 @@
 /**
  * @file What a finger hits: a body first, with room round it, then a ride or a thing, then the ground.
  */
-import { RIDES } from '../../shared/catalog/index.js';
+import { specOf } from '../../shared/catalog/index.js';
 import { N, inIsland, tileOf } from '../../shared/iso.js';
 
 /** A finger is this wide, in pixels, on each side. */
@@ -41,7 +41,7 @@ export function createHit(painter, seen, trains) {
     const train = trains?.hit(x, y) ?? null;
     if (train !== null) return { kind: 'train', n: train, x, y };
     for (const ride of park?.state.rides ?? []) {
-      const spec = RIDES[ride.kind];
+      const spec = specOf(ride);
       if (!spec) continue;
       // Its lot on the ground, or what rises from it.
       const [cx, cy] = painter.toScreen(ride.x + spec.cx, ride.y + spec.cy, (spec.tall ?? 1) / 2);

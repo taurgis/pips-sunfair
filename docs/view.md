@@ -57,6 +57,8 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 **Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-shadows.js` lays its shadow. While a picture is being made, the shape is drawn live. What moves on a stall is in its shape for who rides along; the bake marks it (`LEFT_OUT` in `shared/shape.js`) and a picture leaves it out.
 
+The park and the crowd pass the face on (TU): a turned ride or stall is drawn with its moving parts, riders, friend and theme on the side it looks to.
+
 Not yet: the small frames over a stall (they are not drawn on a turned one), and **thin details of rides**: a shape has about a tenth of the triangles of the picture's model, so on a turned side the fence of a ride is thinner and has gaps, and small colour on it is gone. Stalls look the same as baked.
 
 ## 6. For who takes the prototype over

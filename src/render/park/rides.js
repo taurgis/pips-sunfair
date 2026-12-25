@@ -3,7 +3,7 @@
  * themselves, and where each rider is, from the door to the seat and back. All from the plan and the exact time.
  */
 import { lasting } from '../../shared/clock.js';
-import { RIDES } from '../../shared/catalog/index.js';
+import { RIDES, specOf, turnDir } from '../../shared/catalog/index.js';
 import { endOf, startOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
 import { createFeet } from './feet.js';
@@ -93,11 +93,11 @@ export function createRideDrawing(painter, models) {
     stands.clear();
     for (const ride of park?.state.rides ?? []) {
       const rounds = plan?.rounds(ride.id) ?? [];
-      const spec = RIDES[ride.kind];
+      const spec = specOf(ride);
       if (!spec) continue;
       const there = plan?.stands && plan.input.rides.some((other) => other.id === ride.id) ? plan.stands(ride.id) : null;
       stands.set(ride.id, {
-        ride, spec, rounds,
+        ride, spec, rounds, face: ride.face ?? 0,
         riders: rounds.map((round) => round.seats.reduce((n, visitor) => n + (visitor >= 0 ? 1 : 0), 0)),
         // What stands till the end of the day is still there at its last tick, under the evening card.
         from: there?.[0] ?? ride.opens, to: lasting(there?.[1] ?? ride.until),
@@ -122,28 +122,34 @@ export function createRideDrawing(painter, models) {
   /** The next free part in a list of a ride; the lists and their parts are used again in every frame. */
   const next = (stand, far) => (far ? (stand.far[stand.farCount++] ??= part0()) : (stand.list[stand.count++] ??= part0()));
 
+  /** Where a part that the show has at (x, y) from the middle lies when the ride looks another way: the show looks south. */
+  const turned = (x, y, face) => (face ? turnDir([x, y], face) : null);
+
   /**
    * The parts of a ride: pictures at once, what is live into the ride's list. The list of the show is used again
    * by the next ride of this kind, so it is copied, and `on` and `joins` follow their parts to the new places.
    */
   function gather(stand, all) {
-    const { map, x, y, how, paint, middle } = stand;
+    const { map, x, y, how, paint, middle, face } = stand;
     let live = 0;
     let away = 0;
     for (let i = 0; i < all.length; i++) map[i] = !all[i].live ? undefined : all[i].away ? away++ : live++;
     for (let i = 0; i < all.length; i++) {
       const part = all[i];
+      const round = turned(part.x, part.y, face);
+      const dx = round ? round[0] : part.x;
+      const dy = round ? round[1] : part.y;
       if (!part.live) {
-        painter.put(painter.id(part.model, part.frame), x + part.x, part.height, y + part.y, 0, how, part.paint ?? paint);
+        painter.put(painter.id(part.model, part.frame, face), x + dx, part.height, y + dy, 0, how, part.paint ?? paint);
         continue;
       }
       const copy = next(stand, part.away);
       copy.model = part.model;
       copy.frame = part.frame;
-      copy.x = part.away ? part.x - middle[0] : part.x;
-      copy.y = part.away ? part.y - middle[1] : part.y;
+      copy.x = part.away ? dx - middle[0] : dx;
+      copy.y = part.away ? dy - middle[1] : dy;
       copy.height = part.height;
-      copy.turn = part.turn;
+      copy.turn = part.turn + face / 4;
       copy.pitch = part.pitch ?? 0;
       copy.roll = part.roll ?? 0;
       copy.paint = part.paint;
@@ -174,22 +180,23 @@ export function createRideDrawing(painter, models) {
   }
 
   /** The ride that is about to be put down, gathered like one that stands there. */
-  const held = { x: 0, y: 0, how: 0, paint: 0, list: [], count: 0, map: [], far: [], farCount: 0, middle: [0, 0] };
+  const held = { x: 0, y: 0, how: 0, paint: 0, face: 0, list: [], count: 0, map: [], far: [], farCount: 0, middle: [0, 0] };
 
   return {
     show,
     /**
      * Puts a ride that is about to be put down, whole and at rest: what turns is not in its still picture.
      * @param {string} kind @param {number} x @param {number} y its first tile
+     * @param {import('../../contracts.js').Face} [face] the way it will look
      * @returns {boolean} false for a kind that is no ride
      */
-    hold(kind, x, y, how, calm) {
-      const spec = RIDES[kind];
+    hold(kind, x, y, how, calm, face = 0) {
+      const spec = specOf({ kind, face });
       const look = spec && showOf(kind);
       if (!look) return false;
-      Object.assign(held, { x: x + spec.cx, y: y + spec.cy, how, count: 0, farCount: 0 });
+      Object.assign(held, { x: x + spec.cx, y: y + spec.cy, how, face, count: 0, farCount: 0 });
       const frame = look.frame(-1, -1, calm, 0);
-      if (frame) painter.put(painter.id(kind, frame), held.x, 0, held.y, 0.5, how, 0);
+      if (frame) painter.put(painter.id(kind, frame, face), held.x, 0, held.y, 0.5, how, 0);
       if (look.parts) gather(held, look.parts(-1, -1, calm, 0));
       if (held.count) painter.live?.(held.x, held.y, how, 0, held.list, held.count);
       return true;
@@ -227,7 +234,7 @@ export function createRideDrawing(painter, models) {
           if (round >= 0) k = round;
         }
         const frame = look.frame(k, i, calm, t);
-        if (frame) painter.put(painter.id(ride.kind, frame), stand.x, 0, stand.y, 0, stand.how, stand.paint);
+        if (frame) painter.put(painter.id(ride.kind, frame, stand.face), stand.x, 0, stand.y, 0, stand.how, stand.paint);
         look.middle?.(k, stand.middle);
         stand.unseen = Boolean(look.parts && inView && !inView.ride(stand.x, stand.y)
           // A train out on its track can be on the screen while its station is not.
@@ -295,10 +302,18 @@ export function createRideDrawing(painter, models) {
       at[7] = seat[5] ?? 0;
       at[8] = seat[6] ?? 0;
       at[11] = seat[7] ?? 0;
+      // The show has its riders in the ride that looks south. What walks is measured there, and then turned with it.
+      const sx = at[0];
+      const sy = at[1];
+      const way = turned(sx, sy, stand.face);
+      if (way) {
+        [at[0], at[1]] = way;
+        at[3] += stand.face / 4;
+      }
       at[6] = who && painter.live && SHOWS[stand.ride.kind] && !seat[4] ? 1 : 0;
       // Only now: these ask the show again, which writes over `seat`.
       at[9] = at[4] ? stand.feet.far(look, where.seat, round, t, where.round, calm) : 0;
-      at[10] = at[4] && stand.feet.moves(look, where.seat, round, t, where.round, calm, at[0], at[1], at[2]) ? 1 : 0;
+      at[10] = at[4] && stand.feet.moves(look, where.seat, round, t, where.round, calm, sx, sy, at[2]) ? 1 : 0;
       if (at[6]) seated(stand, look, where.seat, who);
       return at;
     },

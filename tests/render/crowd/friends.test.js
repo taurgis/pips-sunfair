@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { benchFrame, binFrame, createStallShow, HANDED, shelterDrips, stepOf } from '../../../src/render/crowd/friends.js';
 import { planDay } from '../../../src/core/day/index.js';
-import { N } from '../../../src/shared/iso.js';
+import { createPark, newState } from '../../../src/core/park/index.js';
+import { AHEAD, turnDir } from '../../../src/shared/catalog/index.js';
+import { N, xyOf } from '../../../src/shared/iso.js';
 import { makePark } from '../../../tools/clip/parks.mjs';
 
 /** The names of the pictures of every baked model. */
@@ -20,10 +22,12 @@ for (const set of readdirSync(baked)) {
 function recorder() {
   const put = [];
   const live = [];
+  const ids = [];
   return {
-    put, live,
+    put, live, ids,
     painter: /** @type {any} */ ({
-      id(model, frame) {
+      id(model, frame, face = 0) {
+        ids.push([model, face]);
         assert.ok(frames.get(model)?.has(frame), `no picture ${model} ${frame}`);
         return `${model} ${frame}`;
       },
@@ -110,4 +114,40 @@ test('the small things have the pictures that are asked for', () => {
   for (let s = 0; s < 40; s += 0.1) assert.ok(frames.get('bin').has(binFrame(s, false, 7)));
   assert.equal(binFrame(3, true), 'e');
   for (let s = 0; s < 2; s += 0.1) assert.ok(frames.get('shelter').has(shelterDrips(s, false)));
+});
+
+test('a stall that looks another way opens, and its friend and what they hand over stand on that side', () => {
+  for (const face of /** @type {const} */ ([1, 2, 3])) {
+    const state = newState();
+    state.day = 3;
+    state.cart = 5;
+    const park = createPark(state);
+    assert.ok(park.ask({ do: 'ride', kind: 'carousel', x: 40, y: 44 }, 0).ok);
+    assert.ok(park.ask({ do: 'thing', kind: 'icecream', x: 34, y: 46, face }, 0).ok, `no room for ${face}`);
+    const stall = park.state.things.find((thing) => thing.kind === 'icecream');
+    const [x, y] = xyOf(stall.tile).map((n) => n + 0.5);
+    const day = planDay(park.dayInput()).result();
+    const show = createStallShow(day);
+    let opened = 0;
+    let handed = 0;
+    for (let t = 100; t < 1000; t += 0.5) {
+      const { painter, put, ids } = recorder();
+      show.draw(painter, t, { seconds: t });
+      if (!put.some(({ id }) => id === 'icecream lit')) continue;
+      opened++;
+      assert.ok(ids.some(([model, way]) => model === 'icecream' && way === face), 'the stall is asked for as it looks');
+      // The stall's own friend comes first among those that are drawn: the others have no stall.
+      const friend = put.find(({ id }) => id.startsWith('friend-'));
+      const [ax, ay] = AHEAD[face];
+      /* Behind the counter: a little ahead of the middle of the stall, the way it looks. */
+      const along = (friend.x - x) * ax + (friend.y - y) * ay;
+      assert.ok(along > 0.1 && along < 0.3, `face ${face}: the friend stands ${along.toFixed(2)} ahead`);
+      for (const item of put.filter(({ id }) => id.startsWith('carried'))) {
+        handed++;
+        const [across, ahead] = turnDir([item.x - x, item.y - y], (4 - face) % 4);
+        assert.ok(Math.abs(across) < 0.7 && ahead > 0 && ahead < 1, `face ${face}: handed over at ${across.toFixed(2)}, ${ahead.toFixed(2)}`);
+      }
+    }
+    assert.ok(opened > 100 && handed > 0, `face ${face}: open ${opened}, handed ${handed}`);
+  }
 });

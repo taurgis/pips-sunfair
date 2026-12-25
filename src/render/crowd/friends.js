@@ -3,9 +3,9 @@
  * the shutter, the lamps, steam and bubbles, the turning cone, the doors of the toilet, and what is handed over. The
  * stalls themselves stand still and are put by whoever draws the things (their frame `e`). The friends who have no
  * stall that day walk about with a broom. All of it follows from the day and the tick, so it is right with the sun
- * going back too.
+ * going back too. A stall that looks another way is worked out as one that looks south, and then turned.
  */
-import { THINGS } from '../../shared/catalog/index.js';
+import { THINGS, turnDir } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
 import { WALK } from './looks.js';
 
@@ -40,6 +40,12 @@ const STROKE = 2;
 const CALM_STROKE = 8;
 /** So long without anybody, and a friend yawns: it tells that this friend may move (docs/behaviour.md section 7). */
 const BORED = 100;
+
+/** Where a point lies that a stall which looks south has at (dx, dy) from its middle. @returns {[number, number]} */
+function turnedTo(stall, dx, dy) {
+  const [x, y] = turnDir([dx, dy], stall.face);
+  return [stall.x + x, stall.y + y];
+}
 
 const smooth = (k) => {
   const c = Math.max(0, Math.min(1, k));
@@ -132,16 +138,21 @@ export function createStallShow(plan, paintOf = () => 0) {
     const [from, to] = plan.stands?.(thing.id) ?? [thing.opens, thing.until ?? T];
     // the shutter comes down when the last one of the day has gone
     const last = list.length ? list[list.length - 1].to : 0;
-    return { thing, x: x + 0.5, y: y + 0.5, friend, list, from, to, shuts: Math.max(last + 3, T - 14), since: null, at: -1, heard: null };
+    const shuts = Math.max(last + 3, T - 14);
+    return { thing, face: thing.face ?? 0, x: x + 0.5, y: y + 0.5, friend, list, from, to, shuts, since: null, at: -1, heard: null };
   });
 
   const round = plan.friends.filter((friend) => friend.at === undefined);
 
-  /** Where the friend of a stall is at `t`, and whether they stand behind the counter. */
+  /**
+   * Where the friend of a stall is at `t`, whether they stand behind the counter, and `dx`, `dy`: the same from the
+   * middle of the stall as if it looked south.
+   */
   function friendAt(stall, t) {
     if (!stall.friend || !plan.friendAt(stall.friend.n, t, spot)) return null;
-    const home = Math.abs(spot.x - stall.x) < 0.02 && Math.abs(spot.y - stall.y - 0.25) < 0.02;
-    return { where: spot, home };
+    const [dx, dy] = turnDir([spot.x - stall.x, spot.y - stall.y], (4 - stall.face) % 4);
+    const home = Math.abs(dx) < 0.02 && Math.abs(dy - 0.25) < 0.02;
+    return { where: spot, home, dx, dy };
   }
 
   /** The tick from which the friend has stood at the counter, for the shutter in the morning. */
@@ -178,10 +189,10 @@ export function createStallShow(plan, paintOf = () => 0) {
   }
 
   function drawStall(painter, stall, t, seconds, calm, inView) {
-    const { thing, x, y } = stall;
+    const { thing, x, y, face } = stall;
     const kind = thing.kind;
     const paint = paintOf(thing);
-    const put = (frame) => painter.put(painter.id(kind, frame), x, 0, y, 0, 0, paint);
+    const put = (frame) => painter.put(painter.id(kind, frame, face), x, 0, y, 0, 0, paint);
     const at = friendAt(stall, t);
     const home = Boolean(at?.home);
     const down = shutterAt(stall, t, home);
@@ -191,7 +202,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     if (inView && !inView.foot(x, y) && !(at && inView.foot(at.where.x, at.where.y))) return serve;
 
     // how far the gate is open follows from how near the friend is to the counter's middle
-    const near = at && !home && Math.abs(at.where.x - x) < 0.2 ? at.where.y - y : 0;
+    const near = at && !home && Math.abs(at.dx) < 0.2 ? at.dy : 0;
     if (kind === 'toilet') toilet(put, stall, serve, t);
     else put(near > 0.27 && near < 0.8 ? 'gate2' : near >= 0.8 && near < 1.05 ? 'gate1' : 'gate0');
     if (down) put(down === 1 ? 'shut2' : 'shut1');
@@ -203,7 +214,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     }
     if (kind === 'icecream') {
       const turn = calm || !open ? 0.12 : (seconds / 9) % 1;
-      painter.live?.(x, y, 0, paint, [{ model: 'icecream-cone', frame: 'e', x: 0, y: 0, height: CONE_TIP, turn, live: true }], 1);
+      painter.live?.(x, y, 0, paint, [{ model: 'icecream-cone', frame: 'e', x: 0, y: 0, height: CONE_TIP, turn: turn + face / 4, live: true }], 1);
     }
     if (at) drawFriend(painter, stall, at, serve, t, calm);
     return serve;
@@ -219,35 +230,35 @@ export function createStallShow(plan, paintOf = () => 0) {
     stall.heard = serve;
   }
 
-  function drawFriend(painter, stall, { where, home }, serve, t, calm) {
+  function drawFriend(painter, stall, { where, home, dx, dy }, serve, t, calm) {
     const animal = stall.friend.animal;
     const model = `friend-${animal}`;
     // the minder of the toilet has no counter before them, and a wall behind
     const counter = stall.thing.kind !== 'toilet';
-    const inside = Math.abs(where.x - stall.x) < 0.02 ? Math.max(0, Math.min(1, (stall.y + 0.45 - where.y) / 0.2)) : 0;
+    const inside = Math.abs(dx) < 0.02 ? Math.max(0, Math.min(1, (0.45 - dy) / 0.2)) : 0;
     const back = counter ? STAND_BACK * inside : 0;
-    const put = (frame, px, py) => painter.put(painter.id(model, frame), px, 0, py - back, 0, 0, 0);
+    const [px, py] = stall.face ? turnedTo(stall, dx, dy - back) : [where.x, where.y - back];
+    // The frames at the counter are those of a stall that looks south; a step on the way already looks where it goes.
+    const put = (frame, face = stall.face) => painter.put(painter.id(model, frame, face), px, 0, py, 0, 0, 0);
     if (!home) {
-      put(gait(stall.friend, where, t), where.x, where.y);
+      put(gait(stall.friend, where, t), 0);
       return;
     }
-    const { x, y } = where;
     if (!serve) {
       const served = stall.list.reduce((last, s) => (s.to <= t ? Math.max(last, s.to) : last), sinceOf(stall));
-      put(idle(t, served, calm, stall.thing.id), x, y);
+      put(idle(t, served, calm, stall.thing.id));
       return;
     }
     const [side, aside] = PLACES[serve.place] ?? PLACES[2];
-    const spotX = stall.x + aside;
     const k = (t - serve.start) / (serve.to - serve.start);
     if (stall.thing.kind === 'toilet') {
-      put(k > 0.3 && k < 0.7 && side !== 'm' ? `look.${side === 'r' ? 0 : 1}` : 'stand.1', x, y);
+      put(k > 0.3 && k < 0.7 && side !== 'm' ? `look.${side === 'r' ? 0 : 1}` : 'stand.1');
       return;
     }
     let step = stepOf(k, serve.to - serve.start);
     if (step === 'h' && side === 'm') step = 'r';
-    put(`serve.${side}.${step}`, x, y);
-    handOver(painter, stall, { k, step, side, spotX, x, y: y - back });
+    put(`serve.${side}.${step}`);
+    handOver(painter, stall, { k, step, side, aside, x: dx, y: dy - back });
   }
 
   /** A step or a stand, on the way somewhere. */
@@ -267,8 +278,11 @@ export function createStallShow(plan, paintOf = () => 0) {
     }
   }
 
-  /** What is sold: it comes up in the friend's paws and goes over the counter into those of who buys. */
-  function handOver(painter, stall, { k, step, side, spotX, x, y }) {
+  /**
+   * What is sold: it comes up in the friend's paws and goes over the counter into those of who buys. `x`, `y`: where the
+   * friend is, from the middle of a stall that looks south.
+   */
+  function handOver(painter, stall, { k, step, side, aside, x, y }) {
     const what = HANDED[stall.thing.kind];
     if (!what || k < 0.48) return;
     const paws = PAWS[step] ?? PAWS.r;
@@ -278,13 +292,8 @@ export function createStallShow(plan, paintOf = () => 0) {
     const from = k < 0.86 ? paws : PAWS.o;
     const px = x + Math.sin(turn) * from[1];
     const py = y + Math.cos(turn) * from[1];
-    painter.put(
-      painter.id('carried', what),
-      px + (spotX + BUYER.aside - px) * taken,
-      from[0] - GRIP + (BUYER.up - from[0]) * taken,
-      py + (stall.y + 0.75 - BUYER.ahead - py) * taken,
-      0, 0, 0,
-    );
+    const [wx, wy] = turnedTo(stall, px + (aside + BUYER.aside - px) * taken, py + (0.75 - BUYER.ahead - py) * taken);
+    painter.put(painter.id('carried', what), wx, from[0] - GRIP + (BUYER.up - from[0]) * taken, wy, 0, 0, 0);
   }
 
   return {
