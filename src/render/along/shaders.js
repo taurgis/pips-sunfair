@@ -164,7 +164,7 @@ vec4 pane(ivec2 q, ivec2 to, float z, float per){
 void main(){
   ivec2 q = ivec2(gl_FragCoord.xy), top = textureSize(uDeep, 0) - 1;
   float z = raw(q); vec4 c = texelFetch(uColour, q, 0);
-  ivec2 side[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
+  ivec2 side[4]; side[0] = ivec2(1, 0); side[1] = ivec2(-1, 0); side[2] = ivec2(0, 1); side[3] = ivec2(0, -1);
   float d[4]; for (int i = 0; i < 4; i++) d[i] = raw(clamp(q + side[i], ivec2(0), top));
   // tiles that one step of the raw depth is here
   float depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z), w = 1.0 + uDepth.z * depth;
@@ -237,8 +237,8 @@ void main(){
 const puffColour = `${TABLE} in vec2 vP; flat in int vHow; flat in float vSeed; flat in float vRide; out vec4 o;
 void main(){
   if ((vHow & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
-  vec3 balls[5] = vec3[5](vec3(-0.52, -0.16, 0.44), vec3(0.52, -0.18, 0.42), vec3(-0.14, 0.12, 0.6), vec3(0.3, 0.02, 0.5),
-    vec3(0.02, -0.22, 0.52));
+  vec3 balls[5]; balls[0] = vec3(-0.52, -0.16, 0.44); balls[1] = vec3(0.52, -0.18, 0.42); balls[2] = vec3(-0.14, 0.12, 0.6);
+  balls[3] = vec3(0.3, 0.02, 0.5); balls[4] = vec3(0.02, -0.22, 0.52);
   float best = -1.0; vec3 n = vec3(0.0);
   for (int i = 0; i < 5; i++) {
     vec2 d = (vP - balls[i].xy - vec2(0.0, (fract(vSeed * float(i + 3)) - 0.5) * 0.1)) / balls[i].z;

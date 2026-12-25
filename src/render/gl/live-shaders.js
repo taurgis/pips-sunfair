@@ -96,7 +96,7 @@ ${SNOW}
 void main(){
   ivec2 q = ivec2(floor(vUv)); vec4 c = at(q); bool inked = false;
   if (uStep > 0.0) {
-    vec4 a[4] = vec4[4](at(q + ivec2(0, 1)), at(q + ivec2(1, 0)), at(q - ivec2(1, 0)), at(q - ivec2(0, 1)));
+    vec4 a[4]; a[0] = at(q + ivec2(0, 1)); a[1] = at(q + ivec2(1, 0)); a[2] = at(q - ivec2(1, 0)); a[3] = at(q - ivec2(0, 1));
     if (c.a == 0.0) {
       for (int i = 0; i < 4; i++) if (a[i].a > 0.0) { c = vec4(lineAt(numberOf(a[i].r)).r, 1.0 / 255.0, a[i].b, a[i].a); inked = true; break; }
     } else {

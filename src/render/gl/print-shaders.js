@@ -49,7 +49,7 @@ vec4 lineAt(float number){ return texelFetch(uInk, ivec2(int(number * 255.0 + 0.
 void main(){
   ivec2 q = ivec2(floor(vUv)); vec4 c = at(q);
   if (uStep > 0.0) {
-    vec4 a[4] = vec4[4](at(q + ivec2(0, 1)), at(q + ivec2(1, 0)), at(q - ivec2(1, 0)), at(q - ivec2(0, 1)));
+    vec4 a[4]; a[0] = at(q + ivec2(0, 1)); a[1] = at(q + ivec2(1, 0)); a[2] = at(q - ivec2(1, 0)); a[3] = at(q - ivec2(0, 1));
     if (c.a == 0.0) { for (int i = 0; i < 4; i++) if (a[i].a > 0.0) { c = vec4(lineAt(a[i].r).r, 1.0 / 255.0, a[i].b, 1.0); break; } }
     else if (uWant != ${FLOOR}) for (int i = 0; i < 4; i++)
       if (a[i].a > 0.0 && (a[i].b - c.b) * 255.0 > uStep) { c = vec4(lineAt(c.r).g, 1.0 / 255.0, c.b, 1.0); break; }

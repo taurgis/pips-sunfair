@@ -24,10 +24,10 @@ const SWAY = 0.028;
  * neighbour's, would make them flicker. Nine places of a ring, so that a shadow's edge passes them one after another and
  * they fade into it over a few steps.
  */
-const UNDER = `const vec2 RING[9] = vec2[9](vec2(0.0), vec2(12.0, 0.0), vec2(8.5, 4.2), vec2(0.0, 6.0), vec2(-8.5, 4.2),
-  vec2(-12.0, 0.0), vec2(-8.5, -4.2), vec2(0.0, -6.0), vec2(8.5, -4.2));
-float lightUnder(vec2 foot){ float dark = 0.0;
-  for (int i = 0; i < 9; i++) { vec2 p = foot + RING[i] * uScale;
+const UNDER = `float lightUnder(vec2 foot){ float dark = 0.0; vec2 ring[9];
+  ring[0] = vec2(0.0); ring[1] = vec2(12.0, 0.0); ring[2] = vec2(8.5, 4.2); ring[3] = vec2(0.0, 6.0); ring[4] = vec2(-8.5, 4.2);
+  ring[5] = vec2(-12.0, 0.0); ring[6] = vec2(-8.5, -4.2); ring[7] = vec2(0.0, -6.0); ring[8] = vec2(8.5, -4.2);
+  for (int i = 0; i < 9; i++) { vec2 p = foot + ring[i] * uScale;
     dark += texelFetch(uShade, ivec2(clamp(vec2(p.x, uCam.w - 1.0 - p.y - 7.0 * uScale), vec2(0.0), uCam.zw - 1.0)), 0).g; }
   return 1.0 - dark / 9.0; }`;
 

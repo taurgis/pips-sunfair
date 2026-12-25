@@ -156,6 +156,7 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 - Nothing is worked out for what cannot be seen (`render/park/view.js`): far outside the screen a ride keeps only its still picture, and somebody on foot and a stall are left out. The margins are wide enough for height, shadows and evening light, so the picture is the same, pixel for pixel.
 - `common`, `land`, `pip` and `visitors` are always there. Any other set is loaded the first time something of it stands in the park, and stays: all of them together fit (section 8). `pip-low` comes with the first coaster.
 - When the graphics context is lost, everything is loaded again and the day goes on.
+- **No shader builds an array with a constructor** (`vec4[4](…)`, `vec2[9](…)`): the compiler of the Mali chips in many Android tablets and phones refuses it, and then nothing is drawn. Declare the array and set each element (`tests/render/gl/shader-rules.test.js`).
 
 **What we do when the oldest iPad cannot follow.** M0 measures each step apart. Only `render/gl/` changes, the contract stays. In this order, and only as far as needed:
 
@@ -220,7 +221,7 @@ Checked by a test from A0:
 
 ## 8. Budgets
 
-The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). "Sketch" was measured in a browser slowed down six times, with 420 visitors; its graphics chip says nothing about an iPad. **For computing, twelve times slower is that iPad, not six:** measure a new day, a planner and loading so. Where a package asks for something "at six times slower", that number stays for what is finished; what is still being made aims at half of it.
+The floor is Safari/iOS 15 on an iPad Air 2 (2 GB of memory). On Android the lowest device kept in mind is a Samsung Galaxy Tab A8 (Mali-G52, 3 or 4 GB, 1920 by 1200). Nothing is measured on it yet. "Sketch" was measured in a browser slowed down six times, with 420 visitors; its graphics chip says nothing about an iPad. **For computing, twelve times slower is that iPad, not six:** measure a new day, a planner and loading so. Where a package asks for something "at six times slower", that number stays for what is finished; what is still being made aims at half of it.
 
 | What | Limit | Sketch | Old iPad |
 | --- | --- | --- | --- |
