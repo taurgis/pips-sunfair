@@ -133,6 +133,11 @@ for (const { width, height, port } of SIZES) {
       await until((s) => s.water.length === 32, 'grass along a shore dries what lies under it');
       await page.tap('[data-key="undo"]');
       await until((s) => s.water.length === 38, 'Undo brings the water back');
+      // Tapped by mistake? Redo dries it again, and Undo brings it back once more.
+      await page.tap('[data-key="redo"]');
+      await until((s) => s.water.length === 32, 'Redo takes the water away again');
+      await page.tap('[data-key="undo"]');
+      await until((s) => s.water.length === 38, 'and Undo brings it back');
       // By keys: the marker comes up in the middle of the view, Enter begins a line and ends it, and the words are said.
       await page.tap('[data-key="hand"]');
       await page.locator('[data-key="item-water"]').press('Enter');
