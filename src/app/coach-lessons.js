@@ -113,6 +113,16 @@ export function createLessons(desk, know) {
     return { id: 'pull', once: ONE_TURN, hand: { way }, ...(node.pulled ? { ghost: { coaster: node.pulled } } : {}) };
   }
 
+  /**
+   * @returns {Lesson|null} once, without words: with one coaster there, the hand draws the next with a curl in it, which
+   * gives a looping (docs/loops.md). Not before the handles were shown: one new thing at a time.
+   */
+  function curl() {
+    if (learnt('curl') || !learnt('pull') || know.tab() !== 'track' || know.rail() !== 'coaster') return null;
+    if (!rides(desk).some((ride) => ride.kind === 'coaster')) return null;
+    return { id: 'curl', once: ONE_TURN, hand: gestures.curl() };
+  }
+
   /** @returns {Lesson|null} from day two: the chest of rails, and riding along */
   function coaster(day) {
     if (day < 2 || !desk.park.state.known.includes('coaster')) return null;
@@ -140,7 +150,8 @@ export function createLessons(desk, know) {
   return {
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
-      return ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day) ?? pull() ?? train() ?? coaster(day) ?? weather();
+      const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day);
+      return early ?? pull() ?? curl() ?? train() ?? coaster(day) ?? weather();
     },
   };
 }

@@ -94,7 +94,26 @@ export function createGestures(desk) {
     return { way };
   }
 
+  /** The same round with a small curl at the top: how a looping is drawn. */
+  function curl() {
+    const round = track().way;
+    const way = () => {
+      // from the bottom of the round, over its top, with the curl there, and down again
+      const points = round().slice(0, -1);
+      const half = points.length / 2;
+      const top = points[0];
+      const far = Math.min(window.innerWidth, window.innerHeight) * 0.06;
+      const small = Array.from({ length: 12 }, (_, i) => {
+        const turn = ((i + 1) / 12) * Math.PI * 2;
+        return /** @type {[number, number]} */ ([top[0] + Math.sin(turn) * far, top[1] - far + Math.cos(turn) * far]);
+      });
+      return [...points.slice(half), top, ...small, ...points.slice(1, half + 1)];
+    };
+    return { way };
+  }
+
   return {
+    curl,
     freeSpot,
     /** A round for the little train, where it would really run; drawn as for a track when no place is found. */
     round() {

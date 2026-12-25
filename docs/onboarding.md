@@ -35,7 +35,7 @@ for three seconds after a touch: it waits and comes then. A tap on the balloon o
 | Day | New | How it shows itself |
 | --- | --- | --- |
 | 1 | Rides, food, the sun. In the evening the free island opens | Section 2 |
-| 2 | **The coaster, and riding along.** In the evening the clouds over the flower garden go; the next morning the view goes to the elephant, who wakes | Pip rolls a chest full of rails into the park. The hand draws one line, unless the little train is what is chosen. A minute later a "ride along" button at the train |
+| 2 | **The coaster, and riding along.** In the evening the clouds over the flower garden go; the next morning the view goes to the elephant, who wakes | Pip rolls a chest full of rails into the park. The hand draws one line, unless the little train is what is chosen. A minute later a "ride along" button at the train. Later, with the coaster tool in hand again, the hand pulls a handle once, and after that draws a line with a curl in it |
 | 3 | Drinks | First thirst, first balloon with a drop. The stall is new in the tray: Build wiggles, and the stall where the tray shows it, once |
 | 4 | Paper and bins | A bin that eats. Paper lies a little past the food |
 | 5 | **Three letters:** ordinary, warm or rain tomorrow. Shade and shelter | The first evening card with letters. If warm: Pip taps on a tree on the next day. If rain: on a parasol |

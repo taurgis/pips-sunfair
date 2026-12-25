@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHandles } from '../../src/app/coaster-handles.js';
+import { createGestures } from '../../src/app/coach-gestures.js';
 import { createLessons } from '../../src/app/coach-lessons.js';
+import { readSigns } from '../../src/core/coaster/signs.js';
 import { readTrack, trackOf } from '../../src/core/coaster/index.js';
 import { createPark, hillWays } from '../../src/core/park/index.js';
 import { toPixel } from '../../src/shared/iso.js';
@@ -105,4 +107,28 @@ test('the first time, the hand pulls a handle the way it goes, with the rails of
   assert.deepEqual(/** @type {any} */ (lesson.hand).way(), [[122, 222], [122, 152]]);
   learnt.add('pull');
   assert.notEqual(lessons.now(3)?.id, 'pull');
+});
+
+test('once the handles are known, the hand draws the next coaster with a curl in it', () => {
+  globalThis.window = /** @type {any} */ ({ innerWidth: 1024, innerHeight: 768 });
+  const learnt = new Set();
+  const know = {
+    learnt: (name) => learnt.has(name), tab: () => 'track', rail: () => 'coaster', tapped: () => false, root: () => null,
+    gestures: createGestures(/** @type {any} */ ({})), first: {},
+  };
+  const state = { rides: [], things: [], known: ['coaster'], day: 3 };
+  const desk = { park: { state }, t: 100 };
+  const lessons = createLessons(/** @type {any} */ (desk), /** @type {any} */ (know));
+  assert.notEqual(lessons.now(3)?.id, 'curl', 'not the first coaster');
+  state.rides.push({ kind: 'coaster', track: {}, opens: 0 });
+  assert.notEqual(lessons.now(3)?.id, 'curl', 'not before the handles were shown');
+  learnt.add('pull');
+  const lesson = lessons.now(3);
+  assert.equal(lesson?.id, 'curl');
+  assert.equal(lesson.say, undefined, 'no words');
+  // what the hand draws is read as a looping, so that doing as it does gives one
+  const way = /** @type {any} */ (lesson.hand).way();
+  assert.deepEqual(readSigns(way.map(([x, y]) => [x / 32, y / 32])).signs.map((one) => one.kind), ['loop']);
+  learnt.add('curl');
+  assert.notEqual(lessons.now(3)?.id, 'curl');
 });
