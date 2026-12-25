@@ -107,7 +107,8 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   }
 
   function begin(event, { x, y }) {
-    gesture = { type: 'one', id: event.pointerId, at: event.timeStamp, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
+    const own = { id: event.pointerId, at: event.timeStamp, width: page.innerWidth };
+    gesture = { type: 'one', ...own, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
     if (mode === 'place') {
       // What the mouse lit already stays lit while the button goes down.
       if (lit && distance(lit.x, lit.y, x, y) <= STEADY) [gesture.sx, gesture.sy] = [lit.x, lit.y];
@@ -324,6 +325,14 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     } else rest();
   }
 
+  /** The page took another width under a line, as when the device is turned: its points no longer lie where they were drawn. */
+  function resized() {
+    if (mode !== 'draw' || gesture?.type !== 'one' || page.innerWidth === gesture.width) return;
+    endOne();
+    gesture = { type: 'rest' };
+    callbacks.onCancel();
+  }
+
   function leave(event) {
     if (!enabled || mode !== 'place' || event.pointerType !== 'mouse' || fingers.size) return;
     lit = null;
@@ -351,6 +360,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener, { passive: false });
   const away = () => reset(true);
   page.addEventListener('blur', away);
+  page.addEventListener('resize', resized);
 
   const keys = createKeys(canvas, callbacks, () => enabled, page);
   const label = () => canvas.setAttribute('aria-label', t('input.park'));
@@ -381,6 +391,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       reset(false);
       for (const [type, listener] of Object.entries(listeners)) canvas.removeEventListener(type, listener);
       page.removeEventListener('blur', away);
+      page.removeEventListener('resize', resized);
       keys.dispose();
       unsubscribe();
     },

@@ -328,3 +328,19 @@ test('the park says what it is to a screen reader, and can be reached by keyboar
   assert.equal(glass.canvas.getAttribute('aria-hidden'), null);
   assert.ok(glass.canvas.getAttribute('aria-label').length > 10);
 });
+
+test('turning the device lets go of a line that is being drawn; a bar of the browser that goes does not', () => {
+  const turned = setup({ mode: 'draw' });
+  const finger = turned.glass.finger(1).down(100, 100).move(120, 100).move(140, 100);
+  turned.glass.resize(667, 375);
+  finger.move(300, 200).move(340, 200).up();
+  assert.equal(turned.of('onCancel').length, 1);
+  assert.deepEqual(turned.of('onLine').filter(([, done]) => done), [], 'nothing is laid');
+  assert.equal(turned.of('onLine').length, 2, 'and nothing more was drawn');
+
+  const lower = setup({ mode: 'draw' });
+  const other = lower.glass.finger(1).down(100, 100).move(120, 100);
+  lower.glass.resize(375, 600);
+  other.move(140, 100).up();
+  assert.equal(lower.of('onLine').filter(([, done]) => done).length, 1);
+});

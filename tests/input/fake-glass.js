@@ -109,6 +109,11 @@ export function fakeGlass({ width = 375, height = 667 } = {}) {
     send: (type, detail) => send(listeners, type, detail),
     /** A key on the page. @returns {boolean} whether it was stopped */
     key: (key, detail = {}) => send(windowListeners, 'keydown', { key, target: canvas, ...detail }),
+    /** The window took another size, as when the device is turned. */
+    resize(to, high) {
+      Object.assign(page, { innerWidth: to, innerHeight: high });
+      send(windowListeners, 'resize', {});
+    },
     /** The page loses the fingers, as when another app comes to the front. */
     blur: () => send(windowListeners, 'blur', {}),
   };
