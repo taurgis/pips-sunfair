@@ -124,6 +124,8 @@ async function followByKeys(page) {
   }
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
+  // The marker may have stood on a ride, which Enter takes up: it is let go, or the day would wait for it.
+  await page.keyboard.press('Escape');
 }
 
 /** Three fingers' worth of taps anywhere at all, always the same ones. */
