@@ -119,6 +119,10 @@
  * (render/gl/land-colours.js). `snow`: snow lies on what stands in that row: 1 along the top of its outline, 2 on whatever
  * looks up, without it none. `feast`: what a park dressed as a whole changes in the fireworks (sky/fireworks.js). `facts`: what the bake knows of a
  * model in a loaded set (`hang`, `head`, `tall`), else null.
+ * `id`: with `face`, the picture of a ride or stall as it looks that way (docs/view.md; 0 is south, the one that is baked),
+ * or of a friend turned that many quarters with it; the painter makes it on the device. Positions are the caller's to turn
+ * (shared/catalog/facing.js). `look`: turns the view, in quarters, with a part while it turns; `side` the nearest whole one.
+ * `seen`: where a place of the park lies as it is seen now; `back`: the other way.
  * `headOf`: where a hat goes on a shape of a loaded set, else null. Rows 0 to 5 are the paints of shared/palette.js. `paint`: a row of the
  * palette, 0 to 255. `lose`: takes the graphics context away and gives it back, to try that. `map`: the land, and for each
  * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
@@ -132,7 +136,7 @@
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
- *   id(model: string, frame?: string): number,
+ *   id(model: string, frame?: string, face?: import('../contracts.js').Face): number,
  *   still(block: number, items: Float32Array, count: number): void,
  *   put(id: number, x: number, height: number, y: number, front: number, how: number, paint: number): void,
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
@@ -146,6 +150,8 @@
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
+ *   look?(quarters: number): void, readonly side?: number,
+ *   seen?(x: number, y: number): [number, number], back?(x: number, y: number): [number, number],
  *   lose(): void, dispose(): void,
  * }} Painter
  */

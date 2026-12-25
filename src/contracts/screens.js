@@ -21,8 +21,10 @@
  *   guest(card: {
  *     n: number, name?: string, animal?: import('../contracts.js').Animal, wears?: Line, book: string[], done: number, now: Line,
  *   } & GuestMore|null): void, dispose(): void,
+ *   side?(side: number): void,
  * }} PlayUi
  */
+/** `side`: which side of the park is seen, 0 (the gate in front) to 3, for the button that turns it (`onSide`, docs/view.md). */
 /**
  * A visitor's card may also say (FO): `look` and `paint`, for its face and what it wears; `to`, the picture of what it is
  * on its way to (a kind, or 'gate'); `mood`, what it misses now; `sits`, whether it sits in a ride that can be ridden along.
@@ -50,7 +52,7 @@
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onUndo(): void, onHelp(): void, onLetter(kind: DayKind): void, onOpen(area: string): void,
- *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onAlbum(): void, onHome(): void, onSettings(): void,
+ *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void, onHome(): void, onSettings(): void,
  *   onRead?(line: Line): void,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
@@ -65,6 +67,7 @@
  * `dragged`: the finger moved since it landed, so it was no tap. `onHold`: a long press. `onKey`: the keyboard on the park
  * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape', 'remove' or 'turn'. `onGrab`: whether
  * a finger that lands here lands on what is chosen; when it then moves, `onCarry` comes and what it does further is carrying.
+ * `onTwist`: two fingers turn round each other about (sx, sy): the angle on the ground since they began to, and null when they let go.
  */
 /**
  * @typedef {{
@@ -73,7 +76,7 @@
  *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
  *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
- *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void,
+ *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void, onTwist?(angle: number|null, sx?: number, sy?: number): void,
  * }} FingerCallbacks
  */
 
