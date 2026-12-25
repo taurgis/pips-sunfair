@@ -46,7 +46,7 @@ export const builtOn = (ride) => rowsOf(ride, 0, deepOf(ride.kind));
 function boatWater(grid) {
   const wet = grid.water.slice();
   for (let tile = 0; tile < wet.length; tile++) if (wet[tile] && !(grid.built(tile) === false && grid.clears(tile, ARCH))) wet[tile] = 0;
-  return wet;
+  return grid.keepOff(wet);
 }
 
 /** Whether every bridge over boats keeps its ramps with these tiles laid as path too, and these as boat ways. */
@@ -194,6 +194,30 @@ export function thingNear(grid, net, kind, px, py, face, how = {}) {
     const cost = costOf(way, now);
     return nearest(px - ax / 2, py - ay / 2, reach).map(({ tile, far }) => ({ far: far + cost, find: () => stallAt(grid, net, kind, tile, way) }));
   }));
+}
+
+/**
+ * The nearest place where a new quay would have water to sail on, however far from the finger: to show a child where
+ * another one can go.
+ * @returns {{ x: number, y: number, face?: 1|2|3 }|null}
+ */
+export function quayElsewhere(grid, net, kind, px, py) {
+  const wet = [...grid.water.keys()].filter((tile) => grid.water[tile]).map(xyOf);
+  if (!wet.length) return null;
+  const spots = [];
+  for (const face of facesOf(kind)) {
+    const { w, h } = specOf({ kind, face });
+    const reach = w + h;
+    const [left, right] = [Math.min(...wet.map(([x]) => x)) - reach, Math.max(...wet.map(([x]) => x)) + 1];
+    const [top, bottom] = [Math.min(...wet.map(([, y]) => y)) - reach, Math.max(...wet.map(([, y]) => y)) + 1];
+    for (let y = Math.max(0, top); y <= bottom; y++) {
+      for (let x = Math.max(0, left); x <= right; x++) {
+        spots.push({ far: apart(x + w / 2 - px, y + h / 2 - py), find: () => rideAt(grid, net, kind, x, y, [], face) });
+      }
+    }
+  }
+  const found = best(spots);
+  return found && { x: found.x, y: found.y, ...(found.face ? { face: found.face } : {}) };
 }
 
 /**

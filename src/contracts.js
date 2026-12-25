@@ -255,6 +255,7 @@
  *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer, trying?(what: Ask): Iterator<any, Answer>,
  *   undo(): boolean, readonly canUndo: boolean, redo(): boolean, readonly canRedo: boolean,
  *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
+ *   quayFor(kind: string, x: number, y: number, lifted?: number): { x: number, y: number, face?: Face }|null,
  *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind, crowd?: Crowd): void,
  *   dayInput(): DayInput,
  * }} Park

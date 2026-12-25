@@ -7,6 +7,8 @@ import { worldOf } from '../world/index.js';
 import * as build from './build.js';
 import * as edit from './edit.js';
 import { boatsAnew, settle } from './afloat.js';
+import { gridOf } from './grid.js';
+import { quayElsewhere } from './place.js';
 import { benchOf } from './friends.js';
 import { newState } from './state.js';
 import { areaOf, draftOf } from './stays.js';
@@ -168,6 +170,10 @@ export function createPark(start) {
     },
     can(what) {
       return told(tried(what, 1200).answer);
+    },
+    quayFor(kind, x, y, lifted) {
+      const grid = gridOf(state, world, lifted);
+      return quayElsewhere(grid, grid.network(), kind, x, y);
     },
     *trying(what) {
       if (!STEPPED[what.do]) return park.can(what);

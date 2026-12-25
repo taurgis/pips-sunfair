@@ -14,9 +14,9 @@ A canal with a level bottom, a cable on wheels under water, boats with a pin on 
 ## Size
 | | Real | Ours |
 |---|---|---|
-| Boat | 4 to 6 seats | 1.2 x 0.62 tiles, a leaf with a turned-up rim, 4 seats in two rows |
+| Boat | 4 to 6 seats | 1.17 x 0.85 tiles with its bud, a leaf with a turned-up rim, 4 seats in two rows (two abreast need the width) |
 | Water | a long canal | what the child draws: a ring of at least 10 tiles |
-| Quay | | 4 x 2 with its yard, deck 0.2 above the water, lamp 1.32 high |
+| Quay | | 4 x 2 with its yard, deck 0.25 above the water, lamp 1.1 high |
 | Seats | | `cap` 8: two boats |
 
 ## Our drawing
@@ -49,8 +49,8 @@ Lantern, lamp and their light on the water. Soft splashing, a few notes of a har
 ## Left out
 Cable, turning disc, commentary.
 
-## Known from the trial
-It works in the real park, from four sides. A tree before the quay hides it: the place that is chosen should look for a free front, as for a counter ([turning.md](../turning.md) section 3). Boats have no wake yet.
+## As built
+The boats have a wake, the calm version has none, and one rides along from the back row (from there the bud on the bow does not fill the view). Both boats load from the middle of the quay; the far one of a pair hops in first and out last. Still open: a tree before the quay can hide it; the park does not yet weigh a free front, as it does for a counter ([turning.md](../turning.md) section 3).
 
 ## Done when
 A picture along the water in which you look into both boats. A row of pictures under an arch: no ear, lantern or leaf touches it. Nobody walks on water.

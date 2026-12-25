@@ -7,9 +7,11 @@ import { N, TILES, xyOf } from '../../shared/iso.js';
 import { ARCH } from '../../shared/water.js';
 import { tilesOf } from '../train/way.js';
 import { railsOver } from './room.js';
-import { beside, liveRides, liveTrains, rowsOf } from './stays.js';
+import { beside, liveRides, liveThings, liveTrains, rowsOf } from './stays.js';
 import { waterNow } from './water.js';
 
+/** What hangs over the water beside it, low enough to brush a boat or who sits in it (tests/render/rides/lily-boats.test.js). */
+export const LEANS = new Set(['icecream', 'pine', 'shelter', 'snowpine', 'willow']);
 /** How fast they sail, in tiles a tick (0.6 s), and the most ticks that a round takes. */
 const SPEED = 0.36;
 const LONGEST = 150;
@@ -107,6 +109,20 @@ export function sailable(state, lifted) {
   for (const train of liveTrains(state)) if (train.id !== lifted) for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) wet[tile] = 0;
   const over = railsOver(state, lifted);
   for (const tile of state.water.keys()) if (wet[tile] && !over.clears(tile, ARCH)) wet[tile] = 0;
+  return wet;
+}
+
+/**
+ * Takes the water beside whatever leans over it, so that boats keep a tile away from it.
+ * @param {Uint8Array} wet changed and given back @param {import('../../contracts.js').ParkState} state @param {number} [lifted]
+ */
+export function keepOff(wet, state, lifted) {
+  if (!state.water?.size) return wet;
+  for (const thing of liveThings(state)) {
+    if (!LEANS.has(thing.kind) || thing.id === lifted) continue;
+    const [x, y] = xyOf(thing.tile);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (x + a >= 0 && x + a < N && y + b >= 0 && y + b < N) wet[(y + b) * N + x + a] = 0;
+  }
   return wet;
 }
 

@@ -8,6 +8,7 @@ import { caterpillarTrain } from './caterpillar-train.js';
 import { coaster } from './coaster.js';
 import { elephant } from './elephant.js';
 import { giraffeSlide } from './giraffe-slide.js';
+import { lilyBoats } from './lily-boats.js';
 import { moonflower } from './moonflower.js';
 import { sunClock } from './sun-clock.js';
 import { sunflowerWheel } from './sunflower-wheel.js';
@@ -23,6 +24,7 @@ export const NOISES = Object.freeze({
   coaster,
   elephant,
   'giraffe-slide': giraffeSlide,
+  'lily-boats': lilyBoats,
   moonflower,
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,

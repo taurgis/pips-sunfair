@@ -29,6 +29,9 @@ export default {
   'swan-pond': '<path d="M3 35c6-4 12-4 21 0s15 4 21 0v9H3z" fill="#5fc4ee"/>'
     + '<path d="M9 27c3 12 25 13 32-1-7 1-12-3-19-1 0-6 6-9 4-15-2-6-11-6-12 1 4-1 6 1 4 5-3 4-9 5-9 11z" fill="#fff"/>'
     + '<path d="M14 11l-7 3 7 2z" fill="#ff9c3a"/><circle cx="18" cy="9" r="1.6" fill="#173f45"/>',
+  'lily-boats': '<path d="M3 35c6-4 12-4 21 0s15 4 21 0v9H3z" fill="#5fc4ee"/>'
+    + '<path d="M4 25h34c4 0 6-3 6-6 3 9-4 17-12 17H15C9 36 5 31 4 25z" fill="#8bd36b"/><path d="M10 30h24"/>'
+    + '<path d="M40 19c-5-2-5-9-1-13 4 4 5 11 1 13z" fill="#ff9dbb"/><path d="M13 25v-6h16v6" fill="#ffe9b8"/>',
   'giraffe-slide': '<path d="M4 45h40"/><path d="M12 45V20c0-6 3-9 8-10l4 5c-3 1-4 3-4 6v24z" fill="#ffcf4d"/>'
     + '<path d="M13 9c2-7 12-6 14-1l-3 8c-4 3-10 2-12-1z" fill="#ffcf4d"/><path d="M16 4l-1-3M23 4l2-3"/><circle cx="20" cy="9" r="1.6" fill="#173f45"/>'
     + '<path d="M20 22c6 4 10 16 24 22" stroke="#5fb7e8" stroke-width="7"/><path d="M20 22c6 4 10 16 24 22"/>'

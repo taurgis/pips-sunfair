@@ -8,6 +8,7 @@ import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
 import { endOf, startOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
 import { createFeet } from './feet.js';
+import { createNod } from './nod.js';
 import { sketchShow } from './show.js';
 
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
@@ -34,8 +35,9 @@ function roundAt(rounds, t) {
 /**
  * @param {import('../../contracts.js').Painter} painter
  * @param {ReturnType<typeof import('./models.js').createModels>} models
+ * @param {(x: number, y: number) => number} [lift] how high a bridge lies over a place, for the boats that pass under it
  */
-export function createRideDrawing(painter, models) {
+export function createRideDrawing(painter, models, lift) {
   /** kind → show */
   const shows = new Map();
   /** ride id → the lap that its train is doing just after it was laid, which the day knows nothing of. */
@@ -46,6 +48,8 @@ export function createRideDrawing(painter, models) {
   let standing = [];
   /** The id of the ride that is looked into: its roof and walls are half there, so that who is inside is seen. */
   let glass = -1;
+  /** Quays that wiggle, and the place where one could stand. */
+  const nods = createNod();
   /** The ride that somebody rides along on. */
   let ridden = -1;
   /** Where a rider is, for the crowd: see `rider`. */
@@ -80,11 +84,11 @@ export function createRideDrawing(painter, models) {
     return made;
   }
 
-  /** The show of this ride: most kinds have one for all, a coaster has one for each track. */
+  /** The show of this ride: most kinds have one for all, a coaster has one for each track and a quay one for its way. */
   const showFor = (ride) => {
     const made = showOf(ride.kind);
     const look = (ride.id === ridden && made?.ridden) || made;
-    return look?.of ? look.of(ride) : look;
+    return look?.of ? look.of(ride, lift) : look;
   };
 
   /** The share of its lap that this train has done at this second of the screen, or -1 when it does none. */
@@ -211,14 +215,19 @@ export function createRideDrawing(painter, models) {
       Object.assign(held, { x: x + spec.cx, y: y + spec.cy, how, face, count: 0, farCount: 0 });
       const frame = look.frame(-1, -1, calm, 0);
       if (frame) painter.put(painter.id(kind, frame, face), held.x, 0, held.y, 0.5, how, 0);
+      look.middle?.(-1, held.middle);
       if (look.parts) gather(held, look.parts(-1, -1, calm, 0));
       if (held.count) painter.live?.(held.x, held.y, how, 0, held.list, held.count);
+      // What is far from the ride goes round a middle of its own, such as the boats of a quay.
+      if (held.farCount) painter.live?.(held.x + held.middle[0], held.y + held.middle[1], how, 0, held.far, held.farCount);
       return true;
     },
     /** Somebody rides along on ride `id`, which then goes as `RideShow.ridden` says. @param {number} id */
     rideAlong(id) { ridden = id; },
     /** Ride `id` is drawn half there until told -1. @param {number} id */
     seeThrough(id) { glass = id; },
+    nod: nods.nod,
+    there: nods.there,
 
     /**
      * Puts every ride that stands there at tick t.
@@ -241,7 +250,8 @@ export function createRideDrawing(painter, models) {
         }
         const look = showFor(ride);
         if (!look) continue;
-        stand.how = ride.id === picked ? PICKED : 0;
+        const aside = nods.of(ride.id, seconds, calm);
+        stand.how = ride.id === picked || aside !== null ? PICKED : 0;
         const i = roundAt(stand.rounds, t);
         let k = -1;
         if (i >= 0) {
@@ -258,7 +268,8 @@ export function createRideDrawing(painter, models) {
         }
         const frame = look.frame(k, i, calm, t);
         const how = ride.id === glass ? stand.how | SHEER : stand.how;
-        if (frame) painter.put(painter.id(ride.kind, frame, stand.face), stand.x, 0, stand.y, 0, how, stand.paint);
+        // Only the picture that stands still goes aside: what moves on it stays where it is.
+        if (frame) painter.put(painter.id(ride.kind, frame, stand.face), stand.x + (aside ?? 0), 0, stand.y - (aside ?? 0), 0, how, stand.paint);
         look.middle?.(k, stand.middle);
         stand.unseen = Boolean(look.parts && inView && !inView.ride(stand.x, stand.y)
           // A train out on its track can be on the screen while its station is not.
@@ -271,6 +282,7 @@ export function createRideDrawing(painter, models) {
         // The painter lights every ride that has live parts by itself; one of still pictures only would stay dark.
         if (!stand.count) pool(ride, spec);
       }
+      nods.put(painter, seconds, calm);
     },
     /**
      * The train of this ride does a round now, after `wait` seconds in its station; only one that has a track does.

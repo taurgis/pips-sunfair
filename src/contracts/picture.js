@@ -246,6 +246,7 @@
  * `pipGo`: Pip walks and hops into a car, along these pieces of a way (render/pip/boarding.js) and stays there until told null,
  * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
  * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
+ * `nod`: these rides wiggle once. `there`: the picture of a ride blinks for a while at the lot with this corner.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
@@ -255,6 +256,7 @@
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number, rideAlong?(id: number): void,
+ *   nod?(ids: number[]): void, there?(spot: { kind: string, x: number, y: number, face?: 0|1|2|3 }|null): void,
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
  *   pipOnWay?(): boolean,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,

@@ -58,11 +58,12 @@ A boat ride is a quay with its back to the water. The child draws no way for boa
 1. Behind the quay lie as many water tiles in a row as the quay is long.
 2. From there the boats follow the bank and keep it on their left, until they are back. That is the outer edge of the part of the water where one can go round. So **the way never crosses itself and boats never meet**.
 3. A dead end is left out: boats do not turn there. Water that does not come round, such as one straight stream of one wide, gives no way. Then the quay is refused, and Pip shows a finger that draws a round.
-4. Draw more water, and the boats go further, but not to where they would pass under a path that leaves no room for ramps. Take some away, and they go shorter. That holds from the next round on; who is on the water finishes the old way.
+4. Draw more water, and the boats go further, but not to where they would pass under a path that leaves no room for ramps. Whatever builds over or beside the water so that they cannot pass, they go round it. That holds from the next round on; who is on the water finishes the old way, and where water has gone by then, it is seen until the boats are in.
 5. **Boats keep to the middle of a tile,** 0.19 free on each side. So whatever leans over the water counts as bank: the canopy and wheels of a stall, crowns, lamps, benches. In the trial a boat with riders sails right against an ice cream stall. Boats look for the row of water further out where such a thing stands, and where the water is one wide, a thing that reaches more than 0.1 over it cannot come there.
-6. Water that the boats need cannot be made grass while the quay stands. Pip says so, and the quay lights up.
+6. Water that boats sail on cannot be made grass while the quay stands. Pip says so, and the quay lights up. To make the lake smaller, take the quay away first.
    A rail is bank only where it hangs too low for a boat with riders; under a higher one they sail through, with the free height of an arch. A coaster drawn over water that boats use puts no low stretch or foot in their way, or it is refused.
-7. Two quays on one water share the way only when both go the same way round, and then boats keep 1.5 tiles apart. To be worked out in WA4; until then a second quay on the same ring is refused.
+7. Two quays on one water each need a round of their own: two ponds with a stream between them, or the outer bank and an island of a wide water. A second quay on the same round is refused. Sharing it would need one timetable for both quays, also for empty boats, and the day does not know that.
+8. **Why not is shown without words.** Where boats are in the way, their quay wiggles and lights up (in calm motion it only lights up). Where a new quay could have a round of its own, its picture blinks there for a few seconds (`render/park/nod.js`, `park.quayFor`).
 
 The round is as long as the way: 0.36 tile a tick, about half the pace of a walk, at most 150 ticks.
 
@@ -132,14 +133,7 @@ Measured in the trial at 1024x768 on a build machine without a graphics chip; **
 - **The download is the narrowest.** All files of the build came to 9.77 of 10 MB on 25 December 2026, of which 1.45 MB are sets that no visitor gets yet. Water itself adds code only. The lily boats add 50 kB. The caves and every later ride go in sets that are fetched when they can stand in the park.
 - Memory of all rides together: 0.2 for the lily boats, and an estimated 0.3 for each other one with a hall or a quay, 1 for the caves: about 3 MB. Of the 100 MB about 10 are not given out yet (architecture.md section 8).
 
-## 9. What the trial leaves open
+## 9. What the lily boats cost as built (WA4)
 
-- The save does not hold water yet, nor the texts beyond Dutch and English.
-- Arches do not check for their ramps (section 3), and stones of the path show under a ramp on land.
-- Strokes stand upright from two sides (section 2). Water does not run in tile by tile.
-- Not tried: riding along on it, rain, snow, feasts, ghosts over water, a real iPad, a child.
-- **Three tests ask for a word about the new kind,** none finds a fault in the park:
-  - Two in `core/park/turning.test.js` put every kind down on dry land: give a boat ride water.
-  - One in `render/park` counts live parts before the ride has a way.
-  - One in `render/along/pip.test.js` draws its coasters from random parks, and one more kind gives other parks. It then meets a lap that is too short for four things to do. Choose laps by their length there.
-- Run and green otherwise: `core/park`, `render/land`, `render/gl`, `render/crowd`, `app/building`. Not run: `clip`, `e2e`, `verify`.
+- The set `lily-boats`: about 50 kB as sent, 0.2 MB of picture memory, fetched from the day before water comes. A boat is 3,372 triangles.
+- Not tried: rain, snow, feasts and ghosts over water, a real iPad, a child. The heaving surface close by, the splash and drops of section 7 are for the rides that need them; the lily boats have their wake.

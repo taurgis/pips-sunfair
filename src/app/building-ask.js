@@ -1,5 +1,6 @@
 /** @file Asking the park for something and what comes after it, and the sun that stands still while something is built. */
 import { clampTick } from '../shared/clock.js';
+import { showBoats } from './boats-say.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 
@@ -46,6 +47,7 @@ export function createAsk(desk, draw) {
       if (answer.ok === false) {
         desk.say('refused', answer.why);
         desk.audio.sfx('no');
+        if (answer.why === 'boats') showBoats(desk, what, answer.where);
         return false;
       }
       desk.hush();

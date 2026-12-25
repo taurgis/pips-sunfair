@@ -99,6 +99,13 @@ test('water is in the map from the moment it is poured, with no stones on it or 
   assert.deepEqual(of(26), [2 | (3 << 4), 255], 'a worn path as before');
 });
 
+test('where boats still finish an old way, their water is seen until they are in', () => {
+  const state = { water: new Map([[at(20, 20), { opens: 0, until: 100 }]]), paths: new Map(), things: [],
+    rides: [{ opens: 0, until: 100, boats: { way: [at(20, 20)], round: 50 } }] };
+  assert.deepEqual([99, 100, 189, 190].map((t) => waterAt(state, t)[at(20, 20)]), [1, 1, 1, 0]);
+  assert.ok(changesOf(state).includes(190));
+});
+
 test('the lamps that stand near water show in it, sixteen at most', () => {
   const water = marked(LAKE);
   const posts = /** @type {[number, number][]} */ (Array.from({ length: 30 }, (_, i) => [20 + (i % 8), 26 + Math.floor(i / 8)]));

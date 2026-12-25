@@ -45,6 +45,8 @@ export const LONG = [
     'src/shared/catalog/rides/swing-boat', 'art/models/rides/swing-boat', 'art/models/rides/faces', 'art/models/animals/']],
   ['tests/render/rides/chair-swing.test.js', [...RIDE, 'src/render/rides/chair-swing', 'src/render/crowd/looks', 'src/render/along/',
     'src/shared/catalog/rides/chair-swing', 'art/models/rides/chair-swing', 'art/models/rides/faces', 'art/models/animals/']],
+  ['tests/render/rides/lily-boats.test.js', [...RIDE, 'src/render/rides/lily-boats', 'src/shared/catalog/rides/lily-boats', 'src/core/park/boats',
+    'src/core/park/pour', 'src/core/park/water', 'art/models/rides/lily-boats', 'art/models/animals/']],
   ['tests/render/giants/elephant.test.js', [...RIDE, 'src/render/rides/elephant', 'src/shared/elephant/',
     'src/shared/catalog/rides/elephant', 'art/models/giants/elephant']],
   ['tests/render/trains/train.test.js', [...BAKE, 'src/core/train/', 'src/render/trains/', 'art/models/train/', 'tools/ride-sheet/']],

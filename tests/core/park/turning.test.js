@@ -7,6 +7,7 @@ import { lineOf, liveRides, lotOf, rideTiles, thingTiles, turnOnSpot } from '../
 import { AHEAD, RIDES, THINGS, facesOf, specOf, turnHeading, turnPoint, turns, unturnPoint } from '../../../src/shared/catalog/index.js';
 import { N, xyOf } from '../../../src/shared/iso.js';
 import { richState } from './parks.js';
+import { loop } from './water.js';
 
 const FACES = /** @type {const} */ ([0, 1, 2, 3]);
 const RIDE_KINDS = Object.keys(RIDES).filter((kind) => turns(kind));
@@ -37,6 +38,14 @@ function roomy(kind) {
   assert.ok(found.length, `no room for ${kind}`);
   // Where a finger points that means this corner, as it looks south.
   return found.map(([x, y]) => (RIDES[kind] ? [x + RIDES[kind].w / 2, y + RIDES[kind].h / 2] : [x + 0.5, y + 1]));
+}
+
+/** Water behind a quay that would lie at this point looking `face`: boats sail there, or it cannot come. */
+function waterBehind(park, kind, [px, py], face) {
+  const { w, h } = specOf({ kind, face });
+  const [x, y] = [Math.round(px - w / 2), Math.round(py - h / 2)];
+  const [left, top, wide, high] = [[x - 1, y - 4, w + 2, 4], [x - 4, y - 1, 4, h + 2], [x - 1, y + h, w + 2, 4], [x + w, y - 1, 4, h + 2]][face];
+  assert.ok(park.ask({ do: 'water', tiles: loop(left, top, wide, high) }, 0).ok, `water behind ${kind} ${face}`);
 }
 
 /** With pictures of all four sides the park chooses among them: as it will be, kind by kind. */
@@ -98,7 +107,10 @@ test('every ride and stall goes down looking each way, with its path on that sid
     for (const face of FACES) {
       const park = free();
       const what = RIDES[kind] ? 'ride' : 'thing';
-      const answer = park.ask(/** @type {any} */ ({ do: what, kind, x: 29, y: 49, face }), 0);
+      // A quay wants water behind it: a little to the west there is room for a lake on every side.
+      const [px, py] = RIDES[kind]?.boats ? [23, 49] : [29, 49];
+      if (RIDES[kind]?.boats) waterBehind(park, kind, [px, py], face);
+      const answer = park.ask(/** @type {any} */ ({ do: what, kind, x: px, y: py, face }), 0);
       assert.ok(answer.ok, `${kind} ${face}`);
       const made = stay(park, answer.made[0]);
       assert.equal(made.face ?? 0, face);
@@ -120,7 +132,8 @@ test('every ride and stall goes down looking each way, with its path on that sid
 });
 
 test('turned four times where it stands, everything is back tile for tile, the path too', () => {
-  for (const kind of [...RIDE_KINDS, ...STALLS]) {
+  // A quay has its back to the water and cannot turn where it stands: see below.
+  for (const kind of [...RIDE_KINDS, ...STALLS].filter((one) => !RIDES[one]?.boats)) {
     for (const [x, y] of roomy(kind)) {
       for (const at of [0, 300]) {
         const park = free();
@@ -141,6 +154,18 @@ test('turned four times where it stands, everything is back tile for tile, the p
         assert.deepEqual(paths(park), was.paths, `${kind} at ${x},${y}: the path`);
       }
     }
+  }
+});
+
+test('a quay that would turn away from its water stays as it is', () => {
+  for (const kind of RIDE_KINDS.filter((one) => RIDES[one].boats)) {
+    const park = free();
+    waterBehind(park, kind, [23, 49], 0);
+    const { made: [id] } = /** @type {any} */ (park.ask({ do: 'ride', kind, x: 23, y: 49, face: 0 }, 0));
+    const before = packPark(park.state);
+    const [x, y] = turnOnSpot(stay(park, id), 2);
+    assert.equal(park.ask({ do: 'move', id, x, y, face: 2 }, 0).ok, false, kind);
+    assert.equal(packPark(park.state), before);
   }
 });
 

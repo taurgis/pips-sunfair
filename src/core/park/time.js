@@ -1,5 +1,6 @@
 /** @file The sun that is let go, the evening and the next morning. */
 import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { WATER_DAY } from '../../shared/first-days.js';
 import { boatsAnew } from './afloat.js';
 import { openArea } from './areas.js';
 import { MOST_RIDES } from './build.js';
@@ -94,6 +95,8 @@ export function morning(state, world, kind, crowd) {
   state.cart = Math.max(state.cart, Math.min(state.cart + 2, MOST_RIDES - liveRides(state).length));
   const had = state.known.length;
   if (state.day >= COASTER_DAY && !state.known.includes('coaster')) state.known.push('coaster');
+  // The lily boats come with the water.
+  if (state.day >= WATER_DAY && !state.known.includes('lily-boats')) state.known.push('lily-boats');
   giveGift(state, state.open);
   // The app opens an area in the evening; should it not have, it opens now.
   const area = dueArea(state);

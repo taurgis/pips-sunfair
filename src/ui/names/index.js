@@ -31,6 +31,7 @@ import lamp from './lamp.js';
 import lantern from './lantern.js';
 import lavender from './lavender.js';
 import lights from './lights.js';
+import lilyBoats from './lily-boats.js';
 import mole from './mole.js';
 import moonflower from './moonflower.js';
 import mouse from './mouse.js';
@@ -123,6 +124,7 @@ const NAMES = {
   sun,
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
+  'lily-boats': lilyBoats,
   'swan-pond': swanPond,
   'swing-boat': swingBoat,
   teacups,

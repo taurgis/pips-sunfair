@@ -5,7 +5,7 @@ import { hillTiles } from '../coaster/hill.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { tallOf } from '../coaster/tall.js';
-import { sailedOn } from './boats.js';
+import { keepOff, sailedOn } from './boats.js';
 import { railsOver, trackOfRide } from './room.js';
 import { aheadOf, beside, block, lineOf, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
 import { isNewcomer } from './newcomers.js';
@@ -155,6 +155,8 @@ export function gridOf(state, world, lifted) {
     },
     /** Where boats sail now. */
     sailed: () => (sailed ??= sailedOn(state, lifted)),
+    /** Takes from `wet` what boats keep away from. @param {Uint8Array} wet */
+    keepOff: (wet) => keepOff(wet, state, lifted),
     /** Nothing that was put down stands there. */
     empty: (tile) => !used[tile],
     /** Whether something stands on it, not counting the low rails of a coaster. */
@@ -189,7 +191,7 @@ export function gridOf(state, world, lifted) {
 
 /** @typedef {ReturnType<typeof gridOf>} Grid */
 
-/** The kinds of ride that open with an area, its giant not among them. The coaster, the gifts and the newcomers come later. */
+/** The kinds of ride that open with an area, its giant not among them. The coaster, boats, gifts and newcomers come later. */
 export const ridesOf = (area) => Object.values(RIDES)
-  .filter((spec) => spec.area === area && !spec.giant && !spec.once && spec.kind !== 'coaster' && !isNewcomer(spec.kind))
+  .filter((spec) => spec.area === area && !spec.giant && !spec.once && !spec.boats && spec.kind !== 'coaster' && !isNewcomer(spec.kind))
   .map((spec) => spec.kind);

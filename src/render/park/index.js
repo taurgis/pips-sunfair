@@ -3,6 +3,7 @@
  * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
 import { nearly } from '../../core/park/newcomers.js';
+import { WATER_DAY } from '../../shared/first-days.js';
 import { RIDES, THINGS, turnPoint, turnSize } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
@@ -55,7 +56,7 @@ export function createParkView(painter, { sound } = {}) {
   const land = createLand(painter);
   const sky = createSky(painter);
   const crowd = createCrowd(painter, sky);
-  const rides = createRideDrawing(painter, models);
+  const rides = createRideDrawing(painter, models, (x, y) => land.lift(x, y));
   const trains = createTrains(painter);
   const giants = createGiants(painter, { sound });
   const track = createTrack(painter);
@@ -142,7 +143,7 @@ export function createParkView(painter, { sound } = {}) {
     const names = [...ALWAYS, ...park.state.rides.map((ride) => ride.kind),
       ...park.state.things.map((thing) => thing.kind), ...park.state.known, ...(park.state.trains?.length ? TRAIN_MODELS : []),
       // A ride that will soon be given is fetched ahead, so that it is there the morning it comes.
-      ...nearly(park.state.hearts)];
+      ...nearly(park.state.hearts), ...(park.state.day >= WATER_DAY - 1 ? ['lily-boats'] : [])];
     if (!await models.need(names)) window.addEventListener('online', () => pictures(), { once: true });
     rides.forget();
     rides.show(park, seen.plan);
@@ -334,6 +335,8 @@ export function createParkView(painter, { sound } = {}) {
       return hit(sx, sy);
     },
     rideAlong: (id) => rides.rideAlong(id),
+    nod: rides.nod,
+    there: rides.there,
     lap(id) {
       const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
       if (ride) return rides.lap(ride, calmNow ? 0 : LAYING);

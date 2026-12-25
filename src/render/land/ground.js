@@ -7,6 +7,7 @@ import { rideTiles } from '../../core/park/stays.js';
 import { PIP_HOME } from '../../core/world/index.js';
 import { rnd } from '../../core/world/noise.js';
 import { N, TILES, xyOf } from '../../shared/iso.js';
+import { HOME } from '../../shared/water.js';
 
 export const PATH = 8;
 const PUDDLE = 16;
@@ -26,6 +27,7 @@ export function changesOf(state) {
     if (stay.until !== undefined) ticks.add(stay.until);
     for (const [from, to] of stay.before ?? []) ticks.add(from).add(to);
   }
+  for (const ride of state.rides) if (ride.boats && ride.until !== undefined) ticks.add(ride.until + ride.boats.round + HOME);
   return Int32Array.from(ticks).sort();
 }
 
@@ -40,10 +42,16 @@ export function pathsAt(world, state, t, out = new Uint8Array(TILES)) {
   return out;
 }
 
-/** Where water that a child drew lies at tick t. 1 for each. */
+/**
+ * Where water that a child drew is to be seen at tick t. 1 for each. After a way or a quay has gone, its boats finish their
+ * round: that long their water stays, also where the child has drawn grass over it.
+ */
 export function waterAt(state, t, out = new Uint8Array(TILES)) {
   out.fill(0);
   for (const [tile, stay] of state.water ?? []) if (there(stay, t)) out[tile] = 1;
+  for (const { boats, until } of state.rides) if (boats && until !== undefined && t >= until && t < until + boats.round + HOME) {
+    for (const tile of boats.way) out[tile] = 1;
+  }
   return out;
 }
 

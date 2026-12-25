@@ -4,7 +4,7 @@
  * Where they can go follows from the park alone, so that a park that is read back has the same boats.
  */
 import { TILES } from '../../shared/iso.js';
-import { meets, sail, sailable, sailedOn } from './boats.js';
+import { keepOff, meets, sail, sailable, sailedOn } from './boats.js';
 import { bridgesOf } from './bridges.js';
 import { gridOf } from './grid.js';
 import { liveRides, nextId } from './stays.js';
@@ -18,7 +18,7 @@ import { middleOf, waterNow } from './water.js';
 function waysFor(draft, world) {
   const grid = gridOf(draft, world);
   const held = grid.held();
-  const wet = sailable(draft);
+  const wet = keepOff(sailable(draft), draft);
   const quays = liveRides(draft).filter((ride) => ride.boats).sort((a, b) => a.id - b.id);
   for (;;) {
     const taken = new Uint8Array(TILES);
@@ -75,6 +75,9 @@ export function settle(draft, world, at) {
   // A little train or a low rail where boats sail now: what was there goes first.
   const free = sailable(draft);
   const wet = waterNow(draft);
+  // Water under boats stays: what there is to be done is to take the quay away first.
+  const dried = sailed.findIndex((on, tile) => on === 1 && wet[tile] === 0);
+  if (dried >= 0) return refused('boats', dried);
   const crossed = sailed.findIndex((on, tile) => on === 1 && wet[tile] === 1 && !free[tile]);
   if (crossed >= 0) return refused('boats', crossed);
   const grid = gridOf(draft, world);

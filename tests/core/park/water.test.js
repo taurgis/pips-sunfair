@@ -167,6 +167,71 @@ test('under sailing boats every change leaves them a way, or is refused', () => 
   assert.ok(done > changes, `${done} changes done`);
 });
 
+test('two quays on one water each have a round of their own; on the same round the second is refused', () => {
+  const park = createPark(newState('free'));
+  const [x, y] = /** @type {[number, number]} */ (spot(park, 10, 8, [0, 0, 0, 0]));
+  const quayAt = (px) => park.ask({ do: 'ride', kind: 'lily-boats', x: px, y: y + 5, face: 0 }, 0);
+  /* Two ponds with a stream of one tile between them: boats do not come round in a stream. */
+  assert.ok(park.ask({ do: 'water', tiles: [...block(x, y, 4, 4), ...block(x + 4, y + 1, 2, 1), ...block(x + 6, y, 4, 4)] }, 0).ok);
+  assert.ok(quayAt(x + 2).ok);
+  /* Asked for where one lies already, the park knows where else it can go: on the other pond. */
+  const spot2 = park.quayFor('lily-boats', x + 2, y + 5);
+  assert.ok(spot2 && spot2.x > x + 3, JSON.stringify(spot2));
+  assert.ok(quayAt(x + 8).ok);
+  sound(park, 'two quays on two ponds with a stream');
+  assert.deepEqual(park.state.rides.filter((ride) => ride.boats).map((ride) => ride.boats.way.length), [12, 12]);
+  park.undo();
+  /* The stream made as wide as the ponds: now both would sail one round. */
+  const answer = park.ask({ do: 'water', tiles: block(x + 4, y, 2, 4) }, 0);
+  assert.ok(answer.ok);
+  assert.deepEqual(quayAt(x + 8), { ok: false, why: 'boats' });
+  assert.equal(park.quayFor('lily-boats', x + 8, y + 5), null, 'and nowhere else');
+});
+
+test('a quay put down, taken away, a step back and a step forward, in every order', () => {
+  const long = PART ? 3 : 4;
+  const asks = ['put', 'take', 'wider', 'undo', 'redo'];
+  for (let n = 0; n < asks.length ** long; n++) {
+    const park = createPark(newState('free'));
+    const [x, y] = /** @type {[number, number]} */ (spot(park, 10, 8, [0, 0, 0, 0]));
+    assert.ok(park.ask({ do: 'water', tiles: loop(x, y, 6, 4) }, 0).ok);
+    const run = Array.from({ length: long }, (_, i) => asks[Math.floor(n / asks.length ** i) % asks.length]);
+    const quay = () => park.state.rides.find((ride) => ride.boats && ride.until === undefined);
+    for (const [i, what] of run.entries()) {
+      const at = 100 + 40 * i;
+      const where = `${run.slice(0, i + 1).join(' ')}`;
+      const there = Boolean(quay());
+      const place = { do: /** @type {const} */ ('ride'), kind: 'lily-boats', x: x + 2, y: y + 5, face: /** @type {const} */ (0) };
+      if (what === 'put') assert.equal(park.ask(place, at).ok, !there && Boolean(park.state.water), where);
+      else if (what === 'take') {
+        if (quay()) assert.ok(park.ask({ do: 'remove', id: quay().id }, at).ok, where);
+      } else if (what === 'wider') park.ask({ do: 'water', tiles: loop(x, y, 9, 4) }, at);
+      else park[what]();
+      sound(park, where);
+    }
+    const end = packPark(park.state);
+    comesBack(park, run.join(' '));
+    let back = 0;
+    while (park.undo()) back++;
+    sound(park, `${run.join(' ')}, all back`);
+    for (let i = 0; i < back; i++) assert.ok(park.redo());
+    assert.equal(packPark(park.state), end, `${run.join(' ')}, all forward`);
+  }
+});
+
+test('water that boats sail on stays: its quay has to be taken away first', () => {
+  const { park, lake: [x, y, w, h], quay } = quayPark(0, 6, 5);
+  const sailed = park.state.rides.find((ride) => ride.id === quay).boats.way;
+  const text = packPark(park.state);
+  for (const tile of sailed) {
+    const answer = park.ask({ do: 'dry', tiles: [tile] }, 100);
+    assert.equal(answer.ok, false, `dried under the boats at ${tile}`);
+  }
+  assert.equal(packPark(park.state), text);
+  assert.ok(park.ask({ do: 'remove', id: quay }, 100).ok);
+  assert.ok(park.ask({ do: 'dry', tiles: block(x, y, w, h) }, 110).ok, 'and then it can go');
+});
+
 test('a path over boats climbs on ramps in all four directions, and nothing joins at their side', () => {
   for (const step of [1, N]) {
     const [path, sailed, held] = [new Uint8Array(TILES), new Uint8Array(TILES), new Uint8Array(TILES)];

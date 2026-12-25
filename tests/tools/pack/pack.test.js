@@ -111,6 +111,7 @@ const SHARES = {
   garden: { share: 2 },
   'chair-swing': { share: 1 },
   'swing-boat': { share: 1 },
+  'lily-boats': { share: 1 },
   coaster: { share: 1 },
   'elephant-asleep': { share: 1 },
   'elephant-awake': { share: 2 },

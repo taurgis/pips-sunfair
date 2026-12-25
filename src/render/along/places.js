@@ -60,8 +60,9 @@ export function pickSeat(kind, seats) {
   for (let n = 0; n < all.length; n++) {
     if (!full && all[n] >= 0) continue;
     const others = full ? all.map((who, i) => (i === n ? -1 : who)) : all;
-    // Of a ride without its own rule: beside somebody.
-    const worth = kind === 'moonflower' ? onLeaf(n, others) : Number(others[n ^ 1] >= 0) - n / 100;
+    // Of a ride without its own rule: beside somebody. In a lily boat in the back row, away from the bud on the bow.
+    const behind = kind === 'lily-boats' ? (n & 2) / 4 : 0;
+    const worth = kind === 'moonflower' ? onLeaf(n, others) : Number(others[n ^ 1] >= 0) + behind - n / 100;
     if (worth > most) {
       most = worth;
       best = n;

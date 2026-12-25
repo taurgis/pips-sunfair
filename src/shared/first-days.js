@@ -28,6 +28,9 @@ const dayOf = (day, island = 'home') => (island === 'free' ? Infinity : day);
  */
 export const itemsOn = (items, day, island) => items.filter((item) => (THINGS_FROM[item.kind] ?? 1) <= dayOf(day, island));
 
+/** The day on which water comes to the own island, and with it the lily boats. */
+export const WATER_DAY = THINGS_FROM.water;
+
 /** Whether water and grass can be chosen beside the path. @param {number} day @param {string} [island] */
 export const waterOn = (day, island) => dayOf(day, island) >= THINGS_FROM.water;
 

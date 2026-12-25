@@ -5,6 +5,8 @@ export const SURFACE = -0.15;
 /** How high a flat bridge is, and an arch over the way of the boats: under it there is 0.77 above the water. */
 export const DECK = 0.05;
 export const ARCH = 0.62;
+/** So many ticks more than its round, at most, do boats stay out after their way or their quay has gone. */
+export const HOME = 40;
 /** A lake is filled when it has at most so many tiles inside. */
 export const LAKE = 150;
 

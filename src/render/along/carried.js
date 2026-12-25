@@ -25,6 +25,8 @@ export const EYES = Object.freeze({
    * on top of that is made soft.
    */
   'chair-swing': Object.freeze({ up: 0.52, back: 0.2, aside: 0, leans: true, turns: true }),
+  /** In a lily boat they sit up, to look over the lantern bud on the bow. */
+  'lily-boats': Object.freeze({ up: 0.6, back: 0.08, aside: 0.08 }),
   /** Of any other ride that carries its riders, until it has its own. */
   any: Object.freeze({ up: 0.44, back: 0.1, aside: 0 }),
 });
