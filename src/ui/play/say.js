@@ -27,6 +27,9 @@ export const PICTURE_OF = Object.freeze({
   'play.refuse.too-short': 'line',
   'play.refuse.sea': 'sea',
   'play.refuse.last-road': 'road',
+  'play.refuse.no-water': 'sea',
+  'play.refuse.boats': 'sea',
+  'play.refuse.bridge': 'path',
 });
 
 /** How long words stay, in seconds: longer when there are more of them. @param {string} text */

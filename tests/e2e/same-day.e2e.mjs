@@ -10,7 +10,7 @@ import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const PARKS = Array.from({ length: 12 }, (_, n) => ({
-  seed: n, day: 1 + n * 3, rides: 2 + (n % 6), things: { icecream: 1 + (n % 3), ...(n % 2 ? { fries: 2 } : {}) },
+  seed: n, day: 1 + n * 3, rides: 2 + (n % 6), things: { icecream: 1 + (n % 3), ...(n % 2 ? { fries: 2 } : {}) }, water: n % 2 === 1,
 }));
 
 /**

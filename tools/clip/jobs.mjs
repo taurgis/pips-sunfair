@@ -22,12 +22,12 @@ const plan = (input) => planDay(input).result();
 
 /** The days of a job, each with the tick from which it differs from the one before. */
 function daysOf(job) {
-  if (job.part === 'full') return [{ at: 0, input: makePark({ rides: 24, things: FULL, day: 8, kind: job.kind }) }];
+  if (job.part === 'full') return [{ at: 0, input: makePark({ rides: 24, things: FULL, day: 8, kind: job.kind, water: job.kind !== 'warm' }) }];
   if (job.part === 'thrown') return throwPark(job.seed);
   if (job.part === 'trains') return trainPark(job.seed);
   const { seed } = job;
   const things = { icecream: 1 + (seed >> 1), drinks: 1 + (seed >> 2), toilet: 1 + (seed >> 3), bin: seed, bench: 2, tree: 3 };
-  return [{ at: 0, input: makePark({ rides: 2 + seed, things, seed, kind: KINDS[seed % 3] }) }];
+  return [{ at: 0, input: makePark({ rides: 2 + seed, things, seed, kind: KINDS[seed % 3], water: seed % 2 === 1 }) }];
 }
 
 /** Measures one job and gives back what it found. */

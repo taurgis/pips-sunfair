@@ -37,6 +37,7 @@ export function treesOf(input, world) {
   for (const thing of input.things) if (THINGS[thing.kind]) for (const tile of thingTiles(thing)) cover(tile, thing.opens);
   for (const train of input.trains ?? []) for (const tile of Object.values(tilesOf(train)).flat()) cover(tile, train.opens);
   for (const [tile, opens] of input.paths) cover(tile, opens);
+  for (const [tile, from] of input.water ?? []) cover(tile, from);
   return [...world.wild].map(([tile, { kind, x, y }]) => ({ kind, x, y, tile, until: covered.get(tile) ?? Infinity })).filter((tree) => tree.until > 0);
 }
 

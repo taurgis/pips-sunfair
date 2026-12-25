@@ -28,6 +28,7 @@ export const LONG = [
   ['tests/app/free-island.test.js', ['tools/clip/', 'src/core/world/']],
   ['tests/core/park/random.test.js', PARK],
   ['tests/core/park/gifts.test.js', PARK],
+  ['tests/core/park/water.test.js', PARK],
   ['tests/core/train/day.test.js', DAY],
   ['tests/core/wishes/clip.test.js', GUESTS],
   ['tests/core/wishes/wishes.test.js', GUESTS],

@@ -5,11 +5,14 @@
 import { worldOf } from '../world/index.js';
 import * as build from './build.js';
 import * as edit from './edit.js';
+import { boatsAnew, settle } from './afloat.js';
 import { benchOf } from './friends.js';
 import { newState } from './state.js';
 import { areaOf, draftOf } from './stays.js';
 import { carryAll, evening, morning } from './time.js';
 import * as rails from './train.js';
+import * as waters from './pour.js';
+import { waterFrom } from './water.js';
 
 export { MOST_RIDES } from './build.js';
 export { hillWays } from './edit.js';
@@ -23,8 +26,11 @@ export { standingWild } from './wild.js';
 
 const HOW = {
   ride: build.ride, thing: build.thing, move: edit.move, remove: edit.remove,
-  path: edit.path, unpath: edit.unpath, paint: edit.paint, theme: edit.theme, open: edit.open,
+  path: edit.path, unpath: edit.unpath, water: waters.water, dry: waters.dry, paint: edit.paint, theme: edit.theme, open: edit.open,
 };
+
+/** These change nothing that boats or bridges mind. */
+const LOOKS = new Set(['paint', 'theme']);
 
 /** What takes long is worked out in small steps (`Park.trying`). */
 const STEPPED = { train: rails.draw, stop: rails.pull, track: build.drawTrack, hill: edit.pull };
@@ -46,7 +52,7 @@ function told(answer) {
 /** What a child changed, and so what undo gives back. Hearts, days and open areas never go back. */
 const stepOf = (state) => ({
   rides: [...state.rides], things: [...state.things], paths: new Map(state.paths), cart: state.cart, theme: state.theme,
-  themes: state.themes, trains: state.trains && [...state.trains],
+  themes: state.themes, trains: state.trains && [...state.trains], water: state.water && new Map(state.water),
 });
 
 /** What a day depends on of one ride or thing: nothing that is only there to look at. */
@@ -75,12 +81,22 @@ export function createPark(start) {
   const world = worldOf(state.island);
   let history = [];
 
+  /** An answer of the rules, as the boats and the bridges over them leave it. */
+  function afloat(draft, what, answer, at) {
+    if (!answer.ok || answer.same || LOOKS.has(what.do)) return answer;
+    // Clouds that blow away are never refused: if the boats cannot look again, they stay as they are.
+    const said = what.do === 'open' ? boatsAnew(draft, world, at) : settle(draft, world, at);
+    if ('why' in said) return said;
+    const made = 'made' in said ? said.made.filter((id) => !answer.made.includes(id)) : [];
+    return made.length ? { ...answer, made: [...answer.made, ...made] } : answer;
+  }
+
   /** Works out an answer on a copy of the state. */
   function tried(what, at) {
     const draft = draftOf(state);
-    if (STEPPED[what.do]) return { draft, answer: atOnce(STEPPED[what.do]({ draft, world, park }, what, at)) };
-    const answer = HOW[what.do] ? HOW[what.do]({ draft, world, park }, what, at) : build.no('no-room');
-    return { draft, answer };
+    const how = STEPPED[what.do] ? (...args) => atOnce(STEPPED[what.do](...args)) : HOW[what.do];
+    const answer = how ? how({ draft, world, park }, what, at) : build.no('no-room');
+    return { draft, answer: afloat(draft, what, answer, at) };
   }
 
   function turnedTo(at) {
@@ -123,7 +139,8 @@ export function createPark(start) {
     },
     *trying(what) {
       if (!STEPPED[what.do]) return park.can(what);
-      return told(yield* STEPPED[what.do]({ draft: draftOf(state), world, park }, what, 1200));
+      const draft = draftOf(state);
+      return told(afloat(draft, what, yield* STEPPED[what.do]({ draft, world, park }, what, 1200), 1200));
     },
     undo() {
       const step = history.pop();
@@ -133,6 +150,8 @@ export function createPark(start) {
       if (step.themes === undefined) delete state.themes;
       if (step.trains === undefined) delete state.trains;
       else state.trains = [...step.trains];
+      if (step.water === undefined) delete state.water;
+      else state.water = new Map(step.water);
       return true;
     },
     get canUndo() { return history.length > 0; },
@@ -162,6 +181,7 @@ export function createPark(start) {
         open: [...state.open], rides: state.rides.map(forDay).sort(byId), things: state.things.map(forDay).sort(byId),
         paths: paths.sort((a, b) => a[0] - b[0] || a[1] - b[1]), guests: [], deeds: [],
         ...(state.trains?.length ? { trains: state.trains.map(forDay).sort(byId) } : {}),
+        ...(state.water?.size ? { water: waterFrom(state.water) } : {}),
       };
     },
   };

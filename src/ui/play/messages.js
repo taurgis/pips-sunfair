@@ -69,6 +69,9 @@ export default {
       'too-short': 'Maak de lijn wat langer.',
       sea: 'Daar is water.',
       'last-road': 'Dan kan niemand er meer bij.',
+      'no-water': 'Teken eerst water in een rondje.',
+      boats: 'Daar varen de bootjes.',
+      bridge: 'Hier past geen brug.',
     },
     say: {
       welcome: 'Zet een attractie neer. Daarna komen de dieren.',
@@ -147,6 +150,9 @@ export default {
       'too-short': 'Make the line a bit longer.',
       sea: 'That is water.',
       'last-road': 'Then nobody can get there any more.',
+      'no-water': 'First draw water that goes round.',
+      boats: 'The boats sail there.',
+      bridge: 'No bridge fits there.',
     },
     say: {
       welcome: 'Put down a ride. Then the animals come.',

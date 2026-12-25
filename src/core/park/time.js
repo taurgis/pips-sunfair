@@ -1,5 +1,6 @@
 /** @file The sun that is let go, the evening and the next morning. */
 import { AREAS, VERSION_AREAS } from '../../shared/catalog/index.js';
+import { boatsAnew } from './afloat.js';
 import { openArea } from './areas.js';
 import { MOST_RIDES } from './build.js';
 import { liftGrown } from './edit.js';
@@ -45,7 +46,12 @@ export function carryAll(state, u) {
     trains = carried.changed;
   }
   const paths = carryPaths(state.paths, u);
-  return rides.changed || things.changed || trains || paths;
+  let water = false;
+  if (state.water) {
+    water = carryPaths(state.water, u);
+    if (!state.water.size) delete state.water;
+  }
+  return rides.changed || things.changed || trains || paths || water;
 }
 
 /** The first area of this version that the hearts are enough for, and that is still under clouds. */
@@ -74,9 +80,14 @@ export function morning(state, world, kind, crowd) {
   state.things = fresh(state.things);
   if (state.trains) state.trains = fresh(state.trains);
   if (!state.trains?.length) delete state.trains;
-  state.paths = new Map([...state.paths].filter(([, stay]) => stay.until === undefined).map(([tile]) => [tile, { opens: 0 }]));
+  const still = (stretches) => new Map([...stretches].filter(([, stay]) => stay.until === undefined).map(([tile]) => [tile, { opens: 0 }]));
+  state.paths = still(state.paths);
+  if (state.water) state.water = still(state.water);
+  if (!state.water?.size) delete state.water;
   // What this version did not understand of the weather is over with that day.
   if (state.kept) state.kept = state.kept.filter((text) => JSON.parse(text)[1] !== 'kind');
+  // Water and rails are what they are for the whole morning: the boats look where they can go.
+  boatsAnew(state, world, 0);
   if (state.island !== 'home') return;
   // With forty rides, on the island and on the cart together, the cart brings no more.
   state.cart = Math.max(state.cart, Math.min(state.cart + 2, MOST_RIDES - liveRides(state).length));
@@ -84,6 +95,9 @@ export function morning(state, world, kind, crowd) {
   giveGift(state, state.open);
   // The app opens an area in the evening; should it not have, it opens now.
   const area = dueArea(state);
-  if (area) openArea(state, world, area, 0, nextId(state));
+  if (area) {
+    openArea(state, world, area, 0, nextId(state));
+    boatsAnew(state, world, 0);
+  }
   balance(state, 0);
 }

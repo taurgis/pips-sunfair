@@ -18,7 +18,9 @@ How water is laid, what crosses it, and which rides use it. The rides have sheet
 - **It closes kindly.** What counts is the line that the finger drew, also over a tile that cannot take water (a cloud, a road). So a lake at the edge of the clouds still closes.
 - **Trees and flowers.** What grew by itself makes way. **What the child put down stays,** each on a small piece of land of its own: a lake drawn round five tulips and a tree has six little islands. Nothing a child placed ever drowns or goes back to the cart by itself. Who wants water there takes the tree away first, or moves it.
 - **Undo brings everything back,** also all that grew by itself, tile for tile. Grass over the water does too. Both looked at in the trial, for a lake of 36 tiles with a tree and a tulip in it.
-- **What else stays dry:** the main road, rides, stalls, rails, the feet of supports, the tiles before a counter or gate, the clouds and the beach. A stream of one wide stops at such a thing and goes on behind it; the line shows that gap before the finger lets go.
+- **What else stays dry:** the main road, rides, stalls, the little train's rails that lie there already, the feet of supports, the tiles before a counter or gate, the clouds and the beach. A stream of one wide stops at such a thing and goes on behind it; the line shows that gap before the finger lets go.
+- **Under a coaster** water may be drawn, under low rails and high ones; only the feet stay dry.
+- **Grass in a round** makes the inside dry too, up to 150 tiles, but only when the whole line lay on water. A line round the shore takes only what lies under it. Where boats need what would go dry, nothing changes.
 - **While drawing** the line is white, as for a path. On letting go the water runs in from the start of the line to its end, a tile every 40 ms, at most a second. Calm: all at once with a soft fade.
 - Water costs nothing from the cart, as a path does.
 - **It is never deep.** Nobody can fall in, and Pip says so by wading at the bank once.
@@ -54,9 +56,10 @@ A boat ride is a quay with its back to the water. The child draws no way for boa
 1. Behind the quay lie as many water tiles in a row as the quay is long.
 2. From there the boats follow the bank and keep it on their left, until they are back. That is the outer edge of the part of the water where one can go round. So **the way never crosses itself and boats never meet**.
 3. A dead end is left out: boats do not turn there. Water that does not come round, such as one straight stream of one wide, gives no way. Then the quay is refused, and Pip shows a finger that draws a round.
-4. Draw more water, and the boats go further. Take some away, and they go shorter. That holds from the next round on; who is on the water finishes the old way.
+4. Draw more water, and the boats go further, but not to where they would pass under a path that leaves no room for ramps. Take some away, and they go shorter. That holds from the next round on; who is on the water finishes the old way.
 5. **Boats keep to the middle of a tile,** 0.19 free on each side. So whatever leans over the water counts as bank: the canopy and wheels of a stall, crowns, lamps, benches. In the trial a boat with riders sails right against an ice cream stall. Boats look for the row of water further out where such a thing stands, and where the water is one wide, a thing that reaches more than 0.1 over it cannot come there.
 6. Water that the boats need cannot be made grass while the quay stands. Pip says so, and the quay lights up.
+   A rail is bank only where it hangs too low for a boat with riders; under a higher one they sail through, with the free height of an arch. A coaster drawn over water that boats use puts no low stretch or foot in their way, or it is refused.
 7. Two quays on one water share the way only when both go the same way round, and then boats keep 1.5 tiles apart. To be worked out in WA4; until then a second quay on the same ring is refused.
 
 The round is as long as the way: 0.36 tile a tick, about half the pace of a walk, at most 150 ticks.

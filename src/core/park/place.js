@@ -2,6 +2,9 @@
 import { AHEAD, RIDES, THINGS, facesOf, hidden, specOf, turns } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
 import { deepOf, tallOf } from '../coaster/tall.js';
+import { ARCH } from '../../shared/water.js';
+import { couldSail, meets, sail } from './boats.js';
+import { bridgesOf } from './bridges.js';
 import { aheadOf, aroundOf, beside, block, frontOf, rideTiles, rowsOf } from './stays.js';
 import { wayTo } from './ways.js';
 
@@ -39,20 +42,48 @@ const apart = (dx, dy) => Math.sqrt(dx * dx + dy * dy);
  */
 export const builtOn = (ride) => rowsOf(ride, 0, deepOf(ride.kind));
 
+/** The water that boats can use, as `sailable` in boats.js sees it, but from the grid. */
+function boatWater(grid) {
+  const wet = grid.water.slice();
+  for (let tile = 0; tile < wet.length; tile++) if (wet[tile] && !(grid.built(tile) === false && grid.clears(tile, ARCH))) wet[tile] = 0;
+  return wet;
+}
+
+/** Whether every bridge over boats keeps its ramps with these tiles laid as path too, and these as boat ways. */
+function bridgesHold(grid, ways, held, way = []) {
+  const sailed = grid.sailed().slice();
+  for (const tile of way) sailed[tile] = 1;
+  if (!sailed.includes(1)) return true;
+  const path = grid.path.slice();
+  for (const tile of ways) path[tile] = 1;
+  const no = grid.held();
+  for (const tile of held) no[tile] = 1;
+  return !bridgesOf({ path, sailed, held: no }).bad.length;
+}
+
+/** The boats of a quay here, when its water comes round and no other quay sails on it. */
+function quayHere(grid, ride) {
+  const boats = sail(boatWater(grid), ride);
+  return boats && !meets(boats.way, grid.sailed()) ? boats : null;
+}
+
 /**
  * A ride with its lot at exactly this corner. `low` are the tiles under a low track, which has to be free grass too.
- * @param {number} [face]
- * @returns {{ x: number, y: number, face?: 1|2|3, gate: number, out: number, ways: number[] }|null}
+ * @param {number} [face] @param {boolean} [quay] whether it needs water for boats behind it
+ * @returns {{ x: number, y: number, face?: 1|2|3, gate: number, out: number, ways: number[], boats?: import('../../contracts.js').BoatWay }|null}
  */
-export function rideAt(grid, net, kind, x, y, low = [], face = 0) {
+export function rideAt(grid, net, kind, x, y, low = [], face = 0, quay = RIDES[kind].boats) {
   const { lot, row, gate, out } = rideTiles({ kind, x, y, face });
   // The row is a path along the ride, and a gate is never on rails.
-  if (!lot.every(grid.free) || !row.every((tile) => tile >= 0 && grid.walk(tile) && !grid.rail[tile])) return null;
+  if (!lot.every(grid.free) || !row.every((tile) => tile >= 0 && grid.walk(tile) && !grid.rail[tile] && !grid.water[tile])) return null;
+  const boats = quay ? quayHere(grid, { kind, x, y, face }) : null;
+  if (quay && !boats) return null;
   // Nothing is put down into a track that goes over it; the yard in front is as low as a path.
   if (!builtOn({ kind, x, y, face }).every((tile) => grid.clears(tile, tallOf(kind)))) return null;
   if (!grid.spaced({ kind, x, y, face })) return null;
   const inside = new Set(lot);
-  if (!low.every((tile) => inside.has(tile) || grid.free(tile))) return null;
+  // Rails may run low over water that no boats sail on: they splash there.
+  if (!low.every((tile) => inside.has(tile) || grid.free(tile) || (grid.openWater(tile) && !grid.sailed()[tile]))) return null;
   const barred = new Set([...lot, ...low]);
   // Its way in and out are its own: two lines at one tile would walk through each other.
   if (row.some((tile) => barred.has(tile)) || grid.taken.has(gate) || grid.taken.has(out)) return null;
@@ -61,7 +92,8 @@ export function rideAt(grid, net, kind, x, y, low = [], face = 0) {
   const way = touches ? [] : wayTo(grid, net, row, barred);
   if (!way) return null;
   const ways = [...new Set([...row, ...way])].filter((tile) => !grid.path[tile]);
-  return { x, y, ...(face ? { face: /** @type {1|2|3} */ (face) } : {}), gate, out, ways };
+  if (!bridgesHold(grid, ways, row, boats?.way)) return null;
+  return { x, y, ...(face ? { face: /** @type {1|2|3} */ (face) } : {}), gate, out, ways, ...(boats ? { boats } : {}) };
 }
 
 /**
@@ -122,6 +154,7 @@ function stallAt(grid, net, kind, tile, face) {
   const way = joined === undefined ? wayTo(grid, net, around, new Set([tile, front])) : [];
   if (!way) return null;
   const gate = joined ?? way[0];
+  if (grid.water[gate] || !bridgesHold(grid, way, [gate])) return null;
   const looks = face ? { face } : {};
   const worse = (gate === ahead ? 0 : ASIDE) + (behind(grid, tile, face) ? BEHIND : 0);
   return { tile, ...looks, front, gate, ways: way.filter((step) => !grid.path[step]), worse };
@@ -131,7 +164,7 @@ function stallAt(grid, net, kind, tile, face) {
 function smallAt(grid, net, kind, tile) {
   if (!grid.free(tile) || !grid.clears(tile, tallOf(kind))) return null;
   if (THINGS[kind].on !== 'beside') return { tile, ways: [] };
-  const gate = beside(tile).find((next) => net[next]);
+  const gate = beside(tile).find((next) => net[next] && !grid.water[next] && bridgesHold(grid, [], [next]));
   return gate === undefined ? null : { tile, gate, ways: [] };
 }
 
@@ -177,6 +210,22 @@ export function hindering(grid, kind, px, py) {
   return where ? { where } : {};
 }
 
+/** Why no quay fits round this point: no water that comes round near, or what is on it or beside it. */
+export function whyNoQuay(grid, kind, px, py) {
+  const wet = boatWater(grid);
+  let why = /** @type {'no-water'|'boats'|'no-room'} */ ('no-water');
+  for (const face of facesOf(kind)) {
+    const { w, h } = specOf({ kind, face });
+    const [x0, y0] = [Math.round(px - w / 2), Math.round(py - h / 2)];
+    for (const [a, b] of OFFSETS) {
+      if (!couldSail(wet, kind, x0 + a, y0 + b, face)) continue;
+      if (!quayHere(grid, { kind, x: x0 + a, y: y0 + b, face })) return 'boats';
+      why = 'no-room';
+    }
+  }
+  return why;
+}
+
 /**
  * Why nothing fits round this point.
  * @returns {import('../../contracts.js').Refusal}
@@ -185,6 +234,7 @@ export function whyNot(grid, kind, px, py) {
   const tile = grid.under(px, py);
   const closed = grid.closed(tile);
   if (closed) return closed;
+  if (RIDES[kind]?.boats) return whyNoQuay(grid, kind, px, py);
   const thing = THINGS[kind];
   if (thing?.on === 'beside' && !thing.friend && nearest(px, py).some((near) => grid.free(near.tile))) return 'not-beside-path';
   return 'no-room';

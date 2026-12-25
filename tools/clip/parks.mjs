@@ -17,9 +17,10 @@ const RIGHT = 53;
  * @param {number} [wanted.rides]
  * @param {Record<string, number>} [wanted.things] how many of each kind
  * @param {number} [wanted.seed]
+ * @param {boolean} [wanted.water] whether there are lakes between what stands there, and bridges over them
  * @returns {import('../../src/contracts.js').DayInput}
  */
-export function makePark({ rides = 4, things = { icecream: 2 }, seed = 0, day = 8, kind = 'plain' } = {}) {
+export function makePark({ rides = 4, things = { icecream: 2 }, seed = 0, day = 8, kind = 'plain', water = false } = {}) {
   const world = worldOf('home');
   const used = new Set();
   const paths = new Set();
@@ -79,5 +80,16 @@ export function makePark({ rides = 4, things = { icecream: 2 }, seed = 0, day = 
   return {
     island: 'home', day, kind, open: ['meadow', 'garden', 'beach', 'forest', 'rocks', 'snow'], ...out,
     paths: [...paths].sort((a, b) => a - b).map((tile) => [tile, 0, 1200]), guests: [], deeds: [],
+    ...(water ? { water: lakes() } : {}),
   };
+  /** Twelve lakes where nothing stands; where one meets a row of the ladder, that is a bridge. */
+  function lakes() {
+    const wet = new Set();
+    for (let n = 0; n < 12; n++) {
+      const [x, y] = [LEFT + Math.floor(rnd(seed, n, 5) * (RIGHT - LEFT - 6)), 14 + Math.floor(rnd(seed, n, 6) * 38)];
+      for (let v = y; v < y + 5; v++) for (let u = x; u < x + 6; u++) if (world.ground[v * N + u] && !world.road[v * N + u]
+        && !used.has(v * N + u)) wet.add(v * N + u);
+    }
+    return [...wet].sort((a, b) => a - b).map((tile) => [tile, 0]);
+  }
 }

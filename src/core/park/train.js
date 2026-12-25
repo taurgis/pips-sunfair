@@ -15,9 +15,12 @@ import { PIP_HOME } from '../world/index.js';
 import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
 import { liveRides, liveThings, liveTrains, nextId, rideTiles } from './stays.js';
+import { middleOf, waterNow } from './water.js';
 
 /** A bridge stands at most so far from land. */
 const BRIDGE = 3;
+/** Over water that the child drew, the rails go on their low bridge for at most so many tiles in a row. */
+const WET = 3;
 
 /** The trains that are there now, but for the one that is being changed. */
 const others = (state, own) => liveTrains(state).filter((train) => train.id !== own);
@@ -30,13 +33,13 @@ export function clearsTrains(state, track) {
   return !covered.size || [...readTrack(track).room].every(([tile, height]) => height >= UNDER || !covered.has(tile));
 }
 
-/** Sea near land of an area that is open. */
-function shallow(world, open, tile) {
+/** Sea near land of an area that is open; with `wet`, drawn water near dry land. */
+function shallow(world, open, tile, wet) {
   const [x, y] = [tile % N, Math.floor(tile / N)];
   for (let b = -BRIDGE; b <= BRIDGE; b++) {
     for (let a = -BRIDGE; a <= BRIDGE; a++) {
       const near = (y + b) * N + x + a;
-      if (a * a + b * b <= BRIDGE * BRIDGE && world.ground[near] && open[world.area[near]]) return true;
+      if (a * a + b * b <= BRIDGE * BRIDGE && world.ground[near] && open[world.area[near]] && !wet?.[near]) return true;
     }
   }
   return false;
@@ -55,7 +58,9 @@ export function railGround(state, world, own) {
   for (let y = BRIDGE; y < N - BRIDGE; y++) {
     for (let x = BRIDGE; x < N - BRIDGE; x++) {
       const tile = y * N + x;
-      if (grid.path[tile]) ground[tile] = PATH;
+      // No rails cross a bridge, nor the way of boats; over other water they lie as they do over the sea.
+      if (grid.water[tile]) ground[tile] = grid.openWater(tile) && !grid.sailed()[tile] && shallow(world, open, tile, grid.water) ? SEA : 0;
+      else if (grid.path[tile]) ground[tile] = PATH;
       else if (grid.free(tile)) ground[tile] = LIE;
       else if (!world.ground[tile] && shallow(world, open, tile)) ground[tile] = SEA;
     }
@@ -79,6 +84,21 @@ export function railGround(state, world, own) {
     ...rest.flatMap((train) => train.stops.map((stop) => stop.gate)),
   ];
   return { ground, barred, gates: rides.map((ride) => ride.gate) };
+}
+
+/** Where these rails would run over drawn water for longer than a bridge of theirs is: the middle of that stretch, or null. */
+function tooWet(state, train) {
+  if (!state.water?.size) return null;
+  const wet = waterNow(state);
+  const { rails } = tilesOf(train);
+  // A loop goes round: a stretch may go on over its end.
+  const all = train.closed ? [...rails, ...rails.slice(0, WET)] : rails;
+  let run = 0;
+  for (let k = 0; k < all.length; k++) {
+    run = wet[all[k]] ? run + 1 : 0;
+    if (run > WET) return middleOf(all[k - 2]);
+  }
+  return null;
 }
 
 /** On day 8 the train comes, on the free island it is there from the start. */
@@ -149,6 +169,8 @@ export function* draw({ draft, world }, { line }, at) {
   const hit = touched(draft, stroke);
   if (hit) {
     const made = yield* hit.how(inputOf(draft, world, hit.train.id), hit.train, hit.points);
+    const wet = made && tooWet(draft, { ...hit.train, ...made });
+    if (wet) return no('no-room', wet);
     return made ? relaid(draft, hit.train, made, at) : no('no-room', stroke.points[Math.floor(stroke.points.length / 2)]);
   }
   if (liveTrains(draft).length >= MOST_TRAINS) return no('no-room');
@@ -158,6 +180,8 @@ export function* draw({ draft, world }, { line }, at) {
     id: nextId(draft), way: found.way, stops: found.stops, ...(found.closed ? { closed: /** @type {const} */ (true) } : {}),
     opens: at, since: draft.day,
   };
+  const wet = tooWet(draft, made);
+  if (wet) return no('no-room', wet);
   draft.trains = [...(draft.trains ?? []), made];
   for (const tile of found.ways) layPath(draft.paths, tile, at);
   return { ok: /** @type {const} */ (true), made: [made.id], ways: found.ways, train: made };
@@ -174,5 +198,6 @@ export function* pull({ draft, world }, { id, stop: index, x, y }, at) {
   const old = liveTrains(draft).find((other) => other.id === id);
   if (!old || !old.stops[index]) return no('no-room');
   const made = yield* shift(inputOf(draft, world, id), old, index, [x, y]);
+  if (made && tooWet(draft, { ...old, ...made })) return no('no-room', [x, y]);
   return made ? relaid(draft, old, made, at) : no('no-room', [x, y]);
 }

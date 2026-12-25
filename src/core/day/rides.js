@@ -9,7 +9,7 @@ import { goalOf } from './fields.js';
 import { yardOf } from './yard.js';
 import { begin, key, stepsAlong } from './trail.js';
 
-/** Ticks of a ride with a track that its train does not move. */
+/** Ticks of a ride with a track or boats that they do not move. */
 const DOORS = 11;
 
 /**
@@ -20,8 +20,9 @@ const DOORS = 11;
 export function createRide(sim, ride, spec, index) {
   const yard = yardOf(spec, ride);
   const lies = specOf(ride);
-  /* A ride with a track takes as long as its train is under way, and the doors; every other has its own time. */
-  const length = ride.track ? ride.track.round + DOORS : spec.round;
+  /* A ride with a track or boats takes as long as they are under way, and the doors; every other has its own time. */
+  const under = ride.track?.round ?? ride.boats?.round;
+  const length = under === undefined ? spec.round : under + DOORS;
   const run = {
     ride, spec, yard, index,
     id: ride.id,

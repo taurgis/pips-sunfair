@@ -7,6 +7,7 @@ import { gridOf } from './grid.js';
 import { layPath } from './paths.js';
 import { hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { liveRides, lotOf, nextId } from './stays.js';
+import { middleOf } from './water.js';
 
 /** @typedef {import('../../contracts.js').Answer} Answer */
 /** @typedef {import('../../contracts.js').Refusal} Refusal */
@@ -90,7 +91,12 @@ export function track({ draft, world, park }, { line, high }, at) {
   const refused = cartSays(draft, 'coaster');
   if (refused) return refused;
   const drawn = /** @type {any} */ (trackOf)(line, park, high);
-  if (!drawn.ok) return no(drawn.why);
+  if (!drawn.ok) {
+    // A line over the boats that cannot go over them: say that it is the boats.
+    const sailed = gridOf(draft, world).sailed();
+    const met = line.map(([x, y]) => (inIsland(x, y) ? tileOf(x, y) : -1)).find((tile) => sailed[tile]);
+    return met === undefined ? no(drawn.why) : { ...no('boats'), where: middleOf(met) };
+  }
   const [x, y] = stationOf(drawn);
   const grid = gridOf(draft, world);
   const found = inIsland(x, y) ? rideAt(grid, grid.network(), 'coaster', x, y, drawn.low) : null;

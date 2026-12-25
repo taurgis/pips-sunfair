@@ -7,10 +7,11 @@ import { inIsland, tileOf, xyOf } from '../../shared/iso.js';
 import { crownInRails } from '../coaster/crowns.js';
 import { tilesOf } from '../train/way.js';
 import { rideTiles, thingTiles, yardTiles } from './stays.js';
+import { waterFrom } from './water.js';
 
 /**
  * @param {import('../../contracts.js').World} world
- * @param {{ rides: import('../../contracts.js').Ride[], things: import('../../contracts.js').Thing[], paths: any,
+ * @param {{ rides: import('../../contracts.js').Ride[], things: import('../../contracts.js').Thing[], paths: any, water?: any,
  *   trains?: import('../../contracts.js').Train[] }} park
  *   a `ParkState` or a `DayInput`
  * @returns {{ kind: string, x: number, y: number, tile: number, until?: number }[]} `until`: the tick at which it makes way
@@ -44,6 +45,11 @@ export function standingWild(world, park) {
   const paths = Array.isArray(park.paths) ? park.paths
     : [...park.paths].map(([tile, stay]) => [tile, stay.before?.[0]?.[0] ?? stay.opens]);
   for (const [tile, from] of paths) {
+    cover(tile, from);
+    busy.add(tile);
+  }
+  // Nothing grows in water. A `DayInput` says from when each tile has been wet, a state has the stretches.
+  for (const [tile, from] of Array.isArray(park.water) ? park.water : waterFrom(park.water)) {
     cover(tile, from);
     busy.add(tile);
   }

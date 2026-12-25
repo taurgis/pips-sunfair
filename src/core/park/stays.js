@@ -167,5 +167,6 @@ export function draftOf(state) {
     ...state, open: [...state.open], known: [...state.known], wishes: { ...state.wishes },
     rides: [...state.rides], things: [...state.things], paths: new Map(state.paths),
     ...(state.trains ? { trains: [...state.trains] } : {}),
+    ...(state.water ? { water: new Map(state.water) } : {}),
   };
 }

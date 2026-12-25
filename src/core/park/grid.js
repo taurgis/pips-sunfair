@@ -1,11 +1,13 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
-import { AREAS, RIDES, THINGS, WONDERS, GIANTS } from '../../shared/catalog/index.js';
+import { AREAS, GROUNDS, RIDES, THINGS, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { tallOf } from '../coaster/tall.js';
+import { sailedOn } from './boats.js';
 import { railsOver } from './room.js';
 import { aheadOf, beside, block, lineOf, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
+import { waterNow } from './water.js';
 import { standingWild } from './wild.js';
 
 /** From this height on something hides a counter behind it. */
@@ -16,6 +18,9 @@ const TALL = 1.3;
  * are never nearer; turned, they can stand with the narrow ends of their yards to each other.
  */
 const LINES = 0.375;
+
+/** No water on the beach, nor on the rim of sand along the coast. */
+const SAND = GROUNDS.indexOf('sand');
 
 /** Where the wonders stand, where the giants lie and where Pip waits: nothing else comes there, ever. */
 const FIXED = new Uint8Array(TILES);
@@ -31,6 +36,8 @@ FIXED[PIP_HOME] = 1;
 export function gridOf(state, world, lifted) {
   const open = AREAS.map((area) => state.open.includes(area.name));
   const used = new Uint8Array(TILES);
+  /** What stands on its tile: lots, things, the rails and platforms of a train. Low rails of a coaster are not in it. */
+  const built = new Uint8Array(TILES);
   const path = new Uint8Array(TILES);
   /** Before a stall nothing is put down but a path. */
   const kept = new Uint8Array(TILES);
@@ -46,7 +53,7 @@ export function gridOf(state, world, lifted) {
       for (const tile of lot) own.add(tile);
       continue;
     }
-    for (const tile of lot) used[tile] = 1;
+    for (const tile of lot) used[tile] = built[tile] = 1;
     doors.add(gate).add(out);
     for (const tile of ride.track?.low ?? []) used[tile] = 1;
   }
@@ -55,7 +62,7 @@ export function gridOf(state, world, lifted) {
       for (const tile of thingTiles(thing)) own.add(tile);
       continue;
     }
-    for (const tile of thingTiles(thing)) used[tile] = 1;
+    for (const tile of thingTiles(thing)) used[tile] = built[tile] = 1;
     if (THINGS[thing.kind]?.friend) {
       kept[aheadOf(thing)] = 1;
       taken.add(thing.gate);
@@ -65,11 +72,12 @@ export function gridOf(state, world, lifted) {
   const rail = new Uint8Array(TILES);
   for (const train of liveTrains(state)) {
     if (train.id === lifted) continue;
-    for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) used[tile] = 1;
+    for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) used[tile] = built[tile] = 1;
     for (const [tile, axis] of crossingPlaces(train)) rail[tile] = axis;
   }
   for (let tile = 0; tile < TILES; tile++) if (world.road[tile] && open[world.area[tile]]) path[tile] = 1;
   for (const [tile, stay] of state.paths) if (stay.until === undefined) path[tile] = 1;
+  const water = waterNow(state);
 
   /** Why nothing may ever come on this tile now, or null. */
   const closed = (tile) => {
@@ -80,6 +88,21 @@ export function gridOf(state, world, lifted) {
   const over = railsOver(state, lifted);
   let lines = null;
   let tall = null;
+  let sailed = null;
+  let dryPlaces = null;
+  /** Where somebody steps in or out, and before a counter or gate: these stay dry, and no bridge over boats is here. */
+  function steps() {
+    const found = new Uint8Array(TILES);
+    for (const ride of liveRides(state)) if (ride.id !== lifted) for (const tile of rideTiles(ride).row) if (tile >= 0) found[tile] = 1;
+    for (const thing of liveThings(state)) if (thing.id !== lifted && thing.gate !== undefined) found[thing.gate] = 1;
+    for (const train of liveTrains(state)) if (train.id !== lifted) for (const stop of train.stops) found[stop.gate] = 1;
+    for (const tile of world.gates) found[tile] = 1;
+    // Where a sleeping giant will have her line.
+    for (const giant of world.giants) {
+      if (!state.open.includes(giant.area) && RIDES[giant.kind]) for (const tile of rideTiles(giant).row) found[tile] = 1;
+    }
+    return found;
+  }
   /** The tiles with something high on them, put down or grown. Looked up only when a stall asks. */
   function highOnes() {
     const found = new Set();
@@ -110,9 +133,26 @@ export function gridOf(state, world, lifted) {
     rail,
     closed,
     /** Grass that something can stand on. */
-    free: (tile) => bare(tile) && !path[tile] && (!kept[tile] || own.has(tile)),
+    free: (tile) => bare(tile) && !path[tile] && !water[tile] && (!kept[tile] || own.has(tile)),
+    /** Water that the child drew, also under a bridge. */
+    water,
+    /** Water that nobody walks over and nothing stands in: rails may run over it as over grass. */
+    openWater: (tile) => water[tile] === 1 && !closed(tile) && !path[tile] && !built[tile],
+    /** Water may be drawn here: over grass, under low rails and under a path, which becomes a bridge. */
+    pours: (tile) => tile >= 0 && !closed(tile) && world.ground[tile] !== SAND && !FIXED[tile] && !built[tile] && !world.road[tile]
+      && !kept[tile] && !(dryPlaces ??= steps())[tile],
+    /** The tiles that no arch or ramp may be on. */
+    held: () => {
+      const found = (dryPlaces ??= steps()).slice();
+      for (let tile = 0; tile < TILES; tile++) if (rail[tile] || kept[tile]) found[tile] = 1;
+      return found;
+    },
+    /** Where boats sail now. */
+    sailed: () => (sailed ??= sailedOn(state, lifted)),
     /** Nothing that was put down stands there. */
     empty: (tile) => !used[tile],
+    /** Whether something stands on it, not counting the low rails of a coaster. */
+    built: (tile) => built[tile] === 1,
     hides: (tile) => (tall ??= highOnes()).has(tile),
     /** A path is there, or can be laid. */
     walk: (tile) => tile >= 0 && (path[tile] === 1 || bare(tile) || (rail[tile] > 0 && !closed(tile))),

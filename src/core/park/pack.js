@@ -6,10 +6,14 @@
  * What looks another way than south stands in lists of its own (`FR`, `FT`, with `F` for the day they were written),
  * by the names of the kinds: a version that knows no turning keeps these keys as they are. Read where it would not know
  * it, a ride that looks east would lie across its neighbour, and the whole park would be refused.
+ *
+ * Water has keys of its own too: `W` (its tiles), `WR` (the rides whose boats sail on it) and `WD` (the day). The way of
+ * the boats is not written: it follows from the park (afloat.js).
  */
 import { AREAS, RIDES, THINGS } from '../../shared/catalog/index.js';
+import { moor } from './afloat.js';
 import { N, TILES } from '../../shared/iso.js';
-import { stayOf } from './paths.js';
+import { liftPath, stayOf } from './paths.js';
 import { worldOf } from '../world/index.js';
 import { from, packRecord, readRecord, tickFrom } from './record.js';
 import { tilesOf } from '../train/way.js';
@@ -77,12 +81,13 @@ export function packPark(state) {
     return kind.toString(36);
   };
   const asItIs = (name) => name;
-  const rides = packList(state, state.rides.filter((stay) => !stay.face), true, codeOf);
+  const rides = packList(state, state.rides.filter((stay) => !stay.face && !stay.boats), true, codeOf);
   const things = packList(state, state.things.filter((stay) => !stay.face), false, codeOf);
   const lists = {
     R: { out: rides, codeOf }, T: { out: things, codeOf },
-    FR: { out: packList(state, state.rides.filter((stay) => stay.face), true, asItIs), codeOf: asItIs },
+    FR: { out: packList(state, state.rides.filter((stay) => stay.face && !stay.boats), true, asItIs), codeOf: asItIs },
     FT: { out: packList(state, state.things.filter((stay) => stay.face), false, asItIs), codeOf: asItIs },
+    WR: { out: packList(state, state.rides.filter((stay) => stay.boats), true, asItIs), codeOf: asItIs },
   };
   for (const text of state.kept ?? []) {
     const [list, name, value] = JSON.parse(text);
@@ -93,7 +98,10 @@ export function packPark(state) {
   const trains = state.trains?.length ? { L: packTrains(state.trains) } : {};
   const { FR, FT } = lists;
   const turned = FR.out.length || FT.out.length ? { F: state.day, FR: FR.out.join(';'), FT: FT.out.join(';') } : {};
-  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths), ...trains, ...turned });
+  const { WR } = lists;
+  const wet = state.water?.size || WR.out.length
+    ? { W: packPaths(state.water ?? new Map()), ...(WR.out.length ? { WR: WR.out.join(';') } : {}), WD: state.day } : {};
+  return JSON.stringify({ ...data, K: dictionary, R: rides.join(';'), T: things.join(';'), P: packPaths(state.paths), ...trains, ...turned, ...wet });
 }
 
 const whole = (n, least, most) => Number.isInteger(n) && n >= least && n <= most;
@@ -138,13 +146,14 @@ function readPaths(text) {
 /**
  * Reads the records of one list into the state, and checks that nothing stands in anything.
  * @param {{ list: string, nameOf: (code: string) => unknown, used: Set<number>, morning?: boolean }} how
- *   `list` FR and FT: what looks another way. One of these that finds something in its place is not put there, and waits in
- *   the text: a version that knows no turning may have built where it stands. `morning`: a day has passed since it was written
+ *   `list` FR and FT: what looks another way; WR: the rides with boats. One of these that finds something in its place is
+ *   not put there, and waits in the text: a version that did not know it may have built where it stands. `morning`: a day has
+ *   passed since it was written
  */
 function readList(state, text, how) {
   const { list, nameOf, used, morning } = how;
   const isRide = list.endsWith('R');
-  const turned = list.startsWith('F');
+  const newer = list !== 'R' && list !== 'T';
   const last = { id: 0, since: 1 };
   for (const record of text ? text.split(';') : []) {
     const comma = record.indexOf(',');
@@ -161,7 +170,7 @@ function readList(state, text, how) {
       keep();
       continue;
     }
-    must(orNone(fields.face, turned ? 1 : 0, turned ? 3 : 0));
+    must(orNone(fields.face, list.startsWith('F') ? 1 : 0, newer ? 3 : 0));
     const stay = {
       ...usual(state, kind, tile, isRide, fields.face), ...fields, kind, ...(isRide ? { x: tile % N, y: Math.floor(tile / N) } : { tile }),
     };
@@ -180,12 +189,43 @@ function readList(state, text, how) {
     const taken = isRide ? rideTiles(/** @type {any} */ (stay)).lot : thingTiles(/** @type {any} */ (stay));
     const fits = taken.every((t) => t >= 0 && t < TILES && (!isLive(stay) || !used.has(t)));
     if (!fits) {
-      must(turned);
+      must(newer);
       keep();
       continue;
     }
     if (isLive(stay)) for (const t of taken) used.add(t);
     (isRide ? state.rides : state.things).push(stay);
+  }
+}
+
+/** The water, and the quays on it as `WR` has them: their boats get their way afterwards (`moorAll`). */
+function readWater(state, text, quays, morning, used) {
+  must(typeof text === 'string' && typeof quays === 'string');
+  const all = readPaths(text);
+  const water = morning ? new Map([...all].filter(([, stay]) => stay.until === undefined).map(([tile]) => [tile, { opens: 0 }])) : all;
+  if (quays) {
+    for (const train of liveTrains(state)) for (const tiles of Object.values(tilesOf(train))) for (const tile of tiles) used.add(tile);
+    for (const [tile, stay] of state.paths) if (stay.until === undefined) used.add(tile);
+    const before = state.rides.length;
+    readList(state, quays, { list: 'WR', nameOf: (name) => name, used, morning });
+    for (const ride of state.rides.slice(before)) ride.boats = { way: [], round: 0 };
+  }
+  // A version that knows no water may have built on it: that stays, and the water there is gone from when it came.
+  const dry = (tiles, stay) => {
+    for (const tile of tiles) if (tile >= 0 && water.has(tile) && water.get(tile).until === undefined) liftPath(water, tile, stay.opens);
+  };
+  for (const ride of state.rides.filter(isLive)) dry([...rideTiles(ride).lot, ...rideTiles(ride).row], ride);
+  for (const thing of state.things.filter(isLive)) dry([...thingTiles(thing), ...(thing.gate === undefined ? [] : [thing.gate])], thing);
+  if (water.size) state.water = water;
+}
+
+/** Every quay gets its boats. One that has no way any more waits in the text, as one that found its place taken. */
+function moorAll(state) {
+  if (!state.rides.some((ride) => ride.boats)) return;
+  for (const ride of moor(state, worldOf(state.island))) {
+    const [record] = packList(state, [ride], true, (name) => name);
+    const rest = record.split(',').slice(1).filter((field, i) => !i || !/^[is]/.test(field));
+    state.kept.push(JSON.stringify(['WR', ride.kind, [...rest, `i${ride.id.toString(36)}`, `s${ride.since?.toString(36) ?? ''}`].join(',')]));
   }
 }
 
@@ -208,7 +248,7 @@ function renumber(state) {
  */
 export function readPark(text) {
   try {
-    const { v, K: dictionary, R: rides, T: things, P: paths, L: trains, F: written, FR = '', FT = '', ...rest } = JSON.parse(text);
+    const { v, K: dictionary, R: rides, T: things, P: paths, L: trains, F: written, FR = '', FT = '', W: water, WR = '', WD, ...rest } = JSON.parse(text);
     must(v === 1 && names(dictionary) && typeof rides === 'string' && typeof things === 'string' && typeof paths === 'string');
     const state = /** @type {any} */ ({ rides: [], things: [], paths: readPaths(paths), kept: [] });
     for (const [key, value] of Object.entries(rest)) {
@@ -239,8 +279,10 @@ export function readPark(text) {
       const how = { nameOf: (name) => name, used, morning: written !== state.day };
       readList(state, FR, { ...how, list: 'FR' });
       readList(state, FT, { ...how, list: 'FT' });
-      renumber(state);
     }
+    if (water !== undefined) readWater(state, water, WR, WD !== state.day, used);
+    if (FR || FT || WR) renumber(state);
+    if (water !== undefined) moorAll(state);
     if (!state.kept.length) delete state.kept;
     return state;
   } catch {

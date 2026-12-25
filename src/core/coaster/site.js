@@ -8,6 +8,7 @@ import { gridOf } from '../park/grid.js';
 import { rideAt } from '../park/place.js';
 import { liveRides, liveThings, liveTrains } from '../park/stays.js';
 import { standingWild } from '../park/wild.js';
+import { ARCH } from '../../shared/water.js';
 import { UNDER } from '../train/constants.js';
 import { tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
@@ -40,7 +41,7 @@ function railSolids(track) {
   return out;
 }
 
-function solidsOf(state, world) {
+function solidsOf(state, world, sailed) {
   const [px, py] = xyOf(PIP_HOME);
   const solid = [box(px, py, px + 1, py + 1, PIPS_HEAD)];
   for (const ride of liveRides(state)) {
@@ -65,6 +66,12 @@ function solidsOf(state, world) {
     const spec = RIDES[giant.kind];
     if (!liveRides(state).some((ride) => ride.kind === giant.kind)) solid.push(box(giant.x, giant.y, giant.x + (spec?.w ?? 5), giant.y + (spec?.h ?? 6), top));
   }
+  // Over boats the rails keep the height of an arch, and no post stands within 0.6 of their way.
+  for (let tile = 0; tile < sailed.length; tile++) {
+    if (!sailed[tile]) continue;
+    const [x, y] = xyOf(tile);
+    solid.push(box(x + 0.2, y + 0.2, x + 0.8, y + 0.8, ARCH), box(x, y, x + 1, y + 1, 0));
+  }
   return solid;
 }
 
@@ -87,9 +94,10 @@ export function siteOf({ state, world }) {
     top: tallOf(grows.kind),
   }));
   return {
-    solid: solidsOf(state, world),
+    solid: solidsOf(state, world, grid.sailed()),
     open: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)),
-    walk: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)) && !grid.free(tileOf(tx, ty)),
+    // Water is no path: rails run low over it and posts stand in it.
+    walk: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)) && !grid.free(tileOf(tx, ty)) && !grid.openWater(tileOf(tx, ty)),
     lot(tx, ty) {
       const key = ty * N + tx;
       if (!lots.has(key)) lots.set(key, at(tx, ty, []));

@@ -1,7 +1,7 @@
 /**
  * @file Parks thrown together: asked of the park itself, at random, and then changed at random moments of the
  * day, as a child would who drags the sun and puts down, turns, moves and takes away. Half of what is put down is asked
- * to look some way, and half of the moves are turns where something stands.
+ * to look some way, and half of the moves are turns where something stands. In every other park water is drawn too.
  */
 import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { N } from '../../src/shared/iso.js';
@@ -22,7 +22,18 @@ export function throwPark(seed) {
   const here = () => ({ x: 17 + next(30), y: 26 + next(30) });
   const facing = () => (next(2) ? { face: /** @type {0|1|2|3} */ (next(4)) } : {});
 
+  /** A round that fills, or grass over a part of one. */
+  function splash(at) {
+    const { x, y } = here();
+    const [w, h] = [4 + next(5), 3 + next(4)];
+    const tiles = [];
+    for (let i = 0; i < w; i++) tiles.push(y * N + x + i, (y + h - 1) * N + x + i);
+    for (let j = 1; j < h - 1; j++) tiles.push((y + j) * N + x, (y + j) * N + x + w - 1);
+    park.ask({ do: next(4) ? 'water' : 'dry', tiles }, at);
+  }
+
   function add(at) {
+    if (seed % 2 && !next(6)) splash(at);
     const what = next(10);
     if (what < 4) park.ask({ do: 'ride', kind: pick(RIDE_KINDS), ...here(), ...facing() }, at);
     else if (what < 9) park.ask({ do: 'thing', kind: what < 7 ? pick(OFTEN) : pick(THING_KINDS), ...here(), ...facing() }, at);

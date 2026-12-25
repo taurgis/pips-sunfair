@@ -8,6 +8,7 @@ import { readSteps } from '../coaster/track.js';
 import { tallOf } from '../coaster/tall.js';
 import { N, TILES, inIsland } from '../../shared/iso.js';
 import { openArea } from './areas.js';
+import { bridgesOf } from './bridges.js';
 import { no } from './build.js';
 import { balance } from './friends.js';
 import { gridOf } from './grid.js';
@@ -176,6 +177,12 @@ const needs = (state, but) => new Set([
   ...liveThings(state).filter((thing) => thing !== but && thing.gate !== undefined).map((thing) => thing.gate),
 ]);
 
+/** The path tiles over boats that have no room for their ramps, with the paths as the grid has them. */
+function overBoats(grid) {
+  const sailed = grid.sailed();
+  return sailed.includes(1) ? bridgesOf({ path: grid.path, sailed, held: grid.held() }).bad : [];
+}
+
 /**
  * The bits of path that grew for something go with it, as long as nothing else needs them: no ride or thing loses its way
  * to the gate, and no other path does either. Not at once when it stood there before this moment: somebody may still walk
@@ -197,7 +204,7 @@ export function liftGrown(draft, world, stay, at) {
       if (needed.has(tile)) continue;
       grid.path[tile] = 0;
       const net = grid.network();
-      if (held.every((other) => net[other])) {
+      if (held.every((other) => net[other]) && !overBoats(grid).length) {
         mine.delete(tile);
         liftPath(draft.paths, tile, at);
         more = true;
@@ -293,7 +300,14 @@ export function unpath({ draft, world }, { tiles }, at) {
   const needed = [...needs(draft)];
   if (own.some((tile) => needed.includes(tile) && !world.road[tile])) return no('last-road');
   for (const tile of own) liftPath(draft.paths, tile, at);
-  const net = gridOf(draft, world).network();
+  // Whoever takes a ramp away takes the arch with it.
+  let grid = gridOf(draft, world);
+  for (let bad = overBoats(grid).filter((tile) => draft.paths.has(tile) && !needed.includes(tile)); bad.length;
+    bad = overBoats(grid).filter((tile) => draft.paths.has(tile) && !needed.includes(tile))) {
+    for (const tile of bad) liftPath(draft.paths, tile, at);
+    grid = gridOf(draft, world);
+  }
+  const net = grid.network();
   if (!needed.every((tile) => net[tile])) return no('last-road');
   // A piece of path that leads nowhere any more becomes grass as well.
   for (const [tile, stay] of [...draft.paths]) if (stay.until === undefined && !net[tile]) liftPath(draft.paths, tile, at);

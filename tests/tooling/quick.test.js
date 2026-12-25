@@ -33,7 +33,7 @@ test('a long test file runs a part, unless what it measures, the file or a helpe
   const all = LONG.map(([file]) => file);
   assert.deepEqual(partsOf(['src/shared/iso.js', 'docs/plan.md']), all);
   const whole = (changed) => all.filter((file) => !partsOf([changed]).includes(file));
-  const park = ['tests/core/park/random.test.js', 'tests/core/park/gifts.test.js'];
+  const park = ['tests/core/park/random.test.js', 'tests/core/park/gifts.test.js', 'tests/core/park/water.test.js'];
   for (const dir of ['park', 'coaster']) assert.deepEqual(whole(`src/core/${dir}/index.js`), [...park, 'tests/core/train/park.test.js'], dir);
   const rails = 'tests/core/train/park.test.js';
   const day = 'tests/core/train/day.test.js';

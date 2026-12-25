@@ -15,7 +15,7 @@ import { installPlayDom } from './dom.js';
 /** A line that is missing comes back as its key. */
 const hasMessage = (key) => t(key, { count: 2 }) !== key;
 const NEEDS = ['hungry', 'thirsty', 'toilet', 'paper', 'hot', 'wet', 'waiting', 'afraid'];
-const REFUSALS = ['clouds', 'no-room', 'not-beside-path', 'no-friend', 'cart-empty', 'too-short', 'sea', 'last-road'];
+const REFUSALS = ['clouds', 'no-room', 'not-beside-path', 'no-friend', 'cart-empty', 'too-short', 'sea', 'last-road', 'no-water', 'boats', 'bridge'];
 const kindsOf = (list) => (Array.isArray(list) ? list.map((entry) => entry.kind) : Object.keys(list));
 const keysOf = (tree, path = '') => Object.entries(tree).flatMap(([key, value]) => (
   typeof value === 'string' || value.other !== undefined ? [path + key] : keysOf(value, `${path}${key}.`)));

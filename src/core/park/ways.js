@@ -12,7 +12,8 @@ const FAR = 14;
  * @returns {number[]|null} the tiles from a start to beside the network, without those that are in it. Null: no way
  */
 export function wayTo(grid, net, starts, barred) {
-  const ok = (tile) => !barred.has(tile) && grid.walk(tile);
+  // A way that grows by itself never crosses the boats: a bridge over them is for the child to draw.
+  const ok = (tile) => !barred.has(tile) && grid.walk(tile) && !grid.sailed()[tile];
   const joins = (tile) => net[tile] === 1 || beside(tile).some((next) => net[next] === 1 && !barred.has(next) && grid.pass(tile, next));
   const from = new Map();
   let line = starts.filter(ok);
