@@ -226,7 +226,7 @@ export function createGame({
       camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
-    onTwist: (angle, sx, sy) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
+    onTwist: (angle, sx, sy, seen) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2, seen),
     onGlide: () => {},
     onLine: (points, done) => desk.building.line(points, done),
     onCancel: () => desk.building.cancel(),

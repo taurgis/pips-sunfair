@@ -24,6 +24,8 @@ export function createLookRound(painter, camera, { calm, fade, onSide = () => {}
   /** The glide: from where, how long, and how far in seconds. @type {{ from: number, long: number, done: number }|null} */
   let glide = null;
   let twisting = false;
+  /** How far the fingers of this twist have turned on the screen, in quarters. */
+  let shown = 0;
   /** The side that the last twist began from, and the point of the screen that stays. */
   let began = 0;
   let pivot = [0, 0];
@@ -75,8 +77,9 @@ export function createLookRound(painter, camera, { calm, fade, onSide = () => {}
      * Two fingers twist, or let go.
      * @param {number|null} angle radians on the ground since the last time, null when they let go
      * @param {number} sx from the middle of the screen @param {number} sy
+     * @param {number} [seen] how far they have turned on the screen since they landed, in radians
      */
-    twist(angle, sx, sy) {
+    twist(angle, sx, sy, seen) {
       if (angle === null) {
         this.rest();
         return;
@@ -85,7 +88,9 @@ export function createLookRound(painter, camera, { calm, fade, onSide = () => {}
         twisting = true;
         began = Math.round(now);
         glide = null;
+        shown = 0;
       }
+      shown = seen === undefined ? shown + angle / (Math.PI / 2) : seen / (Math.PI / 2);
       pivot = [sx, sy];
       // In calm motion nothing turns under the fingers: the side changes when they let go.
       if (calm()) now += angle / (Math.PI / 2);
@@ -97,7 +102,9 @@ export function createLookRound(painter, camera, { calm, fade, onSide = () => {}
       twisting = false;
       const much = now - began;
       const whole = Math.trunc(much);
-      const part = much - whole;
+      /* Under a quarter it is judged as the fingers turned on the screen: the park lies tilted, so the same twist is up to
+         half or double on the ground, by how the hand stands. */
+      const part = whole ? much - whole : shown;
       go(began + whole + (Math.abs(part) > MEANT ? Math.sign(part) : 0));
     },
     /** @param {number} dt seconds */

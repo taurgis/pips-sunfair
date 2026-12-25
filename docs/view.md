@@ -10,7 +10,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 ## 1. For the child
 
-- **Two fingers that turn round each other turn the park,** about the spot between them. That spot stays where it is. While the fingers move, the park follows at the true angle. When they let go it goes on to a quarter, in about 0.8 s: the next one from 0.28 of the way, else back.
+- **Two fingers that turn round each other turn the park,** about the spot between them. That spot stays where it is. While the fingers move, the park follows at the true angle. When they let go it goes on to a quarter, in about 0.8 s: the next one from 25 degrees of twist as seen on the screen (0.28 of a quarter), else back. The angle on the screen counts, because on the tilted ground the same twist is half or double, by how the hand stands.
 - **Zooming never turns.** Turning begins after 0.2 rad (11 degrees) of twist, and after 0.5 rad once the fingers have clearly pinched. A trembling hand of 0.12 rad does nothing.
 - **A button** at the side: a small green island with a red mark where the gate is, and an arrow over it. The island turns along, so it is also the compass. One tap is one quarter, four taps is home. A tap is enough for everything; the two fingers are the quick way. On the first morning it is not there yet: it comes with the camera, with the first stall or in the afternoon. Two fingers work from the start.
 - **Keyboard:** `E` and `Q`. `R` stays for turning a thing.

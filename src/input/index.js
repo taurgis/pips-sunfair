@@ -158,11 +158,11 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   /** Turns the view once the twist is clearly meant; from there on, not from where the fingers landed, so nothing jumps. */
   function twist(before, now) {
     if (!callbacks.onTwist || before.d <= 48 || now.d <= 48) return;
+    gesture.twist += turned(before.a, now.a);
     if (gesture.turning) {
-      callbacks.onTwist(turned(before.g, now.g), now.x, now.y);
+      callbacks.onTwist(turned(before.g, now.g), now.x, now.y, gesture.twist);
       return;
     }
-    gesture.twist += turned(before.a, now.a);
     const pinched = Math.abs(Math.log(now.d / Math.max(1, gesture.d0))) > PINCH;
     gesture.turning = Math.abs(gesture.twist) > (pinched ? TWIST_PINCH : TWIST);
   }
