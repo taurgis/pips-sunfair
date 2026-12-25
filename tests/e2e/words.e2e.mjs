@@ -111,6 +111,12 @@ async function open(browser, url, locale, free) {
   await page.goto(url);
   await page.waitForSelector('#loading.is-done', { state: 'attached' });
   await page.tap(free ? '[data-key="free"]' : '[data-key="play"]');
+  if (free) {
+    // The free island asks first where to begin. A card answers once it has been there for a moment.
+    await page.waitForSelector('[data-key="card-empty"]');
+    await page.waitForTimeout(500);
+    await page.tap('[data-key="card-empty"]');
+  }
   await page.waitForFunction(() => window['__peek']().ready);
   await page.waitForSelector('[data-key="build"]');
   return { context, page };

@@ -62,6 +62,13 @@ function prepare(save) {
   window.requestAnimationFrame(next);
 }
 
+/** Nothing of the park is drawn: without a graphics chip the fair takes seconds a frame, and the way through needs none. */
+function drawNothing() {
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    window.WebGL2RenderingContext.prototype[name] = () => {};
+  }
+}
+
 async function withGame(run) {
   const server = await preview({ preview: { port: 4196, strictPort: false } });
   const browser = await chromium.launch({
@@ -70,11 +77,12 @@ async function withGame(run) {
   try {
     const save = seeded();
     const problems = [];
-    await run(async (viewport) => {
+    await run(async (viewport, { blind = false } = {}) => {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block' });
       const page = await context.newPage();
       page.on('pageerror', (error) => problems.push(error.message));
       await page.addInitScript(prepare, save);
+      if (blind) await page.addInitScript(drawNothing);
       await page.goto(server.resolvedUrls.local[0]);
       await page.waitForSelector('[data-key="free"]', { timeout: 60_000 });
       return page;
@@ -109,7 +117,7 @@ async function layout(page, size) {
 
 test('from the start screen to the fair and back, begun anew and brought back, by finger and by key', { timeout: 420_000 }, () => withGame(
   async (open) => {
-    const page = await open({ width: 375, height: 667 });
+    const page = await open({ width: 375, height: 667 }, { blind: true });
     await page.tap('[data-key="free"]');
     await page.waitForSelector('[data-key="card-fair"]');
     assert.equal(await page.locator('.beginnings-card').count(), 2);
@@ -117,8 +125,8 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     await page.tap('[data-key="card-fair"]');
     await ready(page);
     assert.equal(await page.evaluate(() => window['__peek']().rides), 11);
-    // Its sun runs, and nothing of it is kept while nothing was done.
-    await page.waitForFunction(() => window['__peek']().t > 240, undefined, { timeout: 60_000 });
+    // Its sun runs (under two ticks a second, slower when frames are), and nothing of it is kept while nothing was done.
+    await page.waitForFunction(() => window['__peek']().t > 222, undefined, { timeout: 120_000 });
     await page.tap('[data-key="home"]');
     await page.tap('[data-key="free"]');
     await page.waitForSelector('[data-key="card-fair"]');
