@@ -21,11 +21,11 @@ The first wild ride of the park. The owner asked for it. Seen from far it is the
 ## Size
 | | Real | Ours |
 |---|---|---|
-| Height | 4.7 to 9.3 m | 3.85 tiles with the crown up, 2.65 at rest. Then a chair hangs 0.35 above the ground |
-| Crown |  | 2.3 across |
+| Height | 4.7 to 9.3 m | 4.3 tiles with the crown up and the swallow on it, 3.1 at rest. Then a chair hangs 0.35 above the ground |
+| Crown |  | 2.5 across |
 | Chains |  | 1.35 tiles |
 | Across, flying | 9.4 to 16 m | 3.95 with legs |
-| Seats | 20 to 32 | `cap` 12, one row |
+| Seats | 20 to 32 | 8, one ring |
 | Lot |  | 5 x 5 with the yard |
 
 ## Our drawing
@@ -41,7 +41,7 @@ The first wild ride of the park. The owner asked for it. Seen from far it is the
 - **The angle follows from the speed:** tan(angle) = v² / (r x g). On the big one of 16 m, 10 turns a minute give about 40 degrees. A small one like ours would only reach 10. We draw **35 degrees at 8.5 turns a minute**, as if it were the big one, and let the angle follow the speed with that formula. So never out before it turns, never back before it slows.
 - Chairs also trail behind their hook, 7 degrees at full speed, more while speeding up.
 - Two chairs never swing against each other: all have the same angle.
-- Repeat: a twelfth of a turn. Live parts: the crown, and a chair with its chains that leans outwards with the speed.
+- Three and a half turns a round, so every chair stops where a chair hung before. Live parts: the crown, and a chair with its chains that leans outwards with the speed.
 - **Suggested numbers:** `wild` 2.
 
 ## Seats
@@ -49,7 +49,7 @@ One in each chair, facing the way it turns, bar over the lap, legs stretched for
 
 ## Recognisable from far
 1. Chairs that fly out in a circle.
-2. The striped crown, a mushroom on a tower.
+2. The striped crown, a mushroom on a tower, with a swallow that flies on top. Its own yellow and coral, so that it is not the carousel.
 3. It gets wider when it goes faster.
 
 ## Only from close by
@@ -61,7 +61,11 @@ One in each chair, facing the way it turns, bar over the lap, legs stretched for
 Lamps round the edge and under the ceiling, and one below each chair: a wheel of light. A waltz and rushing air.
 
 ## Left out
-A top that tilts, double chairs.
+A top that tilts, double chairs, a second ring of hooks.
+
+## Riding along
+The eyes hang just above the seat, lean out with the chair and go round with it. While it flies high they look outward
+over the park. Not offered to the child yet.
 
 ## Done when
 A row of pictures from start to full speed: angle and speed belong together, nobody through crown, tower or a neighbour.

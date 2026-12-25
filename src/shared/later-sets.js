@@ -3,4 +3,4 @@
  * one when its ride comes near, the service worker keeps it for offline, and until it is here the park shows its lot
  * with a bandstand in it, never a hole. One set per ride, named as the ride.
  */
-export const LATER_RIDE_SETS = Object.freeze(['swing-boat']);
+export const LATER_RIDE_SETS = Object.freeze(['chair-swing', 'swing-boat']);

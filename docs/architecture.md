@@ -257,6 +257,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | `garden` | Wheel, pond, slide, Moonflower | 1.3 | **2** | R4, R5, R6, MF |
 | `coaster` | The station in its directions. Cars are live | 0.6 | **1** | CR |
 | `swing-boat` | The frames, steps and fence. The boat is live. Fetched when its ride comes near | 0.1 | **1** | R7 |
+| `chair-swing` | The sand, tower and fence. Crown and chairs are live. Fetched when its ride comes near | 0.3 | **1** | R8 |
 | `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.7 and 1.3 | **1 and 2** | EL |
 | The other giants asleep | As they lie under their clouds | 1.8 together | **2.5** together | LA |
 | `train` | The stop of the park train, and small things. The train itself is live | 0.01 | **0.25** | TN2 |
@@ -269,7 +270,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | **Version 1, everything on one island** | | | **68.25** | |
 | While the view turns | Its own picture, for a second | 12 in the prototype | **12** more, and the 7 for live rides back | VW |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
-| Chair swing and mine train | A set each, out of the share of beach and rocks below (the swing boat's is above) | | **2**, in those | R8, R9 |
+| Mine train | A set of its own, out of the share of beach and rocks below (swing boat and chair swing are above) | | **1**, in those | R9 |
 | Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.3 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
 | **The whole game, everything on one island** | | | **90.25** | |

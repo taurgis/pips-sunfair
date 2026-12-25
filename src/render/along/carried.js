@@ -19,9 +19,28 @@ export const EYES = Object.freeze({
   'sun-clock': Object.freeze({ up: 0.52, back: 0.12, aside: 0.09 }),
   /** In the swing boat they look past the one beside them on the narrow bench. Their head is up as the boat stands. */
   'swing-boat': Object.freeze({ up: 0.5, back: 0.02, aside: 0.08, tips: (k, calm) => swing(k, calm) }),
+  /**
+   * On a chair of the chair swing nobody is beside them. The chair leans out with the speed, and they with it. It
+   * goes round faster than a head should turn by itself, so the look goes with the chair and only what the head does
+   * on top of that is made soft.
+   */
+  'chair-swing': Object.freeze({ up: 0.44, back: 0.06, aside: 0, leans: true, turns: true }),
   /** Of any other ride that carries its riders, until it has its own. */
   any: Object.freeze({ up: 0.44, back: 0.1, aside: 0 }),
 });
+
+/**
+ * A point [across, up, ahead] of a seat that leans, as far from the seat as it then is: [east, up, south]. In the
+ * order of a part (`RidePart`): roll, pitch (turns), then the heading (radians).
+ * @param {number[]} point @param {number} pitch @param {number} roll @param {number} heading
+ */
+function leaning([across, up, ahead], pitch, roll, heading) {
+  const [r, p] = [roll * TAU, pitch * TAU];
+  const x = across * Math.cos(r) - up * Math.sin(r);
+  const rolled = across * Math.sin(r) + up * Math.cos(r);
+  const z = rolled * Math.sin(p) + ahead * Math.cos(p);
+  return [x * Math.cos(heading) + z * Math.sin(heading), rolled * Math.cos(p) - ahead * Math.sin(p), z * Math.cos(heading) - x * Math.sin(heading)];
+}
 
 /**
  * The ticks between which the ride moves in this round. `show.time` goes evenly from 0 to 1 between them, so two
@@ -78,15 +97,33 @@ export function* carriedSteps({ show, middle, face, round, nth, seat, mate = -1,
     // To which side of them the neighbour is; where the clock gives nobody to look at, they sit to the right of them.
     const right = mate >= 0 && (beside.x - middle[0] - x) * Math.cos(heading) > (beside.y - middle[1] - y) * Math.sin(heading);
     const aside = right ? -eyes.aside : eyes.aside;
-    // Above the seat is up as the ride's floor stands: in a tipping boat that leans over with it.
-    const tipped = eyes.tips ? eyes.tips(k, calm) * TAU : 0;
-    const [ux, uy] = turnDir([-Math.sin(tipped) * eyes.up, 0], face);
-    look.x = middle[0] + x + ux - Math.sin(heading) * eyes.back + Math.cos(heading) * aside;
-    look.y = middle[1] + y + uy - Math.cos(heading) * eyes.back - Math.sin(heading) * aside;
-    look.h = at[2] + Math.cos(tipped) * eyes.up;
+    if (eyes.leans) {
+      const [dx, high, dy] = leaning([aside, eyes.up, -eyes.back], at[5], at[6], heading);
+      look.x = middle[0] + x + dx;
+      look.y = middle[1] + y + dy;
+      look.h = at[2] + high;
+    } else {
+      // Above the seat is up as the ride's floor stands: in a tipping boat that leans over with it.
+      const tipped = eyes.tips ? eyes.tips(k, calm) * TAU : 0;
+      const [ux, uy] = turnDir([-Math.sin(tipped) * eyes.up, 0], face);
+      look.x = middle[0] + x + ux - Math.sin(heading) * eyes.back + Math.cos(heading) * aside;
+      look.y = middle[1] + y + uy - Math.cos(heading) * eyes.back - Math.sin(heading) * aside;
+      look.h = at[2] + Math.cos(tipped) * eyes.up;
+    }
     Object.assign(moment, { t, k, heading, x: look.x, h: look.h, y: look.y });
     gaze(moment, look);
+    if (eyes.turns) look.yaw -= heading;
     return look;
   });
-  return { from, to, ...way };
+  if (!eyes.turns) return { from, to, ...way };
+  const headingAt = (sec) => {
+    const t = from + Math.max(0, Math.min(way.seconds, sec)) / SECONDS_A_TICK;
+    return (show.carry(seat, show.time(round, t), t, nth, calm)[3] + face / 4) * TAU;
+  };
+  const eye = (sec, out) => {
+    way.eye(sec, out);
+    out.yaw += headingAt(sec);
+    return out;
+  };
+  return { from, to, seconds: way.seconds, eye };
 }

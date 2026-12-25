@@ -1,5 +1,6 @@
 /** @file Every ride: add your own line, in the order of the alphabet. */
 import carousel from './carousel.js';
+import chairSwing from './chair-swing.js';
 import caterpillarTrain from './caterpillar-train.js';
 import coaster from './coaster.js';
 import elephant from './elephant.js';
@@ -14,6 +15,7 @@ import teacups from './teacups.js';
 /** @type {Readonly<Record<string, import('../../../contracts.js').RideSpec>>} */
 export const RIDES = Object.freeze({
   carousel,
+  'chair-swing': chairSwing,
   'caterpillar-train': caterpillarTrain,
   coaster,
   elephant,

@@ -9,6 +9,7 @@ import birdhouse from './birdhouse.js';
 import bunch from './bunch.js';
 import bush from './bush.js';
 import carousel from './carousel.js';
+import chairSwing from './chair-swing.js';
 import caterpillarTrain from './caterpillar-train.js';
 import chips from './chips.js';
 import coaster from './coaster.js';
@@ -69,6 +70,7 @@ const NAMES = {
   bunch,
   bush,
   carousel,
+  'chair-swing': chairSwing,
   'caterpillar-train': caterpillarTrain,
   chips,
   coaster,

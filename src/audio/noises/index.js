@@ -3,6 +3,7 @@
 // each, no notes of the instruments: the tune is the music's. A new ride adds its own line, and its file.
 
 import { carousel } from './carousel.js';
+import { chairSwing } from './chair-swing.js';
 import { caterpillarTrain } from './caterpillar-train.js';
 import { coaster } from './coaster.js';
 import { elephant } from './elephant.js';
@@ -17,6 +18,7 @@ import { train, trainBell, trainWhistle } from './train.js';
 
 export const NOISES = Object.freeze({
   carousel,
+  'chair-swing': chairSwing,
   'caterpillar-train': caterpillarTrain,
   coaster,
   elephant,

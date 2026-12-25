@@ -109,6 +109,7 @@ const SHARES = {
   visitors: { share: 5 },
   meadow: { share: 2.5 },
   garden: { share: 2 },
+  'chair-swing': { share: 1 },
   'swing-boat': { share: 1 },
   coaster: { share: 1 },
   'elephant-asleep': { share: 1 },
@@ -123,7 +124,7 @@ const SHARES = {
   secrets: { share: 1 },
   beach: { share: 3 },
   forest: { share: 4 },
-  rocks: { share: 4 },
+  rocks: { share: 2 },
   snow: { share: 4 },
 };
 const asleep = (set) => set.endsWith('-asleep') && set !== 'elephant-asleep';

@@ -18,6 +18,10 @@ export default {
     + '<circle cx="24" cy="20" r="7" fill="#8a5a2b"/><circle cx="24" cy="20" r="3" fill="#ffd23e"/>'
     + '<circle cx="24" cy="5" r="4" fill="#ff8f7d"/><circle cx="39" cy="20" r="4" fill="#5fc4ee"/><circle cx="24" cy="35" r="4" fill="#c79bf0"/>'
     + '<circle cx="9" cy="20" r="4" fill="#8bd3a0"/>',
+  'chair-swing': '<path d="M24 45V18M16 45h16"/><path d="M13 19 8 31M35 19l5 12M24 21v10"/>'
+    + '<path d="M7 17c1-8 8-12 17-12s16 4 17 12c-4 3-10 4-17 4s-13-1-17-4z" fill="#ffd23e"/>'
+    + '<path d="M18 6c-3 5-4 9-4 13M30 6c3 5 4 9 4 13" stroke="#ff6a55" stroke-width="4"/>'
+    + '<circle cx="8" cy="34" r="4" fill="#5fc4ee"/><circle cx="24" cy="34" r="4" fill="#ff6a55"/><circle cx="40" cy="34" r="4" fill="#5fc4ee"/>',
   'swing-boat': '<path d="M8 45 24 7l16 38"/><circle cx="24" cy="7" r="4" fill="#ffd23e"/><path d="M24 9 6 27M24 9l18 18"/>'
     + '<path d="M3 24c3 11 11 16 21 16s18-5 21-16c-6 5-13 7-21 7S9 29 3 24z" fill="#ff6a55"/>'
     + '<path d="M9 33l5 2 5-2 5 2 5-2 5 2 5-2" stroke="#fff" stroke-width="2"/>'

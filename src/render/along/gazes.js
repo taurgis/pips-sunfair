@@ -124,6 +124,18 @@ function swingBoat(seen, look) {
   look.pitch = -0.1 + Math.sign(toBow) * swing(seen.k, seen.calm) * Math.PI * 2 * 0.7;
 }
 
+/*
+ * The chair swing: ahead along the way of the chair, and while it flies high they turn their head outward, to see the
+ * park go round under them.
+ */
+/** @type {Gaze} */
+function chairSwing(seen, look) {
+  const out = soft(0.22, 0.4, seen.k) * (1 - soft(0.62, 0.8, seen.k)) * (seen.calm ? 0.5 : 1);
+  // Away from the middle of the ride is -x of the chair (art/models/rides/chair-swing-chair.js).
+  look.yaw = seen.heading - 0.75 * out;
+  look.pitch = -0.1 - 0.14 * out;
+}
+
 /** Any other ride that carries its riders: where its seat looks, a little down. @type {Gaze} */
 function any(seen, look) {
   look.yaw = seen.heading;
@@ -131,4 +143,4 @@ function any(seen, look) {
 }
 
 /** How one looks about on a seat, by the ride. */
-export const GAZES = Object.freeze({ moonflower, 'sun-clock': sunClock, 'swing-boat': swingBoat, any });
+export const GAZES = Object.freeze({ 'chair-swing': chairSwing, moonflower, 'sun-clock': sunClock, 'swing-boat': swingBoat, any });
