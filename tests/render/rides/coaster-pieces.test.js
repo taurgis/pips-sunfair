@@ -166,22 +166,26 @@ test('a corkscrew of three turns: nobody hanging in it touches anything', () => 
   assert.deepEqual(passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world })).touched.slice(0, 5), []);
 });
 
-test('a leaning looping: nobody in it touches anything', () => {
-  let seen = 0;
+test('a leaning looping and a sea serpent: nobody in them touches anything', () => {
+  const seen = new Set();
   for (const from of [0.75, 1.25]) {
     const park = makePark(1, 0, 0);
-    assert.ok(park.ask({ do: 'track', line: withSigns(32, 46, 11, 7, [{ t: 0.5, kind: 'loop' }], { from: Math.PI * from }) }, 0).ok);
+    assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * from }) }, 0).ok);
     const ride = () => park.state.rides.find((one) => one.track);
-    const hill = readTrack(ride().track).hills.findIndex((one) => one.piece !== undefined);
-    assert.ok(park.ask({ do: 'hill', id: ride().id, hill, by: 0, next: true }, 0).ok);
-    const track = readTrack(ride().track);
-    if (track.pieces[0].kind !== 'lean') continue;
-    seen++;
-    const { touched, lowest } = passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
-    assert.deepEqual(touched.slice(0, 5), []);
-    assert.ok(lowest > WALKER, `${lowest.toFixed(2)} over a path`);
+    let hill = 1;
+    for (let tap = 0; tap < 3; tap++) {
+      assert.ok(park.ask({ do: 'hill', id: ride().id, hill, by: 0, next: true }, 0).ok);
+      const track = readTrack(ride().track);
+      const { kind } = track.pieces[0];
+      hill = track.hills.findIndex((one) => one.piece !== undefined);
+      if (kind !== 'lean' && kind !== 'serpent') continue;
+      seen.add(kind);
+      const { touched, lowest } = passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
+      assert.deepEqual(touched.slice(0, 5), [], kind);
+      assert.ok(lowest > WALKER, `${kind}: ${lowest.toFixed(2)} over a path`);
+    }
   }
-  assert.ok(seen > 0, 'a tap on a looping gives the leaning one');
+  assert.deepEqual([...seen].sort(), ['lean', 'serpent']);
 });
 
 test('the floor of a tunnel lies over the ground: at the same height the two flicker', async () => {

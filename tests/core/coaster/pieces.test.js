@@ -147,19 +147,21 @@ test('every piece that a tap gives has a handle: it can be pulled one way or the
   assert.ok(seen.includes('curls'), seen.join(' '));
 });
 
-test('a tap on a looping gives the leaning one, never with a corner in its rails', () => {
-  for (const [from, hill] of [[0.75, 1], [0.75, 2], [1.75, 2]]) {
+test('a tap on a looping gives the leaning one and then the sea serpent, never with a corner in the rails', () => {
+  for (const [from, hill] of [[0.75, 1], [1.25, 1], [1.75, 2]]) {
     const park = makePark(1, 0, 0);
     assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * from }) }, 0).ok);
     const ride = () => park.state.rides.find((one) => one.track);
     let at = hill;
-    for (let tap = 0; tap < 2; tap++) {
+    for (const kind of ['loop', 'lean', 'serpent']) {
       assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0).ok);
-      at = readTrack(ride().track).hills.findIndex((one) => one.piece !== undefined);
+      const track = readTrack(ride().track);
+      assert.equal(track.pieces[0].kind, kind, `${from} ${hill}`);
+      at = track.hills.findIndex((one) => one.piece !== undefined);
+      if (kind === 'loop') continue;
+      assert.deepEqual(broken(track), [], `${kind} ${from} ${hill}`);
+      assert.ok(presses(track) <= 3, `${kind} ${from} ${hill}: ${presses(track)} g`);
     }
-    const track = readTrack(ride().track);
-    assert.equal(track.pieces[0].kind, 'lean', `${from} ${hill}`);
-    assert.deepEqual(broken(track), [], `${from} ${hill}`);
   }
 });
 

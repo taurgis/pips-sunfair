@@ -6,7 +6,7 @@
  */
 const TAU = Math.PI * 2;
 /** The pieces with which the eyes turn along. */
-const ALONG = new Set(['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix']);
+const ALONG = new Set(['loop', 'lean', 'serpent', 'curls', 'corkscrew', 'roll', 'helix']);
 /** Tiles before and after such a piece over which one look goes over into the other. */
 const OVER = 2.6;
 /** The eyes in the car: so much above the seat, behind it, and looking down over its nose. */

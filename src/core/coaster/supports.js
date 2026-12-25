@@ -15,6 +15,8 @@ import {
 const OWN = 2.5; // the piece of track that a post holds is not in its way
 const STEEP = 0.75; // the slope of a piece, in radians, from which it is held from behind
 const NEXT_TO = 2; // samples of the track
+const BESIDE_GROWN = 0.6; // tiles from what grows to the foot of a gate that stays beside it
+const BESIDE_PUT = 0.3; // and from the room of what was put down
 
 /** The samples near every tile, so that a leg is only held against what is close. */
 function byTile(track) {
@@ -138,7 +140,10 @@ export function supportsOf(track, ground) {
   const posted = (i) => (none(i) ? null : postAt(track, cells, bends, i, ground));
   const stands = (i, a, b) => !ground.walk(a[0], a[1]) && ground.stands(a[0], a[1]) && freeLeg(track, cells, i, a, b)
     && pastSolids(ground.site?.solid ?? [], a, b);
-  const out = track.pieces ? piecePosts(track, stands).filter((post) => post !== null) : [];
+  // beside what grows and what a child planted
+  const clear = (foot) => !(ground.site?.wild ?? []).some((grows) => length(grows.x - foot[0], grows.y - foot[1]) < BESIDE_GROWN)
+    && !(ground.site?.solid ?? []).some((box) => Math.abs(box.x - foot[0]) < box.w + BESIDE_PUT && Math.abs(box.y - foot[1]) < box.h + BESIDE_PUT);
+  const out = track.pieces ? piecePosts(track, stands, clear).filter((post) => post !== null) : [];
   const count = Math.floor(long / POST_EVERY) + 1;
   for (let k = 0; k < count; k++) {
     const wanted = long * k / count;

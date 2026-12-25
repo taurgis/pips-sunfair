@@ -6,7 +6,7 @@
 import { cos, length, PI, sin } from './maths.js';
 import { SPINE } from './rules.js';
 
-const HUNG = new Set(['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix']);
+const HUNG = new Set(['loop', 'lean', 'serpent', 'curls', 'corkscrew', 'roll', 'helix']);
 const WIDE = [1.15, 1.45, 1.8, 2.2, 2.6]; // tiles from the middle of a gate to its posts
 const SCREW = [0.7, 1, 1.3, 1.7]; // and for a corkscrew, from where its rails come furthest aside
 const LEANING = [2.2, 2.7, 3.2]; // and for a leaning looping, whose top lies over to one side of its legs
@@ -35,6 +35,12 @@ export const hungOn = (track) => (track.pieces ?? []).filter((one) => HUNG.has(o
 function topsOf(track, one) {
   const roll = one.kind === 'curls' ? track.frames.pitch : track.frames.roll; // a looping turns over by its slope
   if (one.kind === 'loop' || one.kind === 'lean') return [one.peak];
+  if (one.kind === 'serpent') {
+    // one over each of its two tops
+    const middle = Math.floor((one.from + one.to) / 2);
+    const highest = (from, to) => { let best = from; for (let i = from + 1; i <= to; i++) if (track.h[i] > track.h[best]) best = i; return best; };
+    return [highest(one.from, middle), highest(middle, one.to)];
+  }
   const out = [];
   for (let i = one.from + 1; i <= one.to; i++) {
     const turns = Math.abs(roll[i]) / PI;
@@ -59,15 +65,23 @@ function acrossAxis({ x, y, frames }, i, one) {
 }
 
 /** A gate over sample `i`: its posts beside the piece, a beam over the rails, and arms to the sides of a looping. */
-function gate(track, i, one, stands) {
+function gate(track, i, one, stands, clear) {
   const { x, y, h, frames, step } = track;
   const screw = one.kind === 'corkscrew';
   const across = screw ? acrossAxis(track, i, one) : [cos(frames.turn[i]), -sin(frames.turn[i])];
-  const top = h[i] + SPINE + 0.06;
+  // the cars of a sea serpent are not yet fully upside down at its tops: its beam is higher
+  const top = h[i] + SPINE + (one.kind === 'serpent' ? 0.45 : 0.06);
   // the posts of a corkscrew stand outside the whole round of its rails
-  for (const [left, right] of one.kind === 'lean' ? UNEVEN : gatesOf(one).map((wide) => [wide, wide])) {
+  const uneven = one.kind === 'lean' || one.kind === 'serpent';
+  const pairs = uneven ? UNEVEN : gatesOf(one).map((wide) => [wide, wide]);
+  // the gates that can be uneven look first for two feet beside what grows there
+  const tried = (grown) => pairs.map((pair) => /** @type {const} */ ([pair, grown]));
+  for (const [[left, right], beside] of [...(uneven ? tried(true) : []), ...tried(false)]) {
     const feet = [left, -right].map((far) => [x[i] + across[0] * far, y[i] + across[1] * far]);
+    if (beside && !feet.every(clear)) continue;
     if (!feet.every((foot) => stands(i, [...foot, 0], [...foot, top]))) continue;
+    // a sea serpent has two tops at one height: the beam over the one may not run into the other
+    if (one.kind === 'serpent' && !stands(i, [...feet[0], top], [...feet[1], top])) continue;
     const arms = [];
     if (one.kind === 'loop' || one.kind === 'curls') {
       // to where it goes straight up and straight down
@@ -83,6 +97,19 @@ function gate(track, i, one, stands) {
       }
     }
     return { s: i * step, x: x[i], y: y[i], top, kind: 'gate', feet, arms };
+  }
+  return one.kind === 'serpent' ? masted(track, i, across, stands) : null;
+}
+
+/** Where the other half of a sea serpent is in the way of a gate: one mast on the outer side, with an arm to over the top. */
+function masted(track, i, across, stands) {
+  const { x, y, step } = track;
+  const spine = outside(track, i);
+  for (const far of LEANING.flatMap((wide) => [wide, -wide])) {
+    const foot = [x[i] + across[0] * far, y[i] + across[1] * far];
+    const head = [...foot, spine[2]];
+    if (!stands(i, [...foot, 0], head) || !stands(i, head, spine)) continue;
+    return { s: i * step, x: x[i], y: y[i], top: spine[2], kind: 'mast', feet: [foot], arms: [{ from: head, to: spine }] };
   }
   return null;
 }
@@ -122,12 +149,13 @@ function mast(track, one, stands) {
 /**
  * @param {import('../../contracts.js').Track} track
  * @param {(own: number, a: number[], b: number[]) => boolean} stands whether a post from `a` to `b` can stand there
+ * @param {(foot: number[]) => boolean} clear whether nothing grows where a foot comes
  */
-export function piecePosts(track, stands) {
+export function piecePosts(track, stands, clear) {
   const out = [];
   for (const one of track.pieces ?? []) {
     if (one.kind === 'helix') out.push(mast(track, one, stands));
-    else if (HUNG.has(one.kind)) for (const i of topsOf(track, one)) out.push(gate(track, i, one, stands));
+    else if (HUNG.has(one.kind)) for (const i of topsOf(track, one)) out.push(gate(track, i, one, stands, clear));
   }
   return out;
 }

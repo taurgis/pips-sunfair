@@ -33,14 +33,14 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, leaning looping, corkscrew, loopings in a row, helix, row of hills, steep drop, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: looping, leaning looping, sea serpent, corkscrew, loopings in a row, helix, row of hills, steep drop, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
 
 ## 2. Riding along
 
-- **Through looping, leaning looping, loopings in a row, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
+- **Through looping, leaning looping, sea serpent, loopings in a row, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
 - **With calm motion nobody goes upside down.** The seven still views stay; for each such piece one of them is **from beside it, level**, with the train at the top.
 - Open for the child test: whether some children of five to seven want the calm look while everything else moves. Then a third choice, "look level", belongs in the settings, not on the screen.
 
@@ -76,7 +76,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | **Corkscrew** | LO2 | "eee". Turns close together, 3.4 tiles each, with red and blue rails that change places. Where it can, it takes a stretch that runs aslant on the screen: straight across it, it is seen from its side and looks like hills |
 | **Roll** (heartline roll, in-line twist, zero-g roll, barrel roll) | Built, not offered | The same: at our size the rails that turn over are not seen |
 | Two or three loopings in a row, interlocking corkscrews | LO | A tap on a corkscrew, or curls apart from each other. Really through each other: no, there is not room enough for the riders |
-| Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings that turn the train about. **Cobra roll** as the one: seen from the front it is a face of a snake. A heart, two bumps side by side, is its sign |
+| Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings with a half turn of the rails each. **Sea serpent** as the one: it goes on the way it came, so a line that was drawn stays as drawn. A cobra roll turns the train about |
 | Immelmann, dive loop, cutback, dog tongue, tongue, saxophone, raven turn, scorpion tail, SkyLoop | Later, **one of them** | Half a looping, half a roll, and off the other way. It turns the way over the ground about, so a line has to be drawn for it: a curl with the way on back |
 | Inclined looping, inclined dive loop | LO2 (the looping) | A looping with a lean: a tap after the upright one |
 | Pretzel loop, flying snake dive, fly to lie, lie to fly | No | Only for a train under the rails or for riders lying down |
@@ -105,13 +105,14 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 - Under a piece the way is level, 1.59 tiles up, so that visitors walk on below. The lift becomes as high as the pieces ask.
 - **Speed.** Over the top of a looping at least 1.3 tiles a second, else the lift goes up or the looping gets smaller. Pieces come after the first drop.
 - **A looping is a teardrop**, its way out one place aside of its way in. The free room round the riders is that of the [table](rides/coaster.md), as everywhere.
-- **Held up as real ones:** a gate over each looping and the roll, with arms to the rails, a gate over each turn of the corkscrew, its posts outside the whole round and no slanting rods across it, and one mast in the helix. Never a post through a car. A foot stands on free ground, or the piece does not come there.
+- **Held up as real ones:** a gate over each looping and the roll, with arms to the rails, a gate over each turn of the corkscrew, its posts outside the whole round and no slanting rods across it, and one mast in the helix. The gates of the leaning looping and the sea serpent stand beside flowers and what a child put down where that fits. Never a post through a car. A foot stands on free ground, or the piece does not come there.
 - **What it may not press:** at most 3 g with our speeds (now up to 2.9, in the corkscrew; `pieces.test.js` measures it). So the whole corkscrew lies 0.9 tiles over the way, on a rise at each end.
 - **A finger is waiting.** Looking for room stops after a fixed number of steps, the same on every device; then the pieces give way, not the line. Once the finger let go and half a second is past, the game draws fewer pictures, about 12 a second, and calculates more: the longest wait is then about 4 to 5 seconds on a clock six times slower.
 
 | | Smallest | Usual | Largest |
 |---|---|---|---|
 | Looping, upright or leaning, high | 2.5 | 3.2 | 4.4 |
+| Sea serpent, high | 2.8 | 3.2 | 3.8 |
 | Loopings in a row, high; loopings | 2.3; 1 | 2.6; 2 | 3.2; 3 |
 | Corkscrew, high; turns | 1.8; 1 | 2.2; 2 | 2.6; 3 |
 | Roll, high | 1.4 | 1.9 | 2.6 |
@@ -162,7 +163,7 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 | **Tunnel** | A tap on a hill handle | A grassy hill over a straight stretch of free grass, never over a tree, a path, water or a thing. Nothing is put down under it. From four sides the train goes in and comes out, and is not drawn through the earth. Riding along it is dark for a moment, with lamps and light at the end, never a fright. Where a tunnel would have come but there is no room, the handle says so with a picture |
 | **Splash** | By itself, where a low, level stretch runs over water: the sea, or water that the child drew ([water.md](water.md)) | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
 | **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
-| **Cobra roll** | Two bumps side by side, a heart | It turns the train about, so the way over the ground has to turn there too. The largest piece of all: often it will not fit, and then two loopings come |
+| **Sea serpent** | A tap on a leaning looping | Up into a half looping, upside down, upright in the dip, the same again and down: from most sides two humps. It reaches about 1.4 tiles to either side. Each top is held by a gate, or where the other half is in the way by a mast with an arm |
 | **Leaning looping** | A tap on a looping | Tipped 35 degrees to one side, so from most sides it reads as a slanted eye. It leans to the side where there is room. Its gate stands wider on one side than on the other where that is what fits. It is not laid where a bend of the way would give its rails a corner |
 | **Overbanked turn** | A tap on the outside of a wide bend | Leans to 100 degrees at most. Only for a bend of at least 3 tiles round |
 

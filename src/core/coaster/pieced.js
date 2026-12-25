@@ -3,7 +3,7 @@
  * saved pieces, and held against the rules that a piece has of its own.
  */
 import { hillsFree } from './hill.js';
-import { atan, length } from './maths.js';
+import { atan, cos, length, sin } from './maths.js';
 import { crossings } from './heights.js';
 import { PIECES, footOf, packPiece } from './pieces.js';
 import { banks, roundOf, speeds, timetable } from './ride.js';
@@ -65,15 +65,23 @@ export function pieced(base, pieces) {
 
 /** Whether a piece has not all the gates that it hangs in, or a stretch beside it has too few posts. */
 const unheld = (track, posts, field) => longSpans(track, posts, field).length > 0
-  || track.pieces.some((one) => ['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix'].includes(one.kind)
+  || track.pieces.some((one) => ['loop', 'lean', 'serpent', 'curls', 'corkscrew', 'roll', 'helix'].includes(one.kind)
     && !posts.some((post) => (post.kind === 'gate' || post.kind === 'mast') && post.s >= one.from * track.step && post.s <= one.to * track.step));
 
-/** Whether the rails of a piece bend from one sample to the next so much that a corner shows. */
-function sharp({ x, y, h }, { from, to }) {
-  for (let i = from + 1; i < to; i++) {
-    const [ax, ay, ah] = [x[i] - x[i - 1], y[i] - y[i - 1], h[i] - h[i - 1]];
-    const [bx, by, bh] = [x[i + 1] - x[i], y[i + 1] - y[i], h[i + 1] - h[i]];
-    if (ax * bx + ay * by + ah * bh < SHARP * Math.sqrt((ax * ax + ay * ay + ah * ah) * (bx * bx + by * by + bh * bh))) return true;
+/** The way of the train and out of the floor of a car at sample `i`, as the frame of the rails says (render/track/frame.js). */
+function frameOf({ frames }, i) {
+  const [t, p, r] = [frames.turn[i], frames.pitch[i], frames.roll[i]];
+  const [st, ct, sp, cp, c, k] = [sin(t), cos(t), sin(p), cos(p), cos(r), sin(r)];
+  return [[st * cp, sp, ct * cp], [-st * sp * c - ct * k, cp * c, -ct * sp * c + st * k]];
+}
+
+/** Whether the rails of a piece bend or twist from one sample to the next so much that a corner shows. */
+function sharp(track, { from, to }) {
+  let last = frameOf(track, from);
+  for (let i = from + 1; i <= to; i++) {
+    const here = frameOf(track, i);
+    if (here.some((v, row) => v[0] * last[row][0] + v[1] * last[row][1] + v[2] * last[row][2] < SHARP)) return true;
+    last = here;
   }
   return false;
 }
@@ -105,7 +113,7 @@ export function* pieceFaults(track, field) {
   if (track.stalls) faults.add('piece-stalls');
   for (const one of pieces) if (PIECES[one.kind].over && speed[one.peak] < LEAST_OVER) faults.add('piece-slow');
   // laid on a bend of the way, a looping that leans out sideways can come to a corner: then it leans the other way
-  if (pieces.some((one) => one.kind === 'lean' && sharp(track, one))) faults.add('piece-sharp');
+  if (pieces.some((one) => (one.kind === 'lean' || one.kind === 'serpent') && sharp(track, one))) faults.add('piece-sharp');
   if (!faults.size && unheld(track, supportsOf(track, field), field)) faults.add('piece-supports');
   return [...faults];
 }

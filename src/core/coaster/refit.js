@@ -16,7 +16,7 @@ import { readSteps } from './track.js';
  * loopings in a row, for one who meant those with a row of e's. The roll is not offered: from the side a child looks from it
  * is a plain hill, with no turning over to be seen.
  */
-const NEXT = ['loop', 'lean', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'tunnel'];
+const NEXT = ['loop', 'lean', 'serpent', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'tunnel'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
 const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2, tunnel: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
@@ -143,8 +143,8 @@ export function* nextPiece(data, hill, field) {
     // as many as there were, where the next piece comes in a row too
     const mine = now?.side ?? 1;
     const counted = new Set([Math.min(now && now.count > 1 ? now.count : 2, counts[1]), Math.min(2, counts[1]), counts[0]]);
-    // a leaning looping leans the other way where one side has no room
-    for (const [count, side] of [...counted].flatMap((n) => (kind === 'lean' ? [[n, mine], [n, -mine]] : [[n, mine]]))) {
+    // a leaning looping leans the other way, and a sea serpent swings to the other side, where one side has no room
+    for (const [count, side] of [...counted].flatMap((n) => (kind === 'lean' || kind === 'serpent' ? [[n, mine], [n, -mine]] : [[n, mine]]))) {
       const one = fitting({ kind, at: 0, size: usual, count, side: /** @type {1|-1} */ (side) });
       const at = Math.max(0, middle - footOf(one) / 2);
       const made = yield* refitSteps(data, { pieces: [...others, { ...one, at }].sort((a, b) => a.at - b.at) }, field);
