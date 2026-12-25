@@ -4,6 +4,7 @@
  * with a rail beside the lift, flags on top of it and lamps along it. In pieces of two tiles from the station on,
  * so that a track can be seen being laid.
  */
+import { PIECES } from '../../core/coaster/pieces.js';
 import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../core/coaster/shape.js';
 import { createTris } from '../gl/tris.js';
 import { cornersOf, frameAt } from './frame.js';
@@ -84,6 +85,8 @@ function open(track, a, b, clear) {
  */
 function braces(brush, track, a, b, c, clear) {
   if (Math.min(a.top, b.top) < HIGH || a.kind === 'block' || b.kind === 'block') return;
+  // nor across a piece that goes over: who hangs there reaches out of the room that a brace is held clear of
+  if (track.pieces?.some((one) => PIECES[one.kind].over && a.s < one.to * track.step && b.s > one.from * track.step)) return;
   const near = (from, to) => from.feet.map(([x, y]) => [x, y])
     .sort((p, q) => Math.hypot(p[0] - to.x, p[1] - to.y) - Math.hypot(q[0] - to.x, q[1] - to.y))[0];
   const [p, q] = [near(a, b), near(b, a)];

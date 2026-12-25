@@ -8,6 +8,10 @@ import { SPINE } from './rules.js';
 
 const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
 const WIDE = [1.15, 1.45, 1.8, 2.2, 2.6]; // tiles from the middle of a gate to its posts
+const SCREW = [0.7, 1, 1.3, 1.7]; // and for a corkscrew, from where its rails come furthest aside
+
+/** Tiles from the middle of the way to the posts of a gate, from the narrowest. @param {{ kind: string, size: number }} one */
+export const gatesOf = (one) => (one.kind === 'corkscrew' ? SCREW.map((more) => one.size / 2 + more) : WIDE);
 /** An arm comes to the spine so far from the side, and a mast's so far from below: a train is narrower and higher. */
 const BESIDE = 0.65;
 const BELOW = 3.5; // times the way from the rails to the spine
@@ -34,12 +38,28 @@ function topsOf(track, one) {
   return out;
 }
 
+/**
+ * Across a corkscrew at sample `i`: square to its axis, not to the rails, which cross it at a slant at the top. The axis
+ * runs from where the rails were last at their lowest to where they are next.
+ */
+function acrossAxis({ x, y, frames }, i, one) {
+  const rolled = (k) => Math.abs(frames.roll[k] - frames.roll[i]);
+  let a = i;
+  let b = i;
+  while (a > one.from && rolled(a) < PI - 0.15) a--;
+  while (b < one.to && rolled(b) < PI - 0.15) b++;
+  const long = length(x[b] - x[a], y[b] - y[a]) || 1;
+  return [(y[b] - y[a]) / long, -(x[b] - x[a]) / long];
+}
+
 /** A gate over sample `i`: its posts beside the piece, a beam over the rails, and arms to the sides of a looping. */
 function gate(track, i, one, stands) {
   const { x, y, h, frames, step } = track;
-  const across = [cos(frames.turn[i]), -sin(frames.turn[i])];
+  const screw = one.kind === 'corkscrew';
+  const across = screw ? acrossAxis(track, i, one) : [cos(frames.turn[i]), -sin(frames.turn[i])];
   const top = h[i] + SPINE + 0.06;
-  for (const wide of WIDE) {
+  // the posts of a corkscrew stand outside the whole round of its rails
+  for (const wide of gatesOf(one)) {
     const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
     if (!feet.every((foot) => stands(i, [...foot, 0], [...foot, top]))) continue;
     const arms = [];

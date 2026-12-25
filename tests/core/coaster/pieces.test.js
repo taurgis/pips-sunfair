@@ -6,13 +6,15 @@ import { makeField } from '../../../src/core/coaster/field.js';
 import { pieceFaults } from '../../../src/core/coaster/pieced.js';
 import { packPiece, readPiece } from '../../../src/core/coaster/pieces.js';
 import { readSigns } from '../../../src/core/coaster/signs.js';
+import { GRAVITY } from '../../../src/core/coaster/rules.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
 import { hillWays } from '../../../src/core/park/index.js';
+import { frameAt } from '../../../src/render/track/frame.js';
 import { makePark } from '../../../tools/coaster/parks.mjs';
 import { withSigns } from '../../../tools/coaster/signs.mjs';
 
 const round = (signs) => withSigns(32, 46, 11, 7, signs, { from: Math.PI * 0.75 });
-const DRAWN = /** @type {const} */ ({ loop: 'loop', curls: 'eee', helix: 'snail', hops: 'zig', drop: 'peak' });
+const DRAWN = /** @type {const} */ ({ loop: 'loop', corkscrew: 'eee', helix: 'snail', hops: 'zig', drop: 'peak' });
 
 function laid(signs) {
   const park = makePark(1, 0, 0);
@@ -29,19 +31,49 @@ function all(steps) {
   return got.value;
 }
 
-/** What a train could not drive over: a gap, or a sudden turn of the rails. */
+const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+const halfway = (a, b) => {
+  const sum = a.map((v, i) => v + b[i]);
+  const long = Math.hypot(...sum) || 1;
+  return sum.map((v) => v / long);
+};
+
+/**
+ * What a train could not drive over: a gap, a sudden turn of the rails (their way or what is up on them, as the car is
+ * drawn: the three angles that are kept may each turn further where the rails twist near the upright), or angles from
+ * which the way between two samples would not be found.
+ */
 function broken(track) {
-  const { n, x, y, h, frames, step } = track;
+  const { n, x, y, h, step } = track;
   const wrong = [];
+  let last = frameAt(track, 0);
   for (let i = 1; i < n; i++) {
     const gone = Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1], h[i] - h[i - 1]);
     if (gone > step * 1.35) wrong.push(`a gap of ${gone.toFixed(3)} at ${i}`);
-    for (const row of [frames.turn, frames.pitch, frames.roll]) {
-      const by = row[i] - row[i - 1];
-      if (Math.abs(Math.atan2(Math.sin(by), Math.cos(by))) > 0.3) wrong.push(`turned by ${by.toFixed(2)} at ${i}`);
+    const here = frameAt(track, i * step);
+    const middle = frameAt(track, (i - 0.5) * step);
+    for (const row of ['along', 'up']) {
+      const by = angle(last[row], here[row]);
+      if (by > 0.3) wrong.push(`${row} turned by ${by.toFixed(2)} at ${i}`);
+      if (angle(middle[row], halfway(last[row], here[row])) > 0.05) wrong.push(`${row} swings between ${i - 1} and ${i}`);
     }
+    last = here;
   }
   return wrong;
+}
+
+/** The most that the riders are pressed into their seats in the pieces, in times their own weight. */
+function presses(track) {
+  const { step, speed } = track;
+  let most = 0;
+  for (const { from, to } of track.pieces) {
+    for (let i = from; i < to; i++) {
+      const [a, b] = [frameAt(track, (i - 2) * step), frameAt(track, (i + 2) * step)];
+      const felt = a.along.map((v, k) => (b.along[k] - v) / (4 * step) * speed[i] * speed[i] + (k === 1 ? GRAVITY : 0));
+      most = Math.max(most, frameAt(track, i * step).up.reduce((sum, v, k) => sum + v * felt[k], 0) / GRAVITY);
+    }
+  }
+  return most;
 }
 
 test('a small sign in the line is read as its piece, and a plain round has none', () => {
@@ -56,6 +88,7 @@ test('each piece that was drawn stands in the track, whole and with speed enough
     const { park, ride, track } = laid([{ t: 0.5, kind }]);
     assert.deepEqual(track().pieces.map((one) => one.kind), [piece]);
     assert.deepEqual(broken(track()), [], piece);
+    assert.ok(presses(track()) <= 3, `${piece} presses ${presses(track()).toFixed(2)} g`);
     const site = siteOf({ state: { ...park.state, rides: [] }, world: park.world });
     const field = makeField(site);
     field.setHome(track().station);
@@ -94,7 +127,7 @@ test('a point drawn falls nearly straight the way the train goes, and climbs eas
 
 test('as many hills and as many curls as were drawn, where there is room', () => {
   for (const n of [3, 4]) assert.deepEqual(readSigns(round([{ t: 0.5, kind: 'zig', n }])).signs.map((one) => one.count), [n]);
-  assert.deepEqual(laid([{ t: 0.5, kind: 'eee', n: 2 }]).track().pieces.map((one) => [one.kind, one.count]), [['curls', 2]]);
+  assert.deepEqual(laid([{ t: 0.5, kind: 'eee', n: 2 }]).track().pieces.map((one) => [one.kind, one.count]), [['corkscrew', 2]]);
 });
 
 test('every piece that a tap gives has a handle: it can be pulled one way or the other', () => {

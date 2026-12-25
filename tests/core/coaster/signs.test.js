@@ -12,7 +12,7 @@ const SIZES = /** @type {const} */ ({
   peak: [{ h: 2.4 }, { h: 3 }, { h: 4 }],
   zig: [{ h: 1.5 }, { h: 2 }, { h: 2.8 }],
 });
-const PIECE = /** @type {const} */ ({ loop: 'loop', eee: 'curls', snail: 'helix', peak: 'drop', zig: 'hops' });
+const PIECE = /** @type {const} */ ({ loop: 'loop', eee: 'corkscrew', snail: 'helix', peak: 'drop', zig: 'hops' });
 
 /** A drawing turned by `angle` about (32, 32), mirrored first when `side` is -1: the sign then sticks out the other way. */
 function turned(line, angle, side) {

@@ -127,7 +127,7 @@ function passes(track, site) {
   return { touched: [...touched], lowest };
 }
 
-for (const [sign, kind] of Object.entries({ loop: 'loop', eee: 'curls', snail: 'helix', zig: 'hops', peak: 'drop' })) {
+for (const [sign, kind] of Object.entries({ loop: 'loop', eee: 'corkscrew', snail: 'helix', zig: 'hops', peak: 'drop' })) {
   test(`${kind}: the train passes every post, and passes over who walks`, () => {
     const park = makePark(1, 0, 0);
     const line = withSigns(32, 46, 11, 7, [{ t: 0.5, kind: /** @type {any} */ (sign) }], { from: Math.PI * 0.75 });

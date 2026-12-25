@@ -11,7 +11,7 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Drawn in the line | What comes | Like on paper |
 |---|---|---|
 | **One small curl** | A **looping** | The sign everybody draws |
-| **Curls in a row**, "eee" | **Loopings in a row**, as many as curls, up to 3: seen from any side they are curls | The curls themselves |
+| **Curls in a row**, "eee" | A **corkscrew**, a turn for each curl, up to 3. A tap makes loopings in a row of it, for who meant those | A screw thread |
 | **Round and round on one spot**, a snail | A **helix**: up, and round and round down again, up to 3 rounds | A snail |
 | **Up and down, up and down**, waves or a zigzag | A **row of hills**, as many as the tops drawn, 3 or 4. Two tops are taken for a bend | Mountains |
 | **One sharp point** | A **steep drop**: up at an easy slope, down almost straight the way the train goes | A tooth |
@@ -33,7 +33,7 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, loopings in a row, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: looping, corkscrew, loopings in a row, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
@@ -73,9 +73,9 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Piece | | How, or why not |
 |---|---|---|
 | **Looping** | LO | One small curl. A teardrop, as real ones |
-| **Corkscrew** | Built, not offered | From the side the child draws from it reads as two hills: no turning over to be seen |
+| **Corkscrew** | LO2 | "eee". Turns close together, 3.4 tiles each, with red and blue rails that change places. Where it can, it takes a stretch that runs aslant on the screen: straight across it, it is seen from its side and looks like hills |
 | **Roll** (heartline roll, in-line twist, zero-g roll, barrel roll) | Built, not offered | The same: at our size the rails that turn over are not seen |
-| Two or three loopings in a row, interlocking corkscrews | LO | "eee", or curls apart from each other. Really through each other: no, there is not room enough for the riders |
+| Two or three loopings in a row, interlocking corkscrews | LO | A tap on a corkscrew, or curls apart from each other. Really through each other: no, there is not room enough for the riders |
 | Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings that turn the train about. **Cobra roll** as the one: seen from the front it is a face of a snake. A heart, two bumps side by side, is its sign |
 | Immelmann, dive loop, cutback, dog tongue, tongue, saxophone, raven turn, scorpion tail, SkyLoop | Later, **one of them** | Half a looping, half a roll, and off the other way. It turns the way over the ground about, so a line has to be drawn for it: a curl with the way on back |
 | Inclined looping, inclined dive loop | LO2 | A looping with a lean, by pulling the handle sideways |
@@ -105,15 +105,15 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 - Under a piece the way is level, 1.59 tiles up, so that visitors walk on below. The lift becomes as high as the pieces ask.
 - **Speed.** Over the top of a looping at least 1.3 tiles a second, else the lift goes up or the looping gets smaller. Pieces come after the first drop.
 - **A looping is a teardrop**, its way out one place aside of its way in. The free room round the riders is that of the [table](rides/coaster.md), as everywhere.
-- **Held up as real ones:** a gate over each looping, the corkscrew and the roll, with arms to the rails, and one mast in the helix. Never a post through a car. A foot stands on free ground, or the piece does not come there.
-- **What it may not press:** at most 3 g with our speeds (now 2.7).
+- **Held up as real ones:** a gate over each looping and the roll, with arms to the rails, a gate over each turn of the corkscrew, its posts outside the whole round and no slanting rods across it, and one mast in the helix. Never a post through a car. A foot stands on free ground, or the piece does not come there.
+- **What it may not press:** at most 3 g with our speeds (now up to 2.9, in the corkscrew; `pieces.test.js` measures it). So the whole corkscrew lies 0.9 tiles over the way, on a rise at each end.
 - **A finger is waiting.** Looking for room stops after a fixed number of steps, the same on every device; then the pieces give way, not the line. Once the finger let go and half a second is past, the game draws fewer pictures, about 12 a second, and calculates more: the longest wait is then about 4 to 5 seconds on a clock six times slower.
 
 | | Smallest | Usual | Largest |
 |---|---|---|---|
 | Looping, high | 2.5 | 3.2 | 4.4 |
 | Loopings in a row, high; loopings | 2.3; 1 | 2.6; 2 | 3.2; 3 |
-| Corkscrew, high; turns | 1.6; 1 | 1.9; 2 | 2.3; 3 |
+| Corkscrew, high; turns | 1.8; 1 | 2.2; 2 | 2.6; 3 |
 | Roll, high | 1.4 | 1.9 | 2.6 |
 | Helix; rounds of 1.55 high | 1 | 2 | 3 |
 | Row, high; hills | 1.1; 2 | 1.4; 2 | 2; 4 |
@@ -130,6 +130,7 @@ As the trial has it.
 | `core/coaster/standing.js` | The pieces that stand up while drawing |
 | `core/coaster/marks.js` | Signs → pieces with a place, a size and a height for the lift |
 | `core/coaster/pieces.js` | Each piece as a curve: **one more piece is one more curve here, one line in `PIECES`, and its sign** |
+| `core/coaster/twists.js` | Curves whose rails twist: each place also says where up is |
 | `core/coaster/weave.js`, `pieced.js` | The curve in the way; the finished track with `frames`, since no slope tells how a car stands that is upside down; what is wrong with it |
 | `core/coaster/options.js` | Where a station can stand on a curve, once for all tries |
 | `core/coaster/piece-posts.js` | Gates and masts |

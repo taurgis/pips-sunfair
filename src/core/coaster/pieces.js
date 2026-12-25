@@ -6,6 +6,7 @@
  * Nothing here knows of a park. Where a piece comes is in marks.js, how it gets into a track in weave.js.
  */
 import { atan, clamp, cos, radians, sin, TAU } from './maths.js';
+import { corkscrew, RISE } from './twists.js';
 
 const DS = 0.05; // tiles between two places of a curve
 const APART = 0.98; // the two legs of a looping, from middle to middle
@@ -21,7 +22,7 @@ export const HELIX = 2.35; // its radius
 export const PIECES = Object.freeze({
   loop: { least: 2.5, usual: 3.2, most: 4.4, counts: [1, 1], give: 1, over: true },
   curls: { least: 2.3, usual: 2.6, most: 3.2, counts: [1, 3], give: 1.2, over: true },
-  corkscrew: { least: 1.6, usual: 1.9, most: 2.3, counts: [1, 3], give: 1.2, over: true },
+  corkscrew: { least: 1.8, usual: 2.2, most: 2.6, counts: [1, 3], give: 1.2, over: true },
   roll: { least: 1.4, usual: 1.9, most: 2.6, counts: [1, 1], give: 1, over: true },
   helix: { least: 1.55, usual: 1.55, most: 1.55, counts: [1, 3], give: 0.8, over: false },
   hops: { least: 1.1, usual: 1.4, most: 2, counts: [2, 4], give: 0.8, over: false },
@@ -145,24 +146,6 @@ function chained(...curves) {
   return out;
 }
 
-/** Round a line beside the rail that lies ahead: each round one over the head. */
-function corkscrew(high, count) {
-  const r = high / 2;
-  const long = Math.max(4.4, r * 5.6) * count + 1.6;
-  const steps = Math.floor(long / DS);
-  const ease = 0.34 / count;
-  const out = [];
-  for (let k = 0; k <= steps; k++) {
-    const t = k / steps;
-    // even in the middle, soft at both ends
-    const even = t < ease ? t * t / (2 * ease * (1 - ease))
-      : t > 1 - ease ? 1 - (1 - t) * (1 - t) / (2 * ease * (1 - ease)) : (t - ease / 2) / (1 - ease);
-    const a = TAU * count * even;
-    out.push(spot(long * t, r * sin(a), r * (1 - cos(a)), a));
-  }
-  return out;
-}
-
 /** Over a hill, and once round about the middle of who rides. */
 function roll(high) {
   const over = hill(high - HEART, radians(34), radians(34), 1.7, 2);
@@ -210,7 +193,7 @@ export function curveOf(kind, size, count, side) {
   // up at an easy slope and down almost straight: which side the train falls is seen at once
   else if (kind === 'drop') curve = hill(size, radians(32), radians(84), 1.2, 1.9);
   else curve = hill(size, radians(38), radians(40), 1.9, 2);
-  if (side < 0) curve = curve.map((p) => ({ ...p, l: -p.l, roll: -p.roll }));
+  if (side < 0) curve = curve.map((p) => ({ ...p, l: -p.l, roll: -p.roll, ...(p.up && { up: [p.up[0], -p.up[1], p.up[2]] }) }));
   if (known.size > 200) known.clear();
   known.set(key, curve);
   return curve;
@@ -230,7 +213,11 @@ export const footOf = ({ kind, size, count }) => {
 };
 
 /** The highest that a piece comes over its way. */
-export const highOf = ({ kind, size, count }) => (kind === 'helix' ? TURN_DOWN * count : kind === 'plunge' ? 0 : size);
+export function highOf({ kind, size, count }) {
+  if (kind === 'helix') return TURN_DOWN * count;
+  if (kind === 'corkscrew') return size + RISE;
+  return kind === 'plunge' ? 0 : size;
+}
 
 /** A piece within what it may be. @returns {Piece} */
 export function fitting({ kind, at, size, count, side }) {

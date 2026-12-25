@@ -4,6 +4,7 @@
  */
 import { length } from './maths.js';
 import { crossings } from './heights.js';
+import { gatesOf } from './piece-posts.js';
 import { liftLength } from './profile.js';
 import { PIECES, curveOf, fitting, footOf, highOf } from './pieces.js';
 import { CEILING, DROP, LEVEL_IN, RAIL, STATION, STEP, WALK } from './rules.js';
@@ -64,12 +65,19 @@ export function lesser(pieces) {
 }
 
 const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll']);
-const GATES = [1.15, 1.45, 1.8, 2.2, 2.6];
-
 /** Whether the gate over a place has a pair of feet on free ground: off the paths, not in or against anything. */
-function gated(field, x, y, ux, uy) {
+function gated(field, piece, x, y, ux, uy) {
   const foot = (u, v) => !field.walk(u, v) && field.stands(u, v) && field.open(u, v);
-  return GATES.some((wide) => foot(x - uy * wide, y + ux * wide) && foot(x + uy * wide, y - ux * wide));
+  return gatesOf(piece).some((wide) => foot(x - uy * wide, y + ux * wide) && foot(x + uy * wide, y - ux * wide));
+}
+
+/**
+ * A corkscrew that runs across the screen, as the park is first seen, is seen from its side: it looks like hills. Along
+ * either side of a tile it shows its turns. `(1, -1)` lies across the screen.
+ */
+function sideOn(ax, ay, bx, by) {
+  const long = length(bx - ax, by - ay) || 1;
+  return 12 * Math.max(0, Math.abs(bx - ax - (by - ay)) / (long * 1.4142) - 0.75);
 }
 
 /** What stands in the way of a piece from place `at` on, as a cost. */
@@ -82,13 +90,14 @@ function costAt(piece, at, line, field, bends, crossed) {
   const from = Math.floor(at / STEP);
   const to = Math.min(n - 1, Math.floor((at + curve[curve.length - 1].g) / STEP));
   for (let i = from; i <= to; i++) cost += Math.max(0, bends[i] - 0.05) * 0.8 + (crossed[i] ? 1.5 : 0);
+  if (piece.kind === 'corkscrew') cost += sideOn(xs[from], ys[from], xs[to], ys[to]);
   if (HUNG.has(piece.kind)) {
     // where each of its tops is, a gate has to stand
     let top = 0;
     for (let k = 1; k < curve.length; k++) if (curve[k].z > curve[top].z) top = k;
     const i = Math.min(n - 2, Math.floor((at + curve[top].g) / STEP));
     const l = length(xs[i + 1] - xs[i], ys[i + 1] - ys[i]) || 1;
-    if (!gated(field, xs[i], ys[i], (xs[i + 1] - xs[i]) / l, (ys[i + 1] - ys[i]) / l)) cost += 8;
+    if (!gated(field, piece, xs[i], ys[i], (xs[i + 1] - xs[i]) / l, (ys[i + 1] - ys[i]) / l)) cost += 8;
   }
   for (let k = 0; k < curve.length; k += 14) {
     const p = curve[k];

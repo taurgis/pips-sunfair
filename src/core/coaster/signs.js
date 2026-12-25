@@ -3,7 +3,8 @@
  * line is the way over the ground, seen from above; the signs are drawn as one draws a coaster from the side. Each sign is
  * taken out of the line, so that the rest is a plain way, and told with its place on that way.
  *
- * - a small curl: a looping. Curls that touch, as a row of e's: loopings in a row. Curls round one middle, a snail: a helix.
+ * - a small curl: a looping. Curls that touch, as a row of e's: a corkscrew, which a tap turns into loopings in a row.
+ *   Curls round one middle, a snail: a helix.
  * - a sharp point, out and back: a steep drop. A row of points or waves: hills.
  *
  * Only crossings, lengths, areas and turns to left and right are looked at. None of them changes with the side that the
@@ -28,7 +29,7 @@ const POINT_LEAST = 2; // and how far it sticks out, from
 const POINT_MOST = 4.7; // to
 const FOOT_FROM = 2; // tiles before and after it that tell which way the line goes there
 
-/** @typedef {'loop'|'curls'|'helix'|'hops'|'drop'} SignKind */
+/** @typedef {'loop'|'corkscrew'|'helix'|'hops'|'drop'} SignKind */
 /**
  * `at`: tiles along the plain way. `size`: how large it was drawn, in tiles across (or high). `count`: curls, rounds or hills.
  * `side`: 1 when it turns towards (-y, x), else -1. `x`, `y`: its middle, to light it up.
@@ -177,7 +178,7 @@ function snail(line, most) {
   return { from, sign: { size: far * 1.6, count: Math.floor(Math.abs(best) / TAU + 0.3), side: best > 0 ? -1 : 1, x, y } };
 }
 
-/** Curls beside each other are one thing: round one middle a helix, in a row loopings in a row. */
+/** Curls beside each other are one thing: round one middle a helix, in a row a corkscrew. */
 function grouped(found) {
   const out = [];
   for (const curl of found) {
@@ -188,7 +189,7 @@ function grouped(found) {
       before.kind = 'helix';
       before.size = Math.max(before.size, curl.size);
     } else if (before && before.kind !== 'helix' && (curl.at - before.end) * FINE < TOUCH * size) {
-      before.kind = 'curls';
+      before.kind = 'corkscrew';
       before.count += curl.count;
       before.end = curl.at;
       before.size = Math.max(before.size, curl.size);

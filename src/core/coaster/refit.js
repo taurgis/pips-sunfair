@@ -12,10 +12,11 @@ import { CEILING, STEP, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
 
 /**
- * What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. The corkscrew and the roll are
- * not offered: from the side a child looks from they are a plain hill, with no turning over to be seen.
+ * What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. A tap on a corkscrew gives
+ * loopings in a row, for one who meant those with a row of e's. The roll is not offered: from the side a child looks from it
+ * is a plain hill, with no turning over to be seen.
  */
-const NEXT = ['loop', 'curls', 'helix', 'hops', 'drop'];
+const NEXT = ['loop', 'corkscrew', 'curls', 'helix', 'hops', 'drop'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
 const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
@@ -135,7 +136,8 @@ export function* nextPiece(data, hill, field) {
     if (k === NEXT.length) return now ? yield* refitSteps(data, { pieces: others }, field) : null;
     const kind = /** @type {import('./pieces.js').PieceKind} */ (NEXT[k]);
     const { usual, counts } = PIECES[kind];
-    for (const count of [Math.min(2, counts[1]), counts[0]]) {
+    // as many as there were, where the next piece comes in a row too
+    for (const count of new Set([Math.min(now && now.count > 1 ? now.count : 2, counts[1]), Math.min(2, counts[1]), counts[0]])) {
       const one = fitting({ kind, at: 0, size: usual, count, side: now?.side ?? 1 });
       const at = Math.max(0, middle - footOf(one) / 2);
       const made = yield* refitSteps(data, { pieces: [...others, { ...one, at }].sort((a, b) => a.at - b.at) }, field);

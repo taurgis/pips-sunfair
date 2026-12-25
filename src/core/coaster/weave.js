@@ -4,10 +4,23 @@
  * a row of heights could tell: `turn` (0 looks to +y, grows towards +x), `pitch` (up above 0, on round in a looping) and
  * `roll`, in radians, each running on without jumps.
  */
-import { atan, atan2, clamp, length, TAU } from './maths.js';
+import { atan, atan2, clamp, cos, length, sin, TAU } from './maths.js';
 import { curveOf, plungeFrom } from './pieces.js';
 
 const near = (a, to) => a - TAU * Math.floor((a - to) / TAU + 0.5);
+
+/**
+ * The angles of a place of a piece that says where up is. Past the upright, the way over the ground turns back under
+ * the rails: then the slope goes on beyond a right angle and the direction stays, as in a looping.
+ */
+function twisted(up, { turn, pitch }, last) {
+  if (Math.abs(turn - last.turn) > TAU / 4) [turn, pitch] = [near(turn + TAU / 2, last.turn), TAU / 2 - pitch];
+  pitch = near(pitch, last.pitch);
+  const [st, ct, sp, cp] = [sin(turn), cos(turn), sin(pitch), cos(pitch)];
+  const aside = up[0] * ct - up[1] * st;
+  const above = -up[0] * st * sp - up[1] * ct * sp + up[2] * cp;
+  return { turn, pitch, roll: near(atan2(-aside, above), last.roll) };
+}
 
 /** The direction of a closed line at each of its samples, running on. */
 function headings(x, y) {
@@ -78,7 +91,9 @@ export function woven(base, pieces) {
     // where it is in the park
     const spots = curve.map((p) => {
       const way = at(from + p.g);
-      return { x: way.x + way.nx * p.l, y: way.y + way.ny * p.l, h: plunge ? p.z : way.h + p.z, turn: way.turn, p };
+      // where up is, turned from the frame of the piece into the park
+      const up = p.up && [p.up[1] * way.nx - p.up[0] * way.ny, p.up[0] * way.nx + p.up[1] * way.ny, p.up[2]];
+      return { x: way.x + way.nx * p.l, y: way.y + way.ny * p.l, h: plunge ? p.z : way.h + p.z, turn: way.turn, up, p };
     });
     // the end of a piece may lie between two samples of the way: it goes on from the next one
     const end = Math.min(n - 1, Math.ceil((from + curve[curve.length - 1].g) / step + 0.35));
@@ -112,9 +127,12 @@ export function woven(base, pieces) {
       out.x.push(mix(a.x, b.x));
       out.y.push(mix(a.y, b.y));
       out.h.push(mix(a.h, b.h));
+      let pitch = inLoop ? mix(a.p.loop, b.p.loop) : atan2(d.h - c.h, flat);
+      let lean = mix(a.p.roll, b.p.roll);
+      if (a.up && b.up) ({ turn: last, pitch, roll: lean } = twisted([mix(a.up[0], b.up[0]), mix(a.up[1], b.up[1]), mix(a.up[2], b.up[2])],
+        { turn: last, pitch }, { turn: out.turn[out.turn.length - 1], pitch: out.pitch[out.pitch.length - 1], roll: out.roll[out.roll.length - 1] }));
       out.turn.push(last);
-      out.pitch.push(inLoop ? mix(a.p.loop, b.p.loop) : atan2(d.h - c.h, flat));
-      const lean = mix(a.p.roll, b.p.roll);
+      out.pitch.push(pitch);
       out.roll.push(lean);
       out.from.push(-1);
       if (out.h[out.h.length - 1] > out.h[peak]) peak = out.h.length - 1;
