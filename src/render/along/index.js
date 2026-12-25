@@ -186,6 +186,26 @@ export function createAlong(painter) {
     }
   }
 
+  /**
+   * The first picture from the seat, drawn out of sight with one program a frame: what a driver does at the first use of
+   * each is done before the ride, while the park is still on the screen.
+   */
+  async function warm(t) {
+    const { innerWidth: wide, innerHeight: high } = window;
+    seat.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+    const view = between(1, camera, 1, eye, seatFov(wide, high));
+    for (const only of scene.programs) {
+      await next();
+      if (!scene) return;
+      world.record(t, window.performance.now() / 1000, false);
+      const changed = gather.take();
+      scene.draw({
+        recorder: world.recorder, gather, changed, view, light: /** @type {any} */ (world.recorder.frame.light), seconds: 0,
+        size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only,
+      });
+    }
+  }
+
   return /** @type {any} */ ({
     /**
      * Everything is prepared while the train is followed. @param {number} id of the ride
@@ -202,7 +222,7 @@ export function createAlong(painter) {
       while (scene.build()) await next();
       seat = createSeat(readTrack(ride.track.points));
       gather = createGather(world.recorder, world.shapes, (x, h, y, model) => hidden(model, x, h, y));
-      await next();
+      await warm(of.t);
       return true;
     },
     /** @param {number} _id @param {number} t @param {{ x: number, y: number, zoom: number }} at @param {boolean} calm */

@@ -10,7 +10,7 @@ export const K = Math.hypot(TILE_W, TILE_H * 2) / 2;
 /** The view of the pixel park: from 30 degrees above, looking towards -x and -y. */
 export const ISO = Object.freeze({ yaw: -Math.PI * 0.75, pitch: -Math.PI / 6 });
 /** How far ahead of the eyes the point lies that the camera turns about. */
-const AHEAD = 1.2;
+export const AHEAD = 1.2;
 /** How far behind the middle of an ortho picture anything can stand. */
 const BACK = 90;
 
@@ -86,7 +86,9 @@ export function between(e, on, half, eye, fov, bump = 0.16) {
  * @param {Float32Array} m 16 numbers
  */
 export function matrixOf(v, aspect, m, far = BACK) {
-  const near = v.p > 1e-4 ? -1 / v.p + 0.06 : -BACK;
+  // The nearest that is drawn is a twentieth of the way from the eyes, and never further back than `BACK`: with the
+  // eyes far off, a near plane beside them leaves all depths at the far end, and the whole park is taken for sky.
+  const near = v.p > 1e-4 ? Math.max(-1 / v.p + Math.max(0.06, 0.05 / v.p), -BACK) : -BACK;
   const a = (2 + v.p * (near + far)) / (far - near);
   const b = 1 + v.p * far - a * far;
   const sx = 1 / (v.half * aspect);

@@ -186,15 +186,27 @@ void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 
   vec2 off = vSoft > 0.0 ? vP * vec2(r * 0.5, r * 0.25) : (corner() - 0.5) * r;
   at.xy += off / uSize * 2.0 * at.w; gl_Position = at; }`;
 
+/**
+ * On the way to the seat and back the camera passes things closely, such as the roof of the station. What is nearer
+ * to the eyes than `uCut` says (tiles, over the distance of the eyes from the point looked at) is left out, with a
+ * screen of holes where it begins. 0 in the seat and in the park.
+ */
+function cut(fragment) {
+  if (!fragment.includes('void main(){')) throw new Error('a shader changed: no main to cut in');
+  return fragment.replace('void main(){', `uniform float uCut; void main(){
+  float close_ = gl_FragCoord.w * uCut;
+  if (close_ > 1.0 || (close_ > 0.75 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;`);
+}
+
 export const ALONG_PROGRAMS = {
-  shape: [SHAPE, shapeColour],
+  shape: [SHAPE, cut(shapeColour)],
   cast: [CAST, white],
-  puff: [PUFF, puffColour],
+  puff: [PUFF, cut(puffColour)],
   land: [GROUND, land()],
   ink: [FULL, inkColour],
-  lines: [LINES, EFFECT_PROGRAMS.lines[1]],
+  lines: [LINES, cut(EFFECT_PROGRAMS.lines[1])],
   glow: [GLOW, EFFECT_PROGRAMS.glow[1]],
-  sparks: [SPARKS, EFFECT_PROGRAMS.sparks[1]],
+  sparks: [SPARKS, cut(EFFECT_PROGRAMS.sparks[1])],
   keep: EFFECT_PROGRAMS.keep,
   soft: EFFECT_PROGRAMS.soft,
   show: EFFECT_PROGRAMS.show,

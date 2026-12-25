@@ -51,3 +51,12 @@ export function createTargets(gl) {
     free,
   };
 }
+
+/** All of the picture, or none of it: an empty window that everything is drawn past. @param {WebGL2RenderingContext} gl */
+export function showing(gl, all) {
+  if (all) gl.disable(gl.SCISSOR_TEST);
+  else {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, 0, 0);
+  }
+}

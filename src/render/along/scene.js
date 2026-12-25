@@ -9,10 +9,10 @@ import { createColourRows } from '../gl/rows.js';
 import { BLOCK } from '../gl/shapes.js';
 import { N, TILES } from '../../shared/iso.js';
 import { createBatch, rowsOf } from './batch.js';
-import { K, matrixOf } from './camera.js';
+import { AHEAD, K, matrixOf } from './camera.js';
 import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
-import { createTargets } from './targets.js';
+import { createTargets, showing } from './targets.js';
 
 const LINE = 12;
 const GLOW = 5;
@@ -133,6 +133,7 @@ export function createScene(gl, shapes) {
   return {
     stats,
     batch,
+    programs: Object.keys(ALONG_PROGRAMS),
     /** Builds one program; true while more are left. */
     build() {
       const name = Object.keys(ALONG_PROGRAMS).find((key) => !programs[key]);
@@ -149,8 +150,11 @@ export function createScene(gl, shapes) {
      * @param {{ width: number, height: number }} now.size of the picture that is drawn
      * @param {number} now.soft how sharp it is enlarged @param {number} now.haze 0 to 1
      * @param {boolean} now.strict whether it keeps to its triangles
+     * @param {string} [now.only] draws nothing that can be seen, and with this program alone: so that the driver readies
+     *   one program a frame before the ride, and not all of them in its first picture
      */
-    draw({ recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict }) {
+    draw({ recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict, only }) {
+      let quiet = false;
       const { width, height } = size;
       const aspect = width / height;
       const t = targets.sized(width, height);
@@ -169,6 +173,8 @@ export function createScene(gl, shapes) {
       fill(casts, batch.casts.data, batch.casts.length);
       fill(puffs, batch.puffs.data, batch.puffs.length);
       const depth = matrixOf(view, aspect, matrix);
+      // Nothing while the eyes are in the seat: there they stand `AHEAD` from the point looked at.
+      const near = view.p > 1e-3 ? Math.min(3.2, Math.max(0, 1 / view.p - AHEAD - 0.01) * 0.8) : 0;
       fillLight(lightData, lit);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, light);
@@ -176,19 +182,27 @@ export function createScene(gl, shapes) {
 
       binder.forget();
       const use = (name) => {
+        quiet = only !== undefined && name !== only;
         const { program, u } = programs[name];
         gl.useProgram(program);
         if (u.uMatrix) gl.uniformMatrix4fv(u.uMatrix, false, matrix);
         if (u.uTime) gl.uniform1f(u.uTime, seconds);
+        if (u.uCut) gl.uniform1f(u.uCut, near * view.p);
         if (u.uNight) gl.uniform1f(u.uNight, lit.night);
         if (u.uSky) gl.uniform3fv(u.uSky, lit.sky);
         if (u.uSun) gl.uniform3fv(u.uSun, lit.sun);
         if (u.uDir) gl.uniform3fv(u.uDir, lit.dir);
         return u;
       };
+      /** Every drawing of the frame goes through here. */
+      const paint = (mode, corners, times) => {
+        if (quiet) return;
+        if (times === undefined) gl.drawArrays(mode, 0, corners);
+        else gl.drawArraysInstanced(mode, 0, corners, times);
+      };
       const full = () => {
         gl.bindVertexArray(empty);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        paint(gl.TRIANGLES, 3);
         stats.calls++;
       };
       const shaped = (u, into, count) => {
@@ -199,7 +213,7 @@ export function createScene(gl, shapes) {
         binder.bindTo(u.uPose, 1, pose);
         gl.bindVertexArray(into.array);
         gl.enable(gl.CULL_FACE);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, count);
+        paint(gl.TRIANGLES, BLOCK * 3, count);
         gl.disable(gl.CULL_FACE);
         stats.calls++;
       };
@@ -211,13 +225,13 @@ export function createScene(gl, shapes) {
         for (const [name, entry] of lines) {
           gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
           gl.bindVertexArray(entry.array);
-          gl.drawArrays(gl.TRIANGLES, 0, entry.corners);
+          paint(gl.TRIANGLES, entry.corners);
           stats.calls++;
         }
       };
 
       gl.disable(gl.BLEND);
-      gl.disable(gl.SCISSOR_TEST);
+      showing(gl, only === undefined);
       gl.disable(gl.CULL_FACE);
       gl.frontFace(gl.CCW);
       gl.viewport(0, 0, width, height);
@@ -244,7 +258,7 @@ export function createScene(gl, shapes) {
           gl.blendFunc(gl.ONE, gl.ONE);
           use('glow');
           gl.bindVertexArray(glows.array);
-          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, glowing);
+          paint(gl.TRIANGLE_STRIP, 4, glowing);
           gl.disable(gl.BLEND);
           stats.calls++;
         }
@@ -268,7 +282,7 @@ export function createScene(gl, shapes) {
       gl.uniform1f(u.uRain, rain);
       gl.uniform4f(u.uBrush, 0, 0, 0, 0);
       gl.bindVertexArray(empty);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      paint(gl.TRIANGLE_STRIP, 4);
       stats.calls++;
       tracks(false);
       binder.forget();
@@ -285,7 +299,7 @@ export function createScene(gl, shapes) {
         gl.uniform3fv(u.uU, view.u);
         gl.uniform1f(u.uRide, haze);
         gl.bindVertexArray(puffs.array);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.puffs.length / 8);
+        paint(gl.TRIANGLE_STRIP, 4, batch.puffs.length / 8);
         stats.calls++;
       }
       const spark = extra.sparks;
@@ -298,7 +312,7 @@ export function createScene(gl, shapes) {
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
         gl.depthMask(false);
         gl.bindVertexArray(sparks.array);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spark.length / SPARK);
+        paint(gl.TRIANGLE_STRIP, 4, spark.length / SPARK);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
         stats.calls++;
@@ -361,6 +375,7 @@ export function createScene(gl, shapes) {
 
       gl.bindVertexArray(null);
       gl.activeTexture(gl.TEXTURE0);
+      gl.disable(gl.SCISSOR_TEST);
       stats.triangles = batch.stats.triangles;
       stats.bytes = shapes.bytes + targets.bytes + rows.bytes + poseRows * POSE_WIDTH * 16
         + (instances.room + casts.room + puffs.room + glows.room + sparks.room) * 4 + mapData.length + lightData.length + 4096;

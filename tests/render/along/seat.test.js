@@ -65,3 +65,15 @@ test('at the start of getting on the camera is the view of the park, without a t
   assert.ok(Math.abs(Math.cos(view.yaw - ISO.yaw) - 1) < 1e-9);
   for (let e = 0; e <= 1; e += 0.05) assert.equal(between(e, { x: 30, y: 40 }, 8, eye, 1).r[1], 0);
 });
+
+test('on the way there the park does not all land at the far end of the depths, where the sky is', () => {
+  const eye = { x: 30, h: 2, y: 40, yaw: 1, pitch: -0.2 };
+  const m = new Float32Array(16);
+  for (let e = 0; e <= 1; e += 0.005) {
+    const view = between(e, { x: 30, y: 40 }, 8, eye, 1);
+    matrixOf(view, 1.33, m);
+    const [x, h, y] = view.c;
+    const depth = (m[2] * x + m[6] * h + m[10] * y + m[14]) / (m[3] * x + m[7] * h + m[11] * y + m[15]);
+    assert.ok(Math.fround(depth) < 0.999, `the point looked at has depth ${depth} at ${e.toFixed(3)}`);
+  }
+});
