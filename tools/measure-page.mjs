@@ -1,6 +1,7 @@
 /**
  * Adds the measuring page to the build, at dist/measure/, outside the app and its offline store (docs/plan.md, M0). The page in measure/ is
  * built from the sketch in docs/reference/: its code is bundled, its pictures and shapes are copied, so nothing of it lives twice.
+ * Beside it, check.html: what a device that shows no park says about the game's own shaders (measure/check.js).
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -43,7 +44,11 @@ export async function buildMeasurePage(outDir = join(root, 'dist/measure')) {
     define: { __BUILD__: JSON.stringify(version()) },
     plugins: [soundEngine],
     worker: { format: 'iife' },
-    build: { outDir, emptyOutDir: true, target: ['es2021', 'safari15'], chunkSizeWarningLimit: 1000 },
+    build: {
+      outDir, emptyOutDir: true, target: ['es2021', 'safari15'], chunkSizeWarningLimit: 1000,
+      // Two pages: the measuring page, and the check page for a device that shows no park.
+      rollupOptions: { input: ['index.html', 'check.html'].map((page) => join(root, 'measure', page)) },
+    },
   });
   cpSync(join(sketch, 'img'), join(outDir, 'sketch/img'), { recursive: true });
   mkdirSync(join(outDir, 'sketch/ride'), { recursive: true });

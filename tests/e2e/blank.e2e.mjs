@@ -70,3 +70,22 @@ test('without the program of the land a grown-up is told, not shown an empty scr
     assert.ok(await page.isVisible('.notice button'));
   });
 });
+
+test('the check page makes every program of the game and draws a park', { timeout: 120_000 }, async () => {
+  const server = await preview({ preview: { port: 4199, strictPort: false } });
+  const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+    const problems = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.goto(`${server.resolvedUrls.local[0]}measure/check.html`);
+    await page.waitForSelector('#copy:not([hidden])', { timeout: 90_000 });
+    const text = await page.textContent('#result') ?? '';
+    assert.match(text, /programs: (\d+) of \1 made/);
+    assert.match(text, /drawing: error 0x0, a picture/);
+    assert.deepEqual(problems, []);
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+});

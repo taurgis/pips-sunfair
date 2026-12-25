@@ -1,6 +1,11 @@
 /** The words of the measuring page. The measured lines themselves are data, not text. */
 const messages = {
   nl: {
+    checkTitle: 'Pip’s Sunfair: kijk dit toestel na',
+    checkIntro: 'Wacht tot er Klaar staat. Zie je hieronder een weide met bomen? Tik dan op Kopieer de tekst '
+      + 'en stuur die door. Er wordt niets vanzelf verstuurd.',
+    checkRunning: 'Bezig…',
+    checkDone: 'Klaar.',
     title: 'Pip’s Sunfair: meet dit toestel',
     intro: 'Zet eerst de energiebesparingsmodus uit. Tik dan op de knop en blijf op deze pagina: het duurt zo’n drie minuten. '
       + 'Tik af en toe even op het scherm, zodat het niet uitgaat. Daarna kopieer je de tekst. Er wordt niets vanzelf verstuurd.',
@@ -24,6 +29,11 @@ const messages = {
     aboard: 'de rit op de achtbaan',
   },
   en: {
+    checkTitle: 'Pip’s Sunfair: check this device',
+    checkIntro: 'Wait until it says Done. Do you see a meadow with trees below? Then tap Copy the text '
+      + 'and send it on. Nothing is sent by itself.',
+    checkRunning: 'Working…',
+    checkDone: 'Done.',
     title: 'Pip’s Sunfair: measure this device',
     intro: 'Turn Low Power Mode off first. Then tap the button and stay on this page: it takes about three minutes. '
       + 'Touch the screen now and then, so it does not switch off. After that, copy the text. Nothing is sent by itself.',
