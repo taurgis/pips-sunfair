@@ -65,8 +65,8 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
   let idle = { id: -1, for: 0 };
 
   /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
-  function shape() {
-    const there = picked && find.stayOf(picked.id);
+  function shape(what = picked) {
+    const there = what && find.stayOf(what.id);
     if (!there) return null;
     const { x, y, w, h } = lotOf(there.stay);
     const tall = RIDES[there.stay.kind]?.tall ?? HIGH;
@@ -192,8 +192,8 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       marks.tools();
     },
     /** Whether a finger that lands here takes it along: on its tiles or what stands on them, and a little beside. */
-    grab(sx, sy) {
-      const at = picked && !giant(picked.kind) && shape();
+    grab(sx, sy, what = picked) {
+      const at = what && !giant(what.kind) && shape(what);
       if (!at) return false;
       const [, right, bottom, left] = at.ground;
       const [top, rightUp, , leftUp] = at.roof;

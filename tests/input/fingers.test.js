@@ -7,12 +7,12 @@ import { fakeGlass } from './fake-glass.js';
 globalThis.document ??= /** @type {any} */ ({ querySelector: () => null });
 
 /** Fingers that write down what they were told. */
-function setup({ mode = 'look', over = () => true, calm = () => false } = {}) {
+function setup({ mode = 'look', over = () => true, calm = () => false, grabs = false } = {}) {
   const glass = fakeGlass();
   const said = [];
   const names = ['onTap', 'onHover', 'onPlace', 'onPan', 'onZoom', 'onGlide', 'onLine', 'onCancel', 'onHold', 'onKey'];
   const callbacks = Object.fromEntries(names.map((name) => [name, (...args) => said.push([name, ...args])]));
-  const fingers = createFingers(/** @type {any} */ (glass.canvas), /** @type {any} */ (callbacks), {
+  const fingers = createFingers(/** @type {any} */ (glass.canvas), /** @type {any} */ ({ ...callbacks, onGrab: () => grabs }), {
     clock: glass.clock, over, calm, page: /** @type {any} */ (glass.page),
   });
   fingers.mode(/** @type {any} */ (mode));
@@ -206,10 +206,64 @@ test('the lit place holds still while a finger trembles, and letting go is given
 });
 
 test('a finger that drags what it holds is followed, and lets go where it was lit last', () => {
+  // It lay still first, or it landed on what is in the hand.
+  for (const [ms, grabs] of [[600, false], [16, true]]) {
+    const { glass, of } = setup({ mode: 'place', grabs });
+    const finger = glass.finger(1).down(100, 100);
+    glass.wait(ms);
+    finger.move(140, 120).move(150, 122).up(153, 125);
+    assert.deepEqual(of('onHover').at(-1), [150, 122, true]);
+    assert.deepEqual(of('onPlace'), [[150, 122, true]]);
+    assert.deepEqual(of('onPan'), []);
+  }
+});
+
+test('with something in the hand a finger that slides pushes the park and puts nothing down; a slow tap still does', () => {
   const { glass, of } = setup({ mode: 'place' });
-  glass.finger(1).down(100, 100).move(140, 120).move(150, 122).up(153, 125);
-  assert.deepEqual(of('onHover').at(-1), [150, 122, true]);
-  assert.deepEqual(of('onPlace'), [[150, 122, true]]);
+  glass.finger(1).down(100, 300).move(140, 300).move(180, 310).move(220, 320).up();
+  assert.deepEqual(of('onPan').slice(0, 3), [[40, 0], [40, 10], [40, 10]]);
+  assert.deepEqual(of('onPlace'), []);
+  assert.deepEqual(of('onHover'), [[100, 300, false]], 'what it lit as it landed');
+  assert.equal(of('onCancel').length, 1, 'goes dark');
+  const pans = of('onPan').length;
+  glass.wait(16);
+  assert.ok(of('onPan').length > pans, 'a flick glides on');
+
+  // And at the edge it is a push as well: the park does not go on by itself under a finger that lies still there.
+  const edge = setup({ mode: 'place' });
+  edge.glass.finger(1).down(200, 300).move(372, 300);
+  for (let i = 0; i < 60; i++) edge.glass.wait(16);
+  assert.equal(edge.of('onPan').length, 1);
+
+  const slow = setup({ mode: 'place' });
+  const finger = slow.glass.finger(1).down(100, 100);
+  slow.glass.wait(900);
+  finger.up();
+  assert.deepEqual(slow.of('onPlace'), [[100, 100, false]]);
+});
+
+test('a tap that slides a little puts down where it was lit last, and a finger that wobbles before it stays still carries', () => {
+  const { glass, of } = setup({ mode: 'place' });
+  glass.finger(1).down(100, 100).move(112, 104).move(120, 106).up();
+  assert.deepEqual(of('onPlace'), [[120, 106, true]]);
+  assert.deepEqual(of('onPan'), []);
+
+  const wobbly = setup({ mode: 'place' });
+  const finger = wobbly.glass.finger(1).down(100, 100).move(112, 104);
+  wobbly.glass.wait(600);
+  finger.move(180, 200).up();
+  assert.deepEqual(wobbly.of('onPlace'), [[180, 200, true]]);
+  assert.deepEqual(wobbly.of('onHold').length, 1);
+});
+
+test('a thumb that pushed the park and then lies still does not hold up a tap either', () => {
+  const { glass, of } = setup({ mode: 'place' });
+  const thumb = glass.finger(1).down(40, 500).move(60, 480).move(80, 480);
+  glass.wait(700);
+  glass.finger(2).down(200, 200).up();
+  assert.deepEqual(of('onPlace'), [[200, 200, false]], 'a thumb that pushed and then lay still does not count');
+  thumb.up();
+  assert.equal(of('onPlace').length, 1);
 });
 
 test('a finger that slides onto a button or off the park puts nothing down', () => {

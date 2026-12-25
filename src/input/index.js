@@ -5,6 +5,8 @@
  * A thumb that has lain still for a while does not count: another finger taps as if it were alone, and as soon as either
  * of the two moves they are two fingers, to zoom and turn with.
  *
+ * With something in the hand a tap puts it down and a finger that slides pushes the park, as it does with empty hands. It
+ * carries only what it landed on (`onGrab`), or after it lay still for a long press: then what is lit comes along.
  * A finger that carries or draws near the edge of the screen takes the park along (edge.js).
  *
  * In `place` mode `onHover` says what should light up and `onPlace` is always given the point of the last
@@ -12,17 +14,18 @@
  */
 import './input.css';
 import { onLocale, registerMessages, t } from '../i18n/index.js';
-import { fromPixel } from '../shared/iso.js';
 import { createEdge } from './edge.js';
 import { createGlide } from './glide.js';
 import { createKeys } from './keys.js';
 import messages from './messages.js';
-import { clamp, distance, onPark, pageClock, turned } from './tools.js';
+import { clamp, distance, groundAngle, onPark, onTheGrass, pageClock, turned } from './tools.js';
 
 registerMessages('input', messages);
 
 /** A finger that moved less than this tapped. */
 const SLOP = 10;
+/** With something in the hand a tap may slide this far: small fingers do. Only then the finger pushes the park. */
+const PUSH = 24;
 /** So long a finger has to stay for a long press, in ms. */
 const HOLD_MS = 550;
 /** The lit place holds still while a finger trembles within this. */
@@ -75,7 +78,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   /** The park slides under a finger at the edge: what it lit or drew stays on the same ground. */
   function slide(dx, dy) {
     const g = gesture;
-    if (g?.type !== 'one' || mode === 'look') return;
+    if (g?.type !== 'one' || pushes(g)) return;
     // Less than asked at the rim of the island.
     const moved = callbacks.onPan(dx, dy);
     if (mode === 'place') return void callbacks.onHover(g.sx, g.sy, true);
@@ -98,9 +101,13 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     if (busy && tell) callbacks.onCancel();
   }
 
+  /** Whether this finger pushes the park as it moves: always with empty hands, else once it slid away from what it lit. */
+  const pushes = (g) => mode === 'look' || (mode === 'place' && Boolean(g.slides));
+
   function hold() {
-    if (gesture?.type !== 'one' || gesture.moved) return;
-    gesture.held = true;
+    if (gesture?.type !== 'one' || gesture.carries || (mode === 'place' ? gesture.slides : gesture.moved)) return;
+    if (mode === 'place') gesture.carries = true;
+    else gesture.held = true;
     callbacks.onHold?.(gesture.x, gesture.y);
     gesture.grabs = mode === 'look' && Boolean(callbacks.onGrab?.(gesture.x, gesture.y));
   }
@@ -112,21 +119,15 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       // What the mouse lit already stays lit while the button goes down.
       if (lit && distance(lit.x, lit.y, x, y) <= STEADY) [gesture.sx, gesture.sy] = [lit.x, lit.y];
       else callbacks.onHover(x, y, false);
-    } else {
-      const g = gesture;
-      // A finger that lands on what is chosen takes it along as soon as it moves.
-      g.grabs = mode === 'look' && Boolean(callbacks.onGrab?.(x, y));
-      // A busy page runs a timer before a release that is waiting already: that one is heard first, then the hold.
-      g.timer = clock.later(() => (g.timer = clock.frame(hold)), HOLD_MS);
     }
+    const g = gesture;
+    // A finger that lands on what is chosen or held takes it along as soon as it moves.
+    g.grabs = mode !== 'draw' && Boolean(callbacks.onGrab?.(x, y));
+    if (mode === 'place') g.carries = g.grabs;
+    // A busy page runs a timer before a release that is waiting already: that one is heard first, then the hold.
+    g.timer = clock.later(() => (g.timer = clock.frame(hold)), HOLD_MS);
     lit = null;
   }
-
-  /** The way from one finger to the other as it lies on the ground, which is seen from the side. */
-  const groundAngle = (dx, dy) => {
-    const [x, y] = fromPixel(dx, dy);
-    return Math.atan2(y, x);
-  };
 
   function middle() {
     const [a, b] = gesture.ids.map((id) => fingers.get(id));
@@ -167,7 +168,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   function rests(id) {
     if (clock.now() - fingers.get(id).since < REST_MS) return false;
     if (gesture?.type === 'rest') return true;
-    return gesture?.type === 'one' && !(mode !== 'look' && (gesture.moved || gesture.held));
+    return gesture?.type === 'one' && (pushes(gesture) || !(gesture.moved || gesture.held));
   }
 
   /** A finger beside a resting one is as good as alone, until one of the two moves. */
@@ -183,8 +184,8 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
 
   /** Whether the two of them turn out to be two fingers after all, to zoom and turn with. */
   function together() {
-    const { aside, x0, y0, held } = gesture;
-    if (!aside || held) return false;
+    const { aside, x0, y0, held, carries } = gesture;
+    if (!aside || held || carries) return false;
     const resting = fingers.get(aside.id), own = fingers.get(gesture.id);
     return distance(resting.x, resting.y, aside.x, aside.y) >= SLOP || distance(own.x, own.y, x0, y0) >= SLOP;
   }
@@ -219,18 +220,25 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     const g = gesture;
     const [lastX, lastY] = [g.x, g.y];
     [g.x, g.y] = [x, y];
-    if (!g.moved) {
-      if (distance(x, y, g.x0, g.y0) < SLOP) return;
-      g.moved = true;
+    const far = distance(x, y, g.x0, g.y0);
+    if (mode === 'place' && far >= PUSH && !g.held && !g.carries && !g.slides) {
+      // It slides over the park: what it lit goes dark, and nothing is put down.
+      g.slides = true;
       endOne();
-      if (g.grabs) {
+      callbacks.onCancel();
+    }
+    if (!g.moved) {
+      if (far < SLOP) return;
+      g.moved = true;
+      if (mode !== 'place') endOne();
+      if (mode === 'look' && g.grabs) {
         // It comes along: from here on the finger holds it, and `mode` lets a finger that holds something go on.
         g.held = true;
         callbacks.onCarry?.();
       } else if (mode === 'look') callbacks.onCancel();
     }
-    if (mode !== 'look') edge.at(x, y);
-    if (mode === 'place') {
+    if (g.held || g.carries || mode === 'draw') edge.at(x, y);
+    if (!pushes(g) && mode === 'place') {
       if (distance(x, y, g.sx, g.sy) <= STEADY) return;
       [g.sx, g.sy] = [x, y];
       callbacks.onHover(x, y, true);
@@ -241,7 +249,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       callbacks.onLine(g.line, false);
     } else {
       // The first step goes from where the finger landed, so that what was under it stays under it.
-      const [fx, fy] = g.trail.length ? [lastX, lastY] : [g.x0, g.y0];
+      const [fx, fy] = g.trail.length || g.slides ? [lastX, lastY] : [g.x0, g.y0];
       g.trail.push({ t: clock.now(), x, y });
       if (g.trail.length > 8) g.trail.shift();
       callbacks.onPan(x - fx, y - fy);
@@ -278,18 +286,11 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     gesture = fingers.size ? { type: 'rest' } : null;
   }
 
-  /** The resting finger left from beside the one that does something: that one goes on alone. */
+  /** The resting finger left from beside the one that does something. */
   function leftAside(id) {
     if (gesture?.type !== 'one' || gesture.aside?.id !== id) return false;
     gesture.aside = null;
     return true;
-  }
-
-  /** A drawn line that ends on a button or off the park ends where it last was on the park. */
-  function onTheGrass(line) {
-    let n = line.length;
-    while (n && !over(line[n - 1][0], line[n - 1][1])) n--;
-    return line.slice(0, n);
   }
 
   function up(event) {
@@ -304,16 +305,15 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     endOne();
     // A resting finger may still lie there.
     gesture = fingers.size ? { type: 'rest' } : null;
-    // Slid off the park, onto the strip or past the edge: a finger that changed its mind. A long line is not thrown away
-    // for that: a child lets go wherever the round is done.
-    const off = mode !== 'look' && !over(event.clientX, event.clientY);
-    const line = mode === 'draw' && g.moved ? onTheGrass(g.line) : null;
+    // Slid off the park, onto a button or past the edge: a finger that changed its mind. A long line is kept all the same.
+    const off = mode !== 'look' && !g.slides && !over(event.clientX, event.clientY);
+    const line = mode === 'draw' && g.moved ? onTheGrass(g.line, over) : null;
     if (line?.length > 1) callbacks.onLine(line, true);
     else if (off) callbacks.onCancel();
+    else if (g.moved && pushes(g)) glide.start(g.trail);
     else if (mode === 'place') {
       if (!g.held || g.moved) callbacks.onPlace(g.sx, g.sy, g.moved);
     } else if (!g.moved && !g.held) callbacks.onTap(g.x0, g.y0);
-    else if (mode === 'look' && g.moved) glide.start(g.trail);
   }
 
   function cancel(event) {

@@ -207,7 +207,9 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
 
   /** A long press chooses what stands there, so that it comes along when the finger goes on. A tile of path gets the bin. */
   function hold(sx, sy) {
-    if (chosen || lines.holds(sx, sy)) return;
+    // What is in the hand holds on to this finger: it comes along when the finger goes on, and is put down when it leaves.
+    if (chosen || held) desk.audio.sfx('pick');
+    if (chosen || held || scrap.open || lines.holds(sx, sy)) return;
     const at = find.under(sx, sy);
     if (at && 'body' in at) return;
     if (at) {
@@ -345,7 +347,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       return had;
     },
     hold,
-    grab: pick.grab,
+    /** Whether a finger that lands here takes along what is chosen, or what is in the hand. */
+    grab: (sx, sy) => pick.grab(sx, sy, held ?? undefined),
     get train() { return lines.trains.openId; },
     carry: pick.carry,
     hover(sx, sy, dragged = false) {

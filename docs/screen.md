@@ -88,7 +88,17 @@ Words in the tray at least 16 px on a tablet and 14 on a phone; when a language 
 
 ## 7. Pushing with something in the hand
 
-**Keep the choice in design.md:** one finger carries what is in the hand. It lights the place before it is taken, and that is why a finger never has to aim. What goes wrong is that a child cannot reach the rest of the park. Two things mend that: the tray is gone while something is in the hand, so far more of the park is in sight; and **when the finger comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. The same while drawing a path, coaster or train. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
+**A tap puts it down, a finger that slides pushes the park (built, 26 December).** The first choice was that one finger carries what is in the hand, with a park that slides at the edge of the screen. The owner, planting bins all over the park, missed pushing it: with a thing that stays in the hand for the next one, going elsewhere is what a child does most. So now it is the same with full and with empty hands:
+
+| The finger | does |
+|---|---|
+| taps, also when it slides up to 24 px or stays long | puts down what it lit |
+| slides further than 24 px | pushes the park. What it lit goes dark, nothing is put down, and the thing stays in the hand |
+| lies still for half a second and then goes on | carries what is lit, to look for the right place. A soft tick says so |
+| lands on what is held with Move, and goes on | carries it at once, as it does with what is chosen |
+| draws a path, water, a coaster or a train | draws. Two fingers push the park meanwhile |
+
+Two fingers push and zoom always. **When a finger that carries or draws comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. A finger still never has to aim: the place lights up as it lands. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
 
 ## 8. Small ones
 - A fade at the bottom of the settings when there is more below.

@@ -30,7 +30,9 @@ const stay = (glass, frames) => {
 
 test('near the edge the park slides, after a moment and slowly at first, and what is carried follows', () => {
   const { glass, of } = setup('place');
-  const finger = glass.finger(1).down(200, 300).move(360, 300);
+  const finger = glass.finger(1).down(200, 300);
+  glass.wait(600);
+  finger.move(360, 300);
   stay(glass, 5);
   assert.deepEqual(of('onPan'), [], 'a finger that only passes moves nothing');
   stay(glass, 80);
@@ -76,7 +78,9 @@ test('a push, a tap near the edge and a finger in the middle slide nothing', () 
   assert.deepEqual(tap.of('onPan'), []);
 
   const middle = setup('place');
-  middle.glass.finger(1).down(100, 300).move(200, 300);
+  const carrying = middle.glass.finger(1).down(100, 300);
+  middle.glass.wait(600);
+  carrying.move(200, 300);
   stay(middle.glass, 40);
   assert.deepEqual(middle.of('onPan'), []);
 });

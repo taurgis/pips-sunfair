@@ -78,7 +78,9 @@
 /**
  * `dragged`: the finger moved since it landed, so it was no tap. `onHold`: a long press. `onKey`: the keyboard on the park
  * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape', 'remove' or 'turn'. `onGrab`: whether
- * a finger that lands here lands on what is chosen; when it then moves, `onCarry` comes and what it does further is carrying.
+ * a finger that lands here lands on what is chosen or held; when it then moves, `onCarry` comes (not for what is held: that is
+ * in the hand already) and what it does further is carrying. Any other finger that slides pushes the park, also with something
+ * in the hand, unless it lay still for a long press first.
  * `onTwist`: two fingers turn round each other about (sx, sy): the angle on the ground since the last time, in radians, and
  * null when they let go. `seen`: how far the fingers have turned on the screen since they landed, in radians.
  */

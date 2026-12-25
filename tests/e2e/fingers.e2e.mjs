@@ -271,6 +271,15 @@ for (const size of SIZES) {
       const planted = (await standing()).things;
       await touch.pinch(at(0.5, 0.5));
       assert.equal((await standing()).things, planted, 'a pinch puts nothing down');
+
+      // One finger that slides pushes the park and keeps the tree in the hand; the tap after it puts it down.
+      const avenue = () => page.evaluate(() => window['__peek']().screenOf(32, 44));
+      const was = await avenue();
+      await touch.stroke(at(0.6, 0.5), at(0.3, 0.56));
+      const now = await avenue();
+      assert.ok(now[0] < was[0] - size.width * 0.2, `the park went along: from ${was} to ${now}`);
+      assert.equal((await standing()).things, planted, 'and nothing was put down');
+      await page.waitForSelector('[data-key="drop"]');
     });
   });
 }

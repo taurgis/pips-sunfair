@@ -23,12 +23,13 @@ const where = (park) => JSON.stringify([
 
 const TURNED = ['carousel', 'teacups', 'caterpillar-train'];
 
-test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and nothing when it did not fit', () => fourSides(TURNED, () => {
+test('2000 tries: a finger up to 24 px off its aim puts down what was lit, nothing when it did not fit or slid further', () => fourSides(TURNED, () => {
   const site = openSite();
   const roll = dice(20260);
   const kinds = [['rides', 'carousel'], ['rides', 'teacups'], ['rides', 'caterpillar-train'], ['green', 'tulip'], ['green', 'tree'], ['green', 'bin']];
   let done = 0;
   let refused = 0;
+  let pushed = 0;
   const ways = new Set();
   for (let n = 0; n < 2000; n++) {
     const [tab, kind] = kinds[Math.floor(roll(0, kinds.length))];
@@ -40,11 +41,27 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and n
       const far = roll(0, 24);
       return [aim[0] + far * Math.cos(angle), aim[1] + far * Math.sin(angle)];
     };
-    const finger = site.glass.finger(1).down(...off());
+    const landed = off();
+    const finger = site.glass.finger(1).down(...landed);
     // Some only tap; some tremble; some look around before they let go.
     const moves = Math.floor(roll(0, 4));
-    for (let i = 0; i < moves; i++) finger.move(...off());
+    let slid = false;
+    for (let i = 0; i < moves; i++) {
+      const to = off();
+      slid ||= Math.hypot(to[0] - landed[0], to[1] - landed[1]) >= 24;
+      finger.move(...to);
+    }
     const lit = site.ghost;
+    if (slid) {
+      const before = where(site.park);
+      assert.equal(lit, null, 'a finger that pushes the park lights nothing');
+      finger.up(...off());
+      assert.equal(where(site.park), before, `try ${n}: and puts nothing down`);
+      assert.equal(site.building.chosen, kind, 'it is still in the hand');
+      pushed += 1;
+      site.building.close();
+      continue;
+    }
     assert.ok(lit, 'something is lit under the finger');
     const before = where(site.park);
     finger.up(...off());
@@ -63,7 +80,7 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and n
     }
     site.building.close();
   }
-  assert.ok(done > 800 && refused > 0, `${done} put down, ${refused} refused`);
+  assert.ok(done > 800 && refused > 0 && pushed > 100, `${done} put down, ${refused} refused, ${pushed} pushed the park`);
   assert.ok(ways.size > 1, `ways ${[...ways]}`);
 }));
 
@@ -218,6 +235,43 @@ test('flowers stay in the hand for the next one; a ride does not', () => {
   const [sx, sy] = site.screen(27.5, 42.5);
   site.tap(sx + 14, sy - 6);
   assert.deepEqual(site.marks.shown.tools.tools.map((tool) => tool.name), ['move', 'remove'], 'a flower does not turn');
+});
+
+test('with a bin in the hand the park is pushed, a tap puts it down there, and the next push leaves it in the hand', () => {
+  const site = openSite();
+  site.building.tab('green');
+  site.building.item('bin');
+  const things = () => site.park.state.things.length;
+  const slide = (dx, dy) => {
+    const from = site.desk.camera.value.x - site.desk.camera.value.y;
+    site.glass.finger(1).down(190, 330).move(190 + dx / 2, 330 + dy / 2).move(190 + dx, 330 + dy).up();
+    assert.notEqual(site.desk.camera.value.x - site.desk.camera.value.y, from, 'the park moved');
+    assert.equal(site.ghost, null);
+    site.glass.wait(500);
+  };
+  for (let n = 0; n < 3; n++) {
+    slide(n % 2 ? 90 : -90, 0);
+    assert.equal(things(), n);
+    site.tap(190, 330 + n * 40);
+    assert.equal(things(), n + 1);
+    assert.equal(site.building.chosen, 'bin');
+  }
+});
+
+test('what is carried with Move comes along with a finger that lands on it; any other finger pushes the park', () => {
+  const site = openSite();
+  const carousel = site.put('rides', 'carousel', 24, 46);
+  if (!site.marks.shown.tools) site.tap(...site.middle(carousel));
+  site.button('move');
+  const stands = () => [site.rides[0].x, site.rides[0].y];
+  const [x, y] = site.middle(carousel);
+  site.glass.finger(1).down(x + 110, y + 90).move(x + 60, y + 90).move(x + 40, y + 90).up();
+  assert.deepEqual(stands(), [carousel.x, carousel.y]);
+  assert.equal(site.building.chosen, 'carousel');
+  assert.deepEqual([site.ghost.x, site.ghost.y], [carousel.x, carousel.y], 'it stays lit where it stands');
+  site.glass.wait(500);
+  site.glass.finger(1).down(...site.middle(carousel)).move(...site.screen(34, 49)).move(...site.screen(38, 49)).up();
+  assert.notDeepEqual(stands(), [carousel.x, carousel.y]);
 });
 
 test('a somebody under the finger is followed, not built on', () => {
