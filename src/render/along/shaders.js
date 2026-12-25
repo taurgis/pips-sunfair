@@ -97,8 +97,9 @@ void shape(){
   bool petal = (how & ${SEAM_BIT}) != 0; float none = petal ? 1.0 / 255.0 : 0.0, lamp = petal ? 129.0 / 255.0 : 0.5;
   if (vWhat.z != 0 && !eye) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? none : lamp); return; }
   o = vec4(lit(colour, max(code, 1), vShade), none);
-  // Feathers only half in the clock's light, and yellow eyes nearly all: at full it looked like a lamp itself.
-  float warm = uNight * (colour.r > 0.9 && colour.b < 0.4 ? 0.9 : 0.55);
+  // Feathers only half in the clock's light, and yellow eyes nearly all: at full it looked like a lamp itself. Orange fur
+  // goes the same way in every shade: it runs from light to dark in small pieces, and two strengths came out as a saw.
+  float warm = uNight * (colour.r > 0.6 && colour.r > 2.5 * colour.b ? 0.9 : 0.55);
   if ((how & ${WARM_BIT}) != 0) o = vec4(mix(o.rgb, colour * vec3(1.08, 0.98, 0.8) * (0.85 + 0.25 * vNormal.y / length(vNormal)), warm), uNight * 0.25);
   if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }
 void main(){ shape(); if (thinned) o.a = ${SIEVE}.0 / 255.0; }`;
