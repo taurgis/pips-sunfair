@@ -5,7 +5,7 @@
  * a fox does at this pace: a walk of four beats, hind left, front left, hind right, front right, each paw down for
  * two thirds of the round and coming through folded at the wrist, the tail held up.
  */
-import { HIP, restJoints, SHOULDER } from './fox/rig.js';
+import { HIP, restJoints, SHOULDER, WRIST } from './fox/rig.js';
 
 /** @typedef {Record<string, number>} Sheet */
 
@@ -18,8 +18,11 @@ export const STEPS = 12;
 const DOWN = 0.64;
 const BEATS = { hL: 0, fL: 0.25, hR: 0.5, fR: 0.75 };
 
+/** So far his body is turned aside as he greets, in radians: the paw shows before him, and his head stays with the child. */
+export const TURNED = 1.55;
+
 const SPINE = ['p', 'm', 'c', 'n', 'h'];
-const { PI, cos, sin, pow } = Math;
+const { PI, cos, max, min, sin, pow } = Math;
 const frac = (v) => v - Math.floor(v);
 const soft = (u) => u * u * (3 - 2 * u);
 
@@ -85,33 +88,60 @@ export function sitting() {
   return s;
 }
 
-/** Where a paw is at `f` of its own round: how far ahead of its place and how far up. */
+/**
+ * A paw at `f` of its own round: how far ahead of its place and how far up, how far the wrist or hock is folded back
+ * (most as it comes through), how far the heel has peeled off the floor before it lifts, and how far it is put forward
+ * to meet the ground.
+ */
 function beat(f, reach) {
   // On the ground it goes back exactly as fast as he goes on.
-  if (f < DOWN) return { along: reach - (f / DOWN) * 2 * reach, up: 0 };
+  if (f < DOWN) return { along: reach - (f / DOWN) * 2 * reach, up: 0, fold: 0, peel: soft(max(0, f / DOWN - 0.6) / 0.4), out: 0 };
   const u = (f - DOWN) / (1 - DOWN);
-  return { along: -reach + 2 * reach * soft(u), up: pow(sin(PI * u), 0.7) };
+  return {
+    along: -reach + 2 * reach * soft(u),
+    up: pow(sin(PI * u), 0.6),
+    fold: pow(sin(PI * pow(u, 0.75)), 1.2),
+    peel: 1 - soft(min(1, u / 0.35)),
+    out: soft(min(1, max(0, (u - 0.6) / 0.25))) * (1 - soft(min(1, max(0, (u - 0.88) / 0.12)))),
+  };
+}
+
+/**
+ * Hips and chest each rise over the paw that stands and sink between two steps, twice a round: the hips more, the chest
+ * a moment after them, and his head stays nearly level. Never above where he stands, so that his legs do not stretch.
+ */
+function bob(s, k) {
+  const over = (at) => cos(4 * PI * (k - at - DOWN / 2)) - 1;
+  const hips = over(BEATS.hL);
+  const chest = over(BEATS.fL);
+  s.py += 0.011 * hips;
+  s.my += 0.005 * (hips + chest);
+  s.cy += 0.008 * chest;
+  s.ny += 0.005 * chest;
+  s.hy += 0.0015 * chest;
+  // What hangs behind comes later.
+  for (let i = 1; i < 6; i++) s[`t${i}y`] += 0.0022 * i * over(BEATS.hL + 0.035 * i);
 }
 
 /** Walking, `k` of a round, 0 to 1. @returns {Sheet} */
 export function walking(k) {
   const s = standing();
   const reach = (STRIDE * DOWN) / 2 / UNIT;
-  // His back stays level, with the smallest dip twice a round; the weight goes over the side that stands.
-  const bob = -0.004 * cos(4 * PI * k);
-  for (const key of SPINE) s[`${key}y`] += bob;
-  const sway = 0.006 * sin(2 * PI * k);
+  bob(s, k);
+  // The weight goes over the side that stands.
+  const sway = 0.008 * sin(2 * PI * k);
   s.px = sway;
   s.cx = -0.7 * sway;
   s.hy -= 0.012;
-  s.hp = 0.08 + 0.035 * sin(4 * PI * k + 0.6);
+  s.hp = 0.08 + 0.03 * sin(4 * PI * k + 0.6);
   for (const [name, at] of Object.entries(BEATS)) {
     const front = name[0] === 'f';
     const side = name[1] === 'L' ? 1 : -1;
-    const { along, up } = beat(frac(k - at), reach);
+    const { along, up, fold, peel, out } = beat(frac(k - at), reach);
     const z = s[`${name}z`] + along;
-    if (front) paw(s, name, 0.058 * side, 0.024 + 0.044 * up, z, 1.1 * up, 0.8 * up);
-    else paw(s, name, 0.062 * side, 0.024 + 0.034 * up, z, 0.25 * up, 0.6 * up);
+    // A front paw comes through with its wrist folded right back, a hind paw tips up on its toes.
+    if (front) paw(s, name, 0.058 * side, 0.024 + max(0.07 * up, 0.009 * peel), z, 1.5 * fold - 0.12 * out, 0.95 * fold + 0.25 * (peel - out));
+    else paw(s, name, 0.062 * side, 0.024 + max(0.038 * up, 0.012 * peel), z, 0.5 * fold + 0.1 * peel, 0.55 * fold + 0.35 * peel - 0.15 * out);
   }
   for (let i = 1; i < 6; i++) s[`t${i}x`] += sin(2 * PI * k - i * 0.55) * 0.007 * i;
   return s;
@@ -138,11 +168,32 @@ export function crouching(k, deep) {
   return s;
 }
 
-/** Sitting with the right paw up beside his head, waving: `swing` from -1 (in) to 1 (out). @returns {Sheet} */
+/** His shoulder as he sits, its height and how far ahead, and how far from it his wrist is held. */
+const SITS_SHOULDER = [0.28, 0.04];
+const ARM = 0.2;
+
+/**
+ * A fox's greeting: sitting, the right paw held out before him with a bent wrist, patting the air, his ears out, his
+ * mouth open and his rump and tail wriggling. `swing` from -1 (the paw held out low) to 1 (up beside his chin, his tail up too).
+ * @returns {Sheet}
+ */
 export function waving(swing) {
   const s = sitting();
-  paw(s, 'fR', -0.23 - 0.038 * swing, 0.52 - 0.014 * Math.abs(swing), 0.07, -0.9, -0.7 - 0.25 * swing);
-  Object.assign(s, { mouth: 0.6, hr: 0.16, hx: 0.02, ear: -0.1 });
+  const k = (swing + 1) / 2;
+  // The arm swings out from the shoulder, from level to up beside his chin, and the paw hangs from the wrist.
+  const lift = -0.25 + 0.83 * k;
+  const fold = 0.95 - 0.6 * k;
+  // His shoulder goes along, as a dog's does.
+  Object.assign(s, { shz: s.shz + 0.028, shy: 0.012 * k });
+  const [y, z] = [SITS_SHOULDER[0] + ARM * sin(lift), SITS_SHOULDER[1] + ARM * cos(lift)];
+  paw(s, 'fR', -0.115, y - WRIST[1] * cos(fold) + WRIST[2] * sin(fold), z - WRIST[2] * cos(fold) - WRIST[1] * sin(fold), fold, 0.8 - 0.5 * k);
+  Object.assign(s, { mouth: 0.7, hr: 0.14 + 0.03 * swing, hx: 0.015, hp: -0.04, ear: -0.1, hw: -min(TURNED, 1.15) });
+  s.px = 0.012 * swing;
+  s.mx = 0.006 * swing;
+  // His tail beats along: the white of its tip is seen from far.
+  s.t3y += 0.045 * k;
+  s.t4y += 0.11 * k;
+  s.t5y += 0.18 * k;
   s.t4x += 0.02 * swing;
   s.t5x += 0.04 * swing;
   return s;

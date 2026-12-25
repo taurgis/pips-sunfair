@@ -14,6 +14,7 @@ Read on 24 December 2026. The sizes and seconds of each ride are in its sheet in
 The owner found motion too fast in earlier games: tipping, sliding and falling became 1.7 times as slow and were then approved. Start calm.
 
 ## Animals
+- **Pip** is a fox: [fox-motion.md](fox-motion.md).
 - Four kinds of visitors in our 3D trial each walk in their own way: a hedgehog takes short steps, a rabbit springs, a duck waddles, a mouse trips. Waddling saves energy and comes from short legs and wide hips ([Scientific American](https://www.scientificamerican.com/article/why-penguins-waddle-2000-12-26/)). Steps and speed: [PMC1628350](https://pmc.ncbi.nlm.nih.gov/articles/PMC1628350/), [PMC7990735](https://pmc.ncbi.nlm.nih.gov/articles/PMC7990735/), [PMC2978950](https://pmc.ncbi.nlm.nih.gov/articles/PMC2978950/).
 - **The step follows from the ground covered, not from the time.** Then feet do not slide.
 - **Penguin** (in the game: rocks from foot to foot, head held level, flippers a little out). A waddle is a pendulum that swings from side to side, and by it up to 80% of the energy of a step is won back ([Griffin and Kram](https://www.nature.com/articles/35050167), [the university's account](https://newsarchive.berkeley.edu/news/media/releases/2000/12/20_wadl.html)). That the head stays level is the game's choice (plan.md, V2); neither says anything about it.

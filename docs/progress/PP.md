@@ -13,7 +13,7 @@ his flag back. Code: `art/models/pip.js` with
   `tools/pip-fox`); the two-legged Pip is gone from this repository.
 - **A film.** Made of the real game and shown in the build conversation: at the gate, walking, at a bin, waving.
 - **A set of his own.** The plan gave 2 MB; with the low walk he has 2.5 MB (agreed by the coordinator of the build):
-  `pip`, 1.44 MB of 1.45, and `pip-low`, 1.00 MB of 1.05, which is loaded once a coaster stands (measured by
+  `pip`, 1.44 MB of 1.45, and `pip-low`, 1.03 MB of 1.05, which is loaded once a coaster stands (measured by
   `tests/tools/pack`). Both are full: a new posture needs room from another.
 - **Nobody passes through him; he is in `clip`.** The day plan holds his way, keeps the others two quarters from him
   along it, and `clip` measures it. In 12 parks the day plan's package counted 5 of 23,444 walking moments with somebody
@@ -28,10 +28,10 @@ his flag back. Code: `art/models/pip.js` with
 
 | What | How |
 | --- | --- |
-| Walking | A walk of four beats, hind left, front left, hind right, front right, the tail held up. The pictures follow the ground covered |
+| Walking | A walk of four beats, hind left, front left, hind right, front right, the tail held up. A wrist folds as its paw comes through, hips and chest rise and sink one after the other, the head stays nearly level. The pictures follow the ground covered |
 | Held up on the way | He stops in the middle of a step |
 | Waiting | Sits, blinks; at the gate he looks down the way in |
-| Before the park opens, and in a `wave` leg | Raises a paw and waves at the child |
+| Before the park opens, and in a `wave` leg | Greets the child as a fox does: half aside, a paw held out before him with a bent wrist, patting up to his chin and down, ears out, tail beating along |
 | At a bin | On his hind legs, a paper in his mouth, nose in, up again. It stops with the sun |
 | While something is being put down | Turns and points at it, from where he is |
 | Under a coaster | Walks low, or stands so, with his flag tipped back (below) |
@@ -40,8 +40,9 @@ his flag back. Code: `art/models/pip.js` with
 
 The walk's order is that of most four-legged animals at a walk
 ([horses, footfall order](https://animalrangeextension.montana.edu/equine/locomotion.html);
-[gaits of mammals](https://en.wikipedia.org/wiki/Gait)). No source about foxes alone was read. Burrow's fox trots;
-at the pace of this park he walks.
+[gaits of mammals](https://en.wikipedia.org/wiki/Gait)). At the pace of this park, about two thirds of his own length a second, he walks; a trot was
+tried beside it and read as mincing. Burrow's fox trots. What was read about foxes is in
+[research/fox-motion.md](../research/fox-motion.md).
 
 He is never drawn in the shade: the painter tells shade from one point behind the feet, his own shadow reaches it at
 some hours, and the whole fox went dark.
@@ -125,5 +126,5 @@ crossed rails at 1.25 and higher; he ducks fully there too. His pointing was tes
 
 ## For the other Pip games
 
-The fox walks now: `art/models/pip/poses.js` has a four-beat walk, a wave, pointing and standing up on the hind legs on
+The fox walks now: `art/models/pip/poses.js` has a four-beat walk, a greeting with the paw held out, pointing and standing up on the hind legs on
 the skin of Burrow.

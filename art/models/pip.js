@@ -7,7 +7,7 @@ import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
 import { createFigure } from './pip/fox/figure.js';
 import { SIZE } from './pip/fox/shape.js';
 import {
-  binning, crouching, pointing, sitting, STEPS, UNIT, walking, waving,
+  binning, crouching, pointing, sitting, STEPS, TURNED, UNIT, walking, waving,
 } from './pip/poses.js';
 import { cut } from './pip/smooth.js';
 
@@ -293,8 +293,14 @@ WAYS.forEach((turn, d) => {
   for (let f = 0; f < STEPS; f++) frames[`walk.${d}.${f}`] = () => posed(walking(f / STEPS), turn);
   for (let n = 0; n < 5; n++) frames[`bin.${d}.${n}`] = () => posed(binning(n), turn, { carries: n < 3 });
 });
-// He waves to who comes in, and looks at the child while he does. The paw goes out and back through these.
-for (let n = 0; n < WAVES; n++) frames[`wave.${n}`] = () => posed(waving((n / (WAVES - 1)) * 2 - 1), FRONT);
+// He greets who comes in, and looks at the child while he does: his body a little aside, his ears out. The paw goes out
+// and back through these.
+for (let n = 0; n < WAVES; n++) {
+  const up = n / (WAVES - 1);
+  // His ears go out to the sides, further as the paw comes up.
+  const face = { earLz: -0.2 - 0.3 * up, earRz: 0.2 + 0.3 * up };
+  frames[`wave.${n}`] = () => posed(waving(up * 2 - 1), FRONT + TURNED / (Math.PI * 2), { face });
+}
 // Far out he is too small to find: there one large flag stands where he is. His own flag is drawn live, from its shapes.
 frames['flag.far'] = () => farFlag((3 * Math.PI) / 4);
 
