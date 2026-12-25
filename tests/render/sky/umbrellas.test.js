@@ -21,7 +21,8 @@ const HEAD = { rabbit: [0.71, 0.06], duck: [0.54, 0.12], penguin: [0.53, 0.12], 
 /** What the eye does not see: a little over a pixel of the park. */
 const SLACK = 0.02;
 
-const park = lookPark();
+// Everything looks south: the paths then run past enough lamps for the shades to meet.
+const park = lookPark(0);
 park.state.kind = 'rain';
 const input = park.dayInput();
 const plan = planDay(input).result();

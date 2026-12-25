@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPark, packPark, readPark, standingWild, themeOf, MOST_RIDES } from '../../../src/core/park/index.js';
+import { rideTiles } from '../../../src/core/park/stays.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { N, tileOf } from '../../../src/shared/iso.js';
 import { LOW, lowTrackState, newState, richState, sketchPark } from './parks.js';
@@ -284,8 +285,7 @@ test('what grows by itself makes way, and keeps off the paths', () => {
   const park = sketchPark();
   const wild = standingWild(park.world, park.state);
   assert.ok(wild.length > 200);
-  const lots = park.state.rides.flatMap(({ kind, x, y }) => [...Array(RIDES[kind].w * RIDES[kind].h).keys()]
-    .map((i) => tileOf(x + (i % RIDES[kind].w), y + Math.floor(i / RIDES[kind].w))));
+  const lots = park.state.rides.flatMap((ride) => rideTiles(ride).lot);
   assert.ok(wild.every((w) => !lots.includes(w.tile) && !park.state.paths.has(w.tile)));
   assert.ok(wild.every((w) => Math.floor(w.x) + Math.floor(w.y) * N >= 0));
   // Something built at noon: the tree was there until then.

@@ -40,13 +40,14 @@ function roomy(kind) {
 }
 
 /** With pictures of all four sides the park chooses among them: as it will be, kind by kind. */
-function withPictures(kinds, run) {
+function withPictures(kinds, run, sides = 4) {
   const facts = kinds.map((kind) => RIDES[kind] ?? THINGS[kind]);
-  for (const spec of facts) spec.sides = 4;
+  const was = facts.map((spec) => spec.sides);
+  for (const spec of facts) spec.sides = /** @type {4} */ (sides);
   try {
     run();
   } finally {
-    for (const spec of facts) delete spec.sides;
+    facts.forEach((spec, i) => { spec.sides = was[i]; });
   }
 }
 
@@ -69,8 +70,11 @@ test('a point goes round with its lot and back, and a heading with it', () => {
 });
 
 test('without pictures nothing turns by itself, and what is asked for does', () => {
-  assert.deepEqual([...facesOf('carousel')], [0]);
-  assert.deepEqual([...facesOf('icecream')], [0]);
+  // No pictures of the other sides: what `sides` says of a kind.
+  withPictures(['carousel', 'icecream'], () => {
+    assert.deepEqual([...facesOf('carousel')], [0]);
+    assert.deepEqual([...facesOf('icecream')], [0]);
+  }, 0);
   withPictures(['carousel'], () => assert.deepEqual([...facesOf('carousel')], [0, 1, 3, 2]));
   assert.ok(!turns('elephant') && !turns('coaster') && !turns('tree'));
   const park = free();
@@ -124,8 +128,9 @@ test('turned four times where it stands, everything is back tile for tile, the p
         assert.ok(first.ok);
         let { made: [id] } = first;
         const was = { lot: lotOf(stay(park, id)), paths: paths(park) };
+        const from = stay(park, id).face ?? 0;
         for (let turn = 1; turn <= 4; turn++) {
-          const face = /** @type {0|1|2|3} */ (turn % 4);
+          const face = /** @type {0|1|2|3} */ ((from + turn) % 4);
           const [px, py] = turnOnSpot(stay(park, id), face);
           const answer = park.ask({ do: 'move', id, x: px, y: py, face }, at);
           assert.ok(answer.ok, `${kind} at ${x},${y}, turn ${turn}`);

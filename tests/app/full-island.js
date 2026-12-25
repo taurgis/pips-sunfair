@@ -38,23 +38,23 @@ function island(all, order) {
   return { park, spots };
 }
 
-/** Put a ride on the first of the places where it fits. */
-const ride = (park, kind, places) => places.some(([x, y]) => park.ask({ do: 'ride', kind, x, y }, 0).ok);
+/** Put a ride on the first of the places where it fits. @param {import('../../src/contracts.js').Face} [face] */
+const ride = (park, kind, places, face) => places.some(([x, y]) => park.ask({ do: 'ride', kind, x, y, face }, 0).ok);
 
 /** Small rides in turns, until there are `most` or none fits. */
-function fill(park, spots, kinds, most) {
+function fill(park, spots, kinds, most, face) {
   let failed = 0;
   for (let i = 0; park.state.rides.length < most && failed < kinds.length; i++) {
-    failed = ride(park, kinds[i % kinds.length], spots) ? 0 : failed + 1;
+    failed = ride(park, kinds[i % kinds.length], spots, face) ? 0 : failed + 1;
   }
 }
 
 /** The gifts, a coaster from a drawn line, and one of every ride. */
-function firsts(park, spots, at = {}) {
-  ride(park, 'moonflower', at.moonflower ? [at.moonflower, ...spots] : spots);
-  ride(park, 'sun-clock', at.clock ? [at.clock, ...spots] : spots);
+function firsts(park, spots, at = {}, face = undefined) {
+  ride(park, 'moonflower', at.moonflower ? [at.moonflower, ...spots] : spots, face);
+  ride(park, 'sun-clock', at.clock ? [at.clock, ...spots] : spots, face);
   COASTERS.some(([cx, cy, rx, ry]) => park.ask({ do: 'track', line: round(cx, cy, rx, ry, 60) }, 0).ok);
-  for (const kind of ['caterpillar-train', 'swan-pond', ...SMALL.slice().reverse()]) if (RIDES[kind]) ride(park, kind, spots);
+  for (const kind of ['caterpillar-train', 'swan-pond', ...SMALL.slice().reverse()]) if (RIDES[kind]) ride(park, kind, spots, face);
 }
 
 /** A train along each of the lines where one can lie, at most three. */
@@ -95,13 +95,14 @@ export function everyArea() {
 export function version1() {
   // From the south up: in this order the rides leave room for three trains.
   const { park, spots } = island(false, ([x, y]) => x - y * 100);
-  firsts(park, spots, { moonflower: [14, 41], clock: [28, 33] });
+  // The rides look south: the lines of the trains were found so, and the paths of turned rides would cross them.
+  firsts(park, spots, { moonflower: [14, 41], clock: [28, 33] }, 0);
   const small = [...SMALL.slice(1), SMALL[0]];
   // One train on the empty land, two more where the rides left a way.
   trains(park, [[41, 24, 11, 4]], 60);
-  fill(park, spots, small, 30);
+  fill(park, spots, small, 30, 0);
   trains(park, [[34, 47, 8, 11], [24, 22, 7, 5]], 60);
-  fill(park, spots, small, 40);
+  fill(park, spots, small, 40, 0);
   things(park, spots, 400);
   return park;
 }

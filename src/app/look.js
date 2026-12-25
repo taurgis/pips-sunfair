@@ -24,8 +24,11 @@ const THINGS_AT = /** @type {[string, number, number][]} */ ([
   ['bush', 36, 58], ['tulip', 31, 58], ['tulip', 34, 40], ['sun', 30, 41],
 ]);
 
-/** @returns {import('../contracts.js').Park} */
-export function lookPark() {
+/**
+ * @param {import('../contracts.js').Face} [face] the way everything looks; without it the park chooses, as for a child
+ * @returns {import('../contracts.js').Park}
+ */
+export function lookPark(face) {
   const state = newState('home');
   state.open = AREAS.map((area) => area.name).filter((name) => name === 'meadow' || name === 'garden');
   state.cart = 40;
@@ -33,7 +36,7 @@ export function lookPark() {
   // An early day of the park, on which visitors only get hungry: few balloons take the eye from the park.
   state.day = 2;
   const park = createPark(state);
-  for (const [kind, x, y] of RIDES_AT) park.ask({ do: 'ride', kind, x, y }, 0);
-  for (const [kind, x, y] of THINGS_AT) park.ask({ do: 'thing', kind, x, y }, 0);
+  for (const [kind, x, y] of RIDES_AT) park.ask({ do: 'ride', kind, x, y, face }, 0);
+  for (const [kind, x, y] of THINGS_AT) park.ask({ do: 'thing', kind, x, y, face }, 0);
   return park;
 }

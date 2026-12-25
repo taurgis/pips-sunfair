@@ -11,7 +11,7 @@ for (let i = 0; i < 17; i++) line.push([(785 - i * 39) / 100, 7.48]);
 
 /** @type {import('../../../contracts.js').RideSpec} */
 export default {
-  kind: 'moonflower', area: 'garden', w: 8, h: 8, cx: 4, cy: 4, front: 6.88,
+  kind: 'moonflower', sides: 4, area: 'garden', w: 8, h: 8, cx: 4, cy: 4, front: 6.88,
   seats: 18, round: 102, wild: 1, once: true, tall: 2.7,
   line, door: [4.34, 6.88], exit: [1.25, 6.88],
 };

@@ -55,7 +55,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 ## 5. What is built, and what is not yet
 
-**Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-light.js` lays its shadow and gives its lamps their soft light. While a picture is being made, the shape is drawn live. No kind has `sides: 4` yet.
+**Four sides seen from the front are in** (25 December). `painter.id(model, frame, face)` gives the picture of a side: `render/gl/turned.js` picks another frame for who has pictures for every way, `prints.js` makes the picture of what is built from its shape (the floor of a ride as a picture of its own), and `turned-light.js` lays its shadow and gives its lamps their soft light. While a picture is being made, the shape is drawn live. Every ride and stall that can turn has `sides: 4`, so the park turns them and there is a Turn button.
 
 The park and the crowd pass the face on (TU): a turned ride or stall is drawn with its moving parts, riders, friend and theme on the side it looks to.
 
@@ -65,7 +65,7 @@ Three things a shape cannot do by itself, so that a turned side looks like the b
 - **The floor** is what the model calls floor, as in the bake, not what happens to lie low.
 - **Lamps.** A lamp gives its soft light only where the shape does not hide it from that side. A stall's string of lamps is a picture of its own (`lit`), as at the front; what moves on a stall is left out.
 
-Not yet: the small frames over a stall (they are not drawn on a turned one), so on a turned side the toilet doors stand still and shut; the Moonflower's own fence does not turn yet. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles.
+The small frames over a stall (its gate and shutters, the toilet's doors and signs) and the Moonflower's fence have shapes of their own, of one size, and are printed like the rest. A test keeps every picture of the front there on the other three sides. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles.
 
 ## 6. For who takes the prototype over
 

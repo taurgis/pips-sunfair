@@ -28,7 +28,8 @@ export const fullPark = () => createPark(readPark(FULL_PARK));
 /** Many rides and no stalls: on the fullest island there is no room left for another coaster. */
 export function layingPark() {
   const park = createPark(newState('free'));
-  for (const [kind, x, y] of RIDES_AT) park.ask({ do: 'ride', kind, x, y }, 0);
+  // Everything looks south, so that the strokes below find the same island on every device and in every version.
+  for (const [kind, x, y] of RIDES_AT) park.ask({ do: 'ride', kind, x, y, face: 0 }, 0);
   return park;
 }
 

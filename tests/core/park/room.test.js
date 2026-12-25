@@ -7,6 +7,7 @@ import { readTrack } from '../../../src/core/coaster/index.js';
 import { BELOW } from '../../../src/core/coaster/rules.js';
 import { deepOf, tallOf } from '../../../src/core/coaster/tall.js';
 import { createPark, newState } from '../../../src/core/park/index.js';
+import { rowsOf } from '../../../src/core/park/stays.js';
 import { AREAS, RIDES, THINGS, WILD } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
 import { SHAPES } from '../coaster/shapes.mjs';
@@ -66,9 +67,7 @@ function lowest(track, tiles) {
 }
 
 function tilesOfRide(ride) {
-  const tiles = [];
-  for (let y = 0; y < deepOf(ride.kind); y++) for (let x = 0; x < RIDES[ride.kind].w; x++) tiles.push((ride.y + y) * N + ride.x + x);
-  return tiles;
+  return rowsOf(ride, 0, deepOf(ride.kind));
 }
 
 /** Nothing that stands there reaches into the rails of the coaster. */

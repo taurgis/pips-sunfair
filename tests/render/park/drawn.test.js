@@ -13,7 +13,7 @@ import { createRideDrawing } from '../../../src/render/park/rides.js';
 import { createStalls } from '../../../src/render/park/stalls.js';
 import { SHOWS } from '../../../src/render/rides/index.js';
 import { ANIMALS } from '../../../src/shared/animals.js';
-import { RIDES } from '../../../src/shared/catalog/index.js';
+import { RIDES, specOf, turnDir } from '../../../src/shared/catalog/index.js';
 import { MODELS, fakePainter } from './fake.js';
 
 const park = lookPark();
@@ -55,14 +55,16 @@ const seatsOf = (kind) => Object.values(MODELS.get(kind)?.seats ?? {}).flat();
 /** Where somebody on a ride has to be drawn: for a ride with its own show just where that show says. */
 function onRide(who, t) {
   const ride = park.state.rides.find((other) => other.id === who.ride);
-  const spec = RIDES[ride.kind];
+  // As it lies there: what a ride says of its seats is for one that looks south, and is turned with it.
+  const spec = specOf(ride);
   const [mx, my] = [ride.x + spec.cx, ride.y + spec.cy];
   const own = SHOWS[ride.kind];
   if (own) {
-    const [x, y, height, , walking] = own.rider(who.seat, plan.rounds(ride.id)[who.round], t, who.round, true);
+    const [sx, sy, height, , walking] = own.rider(who.seat, plan.rounds(ride.id)[who.round], t, who.round, true);
+    const [x, y] = turnDir([sx, sy], ride.face);
     return { seated: !walking, is: (put) => Math.hypot(put.x - mx - x, put.y - my - y) < 1e-6 && Math.abs(put.height - height) < 1e-6 };
   }
-  const seats = seatsOf(ride.kind);
+  const seats = seatsOf(ride.kind).map(([sx, sy, sh]) => [...turnDir([sx, sy], ride.face), sh]);
   return {
     seated: null,
     is(put) {
@@ -260,7 +262,8 @@ test('who has bought something is seen with it, also after a single visit to a s
       const legs = plan.visitor(n).legs.filter((leg) => leg.kind === 'stall' && leg.to <= t);
       const last = legs.at(-1);
       const kind = last && park.state.things.find((thing) => thing.id === last.at)?.kind;
-      if (legs.length === 1 && ['icecream', 'chips', 'drinks'].includes(kind) && t < last.to + 20) fed.push(n);
+      // Who has gone home since is not to be seen any more.
+      if (legs.length === 1 && ['icecream', 'chips', 'drinks'].includes(kind) && t < last.to + 20 && plan.where(n, t, {})) fed.push(n);
     }
     if (!fed.length) continue;
     drawn(t, true);

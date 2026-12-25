@@ -18,7 +18,7 @@ What a child can do with a ride or stall that stands there, and how something ne
 | **Move** | It is in the hand. A tap on the park puts it down there, turned to the path. A tap on itself lets it be |
 | **Take away** | It goes; a ride goes back on the cart. One tap on Undo brings it back |
 
-- **Until the painter can draw all four sides** ([view.md](view.md)) there is no Turn button and the park turns nothing by itself.
+- **A kind that the painter cannot draw from all four sides** ([view.md](view.md), no `sides: 4`) has no Turn button and the park does not turn it. Every ride and stall that can turn has it.
 - **A finger that starts on what is chosen carries it along** at once. A finger that starts anywhere else pushes the park. So nothing ever moves by accident.
 - A tap elsewhere lets go of it and does nothing else. Until now a tap picked something up, and the next tap anywhere moved it.
 - What was just put down is chosen at once. So Turn is there when it is wanted, without looking for it.
