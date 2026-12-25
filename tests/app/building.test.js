@@ -21,12 +21,15 @@ const where = (park) => JSON.stringify([
   park.state.things.map((thing) => [thing.id, thing.tile]),
 ]);
 
-test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and nothing when it did not fit', () => {
+const TURNED = ['carousel', 'teacups', 'caterpillar-train'];
+
+test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and nothing when it did not fit', () => fourSides(TURNED, () => {
   const site = openSite();
   const roll = dice(20260);
   const kinds = [['rides', 'carousel'], ['rides', 'teacups'], ['rides', 'caterpillar-train'], ['green', 'tulip'], ['green', 'tree'], ['green', 'bin']];
   let done = 0;
   let refused = 0;
+  const ways = new Set();
   for (let n = 0; n < 2000; n++) {
     const [tab, kind] = kinds[Math.floor(roll(0, kinds.length))];
     site.building.tab(tab);
@@ -50,6 +53,8 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and n
       assert.equal(made.length, 1, `try ${n}: one ${kind} was put down`);
       assert.equal(made[0].kind, kind);
       assert.deepEqual(site.cornerOf(made[0]), [lit.x, lit.y], `try ${n}: where it was lit`);
+      assert.equal(made[0].face ?? 0, lit.face ?? 0, `try ${n}: and looking the way it was lit`);
+      ways.add(lit.face ?? 0);
       done += 1;
       site.building.undo();
     } else {
@@ -59,7 +64,8 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, and n
     site.building.close();
   }
   assert.ok(done > 800 && refused > 0, `${done} put down, ${refused} refused`);
-});
+  assert.ok(ways.size > 1, `ways ${[...ways]}`);
+}));
 
 test('until a kind can be drawn from all sides it has no Turn button, and R leaves it', () => {
   const site = openSite();
