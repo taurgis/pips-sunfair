@@ -40,6 +40,7 @@ Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops
 - to 2.5 tiles: one column every 1.5 tiles
 - higher, and along the whole lift: an A-frame across the track every 1.5 tiles, with a cross tie halfway and a slanting rod to the next one
 - a column ends in a short arm to the spine, never in the air beside the track. In a bend it stands slightly to the outside
+- the same for everything else on it: the walk beside the lift hangs on the spine by arms, a lamp stands on a post up from its planks, each flag on an arm of its own
 - a small foot of stone on the ground. No post on a path, in a yard or where another part of the track passes below. Then the neighbours take over, at most 3 tiles apart
 - where a low stretch crosses a path, a low A-frame stands astride it
 - where that is too narrow (two paths side by side, a yard), a **portal**: two upright posts 1.3 or 1.8 tiles to each side and a beam between them under the spine

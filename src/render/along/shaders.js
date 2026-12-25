@@ -32,6 +32,10 @@ void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 abou
   int k = pose * ${POSE}; ivec2 q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
   vec4 X = texelFetch(uPose, q, 0), Y = texelFetch(uPose, q + ivec2(1, 0), 0), Z = texelFetch(uPose, q + ivec2(2, 0), 0);
   about = texelFetch(uPose, q + ivec2(3, 0), 0);
+  // The back of the child's own car would stand right before their eyes, head rests and all: it is pressed down to a low
+  // rim, the same on both sides, and nothing of it is cut off.
+  float low = ${(CAR.seat.up + 0.185).toFixed(3)};
+  if (about.w > 1.5 && p.z < -0.17 && p.y > low) p.y = low + (p.y - low) * 0.08;
   w = vec3(dot(X.xyz, p) + X.w, dot(Y.xyz, p) + Y.w, dot(Z.xyz, p) + Z.w);
   n = vec3(dot(X.xyz, face), dot(Y.xyz, face), dot(Z.xyz, face));
   if ((int(about.y) & ${HOW.sways}) != 0) w.x += sin(uTime * 1.4 + Z.w * 2.0 + X.w) * 0.025 * max(0.0, p.y); }`;
@@ -54,8 +58,6 @@ in vec3 vNormal; in vec3 vAt; flat in ivec4 vWhat; flat in float vShade; flat in
 ${SNOW}
 void main(){
   int how = vWhat.w;
-  // The head rest of the child's own seat would stand right before their eyes.
-  if (vOwn > 0.5 && vAt.x < 0.0 && vAt.z < -0.17 && vAt.y > ${(CAR.seat.up + 0.19).toFixed(3)}) discard;
   if ((how & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
   vec3 n = vNormal / max(0.001, abs(vNormal.x) + abs(vNormal.y) + abs(vNormal.z)); vec2 e = n.xz;
   if (n.y < 0.0) e = (1.0 - abs(n.zx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
@@ -112,7 +114,9 @@ void main(){
   float depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z), w = 1.0 + uDepth.z * depth;
   float per = w * w / (uDepth.x - uDepth.z * uDepth.y);
   int near_ = -1; float most = 0.18 + 0.012 * max(0.0, w);
-  for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per; if (d[i] < z && bend > most) { most = bend; near_ = i; } }
+  // A curved face seen almost along itself bends by little more than it slopes: ink there came out as dots.
+  for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per;
+    if (d[i] < z && bend > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per) { most = bend; near_ = i; } }
   if (near_ >= 0) {
     vec3 other = texelFetch(uColour, clamp(q + side[near_], ivec2(0), top), 0).rgb;
     vec3 line = mix(other * 0.42, vec3(0.09, 0.2, 0.25), 0.45);
@@ -143,8 +147,8 @@ void main(){ vec3 w = aPos + aOff * uThick; vC = aCol; vN = aNor;
 
 /** The light of a lamp on the ground: the park's own fragment over a flat square. */
 const GLOW = `uniform mat4 uMatrix; ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;
-out vec2 vC; flat out float vPower; flat out float vTall;
-void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; vTall = 0.0;
+out vec2 vC; flat out float vPower; flat out float vTall; flat out float vReach;
+void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; vTall = 0.0; vReach = aPos.w * 1.5 + 0.3;
   gl_Position = uMatrix * vec4(aPos.x + (vC.x - vC.y) * aPos.w * 0.707, 0.03, aPos.z + (vC.x + vC.y) * aPos.w * 0.707, 1.0); }`;
 
 /**
@@ -188,9 +192,18 @@ const SPARKS = `uniform mat4 uMatrix; uniform vec2 uSize; uniform float uPixel; 
 layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC; out vec2 vP; flat out float vSoft;
 void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 1.0;
   vec4 at = uMatrix * vec4(aPos.xyz, 1.0);
-  float r = clamp(floor(abs(aPos.w) * uPixel / max(at.w, 0.2) + 0.5), 1.0, 160.0);
+  // From a seat a spark is near: its hard square stays as small as one of the park's, only a soft light grows.
+  float r = clamp(floor(abs(aPos.w) * uPixel / max(at.w, 0.2) + 0.5), 1.0, vSoft > 0.0 ? 160.0 : max(2.0, floor(uSize.y / 110.0)));
   vec2 off = vSoft > 0.0 ? vP * vec2(r * 0.5, r * 0.25) : (corner() - 0.5) * r;
   at.xy += off / uSize * 2.0 * at.w; gl_Position = at; }`;
+
+/** The pool of a lamp has a picture of its own: what stands well before its ground, such as a head, is not lit by it. */
+function behind(fragment) {
+  if (!fragment.includes('void main(){')) throw new Error('a shader changed: no main to cut in');
+  return fragment.replace('void main(){', `uniform sampler2D uDeep; uniform vec3 uDepth; uniform vec2 uSize; flat in float vReach;
+void main(){ float z_ = texture(uDeep, gl_FragCoord.xy / uSize).r * 2.0 - 1.0;
+  if (1.0 + uDepth.z * (z_ - uDepth.y) / (uDepth.x - uDepth.z * z_) < 1.0 / gl_FragCoord.w - uDepth.z * vReach) discard;`);
+}
 
 /**
  * On the way to the seat and back the camera passes things closely, such as the roof of the station. What is nearer
@@ -211,7 +224,7 @@ export const ALONG_PROGRAMS = {
   land: [GROUND, land()],
   ink: [FULL, inkColour],
   lines: [LINES, cut(EFFECT_PROGRAMS.lines[1])],
-  glow: [GLOW, EFFECT_PROGRAMS.glow[1]],
+  glow: [GLOW, behind(EFFECT_PROGRAMS.glow[1])],
   sparks: [SPARKS, cut(EFFECT_PROGRAMS.sparks[1])],
   keep: EFFECT_PROGRAMS.keep,
   soft: EFFECT_PROGRAMS.soft,

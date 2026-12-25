@@ -10,6 +10,7 @@ import { BLOCK } from '../gl/shapes.js';
 import { N, TILES } from '../../shared/iso.js';
 import { createBatch, rowsOf } from './batch.js';
 import { AHEAD, K, matrixOf } from './camera.js';
+import { roundRods } from './rods.js';
 import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
 import { createTargets, showing } from './targets.js';
@@ -90,8 +91,8 @@ export function createScene(gl, shapes) {
       const before = lines.get(name);
       if (before) free(before);
       lines.delete(name);
-      const data = recorder.lines.get(name);
-      if (!data) continue;
+      if (!recorder.lines.has(name)) continue;
+      const data = roundRods(recorder.lines.get(name));
       const made = buffer(LINE, [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9]], 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -247,24 +248,6 @@ export function createScene(gl, shapes) {
         tracks(true);
       }
 
-      let glowing = 0;
-      if (lamps) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, t.glow.frame);
-        gl.viewport(0, 0, t.glow.width, t.glow.height);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        glowing = sendGlows(extra.glows ?? NONE);
-        if (glowing) {
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.ONE, gl.ONE);
-          use('glow');
-          gl.bindVertexArray(glows.array);
-          paint(gl.TRIANGLE_STRIP, 4, glowing);
-          gl.disable(gl.BLEND);
-          stats.calls++;
-        }
-        gl.viewport(0, 0, width, height);
-      }
-
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.world.frame);
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
@@ -320,7 +303,27 @@ export function createScene(gl, shapes) {
         stats.calls++;
       }
 
-      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.DEPTH_TEST);   // The lamps' pools come after the world: what stands before their ground takes none of their light.
+      if (lamps) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.glow.frame);
+        gl.viewport(0, 0, t.glow.width, t.glow.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const glowing = sendGlows(extra.glows ?? NONE);
+        if (glowing) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          const g = use('glow');
+          binder.bindTo(g.uDeep, 1, t.world.deep);
+          gl.uniform3f(g.uDepth, depth.a, depth.b, view.p);
+          gl.uniform2f(g.uSize, t.glow.width, t.glow.height);
+          gl.bindVertexArray(glows.array);
+          paint(gl.TRIANGLE_STRIP, 4, glowing);
+          gl.disable(gl.BLEND);
+          stats.calls++;
+        }
+        gl.viewport(0, 0, width, height);
+      }
+
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.inked.frame);
       binder.forget();
       u = use('ink');

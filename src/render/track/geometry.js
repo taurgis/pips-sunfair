@@ -143,9 +143,14 @@ function walk(brush, track, from, to, side, c, lamps) {
     brush.face(out(WALK_FROM, -0.015), out(WALK_TO, -0.015), next(WALK_TO), next(WALK_FROM), c.deck);
     [WALK_FROM, WALK_TO].forEach((w, i) => beams[i].push(out(w, -0.035)));
     rail.push(out(WALK_TO, 0.3));
-    if (k % 4 === 0) brush.rod([out(WALK_TO), out(WALK_TO, 0.3)], 0.012, c.post, c.postInk);
+    if (k % 4 === 0) {
+      brush.rod([out(WALK_TO), out(WALK_TO, 0.3)], 0.012, c.post, c.postInk);
+      // the walk hangs on the spine by an arm
+      brush.rod([add(f.p, f.up, -SPINE_UNDER), out(WALK_TO, -0.05)], 0.014, c.post, c.postInk);
+    }
     if (k % Math.round(LAMP_EVERY / step) === 2) {
       const bulb = out(WALK_TO, 0.38);
+      brush.rod([out(WALK_TO), add(bulb, [0, -0.035, 0])], 0.012, c.post, c.postInk);
       brush.rod([add(bulb, [0, 0.035, 0]), add(bulb, [0, -0.035, 0])], 0.035, '#ffd84d', c.trimInk);
       lamps.push(bulb);
     }
@@ -165,6 +170,7 @@ function flags(brush, track, c) {
   for (const side of [1, -1]) {
     const foot = add(add(f.p, f.flat, FLAG_OUT * side), [0, -0.12, 0]);
     const head = add(foot, [0, 0.82, 0]);
+    brush.rod([add(f.p, f.up, -SPINE_UNDER), foot], 0.022, c.post, c.postInk);
     brush.rod([foot, head], 0.014, c.post, c.postInk);
     const hue = side > 0 ? c.flag : c.trim;
     const low = add(head, [0, -0.22, 0]);
@@ -189,10 +195,14 @@ function between(brush, track, from, to, c) {
       draw(frameAt(track, start + k * every));
     }
   };
+  const chain = [];
   along(track.lift.from, track.lift.to, CHAIN, (f) => {
     const p = add(f.p, f.up, -0.02);
     brush.rod([p, add(p, f.along, CHAIN * 0.55)], 0.02, c.ironInk);
+    chain.push(p, add(p, f.along, CHAIN * 0.55));
   });
+  // a thin line through the links, or from a seat they were a row of black blocks in the air
+  if (chain.length) brush.rod(chain, 0.007, c.ironInk);
   along(track.brakes.from + 0.1, track.brakes.to, FIN, (f) => {
     const corner = (a, u) => add(add(f.p, f.along, a), f.up, u);
     brush.face(corner(-0.1, -0.06), corner(0.1, -0.06), corner(0.07, 0.05), corner(-0.07, 0.05), c.trim, [f.flat[0], 0.4, f.flat[2]]);

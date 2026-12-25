@@ -30,12 +30,12 @@ What is left of the difference at the change: live shapes (about a tenth of the 
 | Getting on with a hop | **no:** he sits there when the eyes arrive |
 | Looking aside, to the loveliest within 15 tiles | yes |
 | Leaning forward uphill | yes |
-| Paws up in a drop | one arm (with two, his muzzle was a black shape), and only at the biggest drop: at every drop it was too much of the same. The other drops and the calm stretches have things of their own (`acts.js`) |
+| Paws up in a drop | no: a raised arm looked torn out of his shoulder. At the biggest drop he comes up into the wind, paws on the bar; the other drops and the calm stretches have things of their own (`acts.js`) |
 | Ears back | yes |
-| Looking round and waving | once, not in the station |
+| Looking round and waving | he greets once as a fox does (ears to the sides, wriggling, patting the bar), not in the station |
 | Leaning along in bends | yes |
 | Blinking | yes |
-| Calm | no paws, waving, leaning or blinking; the views are still |
+| Calm | none of his little things, no leaning or blinking; the views are still |
 | 1. A face finely finished | yes: finer shapes of Pip for the ride |
 | 2. The mouth opens from its hinge | yes |
 | 3. Pip left, in the picture on every screen | yes, tested; looked at at 375x667 |
@@ -61,13 +61,14 @@ Not built:
 - A new value in a shader of the park breaks what borrows the shader: `tests/render/along/uniforms.test.js` checks that the ride gives every one.
 - A ride seen from the slanted side hides faults: from the seat showed a station that looked wrong one way and crowns in the cars.
 - Small things near by: joined for each block of land.
+- What the park lays flat for the eye of the child (ribbons for rods, ink behind them) is wrong from a seat: there the ride makes its own (`along/rods.js`). Look at every thin thing from close by, by day and in the evening.
 
 ## Not checked
 
 - No iPad or phone. The sound of the ride was not heard by ear.
 - The four sides were checked by turning the painter by hand, not with the turning button, which came later.
-- Fireworks seen from the car.
-- Winter and the feast themes from the car.
+- WebKit: there is none where this was built, and no browser test rides along.
+- Fireworks seen close from the car: their squares are kept small, but no show was filmed from a seat.
 
 ## Changes in files of others
 

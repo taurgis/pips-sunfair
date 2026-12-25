@@ -148,6 +148,63 @@ function tidy(fox, places, boneOf, color) {
   }
 }
 
+/** So far under the fur of his legs the shoulders lie that are on his body, in tiles. */
+const UNDER = 0.005;
+/**
+ * The neck that stays on his body narrows upwards to this share of his own, so that it does not come through his cheek,
+ * and the dome that closes his scarf has so many sides.
+ */
+const NARROW = 0.62;
+const DOME = 12;
+
+/** Whether a point is of his scarf, and the height of its middle: under it the cut between neck and body does not show. */
+function scarfOf(places, color) {
+  const blue = new THREE.Color('#19b8d0');
+  const scarf = (i) => Math.abs(color.getX(i) - blue.r) + Math.abs(color.getY(i) - blue.g) + Math.abs(color.getZ(i) - blue.b) < 0.05;
+  let top = 0;
+  for (let i = 0; i < color.count; i++) if (scarf(i)) top = Math.max(top, places[i * 3 + 1]);
+  return { scarf, high: top - 0.02 };
+}
+
+/**
+ * The middle of the ring of his scarf, and how wide it is. His head turns with the fur of his neck, which would leave
+ * the ring empty for the child to look down into: a narrower neck stays on his body, closed with a low dome of fur.
+ */
+function collarOf(places, color, boneOf, scarf, axis) {
+  const ring = Array.from({ length: color.count }, (_, i) => i).filter((i) => scarf(i) && boneOf(i) === 'neck')
+    .map((i) => new THREE.Vector3().fromArray(places, i * 3));
+  const middle = ring.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(ring.length);
+  const radius = ring.reduce((sum, p) => sum + p.clone().sub(middle).projectOnPlane(axis).length(), 0) / ring.length;
+  return {
+    /** A point of his neck, drawn in towards its middle line, the more the higher it is. */
+    narrow(point) {
+      const off = new THREE.Vector3().fromArray(point).sub(middle);
+      const share = (NARROW - 1) * Math.max(0, Math.min(1, off.dot(axis) / radius + 0.3));
+      return off.addScaledVector(off.clone().projectOnPlane(axis), share).add(middle).toArray();
+    },
+    dome() {
+      const right = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 0, 1)).normalize();
+      const front = new THREE.Vector3().crossVectors(right, axis);
+      const [fur, bib] = ['#f07f2c', '#fff6de'].map((hex) => new THREE.Color(hex));
+      const rim = (k) => {
+        const a = (k / DOME) * Math.PI * 2;
+        return middle.clone().addScaledVector(right, Math.cos(a) * radius).addScaledVector(front, Math.sin(a) * radius);
+      };
+      const top = middle.clone().addScaledVector(axis, radius * 0.3);
+      return Array.from({ length: DOME }, (_, k) => {
+        const three = [top, rim(k), rim(k + 1)];
+        const normal = new THREE.Triangle(...three).getNormal(new THREE.Vector3());
+        if (normal.dot(axis) < 0) {
+          three.reverse();
+          normal.negate();
+        }
+        const colour = Math.sin(((k + 0.5) / DOME) * Math.PI * 2) > 0.5 ? bib : fur;
+        return three.map((v) => ({ position: v.toArray(), normal: normal.toArray(), colour: colour.toArray() }));
+      }).flat();
+    },
+  };
+}
+
 /** Pip beside the child in the car: sitting, in eight stiff parts that the ride moves. His lids (7) show only when he blinks. */
 function friend() {
   const fox = createFigure();
@@ -172,19 +229,41 @@ function friend() {
   bent.setIndex(geometry.index);
   bent.computeVertexNormals();
   const corners = Array.from({ length: 8 }, () => []);
+  const under = [];
+  const neck = [];
+  const { scarf, high } = scarfOf(places, color);
   for (let i = 0; i < geometry.index.count; i += 3) {
     const three = [0, 1, 2].map((k) => geometry.index.getX(i + k));
     const names = three.map(boneOf);
-    if (!names.some((name) => name.startsWith('tail'))) corners[Math.max(...names.map((name) => PARTS[name] ?? 0))].push(...three);
+    if (names.some((name) => name.startsWith('tail'))) continue;
+    const part = Math.max(...names.map((name) => PARTS[name] ?? 0));
+    // What of his neck is inside his head turns with it: else it comes through his cheek when he looks far round.
+    const turns = part === 0 && three.every((j) => places[j * 3 + 1] > high && !scarf(j));
+    corners[turns ? 1 : part].push(...three);
+    if (turns) neck.push(...three);
+    // His shoulders are on his body too, just under those of his legs: where a leg turns away, one sees fur there.
+    if ((part === 4 || part === 5) && !names.some((name) => /^(fore|hand|paw)/.test(name))) under.push(...three);
   }
+  const at = (name) => new THREE.Vector3().setFromMatrixPosition(bones.find((bone) => bone.name === name).matrixWorld);
+  const collar = collarOf(places, color, boneOf, scarf, at('head').sub(at('neck')).normalize());
   return group(
     ...corners.map((keep, part) => {
       const piece = new THREE.BufferGeometry();
       const of = (from, i) => [from.getX(i), from.getY(i), from.getZ(i)];
-      const corner = (i) => ({ position: of(bent.attributes.position, i), normal: of(bent.attributes.normal, i), colour: of(color, i) });
+      const corner = (i, deep = 0) => {
+        const normal = of(bent.attributes.normal, i);
+        return { position: of(bent.attributes.position, i).map((v, k) => v - normal[k] * deep), normal, colour: of(color, i) };
+      };
       // He is seen from close by: the borders of his fur are cut straight.
       const made3 = [];
-      for (let i = 0; i < keep.length; i += 3) made3.push(...cut(keep.slice(i, i + 3).map(corner)).flat());
+      for (let i = 0; i < keep.length; i += 3) made3.push(...cut(keep.slice(i, i + 3).map((j) => corner(j))).flat());
+      if (part === 0) {
+        for (let i = 0; i < under.length; i += 3) made3.push(...cut(under.slice(i, i + 3).map((j) => corner(j, UNDER))).flat());
+        for (let i = 0; i < neck.length; i += 3) {
+          made3.push(...cut(neck.slice(i, i + 3).map((j) => corner(j))).flat().map((one) => ({ ...one, position: collar.narrow(one.position) })));
+        }
+        made3.push(...collar.dome());
+      }
       for (const [name, field] of [['position', 'position'], ['normal', 'normal'], ['color', 'colour']]) {
         piece.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(made3.flatMap((one) => one[field])), 3));
       }

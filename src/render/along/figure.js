@@ -4,13 +4,12 @@
  */
 
 /**
- * Where his arm is when it is all the way up: out to the far side from the child, who sits behind him and to his right,
- * so that the whole arm shows with sky round it. Only that one goes up. Straight up, both stood behind his head like two
- * horns, and the near one lay along his muzzle from where the child looks and made a long black snout of it.
+ * His front paws stand on the bar and stay there, whatever his body does: each leg turns about its shoulder to where its
+ * paw is. This much shorter or longer than it is a leg may become for that, and no more: a leg drawn out looks wrong.
  */
-const RAISED = Object.freeze({ pitch: -0.5, roll: 2.2 });
-/** A raised arm stretches: at its own length the paw would not come above his ears. */
-const STRETCH = 0.25;
+const LEG = Object.freeze({ least: 0.86, most: 1.16 });
+/** So high over the bar the paw on the child's side comes when it pats, in tiles. */
+const PAT = 0.075;
 
 /** The pieces by their part number. */
 const PIECE = Object.freeze({ body: 0, head: 1, earL: 2, earR: 3, pawL: 4, pawR: 5, mouth: 6, lids: 7 });
@@ -77,6 +76,23 @@ function about(joint, turn, pitch, roll, out, scale = 1, move = [0, 0, 0]) {
   return out;
 }
 
+/** `out` = the shortest turn that takes the way `a` to the way `b`, longer or shorter with it, about a joint. */
+function reach(joint, a, b, out) {
+  const la = Math.hypot(...a), lb = Math.hypot(...b);
+  const [x, y, z] = a.map((v) => v / la);
+  const [p, q, r] = b.map((v) => v / lb);
+  const [u, v, w] = [y * r - z * q, z * p - x * r, x * q - y * p];
+  const c = x * p + y * q + z * r;
+  const k = 1 / (1 + Math.max(-0.99, c));
+  const size = Math.min(LEG.most, Math.max(LEG.least, lb / la));
+  const turn = [c + u * u * k, u * v * k - w, u * w * k + v, u * v * k + w, c + v * v * k, v * w * k - u, u * w * k - v, v * w * k + u, c + w * w * k];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) out[i * 4 + j] = turn[i * 3 + j] * size;
+    out[i * 4 + 3] = joint[i] - (out[i * 4] * joint[0] + out[i * 4 + 1] * joint[1] + out[i * 4 + 2] * joint[2]);
+  }
+  return out;
+}
+
 /** @param {ReturnType<typeof boxesOf>} boxes */
 export function createFigure(boxes) {
   const { body, head, earL, earR, pawL, pawR, mouth, lids } = PIECE;
@@ -91,7 +107,10 @@ export function createFigure(boxes) {
     joint(mouth, middle, high, low),
     joint(lids, middle, middle, middle),
   ];
+  /** Where the end of each front leg is, on the bar. */
+  const ends = [pawL, pawR].map((piece) => [middle(boxes[piece], 0), low(boxes[piece], 1), high(boxes[piece], 2)]);
   const own = matrix();
+  const bodyIs = matrix();
   const bodyIn = matrix();
   const headIn = matrix();
   /** Which of the two paws is on the side of the child, who sits to his right (model x below 0). */
@@ -107,26 +126,28 @@ export function createFigure(boxes) {
     pose(now, car, seconds, out) {
       const rows = (piece) => out.subarray(piece * 12, piece * 12 + 12);
       const breath = Math.sin(seconds * 2.1) * 0.006;
-      about(joints[body], now.body, now.lean, -now.roll, own, 1, [0, breath + now.wave * 0.04 + now.up, 0]);
-      after(car, own, bodyIn);
+      about(joints[body], now.body, now.lean, -now.roll, bodyIs, 1, [0, breath + now.up, 0]);
+      after(car, bodyIs, bodyIn);
       rows(body).set(bodyIn);
       about(joints[head], now.turn, now.nod - now.lean * 0.6, now.tilt - now.roll * 0.5, own, 1, [0, now.lean * 0.05, 0]);
       after(bodyIn, own, headIn);
       rows(head).set(headIn);
       const flap = now.ears * (0.1 * Math.sin(seconds * 19) + 0.05 * Math.sin(seconds * 31));
-      for (const ear of [earL, earR]) after(headIn, about(joints[ear], 0, -now.ears * 1.1 + flap, 0, own), rows(ear));
+      for (const ear of [earL, earR]) {
+        const side = joints[ear][0] < joints[head][0] ? -1 : 1;
+        after(headIn, about(joints[ear], 0, -now.ears * 1.1 + flap, -side * now.out * 0.75, own), rows(ear));
+      }
       // His mouth is shut until he calls out: the open shape is only there then.
       after(headIn, about(joints[mouth], 0, now.mouth * 0.5, 0, own, Math.min(1, now.mouth * 1.6)), rows(mouth));
       // The lids are only there while he blinks.
       after(headIn, about(joints[lids], 0, 0, 0, own, now.lids ? 1 : 0), rows(lids));
-      for (const paw of [pawL, pawR]) {
-        const side = middle(boxes[paw], 0) < 0 ? -1 : 1;
-        // The paw on the child's side stays on the bar.
-        const free = paw !== right;
-        const up = free ? Math.max(now.paws, now.wave) : 0;
-        const swing = free ? now.wave * Math.sin(seconds * 11) * 0.35 : 0;
-        const pitch = up * RAISED.pitch + now.tremble * now.paws;
-        after(bodyIn, about(joints[paw], 0, pitch, side * (up * RAISED.roll + swing), own, 1 + up * STRETCH), rows(paw));
+      for (const [n, paw] of [pawL, pawR].entries()) {
+        const joint = joints[paw];
+        const lift = paw === right ? now.pat * PAT : 0;
+        // Where the paw stands, seen from his body: back through a turn is its rows for its columns.
+        const from = [ends[n][0] - bodyIs[3], ends[n][1] + lift - bodyIs[7], ends[n][2] - bodyIs[11]];
+        const to = [0, 1, 2].map((k) => from[0] * bodyIs[k] + from[1] * bodyIs[4 + k] + from[2] * bodyIs[8 + k] - joint[k]);
+        after(bodyIn, reach(joint, ends[n].map((v, k) => v - joint[k]), to, own), rows(paw));
       }
       return out;
     },

@@ -23,14 +23,14 @@ const ramp = (x) => {
 
 /**
  * @typedef {{
- *   turn: number, body: number, lean: number, roll: number, paws: number, wave: number, ears: number, mouth: number,
- *   lids: boolean, tremble: number, nod: number, tilt: number, up: number
- * }} Moment `turn` of the head and `body` to the left, `lean` forward, `roll` into a bend, `paws` up, `wave` of a
- * paw, `ears` back, `nod` of the nose down, `tilt` of the head to one side, `up` off the seat in tiles
+ *   turn: number, body: number, lean: number, roll: number, pat: number, out: number, ears: number, mouth: number,
+ *   lids: boolean, nod: number, tilt: number, up: number
+ * }} Moment `turn` of the head and `body` to the left, `lean` forward, `roll` into a bend, `pat` the paw on
+ * the child's side off the bar, `ears` back, `out` ears to the sides, `nod` of the nose down, `tilt` of the head to one side, `up` off the seat in tiles
  */
 
 /** @returns {Moment} */
-export const moment = () => ({ turn: 0, body: 0, lean: 0, roll: 0, paws: 0, wave: 0, ears: 0, mouth: 0, lids: false, tremble: 0, nod: 0, tilt: 0, up: 0 });
+export const moment = () => ({ turn: 0, body: 0, lean: 0, roll: 0, pat: 0, out: 0, ears: 0, mouth: 0, lids: false, nod: 0, tilt: 0, up: 0 });
 
 /**
  * @typedef {{ x: number, y: number, rank: number }} Sight what is worth a look: the lower `rank`, the lovelier
@@ -123,13 +123,12 @@ export function createPipMoves(seat, sights, calm) {
       into.lean = calm ? 0 : ramp(now.slope / 0.6) * 0.28 + sum.low;
       const bend = Math.atan2(Math.sin(now.heading - before.heading), Math.cos(now.heading - before.heading));
       into.roll = calm ? 0 : clamp(bend * 0.9 - now.roll * 0.3, -LEAN_MOST, LEAN_MOST);
-      into.paws = sum.paw;
-      into.wave = sum.hello;
+      into.pat = sum.pat;
+      into.out = sum.out;
       into.nod = sum.nod;
       into.tilt = sum.tilt;
       into.up = sum.up;
       into.ears = calm ? 0 : Math.min(1, ramp(-now.slope / 0.7) * 0.9 + 0.08 + sum.back);
-      into.tremble = sum.paw > 0.5 ? Math.sin(sec * 37) * 0.06 : 0;
       into.mouth = Math.min(1, sum.mouth);
       into.lids = false;
       if (!calm) {
