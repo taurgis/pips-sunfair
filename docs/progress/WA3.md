@@ -46,6 +46,9 @@ Status: done, but for the film on a real tablet and phone: the film is made in t
 Made here, one or a few lines each: `shared/first-days.js` (water and grass on day 9), `ui/play/coach*.js`, `ui/names/index.js`,
 `audio/sounds/build.js`, `audio/round/nature.js`, `app/around.js`, `tools/sound-levels.mjs`, `docs/onboarding.md`, `docs/screen.md`.
 
+`app/coach-dress.js`: Build wiggled without end while the tray of a new thing stayed closed (the train on day 8, water on day 9). It
+wiggles once now, as onboarding.md says.
+
 ## For the other Pip games
 
 The kindly closed round (`closedKindly`) suits any game in which a child draws a loop.

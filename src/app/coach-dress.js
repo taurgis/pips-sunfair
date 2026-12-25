@@ -67,11 +67,14 @@ export function createDresser(desk, { learnt, onStrip, onGuest }) {
     for (const key of folded) if (wiggleOnce(key)) folded.delete(key);
   }
 
-  /** Something new: it wiggles where it is, and as long as it is folded away Build wiggles for it. @param {string} key */
+  /** Something new: it wiggles where it is. When it is folded away, Build wiggles for it, once. @param {string} key */
   function wiggleNew(key) {
     if (wiggleOnce(key) || wiggled.has(key)) return;
-    folded.add(key);
-    wiggled.delete('build');
+    if (!folded.has(key)) {
+      folded.add(key);
+      wiggled.delete('build');
+    }
+    // Asked every frame: a Build that is not there yet wiggles when it comes, and one that has wiggled stays still.
     wiggleOnce('build');
   }
 
