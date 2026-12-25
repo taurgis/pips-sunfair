@@ -22,7 +22,7 @@ Five reasons why it does not go away:
 1. **What was, stays.** A stall that comes at 13:45 changes nothing before 13:45, so the marks before it stay. Only turning the sun back can take them away, and nothing says so.
 2. **One visitor is enough for a mark.** A balloon asks for a group (four, or one in sixty), a mark does not. In 24 parks that a patient program had solved, 171 marks were left; for 87 of them no balloon of that kind was on the screen.
 3. **The number in a balloon is of the whole day,** also of the hours to come. Near a balloon with 20 or more only about 2 visitors want something at that moment.
-4. **A stall helps slowly.** The first customer comes after 25 seconds (middle of 40 tries), four or five in the first minute. A new ride makes visitors turn round at once; a new stall does not.
+4. **A stall helps slowly.** In small parks (24 tries) the first ice cream is in a paw after 52 seconds (the middle one). Mostly that is the friend who sells: he walks in from the gate, 32 seconds in the middle of 40 other tries. Visitors do not look up either: a new ride makes them turn round at once, a new stall does not.
 5. **The same picture has three meanings:** on the bar (it was missed then), in a balloon (missed here today) and over a head (this one wants it now).
 
 ## 2. What the game shows of being happy
@@ -55,7 +55,7 @@ Read through a summary of each page, not every paper in full.
 1. **The bar is only the sun:** morning, evening, and the shower on a rainy day. No marks.
 2. **A balloon answers at once.** Put down what helps, near it, and within a second it flies to what you put there and turns pink. When the first visitor has got something there, it bursts into hearts. It says a picture, no number.
 3. **Who gets what they wanted has a small heart** over the head for a few seconds, at most eight on the screen.
-4. **Hungry visitors who walk near a new stall turn round at once,** as they do for a new ride. In a trial the first customer then came after 12 seconds instead of 25.
+4. **Hungry visitors who walk near a new stall turn round at once,** as they do for a new ride, and the friend who sells is there from the start (section 5).
 5. **The evening card** shows happy faces with "59 happy visitors", and hearts that fill a way to the cloud. No fraction.
 6. **Turning back stays as it is,** also by a tap on a balloon: then those who missed it before get something too.
 
@@ -63,9 +63,41 @@ A balloon that nobody helps stays, does not blink and does not run out. A new on
 
 **Also possible:** a heart by the bar that fills during the day (one more thing to look at, close to a score); or marks that stay on the bar for groups only and turn into a heart after help (keeps the diary, and the bar keeps two meanings).
 
-## 5. To check when it is built
-- Rule 6 of `CLAUDE.md`: a stall that calls visitors changes nothing before it stands. `npm run clip` and `npm run days` before and after.
-- One stall is not much in a park where many want something: beside a balloon in 40 parks, three or more wanted something at the same time again later on in 11, with point 4 in. Look at how often a new balloon comes, and at how many a stall can serve, before the numbers of needs are touched.
+## 5. Three things that hold for every choice
+Tried in a copy of the game, thrown away since. Tries: 24 in small parks of day 2 to 4 (3 to 5 rides, about 76 visitors), 40 in parks of 4 to 10 rides without any stall.
+
+### Hearts within two seconds, and true ones
+| When | What a child sees |
+| --- | --- |
+| 1 second | The balloon has flown to the stall and is pink |
+| 1 to 2 seconds | The first visitors who will come look up, one after the other, with a heart over the head, and turn round |
+| 14 to 19 seconds (the middle ones) | The first has the ice cream in the paw: a heart, and the balloon bursts into hearts |
+
+- **The first hearts are not a promise that may break.** The whole day is worked out, so the game knows who gets something at this stall within a minute. Only they have a heart.
+- **The friend stands in a new stall from the start,** as in the morning: he comes up from behind the counter. Alone this brings the first ice cream from 43 to 22 seconds in the large parks.
+- **Those who want it now and walk within 80 steps turn round,** the nearest first: from 22 to 14 seconds. In the small parks the friend alone brings it from 52 to 46, and both together to 19. Calling once, when the stall opens, does as much as calling for a minute.
+- **The heart comes when the ice cream is in the paw,** not when somebody leaves the counter.
+- **Fair:** nobody is taken out of a line, nobody loses a place at the counter, and who does not want anything walks on. In the small parks 809 things were missed after that moment without the stall, 657 with it as it works now, 676 with this; happy visitors 676, 766 and 762. So the stall helps about as many as now, only sooner.
+- **Not chosen:** calling visitors who would want it only later (hardly sooner: the middle stays at 14 seconds), and running. Running can save about four seconds, but the way over the paths reckons with one quarter tile a tick, and "nobody walks through anybody" rests on that. The hearts of the first two seconds make it needless.
+
+### When the sun stands still
+The same first two seconds: the balloon flies, turns pink, and those who will come have a heart. Balloon and hearts run on the clock of the screen, not on that of the day. Nobody in the park moves, so nothing pretends that the sun goes on. The balloon stays pink over the stall, and the button that lets the sun go on hops once. When the sun goes on, they come.
+
+### When one stall is not enough
+| Case | What a child sees |
+| --- | --- |
+| The stall is too far, or cannot be reached: the day has nobody from this balloon there within a minute | The balloon stays where it is, white, and hops once in its place: "here". No heart, no sad sound, no text that says it is wrong |
+| The stall helps some, and more come than it can serve | Who gets something has a heart, the balloon bursts. Who still waits keeps the small picture over the head |
+| At least a minute later four or more want it at the same time, and nobody will serve them within a minute | A new white balloon rises over them, where they stand. A second stall can take that one too |
+
+- Helped within a minute was somebody at the balloon in 40 of 40 tries with the stall beside it, 35 at 6 tiles, 30 at 10, 26 at 14, 22 at 18. So the day decides, not a circle on the ground. In the small parks 20 of 24.
+- **A new balloon will come often:** in 17 of 24 small parks and in all 40 without other stalls, mostly soon after that minute, because five or more want the same at once and a stall serves about five a minute. With two stalls: 11 of 24. The pause of a minute and the new place make it a new wish, not a failure. When this is built, look first at how many a stall can serve; only then at the numbers of needs.
+- As soon as somebody has a stall in the hand, the balloons it is for sway. That says who wants this, and promises nothing.
+- Two balloons that fly to the same stall become one.
+
+## 6. To check when it is built
+- Rule 6 of `CLAUDE.md`. In the trial nobody was anywhere else, or in another mood, up to the moment of building (64 tries, every fifth tick). `npm run clip` and `npm run days` before and after.
+- That the friend who comes up behind the counter looks like an animal that gets up, and leaves as he does now.
 - The first day has its own story and its own balloon; it must stay as it is.
 - In calm motion the balloon is there without flying, and hearts fade.
 
