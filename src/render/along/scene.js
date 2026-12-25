@@ -45,6 +45,7 @@ export function createScene(gl, shapes) {
   const light = createTexture(gl, CODES, 2, gl.RGBA8);
   const lightData = new Uint8Array(CODES * 2 * 4);
   let mapVersion = -1;
+  let water = false;
   let pose = null;
   let poseRows = 0;
   const matrix = new Float32Array(16);
@@ -70,7 +71,7 @@ export function createScene(gl, shapes) {
     recorder.newColours.clear();
     if (recorder.map.version !== mapVersion && recorder.map.ground) {
       mapVersion = recorder.map.version;
-      mapPixels(mapData, recorder.map.ground, recorder.map.paint);
+      water = mapPixels(mapData, recorder.map.ground, recorder.map.paint);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, map);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);
@@ -249,7 +250,7 @@ export function createScene(gl, shapes) {
       gl.clearDepth(1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       binder.forget();
-      let u = use('land');
+      let u = use(water ? 'landWet' : 'land');
       binder.bindTo(u.uMap, 0, map);
       binder.bindTo(u.uShade, 1, t.shade.texture);
       binder.bindTo(u.uLand, 2, rows.land);

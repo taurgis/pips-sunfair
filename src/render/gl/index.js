@@ -37,8 +37,12 @@ const PATH = 8;
 const PUDDLE = 16;
 const YARD = 32;
 
-/** The map as the land reads it: kind (with yard and wear above it), path, puddle and row of colours for each tile. */
+/**
+ * The map as the land reads it: kind (with yard and wear above it), path, puddle and row of colours for each tile.
+ * True when some of it is water that was drawn.
+ */
 function mapPixels(into, ground, paint) {
+  let water = false;
   for (let i = 0; i < TILES; i++) {
     // A yard is always a path too: the bit of a yard alone is water that a child drew.
     const wet = ground[i] & YARD && !(ground[i] & PATH);
@@ -46,7 +50,9 @@ function mapPixels(into, ground, paint) {
     into[i * 4 + 1] = ground[i] & PATH ? 255 : 0;
     into[i * 4 + 2] = ground[i] & PUDDLE ? 255 : 0;
     into[i * 4 + 3] = paint?.[i] ?? 0;
+    if (wet) water = true;
   }
+  return water;
 }
 
 /**
@@ -75,7 +81,7 @@ export function createPainter(canvas, options = {}) {
   let ratio = 1;
   /** @type {Record<string, ReturnType<typeof createProgram>>} */
   const programs = {};
-  const textures = { none: null, map: null, light: null };
+  const textures = { none: null, map: null, light: null, water: false };
 
   function makeTextures() {
     textures.none = createTexture(gl, 1, 1, gl.RGBA8);
@@ -244,7 +250,7 @@ export function createPainter(canvas, options = {}) {
     turn: (name, middle, axis, angle) => lines.turn(name, middle, axis, angle),
     colours: (row, colours) => rows.set(row, colours),
     map(ground, paint) {
-      mapPixels(mapData, ground, paint);
+      textures.water = mapPixels(mapData, ground, paint);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, textures.map);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);

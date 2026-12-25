@@ -114,8 +114,8 @@ void main(){
 const white = 'out vec4 o; void main(){ o = vec4(1.0); }';
 
 /** The land of the park, looked up by the place on the ground and not by the pixel. */
-function land() {
-  let text = LAND_PROGRAMS.land[1];
+function land(name) {
+  let text = LAND_PROGRAMS[name][1];
   const swap = (from, to) => {
     if (!text.includes(from)) throw new Error(`the land changed: ${from}`);
     text = text.replace(from, to);
@@ -311,7 +311,8 @@ export const ALONG_PROGRAMS = {
   shape: [SHAPE, cut(shapeColour)],
   cast: [CAST, white],
   puff: [PUFF, cut(puffColour)],
-  land: [GROUND, land()],
+  land: [GROUND, land('land')],
+  landWet: [GROUND, land('landWet')],
   ink: [FULL, inkColour],
   lines: [LINES, cut(unlit(EFFECT_PROGRAMS.lines[1]))],
   glow: [GLOW, behind(EFFECT_PROGRAMS.glow[1])],

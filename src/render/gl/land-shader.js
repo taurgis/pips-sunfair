@@ -17,9 +17,13 @@ const lies = (what) => Object.values(THEMES).map((theme, i) => (theme.ground ===
 
 const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, ivec2(${i}, row), 0).rgb`).join('\n');
 
-const LAND = `${TABLE} ${SEEN} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush;
+/**
+ * The land, without or with water that a child drew: the water's program is taken only for a park that has some, so that
+ * a park without water costs nothing more (docs/water.md section 8).
+ */
+const landProgram = (water) => `${TABLE} ${SEEN} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush;
 uniform sampler2D uMap, uShade, uLand;
-uniform float uNight, uCalm, uUnlit; uniform vec4 uMirrors[${MIRRORS}]; out vec4 o;
+${water ? `uniform float uNight, uCalm, uUnlit; uniform vec4 uMirrors[${MIRRORS}]; ` : ''}out vec4 o;
 ${slots}
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -30,7 +34,7 @@ int codeAt(vec2 w){ return int(map(w).r * 255.0 + 0.5); }
 int kindAt(vec2 w){ return codeAt(w) & 7; }
 bool yardAt(vec2 w){ return inside(w) && (codeAt(w) & 8) != 0; }
 float wearAt(vec2 w){ return float((codeAt(w) >> 4) & 3) / 3.0; }
-${WATER_PARTS}
+${water ? WATER_PARTS : ''}
 bool shoreAt(vec2 w){ return inside(w) && kindAt(w) != ${G.sea}; }
 /** How far this spot of the sea is from the coast, in tiles, up to 1. */
 float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
@@ -90,11 +94,10 @@ void main(){
   vec2 wj = w + j * 0.10; vec2 pw = wj - 0.5; vec2 pi = floor(pw), pf = pw - pi;
   vec4 m0 = map(pi), m1 = map(pi + vec2(1, 0)), m2 = map(pi + vec2(0, 1)), m3 = map(pi + vec2(1, 1));
   float p = mix(mix(m0.g, m1.g, pf.x), mix(m2.g, m3.g, pf.x), pf.y);
-  float wet = mix(mix(wetOf(m0), wetOf(m1), pf.x), mix(wetOf(m2), wetOf(m3), pf.x), pf.y);
+  ${water ? 'float wet = mix(mix(wetOf(m0), wetOf(m1), pf.x), mix(wetOf(m2), wetOf(m3), pf.x), pf.y);' : 'float wet = 0.0;'}
   if (w.x < 0.0 || w.y < 0.0 || w.x > ${N}.0 || w.y > ${N}.0) { p = 0.0; wet = 0.0; }
   bool poured = wet > 0.5, snowy = g == ${G.snow} || (${lies('drifts')}); float warm = 0.0, calmer = 0.0;
-  ${WATER}
-  else if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
+  ${water ? `${WATER}\n  else ` : ''}if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
     vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);
     c = mod(sq.x + sq.y, 2.0) < 1.0 ? c_yard : c_yardDark;
     if (min(q4.x, q4.y) < 0.11) c = c_yardLine;
@@ -165,4 +168,4 @@ void main(){
     vec2 b = abs(w - uBrush.xy) - uBrush.zw * 0.5; float m = max(b.x, b.y); if (m < 0.0) c = mix(c, vec3(1.0, 1.0, 0.85), m > -0.09 ? 0.85 : 0.38); }
   o = vec4(mix(lit(c, 1, sh), vec3(1.0, 0.84, 0.4), warm), calmer); }`;
 
-export const LAND_PROGRAMS = { land: [FULL, LAND] };
+export const LAND_PROGRAMS = { land: [FULL, landProgram(false)], landWet: [FULL, landProgram(true)] };

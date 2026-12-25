@@ -25,7 +25,7 @@ const SUNS = 13;
  * @param {any} parts.sheets @param {any} parts.layers @param {any} parts.rows @param {any} parts.lines @param {any} parts.sparks
  * @param {any} parts.live @param {any} parts.turned the shadows and lamps of what is turned (turned-light.js)
  * @param {ReturnType<typeof import('./view.js').createView>} parts.view
- * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture }} parts.textures
+ * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture, water: boolean }} parts.textures `water`: the map has some
  */
 export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned, view, textures }) {
   const mirrorData = new Float32Array(MIRRORS * 4);
@@ -234,7 +234,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.clearDepth(1);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.depthMask(false);
-      let u = use('land');
+      let u = use(textures.water && has('landWet') ? 'landWet' : 'land');
       bindTo(u.uMap, 0, textures.map);
       bindTo(u.uShade, UNIT.shade, t.shade.texture);
       bindTo(u.uLand, UNIT.palette, rows.land);
