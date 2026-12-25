@@ -12,7 +12,7 @@ not with the trees.
    beside the paths first: nobody walks through anybody or anything. `npm run clip` picks the new kinds in its thrown
    parks. `npm run verify` is run.
 2. **The tray at 375x667, in grey:** looked at. The cactus has its arms and a flower, the pine its tiers, the palm its
-   leaves and the rock no stem.
+   leaves and the rock its layers, its crack and the smaller stone.
 
 ## What was decided on the way
 
@@ -21,6 +21,10 @@ not with the trees.
   lies under clouds in this version. The pine under snow is as it was.
 - **A red rock** stands in the way like the grey rock: its tile is taken, a track keeps over its height, a post keeps
   off its middle.
+- **After a look at the pictures:** the red rock was a smooth ball and read as a potato. It is a stack of flat layers
+  with a crack now, a smaller stone beside it and a pebble. Each of the four stands on a patch of sand or earth, as the
+  other plants have their ring of earth. A patch lies flatter than a visitor's feet are high, so it changes nothing for
+  who walks.
 - **No voice of its own:** no plant in the park has one (T2's report).
 
 ## Lessons

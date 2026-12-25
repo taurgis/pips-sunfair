@@ -1,8 +1,13 @@
-/** @file A cactus. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
+/** @file A cactus of the first pixel park (docs/reference/park/bake/), on a patch of sand. */
 import { cyl, mesh, nub, rod } from '../../kit/index.js';
+import { dot } from './leaf.js';
+import { SAND, patch } from './parts.js';
 
 const make = () =>
   mesh([
+    ...patch(0.36, SAND),
+    dot([0.24, 0.035, 0.14], [0.05, 0.035, 0.045], '#c9a06a'),
+    dot([-0.17, 0.03, 0.22], [0.035, 0.028, 0.035], '#c9a06a'),
     cyl(0.17, 0.19, 1.1, '#5fa84c', [0, 0.55, 0], 12),
     nub([0, 1.1, 0], [0.17, 0.17, 0.17], '#5fa84c'),
     rod(

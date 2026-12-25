@@ -1,4 +1,4 @@
-/** @file What the pines and rocks of the first pixel park share. */
+/** @file What the plants and rocks of the first pixel park share. */
 import { ball, cone, cyl } from '../../kit/index.js';
 
 const big = (c, r, colour) => ball(c, r, colour, { seg: [18, 12] });
@@ -15,6 +15,19 @@ export const pine = (snow, girth = 1) => [
     ...(snow ? [cone(r * 0.72, h * 0.62, '#ffffff', [0, y + h * 0.22, 0], 12)] : []),
   ]),
 ];
+
+/**
+ * A patch of bare ground under a plant or a stone, ragged at its edge. It lies flatter than a visitor's feet are high,
+ * so it does not count for where somebody may walk; it reaches `radius` from the middle.
+ */
+export const patch = (radius, colour) => [
+  cyl(radius * 0.86, radius * 0.86, 0.024, colour, [0, 0.012, 0], 16),
+  ...Array.from({ length: 5 }, (_, i) => {
+    const a = i * 1.35 + 0.4;
+    return cyl(radius * 0.34, radius * 0.34, 0.02, colour, [Math.sin(a) * radius * 0.66, 0.01, Math.cos(a) * radius * 0.66], 9);
+  }),
+];
+export const SAND = '#e8c98c';
 
 export const stone = (c, l) => [
   big([0, 0.2, 0], [0.42, 0.32, 0.36], c),

@@ -1,11 +1,16 @@
-/** @file A palm with coconuts. Taken from the first pixel park, as it is (docs/reference/park/bake/). */
+/** @file A palm with coconuts of the first pixel park (docs/reference/park/bake/), on a patch of sand. */
 import { mesh, nub, rod, tube } from '../../kit/index.js';
+import { dot } from './leaf.js';
+import { SAND, patch } from './parts.js';
 
 const solid = (colour) => (t, th, out) => out.set(colour);
 const TAU = Math.PI * 2;
 
 const make = () =>
   mesh([
+    ...patch(0.3, SAND),
+    dot([0.13, 0.035, 0.09], [0.055, 0.045, 0.05], '#8a5a34'),
+    dot([-0.15, 0.03, 0.15], [0.035, 0.025, 0.035], '#c9a06a'),
     rod(
       [
         [0, 0, 0],
