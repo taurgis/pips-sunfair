@@ -19,7 +19,9 @@
 
 .play-guest h2 { grid-area: name; overflow: hidden; font-size: 17px; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
 
-.play .follow-to, .play .follow-along { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+.play .follow-to, .play .follow-along { width: 48px; height: 48px; min-width: 48px; min-height: 48px; position: relative; }
+/* Drawn smaller than they answer: half of the room between two buttons is theirs. */
+.play .follow-to::after, .play .follow-along::after { content: ""; position: absolute; inset: -5px; }
 .play .follow-to { grid-area: to; }
 .play .follow-along { grid-area: ride; }
 .play .follow-to .play-picture, .play .follow-along .play-picture { width: 38px; height: 38px; }
