@@ -160,17 +160,17 @@
 /** A ready-made park to begin with. The empty island has no name of its own: it is the free island as it was. */
 /** @typedef {'fair'} Beginning */
 /**
- * One card. `name`: null for the empty island. `picture`: the child's own last picture of this card, or null.
- * `changed`: the child built here, so the card says "go on building" and offers to begin anew. `undo`: it was just
- * begun anew and nothing was built since, so the park that stood there can be brought back.
- * @typedef {{ name: Beginning|null, picture: Promise<Blob|null>|null, park: string|null, changed: boolean, undo: boolean }} BeginningCard
+ * One card. `name`: null for the empty island. `picture`: the child's own last picture of this card, or with `undo` of
+ * the park that can come back, or null for the one that comes with the game. `changed`: the child built here, so the card
+ * says "go on building" and offers to begin anew. `undo`: it was just begun anew and nothing was built since, so the
+ * park that stood there can be brought back.
+ * @typedef {{ name: Beginning|null, picture: Promise<Blob|null>|null, changed: boolean, undo: boolean }} BeginningCard
  */
 /**
  * What `ui/beginnings/` asks of `app/`. `cards` is read on every redraw; `onAnew` and `onBack` change the save at once.
  * @typedef {{
  *   cards(): BeginningCard[], onPick(name: Beginning|null): void, onAnew(name: Beginning|null): void,
- *   onBack(name: Beginning|null): void, onClose(): void, onSfx(name: string): void,
- *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onBack(name: Beginning|null): void, onClose(): void,
  * }} BeginningCallbacks
  */
 /** Made by `ui/beginnings/`: `createBeginnings(root, callbacks)`. */

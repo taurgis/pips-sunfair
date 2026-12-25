@@ -5,6 +5,7 @@
  */
 
 import { LOCALE_IDS } from '../i18n/index.js';
+import { BEGINNINGS, fieldsOf } from '../shared/beginnings.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
 
@@ -112,6 +113,21 @@ const standing = (input, name) => (count(input[name], 1200) ? { [name]: count(in
 const PUT_BY = ['unread', 'spare', 'freeUnread', 'freeSpare'];
 const putBy = (input) => Object.fromEntries(PUT_BY.filter((name) => parkText(input[name])).map((name) => [name, input[name]]));
 
+/**
+ * The parks of the beginnings (TP1), with their sun and what is put by. A park that was begun anew stands as null:
+ * another tab has to hear of it (app/merge-saves.js). Left out of an island that never had one.
+ */
+function beginnings(input) {
+  const out = /** @type {Record<string, any>} */ ({});
+  const names = [];
+  for (const at of BEGINNINGS.map(fieldsOf)) {
+    names.push(at.park, at.sun, at.unread, at.spare);
+    for (const field of [at.park, at.unread, at.spare]) if (Object.prototype.hasOwnProperty.call(input, field)) out[field] = parkText(input[field]);
+    Object.assign(out, standing(input, at.sun));
+  }
+  return { out, names };
+}
+
 /** @returns {import('../contracts.js').IslandSave|null} null: this island is still empty */
 function island(input) {
   if (!isObject(input)) return null;
@@ -119,6 +135,7 @@ function island(input) {
   const park = parkText(input.park) ?? parkText(input.yesterday);
   if (!park) return null;
   const album = Array.isArray(input.album) ? input.album.map(photo).filter(Boolean) : [];
+  const cards = beginnings(input);
   return withLater(input, {
     park,
     yesterday: parkText(input.yesterday),
@@ -132,7 +149,8 @@ function island(input) {
     // The last day on which this island was played, to welcome a child back after a pause.
     ...(isDay(input.played) ? { played: input.played } : {}),
     ...putBy(input),
-  }, ['sun', 'freeSun', 'played', ...PUT_BY]);
+    ...cards.out,
+  }, ['sun', 'freeSun', 'played', ...PUT_BY, ...cards.names]);
 }
 
 /** @returns {Save} a new object each time, so that nobody changes another's */

@@ -14,6 +14,8 @@ const PATHS = {
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
+  // Two arrows round: begin anew. Not the one arrow back of `undo`.
+  again: 'M5 9a7.5 7.5 0 0 1 13.2-2.5M18.5 2.5V7H14M19 15a7.5 7.5 0 0 1-13.2 2.5M5.5 21.5V17H10',
   soundOn: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   soundOff: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5',
   // The gear of Pip's Pocket Forts, so that both games look the same here.
@@ -52,7 +54,7 @@ const PATHS = {
 
 /**
  * @param {IconName} name
- * @param {'home'|'play'|'prompt'|'settings'|'gate'} screen whose style sheet draws it: the classes
+ * @param {'home'|'play'|'prompt'|'settings'|'gate'|'beginnings'} screen whose style sheet draws it: the classes
  *   are `<screen>-icon` and `<screen>-icon--<name>`
  * @param {string} [extra] class names
  */

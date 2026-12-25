@@ -32,13 +32,13 @@ import { createNoises } from './noises.js';
 import { createPast } from './past.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
-import { createVisit } from './visit.js';
+import { createVisit, left, wake } from './visit.js';
 
 /**
  * What the parts of the game share. Only `game.js` makes it.
  * @typedef {{
  *   park: import('../contracts.js').Park, plan: import('../contracts.js').DayPlan|null, t: number, seen: number,
- *   island: { n: number, free: boolean },
+ *   island: { n: number, free: boolean, beginning?: import('../contracts.js').Beginning|null },
  *   ui: import('../contracts.js').PlayUi, view: import('../contracts.js').ParkView, painter: import('../contracts.js').Painter,
  *   fingers: import('../contracts.js').Fingers, audio: import('../contracts.js').Audio, album: import('../contracts.js').AlbumUi,
  *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
@@ -68,8 +68,8 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {(line: string) => void} deps.onReadAloud
  * @param {(line: string) => void} [deps.onReadAsked] the speaker button: said also when reading aloud is off
  * @param {() => void} deps.onHome
- * @param {(n: number, picture: () => Promise<Blob>) => void} [deps.onParkLeft] a park is left: its picture at midday,
- * made only when asked for
+ * @param {(n: number, picture: () => Promise<Blob>, card?: string) => void} [deps.onParkLeft] a park is left: its picture
+ * at midday, made only when asked for; `card` for a free island or the park of a beginning
  * @param {() => void} deps.onSettings
  * @param {() => Promise<unknown>} [deps.pause] a turn of its own, so that putting up a park is not one long step
  * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
@@ -139,7 +139,7 @@ export function createGame({
     audio.pipSay?.(words);
   };
   const store = (extra) => {
-    if (!looking) islands.keep(desk.island.n, desk.island.free, desk.park, extra);
+    if (!looking) islands.keep(desk.island.n, desk.island.free, desk.park, extra, desk.island.beginning);
   };
   const visit = createVisit(desk, { keep: store });
   desk.keep = (extra) => {
@@ -304,16 +304,16 @@ export function createGame({
     if (!isOpen || looking) return;
     visit.keep();
     // How the park looks, for the start screen to show. Nothing is drawn unless somebody asks for it.
-    if (desk.plan && !past.active && !desk.island.free) onParkLeft(desk.island.n, () => desk.view.picture(window.innerWidth, window.innerHeight, true));
+    if (desk.plan && !past.active) left(desk, islands, onParkLeft);
   }
 
   return {
     get isOpen() { return isOpen; },
-    /** @param {number} n which island @param {boolean} [free] its free one */
-    open(n, free = false) {
+    /** @param {number} n which island @param {boolean} [free] its free one @param {import('../contracts.js').Beginning|null} [beginning] */
+    open(n, free = false, beginning = null) {
       looking = false;
       const away = visit.away(n);
-      const shown = enter({ n, free }, () => islands.load(n, free));
+      const shown = wake(desk, islands, enter({ n, free, beginning }, () => islands.load(n, free, beginning)));
       desk.keep();
       coach.open({ away });
       // With the buttons of this day there, the first view is the middle of what they leave free.
@@ -350,7 +350,7 @@ export function createGame({
     /** Another tab, a restore or a reset changed the save: show what it holds now. */
     reload() {
       if (!isOpen || looking) return;
-      load(islands.load(desk.island.n, desk.island.free), visit.sun(desk.island));
+      load(islands.load(desk.island.n, desk.island.free, desk.island.beginning), visit.sun(desk.island));
       coach.open({ quiet: true });
     },
     /** On every frame of the screen. @param {number} dt seconds */

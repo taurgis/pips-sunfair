@@ -1,0 +1,92 @@
+/* The choice of a beginning (TP1): a blurred park behind, a title, and the cards. Above the start screen's level. */
+.beginnings { position: fixed; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; background: var(--room); }
+.beginnings-blur {
+  position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
+  -o-object-fit: cover; object-fit: cover; filter: blur(12px) brightness(0.8); pointer-events: none;
+}
+.beginnings-content {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto;
+  padding:
+    max(var(--space-3), var(--safe-top)) max(var(--space-3), var(--safe-right))
+    max(var(--space-2), var(--safe-bottom)) max(var(--space-3), var(--safe-left));
+  text-align: center;
+}
+.beginnings-content > * { flex: none; }
+
+.beginnings-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; max-width: 940px; }
+.beginnings-head .beginnings-back { flex: none; min-width: 56px; min-height: 56px; padding: 0; }
+.beginnings-title {
+  flex: 1 1 0; min-width: 0; margin: 0; padding-inline-end: 56px; font-family: var(--display); font-size: 26px; line-height: var(--line);
+  color: var(--paper); text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 4px var(--ink);
+}
+.beginnings-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+:root[dir="rtl"] .beginnings-back .beginnings-icon { transform: scaleX(-1); }
+
+/* The cards in the middle of what is left: under one another on a screen held upright, side by side on its side. */
+.beginnings-content > .beginnings-cards {
+  flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-3);
+  width: 100%; padding-top: 12px;
+}
+.beginnings-slot { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(100%, 520px, max(220px, calc((100vh - 280px) * 0.85))); }
+.beginnings-card { position: relative; flex-direction: column; gap: 6px; width: 100%; padding: 8px 8px 10px; }
+.beginnings-card.is-mine { background: #ffe8a8; }
+.beginnings-picture {
+  display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--room);
+  -o-object-fit: cover; object-fit: cover; pointer-events: none;
+}
+.beginnings-name { min-width: 0; font-family: var(--display); font-size: 20px; line-height: var(--line); }
+.beginnings-badge {
+  position: absolute; top: -12px; inset-inline-end: 10px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--sun); font-size: 14px; font-weight: 800; line-height: 1.3;
+}
+.beginnings-under { display: flex; justify-content: center; min-height: 52px; max-width: 100%; }
+.beginnings-under .beginnings-small { min-width: 52px; min-height: 48px; max-width: 100%; gap: var(--space-2); padding: 4px 16px; font-size: 17px; }
+/* The way back: the old park and a word, in yellow, which nods for a while so that it is seen. */
+.beginnings-under .beginnings-back { background: var(--sun); animation: beginnings-nod 1s ease-in-out 6; }
+.beginnings-old {
+  display: block; flex: none; width: 64px; height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: var(--room);
+  -o-object-fit: cover; object-fit: cover; pointer-events: none;
+}
+@keyframes beginnings-nod { 50% { transform: translateY(-5px); } }
+@media (orientation: portrait) {
+  /* Under one another, a card without a button needs no room for one; with buttons the pictures give a little. */
+  .beginnings-under:empty { display: none; }
+  .beginnings-cards.has-buttons .beginnings-slot { width: min(100%, 520px, max(200px, calc((100vh - 360px) * 0.85))); }
+}
+
+@media (orientation: landscape) {
+  .beginnings-content > .beginnings-cards { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: center; }
+  .beginnings-slot { width: min(46%, 440px, max(200px, calc((100vh - 220px) * 1.5))); }
+}
+@media (max-width: 359px) {
+  .beginnings-title { font-size: 22px; }
+}
+@media (max-height: 500px) {
+  .beginnings-content { gap: 0; padding-top: max(var(--space-1), var(--safe-top)); }
+  .beginnings-title { font-size: 24px; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .beginnings-head .beginnings-back { min-width: 72px; min-height: 72px; }
+  .beginnings-title { font-size: 46px; padding-inline-end: 72px; }
+  .beginnings-content > .beginnings-cards { gap: var(--space-4); }
+  .beginnings-card { padding: 12px 12px 14px; gap: 10px; }
+  .beginnings-picture { aspect-ratio: 3 / 2; border-radius: 14px; }
+  .beginnings-name { font-size: 28px; }
+  .beginnings-badge { font-size: 19px; top: -16px; }
+  .beginnings-under { min-height: 72px; }
+  .beginnings-under .beginnings-small { min-height: 64px; font-size: 22px; }
+  .beginnings-old { width: 84px; height: 56px; }
+}
+/* A tablet held upright: two cards under one another with the button still on the screen; three and four two by two. */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 600px) {
+  .beginnings-cards.has-buttons:not(.is-many) .beginnings-slot { width: min(100%, 520px, calc((100vh - 390px) * 0.74)); }
+  .beginnings-content > .beginnings-cards.is-many { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: center; }
+  .beginnings-cards.is-many .beginnings-slot, .beginnings-cards.has-buttons.is-many .beginnings-slot { width: 46%; }
+}
+/* A tablet on its side has room for two large cards; three and four stand two by two. */
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  .beginnings-cards:not(.is-many) .beginnings-slot { width: min(48%, 640px, calc((100vh - 290px) * 1.33)); }
+  .beginnings-cards:not(.is-many) .beginnings-picture { aspect-ratio: 4 / 3; }
+  .beginnings-cards.is-many .beginnings-slot { width: min(46%, 440px, calc((100vh - 300px) * 0.8)); }
+}

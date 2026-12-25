@@ -40,6 +40,8 @@ function setUp(save = {}, onPlay = null) {
         settings = callbacks;
         return { open: (name) => seen.opened.push(name), close() {} };
       },
+      // The choice of a beginning picks the empty island at once; the cards have tests of their own.
+      createBeginnings: (_root, callbacks) => ({ open: () => callbacks.onPick(null), close() {}, refresh() {} }),
       createPrompts: () => ({
         askGrownUp: (onPass) => onPass(),
         tired: () => { seen.tired += 1; },

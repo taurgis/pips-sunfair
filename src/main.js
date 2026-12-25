@@ -82,13 +82,13 @@ function boot() {
     playing: () => game.isOpen,
     onForget: () => game.reload(),
     // The tap is seen first. The start screen stays in front until the land of the park is there.
-    onPlay: (island, free) => new Promise((done) => {
+    onPlay: (island, free, beginning) => new Promise((done) => {
       window.requestAnimationFrame(() => setTimeout(() => {
         let shown;
         guard(() => {
           loop.cover('home', false);
           leavePark = back.push('park', () => goHome());
-          shown = game.open(island, free);
+          shown = game.open(island, free, beginning);
         });
         done(shown);
       }));
