@@ -48,10 +48,10 @@
   .play { --tools: 0px; --strip: 92px; }
   .play-arc { max-width: 440px; }
   .play-tools {
-    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: var(--left); right: auto; width: 116px;
+    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: var(--left); right: auto; width: 120px;
     flex-wrap: wrap; justify-content: flex-start; gap: 8px 6px;
   }
-  .play .play-tab { flex: none; width: 55px; height: 58px; }
+  .play .play-tab { flex: none; width: 57px; height: 58px; }
   .play .play-tab .play-picture { width: 34px; height: 34px; }
   .play .play-tab .play-label { font-size: 9px; }
   .play-side { flex-direction: row-reverse; flex-wrap: wrap; width: 116px; }

@@ -38,6 +38,12 @@ and with the three themes, in the morning, at midday and in the evening. No side
 A film on a phone-sized screen puts an ice cream stall down, turns it, moves it, takes it away, brings it back with
 Undo, and turns the carousel.
 
+**Words on the two bottom rows.** On a narrow phone, and on a phone on its side, a word could touch the edge of its
+button. A tab's word now gets smaller letters, or two lines, before it would (`ui/play/fit.js`); a card in the row grows
+with its word and keeps room inside its chosen ring. A chosen tab's thick edge is above and below only, so that it takes
+no room from the word. Sideways the two columns of tabs are 2 px wider each. `tests/e2e/words.e2e.mjs` measures every
+language at 320, 360 and 375 px wide and at 568 by 320. Today only Dutch and English have these words.
+
 ## docs/lessons.md
 
 - A finger never has to aim; what lights up is what letting go does: 2,000 tries, `can` and `ask` agree.
@@ -55,6 +61,8 @@ Undo, and turns the carousel.
 - `app/coach.js` (CO) passes `folded` through to the strip.
 - The row of rides that Pip closes on day one now leaves what was just put down chosen (`app/building.js`).
 - The buttons lie under the balloons and keep clear of the handles of a coaster's hills (`input/marks.js`).
+
+- TR: give a long tab word a soft hyphen (U+00AD) where it may break; without one it breaks at any letter.
 
 ## For the other Pip games
 

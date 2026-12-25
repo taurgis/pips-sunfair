@@ -5,6 +5,7 @@
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
+import { fitWord, keepFitted } from './fit.js';
 import { picture } from './pictures/index.js';
 
 /** @typedef {import('../../contracts.js').Tab} Tab */
@@ -37,6 +38,7 @@ export function createDock(callbacks) {
     // A tap on the open tab closes it; on one whose row made way, it opens the row again.
     const node = button(keyOf(name), 'btn play-tab', () => callbacks.onTab(open === name && !away() ? null : name), [picture(name), words]);
     tools.append(node);
+    keepFitted(words, node);
     return { name, node, words };
   });
 
@@ -117,6 +119,8 @@ export function createDock(callbacks) {
     const count = [...tools.children].filter((node) => !(/** @type {HTMLElement} */ (node).hidden)).length;
     tools.classList.toggle('play-tools--many', count > 4);
     tools.classList.toggle('play-tools--full', count > 5);
+    // Only now is it known how wide each is and how large its letters are to start with.
+    for (const { node, words } of tabs) fitWord(words, node);
   }
 
   function draw() {
