@@ -43,7 +43,7 @@ function times(a, b, out) {
 }
 
 /** `out` = the way back through `m`, which turns, moves and is as large every way. */
-function back(m, out) {
+function inverse(m, out) {
   const large = m[0] ** 2 + m[4] ** 2 + m[8] ** 2;
   for (let r = 0; r < 3; r++) {
     for (let k = 0; k < 3; k++) out[r * 4 + k] = m[k * 4 + r] / large;
@@ -52,7 +52,7 @@ function back(m, out) {
   return out;
 }
 
-const own = new Float32Array(12);
+const lean = new Float32Array(12);
 const undone = new Float32Array(12);
 const leant = new Float32Array(12);
 const inHead = new Float32Array(12);
@@ -60,16 +60,16 @@ const inHead = new Float32Array(12);
 /** Leans both ears of a posed Pip out to the sides, each about where it stands on his head. @param {Float32Array} poses */
 export function splay(poses) {
   const head = poses.subarray(12, 24);
-  back(head, undone);
+  inverse(head, undone);
   for (const [piece, side] of EARS.pieces) {
     const c = Math.cos(EARS.lean);
     const s = Math.sin(EARS.lean) * side;
     const x = EARS.aside * side;
-    own.set([c, s, 0, x - c * x - s * EARS.up, -s, c, 0, EARS.up + s * x - c * EARS.up, 0, 0, 1, 0]);
+    lean.set([c, s, 0, x - c * x - s * EARS.up, -s, c, 0, EARS.up + s * x - c * EARS.up, 0, 0, 1, 0]);
     const ear = poses.subarray(piece * 12, piece * 12 + 12);
     // Out of where his head is, into the numbers of his shape, leant out there, and back.
     times(undone, ear, inHead);
-    times(own, inHead, leant);
+    times(lean, inHead, leant);
     times(head, leant, ear);
   }
 }
