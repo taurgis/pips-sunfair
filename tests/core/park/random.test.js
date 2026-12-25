@@ -72,11 +72,11 @@ function benchHolds(park) {
 }
 
 test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () => {
-  let asks = 0;
   let done = 0;
   let undone = 0;
-  let spent = 0;
-  for (const n of NUMBERS) {
+  // Processor time and asks, in rounds of parks one after the other in turn: a busy moment spoils one round, not all.
+  const rounds = Array.from({ length: 5 }, () => ({ spent: 0, asks: 0 }));
+  for (const [i, n] of NUMBERS.entries()) {
     const pick = chance(n);
     let start = n % 4 === 0 ? newState() : richState();
     if (n % 10 === 9) start = newState('free');
@@ -98,8 +98,8 @@ test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () =
       const could = park.can(what);
       const answer = park.ask(what, t);
       const used = process.cpuUsage(began);
-      spent += used.user + used.system;
-      asks++;
+      rounds[i % rounds.length].spent += used.user + used.system;
+      rounds[i % rounds.length].asks++;
       // The same yes or no, the same place and the same way. Only the new numbers may differ.
       assert.deepEqual({ ...could, made: 0 }, { ...answer, made: 0 }, `park ${n}, step ${step}: can and ask, ${JSON.stringify(what)}`);
       if (!answer.ok) {
@@ -120,9 +120,13 @@ test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () =
     assert.deepEqual(createPark(readPark(text)).dayInput(), park.dayInput(), `park ${n}: and gives the same day`);
   }
   assert.ok(done > 25 * NUMBERS.length && undone > 5 * NUMBERS.length, `${done} done, ${undone} undone`);
-  // can and ask together, processor time. Not on GitHub, whose machines are slower and busier, and not over a part
-  // of the parks: their few asks come to 6 ms where all of them come to 4.5.
-  if (!process.env.CI && !PART) assert.ok(spent / 1000 / asks < 8, `${spent / 1000 / asks} ms for can and ask`);
+  // can and ask together, processor time: the middle round of five. Nearly all of it is laying a coaster.
+  // Measured over all parks in December 2026: 7 to 8.5 ms on a machine that does nothing else, 9.5 with the other
+  // tests beside it (it was 5 before the station of a coaster could stand on a raised deck, with a second try for
+  // a line that does not fit). The limit leaves room for that noise, not for another step like that one.
+  // Not on GitHub, whose machines are slower and busier, and not over a part of the parks.
+  const each = rounds.map((round) => round.spent / 1000 / round.asks).sort((a, b) => a - b);
+  if (!process.env.CI && !PART) assert.ok(each[2] < 11, `${each.map((ms) => ms.toFixed(1)).join(', ')} ms for can and ask`);
 });
 
 test('the sun let go anywhere keeps the park whole', () => {
