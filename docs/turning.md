@@ -21,7 +21,7 @@ What a child can do with a ride or stall that stands there, and how something ne
 - **A kind that the painter cannot draw from all four sides** ([view.md](view.md), no `sides: 4`) has no Turn button and the park does not turn it. Every ride and stall that can turn has it.
 - **A finger that starts on what is chosen carries it along** at once. A finger that starts anywhere else pushes the park. So nothing ever moves by accident.
 - A tap elsewhere lets go of it and does nothing else. Until now a tap picked something up, and the next tap anywhere moved it.
-- What was just put down is chosen at once. So Turn is there when it is wanted, without looking for it.
+- What was just put down is chosen at once, for a few seconds ([screen.md](screen.md)). So Turn is there when it is wanted, without looking for it.
 - A stall is touched from its foot to its roof. The friend behind the counter counts as the stall: small fingers land on the friend.
 - **Beside somebody who queues means the ride or stall.** A finger on an animal is for the animal. The room round it, which makes it easy to tap, yields to a ride or stall that the finger is on: else the line in front would cover them.
 - A long press selects as a tap does, and carries when the finger goes on. The bin that asked for a second tap stays for a tile of path only.

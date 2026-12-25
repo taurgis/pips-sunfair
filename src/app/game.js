@@ -162,7 +162,7 @@ export function createGame({
   };
 
   desk.ui = guests.dress(coach.dress(screens.createPlayUi(root, {
-    onSun: (at, phase) => desk.sun.drag(at, phase),
+    onSun: (at, phase) => { desk.building.tidy(); desk.sun.drag(at, phase); },
     onRun: (on) => desk.sun.run(on),
     onBalloon: (balloon) => {
       follow.follow(null);
@@ -223,6 +223,7 @@ export function createGame({
     onKey: (name) => round.key(name) || desk.building.key(name),
     onPan: (dx, dy) => {
       if (follow.who !== null) follow.follow(null);
+      desk.building.tidy();
       return camera.pan(dx, dy);
     },
     onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
@@ -358,6 +359,7 @@ export function createGame({
       if (along.riding) return;
       if (past.active) { past.step(dt); camera.step(dt); round.step(dt); around.update(camera.value, past.t); return; }
       desk.sun.step(dt);
+      desk.building.tidy(dt);
       visit.step(dt);
       follow.step(dt);
       along.ahead(follow.who !== null, dt);

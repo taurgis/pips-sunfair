@@ -14,6 +14,8 @@ import { aboard } from './along-where.js';
 const GRAB = 16;
 /** How high something is to a finger, in tiles, when no list says so. */
 const HIGH = 1.6;
+/** So long, in seconds, the buttons stay by what was only just put down, when nothing else is done. */
+export const LINGER = 5;
 
 const giant = (kind) => Boolean(RIDES[kind]?.giant);
 export const turnable = (kind) => Boolean(kind) && facesOf(kind).length > 1;
@@ -50,6 +52,8 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
   let picked = null;
   /** The child chose it: what stays chosen only because it was just put down does not count. */
   let own = false;
+  /** What was only just put down, and how long it has had its buttons. @type {{ id: number, for: number }} */
+  let idle = { id: -1, for: 0 };
 
   /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
   function shape() {
@@ -132,6 +136,18 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     get own() { return own && picked !== null; },
     claim() {
       own = true;
+    },
+    /**
+     * Whether what was only just put down may let go of its buttons: at once, or once `dt` seconds more make it long
+     * enough. A key that stands on one of them starts the wait again.
+     * @param {number} [dt]
+     */
+    rested(dt) {
+      if (dt === undefined) return true;
+      const held = document.activeElement?.closest?.('.mark-tools');
+      if (held || idle.id !== picked?.id) idle = { id: picked?.id ?? -1, for: 0 };
+      idle.for += dt;
+      return idle.for > LINGER;
     },
     select, carry, turn, remove,
     /** The edge and the buttons again, after something else was lit. */

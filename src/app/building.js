@@ -286,8 +286,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     get chosen() { return chosen ?? held?.kind ?? null; },
     /** Something is in the child's hand, or chosen by them. */
     get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
-    /** Lets go of what was only just put down, with its buttons: the view is about to go elsewhere. */
-    tidy: () => (!pick.own && pick.id !== null ? drop() : undefined),
+    /** Lets go of what was only just put down, with its buttons: at once, or on a frame once nothing was done for a while. */
+    tidy: (dt) => (!pick.own && pick.id !== null && pick.rested(dt) ? drop() : undefined),
     draw,
     ask,
     /** @param {import('../contracts.js').Tab|null} next */

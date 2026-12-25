@@ -105,3 +105,17 @@ test('what was only just put down does not hold the view; what the child chose d
   site.building.tab(null);
   assert.ok(site.marks.shown.tools && site.building.holds, 'and stays so when the row closes');
 });
+
+test('what was only just put down lets go of its buttons by itself; what the child chose keeps them', () => {
+  const site = openSite();
+  site.building.tab('rides');
+  site.building.item('carousel');
+  site.tap(...site.screen(26.5, 48));
+  for (let i = 0; i < 4; i++) site.building.tidy(1);
+  assert.ok(site.marks.shown.tools, 'there for a few seconds');
+  site.building.tidy(1.5);
+  assert.equal(site.marks.shown.tools, null);
+  site.tap(...site.middle(site.rides[0]));
+  for (let i = 0; i < 20; i++) site.building.tidy(1);
+  assert.ok(site.marks.shown.tools, 'chosen with a tap');
+});
