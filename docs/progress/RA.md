@@ -1,6 +1,6 @@
 # RA Riding along
 
-Status: built and in the game, but **three lines of "Done when" are not met**: the two pictures at the change differ by up to 17 of 255 (limit 12; about 14 by day), getting on still has steps far over 50 ms on a slowed processor, and on 3 of 100 tracks something touches the car. Not built: Pip's hop when getting on, and preparing while the train is followed. Nothing was run on a real iPad.
+Status: built and in the game, but **three lines of "Done when" are not met**: the two pictures at the change differ by up to 17 of 255 (limit 12; about 14 by day), getting on still has steps far over 50 ms on a slowed processor, and on 8 of 100 tracks something touches the car. Not built: Pip's hop when getting on, and preparing while the train is followed. Nothing was run on a real iPad.
 
 A tap on the button and the picture sinks from above into the front car of the coaster, beside Pip, in the child's own park with everything that moves there. Dragging looks round, the cross gets off at any moment, calm motion shows seven still views with a veil.
 
@@ -10,7 +10,7 @@ All numbers are from the build machine, which draws with its processor. They say
 
 | Line | How it was checked | Met |
 |---|---|---|
-| Nothing touches the car or the eyes, on 100 tracks | `node tools/ride-room.mjs 100`: full parks, the whole ride, Pip's raised paw included | **no, on 3:** two bent first curves meet an edge of the station in the first 0.2 s, one placed stone pine reaches the car. Nothing touches the eyes |
+| Nothing touches the car or the eyes, on 100 tracks | `node tools/ride-room.mjs 100`: full parks, the whole ride, Pip's raised paw included | **no, on 8:** on seven a bent first curve takes the car past the front roof post or the booth of the station in the first 0.2 s (on two of them the post also goes through Pip's head, about 1 s in), on one a placed stone pine reaches the car. Nothing touches the eyes |
 | No step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap to the seat | **no:** about 8 s until the flight starts, the longest step while preparing about 0.57 s, during the flight about 0.33 s |
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game, over a whole ride | yes: 8 drawings by day, 12 in the evening, 9 in rain; 38,400 to 38,700 triangles in the middle, at most 51,500 |
 | Pip covers at most a quarter | the same 100 tracks, phone upright and lying, tablet | yes: at most 20.4% |
@@ -69,13 +69,14 @@ Not built:
 
 ## Changes in files of others
 
-Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings and front post, and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`.
+Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings, and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`.
 
 Still needed:
 
 - **GL:** shapes for the pictures that have none of their own (tulips, roses), so that they do not change at the change.
 - **VW:** the dive from the seen side, above.
 - **CO:** a first bend that starts inside the station costs shapes to prevent, so it was left.
+- **CR:** the front roof post at the leaving end is in the way of those bends. Moved back along the platform it stood in the walk of who gets in.
 
 ## For the other Pip games
 

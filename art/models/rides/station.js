@@ -112,7 +112,7 @@ function railing() {
 }
 
 /** A gabled roof along the rail, in stripes, open at both ends. */
-function roof(dir) {
+function roof() {
   const parts = [];
   const n = 13;
   const wide = (END * 2 + 0.14) / n;
@@ -129,12 +129,11 @@ function roof(dir) {
   }
   parts.push(rod([[-END - 0.08, RIDGE + 0.02, 0], [0, RIDGE + 0.02, 0], [END + 0.08, RIDGE + 0.02, 0]], 0.04, role('trim')));
   for (const x of [-END - 0.08, END + 0.08]) parts.push(nub([x, RIDGE + 0.02, 0], [0.065, 0.065, 0.065], role('trim')));
-  // the posts: at the back they stand along the platform, at the front only at the two ends, out of everybody's way.
-  // Where the trains leave, the front one stands back, in line with a post of a gate: a car that swings out met it.
+  // the posts: at the back they stand along the platform, at the front only at the two ends, out of everybody's way
   const hang = eaves + 0.02;
   const post = (x, z) => cyl(0.028, 0.034, hang - platform, role('post'), [x, (hang + platform) / 2, z], 8);
   for (const x of [-END + 0.02, -0.65, 0.65, END - 0.02]) parts.push(post(x, -back + 0.03));
-  for (const x of [-(END - 0.02) * dir, (rowAt(1, dir) + (CAR_GAP / 2) * dir)]) {
+  for (const x of [-END + 0.02, END - 0.02]) {
     parts.push(post(x, FRONT_POST), cyl(0.04, 0.05, platform, role('post'), [x, platform / 2, FRONT_POST], 8));
   }
   for (const x of [-1.3, 0, 1.3]) parts.push(nub([x, eaves + 0.06, 0.56], [0.05, 0.055, 0.05], glowing('#ffe08a')));
@@ -160,7 +159,7 @@ function station(dir) {
     ...handRail({ from: down.ground, to: down.top }),
     ...gatePosts(dir),
     ...railing(),
-    ...roof(dir),
+    ...roof(),
     ...booth(dir),
   ]);
   const edges = (z) => [-END, -END / 2, 0, END / 2, END].map((x) => [x, eaves - 0.06, z]);
