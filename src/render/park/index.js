@@ -2,6 +2,7 @@
  * @file The park on the screen (`ParkView` in contracts/picture.js): loads the pictures, and on every frame puts the
  * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
+import { nearly } from '../../core/park/newcomers.js';
 import { RIDES, THINGS, turnPoint, turnSize } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
@@ -139,8 +140,10 @@ export function createParkView(painter, { sound } = {}) {
   async function pictures() {
     const park = /** @type {Park} */ (seen.park);
     const names = [...ALWAYS, ...park.state.rides.map((ride) => ride.kind),
-      ...park.state.things.map((thing) => thing.kind), ...park.state.known, ...(park.state.trains?.length ? TRAIN_MODELS : [])];
-    await models.need(names);
+      ...park.state.things.map((thing) => thing.kind), ...park.state.known, ...(park.state.trains?.length ? TRAIN_MODELS : []),
+      // A ride that will soon be given is fetched ahead, so that it is there the morning it comes.
+      ...nearly(park.state.hearts)];
+    if (!await models.need(names)) window.addEventListener('online', () => pictures(), { once: true });
     rides.forget();
     rides.show(park, seen.plan);
     blocks.touch(0xffff);

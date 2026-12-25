@@ -4,6 +4,7 @@
  */
 import { lasting } from '../../shared/clock.js';
 import { RIDES, specOf, turnDir } from '../../shared/catalog/index.js';
+import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
 import { endOf, startOf } from '../rides/form.js';
 import { SHOWS } from '../rides/index.js';
 import { createFeet } from './feet.js';
@@ -62,6 +63,9 @@ export function createRideDrawing(painter, models) {
     pools[i + 3] = Math.max(spec.w, spec.h) * 0.6 + 0.8;
     pools[i + 4] = 1;
   }
+
+  /** A ride whose own set is not here yet: nothing of it is drawn but a bandstand on its lot. */
+  const waiting = (kind) => LATER_RIDE_SETS.includes(kind) && !models.of(kind);
 
   function showOf(kind) {
     const known = shows.get(kind);
@@ -197,6 +201,10 @@ export function createRideDrawing(painter, models) {
       const spec = specOf({ kind, face });
       const look = spec && showOf(kind);
       if (!look) return false;
+      if (waiting(kind)) {
+        painter.put(painter.id('bandstand', 'e'), x + spec.cx, 0, y + spec.cy, 0.5, how, 0);
+        return true;
+      }
       Object.assign(held, { x: x + spec.cx, y: y + spec.cy, how, face, count: 0, farCount: 0 });
       const frame = look.frame(-1, -1, calm, 0);
       if (frame) painter.put(painter.id(kind, frame, face), held.x, 0, held.y, 0.5, how, 0);
@@ -222,6 +230,10 @@ export function createRideDrawing(painter, models) {
         stand.count = 0;
         stand.farCount = 0;
         if (t < stand.from || t >= stand.to || ride.kind === away) continue;
+        if (waiting(ride.kind)) {
+          painter.put(painter.id('bandstand', 'e'), stand.x, 0, stand.y, 0.5, ride.id === picked ? PICKED : 0, 0);
+          continue;
+        }
         const look = showFor(ride);
         if (!look) continue;
         stand.how = ride.id === picked ? PICKED : 0;
@@ -296,7 +308,7 @@ export function createRideDrawing(painter, models) {
     rider(where, t, calm, who) {
       const stand = stands.get(where.ride);
       const round = stand?.rounds[where.round];
-      if (!round || stand.unseen) return null;
+      if (!round || stand.unseen || waiting(stand.ride.kind)) return null;
       const look = showFor(stand.ride);
       if (!look?.rider) return null;
       // Who is still on the ride tells when they get off: their leg began at the door and is `k` of the way.

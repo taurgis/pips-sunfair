@@ -8,6 +8,7 @@ import moonflower from './moonflower.js';
 import sunClock from './sun-clock.js';
 import sunflowerWheel from './sunflower-wheel.js';
 import swanPond from './swan-pond.js';
+import swingBoat from './swing-boat.js';
 import teacups from './teacups.js';
 
 /** @type {Readonly<Record<string, import('../../../contracts.js').RideSpec>>} */
@@ -21,5 +22,6 @@ export const RIDES = Object.freeze({
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
+  'swing-boat': swingBoat,
   teacups,
 });

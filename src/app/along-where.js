@@ -5,9 +5,10 @@
 import { haltOf } from '../core/train/way.js';
 import { specOf } from '../shared/catalog/index.js';
 import { N } from '../shared/iso.js';
+import { LATER_RIDE_SETS } from '../shared/later-sets.js';
 
 /** The rides with seats that one can sit in. */
-const SEATED = new Set(['moonflower', 'sun-clock']);
+const SEATED = new Set(['moonflower', 'sun-clock', 'swing-boat']);
 
 /**
  * @typedef {{ kind: 'coaster'|'seat'|'train', id: number, x: number, y: number }} Aboard `x`, `y`: where it stands, or
@@ -25,11 +26,12 @@ function anybody(plan, ride) {
 }
 
 /** @param {import('./game.js').Desk} desk @returns {Aboard[]} */
-export function aboard({ park, plan, t }) {
+export function aboard({ park, plan, painter, t }) {
   if (!park || !plan) return [];
   const list = /** @type {Aboard[]} */ ([]);
   for (const ride of park.state.rides) {
-    if (ride.opens > t) continue;
+    // A ride whose pictures have not come yet is not there to sit in.
+    if (ride.opens > t || (LATER_RIDE_SETS.includes(ride.kind) && !painter?.id(ride.kind, 'e'))) continue;
     if (ride.track) list.push({ kind: 'coaster', id: ride.id, x: ride.x + 2, y: ride.y + 1.5 });
     else if (SEATED.has(ride.kind) && anybody(plan, ride.id)) {
       const spec = specOf(ride);

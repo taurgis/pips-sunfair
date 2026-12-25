@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { LATER_SETS } from './tools/pack/later.mjs';
+import { LATER_SETS, ON_DEMAND } from './tools/pack/later.mjs';
 
 export default defineConfig({
   base: './',
@@ -56,12 +56,19 @@ export default defineConfig({
         // measuring page is not part of the app. The sets of later versions would never be drawn.
         globIgnores: [
           '**/node_modules/**/*', 'icons/**', 'splash/**', 'measure/**',
-          ...LATER_SETS.flatMap((set) => [`sheets/${set}.*`, `sheets/${set}-*`]),
+          ...[...LATER_SETS, ...ON_DEMAND].flatMap((set) => [`sheets/${set}.*`, `sheets/${set}-*`]),
         ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/measure(\/|$)/],
         cleanupOutdatedCaches: true,
+        // A ride's set that is fetched later is kept once it came, so that the ride is there offline from then on. The
+        // network goes first: a new version of the game brings new pictures under the same names.
+        runtimeCaching: [{
+          urlPattern: new RegExp(`/sheets/(${ON_DEMAND.join('|')})[.-]`),
+          handler: 'NetworkFirst',
+          options: { cacheName: 'pip-later' },
+        }],
         // The first worker takes the page that brought it. Without this that page asks the network for every picture
         // it has not loaded yet, until it is opened again: no park for a child who is in the car by then.
         clientsClaim: true,

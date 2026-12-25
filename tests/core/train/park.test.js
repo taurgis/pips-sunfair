@@ -304,7 +304,8 @@ test('the rails lie along the line of the finger where there is room, and a ring
 
 test('a full park never leaves the child with nothing: a line that does fit is offered, and rails lie there on the way', () => {
   let [refused, offered] = [0, 0];
-  for (let seed = 0; seed < 30 && refused < REFUSALS; seed++) {
+  // What the seeds give changes with every ride that is new: enough of them are tried.
+  for (let seed = 0; seed < 120 && refused < REFUSALS; seed++) {
     const park = inPark(seed, 16);
     const answer = park.ask({ do: 'train', line: strokeOf(seed) }, 0);
     if (answer.ok) continue;

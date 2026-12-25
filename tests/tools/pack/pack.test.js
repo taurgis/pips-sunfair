@@ -6,7 +6,7 @@ import { decode } from '../../../tools/bake/png.mjs';
 import { readShape } from '../../../tools/bake/shapes.mjs';
 import { shelves } from '../../../tools/pack/shelves.mjs';
 import { bakedSets, bytesOf, sheetsOf } from '../../../tools/pack/sheets.mjs';
-import { LATER_SETS } from '../../../tools/pack/later.mjs';
+import { LATER_SETS, ON_DEMAND } from '../../../tools/pack/later.mjs';
 import { root } from '../../helpers/files.mjs';
 import { partOnly } from '../../helpers/part.mjs';
 
@@ -109,6 +109,7 @@ const SHARES = {
   visitors: { share: 5 },
   meadow: { share: 2.5 },
   garden: { share: 2 },
+  'swing-boat': { share: 1 },
   coaster: { share: 1 },
   'elephant-asleep': { share: 1 },
   'elephant-awake': { share: 2 },
@@ -120,7 +121,7 @@ const SHARES = {
   // Shapes only: the finer figures beside the child on a ride.
   near: { share: 0 },
   secrets: { share: 1 },
-  beach: { share: 4 },
+  beach: { share: 3 },
   forest: { share: 4 },
   rocks: { share: 4 },
   snow: { share: 4 },
@@ -147,8 +148,11 @@ test('each set keeps to its share of the picture memory', () => {
 const largest = (bytes) =>
   [...sets.keys()].map((set) => [set, bytes(set)]).sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([set, n]) => `${set} ${(n / MB).toFixed(2)}`).join(', ');
-/** Of the sets that are downloaded. */
-const total = (bytes) => [...sets.keys()].filter((set) => !LATER_SETS.includes(set)).reduce((sum, set) => sum + bytes(set), 0) / MB;
+/** Of the sets that are downloaded on the first visit. */
+const total = (bytes) => [...sets.keys()].filter((set) => !LATER_SETS.includes(set) && !ON_DEMAND.includes(set))
+  .reduce((sum, set) => sum + bytes(set), 0) / MB;
+/** And of the sets that are fetched later and then kept. */
+const later = (bytes) => ON_DEMAND.reduce((sum, set) => sum + (sets.has(set) ? bytes(set) : 0), 0) / MB;
 
 test('what stays out of the download is what no park of this version draws', () => {
   assert.deepEqual([...LATER_SETS].sort(), ['beach', 'forest', 'giraffe-awake', 'goat-awake', 'octopus-awake', 'rocks', 'snow', 'turtle-awake']);
@@ -165,4 +169,6 @@ test('pictures and shapes together keep to their limit as they are sent', () => 
   const sent = new Map([...sheets].map(([set, { files }]) => [set, files.reduce((sum, [, bytes]) => sum + gzipSync(bytes).length, 0)]));
   const of = (set) => sent.get(set);
   assert.ok(total(of) <= 8.5, `sent ${total(of).toFixed(2)} MB of 8.5, the largest: ${largest(of)}`);
+  // What is fetched later and kept has a limit of its own, so that it does not grow unseen.
+  assert.ok(total(of) + later(of) <= 9, `kept ${(total(of) + later(of)).toFixed(2)} MB of 9`);
 });

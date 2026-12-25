@@ -51,6 +51,7 @@ import sun from './sun.js';
 import sunClock from './sun-clock.js';
 import sunflowerWheel from './sunflower-wheel.js';
 import swanPond from './swan-pond.js';
+import swingBoat from './swing-boat.js';
 import teacups from './teacups.js';
 import toilet from './toilet.js';
 import topiary from './topiary.js';
@@ -110,6 +111,7 @@ const NAMES = {
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
+  'swing-boat': swingBoat,
   teacups,
   toilet,
   topiary,

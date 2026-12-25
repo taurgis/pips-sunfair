@@ -127,7 +127,7 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 ![Left the park in pixels, right the same place from the first car](pictures/park-and-ride.jpg)
 
-**Riding along.** Pip sits in the first car and waves. A tap, and the picture sinks from above to the car behind his ears, and the child rides through its own park, in the same pixels, among its own visitors. It can look round and get off at any moment. The ride starts slowly. In calm motion the picture only fades, and nothing shakes. Version 1 rides along on the coaster, in the train, in the Sun Clock and in the Moonflower. Wheel, boat and giants may follow.
+**Riding along.** Pip sits in the first car and waves. A tap, and the picture sinks from above to the car behind his ears, and the child rides through its own park, in the same pixels, among its own visitors. It can look round and get off at any moment. The ride starts slowly. In calm motion the picture only fades, and nothing shakes. Version 1 rides along on the coaster, in the train, in the Sun Clock and in the Moonflower, and in the swing boat, where the view tips with the boat. Wheel, swan boats and giants may follow.
 
 ## 8. Following, photos and regular guests
 
@@ -185,7 +185,7 @@ A play-time limit never stops a day halfway. A break is only a nudge.
 
 | Version | What is in it | Done when |
 | --- | --- | --- |
-| **1. Meadow and garden** | Six rides, the coaster, a train through the park, the Sun Clock and the Moonflower. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning and moving what stands there, and turning the view. Turning the sun, following, album, riding along in 3D, on the coaster, in the train and in those two. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
+| **1. Meadow and garden** | Six rides, the coaster, a train through the park, the Sun Clock and the Moonflower. The free island. Food, drink, toilet, bins, shade. Ordinary, warm and rainy days. Turning and moving what stands there, and turning the view. Turning the sun, following, album, riding along in 3D, on the coaster, in the train, in those two and in the swing boat. The elephant. Three regular guests. Three themes. Six small secrets, and a soft return after a pause. Dutch and English | It runs smoothly on a real iPad, and a child plays the first day without an explanation |
 | **2. Beach and forest** | First what the child makes itself: parties, rides of one's own, a park that grows, tours, hide and seek ([lasting.md](lasting.md)). Then rides of beach and forest, octopus and giraffe. Courage, school trips, families, the lost cuddly toy, the green face. Twelve regular guests | Every kind of day played in twenty parks |
 | **3. Rocks and mountain** | Islands with a question. Six rides, turtle and goat, terraces, a cricket with a violin, a parade. All 24 guests. 16 languages | Everything finished, then to `main` |
 | Later | More themes, another landscape, making ice creams, riding along in wheel and giants | Only when children ask for it |

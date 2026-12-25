@@ -3,6 +3,8 @@
  * pictures; the facts come from the same sheets.
  */
 
+import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
+
 /** @typedef {import('../../contracts/picture.js').BakedModel} BakedModel */
 
 /** @param {import('../../contracts.js').Painter} painter @param {string} [base] */
@@ -45,12 +47,21 @@ export function createModels(painter, base = new URL('sheets/', document.baseURI
   }
 
   return {
-    /** Brings the sets of these models. A model that no set holds yet is left out. @param {Iterable<string>} names */
+    /**
+     * Brings the sets of these models. A model that no set holds yet is left out. A set that is fetched later
+     * (`shared/later-sets.js`) may fail, without internet: then the answer is false, and it can be asked again.
+     * @param {Iterable<string>} names
+     */
     async need(names) {
       await readIndex();
       const wanted = new Set();
       for (const name of names) if (sets.has(name)) wanted.add(sets.get(name));
-      await Promise.all([...wanted].map(bring));
+      let all = true;
+      await Promise.all([...wanted].map((set) => bring(set).catch((error) => {
+        if (!LATER_RIDE_SETS.includes(set)) throw error;
+        all = false;
+      })));
+      return all;
     },
     /** @param {string} name @returns {BakedModel|undefined} */
     of: (name) => facts.get(name),

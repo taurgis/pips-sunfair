@@ -11,6 +11,7 @@ import { moonflower } from './moonflower.js';
 import { sunClock } from './sun-clock.js';
 import { sunflowerWheel } from './sunflower-wheel.js';
 import { swanPond } from './swan-pond.js';
+import { swingBoat } from './swing-boat.js';
 import { teacups } from './teacups.js';
 import { train, trainBell, trainWhistle } from './train.js';
 
@@ -24,6 +25,7 @@ export const NOISES = Object.freeze({
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,
+  'swing-boat': swingBoat,
   teacups,
   train,
   'train-bell': trainBell,

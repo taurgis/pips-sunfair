@@ -19,13 +19,15 @@
 | | Real | Ours |
 |---|---|---|
 | Height | 5.3 to 8.7 m | 2.3 tiles, axle at 2.15 |
-| Boat |  | 2.3 long, 0.8 wide, keel 1.8 under the axle, 0.36 above the ground |
-| Room it needs | 8.5 x 6.3 m | 3.8 tiles at 40 degrees, frame 1.45 deep |
+| Boat |  | 2.3 long, 0.76 wide, keel 1.8 under the axle, 0.36 above the ground |
+| Room it needs | 8.5 x 6.3 m | 3.9 tiles at 40 degrees, frame 1.9 deep |
 | Seats | 24 | 10: five rows of two (as `cap` is now) |
 | Lot |  | 4 x 3 with the yard, unchanged |
 
 ## Our drawing
 ![Measurements in tiles](drawings/swing-boat.svg)
+
+As built (R7), other than the drawing: **two rods, not four,** from the axle to the curl at each end, above every head, because rods at the sides stood where one climbs in; and the frame is deeper (legs 0.93 from the middle), so that who walks beside the boat passes them.
 
 ## Movement in one round (24 s, ours)
 | Seconds | What |
@@ -40,7 +42,7 @@
 - Shortest repeat: one swing, and half of it is the mirror of the other. The frame is one still picture, the boat a live part that leans by `roll`. Who is in front follows from the depth of each pixel.
 
 ## Seats
-Two side by side in five rows. Three rows face the bow, two rows face the stern. Bar over the lap. On and off in the middle, over a step 0.3 high at the front, when the boat hangs still.
+Two side by side in five rows. Three rows face the bow, two rows face the stern. Bar over the lap. On and off over a step 0.3 high, when the boat hangs still: a step on both sides, and who sits at the back walks round the stern to the back one, so nobody climbs over anybody.
 
 ## Recognisable from far
 1. Half-moon boat hanging from a high point.
@@ -50,18 +52,16 @@ Two side by side in five rows. Three rows face the bow, two rows face the stern.
 ## Only from close by
 1. Rods with a bolt at both ends.
 2. Bar, benches, the tyre under the keel.
-3. Scales or waves painted along the hull, and a shell at each end.
+3. A wave painted along the hull. **Our own figure:** a sea horse at the bow with a lantern under its snout, and its curled tail with a pennant at the stern. A round sign where the legs meet and little flags on the crossbeam.
 
 ## Evening and sound
-Lamps along the legs and the edge of the boat, so a bow of light swings to and fro. Creaking of wood, a whoosh at every pass, "ooh" at the top.
+Lamps along the legs and just under the edge of the boat, so a bow of light swings to and fro. Creaking of wood, a whoosh at every pass, "ooh" at the top.
 
 ## Left out
 Masts, sails and pirates. Ours is a rowing boat of a beach.
 
 ## Faults now
-1. **It hangs on nothing.** The two arms are upright posts that end 0.2 tile above the axle.
-2. The swing goes to 47 degrees while the lot has room for 40.
-3. Riders stand in the boat. No seats, bars or step.
+None of the sketch's: built anew by R7 ([progress/R7.md](../progress/R7.md)).
 
 ## Done when
 A row of nine pictures of one swing: rods always end in the axle, keel never touches the ground, nobody through the frame.

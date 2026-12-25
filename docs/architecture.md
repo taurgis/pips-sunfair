@@ -256,6 +256,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | `meadow` | Carousel, caterpillar train, teacups, Sun Clock | 1.6 | **2.5** | R1, R2, R3, SC |
 | `garden` | Wheel, pond, slide, Moonflower | 1.3 | **2** | R4, R5, R6, MF |
 | `coaster` | The station in its directions. Cars are live | 0.6 | **1** | CR |
+| `swing-boat` | The frames, steps and fence. The boat is live. Fetched when its ride comes near | 0.1 | **1** | R7 |
 | `elephant-asleep`, `-awake` | Still body as a picture, the rest live | 0.7 and 1.3 | **1 and 2** | EL |
 | The other giants asleep | As they lie under their clouds | 1.8 together | **2.5** together | LA |
 | `train` | The stop of the park train, and small things. The train itself is live | 0.01 | **0.25** | TN2 |
@@ -268,7 +269,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | **Version 1, everything on one island** | | | **68.25** | |
 | While the view turns | Its own picture, for a second | 12 in the prototype | **12** more, and the 7 for live rides back | VW |
 | Riding along | Its own pictures and shapes | | **10** more | RA |
-| Swing boat, chair swing and mine train | A set each, out of the share of beach and rocks below | | **3**, in those | R7, R8, R9 |
+| Chair swing and mine train | A set each, out of the share of beach and rocks below (the swing boat's is above) | | **2**, in those | R8, R9 |
 | Later: beach, forest, rocks, snow | Three rides of 1 and one of a kind each | 4.3 for two | **4** each | |
 | Later: four giants awake | In place of asleep | | **2.5** each, so 6 more | |
 | **The whole game, everything on one island** | | | **90.25** | |
@@ -280,6 +281,7 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 - **Shapes: the chip and the files are two things.** On the chip the painter has each point of a shape once, a texel of 16 bytes, and beside it the numbers of the corners, 6 bytes a triangle: riders and elephant take 2.7 MB at every size (8.2 when every corner was written out; the files are 2.5). A corner still takes two looks in a texture. Both pictures grow a few rows at a time, and the painter keeps no copy of its own beside the file.
 - **The files of the shapes** are not picture memory. What they cost is the download, and compressed they are 44% of that. Those that are downloaded may be 11.5 MB, and the test holds them there. The limit was 10 until riding along from a seat: who sits beside the child is seen from arm's length and needs finer shapes of their own (the set `near`, about 0.9 MB, loaded only when a child gets on). What is left is for the small frames over stalls that turning the view needs as shapes, and for the later packages. No smaller points and no coarser visitors for this.
 - **The download is counted as it is sent.** GitHub Pages compresses `.bin`, `.json` and code (looked at on the live page). On 24 December the pictures and shapes that are downloaded are 7.2 MB as sent. **They may be 8.5 MB,** and the test counts that. **A set of which nothing can stand in the park yet is not downloaded** (`tools/pack/later.mjs`): the sets of the areas that do not open yet and their giants awake, 1.2 MB as sent. The sleeping giants are: their heads show above the clouds.
+- **Sets fetched later.** A ride that few parks have yet is a set of its own that is not in the first download (`shared/later-sets.js`): the swing boat now. A new one adds its name there and nowhere else for this. The park fetches it once the hearts come within 150 of it or the ride is known (`render/park/index.js`), the service worker keeps it (network first, so a new version brings new pictures) and it is there offline from then on. Until it is here its lot shows a bandstand, riders inside are not drawn, and it is asked again when the internet is back: never a hole, never a stuck park. A set for water or for a ready-made park goes the same way. Two numbers are watched: what the first visit sends and what is kept once everything has come (`tests/e2e/budget.e2e.mjs`, both at most 10 MB; pictures and shapes 8.5 and 9 MB in `tests/tools/pack`).
 - **The shares were counted anew at the end of 24 December,** when the packages of these sets were done: visitors, meadow, garden, coaster, train and themes had kept 10.25 MB more than they use.
 - **What is left over,** nearly 10 of the 100, is for the animals of later areas and for what nobody has thought of yet.
 - **What stands still is not drawn live** to save its picture. It would cost triangles in every frame, and the picture for live rides has room for what moves only.

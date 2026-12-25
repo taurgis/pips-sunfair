@@ -16,12 +16,15 @@ import { meets } from '../../../tools/ride-room/space.mjs';
 const MID = [0, 0.27, 0.045];
 const HALF = [0.38, 0.19, 0.325];
 
-/** A full park whose coaster passes close under the crown of a stone pine (the ride check's track 60). */
+/**
+ * A full park whose coaster passes close under the crown of a stone pine. The park is filled at random from all the
+ * rides there are, so a new ride moves its things about: then another stroke has to be looked up.
+ */
 function planted() {
   const full = FILLS.find((fill) => fill.name === 'full');
   const base = makePark(5, full.rides, full.things);
   const park = createPark(structuredClone(base.state));
-  assert.ok(park.ask({ do: 'track', line: stroke(89, openTiles(park), KINDS[89 % KINDS.length]) }, 0).ok, 'the track is laid');
+  assert.ok(park.ask({ do: 'track', line: stroke(107, openTiles(park), KINDS[107 % KINDS.length]) }, 0).ok, 'the track is laid');
   return park;
 }
 

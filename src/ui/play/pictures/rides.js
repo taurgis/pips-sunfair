@@ -18,6 +18,10 @@ export default {
     + '<circle cx="24" cy="20" r="7" fill="#8a5a2b"/><circle cx="24" cy="20" r="3" fill="#ffd23e"/>'
     + '<circle cx="24" cy="5" r="4" fill="#ff8f7d"/><circle cx="39" cy="20" r="4" fill="#5fc4ee"/><circle cx="24" cy="35" r="4" fill="#c79bf0"/>'
     + '<circle cx="9" cy="20" r="4" fill="#8bd3a0"/>',
+  'swing-boat': '<path d="M8 45 24 7l16 38"/><circle cx="24" cy="7" r="4" fill="#ffd23e"/><path d="M24 9 6 27M24 9l18 18"/>'
+    + '<path d="M3 24c3 11 11 16 21 16s18-5 21-16c-6 5-13 7-21 7S9 29 3 24z" fill="#ff6a55"/>'
+    + '<path d="M9 33l5 2 5-2 5 2 5-2 5 2 5-2" stroke="#fff" stroke-width="2"/>'
+    + '<circle cx="15" cy="25" r="3.500" fill="#fff"/><circle cx="24" cy="26" r="3.500" fill="#ffd23e"/><circle cx="33" cy="25" r="3.500" fill="#8bd36b"/>',
   'swan-pond': '<path d="M3 35c6-4 12-4 21 0s15 4 21 0v9H3z" fill="#5fc4ee"/>'
     + '<path d="M9 27c3 12 25 13 32-1-7 1-12-3-19-1 0-6 6-9 4-15-2-6-11-6-12 1 4-1 6 1 4 5-3 4-9 5-9 11z" fill="#fff"/>'
     + '<path d="M14 11l-7 3 7 2z" fill="#ff9c3a"/><circle cx="18" cy="9" r="1.6" fill="#173f45"/>',

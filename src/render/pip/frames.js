@@ -11,7 +11,7 @@ export const STEPS = 12;
 /** Where he sits while a day says nothing of him: beside the avenue, just inside the gate. */
 export const SPOT = Object.freeze({ x: 30.75, y: 58.25 });
 /** From here down the map he is at the gate. */
-const GATE = 58;
+export const GATE = 58;
 /** Before this tick the park is not open yet: he waves to the child from the gate now and then. */
 const OPENS = 2;
 /** The pictures of each posture, for one way. Waving looks at the child, whatever the way. `half`, `low`: walking low. */

@@ -5,6 +5,7 @@
 import { readTrack } from '../../core/coaster/index.js';
 import { BELOW, RAIL_WIDE, SIZE, WALK } from '../../core/coaster/rules.js';
 import { BESIDE } from './flag.js';
+import { GATE } from './frames.js';
 
 /** So many ticks before and after are looked at, in steps of this. A tick is about 0.6 seconds. */
 const REACH = 1.8;
@@ -89,6 +90,13 @@ export function createUnder() {
   /** One moment `ahead` ticks from `t`. @param {Over} out */
   function moment(here, t, ahead, out) {
     const way = Math.round(here.turn * 4) & 3;
+    facing(way, here, t, ahead, out);
+    // At the gate he sits looking down the way in, whatever way the day says (frames.js): both are looked at.
+    if (way !== 1 && here.doing !== 'walk' && here.y >= GATE) facing(1, here, t, ahead, out);
+  }
+
+  /** The same for one way he may look. @param {Over} out */
+  function facing(way, here, t, ahead, out) {
     const [dx, dy] = AHEAD[way];
     const { x, y } = here;
     const body = lowest(grid, t, x + dx * BODY[0], y + dy * BODY[0], x + dx * BODY[1], y + dy * BODY[1], WIDTH);

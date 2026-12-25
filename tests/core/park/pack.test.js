@@ -48,7 +48,7 @@ test('a full island is under 6 KB', () => {
 
 test('what a later version made is skipped, and written back unchanged', () => {
   const data = JSON.parse(packPark(sketchPark().state));
-  const rides = data.K.push('swing-boat') - 1;
+  const rides = data.K.push('water-slide') - 1;
   const things = data.K.push('popcorn') - 1;
   data.R += `;${rides.toString(36)},1ab,iz,j9`;
   data.T += `;${things.toString(36)},1cd`;
@@ -58,7 +58,7 @@ test('what a later version made is skipped, and written back unchanged', () => {
   const state = readPark(JSON.stringify(data));
   assert.ok(state);
   assert.equal(state.kind, 'plain');
-  assert.ok(!state.rides.some((ride) => ride.kind === 'swing-boat'));
+  assert.ok(!state.rides.some((ride) => ride.kind === 'water-slide'));
   // Changing the park keeps it all, and nothing gets the number of what was skipped.
   const park = createPark(state);
   const answer = park.ask({ do: 'thing', kind: 'tree', x: 36, y: 50 }, 0);

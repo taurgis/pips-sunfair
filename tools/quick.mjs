@@ -41,6 +41,8 @@ export const LONG = [
     'src/shared/catalog/rides/sunflower', 'art/models/rides/sunflower', 'art/models/animals/']],
   ['tests/render/rides/sun-clock.test.js', [...RIDE, 'src/render/rides/sun-clock', 'src/shared/catalog/rides/sun-clock', 'src/app/noises.js',
     'src/audio/noises/', 'art/models/rides/sun-clock', 'art/models/rides/hours/', 'art/models/animals/', 'tools/ride-sheet/']],
+  ['tests/render/rides/swing-boat.test.js', [...RIDE, 'src/render/rides/swing-boat', 'src/render/crowd/looks', 'src/render/along/',
+    'src/shared/catalog/rides/swing-boat', 'art/models/rides/swing-boat', 'art/models/rides/faces', 'art/models/animals/']],
   ['tests/render/giants/elephant.test.js', [...RIDE, 'src/render/rides/elephant', 'src/shared/elephant/',
     'src/shared/catalog/rides/elephant', 'art/models/giants/elephant']],
   ['tests/render/trains/train.test.js', [...BAKE, 'src/core/train/', 'src/render/trains/', 'art/models/train/', 'tools/ride-sheet/']],

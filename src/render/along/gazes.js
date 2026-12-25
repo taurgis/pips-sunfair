@@ -4,6 +4,7 @@
  */
 import { turnDir } from '../../shared/catalog/index.js';
 import { flowerAt, EVENING, SHOW } from '../rides/moonflower-time.js';
+import { swing } from '../rides/swing-boat.js';
 import { OUT, outFrom, poseAt } from '../rides/sun-clock-hours.js';
 import { BALCONY, HOUSE, fromHouse } from '../rides/sun-clock-shape.js';
 
@@ -112,6 +113,17 @@ function sunClock(seen, look) {
   toward(seen, look, inPark(seen, x, y, BALCONY + 0.85), share, Math.PI, 0.26, front);
 }
 
+/*
+ * The swing boat: the eyes tip with the boat, so that the ground falls away and the sky comes, and then the other
+ * way round. Who looks to the bow goes up as the keel goes to the bow.
+ */
+/** @type {Gaze} */
+function swingBoat(seen, look) {
+  const toBow = Math.cos(seen.heading - (0.25 + seen.face / 4) * Math.PI * 2);
+  look.yaw = seen.heading;
+  look.pitch = -0.1 + Math.sign(toBow) * swing(seen.k, seen.calm) * Math.PI * 2 * 0.7;
+}
+
 /** Any other ride that carries its riders: where its seat looks, a little down. @type {Gaze} */
 function any(seen, look) {
   look.yaw = seen.heading;
@@ -119,4 +131,4 @@ function any(seen, look) {
 }
 
 /** How one looks about on a seat, by the ride. */
-export const GAZES = Object.freeze({ moonflower, 'sun-clock': sunClock, any });
+export const GAZES = Object.freeze({ moonflower, 'sun-clock': sunClock, 'swing-boat': swingBoat, any });

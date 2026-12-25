@@ -6,6 +6,7 @@ import { MOST_RIDES } from './build.js';
 import { liftGrown } from './edit.js';
 import { balance } from './friends.js';
 import { giveGift } from './gifts.js';
+import { giveNewcomer } from './newcomers.js';
 import { carryPaths } from './paths.js';
 import { liveRides, nextId } from './stays.js';
 
@@ -91,6 +92,7 @@ export function morning(state, world, kind, crowd) {
   if (state.island !== 'home') return;
   // With forty rides, on the island and on the cart together, the cart brings no more.
   state.cart = Math.max(state.cart, Math.min(state.cart + 2, MOST_RIDES - liveRides(state).length));
+  const had = state.known.length;
   if (state.day >= COASTER_DAY && !state.known.includes('coaster')) state.known.push('coaster');
   giveGift(state, state.open);
   // The app opens an area in the evening; should it not have, it opens now.
@@ -99,5 +101,6 @@ export function morning(state, world, kind, crowd) {
     openArea(state, world, area, 0, nextId(state));
     boatsAnew(state, world, 0);
   }
+  giveNewcomer(state, state.known.length > had || Boolean(area));
   balance(state, 0);
 }
