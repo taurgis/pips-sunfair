@@ -47,15 +47,25 @@ const pictureWidth = (page) => page.waitForFunction(() => {
   return image instanceof window.HTMLImageElement && image.complete && image.naturalWidth;
 }).then((handle) => handle.jsonValue());
 
-for (const { name, port, launch, missing } of browsers) {
-  test(`a photo keeps its picture when the page is opened again, in ${name}`, { timeout: 90_000, skip: missing }, async () => {
-    const server = await preview({ preview: { port, strictPort: false } });
+for (const { name, port, launch, missing } of browsers) for (const diag of name === 'WebKit' ? ['', 'nostepback', 'noride', 'nosw'] : ['']) {
+  test(`a photo keeps its picture when the page is opened again, in ${name} ${diag}`, { timeout: 90_000, skip: missing }, async () => {
+    const server = await preview({ preview: { port: port + ['', 'nostepback', 'noride', 'nosw'].indexOf(diag) * 100, strictPort: false } });
     const browser = await launch();
     try {
-      const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+      const extra = diag === 'nosw' ? { serviceWorkers: 'block' } : {};
+      const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, ...extra });
+      await context.addInitScript((d) => { window['__diag'] = d; }, diag);
       const problems = [];
       const open = async () => {
         const page = await context.newPage();
+        const t0 = Date.now();
+        const log = [];
+        const waiting = new Set();
+        page.on('request', (r) => waiting.add(r.url()));
+        page.on('requestfinished', (r) => waiting.delete(r.url()));
+        page.on('requestfailed', (r) => { waiting.delete(r.url()); log.push(`${Date.now() - t0} failed ${r.url()} ${r.failure()?.errorText}`); });
+        page.on('console', (m) => log.push(`${Date.now() - t0} ${m.type()} ${m.text()}`));
+        page.on('pageerror', (e) => log.push(`${Date.now() - t0} pageerror ${e.message} ${e.stack}`));
         page.on('pageerror', (error) => problems.push(error.message));
         page.on('console', (message) => {
           if (message.type() === 'error') problems.push(message.text());
@@ -64,7 +74,17 @@ for (const { name, port, launch, missing } of browsers) {
         await page.waitForSelector('#loading.is-done', { state: 'attached' });
         await page.tap('[data-key="play"]');
         // The start screen stays in front until the park is there: a key pressed before that reaches nothing.
-        await page.waitForSelector('[data-key="play"]', { state: 'hidden' });
+        try {
+          await page.waitForSelector('[data-key="play"]', { state: 'hidden' });
+        } finally {
+          const alive = await page.evaluate(() => new Promise((r) => {
+            let n = 0;
+            const f = () => { n++; requestAnimationFrame(f); };
+            requestAnimationFrame(f);
+            setTimeout(() => r({ frames: n, sw: Boolean(navigator.serviceWorker?.controller), diag: window['__diag'] }), 2000);
+          })).catch((e) => String(e));
+          console.log(`DIAG ${diag} ${JSON.stringify(alive)}\nDIAG ${log.join('\nDIAG ')}\nDIAG waiting ${[...waiting].join(' ')}`);
+        }
         return page;
       };
 

@@ -24,6 +24,7 @@ const later = (run, ms) => {
  * @param {any} [doc] the fingers are heard here, on their way to the park
  */
 export function createStepBack(root, doc = globalThis.document) {
+  if (globalThis['__diag'] === 'nostepback') return { dispose() {} };
   /** Where each finger on the park landed. @type {Map<number, [number, number]>} */
   const down = new Map();
   let back = null;

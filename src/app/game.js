@@ -274,10 +274,13 @@ export function createGame({
     desk.building.close();
     dressing.close();
     const mine = ++loads;
-    const placed = pause().then(() => (mine === loads && isOpen ? view.setPark(park) : undefined));
+    console.warn('diag load');
+    const placed = pause().then(() => { console.warn('diag paused'); return mine === loads && isOpen ? view.setPark(park) : undefined; });
+    placed.then(() => console.warn('diag placed'), (e) => console.warn('diag place failed', String(e)));
     placed.then(async () => {
       if (mine !== loads || !isOpen) return;
       await desk.replan();
+      console.warn('diag replanned', Boolean(desk.plan));
       // A day that was left at its end shows its card again.
       if (isOpen && desk.t >= DAY_TICKS) evening.reach();
     }, report);

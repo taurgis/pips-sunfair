@@ -246,11 +246,14 @@ export function createParkView(painter, { sound } = {}) {
       rides.rest();
       lightTick = -1;
       dust.reset(park);
+      console.warn('diag land');
       await land.setPark(park);
+      console.warn('diag land done');
       standing();
       trains.setPark(park);
       track.setPark(park);
       await pictures();
+      console.warn('diag pictures done');
     },
     changed() {
       dust.changed(/** @type {Park} */ (seen.park), seconds);

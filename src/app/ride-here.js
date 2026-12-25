@@ -44,6 +44,7 @@ export function createRideHere(desk, { quiet, ridden }) {
   return {
     /** On every frame. */
     draw() {
+      if (globalThis['__diag'] === 'noride') return;
       if (!desk.ui.root?.append) return;
       if (!node) make();
       at = choose();

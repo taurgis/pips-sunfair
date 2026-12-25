@@ -49,8 +49,18 @@ async function loaded(page) {
 }
 
 async function play(page) {
+  const t0 = Date.now();
+  const log = [];
+  const heard = (m) => log.push(`${Date.now() - t0} ${m.text()}`);
+  page.on('console', heard);
   await page.tap('[data-key="play"]');
-  await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 60_000 });
+  try {
+    await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 60_000 });
+  } finally {
+    page.off('console', heard);
+    const state = await page.evaluate(() => JSON.stringify({ peek: window['__peek'](), sw: Boolean(navigator.serviceWorker.controller) })).catch(String);
+    console.log(`DIAG ${state}\nDIAG ${log.join('\nDIAG ')}`);
+  }
 }
 
 /** The sun by hand, to a share of the way along the arc; past the end for the evening. */
