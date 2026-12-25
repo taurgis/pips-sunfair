@@ -105,12 +105,12 @@ test('the strip and the buttons hold what belongs to the day, and the free islan
   assert.equal(kinds(6).length, items.length);
   assert.equal(kinds(1, 'free').length, items.length);
 
-  const all = ['help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'along', 'feast'];
+  const all = ['help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'along', 'feast'];
   const now = (day, more = {}) => buttonsOn(all, { day, island: 'home', t: 0, stall: false, ...more });
   assert.deepEqual(now(1), ['help']);
-  assert.deepEqual(now(1, { stall: true }), ['help', 'photo', 'tab-green']);
-  assert.deepEqual(now(1, { t: 700 }), ['help', 'photo', 'tab-green']);
-  assert.deepEqual(now(2), ['help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'along']);
+  assert.deepEqual(now(1, { stall: true }), ['help', 'photo', 'round', 'tab-green']);
+  assert.deepEqual(now(1, { t: 700 }), ['help', 'photo', 'round', 'tab-green']);
+  assert.deepEqual(now(2), ['help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'along']);
   assert.ok(now(7).includes('feast'));
   assert.ok(now(1, { island: 'free' }).includes('feast'));
 });

@@ -9,12 +9,14 @@
 export const NEEDS_FROM = Object.freeze({ hungry: 1, thirsty: 3, paper: 4, hot: 5, wet: 5, toilet: 6, waiting: 7 });
 /** The day on which a thing comes into the strip. What is not named is there from the first day. */
 const THINGS_FROM = Object.freeze({ chips: 2, drinks: 3, bin: 4, parasol: 5, shelter: 5, toilet: 6, train: 8 });
-/** The day on which a button comes. Green and the camera also wait, on the first day, for the first stall or the afternoon. */
+/** The day on which a button comes. Green, the camera and turning the view also wait, on the first day, for the first stall or the afternoon. */
 const BUTTONS_FROM = Object.freeze({ 'tab-path': 2, 'tab-track': 2, along: 2, feast: 7 });
 /** On this evening the letters for tomorrow come first. */
 export const LETTERS_FROM = 5;
 /** On the first day, after this hour, green and the camera are there also without a stall: 14:00. */
 export const AFTERNOON = 600;
+/** What waits for that on the first day. */
+const LATER = new Set(['tab-green', 'photo', 'round']);
 
 /** The free island knows everything from the start. */
 const dayOf = (day, island = 'home') => (island === 'free' ? Infinity : day);
@@ -36,5 +38,5 @@ export const newThingsOn = (day) => Object.keys(THINGS_FROM).filter((kind) => TH
 export function buttonsOn(shown, { day, island, t, stall }) {
   const at = dayOf(day, island);
   const early = at === 1 && !stall && t < AFTERNOON;
-  return shown.filter((name) => (BUTTONS_FROM[name] ?? 1) <= at && !(early && (name === 'tab-green' || name === 'photo')));
+  return shown.filter((name) => (BUTTONS_FROM[name] ?? 1) <= at && !(early && LATER.has(name)));
 }

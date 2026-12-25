@@ -134,7 +134,7 @@ export function createGame({
   };
   desk.buttons = () => desk.ui.buttons([
     // What of this is there on which day, the coach knows.
-    'help', 'photo', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
+    'help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
     ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
   desk.replan = (later) => {

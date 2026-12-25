@@ -12,7 +12,7 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 - **Two fingers that turn round each other turn the park,** about the spot between them. That spot stays where it is. While the fingers move, the park follows at the true angle. When they let go it goes on to a quarter, in about 0.8 s: the next one from 0.28 of the way, else back.
 - **Zooming never turns.** Turning begins after 0.2 rad (11 degrees) of twist, and after 0.5 rad once the fingers have clearly pinched. A trembling hand of 0.12 rad does nothing.
-- **A button** at the side: a small green island with a red mark where the gate is, and an arrow over it. The island turns along, so it is also the compass. One tap is one quarter, four taps is home. A tap is enough for everything; the two fingers are the quick way.
+- **A button** at the side: a small green island with a red mark where the gate is, and an arrow over it. The island turns along, so it is also the compass. One tap is one quarter, four taps is home. A tap is enough for everything; the two fingers are the quick way. On the first morning it is not there yet: it comes with the camera, with the first stall or in the afternoon. Two fingers work from the start.
 - **Keyboard:** `E` and `Q`. `R` stays for turning a thing.
 - **A park always opens from the side with the gate in front.** The side is not kept in the save.
 - **Calm motion:** no turning picture. The view changes side with a short fade.
@@ -76,7 +76,7 @@ Three things a shape cannot do by itself, so that a turned side looks like the b
 - **The floor** is what the model calls floor, as in the bake, not what happens to lie low.
 - **Lamps.** A lamp gives its soft light only where the shape does not hide it from that side. A stall's string of lamps is a picture of its own (`lit`), as at the front; what moves on a stall is left out.
 
-The small frames over a stall (its gate and shutters, the toilet's doors and signs) and the Moonflower's fence have shapes of their own, of one size, and are printed like the rest. A test keeps every picture of the front there on the other three sides. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles.
+The small frames over a stall (its gate and shutters, the toilet's doors and signs) and the Moonflower's fence have shapes of their own, of one size, and are printed like the rest. A test keeps every picture of the front there on the other three sides. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles. The railing of the coaster's station is thinner than such a shape holds: from another side it is drawn as runs of fence at the height of the platform.
 
 ## 6. For who takes the prototype over
 

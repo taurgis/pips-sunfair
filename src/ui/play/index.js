@@ -3,7 +3,7 @@
  * the small buttons; at the bottom the tabs with their strip, Pip, undo and the cards. It shows what it is
  * given and tells what a finger wants; app/game.js decides.
  *
- * `buttons(shown)` knows 'help', 'undo', 'photo', 'album' and 'along', and for the tabs that come later
+ * `buttons(shown)` knows 'help', 'undo', 'photo', 'album', 'along' and 'round', and for the tabs that come later
  * 'tab-green', 'tab-path', 'tab-track' and 'feast'. Home, settings, the sun, rides and stalls are always there.
  */
 import './play.css';
@@ -113,7 +113,7 @@ export function createPlayUi(parent, callbacks) {
 
   /** @param {string[]} shown */
   function buttons(shown) {
-    for (const [node, key] of /** @type {const} */ ([[help, 'help'], [undo, 'undo'], [photo, 'photo'], [album, 'album'], [along, 'along']])) {
+    for (const [node, key] of /** @type {const} */ ([[help, 'help'], [undo, 'undo'], [photo, 'photo'], [album, 'album'], [along, 'along'], [round, 'round']])) {
       node.hidden = !shown.includes(key);
     }
     guest.along(shown.includes('along'));
