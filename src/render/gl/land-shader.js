@@ -19,7 +19,7 @@ const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, i
 
 const LAND = `${TABLE} ${SEEN} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush;
 uniform sampler2D uMap, uShade, uLand;
-uniform float uNight, uCalm; uniform vec4 uMirrors[${MIRRORS}]; out vec4 o;
+uniform float uNight, uCalm, uUnlit; uniform vec4 uMirrors[${MIRRORS}]; out vec4 o;
 ${slots}
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -92,7 +92,7 @@ void main(){
   float p = mix(mix(m0.g, m1.g, pf.x), mix(m2.g, m3.g, pf.x), pf.y);
   float wet = mix(mix(wetOf(m0), wetOf(m1), pf.x), mix(wetOf(m2), wetOf(m3), pf.x), pf.y);
   if (w.x < 0.0 || w.y < 0.0 || w.x > ${N}.0 || w.y > ${N}.0) { p = 0.0; wet = 0.0; }
-  bool poured = wet > 0.5, snowy = g == ${G.snow} || (${lies('drifts')}); float warm = 0.0;
+  bool poured = wet > 0.5, snowy = g == ${G.snow} || (${lies('drifts')}); float warm = 0.0, calmer = 0.0;
   ${WATER}
   else if (yardAt(w)) { // a yard is paved in squares, with a kerb, so that it is not a path even in grey
     vec2 f = fract(w), q4 = fract(w * 3.0); vec2 sq = floor(w * 3.0);
@@ -163,6 +163,6 @@ void main(){
   }
   if (uBrush.w > 0.5 && !out_) { // the tiles that are lit up: where something would come
     vec2 b = abs(w - uBrush.xy) - uBrush.zw * 0.5; float m = max(b.x, b.y); if (m < 0.0) c = mix(c, vec3(1.0, 1.0, 0.85), m > -0.09 ? 0.85 : 0.38); }
-  o = vec4(mix(lit(c, 1, sh), vec3(1.0, 0.8, 0.42), warm), 0.0); }`;
+  o = vec4(mix(lit(c, 1, sh), vec3(1.0, 0.84, 0.4), warm), calmer); }`;
 
 export const LAND_PROGRAMS = { land: [FULL, LAND] };

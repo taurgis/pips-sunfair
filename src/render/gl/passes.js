@@ -245,6 +245,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       for (let i = 0; i < (mirrors?.length ?? 0) / 3 && i < MIRRORS; i++) mirrorData.set(mirrors.subarray(i * 3, i * 3 + 3), i * 4);
       gl.uniform4fv(u.uMirrors, mirrorData);
       gl.uniform1f(u.uCalm, extra?.calm ? 1 : 0);
+      gl.uniform1f(u.uUnlit, 1); // on water no round glow: a lamp shows in it as a streak
       full();
       u = use('floor');
       bindTo(u.uRect, UNIT.rect, sheets.tables.rect);

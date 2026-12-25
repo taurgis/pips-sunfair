@@ -6,7 +6,8 @@ Status: done, but for the one run on the old iPad. A child cannot draw water yet
 
 - `render/gl/water.js`: the water, as a part of the land's one drawing. It lies 0.15 tile under the grass, with a bank of earth on the far
   sides, a rim of flat stones (white under snow), strokes along the screen, rings of rain (calm: still), the sky of the evening in pink and
-  violet strokes and a broken warm streak under each lamp on the bank. No mirror image, no pictures.
+  violet strokes, and a warm streak under each lamp that has water within two tiles below it on the screen. The round glow of the lamps
+  stays off the water. In snow the water is paler and cooler. No mirror image, no pictures.
 - `render/land/bridges.js`: flat decks of planks with posts, and arches with ramps and a railing over the way of the boats. Which is which
   comes from `core/park/bridges.js`. `land.lift(x, y)` raises visitors, stall friends on their way, Pip and his flag, and litter.
 - `render/land/`: water in the map, no stones under a ramp, water that runs in a tile every 40 ms (at most a second; calm: at once), and
@@ -15,8 +16,8 @@ Status: done, but for the one run on the old iPad. A child cannot draw water yet
 
 ## The "Done when" lines
 
-1. **Dusk:** measured on a screenshot: the water has 88% of the light of the paths beside it. A lamp on the bank shows as short warm
-   strokes in the water.
+1. **Dusk:** measured on a screenshot: the water has 83% of the light of the paths beside it. A lamp behind the water shows as a warm
+   streak that starts at the bank and dies out.
 2. **Looked at:** four sides by day, dusk, evening and Christmas snow; rain; Halloween and Chinese New Year; grey; 375x667 and 1024x768.
    Not every side for every one of these.
 3. **A park without water:** the same park drawn before and after, with the clock held still, at noon, dusk and evening: not one pixel
