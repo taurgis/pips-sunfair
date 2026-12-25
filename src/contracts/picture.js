@@ -208,6 +208,7 @@
  * rider may give an eighth number, 1 to hold their arms up. `leaves`, the last argument of `rider`: the tick at which
  * the day lets this visitor get off, for a way out that ends just then.
  * `lap`: for a ride whose train does a round of honour when it was just laid, the seconds of that round.
+ * `ridden`: the same ride as it goes while somebody rides along, where that is not the same.
  * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
  * with the legs ahead. `tune`: for a show with a tune of its own, how many seconds into it `t` is; below 0 outside it.
  * @typedef {{
@@ -220,7 +221,7 @@
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean, leaves?: Tick): number[],
  *   of?(ride: import('../contracts.js').Ride): RideShow, middle?(k: number, into: number[]): number[],
  *   on?(seat: number): number, lap?: number,
- *   sits?: SitName,
+ *   sits?: SitName, ridden?: RideShow,
  * }} RideShow
  */
 
@@ -244,6 +245,7 @@
  * `lap`: this train or coaster was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * `pipGo`: Pip walks and hops into a car, along these pieces of a way (render/pip/boarding.js) and stays there until told null,
  * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
+ * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
  *   draw(t: number, camera: Camera, seconds: number, calm: boolean): void,
@@ -252,7 +254,7 @@
  *     { line?: [number, number][], busy?: boolean, coaster: import('../contracts.js').Track | import('../contracts.js').Track[] }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
- *   lap?(id: number): number,
+ *   lap?(id: number): number, rideAlong?(id: number): void,
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
  *   pipOnWay?(): boolean,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,

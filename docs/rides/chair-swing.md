@@ -64,8 +64,10 @@ Lamps round the edge and under the ceiling, and one below each chair: a wheel of
 A top that tilts, double chairs, a second ring of hooks.
 
 ## Riding along
-The eyes hang just above the seat, lean out with the chair and go round with it. While it flies high they look outward
-over the park. Not offered to the child yet.
+The eyes hang just above the seat, lean out with the chair and go round with it, with the bar and its armrests before
+them. While it flies high they look outward over the park. A head should not be turned fast, so while somebody rides
+along the swing turns 2.5 times in a round instead of 3.5: 36 degrees a second at full speed (29 in calm motion), and the
+chairs fly out less far. Everybody ends where they would.
 
 ## Done when
 A row of pictures from start to full speed: angle and speed belong together, nobody through crown, tower or a neighbour.

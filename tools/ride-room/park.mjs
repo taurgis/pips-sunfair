@@ -110,6 +110,7 @@ export async function createScenery(park, plan, dressed = false) {
       gather.take();
       return { still: gather.still.list.slice(0, gather.still.count), moving: gather.moving.list.slice(0, gather.moving.count) };
     },
+    rideAlong: (id) => view.rideAlong?.(id),
     dispose: () => view.dispose(),
   };
 }

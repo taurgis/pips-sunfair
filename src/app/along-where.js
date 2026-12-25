@@ -8,7 +8,7 @@ import { N } from '../shared/iso.js';
 import { LATER_RIDE_SETS } from '../shared/later-sets.js';
 
 /** The rides with seats that one can sit in. */
-const SEATED = new Set(['moonflower', 'sun-clock', 'swing-boat']);
+const SEATED = new Set(['chair-swing', 'moonflower', 'sun-clock', 'swing-boat']);
 
 /**
  * @typedef {{ kind: 'coaster'|'seat'|'train', id: number, x: number, y: number }} Aboard `x`, `y`: where it stands, or

@@ -46,6 +46,8 @@ export function createRideDrawing(painter, models) {
   let standing = [];
   /** The id of the ride that is looked into: its roof and walls are half there, so that who is inside is seen. */
   let glass = -1;
+  /** The ride that somebody rides along on. */
+  let ridden = -1;
   /** Where a rider is, for the crowd: see `rider`. */
   const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
@@ -80,7 +82,8 @@ export function createRideDrawing(painter, models) {
 
   /** The show of this ride: most kinds have one for all, a coaster has one for each track. */
   const showFor = (ride) => {
-    const look = showOf(ride.kind);
+    const made = showOf(ride.kind);
+    const look = (ride.id === ridden && made?.ridden) || made;
     return look?.of ? look.of(ride) : look;
   };
 
@@ -212,6 +215,8 @@ export function createRideDrawing(painter, models) {
       if (held.count) painter.live?.(held.x, held.y, how, 0, held.list, held.count);
       return true;
     },
+    /** Somebody rides along on ride `id`, which then goes as `RideShow.ridden` says. @param {number} id */
+    rideAlong(id) { ridden = id; },
     /** Ride `id` is drawn half there until told -1. @param {number} id */
     seeThrough(id) { glass = id; },
 

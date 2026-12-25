@@ -26,6 +26,11 @@ const DOWN = [24.5, 31.9];
 /** Whole tenths of turns, an even number, so that every chair ends where a chair of its colour hung. */
 export const TURNS = 3.5;
 export const CALM_TURNS = 2;
+/**
+ * While somebody rides along the eyes go round with the chair, and a head should not be turned faster than 40 degrees a
+ * second: then it turns one time less in the round, 36 degrees a second, and everybody ends where they would.
+ */
+export const RIDDEN_TURNS = TURNS - 1;
 /** The area under the speed, in seconds of full speed. */
 const WHOLE = UP / 2 + (DOWN[0] - UP) + (DOWN[1] - DOWN[0]) / 2;
 
@@ -47,9 +52,9 @@ function gone(sec) {
   const u = clamp01((sec - DOWN[0]) / (DOWN[1] - DOWN[0]));
   return UP / 2 + (DOWN[0] - UP) + (DOWN[1] - DOWN[0]) * (u - run(u));
 }
-const turnsOf = (calm) => (calm ? CALM_TURNS : TURNS);
+const turnsOf = (calm, turns) => (calm ? CALM_TURNS : turns);
 /** How far round the crown is at `k`, in turns. */
-export const turned = (k, calm) => (k <= 0 ? 0 : (turnsOf(calm) * gone(Math.min(1, k) * SECONDS)) / WHOLE);
+export const turned = (k, calm, turns = TURNS) => (k <= 0 ? 0 : (turnsOf(calm, turns) * gone(Math.min(1, k) * SECONDS)) / WHOLE);
 /** How high the crown is above its place at rest. */
 export function raise(k) {
   const sec = k <= 0 ? 0 : Math.min(1, k) * SECONDS;
@@ -57,7 +62,7 @@ export function raise(k) {
 }
 
 /** Turns a second at full speed. */
-const fullAt = (calm) => turnsOf(calm) / WHOLE;
+const fullAt = (calm, turns) => turnsOf(calm, turns) / WHOLE;
 /**
  * The angle of a chain out from the upright, radians, as a much bigger swing would hang at this speed:
  * tan = c·ω²·r, where r is how far out the chair then is. 35 degrees at 8.5 turns a minute.
@@ -76,9 +81,9 @@ export function hangAt(turnsASecond) {
 /** The chairs swing out a little after the crown is that fast. */
 const LATE = 0.4;
 /** How far the chairs hang out at `k`, in turns. */
-export function outAt(k, calm) {
+export function outAt(k, calm, turns = TURNS) {
   if (k <= 0) return 0;
-  return hangAt(fullAt(calm) * speedAt(Math.min(1, k) * SECONDS - LATE)) / TAU;
+  return hangAt(fullAt(calm, turns) * speedAt(Math.min(1, k) * SECONDS - LATE)) / TAU;
 }
 /** How far the chairs trail behind their hooks at `k`, in turns: 7 degrees at full speed, more while speeding up. */
 export function trailAt(k, calm) {
@@ -91,7 +96,7 @@ export function trailAt(k, calm) {
 /* ------------------------------------------------------------------ the chairs and their riders */
 
 /** Where chair `i` hangs round the ride at `k`, in turns as `onRing` takes them. */
-export const chairAt = (i, k, calm) => turn01(FIRST + i / CHAIRS + turned(k, calm));
+export const chairAt = (i, k, calm, turns = TURNS) => turn01(FIRST + i / CHAIRS + turned(k, calm, turns));
 
 /**
  * A point of a chair, [across, down from the hook, ahead], as it hangs out by `out` and trails by `trail` (turns), at
@@ -119,9 +124,9 @@ export const CHAIR_OF = Object.freeze([0, 4, 3, 1, 5, 2, 6, 7]);
 
 const point = [0, 0, 0];
 const at = [0, 0, 0, 0, 0, 0];
-function seat(n, k, _round, calm) {
-  const a = chairAt(CHAIR_OF[n], k, calm);
-  const out = outAt(k, calm);
+const seatAt = (turns) => (n, k, _round, calm) => {
+  const a = chairAt(CHAIR_OF[n], k, calm, turns);
+  const out = outAt(k, calm, turns);
   const trail = trailAt(k, calm);
   chairPoint(point, a, HOOKS.height + raise(k), 0, -HOOKS.chain, 0, out, trail);
   at[0] = point[0];
@@ -131,7 +136,7 @@ function seat(n, k, _round, calm) {
   at[4] = trail;
   at[5] = -out;
   return at;
-}
+};
 
 /* ------------------------------------------------------------------ the way on and off */
 
@@ -209,13 +214,13 @@ function path(side, to) {
 
 const list = partList(2 + CHAIRS);
 
-function parts(k, _round, calm) {
+const partsAt = (turns) => (k, _round, calm) => {
   const high = HOOKS.height + raise(k);
-  const out = outAt(k, calm);
+  const out = outAt(k, calm, turns);
   const trail = trailAt(k, calm);
-  livePart(list[0], 'chair-swing-crown', 0, 0, high, turn01(turned(k, calm)));
+  livePart(list[0], 'chair-swing-crown', 0, 0, high, turn01(turned(k, calm, turns)));
   for (let i = 0; i < CHAIRS; i++) {
-    const a = chairAt(i, k, calm);
+    const a = chairAt(i, k, calm, turns);
     const model = i % 2 ? 'chair-swing-chair' : 'chair-swing-chair-blue';
     // The bar is down while it goes.
     const shape = k > 0 && k < 1 ? 'e' : 'open';
@@ -223,14 +228,15 @@ function parts(k, _round, calm) {
   }
   friendPart(list[1 + CHAIRS], lotOf(spec), k, calm);
   return list;
-}
+};
 
-
-export default rideShow({
+const showAt = (turns) => rideShow({
   kind: 'chair-swing',
   speed: (k) => speedOf(k, UP / SECONDS, (SECONDS - DOWN[0]) / SECONDS),
-  parts,
-  seat,
+  parts: partsAt(turns),
+  seat: seatAt(turns),
   on: (n) => 1 + CHAIR_OF[n],
   way: { spec, path },
 });
+
+export default { ...showAt(TURNS), ridden: showAt(RIDDEN_TURNS) };

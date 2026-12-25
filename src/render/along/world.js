@@ -128,6 +128,8 @@ export function createWorld(painter) {
       if (!gone) await Promise.all([stock, bring(named())]);
       if (!gone) feast.build(shapes);
     },
+    /** Somebody rides along on this ride, as the next records show it. @param {number} id */
+    rideAlong: (id) => view.rideAlong?.(id),
     /** The train of this ride does a round of its own, which the next records show. @param {number} id */
     lap: (id) => view.lap?.(id) ?? 0,
     /** What appears later, such as a giant who gets up. */

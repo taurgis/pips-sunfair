@@ -24,7 +24,7 @@ export const EYES = Object.freeze({
    * goes round faster than a head should turn by itself, so the look goes with the chair and only what the head does
    * on top of that is made soft.
    */
-  'chair-swing': Object.freeze({ up: 0.44, back: 0.06, aside: 0, leans: true, turns: true }),
+  'chair-swing': Object.freeze({ up: 0.52, back: 0.2, aside: 0, leans: true, turns: true }),
   /** Of any other ride that carries its riders, until it has its own. */
   any: Object.freeze({ up: 0.44, back: 0.1, aside: 0 }),
 });

@@ -132,8 +132,8 @@ function swingBoat(seen, look) {
 function chairSwing(seen, look) {
   const out = soft(0.22, 0.4, seen.k) * (1 - soft(0.62, 0.8, seen.k)) * (seen.calm ? 0.5 : 1);
   // Away from the middle of the ride is -x of the chair (art/models/rides/chair-swing-chair.js).
-  look.yaw = seen.heading - 0.75 * out;
-  look.pitch = -0.1 - 0.14 * out;
+  look.yaw = seen.heading - 0.2 * out;
+  look.pitch = -0.24 - 0.14 * out;
 }
 
 /** Any other ride that carries its riders: where its seat looks, a little down. @type {Gaze} */

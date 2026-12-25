@@ -333,6 +333,7 @@ export function createParkView(painter, { sound } = {}) {
       secrets.poke(sx, sy);
       return hit(sx, sy);
     },
+    rideAlong: (id) => rides.rideAlong(id),
     lap(id) {
       const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
       if (ride) return rides.lap(ride, calmNow ? 0 : LAYING);

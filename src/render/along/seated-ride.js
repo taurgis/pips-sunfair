@@ -20,8 +20,11 @@ const OWN = 0.17;
 /** @returns {import('./index.js').Vehicle|null} */
 export function seatedRide({ park, plan, world }, id) {
   const ride = park.state.rides.find((one) => one.id === id);
-  const show = ride && SHOWS[ride.kind];
+  const base = ride && SHOWS[ride.kind];
+  // Some go gentler while somebody rides along.
+  const show = base?.ridden ?? base;
   if (!show?.carry || !RIDES[ride.kind]) return null;
+  if (base.ridden) world.rideAlong(ride.id);
   const spec = specOf(ride);
   /** @type {[number, number]} */
   const middle = [ride.x + spec.cx, ride.y + spec.cy];

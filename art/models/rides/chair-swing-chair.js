@@ -11,7 +11,7 @@ import { barOf, facesOf, gemOf } from './faces.js';
 const BULB = glowing('#ffe06b');
 const CHAIN = '#cddae6';
 /** The seat under the hook, the meeting of the chains above it, and the bar in front. */
-export const CHAIR = Object.freeze({ seat: -HOOKS.chain, join: -0.62, bar: -HOOKS.chain + 0.15 });
+export const CHAIR = Object.freeze({ seat: -HOOKS.chain, join: -0.62, bar: -HOOKS.chain + 0.2 });
 
 /** A flat board with both its sides: `quad` in order round it, `out` the way of the first side. */
 const board = (quad, out, colour, inside = colour) => [
@@ -25,15 +25,22 @@ function bucket(colour) {
   const x = half - 0.015;
   const high = top + 0.25;
   const back = [[-x, under, -rear], [x, under, -rear], [x, high, -rear - 0.025], [-x, high, -rear - 0.025]];
-  // A side that rises forward and carries the bar.
-  const arm = (s) => [[s * x, top, -rear], [s * x, top, deep * 0.7], [s * x, CHAIR.bar, SEAT.back], [s * x, top + 0.11, -rear - 0.012]];
+  // Low sides, and over each an armrest on a short post, which carries the bar: open, so that one sees past it.
+  const low = top + 0.06;
+  // Flat strips, seen from both sides: eight of these move at once.
+  const arm = (s) => {
+    const [out, inner, front] = [s * (x + 0.022), s * (x - 0.022), SEAT.back];
+    const rest = [[inner, CHAIR.bar, -rear - 0.015], [out, CHAIR.bar, -rear - 0.015], [out, CHAIR.bar, front], [inner, CHAIR.bar, front]];
+    const post = [[s * x, top, deep - 0.05], [s * x, top, deep], [s * x, CHAIR.bar, front], [s * x, CHAIR.bar, front - 0.05]];
+    return [...board(rest, [0, 1, 0], role('post')), ...board(post, [s, 0, 0], role('post'))];
+  };
   return [
     ...board([[-x, top, -rear], [x, top, -rear], [x, top, deep], [-x, top, deep]], [0, 1, 0], colour),
     facesOf([[[[-x, under, deep], [x, under, deep], [x, top, deep], [-x, top, deep]], [0, 0, 1]]], role('post')),
-    facesOf([[[[-x, under, -rear], [-x, under, deep], [-x, top, deep], [-x, top, -rear]], [-1, 0, 0]],
-      [[[x, under, -rear], [x, under, deep], [x, top, deep], [x, top, -rear]], [1, 0, 0]]], colour),
+    facesOf([[[[-x, under, -rear], [-x, under, deep], [-x, low, deep], [-x, low, -rear]], [-1, 0, 0]],
+      [[[x, under, -rear], [x, under, deep], [x, low, deep], [x, low, -rear]], [1, 0, 0]]], colour),
     ...board(back, [0, 0, -1], colour),
-    ...board(arm(-1), [-1, 0, 0], colour), ...board(arm(1), [1, 0, 0], colour),
+    ...arm(-1), ...arm(1),
     barOf([-x, high, -rear - 0.025], [x, high, -rear - 0.025], 0.022, 4, role('post')),
   ];
 }

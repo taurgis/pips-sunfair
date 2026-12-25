@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import swing, {
-  CHAIR_OF, CHAIRS, chairAt, chairPoint, FIRST, hangAt, HOOKS, outAt, raise, RING, SECONDS, speedAt, trailAt, TURNS, turned,
+  CHAIR_OF, CHAIRS, chairAt, chairPoint, FIRST, hangAt, HOOKS, outAt, raise, RIDDEN_TURNS, RING, SECONDS, speedAt, trailAt, TURNS, turned,
 } from '../../../src/render/rides/chair-swing.js';
 import { planDay } from '../../../src/core/day/index.js';
 import { createPark, newState } from '../../../src/core/park/index.js';
@@ -246,6 +246,21 @@ function inSight(eye, look, t) {
   return near;
 }
 
+test('while somebody rides along it turns slower, 40 degrees a second at most, and everybody ends where they would', () => {
+  let fastest = 0;
+  for (let sec = 0; sec <= SECONDS; sec += 0.1) {
+    const degrees = (turned((sec + 0.1) / SECONDS, false, RIDDEN_TURNS) - turned(sec / SECONDS, false, RIDDEN_TURNS)) * 3600;
+    fastest = Math.max(fastest, degrees);
+  }
+  assert.ok(fastest > 30 && fastest <= 40, `${fastest}`);
+  for (let n = 0; n < spec.seats; n++) {
+    for (const k of [0, 1]) {
+      const [a, b] = [swing, swing.ridden].map((show) => show.carry(n, k, 0).slice(0, 4));
+      a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-6, `${n} at ${k}`));
+    }
+  }
+});
+
 test('riding along, the eyes fly out with the chair, and nothing comes right before them', async () => {
   const state = newState('home');
   state.known = ['carousel', 'chair-swing'];
@@ -255,7 +270,8 @@ test('riding along, the eyes fly out with the chair, and nothing comes right bef
   const plan = planDay(park.dayInput()).result();
   const scenery = await createScenery(park, plan);
   Object.assign(globalThis.window, { innerWidth: 4000, innerHeight: 4000 });
-  const ride = seatedRide({ park, plan, world: { recorder: scenery.recorder, shapes } }, park.state.rides.find((one) => one.kind === 'chair-swing').id);
+  const world = { recorder: scenery.recorder, rideAlong: scenery.rideAlong, shapes };
+  const ride = seatedRide({ park, plan, world }, park.state.rides.find((one) => one.kind === 'chair-swing').id);
   const seen = new Set();
   for (const board of PART ? [300] : [100, 300, 600, 900]) {
     ride.enter(board, false);
@@ -281,7 +297,7 @@ test('riding along, the eyes fly out with the chair, and nothing comes right bef
 test('riding along, they look the way the chair goes, and out over the park only while they fly high', () => {
   const round = { from: 100, to: 100 + 2 * spec.seats + spec.round, seats: Int16Array.from({ length: spec.seats }, (_, i) => i) };
   for (const calm of [false, true]) {
-    const way = createCarried({ show: swing, middle: [10, 10], face: 1, round, nth: 0, seat: 2, calm, gaze: GAZES['chair-swing'] });
+    const way = createCarried({ show: swing.ridden, middle: [10, 10], face: 1, round, nth: 0, seat: 2, calm, gaze: GAZES['chair-swing'] });
     let lowest = 0;
     let highest = 0;
     let before = null;
@@ -289,7 +305,7 @@ test('riding along, they look the way the chair goes, and out over the park only
       const eye = way.eye(sec, {});
       [lowest, highest] = [Math.min(lowest, eye.pitch), Math.max(highest, eye.h)];
       const tick = way.from + sec / 0.6;
-      const off = eye.yaw - (swing.carry(2, swing.time(round, tick), tick, 0, calm)[3] + 1 / 4) * TAU;
+      const off = eye.yaw - (swing.ridden.carry(2, swing.time(round, tick), tick, 0, calm)[3] + 1 / 4) * TAU;
       const aside = Math.atan2(Math.sin(off), Math.cos(off));
       assert.ok(aside > -0.9 && aside < 0.1, `looking ${aside.toFixed(2)} from the way of the chair at ${sec} s`);
       if (before !== null) assert.ok(Math.abs(eye.pitch - before) / 0.05 < 0.5, `${sec} s`);
