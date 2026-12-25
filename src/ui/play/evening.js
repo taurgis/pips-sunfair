@@ -12,6 +12,8 @@ import { picture } from './pictures/index.js';
 const LETTERS = { plain: 'plain', warm: 'need-hot', rain: 'need-wet' };
 /** Where "look a bit more" turns the sun: late in the afternoon. */
 const BACK_TO = 1100;
+/** The card comes by itself, maybe under a finger on its way to a tab: so long it hears nothing, in ms. */
+const DEAF_MS = 600;
 
 /** A picture and a number, with the whole sentence for a screen reader. */
 const stat = (name, number, sentence, extra = '') => el('div', { class: `play-stat ${extra}`.trim(), role: 'img', 'aria-label': sentence }, [
@@ -30,6 +32,25 @@ export function createEveningCard(callbacks) {
   /** A cloud is opened once. */
   let opened = null;
 
+  /** `data-ready` is there once the card listens. */
+  let waking = 0;
+  /** A finger came down on the card since it listens: one that was on the glass before does not count. */
+  let landed = false;
+  const listens = () => node.getAttribute('data-ready') !== null;
+  node.addEventListener('pointerdown', () => { landed = listens(); });
+
+  /** A press that counts. A key, or a screen reader, comes without a finger: `detail` is 0 then. */
+  const heard = (run) => (event) => {
+    if (listens() && (landed || !event?.detail)) run();
+  };
+
+  function deafen() {
+    window.clearTimeout(waking);
+    node.removeAttribute('data-ready');
+    landed = false;
+    waking = window.setTimeout(() => node.setAttribute('data-ready', ''), DEAF_MS);
+  }
+
   function open(button, area) {
     if (opened === area) return;
     opened = area;
@@ -45,14 +66,14 @@ export function createEveningCard(callbacks) {
     const one = card.letters.length === 1;
     const letters = card.letters.map((kind) => choice(
       `letter-${kind}`, one ? 'sunrise' : LETTERS[kind], one ? t('play.evening.morning') : t(`play.letter.${kind}`),
-      () => callbacks.onLetter(kind), one ? 'play-choice--go' : '',
+      heard(() => callbacks.onLetter(kind)), one ? 'play-choice--go' : '',
     ));
-    const stop = choice('evening-home', 'stop', t('play.evening.stop'), () => callbacks.onHome());
-    const back = choice('evening-back', 'back', t('play.evening.back'), () => callbacks.onSun(BACK_TO, 'end'));
+    const stop = choice('evening-home', 'stop', t('play.evening.stop'), heard(() => callbacks.onHome()));
+    const back = choice('evening-back', 'back', t('play.evening.back'), heard(() => callbacks.onSun(BACK_TO, 'end')));
     const cloud = card.opens ? el('button', { class: 'btn play-open', 'data-key': 'open' }, [
       picture('blow'), el('span', { class: 'play-label', text: t('play.evening.opens') }),
     ]) : null;
-    cloud?.addEventListener('click', () => open(cloud, card.opens));
+    cloud?.addEventListener('click', heard(() => open(cloud, card.opens)));
     node.replaceChildren(
       el('div', { class: 'play-stats' }, [
         stat('glad', `${card.happy}/${card.visitors}`, t('play.evening.happy', { happy: card.happy, visitors: card.visitors })),
@@ -74,6 +95,7 @@ export function createEveningCard(callbacks) {
       const came = next && !card;
       card = next;
       if (!next) opened = null;
+      if (came) deafen();
       draw();
       if (came) /** @type {HTMLElement|null} */ (node.querySelector('.play-choice--go'))?.focus?.({ preventScroll: true });
     },

@@ -6,11 +6,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { createPark, newState, packPark } from '../../src/core/park/index.js';
+import { sanitize } from '../../src/platform/save-shape.js';
+import { exportSave } from '../../src/platform/store.js';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 667, height: 375 }, { width: 1024, height: 768 }];
 
+const KEY = 'pip-sunfair.v1';
+
+/** A save of day nine with one ride, the sun so many ticks before the end of the day. */
+function lateDay(before) {
+  const state = newState();
+  state.day = 9;
+  const park = createPark(state);
+  assert.ok(park.ask({ do: 'ride', kind: 'carousel', x: 40, y: 44 }, 0).ok);
+  return exportSave(sanitize({ locale: 'en', quality: 'low', islands: [{ park: packPark(park.state), sun: 1200 - before }] }));
+}
+
 /** The built game in a browser with fingers, at the start screen, or on the park with `play`. */
-async function game(size, port, run, { play = true } = {}) {
+async function game(size, port, run, { play = true, save = null, before = null } = {}) {
   const server = await preview({ preview: { port, strictPort: false } });
   const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
   try {
@@ -18,9 +32,11 @@ async function game(size, port, run, { play = true } = {}) {
     const page = await context.newPage();
     const problems = [];
     page.on('pageerror', (error) => problems.push(error.message));
-    await page.addInitScript(() => {
+    await page.addInitScript(([key, text]) => {
       window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
-    });
+      if (text && !window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
+    }, [KEY, save]);
+    if (before) await page.addInitScript(before);
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
     if (play) {
@@ -88,4 +104,56 @@ test('the settings and the grown-ups corner still scroll with one finger', { tim
     await page.waitForTimeout(500);
     assert.ok(await card.evaluate((node) => node.scrollTop > 0), 'it scrolled');
   }, { play: false });
+});
+
+test('the evening card that comes under a finger hears neither it nor the next tap', { timeout: 180_000 }, async () => {
+  await game({ width: 375, height: 667 }, 4199, async ({ page, touch, middle }) => {
+    const card = page.locator('.play-evening');
+    const tab = await middle('tab-rides');
+    // A finger on its way to a tab, down while the day still runs and lifted where the card has come.
+    assert.equal(await card.isVisible(), false, 'the day has not ended yet');
+    await touch('touchStart', [tab]);
+    await page.waitForSelector('.play-evening:not([hidden])', { timeout: 60_000 });
+    const [stop, letter] = [await middle('evening-home'), await middle('letter-plain')];
+    await touch('touchEnd', []);
+    // And a tap a moment after it came, on each of its two ways out.
+    await page.touchscreen.tap(...stop);
+    await page.touchscreen.tap(...letter);
+    await page.waitForTimeout(300);
+    assert.equal(await card.isVisible(), true, 'still the same evening');
+    assert.ok(await page.evaluate(() => window['__peek']().t >= 1200), 'no new morning');
+
+    await page.evaluate(() => window['__wake']());
+    await page.waitForSelector('.play-evening[data-ready]');
+    await page.touchscreen.tap(...stop);
+    await page.waitForSelector('[data-key="play"]');
+  }, {
+    save: lateDay(8),
+    // The wait of the card is held until the test ends it: on a busy machine 0.6 s are gone before a tap arrives.
+    before: () => {
+      const later = window.setTimeout.bind(window);
+      const held = [];
+      window['__wake'] = () => held.splice(0).forEach((run) => run());
+      window.setTimeout = /** @type {any} */ ((run, ms, ...rest) => (ms === 600 ? held.push(() => run(...rest)) : later(run, ms, ...rest)));
+    },
+  });
+});
+
+test('after the first ride, Turn, Move and Take away lie free of Pip’s words', { timeout: 180_000 }, async () => {
+  for (const size of [{ width: 375, height: 667 }, { width: 1024, height: 768 }]) {
+    await game(size, 4200, async ({ page }) => {
+      await page.tap('[data-key="item-carousel"]');
+      // In the middle and a little low, where a child taps first: there his words come over the buttons.
+      await page.touchscreen.tap(size.width * 0.42, size.height * 0.5);
+      await page.waitForSelector('.mark-tool');
+      await page.waitForSelector('.play-say:not([hidden])');
+      await page.waitForTimeout(1000);
+      const covered = await page.evaluate(() => [...document.querySelectorAll('.mark-tool')].filter((button) => {
+        const box = button.getBoundingClientRect();
+        return [[0.5, 0.5], [0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]]
+          .some(([u, v]) => !button.contains(document.elementFromPoint(box.x + box.width * u, box.y + box.height * v)));
+      }).map((button) => button.textContent));
+      assert.deepEqual(covered, [], `${size.width}x${size.height}`);
+    });
+  }
 });

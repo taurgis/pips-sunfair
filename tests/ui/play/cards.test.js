@@ -12,11 +12,37 @@ const card = (letters, opens = null) => ({ happy: 37, visitors: 52, hearts: 120,
 const keys = (node) => under(node).filter((one) => one.tagName === 'BUTTON').map((one) => one.getAttribute('data-key'));
 
 function evening() {
-  installPlayDom();
+  const page = installPlayDom();
   const { asked, callbacks } = recorder();
   const made = createEveningCard(callbacks);
-  return { ...made, asked };
+  /** The card comes and has begun to listen. */
+  const comes = (next) => {
+    made.show(next);
+    page.advance(600);
+  };
+  return { ...made, show: comes, comes: made.show, asked, page };
 }
+
+test('a card that has just come hears no tap, nor one of a finger that was down before it came', () => {
+  const { node, comes, asked, page } = evening();
+  comes(card(['plain'], 'garden'));
+  for (const key of ['evening-home', 'letter-plain', 'evening-back', 'open']) keyed(node, key).click();
+  page.advance(500);
+  node.dispatch('pointerdown');
+  page.advance(100);
+  // The finger landed while it did not listen: lifted later, it still does not count.
+  keyed(node, 'evening-home').dispatch('click', { detail: 1 });
+  // And one that never landed on the card was on the glass before it came.
+  keyed(node, 'letter-plain').dispatch('click', { detail: 1 });
+  assert.deepEqual(asked, []);
+  node.dispatch('pointerdown');
+  keyed(node, 'evening-home').dispatch('click', { detail: 1 });
+  assert.deepEqual(asked, [['onHome']]);
+  // With new numbers it is the same card, which still listens.
+  comes(card(['plain'], 'garden'));
+  keyed(node, 'letter-plain').click();
+  assert.deepEqual(asked.at(-1), ['onLetter', 'plain']);
+});
 
 test('one letter: tomorrow and stop stand beside each other, as large', () => {
   const { node, show, asked } = evening();

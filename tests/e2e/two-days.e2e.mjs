@@ -82,7 +82,7 @@ async function again(page) {
 
 async function toNextMorning(page) {
   await sunTo(page, 1.1);
-  await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
+  await page.waitForSelector('.play-evening[data-ready]:not([hidden])', { timeout: 30_000 });
   await page.tap('[data-key="letter-plain"]');
   await page.waitForFunction(() => window['__peek']().t < 100, undefined, { timeout: 30_000 });
 }
@@ -163,7 +163,7 @@ for (const { name, port, launch, missing } of BROWSERS) {
       await sunTo(page, 1.1);
       await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
       await again(page);
-      await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
+      await page.waitForSelector('.play-evening[data-ready]:not([hidden])', { timeout: 30_000 });
       assert.equal((await peek(page)).t, DAY);
       await page.tap('[data-key="letter-plain"]');
       await page.waitForFunction(() => window['__peek']().t < 100, undefined, { timeout: 30_000 });
