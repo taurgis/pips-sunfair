@@ -69,6 +69,8 @@ The line stands along the petals and sees the bud glow before it is their turn. 
 ## Riding along
 The bud is the most beautiful place of the ride: deep purple above you, warm pink below, veins of light that climb and beat with the music, fireflies between the faces. Then the sky comes in through a crack, and the fireflies go out first. The moth passes closely over your head.
 
+As built: you sit on the leaf with the most others, a little behind your seat. Only an evening round has the bud; who rides by day is not made to wait for it, and sits among open petals with the park round about. Between the veins and the moth you look once at who sits beside you.
+
 ## Sound
 A short, soft waltz of her own, written as the park's tunes are: music box alone, held low note in the bud, long chords as the petals open, a flute when the moth comes, almost silence while she drinks. The park's tune steps back under it; a listener farther off hears it softly or not at all.
 

@@ -23,9 +23,9 @@ const HEAD = Object.freeze({ up: 0.3, round: 0.24 });
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/** The mean of a little time on both sides of each sample, three times over: soft. */
-function smooth(list, seconds) {
-  const w = Math.max(1, Math.round((seconds * RATE) / 3));
+/** The mean of a little time on both sides of each sample, three times over: soft. `rate`: samples a second. */
+export function smooth(list, seconds, rate = RATE) {
+  const w = Math.max(1, Math.round((seconds * rate) / 3));
   let now = list;
   for (let pass = 0; pass < 3; pass++) {
     const out = new Float64Array(now.length);
@@ -42,7 +42,7 @@ function smooth(list, seconds) {
 }
 
 /** No step between two samples larger than `most`, seen forwards and backwards, so that it also starts early. */
-function limit(list, most) {
+export function limit(list, most) {
   const forward = Float64Array.from(list);
   for (let i = 1; i < list.length; i++) forward[i] = forward[i - 1] + clamp(list[i] - forward[i - 1], -most, most);
   const back = Float64Array.from(list);

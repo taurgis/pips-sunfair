@@ -13,8 +13,8 @@ import { sit } from '../animals/poses.js';
 import { rabbit } from '../animals/rabbit.js';
 
 /** Head, body and arms of a seated visitor. */
-function bust(animal, look) {
-  const figure = shaped(animal, sit(animal), look);
+export function bust(animal, look, eyes) {
+  const figure = shaped(animal, sit(animal), look, eyes);
   const [torso] = figure.children;
   for (const hidden of figure.children.slice(1)) figure.remove(hidden);
   // the body holds its own belly first and the tail after it (animals/form.js)

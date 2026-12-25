@@ -1,0 +1,102 @@
+/**
+ * @file Riding along in the front car of a coaster, beside Pip: what the ride along (index.js) asks of a way there is
+ * to ride. The train sets off with the next round of the day, or by itself when none comes soon.
+ */
+import { readTrack } from '../../core/coaster/index.js';
+import { movingOf } from '../rides/form.js';
+import { LAYING } from '../track/index.js';
+import { boxesOf, createFigure, PIECES } from './figure.js';
+import { createPipMoves, moment } from './pip.js';
+import { createSeat, inCar, SEATS } from './seat.js';
+import { sightsOf } from './world.js';
+import { VISITORS } from './who.js';
+
+/** A round that begins no later than so many ticks from now is waited for; else the train does a round of its own. */
+const SOON = 120;
+const TAU = Math.PI * 2;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/** @returns {import('./index.js').Vehicle|null} */
+export function coasterRide({ park, plan, world }, id) {
+  const ride = park.state.rides.find((one) => one.id === id && one.track);
+  if (!ride) return null;
+  const seat = createSeat(readTrack(ride.track.points));
+  let pip = null;
+  let figure = null;
+  let course = /** @type {{ from: number, to: number }|null} */ (null);
+  /** The second of the screen at which the train set off by itself, null before. */
+  let left = /** @type {number|null} */ (null);
+  let enteredAt = 0;
+  const car = [0, 0, 0, 0, 0, 0];
+  const behind = [0, 0, 0, 0, 0, 0];
+  const pipCar = new Float32Array(12);
+  const pipPoses = new Float32Array(PIECES * 12);
+  const pipMoment = moment();
+  const spot = { x: 0, h: 0, y: 0 };
+  const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
+
+  /**
+   * The round of the day that the child rides in: the one that begins next. The ticks at which its train leaves and
+   * comes back, or null when none comes soon: then the train goes empty but for the two of them, as after being laid.
+   */
+  function courseAt(t) {
+    const found = plan.rounds(ride.id).map((round) => movingOf(round)).find(([start]) => start >= t - 2);
+    return found && found[0] - t <= SOON ? { from: found[0], to: found[1] } : null;
+  }
+
+  return {
+    get course() { return course; },
+    get seconds() { return seat.seconds + (course ? 0 : LAYING); },
+    length: seat.seconds,
+    enter(t, calm) {
+      enteredAt = t;
+      course = courseAt(t);
+      left = null;
+      pip = createPipMoves(seat, sightsOf(park, ride), calm);
+    },
+    at(t, now) {
+      if (course) return clamp((t - course.from) / Math.max(1, course.to - course.from), 0, 1) * seat.seconds;
+      return left === null ? 0 : clamp(now - left - LAYING, 0, seat.seconds);
+    },
+    /** A train that goes by itself is placed by the clock of the screen: for a still view that clock stands. */
+    clock: (sec, now, still) => (still && !course ? (left ?? now) + sec : now),
+    eye: (sec, out, tall, open) => seat.eye(sec, out, tall, open),
+    frame(sec) {
+      seat.car(sec, car);
+      inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
+      inCar(car, SEATS.child, SEATS.up, SEATS.ahead, seats[1]);
+      // The car behind is under the eyes: who sits there is not drawn either.
+      seat.car(sec, behind, 1);
+      inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[2]);
+      inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[3]);
+    },
+    /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
+    hidden(model, x, h, y) {
+      if (!VISITORS.has(model)) return false;
+      return seats.some((at) => Math.hypot(x - at.x, y - at.y) < 0.24 && Math.abs(h - at.h) < 0.35);
+    },
+    add(gather, sec, now) {
+      const entry = world.shapes.find('pip', 'friend');
+      if (!entry) return;
+      figure ??= createFigure(boxesOf(entry));
+      seat.car(sec, car);
+      inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, spot);
+      const turn = car[3] * TAU, pitch = car[4] * TAU, roll = car[5] * TAU;
+      const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+      pipCar.set([ct * cr + st * sp * sr, -ct * sr + st * sp * cr, st * cp, spot.x, cp * sr, cp * cr, -sp, spot.h,
+        -st * cr + ct * sp * sr, st * sr + ct * sp * cr, ct * cp, spot.y]);
+      pip.at(sec, pipMoment);
+      figure.pose(pipMoment, pipCar, now, pipPoses);
+      const one = gather.moving.next();
+      Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: 0, poses: PIECES, matrices: pipPoses, model: 'pip' });
+    },
+    /** The child sits: a train that waits for no round sets off. */
+    go(now) {
+      if (course || left !== null) return;
+      left = now;
+      world.lap(ride.id);
+      world.record(enteredAt, left, false);
+    },
+    motion: (sec) => (sec > 0 && sec < seat.seconds ? seat.motion(sec) : null),
+  };
+}

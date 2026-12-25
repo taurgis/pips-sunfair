@@ -6,22 +6,27 @@ import { HOW } from '../gl/sprite-shaders.js';
 import { ITEM } from './record.js';
 import { gait, walkOf } from './motion.js';
 import { stanceOf } from './names.js';
+import { AWAY_BIT, CLOSE_BIT, TALL, WARM_BIT } from './who.js';
 
 const TAU = Math.PI * 2;
+/** What `Thing.own` says. */
+export const OWN_CAR = 2;
+export const OWN_BASKET = 3;
 
 /**
  * One thing in 3D. `poses` moving pieces of its shape by their part number, or 1.
  * @typedef {{
  *   entry: any, x: number, h: number, y: number, turn: number, pitch: number, roll: number, paint: number, how: number,
  *   low: number, poses: number, gait: import('./motion.js').Gait|null, id: number, model: string,
- *   matrices: Float32Array|null, near: boolean, own: boolean, whole: number
+ *   matrices: Float32Array|null, near: boolean, own: number, close: boolean, whole: number
  * }} Thing `matrices`: a pose of its own for each piece, such as Pip's; `near`: within reach of the eyes;
- * `own`: the car the child sits in; `whole`: for a piece of a larger thing, how large it is judged at least
+ * `own`: 0, or `OWN_CAR`, `OWN_BASKET` for what the child sits in, of which some is not drawn (shaders.js);
+ * `close`: somebody drawn with their finer shape; `whole`: for a piece of a larger thing, how large it is judged at least
  */
 
 const thing = () => ({
   entry: null, x: 0, h: 0, y: 0, turn: 0, pitch: 0, roll: 0, paint: 0, how: 0, low: 1, poses: 1, gait: null,
-  id: 0, model: '', matrices: null, near: false, own: false, whole: 0,
+  id: 0, model: '', matrices: null, near: false, own: 0, close: false, whole: 0,
 });
 
 /** A list of things that is filled again and keeps its objects. */
@@ -40,7 +45,8 @@ function createThings() {
       made.low = 1;
       made.gait = null;
       made.matrices = null;
-      made.own = false;
+      made.own = 0;
+      made.close = false;
       made.whole = 0;
       return made;
     },
@@ -54,8 +60,12 @@ function createThings() {
  * @param {{ find(model: string, name: string): any }} shapes
  * @param {(x: number, h: number, y: number, model: string) => boolean} [hidden] what is not drawn, such as who sits
  * in the front car
+ * @param {(model: string, x: number, h: number, y: number) => string|undefined} [finer] the model with finer shapes
+ * for one that moves close by
+ * @param {(model: string, x: number, y: number) => boolean} [basket] whether this is the basket the child sits in
+ * @param {(model: string, shape: string) => number} [glance] how much further a part is turned, in turns
  */
-export function createGather(recorder, shapes, hidden = () => false) {
+export function createGather(recorder, shapes, hidden = () => false, finer = () => undefined, basket = () => false, glance = () => 0) {
   const still = createThings();
   const moving = createThings();
   let seen = '';
@@ -72,20 +82,23 @@ export function createGather(recorder, shapes, hidden = () => false) {
     // Pip is in the car beside the child: not on the paths too.
     if (model === 'pip' || model === 'pip-low') return null;
     const stance = stanceOf(model, frame, (name) => Boolean(shapes.find(model, name)));
-    const entry = stance && shapes.find(model, stance.shape);
+    const close = stance && into === moving && finer(model, data[at + 1], data[at + 2], data[at + 3]);
+    const fine = close ? shapes.find(close, stance.shape) : null;
+    const entry = fine || (stance && shapes.find(model, stance.shape));
     if (!entry) {
       missing++;
       return null;
     }
     const made = into.next();
     made.entry = entry;
+    made.close = Boolean(fine);
     made.model = model;
     made.x = data[at + 1] + Math.sin(stance.turn * TAU) * stance.ahead;
     made.h = data[at + 2];
     made.y = data[at + 3] + Math.cos(stance.turn * TAU) * stance.ahead;
     made.turn = stance.turn + face / 4;
     made.low = stance.low;
-    made.how = data[at + 5];
+    made.how = data[at + 5] | (fine ? CLOSE_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0);
     made.paint = data[at + 6];
     if (stance.walk >= 0) {
       made.gait = walkOf(model, stance.walk, (gaits[walkers] ??= gait()));
@@ -132,23 +145,25 @@ export function createGather(recorder, shapes, hidden = () => false) {
       const body = largest(call);
       for (let i = 0; i < call.count; i++) {
         const part = call.parts[i];
-        const entry = shapes.find(part.model, part.frame);
-        if (!entry) continue;
         const x = call.x + part.x;
         const y = call.y + part.y;
-        if (hidden(x, part.height, y, part.model)) continue;
+        const close = finer(part.model, x, part.height, y);
+        const fine = close ? shapes.find(close, part.frame) : null;
+        const entry = fine || shapes.find(part.model, part.frame);
+        if (!entry || hidden(x, part.height, y, part.model)) continue;
         const made = moving.next();
         made.entry = entry;
+        made.close = Boolean(fine);
         made.model = part.model;
-        made.own = part.model === 'coaster-car' && part.frame === '0';
+        made.own = part.model === 'coaster-car' && part.frame === '0' ? OWN_CAR : basket(part.model, x, y) ? OWN_BASKET : 0;
         made.whole = part.model === body.model ? body.reach / 2 : 0;
         made.x = x;
         made.h = part.height;
         made.y = y;
-        made.turn = part.turn;
+        made.turn = part.turn + glance(part.model, part.frame);
         made.pitch = part.pitch || 0;
         made.roll = part.roll || 0;
-        made.how = call.how;
+        made.how = (fine ? call.how | CLOSE_BIT : call.how) | (part.model.startsWith('hour-') ? WARM_BIT : 0);
         made.paint = part.paint ?? call.paint;
       }
     }

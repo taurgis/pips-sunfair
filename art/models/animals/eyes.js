@@ -5,7 +5,7 @@
  * Rosy cheeks and a small nose are made the same way. A shape for the ride gets round eyes instead.
  */
 import * as THREE from 'three';
-import { INK, mesh, nub, paintFlat } from '../../kit/index.js';
+import { INK, glowing, mesh, nub, paintFlat } from '../../kit/index.js';
 
 /** Towards the child, who looks from the south and from 30 degrees above. Moving along it moves no pixel. */
 const VIEW = [0.6124, 0.5, 0.6124];
@@ -76,6 +76,46 @@ function bead(face, degrees, [wide, high]) {
 export function roundEyes(face, shut) {
   const size = shut ? [0.02, 0.008] : [0.019, 0.033];
   const eyes = [-1, 1].map((s) => bead(face, s * (face.round ?? SHAPE_APART), size));
+  if (face.nose) eyes.push(nub([0, face.nose.y, face.nose.front], [0.02, 0.014, 0.012], face.nose.colour));
+  return mesh(eyes);
+}
+
+/** Where the light sits in an eye that is seen from close by: up and to one side, in shares of the eye. */
+const GLINT = Object.freeze({ aside: 0.34, up: 0.42 });
+const SIDES = 10;
+
+/**
+ * A round eye as a shallow dome, `wide` by `high`, facing `out` (level). Its one point inside the rim lies up and to the
+ * side and, in an open eye, faces straight up; and the whole eye is marked as a lamp: dark ink that shines is nothing
+ * else, so the ride knows it, draws the light round that point and no light at all (render/along/shaders.js). A light
+ * of triangles of its own would be the first thing the bake takes away.
+ */
+function dome([x, y, z], [ox, oz], [wide, high, deep], lit, sides) {
+  const at = (u, v, far) => [x + oz * u + ox * far, y + v, z - ox * u + oz * far];
+  const rim = Array.from({ length: sides }, (_, i) => {
+    const a = (i / sides) * Math.PI * 2;
+    return [at(Math.cos(a) * wide, Math.sin(a) * high, 0), [ox, 0, oz]];
+  });
+  const top = lit ? [at(GLINT.aside * wide, GLINT.up * high, deep), [0, 1, 0]] : [at(0, 0, deep), [ox, 0, oz]];
+  const corners = rim.flatMap((p, i) => [top, p, rim[(i + 1) % sides]]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(([p]) => p), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(corners.flatMap(([, n]) => n), 3));
+  return paintFlat(g, glowing(INK));
+}
+
+/**
+ * As `roundEyes`, for a head that is seen from a seat right beside it: round eyes with a light in each, as Pip's. A head
+ * with something over the ball where the eyes sit, such as the penguin's mask, says how far out they are (`near`); one
+ * with a nose of ink, which the bake counts with the eyes, gives them fewer `sides` so that none of the light is lost.
+ */
+export function closeEyes(face, shut) {
+  const size = shut ? [0.025, 0.006, 0.008] : [0.024, 0.031, 0.012];
+  const eyes = [-1, 1].map((s) => {
+    const degrees = s * (face.round ?? SHAPE_APART);
+    const a = (degrees * Math.PI) / 180;
+    return dome(onBall(face, degrees, face.y - (face.low ?? SHAPE_LOW), face.near ?? 1.05), [Math.sin(a), Math.cos(a)], size, !shut, face.sides ?? SIDES);
+  });
   if (face.nose) eyes.push(nub([0, face.nose.y, face.nose.front], [0.02, 0.014, 0.012], face.nose.colour));
   return mesh(eyes);
 }

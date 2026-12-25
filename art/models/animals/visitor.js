@@ -12,12 +12,15 @@ const WAYS = [0.25, 0, 0.75, 0.5];
 /** Turned to the child, who looks from between +x and +z. */
 const FRONT = 0.125;
 
+/** How an animal is when it sits: a regular guest wears something else there. */
+export const sitterOf = (animal) => (animal.inSeat ? { ...animal, ...animal.inSeat } : animal);
+
 export function visitor(animal) {
   const seated = { sit, straddle };
   const frames = {};
   const shapes = {};
   // a regular guest has one look of its own, what it wears where it sits, and a few things it does with its hands
-  const sitter = animal.inSeat ? { ...animal, ...animal.inSeat } : animal;
+  const sitter = sitterOf(animal);
   const after = (pose, name, n) => animal.after?.(pose, name, n) ?? pose;
   (animal.looks ?? LOOKS).forEach((look, l) => {
     // no walk yet: a kind that is being built

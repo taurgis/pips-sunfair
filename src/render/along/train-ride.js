@@ -1,0 +1,94 @@
+/**
+ * @file Riding along in the park train: the child gets on where it stops next and rides one round, on the
+ * back bench of the first basket, with Pip on the bench ahead who points at what comes by (train-pip.js).
+ */
+import { readTrain } from '../../core/train/index.js';
+import { boxesOf, createFigure, PIECES } from './figure.js';
+import { moment } from './pip.js';
+import { createTrainPip } from './train-pip.js';
+import { createTrainSeat } from './train-seat.js';
+import { sightsOf } from './world.js';
+import { VISITORS } from './who.js';
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+/** Ticks that the child sits before the train leaves. */
+const SEATED = 5;
+const OWN = 0.14;
+/** A lamp of a path that stands nearer to the rails than this is left out: the basket would go through it. */
+const LAMP = 0.46;
+
+/**
+ * The visits of the timetable between which the child rides: from the next departure once round the loop, or to the
+ * far end of a line and back, so that they get off where they got on.
+ * @param {import('../../contracts.js').TrainDay} day @param {number} stops @param {boolean} closed @param {number} t
+ */
+export function trip(day, stops, closed, t) {
+  const { visits } = day;
+  const legs = Math.max(1, closed ? stops : 2 * (stops - 1));
+  let i = visits.findIndex((visit, n) => visit.to - SEATED >= t && n + legs < visits.length && visits[n + legs].from <= day.to);
+  if (i < 0) i = Math.max(0, visits.length - 1 - legs);
+  const end = visits[Math.min(visits.length - 1, i + legs)];
+  return { from: visits[i].to - SEATED, to: Math.min(day.to, end.from + 2) };
+}
+
+/** @returns {import('./index.js').Vehicle|null} */
+export function trainRide({ park, plan, world }, id) {
+  const train = park.state.trains?.find((one) => one.id === id);
+  const day = train && plan.train?.(id);
+  if (!day) return null;
+  const rails = readTrain(train, park.state.paths);
+  let seat = null;
+  let course = null;
+  let figure = null;
+  let moves = null;
+  const sights = sightsOf(park, { id: -1 });
+  const { line } = rails;
+  const onRails = (x, y) => {
+    for (let i = 0; i < line.n; i++) if (Math.hypot(x - line.x[i], y - line.y[i]) < LAMP) return true;
+    return false;
+  };
+  const taken = [{ x: 0, y: 0, h: 0, heading: 0 }, { x: 0, y: 0, h: 0, heading: 0 }];
+  const car = new Float32Array(12);
+  const poses = new Float32Array(PIECES * 12);
+  const pipMoment = moment();
+
+  return {
+    get course() { return course; },
+    get seconds() { return seat?.seconds ?? 0; },
+    get length() { return seat?.seconds ?? 0; },
+    /** The train starts without a dive in calm motion: that is the veil of the calm ride. */
+    enter(t, calm) {
+      course = trip(day, rails.stops.length, rails.closed, t);
+      seat = createTrainSeat({ rails, day, ...course });
+      const spot = { x: 0, y: 0, h: 0, heading: 0 };
+      moves = createTrainPip(seat.seconds, (sec) => seat.seatAt(seat.seats.pip, sec, spot), sights, seat.side, calm);
+    },
+    at: (t) => clamp((t - course.from) / (course.to - course.from), 0, 1) * seat.seconds,
+    clock: (_sec, now) => now,
+    eye: (sec, out, tall) => seat.eye(sec, out, tall),
+    frame(sec) {
+      seat.seatAt(seat.seats.pip, sec, taken[0]);
+      seat.seatAt(seat.seats.child, sec, taken[1]);
+    },
+    hidden(model, x, h, y) {
+      if (model === 'lamp') return onRails(x, y);
+      const animal = model.startsWith('train-') ? model.slice(6).replace(/-far$/, '') : model;
+      return VISITORS.has(animal) && taken.some((at) => Math.hypot(x - at.x, y - at.y) < OWN && Math.abs(h - at.h) < 0.35);
+    },
+    /* The first basket is the one whose middle is near the child's seat. */
+    sitsIn: (model, x, y) => model === 'train-basket' && Math.hypot(x - taken[1].x, y - taken[1].y) < 0.45,
+    add(gather, sec, now) {
+      const entry = world.shapes.find('pip', 'friend');
+      if (!entry) return;
+      figure ??= createFigure(boxesOf(entry));
+      const at = taken[0];
+      const ct = Math.cos(at.heading), st = Math.sin(at.heading);
+      car.set([ct, 0, st, at.x, 0, 1, 0, at.h, -st, 0, ct, at.y]);
+      moves.at(sec, pipMoment);
+      figure.pose(pipMoment, car, now, poses);
+      const one = gather.moving.next();
+      Object.assign(one, { entry, x: at.x, h: at.h, y: at.y, paint: 0, how: 0, poses: PIECES, matrices: poses, model: 'pip' });
+    },
+    motion: () => null,
+  };
+}

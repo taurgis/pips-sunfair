@@ -1,9 +1,12 @@
 /**
- * @file Riding along on a coaster. The 3D code is loaded only when somebody gets on. While the child rides, the park
- * is not drawn and nothing else takes the finger: there is one cross to get off, and dragging looks round. The day goes
- * by as long as the ride takes and never back.
+ * @file Riding along: on a coaster, in the Moonflower, the Sun Clock or the little train. The 3D code is loaded only
+ * when somebody gets on. While the child rides, the park is not drawn and nothing else takes the finger: there is one
+ * cross to get off, and dragging looks round. The sun goes to the moment that the ride leaves and goes by as long as it
+ * takes. Getting off leaves the sun where the ride was, unless that was a round that had already been.
  */
 import './along.css';
+import { aboard, nearest } from './along-where.js';
+import { createAround } from './around.js';
 import { registerMessages, t as words } from '../i18n/index.js';
 import { lightAt } from '../render/sky/index.js';
 import { DAY_TICKS } from '../shared/clock.js';
@@ -24,6 +27,8 @@ const STAY = 1.5;
 /** How far a finger turns the eyes: radians for a pixel, to the side and up. */
 const TURN = 0.005;
 const TIP = 0.004;
+/** So close is the park heard around a seat (zoom). */
+const HEARD = 1.6;
 
 const soft = (u) => u * u * (3 - 2 * u);
 const wait = (seconds) => new Promise((done) => { window.setTimeout(done, seconds * 1000); });
@@ -35,8 +40,8 @@ const wait = (seconds) => new Promise((done) => { window.setTimeout(done, second
  * @param {{ onLayer?: (kind: string, onBack: () => void) => () => void }} [more] the device's back button
  */
 export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
-  /** The ride that can be ridden along on: a coaster that stands there now. */
-  const ride = () => desk.park?.state.rides.find((other) => other.track && other.opens <= desk.t) ?? null;
+  /** The park round a seat that carries or a train: their music, their chimes and their rattle. */
+  const around = createAround({ audio: desk.audio, park: () => desk.park, plan: () => desk.plan });
   /** From the tap on the button until the park is back. */
   let now = /** @type {any} */ (null);
 
@@ -64,36 +69,51 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     return node;
   }
 
-  /** Wind and rails that go with the speed, the clack of the lift, and a cheer at each drop. */
+  /** On a coaster wind and rails that go with the speed, the clack of the lift, and a cheer at each drop. */
   function sound(session) {
+    if (session.kind !== 'coaster') {
+      // Elsewhere the child hears the park from where they sit: the waltz of the flower, the chimes, the train.
+      const spot = session.along.spot;
+      if (spot) around.update({ x: spot.x, y: spot.y, zoom: HEARD }, session.tick);
+      return;
+    }
     const motion = session.phase === 'ride' ? session.along.motion : null;
     desk.audio.along(motion ? motion.speed : null, motion ?? {});
     if (motion?.drop && !session.dropping) desk.audio.sfx('cheer');
     session.dropping = Boolean(motion?.drop);
   }
 
-  /** Everything is the park's again. */
-  function end(session) {
+  /** Everything is the park's again. `lift`: a veil is over the picture, which then comes off the park. */
+  function end(session, lift = false) {
     if (now !== session) return;
     now = null;
     desk.audio.along(null);
     // The park looks where the flight back ends: there, where the child got on. Off before that, where it looked.
     Object.assign(desk.camera.value, session.entered ?? session.home);
     session.along?.dispose();
-    session.node.remove();
+    window.removeEventListener('keydown', session.key);
+    if (lift) {
+      session.node.classList.add('along--over');
+      session.node.classList.remove('along--veiled');
+      wait(VEIL).then(() => session.node.remove());
+    } else session.node.remove();
     session.leaveLayer();
     desk.ui.root.hidden = false;
     desk.fingers.setEnabled(true);
   }
 
-  /** What was seen has happened: the sun stands where the ride ended. */
-  function reached(session) {
+  /** What was seen has happened: the sun stands where the ride was. */
+  function reached(session, lift) {
     const tick = Math.min(DAY_TICKS, session.tick);
     if (now === session && tick > session.from) desk.sun.turn(tick);
-    end(session);
+    end(session, lift);
   }
 
-  /** Back to the park, over a few seconds. At once while the ride is not yet there, or when the park itself goes. */
+  /**
+   * Back to the park: from a coaster it flies back over a few seconds, from a seat or a train, which it would fly
+   * through, a veil comes over the picture and off again within a second. At once while the ride is not yet there, or
+   * when the park itself goes.
+   */
   function off({ atOnce = false } = {}) {
     const session = now;
     if (!session || (session.phase === 'out' && !atOnce)) return;
@@ -103,22 +123,27 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     }
     session.phase = 'out';
     desk.audio.along(null);
-    if (session.calm) {
+    if (session.calm || session.kind !== 'coaster') {
       session.node.classList.add('along--veiled');
-      wait(VEIL).then(() => reached(session));
-    } else session.along.leave().then(() => reached(session));
+      wait(VEIL).then(() => reached(session, true));
+    } else session.along.leave().then(() => reached(session, false));
   }
 
   async function start() {
-    const found = ride();
-    if (!found || now || !desk.plan) return;
+    if (now) return;
+    const found = nearest(aboard(desk), desk.camera.value);
+    if (!found) return;
     desk.sun.run(false);
     const session = {
       phase: /** @type {'coming'|'in'|'ride'|'out'} */ ('coming'), from: desk.t, tick: desk.t, since: 0, along: null, calm: isCalm(),
       node: /** @type {HTMLElement} */ (/** @type {unknown} */ (null)), leaveLayer: () => {}, dropping: false,
-      home: { ...desk.camera.value }, entered: /** @type {any} */ (null), station: { x: found.x + 2, y: found.y + 1.5 },
+      home: { ...desk.camera.value }, entered: /** @type {any} */ (null), kind: found.kind,
+      // A train is got on where it stops next, which is not known yet: the picture only comes a little closer.
+      station: found.kind === 'train' ? { x: desk.camera.value.x, y: desk.camera.value.y } : { x: found.x, y: found.y },
+      key: (/** @type {KeyboardEvent} */ event) => { if (event.key === 'Escape') off(); },
     };
     now = session;
+    window.addEventListener('keydown', session.key);
     session.node = cover(() => off());
     desk.ui.root.parentElement.append(session.node);
     session.leaveLayer = onLayer('along', () => off());
@@ -127,7 +152,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       const { createAlong } = await import('../render/along/index.js');
       if (now !== session) return;
       const along = /** @type {any} */ (createAlong(desk.painter));
-      const ready = await along.ready(found.id, { park: desk.park, plan: desk.plan, t: desk.t });
+      const ready = await along.ready(found.id, { park: desk.park, plan: desk.plan, t: desk.t, train: found.kind === 'train' });
       if (now !== session || !ready) {
         along.dispose();
         end(session);
@@ -183,7 +208,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
   }
 
   return {
-    get possible() { return Boolean(ride()); },
+    get possible() { return aboard(desk).length > 0; },
     get riding() { return now !== null && now.phase !== 'coming'; },
     start,
     /** The park is left or another one comes. */
@@ -201,8 +226,9 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       const { course, seconds } = along;
       if (session.calm) views(session);
       else if (session.phase === 'in') {
-        // The day goes on to the moment that the train leaves, as when the sun is turned.
-        const leaves = Math.max(session.from, course?.from ?? session.from);
+        // The sun goes to the moment that the ride leaves, as when it is turned by hand. A coaster never goes back.
+        const next = course?.from ?? session.from;
+        const leaves = session.kind === 'coaster' ? Math.max(session.from, next) : next;
         session.tick = session.from + (leaves - session.from) * soft(Math.min(1, session.since / 3));
       } else if (session.phase === 'ride') {
         if (course) session.tick = course.from + (session.since / seconds) * (course.to - course.from);

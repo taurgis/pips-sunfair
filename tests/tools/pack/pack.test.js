@@ -117,6 +117,8 @@ const SHARES = {
   'octopus-awake': { share: 2.5 },
   'turtle-awake': { share: 2.5 },
   train: { share: 0.25 },
+  // Shapes only: the finer figures beside the child on a ride.
+  near: { share: 0 },
   secrets: { share: 1 },
   beach: { share: 4 },
   forest: { share: 4 },
@@ -152,9 +154,11 @@ test('what stays out of the download is what no park of this version draws', () 
   assert.deepEqual([...LATER_SETS].sort(), ['beach', 'forest', 'giraffe-awake', 'goat-awake', 'octopus-awake', 'rocks', 'snow', 'turtle-awake']);
 });
 
+// 11.5 and not 10 since riding along from a seat: who sits beside the child is looked at from close by and has finer
+// shapes of its own (art/models/animals/near.js, the set `near`). What is sent keeps its limit of 8.5 (the next test).
 test('the files of the shapes keep to their limit', () => {
   const shapes = (set) => sets.get(set).reduce((sum, b) => sum + (b.shape?.length ?? 0), 0);
-  assert.ok(total(shapes) <= 10, `shapes ${total(shapes).toFixed(2)} MB of 10, the largest: ${largest(shapes)}`);
+  assert.ok(total(shapes) <= 11.5, `shapes ${total(shapes).toFixed(2)} MB of 11.5, the largest: ${largest(shapes)}`);
 });
 
 test('pictures and shapes together keep to their limit as they are sent', () => {

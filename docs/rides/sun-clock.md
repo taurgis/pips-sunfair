@@ -59,7 +59,9 @@ Four in a cone, two by two facing each other, look out over a low rim.
 People look up. At the hour everybody near it stops for a moment: the behaviour study's "stop to look" fits exactly.
 
 ## Riding along
-Up through the leaves, and then the animal walks past you at arm's length.
+Up through the leaves, and then, over the rim and round the corner of the house, the animal of the hour on its balcony.
+
+As built: the child always has the outer seat of the left cabin, the only one from which the balcony shows, and whoever sits there in the park is not seen meanwhile. While the animal shows itself it turns its head to you, as far as its neck goes, and at night the clock lights it warm. A round in which an animal comes by is waited for, up to 300 ticks.
 
 ## Sound
 Tick and tock in the beat of the meadow tune, gears while the cabins move, six notes of the tune as chime, then the little bird.

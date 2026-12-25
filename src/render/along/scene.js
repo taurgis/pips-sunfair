@@ -11,6 +11,7 @@ import { N, TILES } from '../../shared/iso.js';
 import { createBatch, rowsOf } from './batch.js';
 import { createBuffers } from './buffers.js';
 import { AHEAD, K, matrixOf } from './camera.js';
+import { createOwn, dimmed } from './own.js';
 import { roundRods } from './rods.js';
 import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
@@ -48,7 +49,7 @@ export function createScene(gl, shapes) {
   const empty = gl.createVertexArray();
   const stats = { calls: 0, triangles: 0, bytes: 0 };
 
-  const { buffer, fill, free } = createBuffers(gl);
+  const buffers = createBuffers(gl), { buffer, fill, free } = buffers;
 
   const block = [[0, 4, 0]];
   const instances = buffer(4, block, 1);
@@ -58,6 +59,7 @@ export function createScene(gl, shapes) {
   const sparks = buffer(SPARK, [[0, 4, 0], [1, 4, 4]], 1);
   /** name → the triangles of a track or of its lights */
   const lines = new Map();
+  const extras = createOwn(gl, buffers, LINE, [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9]]);
 
   function takeRecords(recorder) {
     for (const name of recorder.newLines) {
@@ -127,12 +129,13 @@ export function createScene(gl, shapes) {
      * @param {Float32Array} now.fire the fireworks of this frame (fireworks.js)
      * @param {string} [now.only] draws nothing that can be seen, and with this program alone: so that the driver readies
      *   one program a frame before the ride, and not all of them in its first picture
+     * @param {any} [now.own] what the ride draws of its own (veins.js)
      */
     draw(now) {
-      const { recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict, only } = now;
+      const { recorder, gather, changed, view, light: given, seconds, size, soft, haze, strict, only, own = null } = now;
       let quiet = false;
-      const { width, height } = size;
-      const aspect = width / height;
+      const lit = own?.dim ? dimmed(given, own.dim) : given; // in the shut Moonflower the day comes through petals
+      const { width, height } = size, aspect = width / height;
       const t = targets.sized(width, height);
       const extra = recorder.frame.extra ?? {};
       const rain = extra.rain ?? 0;
@@ -151,6 +154,8 @@ export function createScene(gl, shapes) {
       const depth = matrixOf(view, aspect, matrix);
       // Nothing while the eyes are in the seat: there they stand `AHEAD` from the point looked at.
       const near = view.p > 1e-3 ? Math.min(3.2, Math.max(0, 1 / view.p - AHEAD - 0.01) * 0.8) : 0;
+      /* How far the eyes stand behind the point looked at; far off when the view has no eye. */
+      const back = view.p > 1e-4 ? 1 / view.p : 1e6;
       fillLight(lightData, lit);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, light);
@@ -164,6 +169,7 @@ export function createScene(gl, shapes) {
         if (u.uMatrix) gl.uniformMatrix4fv(u.uMatrix, false, matrix);
         if (u.uTime) gl.uniform1f(u.uTime, seconds);
         if (u.uCut) gl.uniform1f(u.uCut, near * view.p);
+        if (u.uEyeAt) gl.uniform2f(u.uEyeAt, view.c[0] - view.f[0] * back, view.c[2] - view.f[2] * back);
         if (u.uNight) gl.uniform1f(u.uNight, lit.night);
         if (u.uSky) gl.uniform3fv(u.uSky, lit.sky);
         if (u.uSun) gl.uniform3fv(u.uSun, lit.sun);
@@ -263,6 +269,10 @@ export function createScene(gl, shapes) {
       paint(gl.TRIANGLE_STRIP, 4);
       stats.calls++;
       tracks(false);
+      if (own?.corners) {
+        extras.triangles(use('lines'), own, paint);
+        stats.calls++;
+      }
       binder.forget();
       u = use('shape');
       binder.bindTo(u.uShade, 2, t.shade.texture);
@@ -280,9 +290,9 @@ export function createScene(gl, shapes) {
         paint(gl.TRIANGLE_STRIP, 4, batch.puffs.length / 8);
         stats.calls++;
       }
-      const spark = extra.sparks;
+      const spark = extras.sparks(extra.sparks, own);
       if (spark?.length) {
-        fill(sparks, spark, spark.length);
+        fill(sparks, spark.data, spark.length);
         u = use('sparks');
         gl.uniform2f(u.uSize, width, height);
         gl.uniform1f(u.uPixel, height / 2 / (view.half * K));
@@ -370,10 +380,11 @@ export function createScene(gl, shapes) {
       gl.bindVertexArray(null);
       gl.activeTexture(gl.TEXTURE0);
       gl.disable(gl.SCISSOR_TEST);
-      stats.triangles = batch.stats.triangles;
+      stats.triangles = batch.stats.triangles + (own?.corners ?? 0) / 3;
       stats.bytes = shapes.bytes + targets.bytes + rows.bytes + poseRows * POSE_WIDTH * 16
         + (instances.room + casts.room + puffs.room + glows.room + sparks.room) * 4 + mapData.length + lightData.length + 4096;
       for (const entry of lines.values()) stats.bytes += entry.bytes;
+      stats.bytes += extras.bytes;
     },
     /** Everything is given back. */
     free() {
@@ -381,6 +392,7 @@ export function createScene(gl, shapes) {
       for (const { program } of Object.values(programs)) gl.deleteProgram(program);
       for (const texture of [code, map, light, pose, rows.palette, rows.land]) if (texture) gl.deleteTexture(texture);
       for (const made of [instances, casts, puffs, glows, sparks, ...lines.values()]) free(made);
+      extras.free();
       lines.clear();
       gl.deleteVertexArray(empty);
     },

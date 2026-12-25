@@ -8,12 +8,17 @@ import { CORNER, FULL, SNOW, TABLE } from '../gl/glsl.js';
 import { LAND_PROGRAMS } from '../gl/land-shader.js';
 import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
+import { AWAY_BIT, CLOSE_BIT, ROOM_AHEAD, WARM_BIT } from './who.js';
+import { ROUND } from './veins.js';
+import { TRAIN } from '../trains/numbers.js';
 
 /** Texels of one pose: three rows of a matrix, then paint, how it is drawn, the number of its thing. */
 export const POSE = 4;
 export const POSE_WIDTH = POSE * 256;
 
 const UNIT = 'precision highp usampler2D;';
+/** The colour of eyes (art/kit/colour.js), as a shader writes it. */
+const INK = `vec3(${[0x17, 0x3f, 0x45].map((v) => (v / 255).toFixed(4)).join(', ')})`;
 
 /**
  * One instance is a block of triangles of one shape: its first corner, the pose, where its points begin, and how many
@@ -21,6 +26,7 @@ const UNIT = 'precision highp usampler2D;';
  */
 const CORNER_OF_SHAPE = `${UNIT} layout(location=0) in vec4 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
 uniform float uTime;
+vec2 base;
 void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 about, out vec3 p){
   int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
   int at = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
@@ -36,17 +42,19 @@ void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 abou
   // rim, the same on both sides, and nothing of it is cut off.
   float low = ${(CAR.seat.up + 0.185).toFixed(3)};
   if (about.w > 1.5 && p.z < -0.17 && p.y > low) p.y = low + (p.y - low) * 0.08;
+  base = vec2(X.w, Z.w);
   w = vec3(dot(X.xyz, p) + X.w, dot(Y.xyz, p) + Y.w, dot(Z.xyz, p) + Z.w);
   n = vec3(dot(X.xyz, face), dot(Y.xyz, face), dot(Z.xyz, face));
   if ((int(about.y) & ${HOW.sways}) != 0) w.x += sin(uTime * 1.4 + Z.w * 2.0 + X.w) * 0.025 * max(0.0, p.y); }`;
 
-const SHAPE = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform sampler2D uShade; uniform vec2 uShift;
-out vec3 vNormal; out vec3 vAt; flat out ivec4 vWhat; flat out float vShade; flat out float vOwn;
+const SHAPE = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform sampler2D uShade; uniform vec2 uShift, uEyeAt;
+out vec3 vNormal; out vec3 vAt; out vec2 vTo; flat out ivec4 vWhat; flat out float vShade; flat out float vOwn; flat out float vNear;
 void main(){
   vec3 w, n, p; int number; bool lamp; vec4 about; corner(w, n, number, lamp, about, p);
-  vAt = p; vOwn = about.w > 1.5 ? 1.0 : 0.0;
+  vAt = p; vOwn = about.w > 2.5 ? 2.0 : about.w > 1.5 ? 1.0 : 0.0;
   int how = int(about.y);
-  vNormal = n; vWhat = ivec4(number, int(about.x), lamp ? 1 : 0, how);
+  vNear = (how & ${AWAY_BIT}) != 0 ? clamp((${ROOM_AHEAD.toFixed(2)} - distance(base, uEyeAt)) / 0.12 + 0.5, 0.0, 1.0) : 0.0;
+  vTo = uEyeAt - w.xz; vNormal = n; vWhat = ivec4(number, int(about.x), lamp ? 1 : 0, how);
   vShade = 1.0;
   // Who stands in the shadow of something large takes it at their feet, all of them alike.
   if ((how & ${HOW.shaded}) != 0) { vec4 foot = uMatrix * vec4(w.x, 0.0, w.z, 1.0);
@@ -54,18 +62,30 @@ void main(){
   gl_Position = uMatrix * vec4(w, 1.0); }`;
 
 const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight;
-in vec3 vNormal; in vec3 vAt; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; out vec4 o;
+in vec3 vNormal; in vec3 vAt; in vec2 vTo; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; flat in float vNear; out vec4 o;
 ${SNOW}
 void main(){
   int how = vWhat.w;
+  // In the child's own basket the posts and the lamp under the cloth would stand a hand from their eyes.
+  if (vOwn > 1.5 && vAt.y > ${(TRAIN.basket.rim + 0.01).toFixed(3)} && vAt.y < ${(TRAIN.basket.roof.edge - 0.03).toFixed(3)}) discard;
+  // A trunk or a sign right before the eyes is thinned away, all of it at once (who.js).
+  if (vNear > 0.0 && vNear > (mod(floor(gl_FragCoord.x), 2.0) * 2.0 + mod(floor(gl_FragCoord.y), 2.0) + 0.5) / 4.0) discard;
   if ((how & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
   vec3 n = vNormal / max(0.001, abs(vNormal.x) + abs(vNormal.y) + abs(vNormal.z)); vec2 e = n.xz;
   if (n.y < 0.0) e = (1.0 - abs(n.zx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
   int code = int(texelFetch(uCode, ivec2(clamp((e * 0.5 + 0.5) * 64.0, 0.0, 63.0)), 0).r * 255.0 + 0.5);
   vec4 wears = texelFetch(uPalette, ivec2(vWhat.x, vWhat.y), 0);
   vec3 colour = snowed(wears.rgb, wears.a, code, 0.5);
-  if (vWhat.z != 0) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
+  // Who is close has round eyes of ink that is marked as a lamp (art/models/animals/eyes.js). Seen from the side and
+  // further round, one would stick out past the cheek as a dark splinter; the point of it that faces up carries its light.
+  bool eye = (how & ${CLOSE_BIT}) != 0 && vWhat.z != 0 && distance(wears.rgb, ${INK}) < 0.02;
+  if (eye) {
+    if (dot(n.xz, vTo) < 0.25 * length(n.xz) * length(vTo)) discard;
+    if (vNormal.y > 0.88 * length(vNormal)) { o = vec4(0.96, 0.99, 1.0, 0.0); return; }
+  }
+  if (vWhat.z != 0 && !eye) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
   o = vec4(lit(colour, max(code, 1), vShade), 0.0);
+  if ((how & ${WARM_BIT}) != 0) o = vec4(mix(o.rgb, colour * vec3(1.12, 0.96, 0.7) * (0.85 + 0.25 * vNormal.y / length(vNormal)), uNight * 0.85), uNight * 0.5);
   if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
 
 /** Laid flat on the ground, `uFall` tiles along x and y for each tile of its height. */
@@ -194,9 +214,12 @@ const SPARKS = `uniform mat4 uMatrix; uniform vec2 uSize; uniform float uPixel; 
 layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC; out vec2 vP; flat out float vSoft;
 void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 1.0;
   vec4 at = uMatrix * vec4(aPos.xyz, 1.0);
-  // From a seat a spark is near: its hard square stays as small as one of the park's, only a soft light grows.
-  float r = clamp(floor(abs(aPos.w) * uPixel / max(at.w, 0.2) + 0.5), 1.0, vSoft > 0.0 ? 160.0 : max(2.0, floor(uSize.y / 110.0)));
-  vec2 off = vSoft > 0.0 ? vP * vec2(r * 0.5, r * 0.25) : (corner() - 0.5) * r;
+  // A soft light lies flat, as on the ground; from ROUND on it is a ball of light in the air (veins.js). From a seat a
+  // spark is near: its hard square stays as small as one of the park's.
+  bool ball = aPos.w < -${(ROUND / 2).toFixed(1)};
+  float wide = ball ? -aPos.w - ${ROUND.toFixed(1)} : abs(aPos.w);
+  float r = clamp(floor(wide * uPixel / max(at.w, 0.2) + 0.5), 1.0, vSoft > 0.0 ? 160.0 : max(2.0, floor(uSize.y / 110.0)));
+  vec2 off = vSoft > 0.0 ? vP * vec2(r * 0.5, r * (ball ? 0.5 : 0.25)) : (corner() - 0.5) * r;
   at.xy += off / uSize * 2.0 * at.w; gl_Position = at; }`;
 
 /** The pool of a lamp has a picture of its own: what stands well before its ground, such as a head, is not lit by it. */
@@ -232,6 +255,11 @@ void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 
 const fireColour = `uniform sampler2D uDeep; in vec4 vC; in vec2 vP; flat in float vSoft; out vec4 o;
 void main(){ if (texelFetch(uDeep, ivec2(gl_FragCoord.xy), 0).r < 0.99999) discard;
   float d = 1.0 - length(vP); if (d < -0.05) discard; o = vC; if (vSoft > 0.0) o.a *= max(0.0, d); }`;
+/** Faces that are not lit, for the inside of the Moonflower (veins.js): those that shine are kept for the glow. */
+function unlit(fragment) {
+  return fragment.replace('void main(){', `void main(){
+  if (dot(vN, vN) < 0.5) { o = vec4(vC, dot(vN, vN) < 0.01 ? 0.5 : 0.0); return; }`);
+}
 
 export const ALONG_PROGRAMS = {
   shape: [SHAPE, cut(shapeColour)],
@@ -239,7 +267,7 @@ export const ALONG_PROGRAMS = {
   puff: [PUFF, cut(puffColour)],
   land: [GROUND, land()],
   ink: [FULL, inkColour],
-  lines: [LINES, cut(EFFECT_PROGRAMS.lines[1])],
+  lines: [LINES, cut(unlit(EFFECT_PROGRAMS.lines[1]))],
   glow: [GLOW, behind(EFFECT_PROGRAMS.glow[1])],
   sparks: [SPARKS, cut(EFFECT_PROGRAMS.sparks[1])],
   fire: [FIRE, fireColour],

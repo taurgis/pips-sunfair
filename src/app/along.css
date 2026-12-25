@@ -57,3 +57,12 @@
     animation: none;
   }
 }
+
+/* The veil comes off the park: the cross has done its work, and the finger is the park's again. */
+.along--over {
+  pointer-events: none;
+}
+
+.along--over .along-off {
+  display: none;
+}

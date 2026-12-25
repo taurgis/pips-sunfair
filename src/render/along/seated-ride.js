@@ -1,0 +1,76 @@
+/**
+ * @file Riding along from a seat of a ride that carries its riders: the child sits beside a real visitor of the next
+ * round, and the eyes go where the seat goes.
+ */
+import { RIDES, specOf, turnDir } from '../../shared/catalog/index.js';
+import { SHOWS } from '../rides/index.js';
+import { EVENING, SHOW } from '../rides/moonflower-time.js';
+import { createLookBack } from './look-back.js';
+import { createCarried } from './carried.js';
+import { GAZES } from './gazes.js';
+import { mateOf, pickRound, pickSeat } from './places.js';
+import { VISITORS } from './who.js';
+import { createVeins, FLY } from './veins.js';
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+/** Nobody else is drawn so near to the child's seat, in tiles. */
+const OWN = 0.17;
+
+/** @returns {import('./index.js').Vehicle|null} */
+export function seatedRide({ park, plan, world }, id) {
+  const ride = park.state.rides.find((one) => one.id === id);
+  const show = ride && SHOWS[ride.kind];
+  if (!show?.carry || !RIDES[ride.kind]) return null;
+  const spec = specOf(ride);
+  /** @type {[number, number]} */
+  const middle = [ride.x + spec.cx, ride.y + spec.cy];
+  const face = ride.face ?? 0;
+  if (!pickRound(plan.rounds(ride.id), show, 0)) return null;
+  let course = null;
+  let way = null;
+  let nth = 0;
+  let round = null;
+  let seat = 0;
+  let calmNow = false;
+  const own = { x: 0, h: 0, y: 0 };
+
+  const veins = ride.kind === 'moonflower' ? createVeins({ middle, face }) : null;
+  const animal = ride.kind === 'sun-clock' ? createLookBack({ middle, face }) : null;
+
+  return {
+    get course() { return course; },
+    get seconds() { return way?.seconds ?? 0; },
+    get length() { return way?.seconds ?? 0; },
+    enter(now, calm) {
+      calmNow = calm;
+      nth = pickRound(plan.rounds(ride.id), show, now).nth;
+      round = plan.rounds(ride.id)[nth];
+      seat = pickSeat(ride.kind, round.seats);
+      way = createCarried({ show, middle, face, round, nth, seat, mate: mateOf(ride.kind, round.seats, seat), calm, gaze: GAZES[ride.kind] ?? GAZES.any });
+      course = { from: way.from, to: way.to };
+    },
+    at(now) {
+      return clamp((now - course.from) / (course.to - course.from), 0, 1) * way.seconds;
+    },
+    clock: (_sec, now) => now,
+    eye: (sec, out) => way.eye(sec, out),
+    frame(sec) {
+      const tick = course.from + (sec / way.seconds) * (course.to - course.from);
+      const at = show.carry(seat, show.time(round, tick), tick, nth, calmNow);
+      const [x, y] = turnDir([at[0], at[1]], face);
+      Object.assign(own, { x: middle[0] + x, h: at[2], y: middle[1] + y });
+      animal?.frame(tick, own);
+    },
+    hidden: (model, x, h, y) => (veins && model === FLY)
+      || (VISITORS.has(model) && Math.hypot(x - own.x, y - own.y) < OWN && Math.abs(h - own.h) < 0.35),
+    glance: (model, shape) => animal?.turn(model, shape) ?? 0,
+    add(_gather, sec) {
+      if (!veins) return;
+      const tick = course.from + (sec / way.seconds) * (course.to - course.from);
+      veins.frame(show.time(round, tick) * SHOW, tick, round.from >= EVENING, calmNow, world.recorder);
+    },
+    /** The inside of the bud and its lights, drawn beside what the park recorded. */
+    get own() { return veins; },
+    motion: () => null,
+  };
+}

@@ -1,0 +1,70 @@
+/**
+ * @file The eyes on a seat of a ride that carries its riders (`RideShow.carry`), such as the Moonflower and the Sun
+ * Clock: where the seat is at every moment of the round, a little above and behind it, turned as the seat is. What a
+ * child would look at is a matter of each ride (gazes.js). Pure.
+ */
+import { turnDir } from '../../shared/catalog/index.js';
+import { sampled } from './sampled.js';
+
+const TAU = Math.PI * 2;
+export const SECONDS_A_TICK = 0.6;
+/**
+ * So high above the seat are the eyes of the child, and so far behind its middle, in tiles. In the Sun Clock they sit
+ * up, to look over the heads opposite at the balcony.
+ */
+export const EYES = Object.freeze({
+  moonflower: Object.freeze({ up: 0.44, back: 0.1 }),
+  'sun-clock': Object.freeze({ up: 0.52, back: 0.12 }),
+  /** Of any other ride that carries its riders, until it has its own. */
+  any: Object.freeze({ up: 0.44, back: 0.1 }),
+});
+
+/**
+ * The ticks between which the ride moves in this round. `show.time` goes evenly from 0 to 1 between them, so two
+ * moments in the middle say where it began and ends.
+ * @param {import('../../contracts.js').RideShow} show @param {import('../../contracts.js').Round} round
+ * @returns {[number, number]}
+ */
+export function movingIn(show, round) {
+  const long = round.to - round.from;
+  const a = round.from + long * 0.45;
+  const b = round.from + long * 0.6;
+  const ka = show.time(round, a);
+  const whole = (b - a) / (show.time(round, b) - ka);
+  return [a - ka * whole, a + (1 - ka) * whole];
+}
+
+/**
+ * @param {{
+ *   show: import('../../contracts.js').RideShow, middle: [number, number], face: number,
+ *   round: import('../../contracts.js').Round, nth: number, seat: number, mate?: number, calm: boolean,
+ *   gaze: import('./gazes.js').Gaze
+ * }} on `middle`: of the ride in the park; `nth`: the place of the round in the day; `seat`: the child's; `mate`: one beside them
+ */
+export function createCarried({ show, middle, face, round, nth, seat, mate = -1, calm, gaze }) {
+  const eyes = EYES[show.kind] ?? EYES.any;
+  const [from, to] = movingIn(show, round);
+  const beside = { x: 0, h: 0, y: 0 };
+  const moment = { t: 0, k: 0, heading: 0, x: 0, h: 0, y: 0, calm, middle, face, mate: mate < 0 ? null : beside };
+
+  const way = sampled((to - from) * SECONDS_A_TICK, (sec, look) => {
+    const t = from + sec / SECONDS_A_TICK;
+    const k = show.time(round, t);
+    // The one beside them first: `carry` may hand out the same list each time.
+    if (mate >= 0) {
+      const other = show.carry(mate, k, t, nth, calm);
+      const [ox, oy] = turnDir([other[0], other[1]], face);
+      Object.assign(beside, { x: middle[0] + ox, h: other[2], y: middle[1] + oy });
+    }
+    const at = show.carry(seat, k, t, nth, calm);
+    const [x, y] = turnDir([at[0], at[1]], face);
+    const heading = (at[3] + face / 4) * TAU;
+    look.x = middle[0] + x - Math.sin(heading) * eyes.back;
+    look.y = middle[1] + y - Math.cos(heading) * eyes.back;
+    look.h = at[2] + eyes.up;
+    Object.assign(moment, { t, k, heading, x: look.x, h: look.h, y: look.y });
+    gaze(moment, look);
+    return look;
+  });
+  return { from, to, ...way };
+}

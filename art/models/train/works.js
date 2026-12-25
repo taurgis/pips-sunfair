@@ -73,5 +73,5 @@ export default [
   live('train-post', { on: post(glowing('#ff5a45')), off: post('#8c3f3a') }),
   live('train-arm', { 1: arm(1), 2: arm(2), 3: arm(3) }),
   live('train-puff', { 0: puff(0.085), 1: puff(0.13), 2: puff(0.175) }),
-  { name: 'train-stop', set: 'train', frames: { e: sign, lamp: stopLamp } },
+  { name: 'train-stop', set: 'train', turned: ['lamp'], frames: { e: sign, lamp: stopLamp } },
 ];

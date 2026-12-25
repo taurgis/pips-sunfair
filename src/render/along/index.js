@@ -1,31 +1,42 @@
 /**
- * @file Riding along in 3D (`Along` in contracts/picture.js). The park is shown from the front car of a coaster, in the
- * same pixels as the pixel park, with everything that moves there. One camera goes from the slanted picture to the seat
- * without a cut, and back at any moment (docs/design.md section 7, docs/architecture.md section 6).
+ * @file Riding along in 3D (`Along` in contracts/picture.js). The park is shown from the front car of a coaster or from
+ * a seat of another ride, in the same pixels as the pixel park, with everything that moves there. One camera goes from
+ * the slanted picture to the seat without a cut, and back at any moment (docs/design.md section 7,
+ * docs/architecture.md section 6).
  */
-import { readTrack } from '../../core/coaster/index.js';
 import { levelOf } from '../gl/view.js';
-import { movingOf } from '../rides/form.js';
-import { LAYING } from '../track/index.js';
 import { between, flightSeconds, isoHalf, seatFov } from './camera.js';
-import { boxesOf, createFigure, PIECES } from './figure.js';
+import { coasterRide } from './coaster-ride.js';
 import { createRideFireworks } from './fireworks.js';
 import { createGather } from './gather.js';
-import { createPipMoves, moment } from './pip.js';
 import { createScene } from './scene.js';
-import { createSeat, inCar, SEATS } from './seat.js';
-import { createWorld, sightsOf } from './world.js';
+import { seatedRide } from './seated-ride.js';
+import { trainRide } from './train-ride.js';
+import { CLOSE, FINER } from './who.js';
+import { createWorld } from './world.js';
+
+/**
+ * A way there is to ride: a coaster, a ride with seats, or a train. `length`: seconds that it moves, which `at` and
+ * `eye` count in; `seconds`: that the child is under way. `course`: the ticks between which it is on its way, null when
+ * it goes by itself (`go`). `frame`: before the park is taken, where its own seats are, for `hidden`; `add`: what it
+ * draws besides the park.
+ * @typedef {{
+ *   course: { from: number, to: number }|null, seconds: number, length: number,
+ *   enter(t: number, calm: boolean): void, at(t: number, now: number): number,
+ *   clock(sec: number, now: number, still: boolean): number,
+ *   eye(sec: number, out: import('./camera.js').Eye, tall: number, open: number): unknown,
+ *   frame(sec: number): void, hidden(model: string, x: number, h: number, y: number): boolean,
+ *   add(gather: ReturnType<typeof createGather>, sec: number, now: number): void,
+ *   go?(now: number): void, motion(sec: number): any,
+ *   own?: number, glance?(model: string, shape: string): number, sitsIn?(model: string, x: number, y: number): boolean
+ * }} Vehicle
+ */
 
 /** Seconds that it takes to get on and to get off, where the picture has not far to turn. */
 const IN = 3.4;
 const OUT = 2.4;
-/** With calm motion the child is shown so many views from the track, each still, and no flight. */
+/** With calm motion the child is shown so many views from the way, each still, and no flight. */
 const VIEWS = 7;
-/** A round that begins no later than so many ticks from now is waited for; else the train does a round of its own. */
-const SOON = 120;
-const TAU = Math.PI * 2;
-/** The animals that may sit in the front car, whose seats are Pip's and the child's now. */
-const VISITORS = new Set(['rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck']);
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const next = () => new Promise((done) => {
@@ -41,16 +52,7 @@ export function createAlong(painter) {
   let world = null;
   let scene = null;
   let gather = null;
-  let ride = null;
-  let park = null;
-  let plan = null;
-  let seat = null;
-  let pip = null;
-  let figure = null;
-  let enteredAt = 0;
-  let course = /** @type {{ from: number, to: number }|null} */ (null);
-  /** The second of the screen at which the train set off by itself, null before. */
-  let left = /** @type {number|null} */ (null);
+  let way = /** @type {Vehicle|null} */ (null);
   /** Which of the calm views is shown, null in the ride that moves. */
   let still = /** @type {number|null} */ (null);
   const shownSize = { width: 0, height: 0, ratio: 0 };
@@ -65,55 +67,16 @@ export function createAlong(painter) {
   let done = /** @type {(() => void)|null} */ (null);
   const looking = { across: 0, up: 0, touched: -10 };
   const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
-  const car = [0, 0, 0, 0, 0, 0];
-  const pipCar = new Float32Array(12);
-  const pipPoses = new Float32Array(PIECES * 12);
-  const pipMoment = moment();
-  const spot = { x: 0, h: 0, y: 0 };
-  const behind = [0, 0, 0, 0, 0, 0];
-  const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
   const size = { width: 1, height: 1 };
   const fireworks = createRideFireworks();
   let last = 0;
   let lastTick = 0;
 
-  /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
-  function hidden(model, x, h, y) {
-    if (!VISITORS.has(model)) return false;
-    return seats.some((at) => Math.hypot(x - at.x, y - at.y) < 0.24 && Math.abs(h - at.h) < 0.35);
-  }
+  /** Seconds along the way at tick `t` and at second `now` of the screen. */
+  const secondsAt = (t, now) => (still !== null ? ((still + 0.5) / VIEWS) * way.length : way.at(t, now));
 
-  /**
-   * The round of the day that the child rides in: the one that begins next. The ticks at which its train leaves and
-   * comes back, or null when none comes soon: then the train goes empty but for the two of them, as after being laid.
-   */
-  function courseAt(t) {
-    const found = plan.rounds(ride.id).map((round) => movingOf(round)).find(([start]) => start >= t - 2);
-    return found && found[0] - t <= SOON ? { from: found[0], to: found[1] } : null;
-  }
-
-  /** Seconds of the train's way at tick `t` and at second `now` of the screen. */
-  function secondsAt(t, now) {
-    if (still !== null) return ((still + 0.5) / VIEWS) * seat.seconds;
-    if (course) return clamp((t - course.from) / Math.max(1, course.to - course.from), 0, 1) * seat.seconds;
-    return left === null ? 0 : clamp(now - left - LAYING, 0, seat.seconds);
-  }
-
-  function addPip(sec, now) {
-    const entry = world.shapes.find('pip', 'friend');
-    if (!entry) return;
-    figure ??= createFigure(boxesOf(entry));
-    seat.car(sec, car);
-    inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, spot);
-    const turn = car[3] * TAU, pitch = car[4] * TAU, roll = car[5] * TAU;
-    const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
-    pipCar.set([ct * cr + st * sp * sr, -ct * sr + st * sp * cr, st * cp, spot.x, cp * sr, cp * cr, -sp, spot.h,
-      -st * cr + ct * sp * sr, st * sr + ct * sp * cr, ct * cp, spot.y]);
-    pip.at(sec, pipMoment);
-    figure.pose(pipMoment, pipCar, now, pipPoses);
-    const one = gather.moving.next();
-    Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: 0, poses: PIECES, matrices: pipPoses, model: 'pip' });
-  }
+  /** Who moves close to the eyes is drawn finer. */
+  const finer = (model, x, h, y) => (Math.hypot(x - eye.x, h - eye.h, y - eye.y) < CLOSE ? FINER.get(model) : undefined);
 
   /** The picture of the ride is as large as the pixel park's was when the child got on. */
   function measure() {
@@ -133,18 +96,17 @@ export function createAlong(painter) {
   }
 
   function draw(t, light, seconds) {
-    if (!seat || phase === 'gone') return;
+    if (!way || phase === 'gone') return;
     const now = seconds ?? window.performance.now() / 1000;
     if (!since) since = now;
     const step = clamp(now - last, 0, 0.1);
     last = now;
     lastTick = t;
     const sec = secondsAt(t, now);
-    seat.car(sec, car);
     const { innerWidth: wide, innerHeight: high } = window;
     // On the way back the eyes stay as they were when the child got off: the train goes on without them.
     if (phase !== 'out') {
-      seat.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+      way.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
     }
     let e = 1;
     if (calmNow) {
@@ -166,17 +128,11 @@ export function createAlong(painter) {
       e = from * (1 - clamp((now - since) / long, 0, 1));
     }
 
-    inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
-    inCar(car, SEATS.child, SEATS.up, SEATS.ahead, seats[1]);
-    // The car behind is under the eyes: who sits there is not drawn either.
-    seat.car(sec, behind, 1);
-    inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[2]);
-    inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[3]);
-    // A train that goes by itself is placed by the clock of the screen: for a calm view that clock stands.
-    world.record(t, still !== null && !course ? (left ?? now) + secondsAt(t, now) : now, calmNow);
+    way.frame(sec);
+    world.record(t, way.clock(sec, now, still !== null), calmNow);
     world.keepUp();
     const changed = gather.take();
-    addPip(sec, now);
+    way.add(gather, sec, now);
 
     // Looking round, and slowly back again when the finger has gone.
     if (now - looking.touched > 2.5) {
@@ -192,7 +148,8 @@ export function createAlong(painter) {
     const view = between(e, camera, isoHalf(height, camera.zoom), eye, seatFov(width, height));
     scene.draw({
       recorder: world.recorder, gather, changed, view, light: world.recorder.frame.light ?? light, seconds: now,
-      size, soft, haze: e * e, strict: e > 0.6, fire: fireworks(t, view, shownSize, size.height, calmNow, /** @type {any} */ (painter).feast),
+      size, soft, haze: e * e, strict: e > 0.6, own: way.own,
+      fire: fireworks(t, view, shownSize, size.height, calmNow, /** @type {any} */ (painter).feast),
     });
     if (phase === 'out' && e <= 0) {
       phase = 'gone';
@@ -207,7 +164,8 @@ export function createAlong(painter) {
    */
   async function warm(t) {
     const { innerWidth: wide, innerHeight: high } = window;
-    seat.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+    way.enter(t, false);
+    way.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high);
     const view = between(1, camera, 1, eye, seatFov(wide, high));
     for (const only of scene.programs) {
       await next();
@@ -223,20 +181,21 @@ export function createAlong(painter) {
 
   return /** @type {any} */ ({
     /**
-     * Everything is prepared while the train is followed. @param {number} id of the ride
-     * @param {{ park: any, plan: any, t: number }} of the park that is shown
+     * Everything is prepared while the train is followed. @param {number} id of the ride, or of the train
+     * @param {{ park: any, plan: any, t: number, train?: boolean }} of the park that is shown
      */
     async ready(id, of) {
-      park = of?.park;
-      plan = of?.plan;
-      ride = park?.state.rides.find((one) => one.id === id && one.track);
-      if (!ride || !plan) return false;
+      if (!of?.park || !of.plan) return false;
       world = createWorld(painter);
-      await world.prepare(park, plan, of.t);
+      await world.prepare(of.park, of.plan, of.t);
+      const on = { park: of.park, plan: of.plan, world };
+      const coaster = !of.train && of.park.state.rides.some((one) => one.id === id && one.track);
+      way = (of.train ? trainRide : coaster ? coasterRide : seatedRide)(on, id);
+      if (!way) return false;
       scene = createScene(gl, world.shapes);
       while (scene.build()) await next();
-      seat = createSeat(readTrack(ride.track.points));
-      gather = createGather(world.recorder, world.shapes, (x, h, y, model) => hidden(model, x, h, y));
+      gather = createGather(world.recorder, world.shapes, (x, h, y, model) => way.hidden(model, x, h, y), finer,
+        (model, x, y) => Boolean(way.sitsIn?.(model, x, y)), (model, shape) => way.glance?.(model, shape) ?? 0);
       await warm(of.t);
       return true;
     },
@@ -245,11 +204,8 @@ export function createAlong(painter) {
       camera = { ...at, side: painter.side ?? 0 };
       long = 0;
       calmNow = calm;
-      enteredAt = t;
-      course = courseAt(t);
-      left = null;
       still = null;
-      pip = createPipMoves(seat, sightsOf(park, ride), calm);
+      way.enter(t, calm);
       phase = 'in';
       since = 0;
       looking.across = looking.up = 0;
@@ -258,22 +214,20 @@ export function createAlong(painter) {
       });
     },
     draw,
-    /** The ticks between which the child's train is on its way, null when it goes by itself. */
-    get course() { return course; },
+    /** The ticks between which the child's ride is on its way, null when it goes by itself. */
+    get course() { return way?.course ?? null; },
     /** How long the way takes, in seconds. */
-    get seconds() { return seat ? seat.seconds + (course ? 0 : LAYING) : 0; },
+    get seconds() { return way?.seconds ?? 0; },
+    /** Where the eyes are, in tiles, once the ride is shown. */
+    get spot() { return phase === 'gone' ? null : eye; },
     /** The child sits: a train that waits for no round sets off. */
     go() {
-      if (course || left !== null) return;
-      left = window.performance.now() / 1000;
-      world.lap(ride.id);
-      world.record(enteredAt, left, false);
+      way.go?.(window.performance.now() / 1000);
     },
     /** How the child's train goes now, null while it stands, is not ridden yet or is left. */
     get motion() {
       if (phase !== 'ride' || calmNow) return null;
-      const sec = secondsAt(lastTick, last);
-      return sec > 0 && sec < seat.seconds ? seat.motion(sec) : null;
+      return way.motion(secondsAt(lastTick, last));
     },
     /** With calm motion: shows view `k` of `VIEWS`, and gives the share of the way that lies behind it. @param {number} k */
     view(k) {
@@ -303,8 +257,7 @@ export function createAlong(painter) {
       phase = 'gone';
       scene?.free();
       world?.dispose();
-      scene = world = seat = gather = null;
-      figure = null;
+      scene = world = way = gather = null;
     },
     get stats() {
       return scene?.stats ?? { calls: 0, triangles: 0, bytes: 0 };

@@ -8,6 +8,7 @@ import { createShapes } from '../gl/shapes.js';
 import { webSource } from '../gl/sheets.js';
 import { giantPlace } from '../land/scenery.js';
 import { createRecorder } from './record.js';
+import { FINER } from './who.js';
 
 /** A zoom at which the park view takes the whole island for seen. */
 const ALL = 0.2;
@@ -64,6 +65,7 @@ export function createWorld(painter) {
   /** The models that the last recorded frame names. */
   function named() {
     const models = new Set(['pip', 'coaster-car', 'coaster-gate', 'coaster', 'visitors', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck']);
+    for (const name of FINER.values()) models.add(name);
     for (const [model] of recorder.names.values()) models.add(model);
     for (let c = 0; c < recorder.live.count; c++) {
       const call = recorder.live.calls[c];

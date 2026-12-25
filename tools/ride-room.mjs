@@ -134,7 +134,7 @@ function posePip(pip, poses, frame) {
 }
 
 /** The share of a picture `wide` to `high` that the triangles cover, counted on a coarse grid. */
-function shareOf(pip, places, eye, wide, high) {
+export function shareOf(pip, places, eye, wide, high) {
   const cols = 64;
   const rows = Math.round((cols * high) / wide);
   const m = new Float32Array(16);

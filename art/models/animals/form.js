@@ -211,10 +211,10 @@ export function turned(animal, pose, look, turn) {
   return picture;
 }
 
-/** The figure as a shape for the ride, looking to +z, with round eyes. */
-export function shaped(animal, pose, look) {
+/** The figure as a shape for the ride, looking to +z, with round eyes. `eyes`: how they are made (eyes.js). */
+export function shaped(animal, pose, look, eyes = roundEyes) {
   const f = figure(animal, pose, look);
   calm(f, animal.calm);
-  f.getObjectByName('skull').add(roundEyes(animal.face, pose.eyes === 'shut'));
+  f.getObjectByName('skull').add(eyes(animal.face, pose.eyes === 'shut'));
   return f;
 }

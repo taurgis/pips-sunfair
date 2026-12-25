@@ -91,7 +91,7 @@ function write(into, at, one) {
     data[from + 12] = one.paint;
     data[from + 13] = one.how;
     data[from + 14] = one.id;
-    data[from + 15] = one.own ? 2 : 0;
+    data[from + 15] = one.own;
   }
 }
 
@@ -156,7 +156,7 @@ export function createBatch(shapes) {
       const near = throws && off < SHADOWS + park * PARK_SHADOWS + radius && large;
       if (!near && across < SPECK) continue;
       // Pip and the car the child sits in are half a tile from their eyes.
-      one.near = one.model === 'pip' || (one.model === 'coaster-car' && Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]) < 1.3);
+      one.near = one.close || one.model === 'pip' || (one.model === 'coaster-car' && Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]) < 1.3);
       found[count] = one;
       wide[count] = across;
       casting[count++] = near ? 1 : 0;
