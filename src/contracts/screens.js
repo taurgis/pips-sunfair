@@ -96,7 +96,7 @@
  *   sfx(name: string, options?: { count?: number, animal?: string, at?: number, keep?: boolean, then?: { text: string, mood?: string } }): void,
  *   scene(name: string|null): void,
  *   around(voices: { kind: string, near: number, side: number, playing: boolean, speed?: number, show?: number }[], place?: {
- *     animals?: Record<string, number>, sea?: number, area?: AreaName, evening?: boolean, dragged?: boolean,
+ *     animals?: Record<string, number>, sea?: number, area?: AreaName, evening?: boolean, dragged?: boolean, feast?: string,
  *   }): void,
  *   day(t: number, kind: DayKind, weather?: { rain?: number }): void,
  *   along(speed: number|null, how?: { lift?: boolean, brake?: boolean }): void,
@@ -107,8 +107,8 @@
  * `around`: which rides are heard at the place the child looks at; each plays its own voice of the tune. `near` 0 to 1, `side` -1 (left)
  * to 1. `speed`: how fast it turns now, 0 to 1 of its full speed; left out means full speed. `show`: seconds into a show with a tune of
  * its own (audio/music/show-tune.js), only while it plays. `place`: how many animals of each kind are
- * near, and how near the sea is, 0 to 1; the area whose tune plays, whether it is evening, and whether the sun is being dragged, when
- * the music goes soft. `day`: `rain` is how hard it rains now, 0 to 1.
+ * near, and how near the sea is, 0 to 1; the area whose tune plays, the feast that dresses it (its voices play the tune),
+ * whether it is evening, and whether the sun is being dragged, when the music goes soft. `day`: `rain` is how hard it rains now, 0 to 1.
  * `along`: null when not riding, else the speed from 0 (stands) to 1 (the fastest a coaster goes), on the lift or braking.
  */
 /**
