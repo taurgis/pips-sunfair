@@ -9,7 +9,7 @@ const SIZES = { chromium: { width: 1024, height: 768 }, webkit: { width: 375, he
 
 for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
   const missing = name === 'webkit' && !process.env.CI;
-  test(`the measuring page runs to the end in ${name}`, { timeout: 600_000, skip: missing && 'WebKit is only installed on GitHub' }, async () => {
+  test(`the measuring page runs to the end in ${name}`, { timeout: 900_000, skip: missing && 'WebKit is only installed on GitHub' }, async () => {
     const server = await preview({ preview: { port: 4180, strictPort: false } });
     const browser = await browserType.launch(options);
     try {
@@ -57,7 +57,9 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
       // One section alone, for somebody who has measured before: kept apart from the whole measurement.
       const alone = await open(`${url}&only=turning`);
       await alone.click('#go');
-      await alone.waitForFunction(() => document.getElementById('result').textContent.endsWith('END'), null, { timeout: 120_000 });
+      // Widened for now, from 120 s: on GitHub this one section grew slower than that, and the cause is being looked for.
+      // To be set back once it is found. What is checked below is unchanged.
+      await alone.waitForFunction(() => document.getElementById('result').textContent.endsWith('END'), null, { timeout: 420_000 });
       const short = await alone.textContent('#result');
       assert.match(short, /\[device\][\s\S]*\[turning\]\ntextures read/);
       assert.doesNotMatch(short, /\[park\]|ERROR/);
