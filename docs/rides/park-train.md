@@ -91,7 +91,7 @@ Two side by side on two benches in each basket, facing forward, sunk to the wais
 ## Riding along
 In the front basket on the back bench, with Pip on the bench ahead, who points at what comes by. The view looks half sideways to the inside of the park, as you do in a real park train; a finger turns it. Straight ahead only shows the back of the kettle.
 
-As built: you get on where the train stops next and ride once round, or to the far end and back. By turns Pip looks at what comes by and back over his shoulder at you; he greets, comes up into the wind where the train is fastest, and twice points. In calm motion he only looks about, and the picture comes through a veil, without a dive. The lamps of a path that stand on the rails are left out of the ride.
+As built: you get on where the train stops next and ride once round, or to the far end and back. By turns Pip looks at what comes by and back over his shoulder at you; he greets, comes up into the wind where the train is fastest, and twice points. In calm motion he only looks about, and the picture comes through a veil, without a dive. The lamps of a path that stand on the rails, and trees whose crown would come into the basket, are left out of the ride.
 
 ## Recognisable from far
 1. A red kettle with a spout ahead and a high brass bow.

@@ -1,6 +1,6 @@
 # RS Riding along from a seat
 
-Status: built and in the game, but **three lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12), getting on has steps of up to 0.6 s on a processor slowed six times (limit 50 ms), and tree crowns reach into the roof of the train's basket. Nothing was run on a real iPad.
+Status: built and in the game, but **two lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12), and getting on has steps of up to 0.6 s on a processor slowed six times (limit 50 ms). What it takes is under "Still to do". Nothing was run on a real iPad.
 
 A child can sit in three places: on a leaf of the Moonflower while she opens, in a pine cone of the Sun Clock when the animal of the hour comes out, and on the back bench of the train with Pip ahead. The eyes follow where the ride carries the seat (`along/carried.js`), so any ride with `carry` can be sat in.
 
@@ -12,11 +12,11 @@ All numbers are from the build machine, which draws with its processor. They say
 |---|---|---|
 | RA's budgets: no step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap | **no:** longest step while preparing 0.59 s (Moonflower), 0.40 s (Sun Clock), 0.38 s (train); after that 0.18, 0.28 and 0.12 s |
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game at moments of each ride, in a small park | yes: 7 to 14 drawings, up to 42,000 triangles; one calm view of the Moonflower has 49,500. The fullest island was not measured (RA found it over the limit there) |
-| Pip covers at most a quarter | `tests/render/along/seats.test.js`, train, two rides, phone upright, tablet, wide screen | yes: at most 24%. On an upright phone the eyes are a little higher for this |
+| Pip covers at most a quarter | `tests/render/along/seats.test.js`, train, two rides, phone upright, tablet, wide screen | yes: at most 22%. On an upright phone the eyes are a little higher for this |
 | The change differs by at most 12 of 255 | the game's canvas just before and after getting on, 1024x768 | **no:** by day 13.3 (train), 17.9 (Sun Clock), 12.6 (Moonflower), in the evening 12.9, 18.8, 12.9. At the Sun Clock the near clouds differ and the wish bubbles go. Rain and the way back were not measured |
 | Never tilts, at most 45 degrees a second | the eyes have no roll; `seats.test.js`, all three rides and calm, 30 samples a second | yes |
 | 20 MB at most, all given back | graphics memory counted during the rides | 10 to 12.6 MB. That all is given back was read in the code, not counted |
-| Nothing touches the basket or the eyes on 100 railways | a script of this package (not in the repository, `ride-room` rides coasters only): 100 railways with other rides and stalls, and 100 with a coaster too, 62 of them across the rails | **no, the crowns:** nothing within 0.12 tiles of the eyes and no rail, post or platform in the basket, only the visitors who get on. Trunks and stop signs were left out of this count, as they thin away near the eyes, and lamps on the rails, which the ride leaves out. Tree crowns brush or enter the roof where a tree stands beside the track |
+| Nothing touches the basket or the eyes on 100 railways | a script of this package (not in the repository, `ride-room` rides coasters only): 100 railways with other rides and stalls, and 100 with a coaster too, 62 of them across the rails. Crowns: `tests/render/along/crowns.test.js`, trees planted all along a track | yes: nothing within 0.12 tiles of the eyes and no rail, post or platform in the basket, only the visitors who get on. A tree whose crown would come into the basket is left out of the ride, as are lamps on the rails. Trunks and stop signs were left out of the count, as they thin away near the eyes |
 | The picture turns at most 45 degrees a second, disc and leaf together | the test measures where the eyes look, which is both | yes |
 | The eyes never in or behind a petal, a rope or a neighbour | `seats.test.js`: nothing within 0.14 tiles, Moonflower by day and evening, Sun Clock, train | yes for "in". "Behind" was judged from the films only |
 | The moth passes over the head, never through the picture | `seats.test.js` | yes |
@@ -29,9 +29,20 @@ All numbers are from the build machine, which draws with its processor. They say
 - **Sun Clock:** the child always has the outer seat of the left cabin, the only one from which the balcony shows. Whoever sits there in the park is not seen meanwhile. A round with an animal is waited for, up to 300 ticks.
 - **The animal of the hour** turns its head to the child while it shows itself, and at night the clock lights it warm. Only in the ride: the park's day is as before. When it walks away, one sees its back.
 - **Moonflower by day:** the ride goes as it goes by day, with open petals. Only an evening round has the closing bud; nobody is made to wait for the evening.
-- **Train:** the look is allowed 44 degrees a second and still lags in the sharpest S bend, where Pip leaves the picture for a moment.
-- Lamps of paths that stand on the rails are left out of the ride.
+- **Train:** the child leans in to the middle of the basket, so that Pip's whole head is in the picture: 89% of the time on a tablet, 95% on a wide screen, 77% on an upright phone (before: 15, 56 and 9%). The look is allowed 44 degrees a second and still lags in the sharpest S bend.
+- Lamps of paths that stand on the rails, and trees whose crown would come into the basket, are left out of the ride. The park is as it was, so such a tree is gone at the moment of getting on.
+- **The one beside the child** is seen from a little further aside, and in the Sun Clock not at all: half a face hung at the edge.
+- **Moonflower petals:** where two stiff pieces meet, the ride closes cracks of a few pixels that the ink drew as dots (`shaders.js`).
 - Visitors beside the child have finer shapes (`art/baked/near/`, loaded when a child gets on). Downloaded shape files: about 9.9 MB before, 10.8 MB now; the limit went from 10 to 11.5 MB, the limit of what is sent (8.5 MB) stayed.
+
+## Still to do
+
+The sizes are estimates for one Claude thread. Both touch files that the coaster ride shares (`along/index.js`, `scene.js`, `world.js`, `app/along.js`), so they would mend RA's two lines as well.
+
+| What | Needed | Size |
+|---|---|---|
+| The change at getting on and off | Keep the park's last picture and dissolve it into the ride's first, over about 0.4 s. A child then sees no jump. The two pictures themselves would still differ: to bring them within 12 the near clouds need the park's ragged edges, the wish bubbles have to stay during the flight, and the shadows need stepped edges | dissolve: about an hour. The pictures themselves: about half a day, with no certainty |
+| Steps while loading | Bring the code, the sheets and the programs ahead of the tap, a little each frame, while a ride is in view or followed; cut the gathering of the park and the upload of shapes into pieces under 50 ms. The longest steps were not traced to a line for these rides | about half a day, then a measurement on a real iPad |
 
 ## Lessons
 
@@ -55,7 +66,7 @@ Made, with the coordinator's leave where asked: finer shapes of the visitors (`a
 
 Still needed:
 
-- **TN1:** tree crowns beside the rails should make way for the train, as they do for coaster cars (`core/coaster/crowns.js`).
+- **TN1:** tree crowns beside the rails could make way for the train in the park too, as they do for coaster cars (`core/coaster/crowns.js`). Then the ride would not have to leave a tree out.
 - **LA:** lamps along a path (`render/land/scenery.js`, `lampsAlong`) stand on the rails where a path meets the track.
 
 ## For the other Pip games

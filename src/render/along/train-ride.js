@@ -3,6 +3,8 @@
  * back bench of the first basket, with Pip on the bench ahead who points at what comes by (train-pip.js).
  */
 import { readTrain } from '../../core/train/index.js';
+import { TRAIN } from '../trains/numbers.js';
+import { RAIL } from '../trains/way.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { moment } from './pip.js';
 import { createTrainPip } from './train-pip.js';
@@ -16,6 +18,9 @@ const SEATED = 5;
 const OWN = 0.14;
 /** A lamp of a path that stands nearer to the rails than this is left out: the basket would go through it. */
 const LAMP = 0.46;
+/** What grows a crown, and so much more room than straight along for where the basket swings out in a bend. */
+const CROWNS = /^(tree2?|pink|(snow|stone)?pine|spruce|willow|palm)$/;
+const BEND = 0.16;
 
 /**
  * The visits of the timetable between which the child rides: from the next departure once round the loop, or to the
@@ -31,6 +36,32 @@ export function trip(day, stops, closed, t) {
   return { from: visits[i].to - SEATED, to: Math.min(day.to, end.from + 2) };
 }
 
+/**
+ * How near the rails a tree of each model may stand: so far its crown reaches at the height of the basket, and the
+ * basket half as wide as its cloth; 0 for what is no tree.
+ * @param {any} shapes
+ */
+function crownsOf(shapes) {
+  const found = new Map();
+  return (model) => {
+    let far = found.get(model);
+    if (far !== undefined) return far;
+    const entry = CROWNS.test(model) ? shapes.find(model, 'e') : null;
+    far = 0;
+    if (entry) {
+      const [at, count] = entry.lods[0];
+      const view = new DataView(entry.data.buffer, entry.data.byteOffset + at, count * 12);
+      for (let i = 0; i < count; i++) {
+        const [x, h, y] = [0, 2, 4].map((k) => view.getInt16(i * 12 + k, true) / 2000);
+        if (h > RAIL + TRAIN.basket.rim - 0.1 && h < RAIL + TRAIN.basket.roof.top + 0.1) far = Math.max(far, Math.hypot(x, y));
+      }
+      if (far) far += TRAIN.basket.roof.side + BEND;
+    }
+    found.set(model, far);
+    return far;
+  };
+}
+
 /** @returns {import('./index.js').Vehicle|null} */
 export function trainRide({ park, plan, world }, id) {
   const train = park.state.trains?.find((one) => one.id === id);
@@ -43,10 +74,12 @@ export function trainRide({ park, plan, world }, id) {
   let moves = null;
   const sights = sightsOf(park, { id: -1 });
   const { line } = rails;
-  const onRails = (x, y) => {
-    for (let i = 0; i < line.n; i++) if (Math.hypot(x - line.x[i], y - line.y[i]) < LAMP) return true;
+  /** Whether something that stands at (x, y) reaches `far` or less from there to the middle of the rails. */
+  const onRails = (x, y, far) => {
+    for (let i = 0; i < line.n; i++) if (Math.hypot(x - line.x[i], y - line.y[i]) < far) return true;
     return false;
   };
+  const crowned = crownsOf(world.shapes);
   const taken = [{ x: 0, y: 0, h: 0, heading: 0 }, { x: 0, y: 0, h: 0, heading: 0 }];
   const car = new Float32Array(12);
   const poses = new Float32Array(PIECES * 12);
@@ -71,7 +104,10 @@ export function trainRide({ park, plan, world }, id) {
       seat.seatAt(seat.seats.child, sec, taken[1]);
     },
     hidden(model, x, h, y) {
-      if (model === 'lamp') return onRails(x, y);
+      if (model === 'lamp') return onRails(x, y, LAMP);
+      // A tree whose crown would come into the basket is left out of the ride; in the park it stays.
+      const crown = crowned(model);
+      if (crown) return onRails(x, y, crown);
       const animal = model.startsWith('train-') ? model.slice(6).replace(/-far$/, '') : model;
       return VISITORS.has(animal) && taken.some((at) => Math.hypot(x - at.x, y - at.y) < OWN && Math.abs(h - at.h) < 0.35);
     },

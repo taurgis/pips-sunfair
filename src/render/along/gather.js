@@ -6,7 +6,7 @@ import { HOW } from '../gl/sprite-shaders.js';
 import { ITEM } from './record.js';
 import { gait, walkOf } from './motion.js';
 import { stanceOf } from './names.js';
-import { AWAY_BIT, CLOSE_BIT, TALL, WARM_BIT } from './who.js';
+import { AWAY_BIT, CLOSE_BIT, SEAM_BIT, TALL, WARM_BIT } from './who.js';
 
 const TAU = Math.PI * 2;
 /** What `Thing.own` says. */
@@ -163,7 +163,8 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
         made.turn = part.turn + glance(part.model, part.frame);
         made.pitch = part.pitch || 0;
         made.roll = part.roll || 0;
-        made.how = (fine ? call.how | CLOSE_BIT : call.how) | (part.model.startsWith('hour-') ? WARM_BIT : 0);
+        made.how = (fine ? call.how | CLOSE_BIT : call.how) | (part.model.startsWith('hour-') ? WARM_BIT : 0)
+          | (part.model === 'moonflower-petal' ? SEAM_BIT : 0);
         made.paint = part.paint ?? call.paint;
       }
     }

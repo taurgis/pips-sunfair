@@ -8,7 +8,7 @@ import { CORNER, FULL, SNOW, TABLE } from '../gl/glsl.js';
 import { LAND_PROGRAMS } from '../gl/land-shader.js';
 import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
-import { AWAY_BIT, CLOSE_BIT, ROOM_AHEAD, WARM_BIT } from './who.js';
+import { AWAY_BIT, CLOSE_BIT, ROOM_AHEAD, SEAM_BIT, WARM_BIT } from './who.js';
 import { ROUND } from './veins.js';
 import { TRAIN } from '../trains/numbers.js';
 
@@ -83,9 +83,13 @@ void main(){
     if (dot(n.xz, vTo) < 0.25 * length(n.xz) * length(vTo)) discard;
     if (vNormal.y > 0.88 * length(vNormal)) { o = vec4(0.96, 0.99, 1.0, 0.0); return; }
   }
-  if (vWhat.z != 0 && !eye) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
-  o = vec4(lit(colour, max(code, 1), vShade), 0.0);
-  if ((how & ${WARM_BIT}) != 0) o = vec4(mix(o.rgb, colour * vec3(1.12, 0.96, 0.7) * (0.85 + 0.25 * vNormal.y / length(vNormal)), uNight * 0.85), uNight * 0.5);
+  // One step of alpha is no light: it tells the ink that only a real edge gets a line here (inkColour).
+  bool petal = (how & ${SEAM_BIT}) != 0; float none = petal ? 1.0 / 255.0 : 0.0, lamp = petal ? 129.0 / 255.0 : 0.5;
+  if (vWhat.z != 0 && !eye) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? none : lamp); return; }
+  o = vec4(lit(colour, max(code, 1), vShade), none);
+  // Feathers only half in the clock's light, and yellow eyes nearly all: at full it looked like a lamp itself.
+  float warm = uNight * (colour.r > 0.9 && colour.b < 0.4 ? 0.9 : 0.55);
+  if ((how & ${WARM_BIT}) != 0) o = vec4(mix(o.rgb, colour * vec3(1.08, 0.98, 0.8) * (0.85 + 0.25 * vNormal.y / length(vNormal)), warm), uNight * 0.25);
   if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
 
 /** Laid flat on the ground, `uFall` tiles along x and y for each tile of its height. */
@@ -125,6 +129,13 @@ const inkColour = `uniform sampler2D uColour, uDeep; uniform vec3 uDepth, uTop, 
 uniform float uHaze, uNight; out vec4 o;
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float raw(ivec2 q){ return texelFetch(uDeep, q, 0).r * 2.0 - 1.0; }
+// A piece of a petal is told by its alpha: one step of no light, or one step more than a lamp has (shapeColour).
+bool seam(vec4 of){ int a = int(of.a * 255.0 + 0.5); return a == 1 || a == 129; }
+// A piece of a petal within three pixels on this side, a tenth of a tile or more nearer than here; or nothing.
+vec4 pane(ivec2 q, ivec2 to, float z, float per){
+  for (int k = 1; k <= 3; k++) { ivec2 p = clamp(q + to * k, ivec2(0), textureSize(uDeep, 0) - 1); vec4 of = texelFetch(uColour, p, 0);
+    if (seam(of) && (z - raw(p)) * per > 0.1) return of; }
+  return vec4(-1.0); }
 void main(){
   ivec2 q = ivec2(gl_FragCoord.xy), top = textureSize(uDeep, 0) - 1;
   float z = raw(q); vec4 c = texelFetch(uColour, q, 0);
@@ -133,11 +144,19 @@ void main(){
   // tiles that one step of the raw depth is here
   float depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z), w = 1.0 + uDepth.z * depth;
   float per = w * w / (uDepth.x - uDepth.z * uDepth.y);
+  // A crack between two pieces of a petal, a few pixels wide, is closed: the ink drew it as dots.
+  for (int a = 0; a < 4; a += 2) {
+    if (max(z - d[a], z - d[a + 1]) * per < 0.1) continue;
+    vec4 one = pane(q, side[a], z, per), two = pane(q, side[a + 1], z, per);
+    if (one.a >= 0.0 && two.a >= 0.0) { o = vec4(one.rgb, one.a); return; }
+  }
   // A step about as high as the ink asks for would come out as dots along its length: there the line fades in.
   int near_ = -1; float full = 0.18 + 0.012 * max(0.0, w), most = 0.8 * full;
   // A curved face seen almost along itself bends by little more than it slopes: ink there came out as dots.
+  // Two pixels of the petals' pieces get a line only for a step eight times as high: they fold, and lie over each other.
   for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per;
-    if (d[i] < z && bend > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per) { most = bend; near_ = i; } }
+    float of = bend / (seam(c) && seam(texelFetch(uColour, clamp(q + side[i], ivec2(0), top), 0)) ? 8.0 : 1.0);
+    if (d[i] < z && of > most && bend > 0.25 * abs(d[i] - d[i ^ 1]) * per) { most = of; near_ = i; } }
   float ink = near_ < 0 ? 0.0 : z >= 0.99999 ? step(full, most) : smoothstep(0.8 * full, 1.2 * full, most);
   if (ink > 0.0) {
     vec3 other = texelFetch(uColour, clamp(q + side[near_], ivec2(0), top), 0).rgb;

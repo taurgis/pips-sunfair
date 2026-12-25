@@ -8,7 +8,10 @@ import { RAIL, place, unitAt } from '../trains/way.js';
 import { SECONDS_A_TICK } from './carried.js';
 import { sampled } from './sampled.js';
 
-/** So high above the bench are the eyes, and so far behind the middle of the seat, in tiles. */
+/**
+ * So high above the bench are the eyes, and so far behind the middle of the seat, in tiles. Across they lean in to the
+ * middle of the basket: from the outer end of the bench Pip stood at the very edge of the picture.
+ */
 const EYES = Object.freeze({ up: 0.52, back: 0.26 });
 /** Never further back in the basket than this: behind it comes the next one. */
 const REAR = -0.45;
@@ -18,10 +21,10 @@ const REAR = -0.45;
  */
 const LOOK = Object.freeze({ soft: 0.5, turn: (44 * Math.PI) / 180 });
 /** So far the look turns in to the park, radians; less on a screen that stands upright, so that Pip stays in it. */
-const INWARD = 0.64;
-const UPRIGHT = 0.44;
+const INWARD = 0.62;
+const UPRIGHT = 0.4;
 /** On an upright screen Pip would take more than a quarter of the picture: from so much higher, looking so much less down. */
-const TALL = Object.freeze({ up: 0.07, pitch: 0.08 });
+const TALL = Object.freeze({ up: 0.09, pitch: 0.07 });
 
 /**
  * Which side of the train looks into the park over most of this way: 1 the left, -1 the right.
@@ -61,17 +64,17 @@ export function createTrainSeat({ rails, day, from, to }) {
   const seats = Object.freeze(side > 0 ? { child: 2, pip: 0 } : { child: 3, pip: 1 });
   const unit = { x: 0, y: 0, dx: 1, dy: 0, s: 0 };
   const spot = { x: 0, y: 0 };
-  const [across, ahead] = BENCH[seats.child];
+  const ahead = BENCH[seats.child][1];
   const floor = RAIL + TRAIN.basket.bench;
 
   const way = sampled((to - from) * SECONDS_A_TICK, (sec, look) => {
     unitAt(rails.line, at(from + sec / SECONDS_A_TICK).head, 1, unit);
-    place(unit, across, Math.max(REAR, ahead - EYES.back), spot);
+    place(unit, 0, Math.max(REAR, ahead - EYES.back), spot);
     look.x = spot.x;
     look.y = spot.y;
     look.h = floor + EYES.up;
     look.yaw = Math.atan2(unit.dx, unit.dy);
-    look.pitch = -0.2;
+    look.pitch = -0.14;
     return look;
   }, LOOK);
 

@@ -9,14 +9,15 @@ import { sampled } from './sampled.js';
 const TAU = Math.PI * 2;
 export const SECONDS_A_TICK = 0.6;
 /**
- * So high above the seat are the eyes of the child, and so far behind its middle, in tiles. In the Sun Clock they sit
- * up, to look over the heads opposite at the balcony.
+ * So high above the seat are the eyes of the child, so far behind its middle, and so far aside, away from whoever sits
+ * beside them, in tiles: close by, a neighbour filled a third of the picture, or half a face hung at its edge. In the
+ * Sun Clock they sit up, to look over the heads opposite at the balcony.
  */
 export const EYES = Object.freeze({
-  moonflower: Object.freeze({ up: 0.44, back: 0.1 }),
-  'sun-clock': Object.freeze({ up: 0.52, back: 0.12 }),
+  moonflower: Object.freeze({ up: 0.52, back: 0.18, aside: 0.12 }),
+  'sun-clock': Object.freeze({ up: 0.52, back: 0.12, aside: 0.09 }),
   /** Of any other ride that carries its riders, until it has its own. */
-  any: Object.freeze({ up: 0.44, back: 0.1 }),
+  any: Object.freeze({ up: 0.44, back: 0.1, aside: 0 }),
 });
 
 /**
@@ -59,8 +60,11 @@ export function createCarried({ show, middle, face, round, nth, seat, mate = -1,
     const at = show.carry(seat, k, t, nth, calm);
     const [x, y] = turnDir([at[0], at[1]], face);
     const heading = (at[3] + face / 4) * TAU;
-    look.x = middle[0] + x - Math.sin(heading) * eyes.back;
-    look.y = middle[1] + y - Math.cos(heading) * eyes.back;
+    // To which side of them the neighbour is; where the clock gives nobody to look at, they sit to the right of them.
+    const right = mate >= 0 && (beside.x - middle[0] - x) * Math.cos(heading) > (beside.y - middle[1] - y) * Math.sin(heading);
+    const aside = right ? -eyes.aside : eyes.aside;
+    look.x = middle[0] + x - Math.sin(heading) * eyes.back + Math.cos(heading) * aside;
+    look.y = middle[1] + y - Math.cos(heading) * eyes.back - Math.sin(heading) * aside;
     look.h = at[2] + eyes.up;
     Object.assign(moment, { t, k, heading, x: look.x, h: look.h, y: look.y });
     gaze(moment, look);

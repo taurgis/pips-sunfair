@@ -16,6 +16,9 @@ export const AWAY_BIT = 1024;
 /** A bit of `how`: at night in the warm light of the Sun Clock, so that its animal of the hour shows. */
 export const WARM_BIT = 2048;
 
+/** A bit of `how`: made of stiff pieces that lie in one face, so no ink along the slight folds between them. */
+export const SEAM_BIT = 4096;
+
 /**
  * Trunks and the signs of the stops stand a few hands from the rails and would fill the picture as they pass, or for as
  * long as the train waits beside one.
