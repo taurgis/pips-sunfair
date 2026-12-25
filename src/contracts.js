@@ -68,7 +68,7 @@
  * @typedef {{
  *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
  *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
- *   giant?: true, once?: true, tall?: number, sides?: 4,
+ *   giant?: true, once?: true, tall?: number, sides?: 4, tales?: number,
  *   boats?: true,
  * }} RideSpec
  */
@@ -109,9 +109,10 @@
 /** @typedef {0|1|2|3} Face */
 /** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
 /** `boats`: of a quay, the way that its boats sail now. It follows from the water, so it is not saved. */
+/** `tale`: of a ride that tells stories, which one it tells (from 0, which is not saved). Only something to look at. */
 /**
  * @typedef {Stay & {
- *   kind: RideKind, x: number, y: number, gate: Tile, out: Tile, face?: Face, grew?: Tile[], track?: TrackData, boats?: BoatWay,
+ *   kind: RideKind, x: number, y: number, gate: Tile, out: Tile, face?: Face, grew?: Tile[], track?: TrackData, boats?: BoatWay, tale?: number,
  * }} Ride
  */
 /** `way`: water tiles, in the order in which the boats come past them, first those beside the quay. `round`: ticks of one round. */
@@ -218,6 +219,7 @@
  *   { do: 'water', tiles: Tile[] } |
  *   { do: 'dry', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
+ *   { do: 'tale', id: number } |
  *   { do: 'theme', theme: ThemeName|null, id?: number, area?: AreaName } |
  *   { do: 'open', area: AreaName }
  * )} Ask

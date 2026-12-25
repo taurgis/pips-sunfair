@@ -207,7 +207,8 @@
  * from the middle of the ride, about which the parts that are `away` are given, put into `into` and given back. A
  * rider may give an eighth number, 1 to hold their arms up. `leaves`, the last argument of `rider`: the tick at which
  * the day lets this visitor get off, for a way out that ends just then.
- * `lap`: for a ride whose train does a round of honour when it was just laid, the seconds of that round.
+ * `lap`: for a ride whose train does a round of honour when it was just laid, the seconds of that round. `lapK`: where
+ * in a round a lap is at its share `u`; without it the lap is one whole round.
  * `ridden`: the same ride as it goes while somebody rides along, where that is not the same.
  * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
  * with the legs ahead. `tune`: for a show with a tune of its own, how many seconds into it `t` is; below 0 outside it.
@@ -216,7 +217,7 @@
  *   time?(round: import('../contracts.js').Round, t: Tick): number,
  *   tune?(round: import('../contracts.js').Round, t: Tick): number,
  *   parts?(k: number, round: number, calm: boolean, t: Tick, riders?: number): RidePart[],
- *   extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
+ *   lapK?(u: number): number, extras?(k: number, put: Painter['put'], ride: RideStand, t: Tick): void,
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean, leaves?: Tick): number[],
  *   of?(ride: import('../contracts.js').Ride): RideShow, middle?(k: number, into: number[]): number[],
