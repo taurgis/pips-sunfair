@@ -159,7 +159,7 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 | Piece | How a child gets it | What to watch |
 |---|---|---|
 | **Tunnel** | By itself, where the line goes through the mountain or a wood | Until now the way bends round both. So a new rule in the ground that a track sees: through the mountain only where rock stands on both sides, with a mouth at each end and free room inside. From four sides the train goes in and comes out, and is not drawn through the rock. Riding along it is dark for at most two seconds, with light at the end, never a fright |
-| **Splash** | By itself, where a low, level stretch runs over water | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
+| **Splash** | By itself, where a low, level stretch runs over water: the sea, or water that the child drew ([water.md](water.md)) | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
 | **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
 | **Cobra roll** | Two bumps side by side, a heart | It turns the train about, so the way over the ground has to turn there too. The largest piece of all: often it will not fit, and then two loopings come |
 | **Leaning looping** | Pull the handle of a looping sideways | Its gate leans along. Its free room is wider than its foot |

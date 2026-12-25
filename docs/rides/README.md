@@ -5,6 +5,8 @@ Version 1: [carousel](carousel.md), [caterpillar train](caterpillar-train.md), [
 
 **New rides,** package by package in [the plan](../plan.md): [swing boat](swing-boat.md), [chair swing](chair-swing.md), [mine train](mine-train.md), [story corner](story-corner.md), [tumble house](tumble-house.md), [little cars](little-cars.md), [story ride](story-ride.md). In outline: [sky rail](sky-rail.md). They wait for no area.
 
+**On water:** [lily boats](lily-boats.md), [moon ferry](moon-ferry.md), [nutshell run](nutshell-run.md), [sleepy caves](sleepy-caves.md), [tumble tubs](tumble-tubs.md), [bumble boats](bumble-boats.md), [splash garden](splash-garden.md). Most stand at water that the child draws: [water.md](../water.md). They wait for no area either.
+
 Version 2, beach: [octopus mill](octopus-mill.md), [water slide](water-slide.md) (new), [octopus](giant-octopus.md). Wood: [frog tower](frog-tower.md), [turtle mill](turtle-mill.md), [climbing net](climbing-net.md) (new), [giraffe](giant-giraffe.md).
 
 Version 3, red rocks: [balloons](balloons.md) (new), [turtle](giant-turtle.md). Snowy mountain: [sledge run](sledge-run.md), [bob carousel](bob-carousel.md), [chairlift](chairlift.md) (all new), [mountain goat](giant-goat.md).
@@ -16,11 +18,11 @@ Version 3, red rocks: [balloons](balloons.md) (new), [turtle](giant-turtle.md). 
 | Round, level | carousel, turtle mill, teacups (double) |
 | Round, up and down | octopus mill (wave), balloons (one by one), bob carousel (over hills), chair swing (outward) |
 | Round, upright | sunflower wheel, tumble house (the bench stays level) |
-| Along a track | caterpillar train, swan pond, mine train, coaster, little cars (own speed, a drawn road), story ride (turns its nose), sledge run (own speed), chairlift (never stops), park train (stops, crosses paths) |
+| Along a track | caterpillar train, swan pond, lily boats (on the child's water), tumble tubs (turning), mine train, coaster, moon ferry, nutshell run (on a current), little cars (own speed, a drawn road), story ride (turns its nose), sledge run (own speed), chairlift (never stops), park train (stops, crosses paths) |
 | Down | giraffe slide (dry), water slide (wet, in a ring) |
 | To and fro | swing boat |
 | Up and down | frog tower |
-| By themselves | climbing net |
+| By themselves | climbing net, bumble boats, splash garden |
 | Standing still, and what they look at moves | story corner |
 | Along with the hour | Sun Clock (two cabins that balance each other), Moonflower (turns, rises, leans) |
 

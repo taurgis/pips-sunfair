@@ -115,6 +115,8 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 **New rides that wait for no area:** swing boat, chair swing, mine train, story corners, tumble house, little cars, story ride. The owner asked for the rides that children know from a day out and that were missing here. On the free island they are there at once. On the own island they come one at a time ([plan.md](plan.md), "New rides").
 
+**Water is laid as a path is.** A line is a stream, a round a lake, a path over it a bridge. Boats find their own way on it: lily boats first, then a coaster that ends in the water, and five more. Nobody can fall in. How it works leads in [water.md](water.md).
+
 **Every ride** is recognised at a glance from above and is finished from all sides, because a child rides past it in 3D. It moves with the rhythm of the real one, on the slow side, and it is empty when nobody is in it.
 
 ## 7. The coaster, and riding along

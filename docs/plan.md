@@ -51,6 +51,14 @@ flowchart LR
   PG & R7 & SN --> TP2
   RS --> LC[LC Little cars] & ST[ST Story ride]
   TY --> ST
+  LO --> WA1[WA1 Water in the rules] --> WA2[WA2 Water on the screen] --> WA3[WA3 Drawing water] --> WA4[WA4 Lily boats] --> TP2
+  WA2 --> LO2 --> WA5[WA5 Moon ferry] --> WA6[WA6 Nutshell run]
+  WA1 --> LC
+  WA4 --> WA7[WA7 Sleepy caves] & WA8[WA8 Tumble tubs]
+  WA8 --> WA9[WA9 Bumble boats]
+  WA3 --> WA10[WA10 Life on the water]
+  D2 --> WA11[WA11 Splash garden]
+  WA4 & WA5 --> WA12[WA12 Water checked] --> PC
 ```
 
 A package can start when what it needs is done, or has made the push that is named. "Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green. The waves are only a way to read it; nobody waits for a whole wave.
@@ -86,12 +94,16 @@ A package can start when what it needs is done, or has made the push that is nam
 | 8 | RS | RA, SC, MF, TN2, VW |
 | | TH3 | TH1, RA, MU, RS |
 | | LO | CO, CR, RA and VW done |
-| | LO2 | LO |
+| | LO2 | LO. Its splash: WA2 |
+| | WA1, then WA2, WA3 and WA4 | LO ("Water and water rides") |
+| | WA5 | LO2's splash. Then WA6 |
+| | WA7, WA8, WA10 | WA4; WA10 only WA3. Then WA9 |
 | | **D2** | TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
-| | R7, R8 | D2. Then R9, SN and TY; then LC and ST ("New rides") |
+| | R7, R8, WA11 | D2. Then R9, SN and TY; then LC (also WA1) and ST ("New rides") |
 | | PG | T2, TU |
 | | TP1 | D2, FR, H1, S1. Then TP2: PG, R7, SN and WA4 (Lily boats on drawn water) |
-| 9 | PC | D2, BR, TH3, LO2. It waits for none of the new rides, and counts those that are there |
+| 9 | WA12 | WA4, WA5 |
+| | PC | D2, BR, TH3, LO2, WA12. It waits for none of the other new rides, and counts those that are there |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
 
@@ -114,12 +126,12 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
 | `src/core/day/` | DY, then BH, then TU for its lines about `face`. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
-| `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour, then VW |
-| `src/render/{land,park,crowd}/`, `src/app/{camera,flight,evening,around}.js`, `src/input/` | The package that made them, then VW, and TU for its lines about `face` after VW's first push |
+| `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour, then VW, then WA2 for water |
+| `src/render/{land,park,crowd}/`, `src/app/{camera,flight,evening,around}.js`, `src/input/` | The package that made them, then VW, and TU for its lines about `face` after VW's first push, then WA2 for water |
 | `src/render/along/` | RA, then RS and LO, each for its own files, then TH3 |
-| `src/core/park/` | BD, then SC for gifts only, TN1 for trains only, and TU |
-| `src/core/coaster/`, `src/render/track/` | CO and CR, then LO and LO2. `site.js`: TN1 for the rails of the train |
-| `src/app/building*.js` | FI, then SC for gifts, CR and TN2, each for its own line of the finger, then TU |
+| `src/core/park/` | BD, then SC for gifts only, TN1 for trains only, TU, then WA1 |
+| `src/core/coaster/`, `src/render/track/` | CO and CR, then LO, LO2, WA5 and WA6. `site.js`: TN1 for the rails of the train, WA1 for posts at water |
+| `src/app/building*.js` | FI, then SC for gifts, CR and TN2, each for its own line of the finger, then TU, WA3 and WA5 |
 | `src/audio/` | A2, MU, then TH3 |
 | `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
 | Every `index.js` that only lists files (`catalog/`, `render/rides/`, `ui/names/`, `audio/voices/`, `art/models/`) | Everybody adds only their own lines, in the order of the alphabet. After a rebase, keep all lines |
@@ -130,9 +142,9 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R9, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU, SN, TY, LC, ST) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R9, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU, SN, TY, LC, ST, WA4 to WA11) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
-**Every ride package** (R1 to R9, SC, MF, TN2, CR, EL, T1, SN, TY, LC, ST) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
+**Every ride package** (R1 to R9, SC, MF, TN2, CR, EL, T1, SN, TY, LC, ST, WA4 to WA9, WA11) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
 ## 2. Foundation (wave 1 and 2)
 
@@ -536,10 +548,10 @@ What looks east, north or west stands turned that many quarters in the ride too 
 
 ### LO2 More pieces
 **Goal.** As many real things as a child can recognise: tunnel, splash, double drop, cobra roll, leaning looping, overbanked turn, in this order.
-**Needs.** LO. **Files.** Those of LO; in turn `src/render/land/` for the mouths of the tunnel, `src/render/sky/` for the splash, `src/audio/voices/`.
+**Needs.** LO; the splash also WA2. **Files.** Those of LO; in turn `src/render/land/` for the mouths of the tunnel, `src/render/sky/` for the splash, `src/audio/voices/`.
 **Read.** [loops.md](loops.md) sections 3 and 7; LO's report.
 **Build.** One piece at a time, each with its sketch in the real park first and a push of its own. A real one is looked up before each. A piece that is dull or unclear at our size is left out, with the reason.
-**Done when.** For each piece everything that LO asks for. A tunnel looks right from four sides, nobody is seen through the rock, and `ride-room` finds nothing that touches the eyes in it. The splash wets no visitor. A tap still shows every piece that fits and ends where it began. Three coasters with every piece on a full island keep to the budgets of drawings, triangles and memory. A film of each.
+**Done when.** For each piece everything that LO asks for. A tunnel looks right from four sides, nobody is seen through the rock, and `ride-room` finds nothing that touches the eyes in it. The splash comes over drawn water as over the sea, stays a tile from every path, and wets no visitor ([water.md](water.md) section 6). A tap still shows every piece that fits and ends where it began. Three coasters with every piece on a full island keep to the budgets of drawings, triangles and memory. A film of each.
 
 ### New rides
 The owner asked, on 25 December 2026, to build the rides that children know from a day out and that were missing. **None waits for version 2.** Seven packages, each with the text for ride packages in section 1.
@@ -554,7 +566,7 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 | **LC** | Little cars | [sheet](rides/little-cars.md) | station 4 x 3 | TN2, RS, WA1 |
 | **ST** | Story ride | [sheet](rides/story-ride.md) | 6 x 6 | RS, TY's report |
 
-**Order.** R7 and R8 first: nearly every park has them, and their sheets are complete. Then R9, SN and TY at the same time. LC and ST last, they are the large ones. **LC comes after WA1** (water in the rules, a package of the plan for water that is on its way here), because both touch the line of the finger. The sky rail has [an outline](rides/sky-rail.md) and no package: first a sketch in the real park.
+**Order.** R7 and R8 first: nearly every park has them, and their sheets are complete. Then R9, SN and TY at the same time. LC and ST last, they are the large ones. **LC comes after WA1** (water in the rules), because both touch the line of the finger. The sky rail has [an outline](rides/sky-rail.md) and no package: first a sketch in the real park.
 
 **For all of them:**
 - **Where they come from.** `area: 'garden'` in the catalog, so that they stand in the tray of the free island at once. On the own island they do not all come when the garden opens: **one at a time, on the long way from 200 to 900 hearts,** by a small list as the one for gifts (SC). R7 makes that list, with itself at 350 hearts and R8 at 500; who comes later adds a line. Nothing says beforehand that something is coming.
@@ -597,13 +609,133 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 **What may not be in it.** No name, figure, building, emblem or tune of a real park, and nothing that sounds or looks like one. No map of a real park beside you while you draw: each beginning has a plan of its own. The game says nowhere that a park is like a real one.
 **Done when.** All that TP1 asks. Somebody who was told nothing names the kind of park. The owner has seen both parks and their names before they go online.
 
+### Water and water rides
+The owner asked, on 25 December 2026, for water that is laid as a path is, and for rides on it or partly in it. [water.md](water.md) leads: it was tried out in the real game, and the trial goes along with WA1 to WA4 as a patch on 01e982b. Take it over file by file, do not merge. What it lacks is in section 9 there.
+
+| | What | Sheet | Lot | Needs |
+| --- | --- | --- | --- | --- |
+| **WA1, WA2, WA3** | Water in the rules, on the screen, under the finger. One thread, one after the other: they pass on the same few files | | | LO |
+| **WA4** | Lily boats | [sheet](rides/lily-boats.md) | 4 x 2 at drawn water | WA3 |
+| **LO2** | The splash of a coaster, also over drawn water | | | WA2 |
+| **WA5** | Moon ferry | [sheet](rides/moon-ferry.md) | 4 x 3 and a hill of 5 x 3 | LO2's splash |
+| **WA6** | Nutshell run | [sheet](rides/nutshell-run.md) | 4 x 2 | WA5's first push |
+| **WA7** | Sleepy caves | [sheet](rides/sleepy-caves.md) | 3 x 3 over a canal | WA4 |
+| **WA8** | Tumble tubs | [sheet](rides/tumble-tubs.md) | 4 x 3 at a canal two wide | WA4 |
+| **WA9** | Bumble boats | [sheet](rides/bumble-boats.md) | 3 x 2 at a lake | WA8 |
+| **WA10** | Life on the water | | | WA3 |
+| **WA11** | Splash garden | [sheet](rides/splash-garden.md) | 4 x 4 | D2 |
+| **WA12** | Water checked, with the old iPad | | | WA4 and WA5; again after WA9 |
+
+**Order.** WA1 to WA4 and the splash first, then WA5: these belong to version 1. The others follow, at the same time where nothing in the table says no.
+
+**For all of them:** what "New rides" says about weight, the download and names holds here too. Water itself adds code only; WA4 adds 50 kB to the download (measured), WA5 about 60, each ride after it about 40 (estimates). Water and its rides are on the free island at once. On the own island water comes on a day of its own after the train, the lily boats with it, and the others one at a time by the list of R7.
+
+### WA1 Water in the rules
+**Goal.** Water is laid and taken away as a path is, in the rules, the save and the day.
+**Needs.** BD, TN1, TU, VW and LO done. Tell D2 first which shared files it takes, and for how long. **Files.** `src/core/park/{water,boats}.js` (new), `src/shared/water.js` (new); in turn `src/contracts.js`, `src/core/park/{stays,grid,index,time,wild,edit,place,pack}.js`, `src/core/day/rides.js`, `src/core/coaster/site.js`, `src/core/train/`, with their tests.
+**Read.** [water.md](water.md) sections 1, 3 and 4; architecture.md section 6; the reports of BD, TN1 and LO.
+**Build.**
+1. The contract in a commit of its own: `ParkState.water`, the asks `water` and `dry`, the refusals `no-water`, `boats` and `bridge`, `boats` on `RideSpec` and `Ride`. It names DY, BD, CO, TN1, GL, LA, FI.
+2. Laying, filling a round, taking away, Undo, the sun, the morning. What makes way, what keeps dry land.
+3. The place of ramps under section 3, and who gives way.
+4. The way of the boats, and that it is worked out again.
+5. Coaster over water and in it, the train's low bridge, posts out of the way of boats.
+6. The save: a key of its own that an older version keeps and writes back. An older version may have built on the water: then that stays, and the water there goes.
+7. A kind that needs water, in the tests that put down every kind: a helper that lays a ring behind it.
+**Done when.**
+- 10,000 random asks with water, paths, bridges, rides and undos: `can` and `ask` agree, Undo exact, nothing lies on water that may not.
+- 200 old parks come back letter for letter. 200 with water, read and written by the version before, come back whole.
+- **What was, stays:** water at tick t changes nothing up to t. The same park gives the same day in Node, Chromium and WebKit.
+- What the child put down stays where it stood under every lake, and Undo gives back every wild tree and flower: 1,000 parks, compared tile for tile.
+- 500 drawn waters: every way of boats is one ring without a tile twice. 1,000 changes under sailing boats: always a way, or a refusal.
+- A path over boats always has its ramps, in all four directions, and no gate or side path on one.
+- `can` under 4 ms for every new ask, and laying 150 tiles under 10 ms. `npm run clip` all zeros with water in half of its parks.
+
+### WA2 Water on the screen
+**Goal.** Water with a bank and bridges, as light as grass, from four sides.
+**Needs.** WA1's contract. **Files.** `src/render/land/bridges.js` (new); in turn `src/render/gl/{index,land-shader}.js`, `src/render/land/{ground,index}.js`, `src/render/crowd/index.js`, `src/render/park/index.js`, `src/render/along/scene.js`, `src/measure/`.
+**Read.** water.md sections 2, 3 and 8; architecture.md sections 4, 5 and 8; view.md.
+**Build.** Water, bank and rim. **Strokes along the screen in every view.** Low decks in at most 60 triangles a tile, arches in at most 216. Steps of who walks, also for Pip, staff and guests. No path stones under a ramp. Water that runs in, a tile every 40 ms. **Light of the evening in the water** (water.md section 2): the sky in its strokes, a broken warm streak under each lamp. Rings of rain, the rim of snow. The nearest water when riding along. A lake on the measuring page.
+**Done when.** At dusk the water is no darker than the paths beside it by more than a third, and a lamp at the bank is seen in it. From four sides, by day, dusk and evening, in rain, snow and each theme, in grey, at 375x667 and 1024x768: looked at in rows. A park without water gives the same picture as before, pixel for pixel. Nobody's feet are more than 0.03 tile above or in a deck. Bridges stay under 2 MB with 80 tiles of them. **To show:** a lake with an island and three bridges from four sides; a walk over an arch, frame by frame. The measuring page on the old iPad: a lake that fills the screen stays at 25 pictures a second or more; if not, first the light strokes go, then the round rim.
+
+### WA3 Drawing it
+**Goal.** A child of seven draws a lake with an island and a bridge without a word of help.
+**Needs.** WA1, WA2. **Files.** `src/app/water-card.js` (new), `src/ui/names/{water,dry}.js` (new); in turn `src/app/building*.js`, `src/ui/play/dock.js`, `src/app/coach*.js`, `src/i18n/`, `src/audio/voices/`.
+**Read.** water.md section 1; screen.md; onboarding.md; lessons.md "Fingers and screens".
+**Build.** The row Path, Water, Grass. The white line, the water that will come shown under the finger. Refusals with their light and words of Pip in all languages of the game. By keyboard and screen reader: arrows and Enter lay tiles, and say "water" and "bridge". Sound of water that runs in, and a soft murmur near it. The hand of the coach, once, on a day of its own.
+**Done when.** Real touches at 375x667 and 1024x768: round, second stroke beside it, island, bridge, grass, undo. Shaky fingers: 200 rounds that miss their beginning by up to 1.5 tiles still close, and 200 open lines stay open. No button more than before on the screen. No day brings two new things. `e2e` green. **To show:** a film of a whole drawing with a finger, on a tablet and a phone.
+
+### WA4 Lily boats
+**Goal.** Leaf boats sail round on the child's water, and find a new way when it changes.
+**Needs.** WA1 to WA3. **Files.** the set of files of the ride `lily-boats`; in turn the indexes, `src/render/along/` for the seat.
+**Read.** Its [sheet](rides/lily-boats.md); water.md section 4; R5's report.
+**Build.** The trial's quay, boats and lantern, then what it lacks: a wake, bobbing, the calm version, who is on the water when the way changes, a second quay on the same water, riding along from a boat.
+**Done when.** The sheet. In 200 drawn waters: boats never leave the water, never touch bank, bridge, quay or each other, measured in 3D with riders, ears and lantern. **The same for all that stands at the edge:** stalls with their canopy, wheels and serving friend, trees, lamps, benches, each kind on each bank and in all four ways it can look. And in the picture, from all four sides, the riders are never drawn over a stall or tree that stands nearer, nor under one that stands further. Never more than 2 pixels between two pictures at usual zoom. A way changed ten times with boats out: nobody jumps. **To show:** a round from the park by day and evening, and one ridden along under a bridge.
+
+### WA5 Sorts of track, and the Moon ferry
+**Goal.** A second coaster with a story: under a hill of fireflies, up to the moon and down into the water.
+**Needs.** LO2 with its splash; WA2. **Files.** `src/core/coaster/sorts.js` (new), the set of files `moon-ferry`; in turn `src/core/coaster/`, `src/render/track/`, `src/render/rides/coaster*.js`, `src/app/coaster-*.js`, `src/render/along/`.
+**Read.** Its [sheet](rides/moon-ferry.md); water.md section 5; loops.md; the reports of CO, CR, LO and LO2.
+**Build.**
+1. **First push: `sort` in the track data,** with the numbers of the table in water.md section 5 in one file. A track without it is a coaster and stays the same to the byte.
+2. The card among the rails. Boat, station and the hill with the boathouse. The hill comes over the first straight stretch.
+3. Looking for water within 6 tiles for its splash. None there: the hand draws a small lake at the place. It rides without, too.
+4. Riding along under the hill: fireflies, the mole, the moon at the end of the lift.
+**Done when.** The sheet. A hundred lines on a full island: at least 85 of those that a coaster takes, the ferry takes too. All that LO asks for of slopes, speed and room. `clip` with hill and boat; `ride-room` finds nothing that touches the eyes. `can` and planning stay under their limits. **To show:** a line drawn over a lake, changed by its handles, ridden along.
+
+### WA6 Nutshell run
+**Goal.** A trough of water on posts that a child draws, with one hill for each hill in its line, and a big splash.
+**Needs.** WA5's first push. **Files.** `src/core/coaster/trough.js` (new), `src/render/track/trough.js` (new), the set of files `nutshell-run`; in turn the files of WA5.
+**Read.** Its [sheet](rides/nutshell-run.md).
+**Build.** Speed by current, lifts with a belt, up to three hills. The trough in at most 60 triangles a tile, water that runs in it. Up to four shells one after the other, each a boat of its own in the day. It ends over drawn water where it finds some, else in a basin of its own.
+**Done when.** The sheet. Shells never closer than 0.4 tile, also where one waits for the other. A hundred lines on a full island. Two runs of 60 tiles in view stay within the live triangles. **To show:** a film of drawing, one of the last drop, one ridden along.
+
+### WA7 Sleepy caves
+**Goal.** Boats sail through little halls with sleepy scenes.
+**Needs.** WA4. **Files.** the set of files `sleepy-caves`, a set of its own for the pictures.
+**Read.** Its [sheet](rides/sleepy-caves.md).
+**Build.** One cave as a sketch in the real park first, and show it. Then the other two, changed by a tap. The front opens while a boat is inside. Turning and moving along the canal.
+**Done when.** The sheet. No boat, rider or lantern touches the rock. A quay whose canal goes away gives its caves back to the cart, with Undo. At most 1 MB of pictures for all three.
+
+### WA8 Tumble tubs
+**Goal.** Round tubs that turn and dance on a wild canal.
+**Needs.** WA4. **Files.** the set of files `tumble-tubs`; in turn `src/core/park/boats.js`.
+**Read.** Its [sheet](rides/tumble-tubs.md).
+**Build.** The way of section 4 for water two wide. White water and rocks come by themselves along the way. A tub turns by an amount that follows from its place, not from chance.
+**Done when.** The sheet. In 200 waters: tubs never touch bank, rock or each other; nobody upside down; at most a turn in 4 s. Calm: no turning, small waves.
+
+### WA9 Bumble boats
+**Goal.** Six round boats on a small lake, each on its own way, that bump softly.
+**Needs.** WA4, WA8. **Files.** the set of files `bumble-boats`, `src/core/day/bumble.js`.
+**Read.** Its [sheet](rides/bumble-boats.md); lessons.md on `clip`.
+**Build.** All ways worked out ahead for a round, in the worker, from the shape of the lake. A bump is planned: rims touch, press in 0.04 and part. **Never through each other** (rule 5).
+**Done when.** The sheet. 500 lakes: rims never overlap by more than 0.04. The day takes at most 5 percent longer. The same in Node, Chromium and WebKit.
+
+### WA10 Life on the water
+**Goal.** Water that lives, also without a ride.
+**Needs.** WA3. **Files.** `src/render/land/water-life.js`, `src/core/day/ducks.js`, its models; the feast things in `art/models/themes/`.
+**Read.** water.md section 2. **Look up first how ducks swim, dip and lead their young,** and write it in `docs/research/`.
+**Build.** A duck with four young, dragonflies, floating things of the three feasts, visitors who stop on a bridge and look.
+**Done when.** They never meet a boat, bank or bridge post. A row of pictures of swimming, turning, dipping, shaking. Calm version. Two drawings more at most.
+
+### WA11 Splash garden
+**Goal.** A place to run through water on a hot day.
+**Needs.** R1, V1, D2. **Files.** the set of files `splash-garden`.
+**Read.** Its [sheet](rides/splash-garden.md); the text for ride packages in section 1.
+**Done when.** The sheet. `clip` with twelve who run about.
+
+### WA12 Water checked
+**Needs.** WA4 and WA5; again after WA9. **Files.** Small repairs everywhere.
+**Build.** All budgets with a full island that has 300 tiles of water, 80 of bridges and every water ride. The oldest iPad once. Everything by keyboard, by screen reader, in calm motion, in grey, without sound. Children draw a lake and look for the boats: what do they draw first, what do they expect a bridge to do?
+**Done when.** The lines of water.md section 8 have a number from the iPad. What children stumble over is mended or in a list for the owner.
+
 ### D2 The first week
 **Needs.** TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
 **Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
 **Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. A park saved before day 8 and one saved before there were trains both get the train. All budgets hold in a full island in version 1, with three trains on it. The moment the elephant wakes is on film.
 
 ### PC Version 1 checked
-**Needs.** D2, BR, TH3, LO2. **Files.** Everything, with small repairs.
+**Needs.** D2, BR, TH3, LO2, WA12. **Files.** Everything, with small repairs.
 **Build.** All budgets again on the real game (the points below), the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
 **Counted on 25 December,** in a browser without a graphics chip, on a tablet with double pixels: the fullest free island of version 1 holds 74 MB of pictures and has up to 125,000 triangles of live rides in view, where 45,000 is asked. In a trial with all six areas open, forty rides and 400 things it was 141 MB and 245,000: over the limit of 100, so that has to be solved before version 2 opens an area. **For whoever takes the triangles** (`src/render/gl/`): taking two of eleven rides out of a park did not lower the most in view, so look first at the padding of a shape's last block and at what rides at the edge and far out cost.
 **Done when.** Version 1 of design.md section 12 is complete, and everything that is not is named. Then the coordinator and the owner decide on version 2.
