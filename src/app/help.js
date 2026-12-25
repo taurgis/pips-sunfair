@@ -3,6 +3,7 @@
  * largest group, then what helps and where, then Pip puts it down. A step that is offered can be done: before
  * Pip says anything, the park is asked whether it would go there.
  */
+import { apart } from './hanging.js';
 import { registerMessages } from '../i18n/index.js';
 import { THINGS } from '../shared/catalog/index.js';
 import { clampTick } from '../shared/clock.js';
@@ -77,7 +78,8 @@ export function createHelp(desk) {
     clearTimeout(later);
     // The balloons move with the next picture, so the hand waits for that.
     later = setTimeout(() => {
-      const shown = desk.plan?.balloons(3).filter((one) => one.first <= desk.t) ?? [];
+      // The same list as the one that hangs (hanging.js), so that the number is that of the balloon.
+      const shown = apart(desk.plan?.balloons(3).filter((one) => one.first <= desk.t) ?? []);
       const n = shown.findIndex((one) => one.need === balloon.need && one.x === balloon.x && one.y === balloon.y);
       if (step === 1 && n >= 0) desk.ui.say(coachLine('balloon'), { point: `balloon-${n}` });
     }, 150);

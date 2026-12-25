@@ -1,0 +1,64 @@
+/* Pip's backpack and the camera under the top right corner, and what the backpack holds (pack.js). */
+.play-side { position: absolute; top: var(--top); right: var(--right); display: flex; flex-direction: column; gap: 10px; }
+.play .play-small { position: relative; width: var(--home); height: var(--home); min-width: var(--home); min-height: var(--home); overflow: visible; }
+/* What answers is larger than what is drawn. */
+.play .play-small::after { content: ""; position: absolute; top: -8px; right: -8px; bottom: -5px; left: -5px; }
+.play .play-small .play-picture { width: 34px; height: 34px; }
+.play .play-pack[aria-expanded="true"] { background: var(--sun); }
+
+.play-sack {
+  position: absolute; top: var(--top); right: calc(var(--right) + var(--home) + 10px); display: flex; gap: 2px; padding: 3px;
+  background: var(--paper); border: var(--edge); border-radius: 20px; box-shadow: 0 3px 0 var(--ink); pointer-events: auto; z-index: 3;
+}
+.play-sack[hidden] { display: none; }
+.play .play-sack .btn {
+  flex-direction: column; gap: 0; min-width: 78px; height: 72px; padding: 0 6px; border: 0; border-radius: 14px; background: none; box-shadow: none;
+}
+.play .play-sack .play-picture, .play .play-sack .play-icon { width: 38px; height: 38px; }
+.play .play-sack .play-label { font-size: 13px; }
+/* While it is open the sun and run step back from under it. */
+.play.play--pack .play-arc, .play.play--pack .play-run { opacity: 0.25; }
+.play.play--pack .play-side .play-small:not(.play-pack) { visibility: hidden; }
+
+/* A visitor's card and the evening card have their own buttons. */
+.play.play--card .play-side, .play.play--card .play-sack { display: none; }
+
+/* A photo, on its way into the backpack. */
+.play-flies {
+  position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; display: flex; align-items: center;
+  justify-content: center; background: var(--paper); border: var(--edge); border-radius: 16px; pointer-events: none; opacity: 0;
+  animation: play-flies 0.6s ease-in 0.3s;
+}
+.play-flies .play-picture { width: 52px; height: 52px; }
+@keyframes play-flies {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-flies { display: none; }
+}
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .play-side { flex-direction: row-reverse; flex-wrap: wrap; width: calc(2 * var(--home) + 10px); }
+  .play .play-small .play-picture { width: 42px; height: 42px; }
+  .play .play-sack .btn { min-width: 92px; height: 80px; }
+  .play .play-sack .play-picture, .play .play-sack .play-icon { width: 44px; height: 44px; }
+  .play .play-sack .play-label { font-size: 16px; }
+}
+
+/* A very narrow phone: the three fit beside the backpack. */
+@media (max-width: 340px) {
+  .play .play-sack .btn { min-width: 72px; padding: 0 2px; }
+}
+
+/* For a left hand they stand on the other side, under Home. */
+:root.left-handed .play-side { top: calc(var(--top) + var(--arc) + 10px); right: auto; left: var(--left); }
+:root.left-handed .play-sack { top: calc(var(--top) + var(--arc) + 10px); right: auto; left: calc(var(--left) + var(--home) + 10px); }
+:root.left-handed .play-arc { right: var(--right); }
+@media (min-width: 600px) and (min-height: 600px) {
+  :root.left-handed .play-side { flex-direction: row; }
+  :root.left-handed .play-arc { right: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root.left-handed .play-arc { right: auto; }
+}

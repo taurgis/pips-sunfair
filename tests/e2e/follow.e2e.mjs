@@ -73,6 +73,7 @@ test('walking along, a photo, back to it and home again', { timeout: 180_000 }, 
     for (let i = 0; i < 3; i++) await page.keyboard.press('PageUp');
     const now = await t();
     assert.ok(now > taken);
+    await page.tap('[data-key="pack"]');
     await page.tap('[data-key="album"]');
     await page.locator('.album-photo img').first().tap();
     await page.tap('[data-key="album-go"]');

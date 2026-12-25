@@ -1,10 +1,10 @@
 /*
- * The card of a visitor who is followed: small, so that the park stays in view. On a phone the face stands beside two
- * rows, the name over the book and the buttons; on a tablet the buttons stand beside both.
+ * The card of a visitor who is followed is one row, so that the park stays in view: the face, the name over the
+ * book, then the buttons, the cross last and 8 px from the camera.
  */
 .play .play-guest {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 2px 6px; padding: 6px 8px;
-  grid-template-areas: "face name name name close" "face book to ride photo"; overflow: visible;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 2px 4px; padding: 6px;
+  grid-template-areas: "face name name ride photo close" "face book to ride photo close"; overflow: visible; max-width: 430px;
 }
 .play .play-guest[hidden] { display: none; }
 
@@ -19,14 +19,13 @@
 
 .play-guest h2 { grid-area: name; overflow: hidden; font-size: 17px; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
 
-.play .follow-to, .play .follow-along { width: 52px; height: 52px; }
+.play .follow-to, .play .follow-along { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
 .play .follow-to { grid-area: to; }
 .play .follow-along { grid-area: ride; }
 .play .follow-to .play-picture, .play .follow-along .play-picture { width: 38px; height: 38px; }
-.play .follow-photo { grid-area: photo; width: 56px; height: 56px; background: var(--sun); }
+.play .follow-photo { grid-area: photo; width: 52px; height: 52px; margin-right: 4px; background: var(--sun); }
 .play .follow-photo .play-picture { width: 40px; height: 40px; }
-/* On a phone the cross stands out over the corner of the card: large, away from the camera, and the card no higher. */
-.play .play-guest .play-close { position: absolute; top: -36px; right: -8px; min-width: 52px; min-height: 52px; width: 52px; height: 52px; }
+.play .play-guest .play-close { grid-area: close; min-width: 52px; min-height: 52px; width: 52px; height: 52px; }
 
 .play-book { grid-area: book; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; list-style: none; }
 .play-page {
@@ -38,25 +37,27 @@
 .play-page .play-icon { position: absolute; right: -4px; top: -5px; width: 15px; height: 15px; stroke-width: 5; }
 
 @media (min-width: 600px) and (min-height: 600px) {
-  .play .play-guest { gap: 4px 10px; padding: 10px 14px; grid-template-areas: "face name to ride photo close" "face book to ride photo close"; }
-  .play .play-guest { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; max-width: 560px; }
-  .play .play-guest .play-close { position: static; grid-area: close; justify-self: end; }
-  .follow-face, .follow-face > .play-picture { width: 72px; height: 72px; }
-  .play-guest h2 { align-self: end; font-size: 21px; }
+  .play .play-guest { gap: 4px 8px; padding: 8px 10px; }
+  .follow-face, .follow-face > .play-picture { width: 58px; height: 58px; }
+  .play-guest h2 { align-self: end; font-size: 18px; }
   .play-book { align-self: start; }
-  .play .follow-to, .play .follow-along { width: 64px; height: 64px; }
-  .play .follow-to .play-picture, .play .follow-along .play-picture { width: 46px; height: 46px; }
-  .play .follow-photo { width: 72px; height: 72px; }
-  .play .follow-photo .play-picture { width: 52px; height: 52px; }
-  .play-page { width: 30px; height: 30px; }
-  .play-page .play-picture { width: 26px; height: 26px; }
+  .play .follow-to, .play .follow-along { width: 56px; height: 56px; }
+  .play .follow-to .play-picture, .play .follow-along .play-picture { width: 42px; height: 42px; }
+  .play .follow-photo { width: 60px; height: 60px; }
+  .play .follow-photo .play-picture { width: 44px; height: 44px; }
+  .play-page { width: 28px; height: 28px; }
+  .play-page .play-picture { width: 22px; height: 22px; }
 }
 
-/* A narrow phone: smaller, never under 44. */
+/* A narrow phone: smaller, never under 44, and the name over the whole width of the buttons beside it. */
 @media (max-width: 340px) {
-  .play .play-guest { gap: 4px; padding: 6px; }
+  .play .play-guest { gap: 2px; padding: 4px; grid-template-areas: "face name name name name name" "face book to ride photo close"; }
   .follow-face, .follow-face > .play-picture { width: 46px; height: 46px; }
+  .play-book { gap: 2px; }
+  .play-page { width: 24px; height: 24px; }
+  .play-page .play-picture { width: 17px; height: 17px; }
+  .play-page .play-icon { width: 12px; height: 12px; }
   .play .follow-to, .play .follow-along { min-width: 44px; width: 44px; height: 44px; }
-  .play .follow-photo { min-width: 48px; width: 48px; height: 48px; }
+  .play .follow-photo { min-width: 48px; width: 48px; height: 48px; margin-right: 6px; }
   .play-guest h2 { font-size: 14px; }
 }

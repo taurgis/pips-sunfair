@@ -1,9 +1,10 @@
 /**
- * @file The evening card, low at the edge: how it went in pictures, the letter for tomorrow, and two ways on
- * that are as friendly as each other.
+ * @file The evening card, low at the edge: what Pip asks, how it went in pictures, the letter for tomorrow, and two
+ * ways on that are as friendly as each other. Pip's words are on the card: there is no second box beside it.
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
 import { picture } from './pictures/index.js';
 
 /** @typedef {import('../../contracts.js').EveningCard} EveningCard */
@@ -31,6 +32,8 @@ export function createEveningCard(callbacks) {
   let card = null;
   /** A cloud is opened once. */
   let opened = null;
+  /** Pip's words of the evening. @type {import('../../contracts.js').Line|null} */
+  let asked = null;
 
   /** `data-ready` is there once the card listens. */
   let waking = 0;
@@ -59,9 +62,19 @@ export function createEveningCard(callbacks) {
     callbacks.onOpen(area);
   }
 
+  /** What Pip says, with the button that reads it aloud. */
+  function question() {
+    if (!asked) return null;
+    const read = callbacks.onRead ? el('button', {
+      class: 'btn btn--small play-read', 'data-key': 'evening-read', 'aria-label': t('play.read'), onClick: () => callbacks.onRead?.(asked),
+    }, [icon('soundOn', 'play')]) : null;
+    return el('div', { class: 'play-ask' }, [el('p', { text: t(asked.key, asked.vars) }), ...(read ? [read] : [])]);
+  }
+
   function draw() {
     node.hidden = !card;
     if (!card) return;
+    const ask = question();
     node.setAttribute('aria-label', t('play.evening.title'));
     const one = card.letters.length === 1;
     const letters = card.letters.map((kind) => choice(
@@ -75,6 +88,7 @@ export function createEveningCard(callbacks) {
     ]) : null;
     cloud?.addEventListener('click', heard(() => open(cloud, card.opens)));
     node.replaceChildren(
+      ...(ask ? [ask] : []),
       el('div', { class: 'play-stats' }, [
         stat('glad', `${card.happy}/${card.visitors}`, t('play.evening.happy', { happy: card.happy, visitors: card.visitors })),
         stat('heart', `+${card.hearts}`, t('play.evening.hearts', { count: card.hearts })),
@@ -90,11 +104,20 @@ export function createEveningCard(callbacks) {
   return {
     node,
     label: draw,
+    /** Pip's words while the card is there. @param {import('../../contracts.js').Line} line */
+    ask(line) {
+      if (!card) return;
+      asked = line;
+      draw();
+    },
     /** @param {EveningCard|null} next */
     show(next) {
       const came = next && !card;
       card = next;
-      if (!next) opened = null;
+      if (!next) {
+        opened = null;
+        asked = null;
+      }
       if (came) deafen();
       draw();
       if (came) /** @type {HTMLElement|null} */ (node.querySelector('.play-choice--go'))?.focus?.({ preventScroll: true });

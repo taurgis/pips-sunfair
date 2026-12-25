@@ -287,10 +287,10 @@ export function createCoach(desk) {
     step(dt) {
       quiet.step(dt);
       dresser.paint();
+      // The words go by themselves (ui/play/say.js); this is how long Pip does not start on something else.
       if (left > 0) {
         left -= dt;
         age += dt;
-        if (left <= 0) desk.ui.say(null);
       }
       if (!active) return;
       again.step();

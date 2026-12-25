@@ -98,14 +98,20 @@
   stroke-linejoin: round;
 }
 
-/* The buttons of what is chosen. Each says what it does with a picture and a word. */
+/* What can be done with what is chosen, on one plate. Each button says it with a picture and a word. */
 .mark-tools {
   position: fixed;
   left: 0;
   top: 0;
   display: flex;
-  gap: 8px;
-  pointer-events: none;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  border: var(--edge);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: auto;
 }
 
 .mark-tool {
@@ -114,13 +120,12 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 72px;
-  height: 64px;
+  min-width: 68px;
+  height: 58px;
   padding: 0 8px;
-  border: var(--edge);
-  border-radius: 18px;
-  background: var(--paper);
-  box-shadow: 0 4px 0 var(--ink);
+  border: 0;
+  border-radius: 14px;
+  background: none;
   color: var(--ink);
   font: inherit;
   font-size: 14px;
@@ -128,9 +133,21 @@
   pointer-events: auto;
 }
 
-/* Taking away stands apart, so that a finger on Move does not land on it. */
+/* Taking away stands apart behind a line, so that a finger on Move does not land on it. */
 .mark-tool--remove {
-  margin-left: 28px;
+  margin-left: 14px;
+  position: relative;
+}
+
+.mark-tool--remove::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -9px;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.35;
 }
 
 .mark-tool svg {

@@ -1,18 +1,30 @@
 /* Pip's words and his hand, the evening card and the card of a visitor. */
+/* The words come out of Pip: a balloon over or beside them, as wide as what is in it. */
 .play-say {
-  position: absolute; bottom: var(--above); left: calc(var(--left) + 70px); right: calc(var(--right) + 66px);
-  display: flex; align-items: center; gap: 8px; max-width: 460px; min-height: 56px; margin: 0 auto; padding: 4px 8px;
+  position: absolute; bottom: var(--above); left: var(--left); right: auto; width: -webkit-max-content; width: max-content;
+  max-width: calc(100% - var(--left) - var(--right)); display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0; padding: 4px 8px;
+  overflow: visible;
+}
+.play-say::before {
+  content: ""; position: absolute; left: 22px; bottom: -9px; width: 12px; height: 12px; background: var(--paper);
+  border-right: var(--edge); border-bottom: var(--edge); transform: rotate(45deg);
 }
 .play-say.play-say--up, .play.play--card .play-say {
-  bottom: auto; top: calc(var(--top) + var(--arc) + 12px); left: var(--left); right: calc(var(--right) + var(--b) + 8px);
+  bottom: auto; top: calc(var(--top) + var(--arc) + 12px); max-width: calc(100% - var(--left) - var(--right) - var(--b) - 8px);
 }
-.play-say p { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.play-say.play-say--up::before, .play.play--card .play-say::before { display: none; }
+.play-say p { flex: 1 1 8em; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
 .play-say-art { display: flex; flex: none; }
 .play-mini-balloon {
   display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%;
 }
 .play-mini-balloon .play-picture { width: 26px; height: 26px; }
 .play-say { flex-wrap: wrap; }
+/* The words went by themselves: a dot on Pip says that a tap brings them back. */
+.play-pip--words::before {
+  content: ""; position: absolute; top: 5px; right: 5px; width: 14px; height: 14px; box-sizing: border-box; z-index: 1;
+  background: var(--sun); border: 2px solid var(--ink); border-radius: 50%;
+}
 .play .play-read { flex: none; box-shadow: none; }
 /* The yes has a row of its own, as wide as the words. */
 .play .play-offer { order: 1; flex: 1 0 100%; flex-wrap: wrap; background: var(--sun); gap: 4px 10px; margin-bottom: 6px; }
@@ -34,6 +46,10 @@
   display: flex; flex-direction: column; gap: 10px; padding: 10px; overflow-y: auto;
 }
 .play-evening { max-height: calc(100% - var(--top) - var(--arc) - 24px); }
+/* In the evening there is the sun and the card: Pip's words are on the card, and Stop goes home. */
+.play.play--evening .play-say, .play.play--evening .play-home, .play.play--evening .play-run, .play.play--evening .play-pip { display: none; }
+.play-ask { display: flex; align-items: center; gap: 8px; }
+.play-ask p { flex: 1 1 0; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center; }
 .play-evening > *, .play-guest > * { flex: none; }
 .play-stats { display: flex; justify-content: space-around; }
 .play-stat { display: flex; align-items: center; gap: 4px; }
@@ -50,3 +66,15 @@
 .play .play-open .play-picture { width: 44px; height: 44px; }
 .play .play-open .play-label { white-space: normal; font-size: 15px; text-align: start; }
 .play .play-open--done { opacity: 0.6; box-shadow: none; }
+
+/* On a wide screen one row: how it went, the letters, and the two ways on. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .play .play-evening { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; max-width: 720px; }
+  .play-evening .play-ask, .play-evening .play-open { grid-column: 1 / -1; }
+  .play-evening .play-stats { flex-direction: column; justify-content: center; gap: 4px; }
+  .play-evening .play-row { justify-content: center; }
+  .play-evening .play-row .play-choice { min-width: 96px; }
+  .play-evening .play-row--last { flex-direction: column; }
+  .play-evening .play-row--last .play-choice { flex: none; }
+  .play-ask p { font-size: 20px; }
+}

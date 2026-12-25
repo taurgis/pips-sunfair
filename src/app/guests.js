@@ -73,7 +73,7 @@ export function createGuests(desk, follow, photos) {
     const spot = desk.view.spotOf(guest.n, desk.t);
     const came = guest.at >= 0 && desk.t >= guest.at;
     // While somebody is walked along with, no other thought hangs over their moment.
-    const quiet = !spot || follow.who !== null || desk.sun.dragging || desk.building.chosen || desk.t >= 1200;
+    const quiet = !spot || follow.who !== null || desk.sun.dragging || desk.building.holds || desk.t >= 1200;
     thoughts.put(guest.name, quiet ? null : { wish: guest.id, came, at: /** @type {any} */ (desk.painter.toScreen(spot[0], spot[1], HEAD)) });
   }
 

@@ -1,6 +1,6 @@
 # More room for the park: the play screen
 
-Design of 25 December 2026. It is built in steps (section 11). **Built so far:** steps 1 to 3: the free part of the park is measured (`src/ui/play/free.js`), the slim sun, and Build with its tray and the hand (`src/ui/play/dock.js`). The rest of this text is what comes.
+Design of 25 December 2026. It is built in steps (section 11). **Built so far:** steps 1 to 4: the free part of the park is measured (`src/ui/play/free.js`), the slim sun, Build with its tray and the hand (`src/ui/play/dock.js`), the backpack (`src/ui/play/pack.js`), Pip's words as his balloon, the plate and the two cards. Riding along still stands under the camera. The rest of this text is what comes.
 
 ## 1. What was wrong
 
@@ -48,6 +48,8 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 **Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen.
 
 **The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera.
+
+**Wishes** hang in small balloons (48 px, the button 52 wide), so that they cover less of the park than the buttons. One hangs for a place: where two are within 6.5 tiles, the larger group shows and the other comes after it. A balloon that would hang in front of a ride stands beside it, at most 150 px from its place (`src/app/hanging.js`). The one that a hand points at is larger.
 
 **The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
 
@@ -121,7 +123,7 @@ Other moments, before and in the drawing: something in the hand 32 to 6 (iPad on
 1. `free.js`, and balloons, bells and tools on it. Works with the old layout too. **Built.**
 2. The slim sun with its large area, the evening by dragging. **Built.**
 3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none. **Built.** For a left hand on a phone on its side the column of camera and settings changes sides too.
-4. Backpack, words, plate, visitor's card, evening card.
+4. Backpack, words, plate, visitor's card, evening card. **Built,** and the smaller wishes with it.
 5. Stepping back, and the park that slides at the edge.
 
 ## 12. Where the ideas come from

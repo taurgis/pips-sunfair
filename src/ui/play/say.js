@@ -1,12 +1,13 @@
 /**
  * @file Pip's words, with a picture that says the same, and his hand that points at a button. A child who does
- * not read sees the picture; read-aloud says the words again on a tap.
+ * not read sees the picture; read-aloud says the words again on a tap. The words go away by themselves and are kept
+ * for a tap on Pip; what must be answered stays (docs/screen.md).
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { picture } from './pictures/index.js';
-import { wayTo } from './tray-way.js';
+import { large, wayTo } from './tray-way.js';
 
 /** @typedef {import('../../contracts.js').Line} Line */
 
@@ -28,14 +29,18 @@ export const PICTURE_OF = Object.freeze({
   'play.refuse.last-road': 'road',
 });
 
+/** How long words stay, in seconds: longer when there are more of them. @param {string} text */
+export const lasting = (text) => 5 + 0.3 * text.trim().split(/\s+/).length;
+
 /** A balloon without a count, for "tap the balloon". */
 const balloonArt = () => el('span', { class: 'play-mini-balloon' }, [picture('need-thirsty')]);
 
 /**
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @param {HTMLElement} root where a button that Pip points at is found
+ * @param {() => void} [moved] the words went by themselves, or are no longer kept
  */
-export function createSay(callbacks, root) {
+export function createSay(callbacks, root, moved = () => {}) {
   const art = el('span', { class: 'play-say-art', 'aria-hidden': 'true' });
   const words = el('p', { role: 'status', 'aria-live': 'polite' });
   const again = el('button', { class: 'btn btn--small play-read', 'data-key': 'read', hidden: '' }, [icon('soundOn', 'play')]);
@@ -48,6 +53,9 @@ export function createSay(callbacks, root) {
   /** @type {Line|null} */
   let line = null;
   let options = {};
+  /** The words that went by themselves, for a tap on Pip. @type {[Line, object]|null} */
+  let kept = null;
+  let going = null;
 
   again.addEventListener('click', () => {
     if (line) callbacks.onRead?.(line);
@@ -57,7 +65,9 @@ export function createSay(callbacks, root) {
   /** The hand over or under the button that Pip points at; gone while there is none to see. */
   function point() {
     const key = line ? options.point : null;
-    const box = key ? wayTo(root, key)?.getBoundingClientRect() : null;
+    const target = key ? wayTo(root, key) : null;
+    large(root, 'say', target);
+    const box = target?.getBoundingClientRect();
     hand.hidden = !box;
     const above = !hand.hidden && box.top > window.innerHeight / 2;
     // The words make way for the hand, and for the yes that they offer: they go to the top.
@@ -87,19 +97,42 @@ export function createSay(callbacks, root) {
     point();
   }
 
+  /** By themselves: they are kept. */
+  function go() {
+    kept = [line, options];
+    line = null;
+    options = {};
+    draw();
+    moved();
+  }
+
+  /** @param {Line|null} next @param {{ point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }} how */
+  function show(next, how) {
+    clearTimeout(going);
+    line = next;
+    options = next ? how : {};
+    kept = null;
+    draw();
+    if (!line || how.stay || how.offer) return;
+    going = setTimeout(go, lasting(words.textContent) * 1000);
+    /** @type {any} */ (going)?.unref?.();
+  }
+
   return {
     nodes: [bubble, hand],
     label: draw,
     /** Again, after a button moved or came. */
     point,
+    /** There are words that a tap on Pip brings back. */
+    get kept() { return Boolean(kept); },
+    bring() {
+      if (kept) show(...kept);
+    },
     /**
      * @param {Line|null} next
      * @param {{ point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }} [how]
      */
-    show(next, how = {}) {
-      line = next;
-      options = next ? how : {};
-      draw();
-    },
+    show: (next, how = {}) => show(next, how),
+    dispose: () => clearTimeout(going),
   };
 }

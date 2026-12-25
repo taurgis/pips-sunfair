@@ -1,6 +1,6 @@
 /*
- * The top of the play screen and what lies over the park: home, the sun on its arc, run, the small buttons
- * and the balloons. Only these take a finger; the park lies under the rest.
+ * The top of the play screen and what lies over the park: home, the sun on its arc, run
+ * and the balloons; the backpack and camera are pack.css. Only these take a finger; the park lies under the rest.
  */
 #ui-root > .play {
   --b: 52px;
@@ -42,7 +42,7 @@
 
 .play-arc {
   position: absolute; top: calc(var(--top) + (var(--arc) - var(--bar)) / 2); height: var(--bar);
-  left: calc(var(--left) + var(--home) + var(--run) + 16px); right: var(--right); max-width: 400px;
+  left: calc(var(--left) + var(--home) + var(--run) + 16px); right: calc(var(--right) + var(--home) + 8px); max-width: 400px;
   border: var(--edge); border-radius: 17px; box-shadow: 0 3px 0 var(--ink);
   background: linear-gradient(90deg, #ffd9b0, #c2ecf9 22%, #d2f2fc 62%, #ffc98a 82%, #6f7cc0 100%);
   cursor: grab; touch-action: none;
@@ -80,43 +80,35 @@
 .play-range { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 :root[data-keys] .play-arc:focus-within { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--sun); }
 
-/* ------------------------------------------------------- the small buttons */
-
-.play-side {
-  position: absolute; top: calc(var(--top) + var(--arc) + 10px); right: var(--right);
-  display: flex; flex-direction: column; gap: 10px;
-}
-.play .play-small { width: var(--b); height: var(--b); }
-.play .play-small .play-picture { width: 34px; height: 34px; }
-/* The card of a visitor has its own camera. */
-.play.play--card .play-side [data-key="photo"] { display: none; }
-
 /* ------------------------------------------------------------- the balloons */
 
 .play-balloons { position: absolute; top: 0; left: 0; }
 .play .play-balloon {
-  position: absolute; top: 0; left: 0; width: 60px; height: 70px; padding: 0; border: 0; background: none; color: var(--ink);
+  position: absolute; top: 0; left: 0; width: 52px; height: 61px; padding: 0; border: 0; background: none; color: var(--ink);
   font-family: var(--display); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.play .play-balloon--edge { height: 60px; }
+.play .play-balloon--edge { height: 52px; }
+/* Small at rest, so that the park is seen; the one that a hand points at is large. */
 .play-balloon-shape {
-  position: absolute; top: 0; left: 0; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
-  background: var(--paper); border: var(--edge); border-radius: 50%; box-shadow: 0 3px 0 var(--ink);
+  position: absolute; top: 2px; left: 2px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: var(--edge); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); transform-origin: 50% 100%;
 }
-.play-balloon-shape .play-picture { width: 40px; height: 40px; }
+.play-balloon-shape .play-picture { width: 32px; height: 32px; }
+.play-pointed-say .play-balloon-shape, .play-pointed-hand .play-balloon-shape { transform: scale(1.25); }
+.play-pointed-say .play-balloon-count, .play-pointed-hand .play-balloon-count { top: -18px; right: -12px; }
 /* The tail that stands on the place. */
 .play-balloon::after {
-  content: ""; position: absolute; left: 22px; top: 56px; border: 8px solid transparent; border-top: 13px solid var(--ink); border-bottom: 0;
+  content: ""; position: absolute; left: 19px; top: 49px; border: 7px solid transparent; border-top: 12px solid var(--ink); border-bottom: 0;
 }
 .play-balloon--edge::after { display: none; }
 .play-balloon--edge .play-balloon-shape { border-style: dashed; background: #ffedb8; }
 .play-balloon-count {
-  position: absolute; top: -8px; right: -9px; min-width: 26px; height: 26px; padding: 0 5px; z-index: 1;
-  background: var(--sun); border: 3px solid var(--ink); border-radius: 13px; font-size: 15px; line-height: 20px; text-align: center;
+  position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 4px; z-index: 1;
+  background: var(--sun); border: 2px solid var(--ink); border-radius: 11px; font-size: 13px; line-height: 18px; text-align: center;
 }
-.play-balloon-hand { position: absolute; top: 30px; left: 30px; width: 0; height: 0; display: none; z-index: 2; }
+.play-balloon-hand { position: absolute; top: 26px; left: 26px; width: 0; height: 0; display: none; z-index: 2; }
 .play-balloon--edge .play-balloon-hand { display: block; transform: rotate(var(--angle)); }
-.play-balloon-hand .play-icon { position: absolute; width: 26px; height: 33px; left: -9px; top: -58px; fill: var(--paper); stroke: var(--ink);
+.play-balloon-hand .play-icon { position: absolute; width: 26px; height: 33px; left: -9px; top: -52px; fill: var(--paper); stroke: var(--ink);
   stroke-width: 2.6; }
 /* A ring that shows where a tap goes, for whoever uses keys. */
 :root[data-keys] .play .play-balloon:focus-visible { outline: none; box-shadow: none; }

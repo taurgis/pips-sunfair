@@ -24,6 +24,7 @@ import { createEveningCard } from './evening.js';
 import { freeOf } from './free.js';
 import { createGuestCard } from './guest.js';
 import messages from './messages.js';
+import { createPack } from './pack.js';
 import { picture } from './pictures/index.js';
 import { createSay } from './say.js';
 
@@ -50,14 +51,13 @@ export function createPlayUi(parent, callbacks) {
   const home = plain('home', 'home', 'play-home', icon('home', 'play'), () => callbacks.onHome());
   const run = plain('run', 'run', 'play-run', icon('play', 'play'), () => callbacks.onRun(!running));
   const arc = createArc(callbacks);
-  const settings = plain('park-settings', 'settings', 'play-small', icon('settings', 'play'), () => callbacks.onSettings());
-  const album = plain('album', 'album', 'play-small', picture('album'), () => callbacks.onAlbum());
-  const photo = plain('photo', 'photo', 'play-small', picture('photo'), () => callbacks.onPhoto());
-  const along = plain('along', 'along', 'play-small', picture('along'), () => callbacks.onAlong());
-  const round = plain('round', 'round', 'play-small', picture('round'), () => callbacks.onSide?.());
-  const needle = /** @type {SVGElement} */ (round.querySelector('[data-needle]'));
-  const side = el('div', { class: 'play-side' }, [settings, album, photo, along, round]);
-  const help = plain('help', 'help', 'play-pip', pipEmblem(), () => callbacks.onHelp());
+  const pack = createPack(callbacks, () => settle());
+  // Words that went by themselves come back on the first tap; the next one asks for help.
+  const help = plain('help', 'help', 'play-pip', pipEmblem(), () => {
+    if (!say.kept) return callbacks.onHelp();
+    say.bring();
+    settle();
+  });
   const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onUndo());
   /** How long Undo stays after a step, in milliseconds. */
   const UNDO_STAYS = 20000;
@@ -68,12 +68,12 @@ export function createPlayUi(parent, callbacks) {
   /** Whether the screen was measured once, on the page. */
   let settled = false;
   const dock = createDock(callbacks, () => settle());
-  const say = createSay(callbacks, root);
+  const say = createSay(callbacks, root, () => settle());
   const evening = createEveningCard(callbacks);
   const guest = createGuestCard(callbacks);
 
   root.append(
-    home, arc.node, run, ...balloons.nodes, side, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo,
+    home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo,
   );
   parent.append(root);
 
@@ -95,8 +95,12 @@ export function createPlayUi(parent, callbacks) {
   function settle() {
     root.classList.toggle('play--strip', dock.open);
     root.classList.toggle('play--kinds', dock.view === 'kinds');
+    root.classList.toggle('play--pack', pack.open);
     rest();
     root.classList.toggle('play--card', !evening.node.hidden || guest.shown);
+    root.classList.toggle('play--evening', !evening.node.hidden);
+    help.classList.toggle('play-pip--words', say.kept);
+    help.setAttribute('aria-label', t(say.kept ? 'play.said' : 'play.help'));
     settled = Boolean(root.clientWidth);
     say.point();
     free.changed();
@@ -108,29 +112,31 @@ export function createPlayUi(parent, callbacks) {
       node.setAttribute('aria-label', text);
       node.setAttribute('title', text);
     }
-    for (const part of [arc, balloons, dock, say, evening, guest]) part.label();
+    for (const part of [arc, balloons, pack, dock, say, evening, guest]) part.label();
     free.changed();
   }
 
-  // Escape closes the tray, and leaves the focus on Build.
+  // Escape closes the backpack or the tray, and leaves the focus on its button.
   root.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !dock.open) return;
+    if (event.key !== 'Escape' || !(dock.open || pack.open)) return;
     event.stopPropagation();
-    dock.shut();
+    if (pack.open) pack.shut();
+    else dock.shut();
   });
 
   const resized = () => {
     arc.layout();
     settle();
+    dock.label();
   };
   window.addEventListener?.('resize', resized);
   const unheard = onLocale(words);
 
   /** @param {string[]} shown */
   function buttons(shown) {
-    for (const [node, key] of /** @type {const} */ ([[help, 'help'], [undo, 'undo'], [photo, 'photo'], [album, 'album'], [along, 'along'], [round, 'round']])) {
-      node.hidden = !shown.includes(key);
-    }
+    help.hidden = !shown.includes('help');
+    undo.hidden = !shown.includes('undo');
+    pack.buttons(shown);
     guest.along(shown.includes('along'));
     dock.buttons(shown);
     settle();
@@ -142,9 +148,8 @@ export function createPlayUi(parent, callbacks) {
   /** @type {PlayUi} */
   return {
     root,
-    side(side, quarters) {
-      round.classList.toggle('play-round--turned', side !== 0);
-      needle.setAttribute('transform', `translate(24 27) scale(1 .56) rotate(${(45 + quarters * 90).toFixed(1)})`);
+    side(view, quarters) {
+      pack.turned(view, quarters);
     },
     sun(tick, marks, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
@@ -165,8 +170,9 @@ export function createPlayUi(parent, callbacks) {
       settle();
     },
     say(line, options) {
+      if (line) evening.ask(line);
       say.show(line, options);
-      free.changed();
+      settle();
     },
     buttons,
     undoLit(on) {
@@ -203,6 +209,8 @@ export function createPlayUi(parent, callbacks) {
     dispose() {
       clearTimeout(cooling);
       window.removeEventListener?.('resize', resized);
+      pack.dispose();
+      say.dispose();
       unheard();
       root.remove();
     },

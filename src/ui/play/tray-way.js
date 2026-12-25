@@ -1,6 +1,6 @@
 /**
  * @file Where Pip points for a button that is folded away (docs/screen.md): at Build first, then at the kind, then at
- * the thing itself. Whoever points asks again after each tap.
+ * the thing itself; for what is in the backpack, at the backpack. Whoever points asks again after each tap.
  */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 
@@ -30,6 +30,17 @@ export function wayTo(root, key) {
     const tab = tabOf(item[1]);
     return tab ? wayTo(root, tab) : null;
   }
+  if (['album', 'round', 'park-settings'].includes(key)) return seen('[data-key="pack"]');
   if (!key.startsWith('tab-') && key !== 'feast') return null;
   return seen('.play-tab--back') ?? seen('[data-key="build"]') ?? seen('[data-key="hand"]');
+}
+
+/**
+ * The balloon that a hand points at is the large one. `by`: whose hand. @param {any} root @param {string} by
+ * @param {any} node what it points at, or null
+ */
+export function large(root, by, node) {
+  const name = `play-pointed-${by}`;
+  for (const one of root?.querySelectorAll?.(`.${name}`) ?? []) if (one !== node) one.classList.remove(name);
+  node?.classList?.add(name);
 }

@@ -7,7 +7,7 @@
 /** How far a thing reaches from the point that places it, in pixels. @typedef {{ left: number, right: number, up: number, down: number }} Reach */
 
 /** What of the play screen lies over the park and takes a finger. */
-const OVER = ['.play-home', '.play-run', '.play-arc', '.play-arc-touch', '.play-side .btn', '.play-build', '.play-tray', '.play-close-tray',
+const OVER = ['.play-home', '.play-run', '.play-arc', '.play-arc-touch', '.play-side .btn', '.play-sack', '.play-build', '.play-tray', '.play-close-tray',
   '.play-held', '.play-drop', '.play-pip', '.play-undo:not(.play-undo--rest)', '.play-say', '.play-evening', '.play-guest'];
 /** Room kept between a thing and a button. */
 const GAP = 4;
@@ -115,6 +115,8 @@ function measuring(root) {
     changed,
     /** Where the buttons are now. */
     taken: buttons,
+    /** And, measured now, the buttons beside what is chosen (input/marks.js): balloons keep clear of those too. */
+    over: () => [...buttons(), ...boxesOf(root, ['.mark-tools'])],
     bounds,
     /** The largest part of the park that no button covers. */
     box: () => largestFree(wholeScreen(), buttons()),

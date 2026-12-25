@@ -83,6 +83,7 @@ for (const { name, port, launch, missing } of browsers) {
       first.removeAllListeners();
       await first.close();
       const again = await open();
+      await again.tap('[data-key="pack"]');
       await again.tap('[data-key="album"]');
       assert.ok(await pictureWidth(again) > 0);
       assert.deepEqual(problems, []);

@@ -17,6 +17,9 @@ export default {
     + '<path d="M29 40l-3 6 7-1"/>',
   // The button that opens the tray: a hammer.
   build: '<path d="M27 19 11 38a4 4 0 0 0 6 5L33 25" fill="#d9a15b"/><path d="M18 11c5-5 12-6 17-3l-3 4 9 8-7 8-8-8-4 1z" fill="#a9c4cc"/>',
+  // Pip's backpack.
+  bag: '<path d="M17 13v-2a7 7 0 0 1 14 0v2"/><path d="M10 24a11 11 0 0 1 11-11h6a11 11 0 0 1 11 11v16a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#ff8f6b"/>'
+    + '<path d="M16 29h16v10H16z" fill="#ffc53d"/><path d="M16 33h16M24 32v3M18 21h12"/>',
   // What is left, and who is free.
   cart: '<path d="M5 14h34l-4 20H10z" fill="#ffb845"/><path d="M39 14l2-7h5"/><circle cx="14" cy="41" r="4.500" fill="#fff"/>'
     + '<circle cx="31" cy="41" r="4.500" fill="#fff"/><path d="M13 14l3 20M24 14v20M33 14l-2 20"/>',

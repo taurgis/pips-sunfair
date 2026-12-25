@@ -212,6 +212,7 @@ test('a photo takes no tap with it, and the park still moves under the card of a
     await page.touchscreen.tap(...await middle('photo'));
     assert.equal(await page.evaluate(() => window['__under']), 'home');
 
+    await page.tap('[data-key="pack"]');
     await page.tap('[data-key="album"]');
     await page.locator('.album-photo img').first().tap();
     await page.tap('[data-key="album-go"]');

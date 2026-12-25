@@ -94,7 +94,7 @@ An animal chooses what to do next by a few plain rules, in a fixed order, and th
 
 Later: families who stay together, an ice cream before the coaster (a green face, a moment on a bench, and it is over), a lost cuddly toy that the sun finds back, a quiet corner.
 
-**At most three balloons at once,** two on a phone, the largest group first. They do not blink and do not run out.
+**At most three balloons at once,** two on a phone, the largest group first, and one for a place. They do not blink and do not run out.
 
 ## 6. Areas, rides and giants
 
@@ -151,7 +151,7 @@ Twelve in version 2, 24 in version 3.
 | Screen | Contents |
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip as the sun, the name, one large yellow Play that shows which island it opens, beside it that island's free one. Below it the three islands, each with the face of a visitor. Behind it the park of the last visit, in its evening light; on the first visit the empty island at sunrise. While there is no picture of that park, a painted island in the same pixels |
-| Park | Top: Home, run and pause, and the arc with the sun. Balloons in the park. Bottom: the Build button, which opens one tray with rides, stalls, green, path, coaster and party, Undo after a step, and Pip as the help button ([screen.md](screen.md)). Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
+| Park | Top: Home, run and pause, the arc with the sun, the camera and Pip's backpack (album, turning the view, settings). Balloons in the park. Bottom: the Build button, which opens one tray with rides, stalls, green, path, coaster and party, Undo after a step, and Pip as the help button ([screen.md](screen.md)). Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
 | Evening card | Low, at the edge. The park stays in view |
 | Visitor | A small card with who it is, its book, the camera and "ride along" when it sits in a coaster |
 | Album | Photos, the newest first. Tapping one shows it large, with a button back to that moment |

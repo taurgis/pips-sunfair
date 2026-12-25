@@ -8,12 +8,11 @@
   /* The sun in the middle of the top, run at its left end. */
   .play-arc { left: calc(50% - 174px); right: auto; width: 400px; }
   .play .play-run { left: calc(50% - 228px); }
-  .play-say { left: var(--left); right: var(--right); max-width: 520px; min-height: 68px; }
-  .play-say.play-say--up, .play.play--card .play-say { right: var(--right); }
+  .play-say { max-width: min(520px, calc(100% - var(--left) - var(--right))); min-height: 68px; }
+  .play-say.play-say--up, .play.play--card .play-say { max-width: min(520px, calc(100% - var(--left) - var(--right))); }
   .play-say p { font-size: 19px; }
-  .play .play-small .play-picture { width: 44px; height: 44px; }
   .play-icon { width: 36px; height: 36px; }
-  .play-balloon-hand .play-icon { width: 30px; height: 38px; left: -11px; top: -64px; }
+  .play-balloon-hand .play-icon { width: 30px; height: 38px; left: -11px; top: -58px; }
   .play-sun-hour { font-size: 20px; }
   .play-mark { width: 26px; height: 26px; top: -13px; left: -13px; }
   .play-mark .play-picture { width: 20px; height: 20px; }
@@ -29,31 +28,43 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-arc { left: calc(50% - 170px); right: auto; width: 340px; }
   .play .play-run { left: calc(50% - 222px); }
-  .play-side { flex-direction: row-reverse; flex-wrap: wrap; width: 116px; }
-  .play-say { left: calc(var(--left) + 70px); right: calc(var(--right) + 90px); bottom: var(--bottom); }
-  .play.play--strip .play-say { bottom: var(--above); }
+  .play-say { max-width: calc(100% - var(--left) - var(--right) - 170px); }
   /* At the top the words keep their own height, between the two columns of buttons. */
   .play .play-say.play-say--up {
-    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: calc(var(--left) + 70px); right: calc(var(--right) + 130px);
+    top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: calc(var(--left) + 70px);
+    max-width: calc(100% - var(--left) - var(--right) - 200px);
   }
   /* The cards at the right edge. */
   .play-evening, .play-guest { left: auto; width: 312px; margin: 0; }
-  .play.play--card .play-say { bottom: var(--bottom); top: auto; right: calc(var(--right) + 320px); left: var(--left); }
-  .play.play--card .play-side { display: none; }
+  .play .play-guest { width: 380px; }
+  .play.play--card .play-say { bottom: var(--bottom); top: auto; max-width: calc(100% - var(--left) - var(--right) - 388px); }
   .play-evening { max-height: calc(100% - var(--top) - var(--arc) - 18px); gap: 6px; padding: 8px; }
   .play-evening .play-choice { height: 66px; }
   .play-evening .play-choice .play-picture { width: 36px; height: 36px; }
 }
 
 /* For a left hand, what is under the right thumb moves to the other side. */
-:root.left-handed .play-side { right: auto; left: var(--left); }
-/* Not on a phone on its side: the words stand between the two columns of buttons there, whatever the hand. */
-@media (orientation: portrait), (min-height: 501px) {
-  :root.left-handed .play-say { left: calc(var(--left) + 66px); right: calc(var(--right) + 70px); }
+/* Beside Pip on a wide screen, over Pip while the tray takes the bottom. */
+@media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up) { bottom: var(--bottom); left: calc(var(--left) + 74px); }
+  .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up)::before {
+    left: -9px; bottom: 22px; border: 0; border-left: var(--edge); border-bottom: var(--edge);
+  }
 }
-/* On a phone on its side the column of buttons changes sides too, with the gear still at the edge. */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root.left-handed .play-side { flex-direction: row; }
-  :root.left-handed .play:not(.play--card) .play-say { left: calc(var(--left) + 90px); right: calc(var(--right) + 70px); }
-  :root.left-handed .play:not(.play--card) .play-say.play-say--up { left: calc(var(--left) + 130px); }
+@media (min-width: 600px) and (min-height: 600px) {
+  .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up) { left: calc(var(--left) + 86px); }
+}
+/* For a left hand Pip stands on the right, and the words with them. */
+:root.left-handed .play-say { left: auto; right: var(--right); }
+:root.left-handed .play-say::before { left: auto; right: 22px; }
+@media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  :root.left-handed .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up) {
+    bottom: var(--bottom); left: auto; right: calc(var(--right) + 74px);
+  }
+  :root.left-handed .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up)::before {
+    left: auto; right: -9px; border-left: 0; border-bottom: var(--edge); border-right: var(--edge); transform: rotate(-45deg);
+  }
+}
+@media (min-width: 600px) and (min-height: 600px) {
+  :root.left-handed .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up) { right: calc(var(--right) + 86px); }
 }

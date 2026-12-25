@@ -5,7 +5,7 @@
 import './coach.css';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { wayTo } from './tray-way.js';
+import { large, wayTo } from './tray-way.js';
 
 /** A gesture is shown this long, and one turn of a drag or a line takes so long, in seconds. */
 const SHOW = 9;
@@ -56,7 +56,9 @@ export function createHand(root, { calm }) {
 
   /** The middle of a button that can be seen, or null. */
   function button(key) {
-    const box = wayTo(root(), key)?.getBoundingClientRect();
+    const target = wayTo(root(), key);
+    large(root(), 'hand', target);
+    const box = target?.getBoundingClientRect();
     return box ? /** @type {[number, number]} */ ([box.left + box.width / 2, box.top + box.height / 2]) : null;
   }
 
@@ -88,6 +90,7 @@ export function createHand(root, { calm }) {
   }
 
   function hide() {
+    large(root(), 'hand', null);
     spec = null;
     node.hidden = true;
     trail.style.display = 'none';

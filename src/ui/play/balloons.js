@@ -25,7 +25,8 @@ export function handAngle([x, y], width, height) {
 
 /**
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
- * @param {() => { taken(): import('./free.js').Box[], bounds(): import('./free.js').Box }} free where the buttons are (free.js)
+ * @param {() => { taken(): import('./free.js').Box[], over?(): import('./free.js').Box[], bounds(): import('./free.js').Box }} free
+ *   where the buttons are (free.js)
  */
 export function createBalloons(callbacks, free) {
   const node = el('div', { class: 'play-balloons' });
@@ -59,8 +60,9 @@ export function createBalloons(callbacks, free) {
   function settle(want, edge, taken) {
     const around = free();
     const bounds = around.bounds();
+    const buttons = around.over?.() ?? around.taken();
     if (!edge) {
-      const at = clearSpot(want, REACH, bounds, [...around.taken(), ...taken]);
+      const at = clearSpot(want, REACH, bounds, [...buttons, ...taken]);
       if (Math.hypot(at[0] - want[0], at[1] - want[1]) <= MOVED) return { at, edge };
     }
     // The hand stays on the screen too.
@@ -68,7 +70,7 @@ export function createBalloons(callbacks, free) {
       left: Math.max(bounds.left, HAND - HALF), right: Math.min(bounds.right, window.innerWidth - HAND + EDGE_REACH.right),
       top: Math.max(bounds.top, HAND - EDGE_REACH.up), bottom: Math.min(bounds.bottom, window.innerHeight - HAND + HALF),
     };
-    return { at: clearSpot(want, EDGE_REACH, inner, [...around.taken(), ...taken]), edge: true };
+    return { at: clearSpot(want, EDGE_REACH, inner, [...buttons, ...taken]), edge: true };
   }
 
   return {

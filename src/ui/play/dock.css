@@ -19,9 +19,9 @@
   background: var(--paper); font-family: var(--display); font-weight: 800; font-size: 15px; line-height: 22px; text-align: center;
 }
 .play-held .play-art, .play-held .play-art .play-picture, .play-held .play-art img { width: 54px; height: 54px; }
-/* The cross that puts it back stands on the corner of what is held, and answers well round its circle. */
+/* The cross that puts it back stands on the corner of what is held. It answers over 44 px and no more: beside it is the park. */
 .play .play-drop {
-  position: absolute; right: calc(var(--right) - 8px); bottom: calc(var(--bottom) + var(--main) - 30px); width: 52px; height: 52px;
+  position: absolute; right: calc(var(--right) - 4px); bottom: calc(var(--bottom) + var(--main) - 26px); width: 44px; height: 44px;
   display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--ink);
   pointer-events: auto; cursor: pointer; touch-action: manipulation;
 }
@@ -155,7 +155,7 @@
 
 /* For a left hand, what is under the right thumb moves to the other side. */
 :root.left-handed .play .play-build, :root.left-handed .play .play-held { right: auto; left: var(--left); }
-:root.left-handed .play .play-drop { right: auto; left: calc(var(--left) - 8px); }
+:root.left-handed .play .play-drop { right: auto; left: calc(var(--left) - 4px); }
 :root.left-handed .play-tray { left: calc(var(--left) + var(--cross) + 6px); right: var(--right); }
 :root.left-handed .play .play-close-tray { right: auto; left: var(--left); }
 :root.left-handed .play .play-pip { left: auto; right: var(--right); }

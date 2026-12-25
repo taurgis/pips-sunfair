@@ -59,3 +59,30 @@ test('closing the screen takes it off the page', () => {
   ui.dispose();
   assert.ok(!page.document.body.contains(ui.root));
 });
+
+test('the backpack opens with words, and a choice, Escape or a tap beside it closes it', () => {
+  const { page, ui, key, asked } = screen();
+  ui.buttons(['help', 'photo', 'album', 'round']);
+  const sack = under(ui.root).find((node) => node.className === 'play-sack');
+  assert.equal(sack.hidden, true);
+  key('pack').click();
+  assert.equal(sack.hidden, false);
+  assert.deepEqual(under(sack).filter((node) => node.className === 'play-label').map((node) => node.textContent), ['Album', 'Draaien', 'Instellingen']);
+  key('album').click();
+  assert.equal(sack.hidden, true);
+  assert.deepEqual(asked, [['onAlbum']]);
+  key('pack').click();
+  ui.root.dispatch('keydown', { key: 'Escape', stopPropagation: () => {} });
+  assert.equal(sack.hidden, true);
+  assert.equal(page.document.activeElement, key('pack'));
+});
+
+test('while the view is turned, the button that turns it stands outside the backpack too', () => {
+  const { ui, key } = screen();
+  ui.buttons(['help', 'round']);
+  assert.equal(key('turned').hidden, true);
+  ui.side(1, 1);
+  assert.equal(key('turned').hidden, false);
+  ui.side(0, 0);
+  assert.equal(key('turned').hidden, true);
+});
