@@ -8,13 +8,18 @@
 /** @typedef {import('../contracts.js').AreaName} AreaName */
 /** @typedef {{ key: string, vars?: Record<string, string|number> }} Line  A message key, never a loose text */
 
-/** The play screen (ui/play/). It shows, and tells what a finger wants; app/game.js decides. */
+/**
+ * The play screen (ui/play/). It shows, and tells what a finger wants; app/game.js decides. `folded`: something in the park
+ * is chosen, and on a phone the row of the open tab makes way for it; one tap on the tab opens it again. `undoLit`:
+ * something was just taken away, and Undo lights up until the next thing is done.
+ */
 /**
  * @typedef {{
  *   root: HTMLElement,
  *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean, shower?: [Tick, Tick]|null): void,
  *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
- *   strip(tab: Tab|null, items: StripItem[], chosen: string|null): void, bench(free: number, all: number): void,
+ *   strip(tab: Tab|null, items: StripItem[], chosen: string|null, folded?: boolean): void, bench(free: number, all: number): void,
+ *   undoLit?(on: boolean): void,
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
  *   buttons(shown: string[]): void, running(on: boolean): void,
  *   evening(card: EveningCard|null): void,
