@@ -96,7 +96,7 @@
  *   sfx(name: string, options?: { count?: number, animal?: string, at?: number, keep?: boolean, then?: { text: string, mood?: string } }): void,
  *   scene(name: string|null): void,
  *   around(voices: { kind: string, near: number, side: number, playing: boolean, speed?: number, show?: number }[], place?: {
- *     animals?: Record<string, number>, sea?: number, area?: AreaName, evening?: boolean, dragged?: boolean, feast?: string,
+ *     animals?: Record<string, number>, sea?: number, water?: number, area?: AreaName, evening?: boolean, dragged?: boolean, feast?: string,
  *   }): void,
  *   day(t: number, kind: DayKind, weather?: { rain?: number }): void,
  *   along(speed: number|null, how?: { lift?: boolean, brake?: boolean }): void,
