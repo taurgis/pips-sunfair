@@ -61,10 +61,10 @@ export function createTrains(painter) {
     all.clear();
     for (const train of park?.state.trains ?? []) {
       const rails = read(train);
-      const { gate } = rails.stops[0];
+      const station = rails.stops[0].gate;
       const cars = createPartList();
       // It is at home in its first station.
-      cars.home = { x: (gate % N) + 0.5, y: Math.floor(gate / N) + 0.5 };
+      cars.home = { x: (station % N) + 0.5, y: Math.floor(station / N) + 0.5 };
       all.set(train.id, {
         rails, at: {}, there: false, day: null, times: [], own: null, units: [0, 0, 0, 0],
         cars, air: createPartList(), beam: new Float32Array(5 * BEAM.length),
