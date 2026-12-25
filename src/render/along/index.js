@@ -59,6 +59,8 @@ export function createAlong(painter) {
   let calmNow = false;
   /** How long this way to the seat or back takes, in seconds; 0 until its first frame. */
   let long = 0;
+  /** So long the eyes wait before they set out, while the park's picture fades off the first one. */
+  let wait = 0;
   /** The way in, the ride, or the way out. */
   let phase = /** @type {'out'|'in'|'ride'|'gone'} */ ('gone');
   let since = 0;
@@ -98,7 +100,7 @@ export function createAlong(painter) {
   function draw(t, light, seconds) {
     if (!way || phase === 'gone') return;
     const now = seconds ?? window.performance.now() / 1000;
-    if (!since) since = now;
+    if (!since) since = now + wait;
     const step = clamp(now - last, 0, 0.1);
     last = now;
     lastTick = t;
@@ -200,8 +202,9 @@ export function createAlong(painter) {
       return true;
     },
     /** @param {number} _id @param {number} t @param {{ x: number, y: number, zoom: number }} at @param {boolean} calm */
-    enter(_id, t, at, calm) {
+    enter(_id, t, at, calm, hold = 0) {
       camera = { ...at, side: painter.side ?? 0 };
+      wait = hold;
       long = 0;
       calmNow = calm;
       still = null;

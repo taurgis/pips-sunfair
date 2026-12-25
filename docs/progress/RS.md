@@ -1,6 +1,6 @@
 # RS Riding along from a seat
 
-Status: built and in the game, but **two lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12), and getting on has steps of up to 0.6 s on a processor slowed six times (limit 50 ms). What it takes is under "Still to do". Nothing was run on a real iPad.
+Status: built and in the game, but **two lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12; since the change now flows over 0.4 s, it is no longer a jump), and getting on has steps of up to 0.6 s on a processor slowed six times (limit 50 ms). What it takes is under "Still to do". Nothing was run on a real iPad.
 
 A child can sit in three places: on a leaf of the Moonflower while she opens, in a pine cone of the Sun Clock when the animal of the hour comes out, and on the back bench of the train with Pip ahead. The eyes follow where the ride carries the seat (`along/carried.js`), so any ride with `carry` can be sat in.
 
@@ -13,7 +13,7 @@ All numbers are from the build machine, which draws with its processor. They say
 | RA's budgets: no step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap | **no:** longest step while preparing 0.59 s (Moonflower), 0.40 s (Sun Clock), 0.38 s (train); after that 0.18, 0.28 and 0.12 s |
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game at moments of each ride, in a small park | yes: 7 to 14 drawings, up to 42,000 triangles; one calm view of the Moonflower has 49,500. The fullest island was not measured (RA found it over the limit there) |
 | Pip covers at most a quarter | `tests/render/along/seats.test.js`, train, two rides, phone upright, tablet, wide screen | yes: at most 22%. On an upright phone the eyes are a little higher for this |
-| The change differs by at most 12 of 255 | the game's canvas just before and after getting on, 1024x768 | **no:** by day 13.3 (train), 17.9 (Sun Clock), 12.6 (Moonflower), in the evening 12.9, 18.8, 12.9. At the Sun Clock the near clouds differ and the wish bubbles go. Rain and the way back were not measured |
+| The change differs by at most 12 of 255 | the game's canvas just before and after getting on, 1024x768 | **no:** by day 13.3 (train), 17.9 (Sun Clock), 12.6 (Moonflower), in the evening 12.9, 18.8, 12.9. At the Sun Clock the near clouds differ and the wish bubbles go. Rain and the way back were not measured. Since then one picture flows into the other (`app/along-flow.js`): on a coaster, from one frame to the next at 15 a second, at most 2.7 by day, 2.1 in the evening and 5.3 with the view turned, there and back |
 | Never tilts, at most 45 degrees a second | the eyes have no roll; `seats.test.js`, all three rides and calm, 30 samples a second | yes |
 | 20 MB at most, all given back | graphics memory counted during the rides | 10 to 12.6 MB. That all is given back was read in the code, not counted |
 | Nothing touches the basket or the eyes on 100 railways | a script of this package (not in the repository, `ride-room` rides coasters only): 100 railways with other rides and stalls, and 100 with a coaster too, 62 of them across the rails. Crowns: `tests/render/along/crowns.test.js`, trees planted all along a track | yes: nothing within 0.12 tiles of the eyes and no rail, post or platform in the basket, only the visitors who get on. A tree whose crown would come into the basket is left out of the ride, as are lamps on the rails. Trunks and stop signs were left out of the count, as they thin away near the eyes |
@@ -41,7 +41,7 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 
 | What | Needed | Size |
 |---|---|---|
-| The change at getting on and off | Keep the park's last picture and dissolve it into the ride's first, over about 0.4 s. A child then sees no jump. The two pictures themselves would still differ: to bring them within 12 the near clouds need the park's ragged edges, the wish bubbles have to stay during the flight, and the shadows need stepped edges | dissolve: about an hour. The pictures themselves: about half a day, with no certainty |
+| The two pictures at the change | Getting on and off now flows (0.4 s, `app/along-flow.js`), so a child sees no jump. The pictures themselves still differ: to bring them within 12 the near clouds need the park's ragged edges, the wish bubbles have to stay during the flight, and the shadows need stepped edges | about half a day, with no certainty |
 | Steps while loading | Bring the code, the sheets and the programs ahead of the tap, a little each frame, while a ride is in view or followed; cut the gathering of the park and the upload of shapes into pieces under 50 ms. The longest steps were not traced to a line for these rides | about half a day, then a measurement on a real iPad |
 
 ## Lessons

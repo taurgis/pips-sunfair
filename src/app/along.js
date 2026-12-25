@@ -5,6 +5,7 @@
  * takes. Getting off leaves the sun where the ride was, unless that was a round that had already been.
  */
 import './along.css';
+import { FLOW, layOver } from './along-flow.js';
 import { aboard, nearest } from './along-where.js';
 import { createAround } from './around.js';
 import { registerMessages, t as words } from '../i18n/index.js';
@@ -87,6 +88,9 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
   function end(session, lift = false) {
     if (now !== session) return;
     now = null;
+    // Whoever waits for the park to be drawn is let go, and sees that the ride is over.
+    session.drawn?.();
+    session.flow?.drop();
     desk.audio.along(null);
     // The park looks where the flight back ends: there, where the child got on. Off before that, where it looked.
     Object.assign(desk.camera.value, session.entered ?? session.home);
@@ -104,9 +108,13 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
 
   /** What was seen has happened: the sun stands where the ride was. */
   function reached(session, lift) {
+    if (now !== session) return;
     const tick = Math.min(DAY_TICKS, session.tick);
-    if (now === session && tick > session.from) desk.sun.turn(tick);
+    // Flown back: the ride's last picture is still on the canvas, and the park comes through it.
+    const last = lift || !session.along || session.calm ? null : layOver(canvas());
+    if (tick > session.from) desk.sun.turn(tick);
     end(session, lift);
+    last?.go();
   }
 
   /**
@@ -129,6 +137,11 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     } else session.along.leave().then(() => reached(session, false));
   }
 
+  const canvas = () => /** @type {HTMLCanvasElement} */ (desk.painter.gl.canvas);
+
+  /** Right after the next picture of the park, which the canvas still holds then. */
+  const parkDrawn = (session) => new Promise((done) => { session.drawn = () => done(undefined); });
+
   async function start() {
     if (now) return;
     const found = nearest(aboard(desk), desk.camera.value);
@@ -140,6 +153,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       home: { ...desk.camera.value }, entered: /** @type {any} */ (null), kind: found.kind,
       // A train is got on where it stops next, which is not known yet: the picture only comes a little closer.
       station: found.kind === 'train' ? { x: desk.camera.value.x, y: desk.camera.value.y } : { x: found.x, y: found.y },
+      drawn: /** @type {(() => void)|null} */ (null), flow: /** @type {ReturnType<typeof layOver>|null} */ (null),
       key: (/** @type {KeyboardEvent} */ event) => { if (event.key === 'Escape') off(); },
     };
     now = session;
@@ -159,21 +173,23 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
         return;
       }
       session.node.classList.remove('along--coming');
-      // Calm: no flight, but a veil over the park that lifts from the first view.
+      // Calm: no flight, but a veil over the park that lifts from the first view. Else the park's picture stays on top
+      // of the ride's first one and fades.
       if (session.calm) {
         session.node.classList.add('along--veiled');
         await wait(VEIL);
-        if (now !== session) {
-          along.dispose();
-          return;
-        }
+      } else await parkDrawn(session);
+      if (now !== session) {
+        along.dispose();
+        return;
       }
+      if (!session.calm) session.flow = layOver(canvas());
       session.along = along;
       session.phase = 'in';
       desk.audio.sfx('aboard');
       desk.ui.root.hidden = true;
       session.entered = { ...desk.camera.value };
-      along.enter(found.id, desk.t, desk.camera.value, session.calm).then(() => {
+      along.enter(found.id, desk.t, desk.camera.value, session.calm, session.calm ? 0 : FLOW).then(() => {
         if (now !== session || session.phase !== 'in') return;
         session.phase = 'ride';
         session.since = 0;
@@ -219,7 +235,12 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
      */
     draw(dt) {
       const session = now;
-      if (session?.phase === 'coming') approach(session, dt);
+      if (session?.phase === 'coming') {
+        approach(session, dt);
+        // The park is drawn right after this, and then who waits for it goes on.
+        session.drawn?.();
+        session.drawn = null;
+      }
       if (!session?.along || session.phase === 'coming') return false;
       const { along } = session;
       session.since += Math.min(dt, 0.1);
@@ -229,12 +250,15 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
         // The sun goes to the moment that the ride leaves, as when it is turned by hand. A coaster never goes back.
         const next = course?.from ?? session.from;
         const leaves = session.kind === 'coaster' ? Math.max(session.from, next) : next;
-        session.tick = session.from + (leaves - session.from) * soft(Math.min(1, session.since / 3));
+        session.tick = session.from + (leaves - session.from) * soft(Math.max(0, Math.min(1, (session.since - FLOW) / 3)));
       } else if (session.phase === 'ride') {
         if (course) session.tick = course.from + (session.since / seconds) * (course.to - course.from);
         if (session.since > seconds + STAY) off();
       }
       along.draw(session.tick, lightAt(Math.min(DAY_TICKS, session.tick)));
+      // The ride has its first picture under the park's, which may go.
+      session.flow?.go();
+      session.flow = null;
       sound(session);
       return true;
     },

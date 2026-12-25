@@ -66,3 +66,14 @@
 .along--over .along-off {
   display: none;
 }
+
+/* The picture from before getting on or off, over the new one, until it has faded (along-flow.js). */
+.along-flow {
+  position: fixed;
+  pointer-events: none;
+  transition: opacity 0.4s linear;
+}
+
+.along-flow--gone {
+  opacity: 0;
+}
