@@ -24,7 +24,15 @@ function setUp() {
     plan: null,
     t: 0,
   };
+  const [hill] = readTrack(drawn.points).hills;
+  /** One handle, on the top of the first hill. */
+  const top = { id: ride.id, hill: 0, x: hill.x, y: hill.y, height: hill.height };
+  const held = [];
   const pull = createPull(/** @type {any} */ (desk), {
+    handles: {
+      under: (sx, sy) => (Math.hypot(sx - toPixel(top.x, top.y, top.height)[0], sy - toPixel(top.x, top.y, top.height)[1]) < 30 ? top : null),
+      hold: (what, track) => held.push(what ? [what.hill, track ?? null] : null),
+    },
     steps: /** @type {any} */ ({
       want: (what, tell) => said.wanted.push({ what, tell }),
       finish: (what, tell) => said.finished.push({ what, tell }),
@@ -35,18 +43,17 @@ function setUp() {
     dark: () => said.dark++,
     frame: (call) => waiting.push(call),
   });
-  const [hill] = readTrack(drawn.points).hills;
   /** The point of the ground that lies on the screen `up` tiles of height above the top of the first hill. */
   const spot = (up = 0, across = 0) => {
     const [x, y] = toPixel(hill.x, hill.y, hill.height + up);
     return fromPixel(x + across, y);
   };
   const next = () => waiting.splice(0).forEach((call) => call());
-  return { pull, said, spot, next, desk, ride };
+  return { pull, said, spot, next, desk, ride, held };
 }
 
 test('a finger that comes down on the top of a hill asks for the height that it is dragged to', () => {
-  const { pull, said, spot, next } = setUp();
+  const { pull, said, spot, next, held } = setUp();
   assert.equal(pull.stroke([spot(), spot(0.1)], false), true);
   assert.equal(said.wanted.length, 0, 'it has hardly moved');
   assert.equal(pull.stroke([spot(), spot(0.6)], false), true);
@@ -60,6 +67,8 @@ test('a finger that comes down on the top of a hill asks for the height that it 
   said.finished[0].tell({ ok: true, coaster });
   next();
   assert.deepEqual(said.asked, [{ do: 'hill', id: 7, hill: 0, by: -1 }]);
+  assert.deepEqual(held.slice(0, 2), [[0, null], [0, coaster]], 'the handle is held, and goes with the new rails');
+  assert.equal(held.at(-1), null, 'and is let go');
 });
 
 test('an answer that comes after the finger left is not lit', () => {

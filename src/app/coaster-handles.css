@@ -1,0 +1,16 @@
+/* The handle on a hill of a coaster: a round button with the arrows of the ways it goes. It takes no finger itself. */
+.coaster-handle {
+  position: fixed; left: 0; top: 0; width: 44px; height: 44px; box-sizing: border-box; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); color: var(--ink);
+}
+.coaster-handle svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.coaster-handle--held { background: var(--sun); }
+/* A hop up and down for a finger that only tapped. `translate` keeps the place, which `transform` holds. */
+.coaster-handle--nudge { animation: coaster-handle-hop 0.5s ease; }
+@keyframes coaster-handle-hop {
+  30% { translate: 0 -10px; }
+  65% { translate: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .coaster-handle--nudge { animation: none; } }
+:root.calm .coaster-handle--nudge { animation: none; }

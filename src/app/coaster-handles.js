@@ -1,0 +1,235 @@
+/**
+ * @file A round handle on the top of every hill that can be pulled, while the coaster tool is chosen, with an arrow for
+ * the ways it can go. A hill that cannot move has none. The handles take no finger themselves: the finger on the park
+ * asks which of them it came down on (coaster-pull.js). What can move is worked out a little in each picture.
+ */
+import './coaster-handles.css';
+import { readTrack } from '../core/coaster/index.js';
+import { hillWays } from '../core/park/index.js';
+import { el } from '../ui/base/dom.js';
+
+/** @typedef {import('./game.js').Desk} Desk */
+/** @typedef {import('../contracts.js').Track} Track */
+/** @typedef {{ id: number, hill: number, x: number, y: number, height: number }} Top a hill of a coaster */
+
+/** Half of a handle, and so near to its middle that a finger means it, in pixels. */
+const HALF = 22;
+const REACH = 32;
+/** A handle that would lie on a button or on another one moves this far off its top, the first way that is free. */
+const ASIDE = [[0, 0], [0, -30], [-38, 0], [38, 0], [0, 34], [-34, -34], [34, -34], [-56, 0], [56, 0], [0, -62]];
+/** The time of each picture that goes to what can move, and how long the places of the buttons are kept, in ms. */
+const SLICE = 5;
+const KEEP = 400;
+const BUTTONS = '.btn, .play-arc, .play-balloon, .play-chip, .play-say';
+const SVG = 'http://www.w3.org/2000/svg';
+const ARROWS = {
+  up: 'M12 19V5M6.5 10.5L12 5l5.5 5.5',
+  down: 'M12 5v14M6.5 13.5L12 19l5.5-5.5',
+  both: 'M12 4v16M7.5 8.5L12 4l4.5 4.5M7.5 15.5L12 20l4.5-4.5',
+};
+
+/** A handle with its arrow. */
+function handle() {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const arrow = document.createElementNS(SVG, 'path');
+  svg.append(arrow);
+  const node = el('span', { class: 'coaster-handle', 'aria-hidden': 'true' });
+  node.append(svg);
+  return { node, arrow };
+}
+
+/**
+ * @param {Desk} desk
+ * @param {{ shows: () => boolean, busy: () => boolean, frame?: (call: () => void) => void, now?: () => number }} hands
+ *   `shows`: the coaster tool is chosen; `busy`: a line is being drawn, so no handle is in its way
+ */
+export function createHandles(desk, {
+  shows, busy, frame = (call) => window.requestAnimationFrame(call), now = () => performance.now(),
+}) {
+  /** @type {Map<number, { key: string, ways: { up: Track|null, down: Track|null }[] }>} by the number of the coaster */
+  const known = new Map();
+  /** @type {Map<string, ReturnType<typeof handle>>} by coaster and hill */
+  const nodes = new Map();
+  /** Where the handles are on the screen now. @type {(Top & { at: [number, number] })[]} */
+  let placed = [];
+  /** The state of the park that `known` is of, and the work that is left for it. */
+  let state = null;
+  let work = /** @type {Generator<void, void>|null} */ (null);
+  /** @type {{ left: number, top: number, right: number, bottom: number }[]} */
+  let taken = [];
+  let looked = -KEEP;
+  let running = false;
+  /** The hill under the finger, and what the track would be. @type {(Top & { track: Track|null, off: number[] })|null} */
+  let held = null;
+
+  const coasters = () => (desk.park?.state.rides ?? []).filter((ride) => ride.track && ride.until === undefined);
+
+  /**
+   * What every hill of every coaster can do.
+   * @returns {Generator<void, void>}
+   * @yields {void}
+   */
+  function* findOut(park) {
+    for (const ride of coasters()) {
+      const key = ride.track.points.join();
+      const ways = yield* hillWays(park, ride.id);
+      known.set(ride.id, { key, ways });
+      yield;
+    }
+  }
+
+  function think() {
+    if (desk.park.state !== state) {
+      ({ state } = desk.park);
+      work = findOut(desk.park);
+    }
+    if (!work) return;
+    const until = now() + SLICE;
+    let got;
+    do got = work.next(); while (!got.done && now() < until);
+    if (got.done) work = null;
+  }
+
+  const free = ([x, y], others) => x >= HALF && y >= HALF && x <= window.innerWidth - HALF && y <= window.innerHeight - HALF
+    && taken.every((box) => Math.hypot(x - Math.max(box.left, Math.min(box.right, x)), y - Math.max(box.top, Math.min(box.bottom, y))) >= HALF + 2)
+    && others.every((other) => Math.hypot(x - other.at[0], y - other.at[1]) >= 2 * HALF + 4);
+
+  function lookAtButtons() {
+    if (now() - looked < KEEP) return;
+    looked = now();
+    const found = /** @type {HTMLElement[]} */ ([...(desk.ui?.root?.querySelectorAll?.(BUTTONS) ?? [])]);
+    taken = found.map((node) => node.getBoundingClientRect()).filter((box) => box.width);
+  }
+
+  /** The handles that belong on the screen, each with its arrows. */
+  function wanted() {
+    const out = [];
+    for (const ride of coasters()) {
+      const found = known.get(ride.id);
+      if (!found || found.key !== ride.track.points.join()) continue;
+      readTrack(ride.track.points).hills.forEach(({ x, y, height }, hill) => {
+        const way = found.ways[hill];
+        const arrows = way?.up && way.down ? 'both' : way?.up ? 'up' : way?.down ? 'down' : null;
+        if (arrows) out.push({ id: ride.id, hill, x, y, height, arrows, ways: way });
+      });
+    }
+    return out;
+  }
+
+  /** Where the top of the held hill is now: it moves a little along the line when the heights change. */
+  function heldTop() {
+    const { id, hill, track } = held;
+    const ride = coasters().find((other) => other.id === id);
+    if (!ride) return null;
+    const s = readTrack(ride.track.points).hills[hill]?.s ?? 0;
+    const hills = track?.hills;
+    if (!hills) return held;
+    return hill === 0 ? hills[0] : hills.reduce((best, other) => (Math.abs(other.s - s) < Math.abs(best.s - s) ? other : best));
+  }
+
+  function draw() {
+    const shown = new Set();
+    const put = (top, at, arrows) => {
+      const name = `${top.id}:${top.hill}`;
+      let mark = nodes.get(name);
+      if (!mark) nodes.set(name, mark = handle());
+      if (!mark.node.isConnected) desk.ui?.root?.prepend?.(mark.node);
+      mark.arrow.setAttribute('d', ARROWS[arrows]);
+      mark.node.setAttribute('data-pull', arrows);
+      if (top.hill === 0) mark.node.setAttribute('data-lift', '');
+      mark.node.style.transform = `translate(${Math.round(at[0])}px, ${Math.round(at[1])}px) translate(-50%, -50%)`;
+      shown.add(name);
+      return mark.node;
+    };
+    placed = [];
+    if (held) {
+      const top = heldTop();
+      const [x, y] = top ? desk.painter.toScreen(top.x, top.y, top.height) : [0, 0];
+      if (top) put(held, [x + held.off[0], y + held.off[1]], 'both').classList.add('coaster-handle--held');
+    } else {
+      lookAtButtons();
+      for (const top of wanted()) {
+        const [x, y] = desk.painter.toScreen(top.x, top.y, top.height);
+        const off = ASIDE.find(([a, b]) => free([x + a, y + b], placed));
+        if (!off) continue;
+        const at = /** @type {[number, number]} */ ([x + off[0], y + off[1]]);
+        placed.push({ ...top, at });
+        const node = put(top, at, top.arrows);
+        node.classList.remove('coaster-handle--held');
+        // for Pip's hand (coach-lessons.js): the track as one pull would leave it
+        Object.assign(node, { pulled: top.ways.down ?? top.ways.up });
+      }
+    }
+    for (const [name, mark] of nodes) if (!shown.has(name)) mark.node.remove();
+  }
+
+  function clear() {
+    for (const mark of nodes.values()) mark.node.remove();
+    placed = [];
+  }
+
+  function loop() {
+    if (!held && !(desk.park && shows())) {
+      running = false;
+      clear();
+      return;
+    }
+    if (!held && busy()) clear();
+    else {
+      if (!held) think();
+      draw();
+    }
+    frame(loop);
+  }
+
+  return {
+    /** Something may have changed what is on the screen: the handles come when they belong there, and go by themselves. */
+    show() {
+      if (running || !desk.park || !shows()) return;
+      running = true;
+      loop();
+    },
+    /**
+     * The hill that a finger here means: that of the handle under it, or, while it is not yet known what can move, a top
+     * that lies there.
+     * @returns {Top|null}
+     */
+    under(sx, sy) {
+      let best = null;
+      let near = REACH;
+      const see = (top, [x, y]) => {
+        const off = Math.hypot(x - sx, y - sy);
+        if (off < near) [near, best] = [off, top];
+      };
+      for (const top of placed) see(top, top.at);
+      if (best) return best;
+      for (const ride of coasters()) {
+        const found = known.get(ride.id);
+        const ways = found?.key === ride.track.points.join() ? found.ways : null;
+        readTrack(ride.track.points).hills.forEach(({ x, y, height }, hill) => {
+          if (ways && !ways[hill]?.up && !ways[hill]?.down) return;
+          see({ id: ride.id, hill, x, y, height }, desk.painter.toScreen(x, y, height));
+        });
+      }
+      return best;
+    },
+    /** This hill is under the finger: only its handle stays, and goes where `track` has its top. Null lets go. */
+    hold(top, track = null) {
+      if (!top) {
+        held = null;
+        return;
+      }
+      const at = placed.find((other) => other.id === top.id && other.hill === top.hill)?.at;
+      const [x, y] = desk.painter.toScreen(top.x, top.y, top.height);
+      held = { ...top, track, off: held?.off ?? (at ? [at[0] - x, at[1] - y] : [0, 0]) };
+    },
+    /** The finger tapped a handle: it hops, to show that it wants to be dragged. */
+    nudge(top) {
+      const node = nodes.get(`${top.id}:${top.hill}`)?.node;
+      node?.classList.remove('coaster-handle--nudge');
+      void node?.offsetWidth;
+      node?.classList.add('coaster-handle--nudge');
+    },
+  };
+}

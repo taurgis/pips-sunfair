@@ -59,6 +59,8 @@ export function createCoach(desk) {
   const queue = [];
   let lesson = null;
   let lessonKey = '';
+  /** How long the hand has shown the lesson that is over after that, in seconds. */
+  let shownFor = 0;
   let lit = '';
   let ran = false;
   /** The sun was dragged and has not gone on since. */
@@ -177,6 +179,7 @@ export function createCoach(desk) {
       if (lessonKey) hand.hide();
       lesson = now;
       lessonKey = key;
+      shownFor = 0;
       if (lit && !now?.ghost) {
         desk.view.ghost(null);
         lit = '';
@@ -190,7 +193,8 @@ export function createCoach(desk) {
       // The words come in turn; the hand with them, or at once when they were said before.
       const show = !shows.get(key);
       if (show) shows.set(key, 1);
-      if (!said.has(now.say)) tell(/** @type {Event} */ (now.say), show && now.hand ? { hand: now.hand, still: () => lessonKey === key } : {});
+      // Some lessons are only shown, without words.
+      if (now.say && !said.has(now.say)) tell(/** @type {Event} */ (now.say), show && now.hand ? { hand: now.hand, still: () => lessonKey === key } : {});
       else if (show && now.hand) hand.show(now.hand);
       return;
     }
@@ -291,6 +295,7 @@ export function createCoach(desk) {
       run();
       // The hand waits until the park is there to point in.
       if (desk.plan) teach();
+      if (lesson?.once && hand.shown && (shownFor += dt) >= lesson.once) mark(lesson.id);
       flush();
       // While a line is being drawn no hand comes; it waits until nothing happens for a while.
       if (down && tab === 'track') {

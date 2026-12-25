@@ -3,6 +3,7 @@ import { AREAS, RIDES, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { makeField } from '../coaster/field.js';
 import { pullSteps } from '../coaster/pull.js';
 import { siteOf } from '../coaster/site.js';
+import { readSteps } from '../coaster/track.js';
 import { tallOf } from '../coaster/tall.js';
 import { N, TILES, inIsland } from '../../shared/iso.js';
 import { openArea } from './areas.js';
@@ -116,6 +117,29 @@ export function move({ draft, world }, { id, x, y, face }, at) {
   return done({ made: [moved.id], ways, lot });
 }
 
+/** The ground and everything on it, as the track of `ride` sees it: without itself. */
+const around = (state, world, ride) => makeField(siteOf({ state: { ...state, rides: state.rides.filter((other) => other !== ride) }, world }));
+
+/**
+ * What each hill of the coaster `id` can do: the track as a pull of a tile up or down would leave it, or null when the
+ * hill cannot move that way.
+ * @yields {void}
+ */
+export function* hillWays({ state, world }, id) {
+  const ride = liveRides(state).find((other) => other.id === id);
+  if (!ride?.track) return [];
+  const field = around(state, world, ride);
+  yield;
+  const { hills } = yield* readSteps(ride.track.points);
+  const ways = [];
+  for (let hill = 0; hill < hills.length; hill++) {
+    const up = yield* pullSteps(ride.track.points, hill, 1, field);
+    const down = yield* pullSteps(ride.track.points, hill, -1, field);
+    ways.push({ up: up?.track ?? null, down: down?.track ?? null });
+  }
+  return ways;
+}
+
 /**
  * A hill of a coaster higher or lower (core/coaster/pull.js). As with a move, the coaster that rode today until now
  * stays as it was.
@@ -125,10 +149,9 @@ export function* pull({ draft, world }, { id, hill, by }, at) {
   const found = find(draft, id);
   if (!found?.stay.track) return no('no-room');
   const { list, i, stay } = found;
-  const others = { ...draft, rides: draft.rides.filter((ride) => ride !== stay) };
-  const site = siteOf({ state: others, world });
+  const field = around(draft, world, stay);
   yield;
-  const made = yield* pullSteps(stay.track.points, hill, by, makeField(site));
+  const made = yield* pullSteps(stay.track.points, hill, by, field);
   if (!made) return no('no-room');
   const { round, low } = made.track.data;
   const moved = { ...stay, track: { ...stay.track, points: made.points, round, low: [...low] } };

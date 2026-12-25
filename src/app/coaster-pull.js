@@ -1,15 +1,11 @@
 /**
- * @file A hill of a laid coaster under the finger: put it on the top and drag up or down. The rails that would come of
+ * @file A hill of a laid coaster under the finger: put it on the handle on its top (coaster-handles.js) and drag up or down. The rails that would come of
  * it are lit while the finger moves, and letting go lays them (core/coaster/pull.js). Whoever is riding finishes the
  * round on the old rails, and until then the new ones stay lit.
  */
-import { readTrack } from '../core/coaster/index.js';
-
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Ask} Ask */
 
-/** So near to the top of a hill that a finger means it, in pixels of the screen. */
-const REACH = 36;
 /** Heights are asked in these steps, and never further than this, in tiles. */
 const GRAIN = 0.25;
 const MOST = 4;
@@ -18,13 +14,14 @@ const MOST = 4;
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   ask: (what: Ask) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   frame: (call: () => void) => void }} hands
+ *   frame: (call: () => void) => void, handles: Pick<ReturnType<typeof import('./coaster-handles.js').createHandles>, 'under'|'hold'> }} hands
  */
-export function createPull(desk, { steps, ask, pause, resume, dark, frame }) {
+export function createPull(desk, { steps, ask, pause, resume, dark, frame, handles }) {
   /**
    * What the finger holds since it came down: a hill, null for none, undefined while it is not down.
    * `y`: where on the screen it took hold. `per`: pixels of one tile of height. `by`: what was asked last.
-   * @type {{ id: number, hill: number, y: number, per: number, by: number }|null|undefined}
+   * @type {{ id: number, hill: number, y: number, per: number, by: number,
+   *   top: NonNullable<ReturnType<typeof handles.under>> }|null|undefined}
    */
   let held;
   /** One more with every new hold: what was asked before is not lit or laid any more. */
@@ -32,22 +29,16 @@ export function createPull(desk, { steps, ask, pause, resume, dark, frame }) {
   /** New rails are lit while the old ones are still there. */
   let waiting = false;
 
-  /** The hill whose top lies under this point of the ground as the screen shows it, or null. */
-  function grab([u, v]) {
-    const [sx, sy] = desk.painter.toScreen(u, v);
-    let found = null;
-    let near = REACH;
-    for (const ride of desk.park.state.rides) {
-      if (!ride.track || ride.until !== undefined) continue;
-      readTrack(ride.track.points).hills.forEach(({ x, y, height }, hill) => {
-        const [hx, hy] = desk.painter.toScreen(x, y, height);
-        const off = Math.hypot(hx - sx, hy - sy);
-        if (off >= near) return;
-        near = off;
-        found = { id: ride.id, hill, y: sy, per: desk.painter.toScreen(x, y, 0)[1] - desk.painter.toScreen(x, y, 1)[1], by: 0 };
-      });
-    }
-    return found;
+  /**
+   * The hill that the finger came down on, at this point of the ground as the screen shows it, or null.
+   * @param {[number, number]} spot
+   */
+  function grab(spot) {
+    const [sx, sy] = desk.painter.toScreen(...spot);
+    const top = handles.under(sx, sy);
+    if (!top) return null;
+    const per = desk.painter.toScreen(top.x, top.y, 0)[1] - desk.painter.toScreen(top.x, top.y, 1)[1];
+    return { id: top.id, hill: top.hill, y: sy, per, by: 0, top };
   }
 
   /** How far the finger wants the hill, from where it is now. @param {[number, number]} spot */
@@ -65,6 +56,7 @@ export function createPull(desk, { steps, ask, pause, resume, dark, frame }) {
 
   function drop() {
     held = undefined;
+    handles.hold(null);
     forget();
   }
 
@@ -99,7 +91,10 @@ export function createPull(desk, { steps, ask, pause, resume, dark, frame }) {
     stroke(spots, done) {
       if (held === undefined) {
         held = grab(spots[0]);
-        if (held) forget();
+        if (held) {
+          forget();
+          handles.hold(held.top);
+        }
       }
       if (!held) {
         if (done) drop();
@@ -113,10 +108,14 @@ export function createPull(desk, { steps, ask, pause, resume, dark, frame }) {
         pause();
         if (by === held.by) return true;
         held.by = by;
-        if (!by) dark();
-        else {
+        if (!by) {
+          dark();
+          handles.hold(held.top);
+        } else {
           steps.want(what, (answer) => {
-            if (hold === holds && held && held.by && answer.ok && answer.coaster) desk.view.ghost({ coaster: answer.coaster });
+            if (hold !== holds || !held || !held.by || !answer.ok || !answer.coaster) return;
+            desk.view.ghost({ coaster: answer.coaster });
+            handles.hold(held.top, answer.coaster);
           });
         }
         return true;

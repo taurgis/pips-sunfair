@@ -2,10 +2,11 @@
  * @file The coaster under the finger (docs/rides/coaster.md), drawn and shown as the little train is (rails.js): while
  * a line is drawn, the rails that would come of it lie there at their height; letting go lays them, the view steps back
  * and the train does its first round. A line that finds no room is tried a little aside and smaller, and what does fit
- * is offered. A finger that comes down on the top of a hill pulls that hill instead (coaster-pull.js).
+ * is offered. A finger that comes down on the handle of a hill pulls that hill instead (coaster-handles.js, coaster-pull.js).
  */
 import { readTrack } from '../core/coaster/index.js';
 import { thinned } from '../input/line.js';
+import { createHandles } from './coaster-handles.js';
 import { createPull } from './coaster-pull.js';
 import { createHonour } from './rails-honour.js';
 import { createOffer } from './rails-offer.js';
@@ -66,10 +67,11 @@ export function others(line) {
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   ask: (what: Ask) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   close: () => void, frame?: (call: () => void) => void }} hands `close`: puts the strip away
+ *   close: () => void, on: () => boolean, frame?: (call: () => void) => void }} hands `close`: puts the strip away; `on`: the
+ *   coaster tool is chosen
  */
 export function createCoasterLine(desk, {
-  steps, ask, pause, resume, dark, close, frame = (call) => window.requestAnimationFrame(call),
+  steps, ask, pause, resume, dark, close, on, frame = (call) => window.requestAnimationFrame(call),
 }) {
   /** The rails under the finger, and the line that it has drawn so far. */
   let ghost = null;
@@ -123,7 +125,8 @@ export function createCoasterLine(desk, {
     },
   });
 
-  const pull = createPull(desk, { steps, ask, pause, resume, dark, frame });
+  const handles = createHandles(desk, { shows: on, busy: () => drawn !== null, frame });
+  const pull = createPull(desk, { steps, ask, pause, resume, dark, frame, handles });
 
   const lightUp = (answer) => {
     ghost = answer.ok && answer.coaster && drawn && alike(drawn, answer.coaster) ? answer.coaster : null;
@@ -165,9 +168,18 @@ export function createCoasterLine(desk, {
     },
     /** A tap on the rails that are offered is a yes. @returns {boolean} */
     tap(sx, sy) {
+      const top = handles.under(sx, sy);
+      if (top && on()) {
+        handles.nudge(top);
+        return true;
+      }
       const [x, y] = desk.painter.toTile(sx, sy);
       return offer.tap(({ line }) => line.x.some((u, k) => Math.hypot(u - x, line.y[k] - y) < ON_RAILS));
     },
+    /** The handles on the hills, while the coaster tool is chosen. */
+    show: handles.show,
+    /** Whether a handle lies here: what stands under it is not picked up by a long press. */
+    holds: (sx, sy) => on() && Boolean(handles.under(sx, sy)),
     /** Nothing is offered or held any more: the finger is busy with something else. */
     drop() {
       pull.drop();

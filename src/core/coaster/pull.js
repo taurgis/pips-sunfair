@@ -57,7 +57,9 @@ export function* pullSteps(points, hill, by, field) {
   const top = Math.ceil(Math.max(...points.filter((_, i) => i % 3 === 2)) / 4) / 4;
   const before = yield* heightsFor(x, y, top, field);
   if (typeof before === 'string') return null;
-  for (const part of PARTS) {
+  // a long pull that does not fit is also tried as a short one: of a tile, and of half a tile
+  const parts = [...new Set([...PARTS, 1 / Math.abs(by), 0.5 / Math.abs(by)])].filter((part) => part <= 1).sort((a, b) => b - a);
+  for (const part of parts) {
     // a later hill that is to go up needs more from the lift first: it goes up with it
     const wanted = hill === 0 || by > 0 ? Math.max(TOP_MIN, Math.min(CEILING, top + by * part)) : top;
     const pulls = track.hills.map((_, k) => (k === hill && k ? by * part : 0));

@@ -12,6 +12,7 @@ import { carryAll, evening, morning } from './time.js';
 import * as rails from './train.js';
 
 export { MOST_RIDES } from './build.js';
+export { hillWays } from './edit.js';
 export { packPark, readPark } from './pack.js';
 export { trainsCome } from './train.js';
 export { everything, newState } from './state.js';

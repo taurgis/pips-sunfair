@@ -113,12 +113,12 @@ export function createSteps(desk, {
 export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close }) {
   const steps = createSteps(desk);
   const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
-  const coaster = createCoasterLine(desk, { steps, ask, pause, resume, dark, close });
+  /** What a line draws among the rails: a coaster, or a train once that has come. */
+  let rail = 'coaster';
+  const coaster = createCoasterLine(desk, { steps, ask, pause, resume, dark, close, on: () => tab() === 'track' && rail === 'coaster' });
   // One tap goes to whichever offer is there, then to the trains.
   const { tap, drop } = trains;
   Object.assign(trains, { tap: (sx, sy) => coaster.tap(sx, sy) || tap(sx, sy), drop: () => { coaster.drop(); drop(); } });
-  /** What a line draws among the rails: a coaster, or a train once that has come. */
-  let rail = 'coaster';
 
   /** @param {[number, number][]} spots in tiles @param {boolean} done whether the finger let go */
   function lay(spots, done) {
@@ -149,6 +149,12 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
     lay,
     trains,
     get rail() { return rail; },
+    /** The strip of the rails is drawn: the handles on the hills come with the coaster tool. Gives what a line draws. */
+    show() {
+      coaster.show();
+      return rail;
+    },
+    holds: coaster.holds,
     /** A card among the rails was tapped. @param {string} kind */
     choose(kind) {
       if (rail !== kind) desk.audio.sfx('pick');

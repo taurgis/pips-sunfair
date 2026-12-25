@@ -68,21 +68,26 @@ steps back, never follows the train, and keeps clear of the round buttons.
 
 ## Pulling a hill
 
-With the coaster tool, a finger that comes down on the top of a hill (within 36 pixels) and goes up or down pulls that
-hill; anywhere else it draws as before. The rails that would come of it are lit under the finger, and letting go lays
-them. The line on the ground stays to the last number: only the change in height is added to the saved points, and what
-results passes the same rules as a drawn track. The top of the lift is hill 0; a later hill that goes up takes the lift
-along. It is the ask `{ do: 'hill', id, hill, by }`; the old `high` of the `track` ask is still unused.
+While the coaster tool is chosen, every hill that can move has a round handle on its top, 44 pixels, with an arrow up,
+down or both, for only the ways it can go (`app/coaster-handles.js`). A finger that comes down on a handle and goes up or
+down pulls that hill; anywhere else it draws as before, and a tap on a handle makes it hop. The rails that would come of
+it are lit under the finger, and letting go lays them. The line on the ground stays to the last number: only the change in
+height is added to the saved points, and what results passes the same rules as a drawn track. The top of the lift is hill
+0; a later hill that goes up takes the lift along. It is the ask `{ do: 'hill', id, hill, by }`; the old `high` of the
+`track` ask is still unused.
 
+- The first time, Pip's hand pulls one handle, with the rails of that lit, without words (lesson `pull`, once).
+- Handles keep clear of the buttons and of each other: one moves a little off its top, or is left out.
 - Riders finish their round on the old rails. Until then the new rails stay lit, then the coaster stands. Undo works.
 - Not every hill can move both ways. On 96 planned tracks: the lift up on 95 and down on 63, the second hill up on 59 and
-  down on 86. Where it cannot, nothing changes and Pip says there is no room.
-- Nothing shows a child that a hill can be pulled. A hint of the example hand (ON) would.
+  down on 86. Where it cannot, it has no arrow for that way.
+- What can move is worked out a few milliseconds in each picture, so on a slow device the handles come a second or so
+  after the tool.
 - A fault it brought to light, mended: a coaster that was moved lost its posts for as long as the old one still stood.
 
 ## Not checked
 
-A real iPad, Safari and WebKit on the screen, the sound by ear, a child. Pulling was run in Chromium only, not slowed. The films were made with a stepped clock. In the
+A real iPad, Safari and WebKit on the screen, the sound by ear, a child. Pulling and the handles were run in Chromium only, not slowed, and not tried by a child. The films were made with a stepped clock. In the
 film the camera rides along; the game does not.
 
 ## Changes in files of others (made)
@@ -93,8 +98,8 @@ film the camera rides along; the game does not.
   `away` parts and the lap.
 - **TN2:** `building-lines.js` (the last search of a line has more of each picture), `rails-offer.js`, `rails-honour.js` (also for
   the train: the view keeps clear of the buttons at the right), `tris.js` moved to `render/gl/`.
-- **ON:** the example hand goes while a finger draws (a line in ON.md).
-- **ON, wanted:** a hint that a hill can be pulled.
+- **ON:** the example hand goes while a finger draws (a line in ON.md); the lesson `pull` in `coach-lessons.js`, and a
+  lesson may now be a hand without words.
 - `shared/clock.js` has `lasting`.
 
 ## Changes needed in files of others

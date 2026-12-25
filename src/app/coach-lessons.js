@@ -11,15 +11,18 @@ import { trainsCome } from '../core/park/index.js';
 /** `phase`: which step of the lesson, so that the hand shows each step once. */
 /**
  * @typedef {{
- *   id: string, phase?: string, say: string, hand: import('../ui/play/coach-hand.js').Gesture|null,
- *   ghost?: { kind: string, x: number, y: number, fits: boolean },
- * }} Lesson
+ *   id: string, phase?: string, say?: string, hand: import('../ui/play/coach-hand.js').Gesture|null,
+ *   ghost?: { kind: string, x: number, y: number, fits: boolean } | { coaster: import('../contracts.js').Track }, once?: number,
+ * }} Lesson `once`: the lesson is over when the hand has shown it for so many seconds.
  */
 
 /** From this tick on, the evening of the first day is near and the sun has never been touched: the hand drags it. */
 const SUN_LATE = 1000;
 /** So long nothing has happened before Pip suggests to walk along, in seconds. */
 const QUIET = 8;
+/** How far Pip's hand pulls the handle of a hill, in pixels, and for how long: one turn of it. */
+const PULLED = 70;
+const ONE_TURN = 3;
 
 /** @param {Desk} desk */
 export const rides = (desk) => desk.park.state.rides.filter((ride) => ride.until === undefined);
@@ -88,6 +91,24 @@ export function createLessons(desk, know) {
     return { ...lesson, phase: 'draw', hand: gestures.round() };
   }
 
+  /**
+   * @returns {Lesson|null} once, without words: the hand pulls the handle on a hill, and the rails that would come of it
+   * are lit. The handles are there while the coaster tool is chosen (coaster-handles.js).
+   */
+  function pull() {
+    if (learnt('pull') || know.tab() !== 'track' || know.rail() !== 'coaster') return null;
+    // The top of the lift where it can be pulled: the most changes with it.
+    const node = /** @type {any} */ (know.root()?.querySelector?.('[data-lift]') ?? know.root()?.querySelector?.('[data-pull]'));
+    if (!node) return null;
+    const way = () => {
+      const box = node.isConnected ? node.getBoundingClientRect() : null;
+      if (!box?.width) return [];
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      return /** @type {[number, number][]} */ ([[x, y], [x, y + (node.getAttribute('data-pull') === 'up' ? -PULLED : PULLED)]]);
+    };
+    return { id: 'pull', once: ONE_TURN, hand: { way }, ...(node.pulled ? { ghost: { coaster: node.pulled } } : {}) };
+  }
+
   /** @returns {Lesson|null} from day two: the chest of rails, and riding along */
   function coaster(day) {
     if (day < 2 || !desk.park.state.known.includes('coaster')) return null;
@@ -112,7 +133,7 @@ export function createLessons(desk, know) {
   return {
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
-      return ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day) ?? train() ?? coaster(day) ?? weather();
+      return ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day) ?? pull() ?? train() ?? coaster(day) ?? weather();
     },
   };
 }
