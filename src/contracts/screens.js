@@ -40,7 +40,7 @@
  */
 /**
  * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
- * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'photo', 'album', 'along', and for the
+ * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'photo', 'album', 'along', 'round', and for the
  * tabs that come later 'tab-green', 'tab-path' and 'tab-track'. A visitor's card says `name`; without it the `animal` and
  * what it `wears`, as words such as "with the red cap".
  */
