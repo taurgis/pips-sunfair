@@ -76,7 +76,7 @@
  * (input/keys.js): 'left', 'right', 'up', 'down', 'enter', 'escape', 'remove' or 'turn'. `onGrab`: whether
  * a finger that lands here lands on what is chosen; when it then moves, `onCarry` comes and what it does further is carrying.
  * `onTwist`: two fingers turn round each other about (sx, sy): the angle on the ground since the last time, in radians, and
- * null when they let go.
+ * null when they let go. `seen`: how far the fingers have turned on the screen since they landed, in radians.
  */
 /**
  * @typedef {{
@@ -85,7 +85,7 @@
  *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
  *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
- *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void, onTwist?(angle: number|null, sx?: number, sy?: number): void,
+ *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void, onTwist?(angle: number|null, sx?: number, sy?: number, seen?: number): void,
  * }} FingerCallbacks
  */
 
