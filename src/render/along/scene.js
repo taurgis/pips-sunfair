@@ -222,7 +222,7 @@ export function createScene(gl, shapes) {
         const u = use('lines');
         gl.uniform1f(u.uThick, 1);
         gl.uniform3f(u.uFlat, flat ? fallX : 0, flat ? fallY : 0, flat ? 1 : 0);
-        for (const [name, entry] of lines) {
+        for (const [name, entry] of [...lines].filter(([key]) => !(flat && key.startsWith('feast')))) { // a feast throws no shadow
           gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
           gl.bindVertexArray(entry.array);
           paint(gl.TRIANGLES, entry.corners);

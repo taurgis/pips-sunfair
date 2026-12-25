@@ -1,8 +1,10 @@
 /**
  * The park as the ride along sees it, without a screen: the ride's own recorder is told what stands where by a park view
- * of its own, and its own gatherer makes things with shapes of that. The baked files are read where they lie.
+ * of its own, and its own gatherer makes things with shapes of that. The baked files are read where they lie. A park
+ * that wears a feast is dressed as the ride dresses it (render/along/feast.js).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dressRide } from '../../src/render/along/feast.js';
 import { createGather } from '../../src/render/along/gather.js';
 import { createRecorder } from '../../src/render/along/record.js';
 import { poseOf } from '../../src/render/gl/live-poses.js';
@@ -57,7 +59,7 @@ function painter() {
       if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
       return numbers.get(key);
     },
-    facts: () => null,
+    facts: (model) => MODELS.get(model)?.json ?? null,
     headOf: () => null,
     toScreen: () => [0, 0],
     toTile: () => [0, 0],
@@ -86,22 +88,25 @@ const soft = () => new Promise((done) => setTimeout(done, 0));
 const WHERE = { x: 32, y: 32, zoom: 0.2 };
 
 /**
- * @param {any} park @param {any} plan
- * @returns what stands and moves at tick `t` and second `seconds`
+ * @param {any} park @param {any} plan @param {boolean} [dressed] whether the park may wear a feast
+ * @returns what stands and moves at tick `t` and second `seconds`; `feast` when dressed
  */
-export async function createScenery(park, plan) {
+export async function createScenery(park, plan, dressed = false) {
   serve();
   const recorder = createRecorder(painter());
-  const view = createParkView(recorder.painter);
+  const feast = dressed ? dressRide(recorder) : null;
+  const view = feast ? feast.view(createParkView(feast.painter)) : createParkView(recorder.painter);
   await view.setPark(park);
   view.show(plan);
   const gather = createGather(recorder, shapes);
   return {
     recorder,
+    feast,
     async at(t, seconds) {
       recorder.begin();
       view.draw(t, WHERE, seconds, false);
       await soft();
+      feast?.build(shapes);
       gather.take();
       return { still: gather.still.list.slice(0, gather.still.count), moving: gather.moving.list.slice(0, gather.moving.count) };
     },

@@ -1,19 +1,23 @@
 /**
- * `node tools/ride-room.mjs [count]`: draws that many tracks of the coaster's own test strokes on full parks, rides each
+ * `node tools/ride-room.mjs [count] [theme|mixed]`: draws that many tracks of the coaster's own test strokes on full parks, rides each
  * as the ride along does, and looks for what comes into the eyes of the child, into their car or into Pip beside them,
  * and for how much of the picture Pip takes. What stands and moves is what the ride draws (ride-room/park.mjs), and the
- * eyes, the car and Pip are placed by the ride's own numbers. Exit 1 when something touches or Pip takes too much.
+ * eyes, the car and Pip are placed by the ride's own numbers. With a theme the parks wear it (`mixed`: one after the
+ * other), and the hats, strings and pieces of the feast are looked for too, as the ride leaves them.
+ * Exit 1 when something touches or Pip takes too much.
  */
 import { pathToFileURL } from 'node:url';
 import { readTrack } from '../src/core/coaster/index.js';
 import { planDay } from '../src/core/day/index.js';
 import { createPark } from '../src/core/park/index.js';
 import { between, matrixOf, seatFov } from '../src/render/along/camera.js';
+import { coasterRoom, isWorn } from '../src/render/along/feast-room.js';
 import { boxesOf, createFigure, PIECES } from '../src/render/along/figure.js';
 import { createPipMoves, moment } from '../src/render/along/pip.js';
 import { createSeat, inCar, SEATS } from '../src/render/along/seat.js';
 import { sightsOf } from '../src/render/along/world.js';
 import { movingOf } from '../src/render/rides/form.js';
+import { THEMES } from '../src/shared/themes/index.js';
 import { FILLS, makePark, openTiles } from './coaster/parks.mjs';
 import { KINDS, stroke } from './coaster/strokes.mjs';
 import { createScenery, shapes, trianglesOf } from './ride-room/park.mjs';
@@ -170,10 +174,12 @@ function rideOf(park, plan, ride) {
 }
 
 /** Every thing but the train as triangles in the space, those near the way only. */
-function fill(space, things, seats) {
+function fill(space, things, seats, feast) {
   for (const thing of things) {
-    if (PASSED.test(thing.model)) continue;
-    if (SITTING.has(thing.model) && seats.some((at) => Math.hypot(thing.x - at.x, thing.y - at.y) < 0.24 && Math.abs(thing.h - at.h) < 0.35)) continue;
+    if (PASSED.test(thing.model) || feast?.hides(thing.model, thing.x, thing.h, thing.y)) continue;
+    const worn = isWorn(thing.model);
+    if ((worn || SITTING.has(thing.model))
+      && seats.some((at) => Math.hypot(thing.x - at.x, thing.y - at.y) < 0.24 && thing.h - at.h > -0.35 && thing.h - at.h < (worn ? 0.9 : 0.35))) continue;
     const { centre, radius } = thing.entry;
     if (!seats.near(thing.x, thing.h + centre[1], thing.y, radius + Math.hypot(centre[0], centre[2]))) continue;
     trianglesOf(thing, 1, (t) => space.add(t, thing.model));
@@ -193,19 +199,21 @@ function wayOf(seat) {
 }
 
 /** Rides one park, and gives what touched and the largest share of the picture that Pip took. */
-export async function rideRoom(park, pip, box) {
+export async function rideRoom(park, pip, box, dressed = false) {
   const maker = planDay(park.dayInput());
   while (!maker.step()) { /* to the end of the day */ }
   const plan = maker.result();
   const ride = park.state.rides.find((one) => one.track);
   const { seat, moves, tick } = rideOf(park, plan, ride);
-  const scenery = await createScenery(park, plan);
+  const scenery = await createScenery(park, plan, dressed);
+  scenery.feast?.keepOut(coasterRoom(seat));
   const way = wayOf(seat);
   const near = cellsAround(way, 1.5);
   const stands = createSpace(near);
-  for (let i = 0; i < 6; i++) await scenery.at(tick(0), i / 30);
+  // A feast goes over the island one block a frame.
+  for (let i = 0; i < (dressed ? 40 : 6); i++) await scenery.at(tick(0), i / 30);
   const first = await scenery.at(tick(0), 0);
-  fill(stands, first.still, way);
+  fill(stands, first.still, way, scenery.feast);
   // The rails, the spine and the supports are triangles of their own.
   for (const [name, data] of scenery.recorder.lines) {
     for (let i = 0; i + 35 < data.length; i += 36) {
@@ -234,7 +242,7 @@ export async function rideRoom(park, pip, box) {
       const seats = [car, behind].flatMap((c) => [SEATS.pip, SEATS.child].map((aside) => inCar(c, aside, SEATS.up, SEATS.ahead, {})));
       seats.near = way.near;
       moving = createSpace(near);
-      fill(moving, (await scenery.at(tick(sec), sec)).moving, seats);
+      fill(moving, (await scenery.at(tick(sec), sec)).moving, seats, scenery.feast);
     }
     const frame = carFrame(car);
     figure.pose(moves.at(sec, now), matrixOfCar(car, inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, {})), sec, poses);
@@ -268,7 +276,13 @@ export async function rideRoom(park, pip, box) {
   return { found, share, seconds: seat.seconds };
 }
 
-async function main(count) {
+/** The park in the feast that the arguments name, `mixed` one after the other by `i`. */
+function dress(park, theme, i) {
+  const name = theme === 'mixed' ? Object.keys(THEMES)[i % Object.keys(THEMES).length] : theme;
+  if (name && !park.ask({ do: 'theme', theme: name }, 0).ok) throw new Error(`no feast ${name}`);
+}
+
+async function main(count, theme) {
   const full = FILLS.find((fill_) => fill_.name === 'full');
   const bases = [1, 2, 3, 4, 5].map((seed) => makePark(seed, full.rides, full.things));
   const pip = pipShape();
@@ -281,7 +295,8 @@ async function main(count) {
     const park = ridden(bases[n % bases.length], n);
     if (!park) continue;
     const i = ridden_++;
-    const { found, share, seconds } = await rideRoom(park, pip, box);
+    dress(park, theme, i);
+    const { found, share, seconds } = await rideRoom(park, pip, box, Boolean(theme));
     largest = Math.max(largest, share);
     if (found.size) touched++;
     for (const id of found.keys()) all.set(id, (all.get(id) ?? 0) + 1);
@@ -293,4 +308,4 @@ async function main(count) {
   process.exitCode = touched || largest > SHARE || ridden_ < count ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main(Number(process.argv[2] ?? 100));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main(Number(process.argv[2] ?? 100), process.argv[3]);

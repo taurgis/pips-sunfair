@@ -7,6 +7,7 @@ import { SHOWS } from '../rides/index.js';
 import { EVENING, SHOW } from '../rides/moonflower-time.js';
 import { createLookBack } from './look-back.js';
 import { createCarried } from './carried.js';
+import { isWorn, seatRoom } from './feast-room.js';
 import { GAZES } from './gazes.js';
 import { mateOf, pickRound, pickSeat } from './places.js';
 import { VISITORS } from './who.js';
@@ -48,6 +49,7 @@ export function seatedRide({ park, plan, world }, id) {
       seat = pickSeat(ride.kind, round.seats);
       way = createCarried({ show, middle, face, round, nth, seat, mate: mateOf(ride.kind, round.seats, seat), calm, gaze: GAZES[ride.kind] ?? GAZES.any });
       course = { from: way.from, to: way.to };
+      world.feast?.keepOut(seatRoom(way));
     },
     at(now) {
       return clamp((now - course.from) / (course.to - course.from), 0, 1) * way.seconds;
@@ -61,8 +63,10 @@ export function seatedRide({ park, plan, world }, id) {
       Object.assign(own, { x: middle[0] + x, h: at[2], y: middle[1] + y });
       animal?.frame(tick, own);
     },
-    hidden: (model, x, h, y) => (veins && model === FLY)
-      || (VISITORS.has(model) && Math.hypot(x - own.x, y - own.y) < OWN && Math.abs(h - own.h) < 0.35),
+    hidden: (model, x, h, y) => (veins && model === FLY) || Boolean(world.feast?.hides(model, x, h, y))
+      // Who sits where the child sits is not drawn, nor their hat, which stands high over the seat.
+      || ((VISITORS.has(model) || isWorn(model)) && Math.hypot(x - own.x, y - own.y) < OWN
+        && h - own.h > -0.35 && h - own.h < (isWorn(model) ? 0.9 : 0.35)),
     glance: (model, shape) => animal?.turn(model, shape) ?? 0,
     add(_gather, sec) {
       if (!veins) return;

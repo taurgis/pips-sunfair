@@ -1,5 +1,9 @@
-/** @file Who may sit where the child sits on a ride, and who is drawn finer because they sit close by. */
+/** @file Who may sit where the child sits on a ride, and who and what is drawn finer because it is close by. */
+import { PIECES, THEMES } from '../../shared/themes/index.js';
+
 const KINDS = ['rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
+/** The name of a piece of a feast that has a shape of its own to draw. */
+const PIECE = new RegExp(`^(${Object.keys(THEMES).join('|')})-(${PIECES.filter((name) => name !== 'cord').join('|')})$`);
 
 /** Not drawn where the child sits. */
 export const VISITORS = new Set([...KINDS, 'guest-rabbit', 'guest-mouse', 'guest-mole']);
@@ -27,7 +31,15 @@ export const TALL = new Set(['train-stop', 'tree', 'tree2', 'pink', 'spruce', 's
 /** So near to the eyes what is in `TALL` is left out, in tiles. */
 export const ROOM_AHEAD = 1.6;
 
-/** For each picture of somebody, the model with the finer shapes (art/models/animals/near.js). */
-export const FINER = new Map(
+/** A piece of a feast is its own finer shape: coarser, a round light of a station is a flat six-sided patch. */
+class Finer extends Map {
+  get(model) { return PIECE.test(model) ? model : super.get(model); }
+}
+
+/**
+ * For each picture of somebody, the model with the finer shapes (art/models/animals/near.js). The pieces of the feasts
+ * are not listed, so that no set of a feast is fetched for a park that is not dressed.
+ */
+export const FINER = new Finer(
   [...VISITORS, ...KINDS.map((kind) => `train-${kind}`)].map((model) => [model, `${model}-near`]),
 );

@@ -7,6 +7,7 @@ import { RIDES } from '../../shared/catalog/index.js';
 import { createShapes } from '../gl/shapes.js';
 import { webSource } from '../gl/sheets.js';
 import { giantPlace } from '../land/scenery.js';
+import { dressRide } from './feast.js';
 import { createRecorder } from './record.js';
 import { FINER } from './who.js';
 
@@ -37,7 +38,8 @@ export function createWorld(painter) {
   const base = new URL('sheets/', document.baseURI).href;
   const source = webSource(base);
   const recorder = createRecorder(painter);
-  const view = createParkView(recorder.painter);
+  const feast = dressRide(recorder);
+  const view = feast.view(createParkView(feast.painter));
   const shapes = createShapes(painter.gl, source);
   /** model → its set, and the sets whose shapes are known */
   const sets = new Map();
@@ -85,6 +87,7 @@ export function createWorld(painter) {
   return {
     recorder,
     shapes,
+    feast,
     record,
     /** @param {any} park @param {any} plan @param {number} t */
     async prepare(park, plan, t) {
@@ -92,12 +95,10 @@ export function createWorld(painter) {
       await view.setPark(park);
       await next();
       view.show(plan);
-      // The land and the lamps follow a change one frame later each.
-      for (let i = 0; i < 4; i++) {
-        record(t, i / 30, false);
-        await next();
-      }
+      // The land and the lamps follow a change one frame later each, and a feast goes over one block a frame.
+      await feast.settle((i) => record(t, i / 30, false), next);
       await bring(named());
+      feast.build(shapes);
     },
     /** The train of this ride does a round of its own, which the next records show. @param {number} id */
     lap: (id) => view.lap?.(id) ?? 0,
@@ -105,6 +106,7 @@ export function createWorld(painter) {
     keepUp() {
       const late = [...named()].filter((model) => sets.has(model) && !known.has(sets.get(model)));
       if (late.length) bring(late).catch((error) => console.warn('A shape did not come', error));
+      feast.build(shapes);
     },
     dispose() {
       view.dispose();

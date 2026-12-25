@@ -7,6 +7,8 @@ import { TRAIN } from '../trains/numbers.js';
 import { RAIL } from '../trains/way.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { moment } from './pip.js';
+import { createPipWear } from './feast-pip.js';
+import { isWorn, trainRoom } from './feast-room.js';
 import { createTrainPip } from './train-pip.js';
 import { createTrainSeat } from './train-seat.js';
 import { sightsOf } from './world.js';
@@ -80,6 +82,8 @@ export function trainRide({ park, plan, world }, id) {
     return false;
   };
   const crowned = crownsOf(world.shapes);
+  let room = null;
+  let wear = null;
   const taken = [{ x: 0, y: 0, h: 0, heading: 0 }, { x: 0, y: 0, h: 0, heading: 0 }];
   const car = new Float32Array(12);
   const poses = new Float32Array(PIECES * 12);
@@ -91,6 +95,9 @@ export function trainRide({ park, plan, world }, id) {
     get length() { return seat?.seconds ?? 0; },
     /** The train starts without a dive in calm motion: that is the veil of the calm ride. */
     enter(t, calm) {
+      room ??= trainRoom(line);
+      world.feast?.keepOut(room);
+      wear = createPipWear({ park, world }, { tile: rails.stops[0].platform[0] }, false);
       course = trip(day, rails.stops.length, rails.closed, t);
       seat = createTrainSeat({ rails, day, ...course });
       const spot = { x: 0, y: 0, h: 0, heading: 0 };
@@ -104,12 +111,16 @@ export function trainRide({ park, plan, world }, id) {
       seat.seatAt(seat.seats.child, sec, taken[1]);
     },
     hidden(model, x, h, y) {
-      if (model === 'lamp') return onRails(x, y, LAMP);
+      if (world.feast?.hides(model, x, h, y)) return true;
+      // What a feast hangs on a lamp goes with the lamp.
+      if (model === 'lamp' || model.endsWith('-lamp')) return onRails(x, y, LAMP);
       // A tree whose crown would come into the basket is left out of the ride; in the park it stays.
       const crown = crowned(model);
       if (crown) return onRails(x, y, crown);
       const animal = model.startsWith('train-') ? model.slice(6).replace(/-far$/, '') : model;
-      return VISITORS.has(animal) && taken.some((at) => Math.hypot(x - at.x, y - at.y) < OWN && Math.abs(h - at.h) < 0.35);
+      const worn = isWorn(model);
+      return (worn || VISITORS.has(animal))
+        && taken.some((at) => Math.hypot(x - at.x, y - at.y) < OWN && h - at.h > -0.35 && h - at.h < (worn ? 0.9 : 0.35));
     },
     /* The first basket is the one whose middle is near the child's seat. */
     sitsIn: (model, x, y) => model === 'train-basket' && Math.hypot(x - taken[1].x, y - taken[1].y) < 0.45,
@@ -124,6 +135,7 @@ export function trainRide({ park, plan, world }, id) {
       figure.pose(pipMoment, car, now, poses);
       const one = gather.moving.next();
       Object.assign(one, { entry, x: at.x, h: at.h, y: at.y, paint: 0, how: 0, poses: PIECES, matrices: poses, model: 'pip' });
+      wear?.add(gather, poses, car);
     },
     motion: () => null,
   };

@@ -102,7 +102,11 @@ Measured on the sketch in Chromium at 1024x768, full park (32 rides and giants, 
 - The pieces are drawn only where the camera looks if the list is cut in blocks like the land. The sketch does not do that yet (it draws all 7,837). Do this in the game: a pad of 2014 does not need the back of the island.
 
 ## 6. Riding along in 3D
-Ground, snow and rails already follow the theme in the sketch by themselves, because the ride reads the same map. **Rides, trees and strings do not yet**: they stay plain. Needed: the colour rows on the vertices (same numbers of the palette), and strings joined for each block. Pip's hat is one small mesh. Without this the change from park to car shows, so a theme is only done when the ride has it too.
+The ride dresses its park with the very code that dresses the park, so colours, pieces, hats, light, snow, blossom and leaves are the same, and no ride knows of a theme (`render/along/feast.js`). Four things are made for the ride:
+- **Strings** are one mesh for the whole island: thin rods for the cords and a small bulb for each light. As pieces they would be thousands of shapes.
+- **What would come into the car, the basket or a seat is left out of the ride**, a string from hook to hook; in the park it stays (`feast-room.js`).
+- **Ghosts** are things of the park that float round the pumpkins. The park's own are pictures over the screen, which from a seat would lie over Pip.
+- **Pip** wears the hat of the feast on his forehead; at Chinese New Year a small lantern stands on the nose of the car.
 
 ## 7. Sound
 The same tunes with another set of voices, so nothing new has to be learned or loaded much:
@@ -118,7 +122,7 @@ Nothing of this has been made or heard yet.
 **Later, with the parties of version 2** ([lasting.md](lasting.md)): things that stand alone, such as a string between two lamps, a small dance floor and a party stall. They are ordinary things to put down, dressed by the theme they stand in.
 
 ## 9. Not checked
-An old iPad, frames per second, a real phone, a child. The 3D ride has only its ground and rails. Of the giants only the elephant is dressed. How the halo runs on an old iPad: it reads the whole drawn park once more for each picture, which is the first thing to measure there. While a child drags the picture, halos of single small lamps may shimmer a little; not looked at in motion. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
+An old iPad, frames per second, a real phone, a child. The ride along in a theme was seen only as pictures from a headless browser. Of the giants only the elephant is dressed. How the halo runs on an old iPad: it reads the whole drawn park once more for each picture, which is the first thing to measure there. While a child drags the picture, halos of single small lamps may shimmer a little; not looked at in motion. Trees in the snow area stay snowy in every theme. In Christmas the green trees and the coloured lights carry the difference between areas that snow takes away: look whether a child still finds the desert.
 
 ## 10. Looked at
 How parks do it: strings of small lights on trees and roof lines, decorated stalls, one great piece in the middle, and a quick change between Halloween and Christmas.

@@ -5,6 +5,8 @@
 import { readTrack } from '../../core/coaster/index.js';
 import { movingOf } from '../rides/form.js';
 import { LAYING } from '../track/index.js';
+import { createPipWear } from './feast-pip.js';
+import { coasterRoom, isWorn } from './feast-room.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createPipMoves, moment } from './pip.js';
 import { createSeat, inCar, SEATS } from './seat.js';
@@ -33,7 +35,12 @@ export function coasterRide({ park, plan, world }, id) {
   const pipPoses = new Float32Array(PIECES * 12);
   const pipMoment = moment();
   const spot = { x: 0, h: 0, y: 0 };
+  const own = { x: 0, h: 0, y: 0 };
+  const carIs = new Float32Array(12);
   const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
+  /** What the ride takes up, worked out when the child first gets on: what of a feast would be in it is left out. */
+  let room = null;
+  let wear = null;
 
   /**
    * The round of the day that the child rides in: the one that begins next. The ticks at which its train leaves and
@@ -50,6 +57,9 @@ export function coasterRide({ park, plan, world }, id) {
     length: seat.seconds,
     enter(t, calm) {
       enteredAt = t;
+      room ??= coasterRoom(seat);
+      world.feast?.keepOut(room);
+      wear = createPipWear({ park, world }, ride, true);
       course = courseAt(t);
       left = null;
       pip = createPipMoves(seat, sightsOf(park, ride), calm);
@@ -72,8 +82,11 @@ export function coasterRide({ park, plan, world }, id) {
     },
     /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
     hidden(model, x, h, y) {
-      if (!VISITORS.has(model)) return false;
-      return seats.some((at) => Math.hypot(x - at.x, y - at.y) < 0.24 && Math.abs(h - at.h) < 0.35);
+      if (world.feast?.hides(model, x, h, y)) return true;
+      const worn = isWorn(model);
+      if (!worn && !VISITORS.has(model)) return false;
+      // A hat stands high over where its wearer sits.
+      return seats.some((at) => Math.hypot(x - at.x, y - at.y) < 0.24 && h - at.h > -0.35 && h - at.h < (worn ? 0.9 : 0.35));
     },
     add(gather, sec, now) {
       const entry = world.shapes.find('pip', 'friend');
@@ -89,6 +102,14 @@ export function coasterRide({ park, plan, world }, id) {
       figure.pose(pipMoment, pipCar, now, pipPoses);
       const one = gather.moving.next();
       Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: 0, poses: PIECES, matrices: pipPoses, model: 'pip' });
+      if (!wear) return;
+      // His lantern stands on the car itself, not at his seat: the same turn, from the middle of the car.
+      const { x, h, y } = inCar(car, 0, 0, 0, own);
+      carIs.set(pipCar);
+      carIs[3] = x;
+      carIs[7] = h;
+      carIs[11] = y;
+      wear.add(gather, pipPoses, carIs);
     },
     /** The child sits: a train that waits for no round sets off. */
     go(now) {
