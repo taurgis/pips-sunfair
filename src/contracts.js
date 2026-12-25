@@ -236,11 +236,11 @@
  * under the finger, and `coaster` the same for the track of a coaster. `where`: what is in the way, x, y and, for rails that go
  * over it, their height. `instead`: for a train that has no room, a line in tiles that does give one, to offer in its place
  * (asked as `{ do: 'train', line: instead }`). `missed`: a tap on a coaster's hill passed the tunnel by, because no free
- * grass was there for its hill.
+ * grass was there for its hill. `stands`: the stall or thing itself where it comes, as if from the first tick, for what it reaches.
  */
 /**
  * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number, face?: Face },
- *   wet?: Tile[], train?: Train, coaster?: Track, missed?: 'tunnel' } |
+ *   wet?: Tile[], train?: Train, coaster?: Track, missed?: 'tunnel', stands?: Thing } |
  *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][] }} Answer
  */
 /** The rails of a train before its stops are made, for a ghost that is there at once. */

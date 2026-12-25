@@ -128,7 +128,9 @@
  * palette, 0 to 255. `lose`: takes the graphics context away and gives it back, to try that. `map`: the land, and for each
  * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
  * chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis, without sending
- * them again. `live`: what moves on one ride, riders too, drawn from the shapes of its parts into the same pixels as the pictures.
+ * them again. `veil`: how much, 0 to 1, the triangles under a name that begins with `veil` colour the ground: they lie on it
+ * without a shadow, under everybody, and it shines through. `live`: what moves on one ride, riders too, drawn from the shapes of its
+ * parts into the same pixels as the pictures.
  * Given anew each frame, as `put`; `paint` is for the parts that do not have their own. `home`: where what runs about
  * belongs, the station of a train out on its track: a theme takes its colours from there, so that they stay as they are.
  * `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls. `fall`: something small
@@ -153,6 +155,7 @@
  *   facts?(model: string): BakedModel|null, headOf?(model: string, shape: string): [number, number, number, number]|null,
  *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
  *   turn?(name: string, middle: [number, number, number], axis: [number, number, number], angle: number): void,
+ *   veil?(name: string, much: number): void,
  *   resize(width: number, height: number, ratio: number): void, setQuality(q: Quality): void,
  *   readonly stats: { calls: number, sprites: number, blocks: number, bytes: number, pixels: number },
  *   look?(quarters: number): void, readonly side?: number,
@@ -233,6 +236,15 @@
 /** @typedef {{ kind: 'visitor'|'friend'|'ride'|'thing'|'giant'|'train'|'pip'|'cloud'|'ground', n?: number, x: number, y: number }} Hit */
 
 /**
+ * What a kind of thing reaches, one byte a tile: 1 where animals walk, 2 where it reaches but nobody walks. `have`: by what is
+ * there. `gives`: by the one in the hand or the one that is chosen, with an edge round it. `fresh`: only since the last change of
+ * the park. `spots`: where somebody missed it; `held`: the one in the hand would reach that.
+ * @typedef {{
+ *   need: string, have: Uint8Array, gives: Uint8Array|null, fresh: Uint8Array|null, spots: { x: number, y: number, held: boolean }[],
+ * }} Reach
+ */
+
+/**
  * The park on the screen (render/park/). It draws the plan at a moment; it decides nothing.
  * `show(plan)` takes over from the plan before. `changed()`: something was put down or taken away. `ghost`: what a finger
  * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go; `mark` is told after each picture where
@@ -247,6 +259,7 @@
  * `pipGo`: Pip walks and hops into a car, along these pieces of a way (render/pip/boarding.js) and stays there until told null,
  * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
  * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
+ * `reach`: what a stall, bin or bench reaches (`Reach`), as colour on the paths; null for nothing.
  * `nod`: these rides wiggle once. `there`: the picture of a ride blinks for a while at the lot with this corner.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
@@ -259,7 +272,7 @@
  *   lap?(id: number): number, rideAlong?(id: number): void,
  *   nod?(ids: number[]): void, there?(spot: { kind: string, x: number, y: number, face?: 0|1|2|3 }|null): void,
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
- *   pipOnWay?(): boolean,
+ *   pipOnWay?(): boolean, reach?(what: Reach|null): void,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,
  *   picture(width: number, height: number, midday?: boolean, of?: number): Promise<Blob>,
  *   pose?(n: number, width: number, height: number): { facing: number, clear: number, eyes: number, file: () => Blob }|null,
