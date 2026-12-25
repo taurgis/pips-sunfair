@@ -178,12 +178,15 @@
  * makes them longer; any other line is a new train. `stop`: this stop of a train goes to the place on its rails nearest to the point.
  * `face`: it looks this way and no other; without it the park takes the way that suits the paths there. A `move` to where it
  * stands with another `face` turns it. `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
+ * `hill`: one of `Track.hills` of the coaster `id` (0 is the top of the lift) goes `by` tiles higher or lower, as far as the rules
+ * let it. The line on the ground stays; the answer has `coaster`, and 'no-room' says that the hill cannot move that way.
  */
 /** @typedef {(
  *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[] } |
+ *   { do: 'hill', id: number, hill: number, by: number } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |
  *   { do: 'move', id: number, x: number, y: number, face?: Face } |
