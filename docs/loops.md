@@ -107,7 +107,7 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 - **A looping is a teardrop**, its way out one place aside of its way in. The free room round the riders is that of the [table](rides/coaster.md), as everywhere.
 - **Held up as real ones:** a gate over each looping, the corkscrew and the roll, with arms to the rails, and one mast in the helix. Never a post through a car. A foot stands on free ground, or the piece does not come there.
 - **What it may not press:** at most 3 g with our speeds (now 2.7).
-- **A finger is waiting.** Looking for room stops after a fixed number of steps, the same on every device: about 3 seconds on an old iPad at most (3.5 for the busiest scribble). Then the pieces give way, not the line.
+- **A finger is waiting.** Looking for room stops after a fixed number of steps, the same on every device; then the pieces give way, not the line. Once the finger let go and half a second is past, the game draws fewer pictures, about 12 a second, and calculates more: the longest wait is then about 4 to 5 seconds on a clock six times slower.
 
 | | Smallest | Usual | Largest |
 |---|---|---|---|

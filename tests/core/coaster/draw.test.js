@@ -63,3 +63,27 @@ test('letting go goes on with what was worked out for that line, with more of ea
   assert.deepEqual(told, ['let go']);
   assert.ok(pictures <= 3, `${pictures} pictures`);
 });
+
+test('a child that has waited half a second gets more of each picture, and its coaster sooner', () => {
+  let time = 0;
+  const frames = [];
+  const park = {
+    trying: function* () {
+      for (let k = 0; k < 3000; k++) {
+        time += 1;
+        yield;
+      }
+      return { ok: true };
+    },
+  };
+  const steps = createSteps(/** @type {any} */ ({ park }), { frame: (call) => frames.push(call), now: () => time });
+  steps.finish({ do: 'track', line: [[1, 2]] }, () => {});
+  const taken = [];
+  while (frames.length) {
+    const before = time;
+    frames.shift()();
+    taken.push({ at: before, ms: time - before });
+  }
+  assert.ok(taken.every(({ at, ms }) => ms <= (at > 500 ? 70 : 28)), 'a picture is short at first, and never long');
+  assert.ok(taken.some(({ ms }) => ms === 70), 'later it gives more');
+});

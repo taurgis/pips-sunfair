@@ -9,7 +9,7 @@ import { screenRight } from '../sky/specks.js';
 
 /** Numbers of one speck in `painter.frame`'s sparks. */
 const SPECK = 8;
-const MOST = 2000;
+const MOST = 4000;
 /** The line of a finger: specks so close that they are one line, a white middle in a dark edge. In tiles and pixels. */
 const CLOSE = 0.11;
 const EDGE = 9;
@@ -60,23 +60,33 @@ export function createDust() {
 
   const WHITE = [1, 1, 1];
 
-  /** Calls `put` at places so close along the line that specks there join. */
-  function walk(put) {
+  /**
+   * How far apart the specks of the line are: so close that they join, and for a line too long for the room that is
+   * left, so far apart that its end is still there. Each place takes two specks.
+   */
+  function spacing() {
+    let long = 0;
+    for (let i = 1; i < line.length; i++) long += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+    return Math.max(CLOSE, long / Math.max(1, Math.floor((MOST - count) / 2) - line.length));
+  }
+
+  /** Calls `put` at places `apart` tiles from each other along the line. */
+  function walk(apart, put) {
     for (let i = 0; i < line.length; i++) {
       const [x, y] = line[i];
       const [u, v] = line[i + 1] ?? line[i];
-      const steps = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / CLOSE));
+      const steps = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / apart));
       for (let k = 0; k < steps; k++) put(x + ((u - x) * k) / steps, y + ((v - y) * k) / steps);
     }
   }
 
   /** A line that is being worked at: golden, with sparks that run along it; calm, its gold breathes and nothing runs. */
-  function glowing(seconds, calm) {
+  function glowing(apart, seconds, calm) {
     const breath = 0.5 + 0.5 * Math.sin(seconds * 4);
     const gold = calm ? [1, 0.78 + 0.18 * breath, 0.2 + 0.5 * breath] : GOLD;
     const first = calm ? 0 : Math.floor(seconds * RUN);
     let n = 0;
-    walk((x, y) => {
+    walk(apart, (x, y) => {
       const spark = !calm && (((n++ - first) % GAP) + GAP) % GAP < SPARK;
       speck(x + (IN * right[0]) / 64, 0.1 - IN / HEIGHT_PX, y + (IN * right[1]) / 64, spark ? CORE * 1.7 : CORE, spark ? WHITE : gold, 1);
     });
@@ -140,10 +150,11 @@ export function createDust() {
         }
       }
       if (line) {
+        const apart = spacing();
         // All edges first, so that no edge lies over the white middle of the speck before.
-        walk((x, y) => speck(x, 0.1, y, EDGE, INK, 1));
-        if (busy) glowing(seconds, calm);
-        else walk((x, y) => speck(x + (IN * right[0]) / 64, 0.1 - IN / HEIGHT_PX, y + (IN * right[1]) / 64, CORE, WHITE, 1));
+        walk(apart, (x, y) => speck(x, 0.1, y, EDGE, INK, 1));
+        if (busy) glowing(apart, seconds, calm);
+        else walk(apart, (x, y) => speck(x + (IN * right[0]) / 64, 0.1 - IN / HEIGHT_PX, y + (IN * right[1]) / 64, CORE, WHITE, 1));
       }
       return data.subarray(0, count * SPECK);
     },

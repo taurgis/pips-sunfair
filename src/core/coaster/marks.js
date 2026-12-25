@@ -177,7 +177,7 @@ const MANY_SIGNS = 4; // a line with this many is more a scribble than a drawing
  * may still come after it this is about 3 s on an old iPad. A line with three pieces or more is large, and so is its plain way.
  */
 const BUDGET = 18_000;
-const BUDGET_MANY = 12_000;
+const BUDGET_MANY = 7000;
 
 /**
  * What is tried for the pieces of a line, in this order, each as `[pieces, look, attempts]`: all of them near the line;

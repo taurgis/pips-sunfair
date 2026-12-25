@@ -16,6 +16,12 @@ import { createRails } from './rails.js';
 const SLICE = 4;
 /** And once the finger let go: nothing follows it any more, and what it drew should be there soon. */
 const LAST = 28;
+/**
+ * A child that has waited this long for it sees fewer pictures from then on, about 12 a second, and gets it sooner: the
+ * longest wait for a coaster with signs is then about 4.5 s on an old iPad, and not 6. Both in ms.
+ */
+const PATIENCE = 500;
+const LATE = 70;
 
 /**
  * One question to the park at a time. While one is worked out, the newest one waits, so that there is always an answer
@@ -26,7 +32,10 @@ const LAST = 28;
 export function createSteps(desk, {
   frame = (call) => window.requestAnimationFrame(call), now = () => performance.now(),
 } = {}) {
-  /** @typedef {{ what: Ask, tell: Tell, rough?: (rough: any) => void, final: boolean, work?: Iterator<any, any> }} Job */
+  /**
+   * @typedef {{ what: Ask, tell: Tell, rough?: (rough: any) => void, final: boolean, since?: number,
+   *   work?: Iterator<any, any> }} Job `since`: when the finger let go
+   */
   /** @type {Job|null} */
   let running = null;
   /** @type {Job|null} */
@@ -43,7 +52,9 @@ export function createSteps(desk, {
   function step(all) {
     const job = running;
     job.work ??= desk.park.trying(job.what);
-    const until = all ? Infinity : now() + (job.final ? LAST : SLICE);
+    let slice = SLICE;
+    if (job.final) slice = now() - job.since > PATIENCE ? LATE : LAST;
+    const until = all ? Infinity : now() + slice;
     let got;
     do {
       got = job.work.next();
@@ -89,7 +100,7 @@ export function createSteps(desk, {
       if (running?.final) step(true);
       running = null;
       next = null;
-      put(Object.assign(going ?? { what }, { tell, rough, final: true }));
+      put(Object.assign(going ?? { what }, { tell, rough, final: true, since: now() }));
     },
     /** Nothing under the finger any more. What was let go still comes, unless `all`. */
     stop(all = false) {
