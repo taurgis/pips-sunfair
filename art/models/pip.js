@@ -105,6 +105,49 @@ const PARTS = {
   head: 1, gaze: 1, earL: 2, earR: 3, upperL: 4, foreL: 4, handL: 4, pawL: 4, upperR: 5, foreR: 5, handR: 5, pawR: 5, mouth: 6, lids: 7,
 };
 
+/** So much further out his blush and the insides of his ears lie in the car, in tiles. */
+const PROUD = 0.008;
+
+/**
+ * Seen from as close as in the car, the flat things on him, his blush and the insides of his ears, showed in ragged pieces
+ * where the fur under them came through. Here they lie a little further out: the blush away from the middle of his head,
+ * the inside of an ear the way the ear looks. And where the white of his face runs softly into the fur, one colour for each
+ * triangle made pale squares: here a point of his head is white or it is fur.
+ */
+function tidy(fox, places, boneOf, color) {
+  const { bones, boneInverses } = fox.skin.skeleton;
+  const blush = new THREE.Color('#ffab9a');
+  const cream = new THREE.Color('#fff6de');
+  const is = (i, c) => Math.abs(color.getX(i) - c.r) + Math.abs(color.getY(i) - c.g) + Math.abs(color.getZ(i) - c.b) < 0.02;
+  const head = new THREE.Vector3();
+  let many = 0;
+  for (let i = 0; i < color.count; i++) {
+    if (boneOf(i) !== 'head') continue;
+    head.add(new THREE.Vector3().fromArray(places, i * 3));
+    many++;
+  }
+  head.divideScalar(many);
+  const ways = Object.fromEntries(['earL', 'earR'].map((name) => {
+    const j = bones.findIndex((bone) => bone.name === name);
+    const side = name === 'earL' ? 1 : -1;
+    const turned = new THREE.Matrix4().multiplyMatrices(bones[j].matrixWorld, boneInverses[j]);
+    return [name, new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(-0.12, 0.28 * side, -0.26 * side)).transformDirection(turned)];
+  }));
+  for (let i = 0; i < color.count; i++) {
+    const bone = boneOf(i);
+    let way = null;
+    if (bone === 'head' && is(i, blush)) way = new THREE.Vector3().fromArray(places, i * 3).sub(head).normalize();
+    else if (ways[bone] && is(i, cream)) way = ways[bone];
+    if (way) new THREE.Vector3().fromArray(places, i * 3).addScaledVector(way, PROUD).toArray(places, i * 3);
+    // How much white is in an orange: its blue, between that of fur and that of white.
+    const white = (color.getZ(i) - 0.025) / (cream.b - 0.025);
+    if (bone !== 'head' || is(i, blush) || color.getX(i) < 0.5 || white <= 0.03 || white >= 0.98) continue;
+    const fur = (v, w) => (v - white * w) / (1 - white);
+    if (white >= 0.25) color.setXYZ(i, cream.r, cream.g, cream.b);
+    else color.setXYZ(i, fur(color.getX(i), cream.r), fur(color.getY(i), cream.g), fur(color.getZ(i), cream.b));
+  }
+}
+
 /** Pip beside the child in the car: sitting, in eight stiff parts that the ride moves. His lids (7) show only when he blinks. */
 function friend() {
   const fox = createFigure();
@@ -115,17 +158,19 @@ function friend() {
   const places = new Float32Array(count * 3);
   const spot = new THREE.Vector3();
   for (let i = 0; i < count; i++) fox.skin.getVertexPosition(i, spot).multiplyScalar(CAR).toArray(places, i * 3);
-  const bent = new THREE.BufferGeometry();
-  bent.setAttribute('position', new THREE.BufferAttribute(places, 3));
-  bent.setIndex(geometry.index);
-  bent.computeVertexNormals();
-  const { skinIndex, skinWeight, color } = geometry.attributes;
+  const { skinIndex, skinWeight } = geometry.attributes;
+  const color = geometry.attributes.color.clone();
   const { bones } = fox.skin.skeleton;
   const boneOf = (i) => {
     let most = 0;
     for (let j = 1; j < 4; j++) if (skinWeight.getComponent(i, j) > skinWeight.getComponent(i, most)) most = j;
     return bones[skinIndex.getComponent(i, most)].name;
   };
+  tidy(fox, places, boneOf, color);
+  const bent = new THREE.BufferGeometry();
+  bent.setAttribute('position', new THREE.BufferAttribute(places, 3));
+  bent.setIndex(geometry.index);
+  bent.computeVertexNormals();
   const corners = Array.from({ length: 8 }, () => []);
   for (let i = 0; i < geometry.index.count; i += 3) {
     const three = [0, 1, 2].map((k) => geometry.index.getX(i + k));
