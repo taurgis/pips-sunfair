@@ -8,7 +8,10 @@ import { createSay } from '../../../src/ui/play/say.js';
 import '../../../src/ui/names/index.js';
 import { classed, drawings, installPlayDom, keyed, recorder, under } from './dom.js';
 
-const card = (letters, opens = null) => ({ happy: 37, visitors: 52, hearts: 120, next: { area: 'garden', left: 63 }, opens, letters });
+const card = (letters, opens = null) => ({
+  happy: 37, visitors: 52, hearts: 120, next: { area: 'garden', left: 63, from: 0.1, to: 0.7 }, opens, letters,
+  faces: [{ animal: 'rabbit', look: 0, paint: 0 }, { animal: 'duck', look: 1, paint: 2 }],
+});
 const keys = (node) => under(node).filter((one) => one.tagName === 'BUTTON').map((one) => one.getAttribute('data-key'));
 
 function evening() {
@@ -71,11 +74,18 @@ test('a cloud is opened once', () => {
   assert.deepEqual(asked, [['onOpen', 'garden']]);
 });
 
-test('the numbers of the day are read out as sentences', () => {
+test('the card says who is glad, without a fraction, and how far it is to the cloud', () => {
   const { node, show } = evening();
   show(card(['plain']));
-  const said = under(node).filter((one) => one.getAttribute('role') === 'img').map((one) => one.getAttribute('aria-label'));
-  assert.deepEqual(said, ['37 van de 52 dieren zijn blij.', '120 hartjes erbij', 'Nog 63 hartjes tot de volgende wolk.']);
+  const text = () => under(node).find((one) => one.tagName === 'B').textContent;
+  assert.equal(text(), '37 blije gasten');
+  assert.equal(under(node).filter((one) => one.className === 'evening-face').length, 2);
+  assert.equal(classed(node, 'evening-way').getAttribute('aria-label'), '120 hartjes erbij. Nog 63 hartjes tot de volgende wolk.');
+  assert.equal(classed(node, 'evening-today').style.transform, 'scaleX(0.700)');
+  assert.equal(classed(node, 'evening-before').style.transform, 'scaleX(0.100)');
+  show({ ...card(['plain']), happy: 0, faces: [], next: null });
+  assert.equal(text(), '52 gasten op bezoek');
+  assert.equal(classed(node, 'evening-way') ?? null, null, 'no way on the free island');
   show(null);
   assert.equal(node.hidden, true);
 });

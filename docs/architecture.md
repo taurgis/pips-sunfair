@@ -82,7 +82,7 @@ The heart of the game, in `core/day/`. A first version that passes its check is 
 
 **Working it out.** In a worker, in about 0.1 s for 420 visitors on the build machine. The result is packed in typed arrays and handed over without a copy. Where a worker is not possible it runs in steps of at most 4 ms a frame. The old plan stays on the screen until the new one is there; up to the present tick they are the same, so nobody sees the change. A newer question makes an older one void.
 
-**Order of the parts,** each a file under 400 lines: `plan.js` (the heap), `lanes.js` (what is reserved), `fields.js` (how far to every goal), `walk.js`, `line.js`, `choose.js` (the rules), `needs/<need>.js`, `weather.js`, `friends.js`, `where.js` (where somebody is between two ticks), `balloons.js`, `score.js`, `pack.js`.
+**Order of the parts,** each a file under 400 lines: `plan.js` (the heap), `lanes.js` (what is reserved), `fields.js` (how far to every goal), `walk.js`, `line.js`, `choose.js` (the rules), `needs/<need>.js`, `weather.js`, `friends.js`, `where.js` (where somebody is between two ticks), `balloons.js`, `answer.js` (what helps against a balloon), `score.js`, `pack.js`.
 
 **What is checked, for every park the tests know,** and never loosened:
 

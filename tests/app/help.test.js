@@ -79,7 +79,7 @@ test('help always gives a step that is possible, on 200 parks', () => {
   for (let seed = 1; seed <= PARKS; seed++) {
     const made = thrown(seed);
     const desk = deskOf(made);
-    const help = createHelp(desk);
+    const help = createHelp(desk, () => []);
     const balloons = made.plan.balloons(Infinity);
 
     help.tap();
@@ -113,7 +113,7 @@ test('help always gives a step that is possible, on 200 parks', () => {
 
 test('another balloon starts again with the first step', () => {
   const desk = deskOf(thrown(3));
-  const help = createHelp(desk);
+  const help = createHelp(desk, () => []);
   help.tap();
   help.tap();
   help.reset();

@@ -3,9 +3,10 @@
  * ways on that are as friendly as each other. Pip's words are on the card: there is no second box beside it.
  */
 import { t } from '../../i18n/index.js';
+import './evening.css';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { picture } from './pictures/index.js';
+import { face, picture } from './pictures/index.js';
 
 /** @typedef {import('../../contracts.js').EveningCard} EveningCard */
 
@@ -16,10 +17,34 @@ const BACK_TO = 1100;
 /** The card comes by itself, maybe under a finger on its way to a tab: so long it hears nothing, in ms. */
 const DEAF_MS = 600;
 
-/** A picture and a number, with the whole sentence for a screen reader. */
-const stat = (name, number, sentence, extra = '') => el('div', { class: `play-stat ${extra}`.trim(), role: 'img', 'aria-label': sentence }, [
-  picture(name), el('b', { text: number }),
-]);
+/** Who had a good day: faces with a heart, and how many there were. Nobody at all: who came to visit. @param {EveningCard} card */
+function guests({ happy, visitors, faces = [] }) {
+  const words = happy ? t('play.evening.glad', { count: happy }) : t('play.evening.came', { count: visitors });
+  return el('div', { class: 'evening-glad' }, [
+    el('span', { class: 'evening-faces', 'aria-hidden': 'true' }, faces.map(({ animal, look, paint }) => el('span', { class: 'evening-face' }, [
+      face(animal, look, paint), picture('heart'),
+    ]))),
+    el('b', { text: words }),
+  ]);
+}
+
+/** The hearts of today fill the way to the next cloud. @param {EveningCard} card */
+function way({ next, hearts, opens }) {
+  if (!next) return null;
+  const part = (name, wide) => {
+    const node = el('i', { class: name });
+    node.style.transform = `scaleX(${wide.toFixed(3)})`;
+    return node;
+  };
+  return el('div', {
+    class: 'evening-way', role: 'img',
+    'aria-label': `${t('play.evening.hearts', { count: hearts })}. ${opens ? t('play.evening.opens') : t('play.evening.next', { left: next.left })}`,
+  }, [
+    picture('heart'),
+    el('span', { class: 'evening-bar' }, [part('evening-today', next.to), part('evening-before', next.from)]),
+    picture('cloud'),
+  ]);
+}
 
 const choice = (key, name, words, onClick, extra = '') => el('button', {
   class: `btn play-choice ${extra}`.trim(), 'data-key': key, onClick,
@@ -89,11 +114,7 @@ export function createEveningCard(callbacks) {
     cloud?.addEventListener('click', heard(() => open(cloud, card.opens)));
     node.replaceChildren(
       ...(ask ? [ask] : []),
-      el('div', { class: 'play-stats' }, [
-        stat('glad', `${card.happy}/${card.visitors}`, t('play.evening.happy', { happy: card.happy, visitors: card.visitors })),
-        stat('heart', `+${card.hearts}`, t('play.evening.hearts', { count: card.hearts })),
-        ...(card.next ? [stat('cloud', String(card.next.left), t('play.evening.next', { left: card.next.left }), 'play-stat--cloud')] : []),
-      ]),
+      el('div', { class: 'evening-day' }, [guests(card), ...(card.next ? [way(card)] : [])]),
       ...(cloud ? [cloud] : []),
       // One letter stands beside "stop", as large; three have a row of their own.
       el('div', { class: 'play-row' }, one ? [stop, ...letters] : letters),

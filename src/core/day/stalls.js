@@ -1,12 +1,14 @@
 /**
  * @file A stall is two tiles: the stall, and in front of it where people stand. The path runs below that.
  * Four have a place at the counter, two and two, and a friend of Pip stands behind it. The middle stays
- * free to walk in, and only one body at a time moves there, so nobody has to squeeze past.
+ * free to walk in, and two move there at once only when they stay clear of each other all the way.
  */
 import { turnPoint, unturnPoint } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
 import { frontOf, lotOf } from '../park/stays.js';
 import { cellAt, xOf, yOf } from './cells.js';
+import { GAP } from './constants.js';
+import { stepsAlong } from './trail.js';
 
 /**
  * Where the four stand, from the corner of the front tile: the two near the counter first. One behind the other
@@ -14,6 +16,35 @@ import { cellAt, xOf, yOf } from './cells.js';
  * the next stall there are 0.38 between them.
  */
 const SPOTS = [[0.19, 0.25], [0.81, 0.25], [0.19, 0.64], [0.81, 0.64]];
+
+/** Looks between two ticks, where two who walk come nearest. */
+const LOOKS = 4;
+
+/** @typedef {{ from: number, to: number, points: number[][] }} Move somebody is at `points[i]` at tick `from` + i */
+
+/** Where somebody of a move is between two ticks; before and after it they stand. @param {Move} move @param {0|1} axis */
+function along(move, t, axis) {
+  const k = Math.max(0, Math.min(move.to - move.from, t - move.from));
+  const i = Math.min(Math.floor(k), move.points.length - 2);
+  return move.points[i][axis] + (move.points[i + 1][axis] - move.points[i][axis]) * (k - i);
+}
+
+/** Whether two who walk here at once keep clear of each other. One who stands is out of the way of everybody who walks. */
+function clear(a, b) {
+  const until = Math.min(a.to, b.to);
+  for (let i = Math.max(a.from, b.from) * LOOKS; i <= until * LOOKS; i++) {
+    const dx = along(a, i / LOOKS, 0) - along(b, i / LOOKS, 0);
+    const dy = along(a, i / LOOKS, 1) - along(b, i / LOOKS, 1);
+    if (dx * dx + dy * dy < GAP * GAP) return false;
+  }
+  return true;
+}
+
+/** Somebody who walks along `points` from tick `from` on. @returns {Move} */
+export function moveAlong(points, from) {
+  const steps = [points[0], ...stepsAlong(points)];
+  return { from, to: from + steps.length - 1, points: steps };
+}
 
 /**
  * The places of a stall, worked out for one that looks south, in a lot of one tile by two: the stall at (0, 0), the place
@@ -47,6 +78,7 @@ export function createStall(thing, spec) {
   const leave = [xOf(outCell), yOf(outCell)];
   const spots = SPOTS.slice(0, spec.spots ?? 4).map(([dx, dy]) => at([dx, 1 + dy]));
   const friend = at([middle, 0.75]);
+  /** @type {Move[]} */
   const moves = [];
   return {
     thing,
@@ -60,14 +92,15 @@ export function createStall(thing, spec) {
     inCell, outCell,
     enter: (spot) => [come, at([sides.to[0], strip]), at([middle, strip]), at([middle, local(spot)[1]]), spot],
     leave: (spot) => [spot, at([middle, local(spot)[1]]), at([middle, strip]), at([sides.to[1], strip]), leave],
-    quiet(from, to) {
-      return moves.every(([a, b]) => b < from || a > to);
+    /** @param {Move} move */
+    quiet: (move) => moves.every((other) => clear(move, other)),
+    /** @param {Move} move */
+    move(move) {
+      moves.push(move);
     },
-    move(from, to) {
-      moves.push([from, to]);
-    },
-    unmove(from, to) {
-      const i = moves.findIndex((m) => m[0] === from && m[1] === to);
+    /** @param {Move} move */
+    unmove(move) {
+      const i = moves.indexOf(move);
       if (i >= 0) moves.splice(i, 1);
     },
   };

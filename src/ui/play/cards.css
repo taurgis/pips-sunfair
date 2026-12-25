@@ -51,10 +51,6 @@
 .play-ask { display: flex; align-items: center; gap: 8px; }
 .play-ask p { flex: 1 1 0; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center; }
 .play-evening > *, .play-guest > * { flex: none; }
-.play-stats { display: flex; justify-content: space-around; }
-.play-stat { display: flex; align-items: center; gap: 4px; }
-.play-stat .play-picture { width: 40px; height: 40px; }
-.play-stat b { font-family: var(--display); font-size: 22px; white-space: nowrap; }
 .play-row { display: flex; gap: 8px; }
 .play .play-choice { flex: 1 1 0; min-width: 0; height: 80px; flex-direction: column; gap: 0; }
 .play .play-choice .play-picture { width: 46px; height: 46px; }
@@ -67,14 +63,10 @@
 .play .play-open .play-label { white-space: normal; font-size: 15px; text-align: start; }
 .play .play-open--done { opacity: 0.6; box-shadow: none; }
 
-/* On a wide screen one row: how it went, the letters, and the two ways on. */
+/* On a wide screen the letters and the ways on stand in one row, as high as each other. */
 @media (min-width: 600px) and (min-height: 600px) {
-  .play .play-evening { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; max-width: 720px; }
+  .play .play-evening { display: grid; grid-template-columns: 3fr 2fr; align-items: center; max-width: 620px; }
   .play-evening .play-ask, .play-evening .play-open { grid-column: 1 / -1; }
-  .play-evening .play-stats { flex-direction: column; justify-content: center; gap: 4px; }
-  .play-evening .play-row { justify-content: center; }
-  .play-evening .play-row .play-choice { min-width: 96px; }
-  .play-evening .play-row--last { flex-direction: column; }
-  .play-evening .play-row--last .play-choice { flex: none; }
+  .play .play-evening .play-row--last .play-choice { height: 80px; flex-direction: column; gap: 0; }
   .play-ask p { font-size: 20px; }
 }

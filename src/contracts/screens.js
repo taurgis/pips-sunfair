@@ -17,8 +17,9 @@
 /**
  * @typedef {{
  *   root: HTMLElement,
- *   sun(t: Tick, marks: { tick: Tick, need: string }[], night: boolean, shower?: [Tick, Tick]|null): void,
- *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean }[]): void,
+ *   sun(t: Tick, night: boolean, shower?: [Tick, Tick]|null): void,
+ *   balloons(list: { balloon: Balloon, at: [number, number], edge: boolean, look?: 'glad'|'here'|'wanted' }[]): void,
+ *   hearts?(list: { x: number, y: number, size: number, seen: number }[]): void, nudge?(): void,
  *   strip(tab: Tab|null, items: StripItem[], chosen: string|null, folded?: boolean): void, bench(free: number, all: number): void,
  *   undoLit?(on: boolean): void, cart?(count: number|null): void, stepped?(): void,
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
@@ -45,11 +46,14 @@
  * tabs that come later 'tab-green', 'tab-path' and 'tab-track'. A visitor's card says `name`; without it the `animal` and
  * what it `wears`, as words such as "with the red cap".
  */
-/** `next`: the area under the thinnest cloud, and how many hearts are left. `opens`: the one that opens tonight. */
+/**
+ * `next`: the area under the thinnest cloud, how many hearts are left, and how far the way to it was filled this morning and
+ * is now, 0 to 1. `opens`: the one that opens tonight. `faces`: some of those who had a good day.
+ */
 /**
  * @typedef {{
- *   happy: number, visitors: number, hearts: number, next: { area: string, left: number }|null, opens: string|null,
- *   letters: DayKind[],
+ *   happy: number, visitors: number, hearts: number, next: { area: string, left: number, from: number, to: number }|null,
+ *   opens: string|null, letters: DayKind[], faces?: { animal: import('../contracts.js').Animal, look: number, paint: number }[],
  * }} EveningCard
  */
 /** `feast`: dressing the park up (docs/themes.md); its items are the themes, not things to put down. */

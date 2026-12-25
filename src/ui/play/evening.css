@@ -1,0 +1,22 @@
+/* How the day went, on the evening card (evening.js): who is glad, and the hearts on their way to the next cloud. */
+.evening-day { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.evening-glad { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 8px; }
+.evening-glad b { font-family: var(--display); font-size: 21px; line-height: 1.2; text-align: center; }
+.evening-faces { display: flex; }
+.evening-face { position: relative; width: 42px; height: 46px; }
+.evening-face .play-picture { position: absolute; left: 1px; top: 8px; width: 38px; height: 38px; }
+.evening-face .play-picture:last-child { left: 24px; top: 0; width: 18px; height: 18px; stroke: var(--ink); stroke-width: 4; }
+.evening-way { display: flex; align-items: center; width: 100%; max-width: 340px; gap: 6px; }
+.evening-way .play-picture { width: 36px; height: 36px; }
+.evening-bar { position: relative; flex: 1 1 0; height: 20px; overflow: hidden; background: var(--paper); border: var(--edge); border-radius: 12px; }
+.evening-bar i { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 50%; }
+.evening-before { background: #ff7d8f; }
+/* What came today: lighter, with stripes, and it grows as the card comes. */
+.evening-today {
+  background: repeating-linear-gradient(135deg, #ff7d8f 0 5px, #ffc2cd 5px 10px);
+  animation: evening-fill 1.2s ease-out 0.3s backwards;
+}
+@keyframes evening-fill { from { transform: scaleX(0); } }
+@media (min-width: 600px) and (min-height: 600px) {
+  .evening-day { grid-column: 1 / -1; }
+}

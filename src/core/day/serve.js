@@ -3,7 +3,7 @@ import { N } from '../../shared/iso.js';
 import { ARRIVALS, DECIDES, FRIEND, FRIENDS, T } from './constants.js';
 import { SERVE, SIT } from './rules.js';
 import { begin, key, newBody, stepsAlong } from './trail.js';
-import { createStall } from './stalls.js';
+import { createStall, moveAlong } from './stalls.js';
 import { createBench } from './benches.js';
 import { goalOf } from './fields.js';
 import { findWay, setOff } from './move.js';
@@ -27,7 +27,10 @@ export function createStallRun(sim, thing, spec, index) {
   return run;
 }
 
-/** Somebody from the bench takes the stall. In the morning they stand there already. */
+/**
+ * Somebody from the bench takes the stall. In the morning they stand there already, and in a stall that is put down
+ * they come up from behind the counter: from the first tick after it, for up to that tick nothing changes.
+ */
 function friendComes(sim, run, t) {
   /* What stood here before is still being left: nobody walks into it. */
   if (run.after.some((old) => !(old.clearAt <= t))) {
@@ -35,19 +38,19 @@ function friendComes(sim, run, t) {
     return;
   }
   const friend = { n: sim.friends.length, animal: ANIMALS[(run.id * 5 + 2) % ANIMALS.length], at: run.id, body: newBody() };
-  if (t === 0) {
+  if (t === 0 || t === run.opens) {
+    const from = t && t + 1;
     sim.friends.push(friend);
-    run.friendIn = 0;
+    run.friendIn = from;
     run.keeper = friend;
-    const leg = begin(friend.body, 'stall', 0, { at: run.id });
-    key(leg, 0, run.friend[0], run.friend[1]);
+    const leg = begin(friend.body, 'stall', from, { at: run.id });
+    key(leg, from, run.friend[0], run.friend[1]);
     leg.to = T;
     return;
   }
   const points = run.enter(run.friend);
-  const k = stepsAlong(points).length;
   const place = { cell: sim.gate(run.index + friend.n), points: null };
-  const free = (arrival) => run.quiet(arrival, arrival + k);
+  const free = (arrival) => run.quiet(moveAlong(points, arrival));
   const found = findWay(sim, FRIEND + friend.n, place, sim.fields(run.goal, t), t + 1, 12, free, true);
   if (!found) {
     if (t + 8 < run.until) sim.push(t + 8, FRIENDS, run.index, (now) => friendComes(sim, run, now));
@@ -57,8 +60,9 @@ function friendComes(sim, run, t) {
   run.keeper = friend;
   setOff(sim, friend.body, place, found, { at: run.id });
   const a = found.arrival;
-  run.move(a, a + k);
-  run.friendIn = a + k;
+  const move = moveAlong(points, a);
+  run.move(move);
+  run.friendIn = move.to;
   const leg = begin(friend.body, 'stall', a, { at: run.id });
   stepsAlong(points).forEach(([x, y], i) => key(leg, a + i + 1, x, y));
   leg.to = T;
@@ -81,7 +85,7 @@ export function closeStall(sim, run, t) {
     return;
   }
   const leave = (now) => {
-    const place = { cell: run.outCell, points: run.leave(run.friend), ready: (dep, k) => run.quiet(dep, dep + k), go: (dep, k) => run.move(dep, dep + k) };
+    const place = { cell: run.outCell, points: run.leave(run.friend), ...stepsOut(run, run.friend) };
     const found = findWay(sim, FRIEND + friend.n, place, sim.homeField(now), now + 1, 8);
     if (found) {
       setOff(sim, friend.body, place, found, { why: 'home' });
@@ -94,13 +98,18 @@ export function closeStall(sim, run, t) {
   sim.push(run.friendIn < Infinity ? Math.max(t, run.friendIn) : t, FRIENDS, run.index, leave);
 }
 
+/** Whoever leaves this spot of a stall, or the friend: when they can, and that they do. */
+const stepsOut = (run, spot) => ({
+  ready: (dep) => run.quiet(moveAlong(run.leave(spot), dep)),
+  go: (dep) => run.move(moveAlong(run.leave(spot), dep)),
+});
+
 export const sells = (run, t) => !run.shut && t >= run.opens && t < run.until && run.friendIn < Infinity && run.after.every((old) => old.clearAt <= t);
 
 /** A way to a free place at the counter. */
 export function stallGoal(sim, run, why, need) {
   let spot = -1;
-  let k = 0;
-  let enter = null;
+  let move = null;
   return {
     run,
     need,
@@ -110,20 +119,19 @@ export function stallGoal(sim, run, why, need) {
     suits(arrival) {
       spot = run.spots.findIndex((at, i) => !run.holders[i] && run.freeAt[i] < arrival);
       if (spot < 0) return false;
-      enter = stepsAlong(run.enter(run.spots[spot]));
-      k = enter.length;
-      return run.quiet(arrival, arrival + k);
+      move = moveAlong(run.enter(run.spots[spot]), arrival);
+      return run.quiet(move);
     },
-    commit(v, arrival) {
+    commit(v) {
       const i = spot;
-      const span = [arrival, arrival + k];
+      const mine = move;
       run.holders[i] = v;
       /* Who finds no other way takes the place back, also at a stall that has gone: it is not free after all. */
       run.clearAt = Infinity;
-      run.move(...span);
+      run.move(mine);
       return () => {
         run.holders[i] = null;
-        run.unmove(span[0], span[1]);
+        run.unmove(mine);
         emptied(run, sim.now);
       };
     },
@@ -137,12 +145,13 @@ export function stallGoal(sim, run, why, need) {
       leg.to = done;
       sim.push(done, DECIDES, v.n, (now) => {
         if (!run.shut) sim.served(v, run, now);
+        const out = stepsOut(run, run.spots[i]);
         v.place = {
           cell: run.outCell,
           points: run.leave(run.spots[i]),
-          ready: (dep, steps) => run.quiet(dep, dep + steps),
+          ready: out.ready,
           go: (dep, steps) => {
-            run.move(dep, dep + steps);
+            out.go(dep);
             run.holders[i] = null;
             run.freeAt[i] = dep + steps + 1;
             emptied(run, dep + steps);

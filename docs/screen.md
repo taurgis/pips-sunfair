@@ -40,7 +40,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 - **Undo never moves.** Redo has its place between Undo and Build also while it is not there, so a finger that taps Undo again and again stays on Undo. While there is something to put forward, Undo stays too: dimmed when there is nothing left to take back.
 - **Something put down after undoing too much loses nothing.** Redo is gone then, but the steps that were taken back stay among the steps back: one Undo takes the new thing away, the next one gives the park as it was before the first Undo.
 
-**The sun (built).** A slim bar, 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
+**The sun (built).** A slim bar with only the sun, the moon at its end and the shower on a rainy day: no marks of what was missed. It is 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
 - The evening comes only by dragging, or by a tap on the little moon at the end of the bar. A tap elsewhere stops at 19:30. A finger nearer to the sun than to the moon takes the sun.
 
 **The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
@@ -53,9 +53,11 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera. When who is followed has gone home, the card says goodbye for a moment and closes by itself, and the view goes back to where the child was looking.
 
-**Wishes** hang in small balloons (48 px, the button 52 wide), so that they cover less of the park than the buttons. One hangs for a place: where two are within 6.5 tiles, the larger group shows and the other comes after it. A balloon that would hang in front of a ride stands beside it, at most 150 px from its place (`src/app/hanging.js`). The one that a hand points at is larger.
+**Wishes** hang in small balloons (48 px, the button 52 wide), so that they cover less of the park than the buttons. One hangs for a place: where two are within 6.5 tiles, the larger group shows and the other comes after it. A balloon that would hang in front of a ride stands beside it, at most 150 px from its place (`src/app/hanging.js`). The one that a hand points at is larger. It has a picture and no number. A balloon that was helped is pink with a small heart at its corner, and hangs over what helped it; a tap on it lets the sun go on. While something is in the hand, the balloons it is for sway.
 
-**The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
+**Hearts** (`src/ui/play/hearts.js`) are only to look at: over who will get something at the new stall, over who got something, and when a balloon bursts. At most eight visitors at once have one, and nothing answers a finger there.
+
+**The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. It says how many visitors were happy, under some of their faces, and a bar of hearts fills up to the cloud that is next: no fraction and no sum. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
 
 **Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through. Once the finger is lifted it answers again, and half a second later it is back in full. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
 

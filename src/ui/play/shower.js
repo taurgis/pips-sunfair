@@ -1,7 +1,7 @@
 /**
  * @file The shower on the arc of the sun: a small cloud with drops over the hours in which it will rain, and that
- * stretch of the curve drawn solid, so that a child sees it coming. It takes no touches, lies under the sun and
- * the marks, and has words of its own for a screen reader.
+ * stretch of the curve drawn solid, so that a child sees it coming. It takes no touches, lies under the sun, and has
+ * words of its own for a screen reader.
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
@@ -15,18 +15,19 @@ const svg = (name, attributes) => {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-/** Half the width and half the height of the cloud (shower.css), for each pixel that a mark is wide. */
-const WIDE = 0.46;
-const HIGH = 0.37;
+/** Half the width and half the height of the cloud (shower.css), and how far it hangs above the curve, for each pixel of the sun. */
+const WIDE = 0.285;
+const HIGH = 0.23;
+const ABOVE = 0.31;
 
 /**
- * Where the middle of the cloud stands: right on the dark stretch, above the marks of the day, inside the band.
+ * Where the middle of the cloud stands: right above the dark stretch, inside the band.
  * Where the sun is, it stands beside the sun.
  * @param {number} home the middle of the stretch @param {number} sun the middle of the sun
- * @param {{ width: number, sun: number, mark?: number }} sizes of the arc, the sun and a mark
+ * @param {{ width: number, sun: number }} sizes of the arc and the sun
  */
-export function beside(home, sun, { width, sun: size, mark = 24 }) {
-  const half = mark * WIDE;
+export function beside(home, sun, { width, sun: size }) {
+  const half = size * WIDE;
   const [lowest, highest] = [half + 1, width - half - 1];
   const keep = size / 2 + half + 1;
   const at = Math.max(lowest, Math.min(highest, home));
@@ -47,7 +48,7 @@ export function createShowerMark(id = 'play-shower-words') {
   const nodes = [track, cloud, words];
   /** @type {[number, number] | null} */
   let shower = null;
-  let sizes = { width: 0, sun: 40, mark: 24 };
+  let sizes = { width: 0, sun: 40 };
   let point = /** @type {(tick: number) => number[]} */ (() => [0, 0]);
   let sunAt = 0;
 
@@ -55,7 +56,7 @@ export function createShowerMark(id = 'play-shower-words') {
   function hang() {
     if (!shower || !sizes.width) return;
     const x = beside(point((shower[0] + shower[1]) / 2)[0], sunAt, sizes);
-    const y = Math.max(sizes.mark * HIGH + 1, point((shower[0] + shower[1]) / 2)[1] - sizes.mark * (0.5 + HIGH));
+    const y = Math.max(sizes.sun * HIGH + 1, point((shower[0] + shower[1]) / 2)[1] - sizes.sun * (ABOVE + HIGH));
     const to = `translate(${x}px, ${y}px)`;
     if (cloud.style.transform !== to) cloud.style.transform = to;
   }
@@ -78,7 +79,7 @@ export function createShowerMark(id = 'play-shower-words') {
     nodes,
     id,
     /**
-     * @param {{ width: number, sun: number, mark: number }} next sizes of the arc, the sun and a mark
+     * @param {{ width: number, sun: number }} next sizes of the arc and the sun
      * @param {(tick: number) => number[]} on where the sun is at a tick
      */
     layout(next, on) {

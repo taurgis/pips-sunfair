@@ -18,7 +18,7 @@ export const CURIOUS = 0.6;
 export const AGAIN = 20;
 export const AGAIN_COSTS = 25;
 /** Ticks at a stall, and on a bench, and how far somebody walks to one. */
-export const SERVE = 14;
+export const SERVE = 10;
 export const SIT = 30;
 export const BENCH_REACH = 50;
 /** Ticks before somebody who found nothing tries again, and between two looks of somebody who strolls. */

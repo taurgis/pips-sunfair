@@ -1,6 +1,6 @@
 /**
- * @file The arc with the sun: dragged by a finger, moved by the keys, with what happened as small marks on it and
- * the shower of a rainy day (shower.js).
+ * @file The arc with the sun: dragged by a finger, moved by the keys, with the evening at its end and the shower of a
+ * rainy day (shower.js). What visitors miss is not on it: that hangs in the park (docs/research/happy.md).
  * The sun follows the finger in the handler itself. A slider of the browser lies under it, unseen, for the keys
  * and for a screen reader.
  */
@@ -20,29 +20,9 @@ const LAST_TAP = 1150;
 const TAP = 8;
 /** Half the width of the place where a tap is on the moon, in pixels. */
 const MOON = 13;
-/** At most this many marks on the arc: one for each hour of the day. A short arc has fewer. */
-const MOST_MARKS = 12;
-
 /** The hour as a child of the arc reads it, 8 to 20. */
 export const hourOf = (tick) => Math.floor(tick / 100) + 8;
 const clamp = (tick) => Math.max(0, Math.min(DAY, Math.round(tick)));
-
-/** One mark for each of so many stretches of the day: the need that happened most in it. */
-export function cluster(marks, stretches = MOST_MARKS) {
-  const slots = new Map();
-  for (const { tick, need } of marks) {
-    const slot = Math.min(Math.floor((tick * stretches) / DAY), stretches - 1);
-    const needs = slots.get(slot) ?? new Map();
-    const found = needs.get(need) ?? { count: 0, sum: 0 };
-    found.count += 1;
-    found.sum += tick;
-    slots.set(slot, needs.set(need, found));
-  }
-  return [...slots.values()].map((needs) => {
-    const [need, { count, sum }] = [...needs].sort((a, b) => b[1].count - a[1].count)[0];
-    return { need, tick: Math.round(sum / count) };
-  }).sort((a, b) => a.tick - b.tick);
-}
 
 /** How low the ends and noon lie, as parts of the height: on a day with a shower the curve leaves room above it. */
 const CURVE = { dry: [0.66, 0.36], wet: [0.72, 0.53] };
@@ -54,35 +34,6 @@ export function pointOn(tick, width, height, wet = false) {
   return [PAD + f * Math.max(0, width - 2 * PAD), low - (low - high) * 4 * f * (1 - f)];
 }
 
-/**
- * Where the marks stand, so that none is half hidden: beside the sun and beside each other, in the order of the day.
- * Where one side of the sun has no room for all of its marks, those nearest to it go to the other side.
- *
- * @param {number[]} xs where each would stand, from left to right
- * @param {number} sun the middle of the sun
- * @param {{ sun: number, mark: number, width: number }} sizes
- */
-export function apart(xs, sun, { sun: sunSize, mark, width }) {
-  const keep = (sunSize + mark) / 2 + 1;
-  const step = mark + 1;
-  const room = (space) => (space < 0 ? 0 : Math.floor(space / step) + 1);
-  const lowest = mark / 2;
-  const highest = width - mark / 2;
-  let before = xs.filter((x) => x < sun).length;
-  before = Math.min(before, room(sun - keep - lowest));
-  before = Math.max(before, xs.length - room(highest - sun - keep));
-  const out = [...xs];
-  for (let i = before - 1, limit = sun - keep; i >= 0; i -= 1, limit -= step) {
-    out[i] = Math.max(Math.min(out[i], limit), lowest + i * step);
-    limit = out[i];
-  }
-  for (let i = before, limit = sun + keep; i < out.length; i += 1, limit += step) {
-    out[i] = Math.min(Math.max(out[i], limit), highest - (out.length - 1 - i) * step);
-    limit = out[i];
-  }
-  return out;
-}
-
 /** @param {import('../../contracts.js').PlayCallbacks} callbacks */
 export function createArc(callbacks) {
   const curve = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -90,7 +41,6 @@ export function createArc(callbacks) {
   curve.setAttribute('aria-hidden', 'true');
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   curve.append(line);
-  const marksNode = el('div', { class: 'play-marks', 'aria-hidden': 'true' });
   const hourNode = el('span', { class: 'play-sun-hour' });
   const orb = el('div', { class: 'play-sun', 'aria-hidden': 'true' }, [picture('night', 'play-sun-moon'), hourNode]);
   const range = /** @type {HTMLInputElement} */ (el('input', { class: 'play-range', type: 'range', min: '0', max: String(DAY), step: '1' }));
@@ -100,7 +50,7 @@ export function createArc(callbacks) {
   const moon = el('span', { class: 'play-moon', 'aria-hidden': 'true' }, [picture('night')]);
   // The bar is slim, and answers a finger from the edge of the screen down.
   const touch = el('span', { class: 'play-arc-touch', 'aria-hidden': 'true' });
-  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [touch, curve, ...rain.nodes, marksNode, moon, orb, range]);
+  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [touch, curve, ...rain.nodes, moon, orb, range]);
 
   let tick = 0;
   let width = 0;
@@ -110,15 +60,10 @@ export function createArc(callbacks) {
   let finger = { x: 0, moon: false, cap: LAST_TAP, moved: false };
   let keyed = false;
   let held = false;
-  let marks = [];
-  let marksKey = '';
-  /** The list of the last call, and what the slider was last told: each is written only when it changes. */
-  let given = null;
+  /** What the slider was last told: it is written only when it changes. */
   let slid = -1;
   let spoken = '';
-  let shownMarks = [];
   let sunSize = 40;
-  let markSize = 24;
   let wet = false;
   const point = (value) => pointOn(value, width, height, wet);
 
@@ -146,29 +91,6 @@ export function createArc(callbacks) {
       spoken = hour;
       range.setAttribute('aria-valuetext', t('play.hour', { hour }));
     }
-    spread();
-  }
-
-  /** The marks make way for the sun, in the same frame as it moves. */
-  function spread() {
-    if (!shownMarks.length) return;
-    const sizes = { sun: sunSize, mark: markSize, width };
-    const xs = apart(shownMarks.map(({ at }) => point(at)[0]), point(tick)[0], sizes);
-    shownMarks.forEach((mark, i) => {
-      // On the curve, at the height that belongs to where it now stands.
-      const day = clamp(((xs[i] - PAD) / Math.max(1, width - 2 * PAD)) * DAY);
-      const to = `translate(${xs[i]}px, ${point(day)[1]}px)`;
-      if (mark.node.style.transform !== to) mark.node.style.transform = to;
-    });
-  }
-
-  function drawMarks() {
-    // As many as fit beside the sun on an arc of this length.
-    const fit = width ? Math.max(1, Math.min(MOST_MARKS, Math.floor((width - sunSize - markSize) / (markSize + 1)))) : MOST_MARKS;
-    shownMarks = cluster(marks, fit).map(({ need, tick: at }) => ({ at, node: el('i', { class: 'play-mark' }, [picture(`need-${need}`)]) }));
-    marksNode.replaceChildren(...shownMarks.map((mark) => mark.node));
-    markSize = shownMarks[0]?.node.offsetWidth || markSize;
-    spread();
   }
 
   function layout() {
@@ -180,9 +102,7 @@ export function createArc(callbacks) {
       moon.style.transform = `translate(${width - PAD}px, ${low}px)`;
     }
     place(tick);
-    drawMarks();
-    // A mark is so much smaller than the sun (play.css), also before the first one is there to measure.
-    rain.layout({ width, sun: sunSize, mark: sunSize * 0.62 }, point);
+    rain.layout({ width, sun: sunSize }, point);
   }
 
   const at = (event) => {
@@ -270,23 +190,16 @@ export function createArc(callbacks) {
       place(tick);
     },
     /**
-     * @param {number} value @param {{ tick: number, need: string }[]} list @param {boolean} night
+     * @param {number} value @param {boolean} night
      * @param {[number, number] | null} [shower] the ticks between which it rains today
      */
-    update(value, list, night, shower = null) {
+    update(value, night, shower = null) {
       node.classList.toggle('play-arc--night', night);
       rain.set(shower);
       const turned = wet !== Boolean(shower);
       wet = Boolean(shower);
       if (!width || turned) layout();
       if (!dragging && !keyed) place(value);
-      if (list === given) return;
-      given = list;
-      const key = list.map((mark) => `${mark.tick}${mark.need}`).join();
-      if (key === marksKey) return;
-      marksKey = key;
-      marks = list;
-      drawMarks();
     },
   };
 }

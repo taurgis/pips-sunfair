@@ -121,10 +121,10 @@ Most files have one owner for good: the package that lists them. These few chang
 | --- | --- |
 | `package.json`, lock file, `vite.config.js`, workflow, lint settings, hook | A0, D1, BR, PC. DY may fill in the scripts `clip` and `days`, AR `bake` |
 | `src/main.js`, `index.html`, `src/app/game.js` | A0, PK, D1, D2, PC. TH1 has its own few lines in `main.js` and `game.js`: the painter and view go through `render/themes/`, and the button "Feest" goes to `app/dressing.js` |
-| `src/ui/play/dock.js`, `index.js` | U1. TH1 added the button `feast` |
+| `src/ui/play/dock.js`, `index.js` | U1. TH1 added the button `feast`; HB the hearts, and took the marks off the bar |
 | The other files of `src/app/` | The package that names them |
 | `src/contracts.js`, `src/contracts/` | A0, D1, D2, PC. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
-| `src/core/day/` | DY, then BH, then TU for its lines about `face`. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
+| `src/core/day/` | DY, then BH, then TU for its lines about `face`, then HB for stalls and balloons. `guests.js` in it belongs to GU, `passers.js` to SE, `trains.js` to TN1, with the few lines that call it |
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
 | `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour, then VW, then WA2 for water |
 | `src/render/{land,park,crowd}/`, `src/app/{camera,flight,evening,around}.js`, `src/input/` | The package that made them, then VW, and TU for its lines about `face` after VW's first push, then WA2 for water |
@@ -582,6 +582,20 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 - **TY.** At 64 turns nothing of the room comes inside the circle of the drawing. At most 4,500 triangles with its six riders.
 - **LC.** The planner of the train with other numbers, not a copy. The road and its timetable in Node first, with `clip`: a hundred drawn roads, what was stays, and a park from before opens as it was. Then the cars, then the seat at the wheel.
 - **ST.** One room with one wagon first, sketched in the real park and shown. Then the other two, then riding along.
+
+### HB The happy balloon
+**Goal.** A child of 7 sees within two seconds that what it put down helps, and sees who is happy. The owner chose this on 25 December 2026, after an ice cream stayed on the sun bar beside a new ice cream stall.
+**Needs.** D2, BH, U1 and the calmer play screen. **Files.** `src/core/day/{balloons,answer}.js`; in `src/core/day/` in turn the lines about a stall in `stalls.js`, `serve.js`, `calls.js`, `rules.js`; `src/app/{gladness,hanging,help,evening,coach-story}.js` and its lines in `game.js`; `src/ui/play/{hearts,balloons,arc,shower,evening}.js` with their CSS and messages; `contracts.js` and `contracts/screens.js`; their tests.
+**Read.** [research/happy.md](research/happy.md), which leads; [behaviour.md](behaviour.md) sections 3, 5 and 6; [screen.md](screen.md) section 3; rules 5 and 6 of `CLAUDE.md`.
+**Build.**
+1. **First how many a stall can serve,** or a new balloon comes every minute. Two may walk in front of a counter at once when they stay clear of each other all the way, and a turn at the counter is 10 ticks.
+2. The friend stands in a new stall from the first tick after it, and who walks near it and wants just that turns round.
+3. The contract in a commit of its own: what helps against a balloon (`BalloonAnswer`), how a balloon looks, hearts, the evening card.
+4. The day says who gets something at the new stall within a minute. Then the balloon flies there within a second and is pink, also while the sun stands still. It bursts into hearts when the first has it.
+5. The bar is only the sun, and the shower on a rainy day. Who got something has a heart, at most eight on the screen. The evening card has faces and "53 happy visitors", and a bar of hearts that fills up to a cloud.
+**Pitfalls, from the trial.** What the balloon promises must come from the worked-out day, never from a circle on the ground. The balloon and the hearts run on the clock of the screen, or nothing happens while the sun stands still. Two balloons that go to one stall are one, also when the second comes after the burst. Nothing up to the tick of building may move: the friend and the call are there from the tick after it. A balloon whose stall is too far must not look like a fault: it hops once in its place. The story of day one has a balloon of its own.
+**Done when.** `clip` finds nothing in every park it knows; `days` has no more parks to look at than before. In 24 small and 32 large parks somebody has what the balloon asks for within a minute in at least nine of ten, when the stall stands beside it. In calm motion nothing flies. In grey a helped balloon differs from one that waits. Nothing covers a button at 320x568, 375x667, 667x375 and 1024x768. Day one goes as in onboarding.md.
+**To show.** A film on phone and tablet: a stall while the sun runs, one while it stands still after a tap on a balloon, one stall that is not enough and then a second, and the evening card.
 
 ### PG Plants to put down
 **Goal.** What grows by itself on beach, wood and rocks can be planted anywhere.

@@ -78,8 +78,8 @@ export function largestFree(screen, taken) {
 
 const wholeScreen = () => ({ left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight });
 
-/** How far a balloon's number sticks out of it, up and to the right. */
-const BADGE = 9;
+/** How far a balloon's heart sticks out of it, up and to the right. */
+const BADGE = 5;
 
 function measuring(root) {
   /** @type {Box[]} */
@@ -122,7 +122,7 @@ function measuring(root) {
     box: () => largestFree(wholeScreen(), buttons()),
     /** `clearSpot` among the buttons. @param {[number, number]} want @param {Reach} reach */
     spot: (want, reach) => clearSpot(want, reach, bounds(), buttons()),
-    /** The buttons and, measured now, the balloons with their numbers: what a thought keeps clear of. */
+    /** The buttons and, measured now, the balloons: what a thought keeps clear of. */
     crowded: () => [...buttons(), ...boxesOf(root, ['.mark-tools', '.ride-here']), ...boxesOf(root, ['.play-balloon'])
       .map(({ left, right, top, bottom }) => ({ left, right: right + BADGE, top: top - BADGE, bottom }))],
   };

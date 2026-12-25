@@ -1,8 +1,8 @@
-/** The sun on its arc: under a finger in the same event, by the keys, by a screen reader, and its small marks. */
+/** The sun on its arc: under a finger in the same event, by the keys, by a screen reader, and nothing else on it. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apart, cluster, createArc, hourOf, pointOn } from '../../../src/ui/play/arc.js';
-import { classed, drawings, installPlayDom, recorder, under } from './dom.js';
+import { createArc, hourOf, pointOn } from '../../../src/ui/play/arc.js';
+import { classed, drawings, installPlayDom, recorder } from './dom.js';
 
 function arc(wide = 248) {
   installPlayDom();
@@ -103,46 +103,14 @@ test('a screen reader changes the slider, and the sun follows', () => {
   assert.deepEqual(asked.map(([, t, phase]) => `${t} ${phase}`), ['0 start', '600 move', '600 end']);
 });
 
-test('what happened close together shares one mark, with what happened most', () => {
-  const marks = [{ tick: 10, need: 'thirsty' }, { tick: 20, need: 'hungry' }, { tick: 60, need: 'hungry' }, { tick: 1200, need: 'wet' }];
-  assert.deepEqual(cluster(marks), [{ need: 'hungry', tick: 40 }, { need: 'wet', tick: 1200 }]);
+test('only the sun and the moon are on the arc: what visitors miss hangs in the park', () => {
   const { node, update } = arc();
-  update(0, marks, false);
-  assert.deepEqual(drawings(node).filter((name) => name.startsWith('need-')), ['need-hungry', 'need-wet']);
-  assert.equal(under(node).filter((one) => one.className === 'play-mark').length, 2);
-});
-
-test('no mark lies half under the sun or under another mark', () => {
-  const sizes = { sun: 40, mark: 24 };
-  for (const width of [188, 243, 640]) {
-    const count = Math.min(12, Math.floor((width - 64) / 25));
-    const xs = Array.from({ length: count }, (_, i) => pointOn(((i + 0.5) * 1200) / count, width, 60)[0]);
-    for (let tick = 0; tick <= 1200; tick += 25) {
-      const sun = pointOn(tick, width, 60)[0];
-      const out = apart(xs, sun, { ...sizes, width });
-      out.forEach((x, i) => {
-        const where = `width ${width}, sun at ${tick}, mark ${i} at ${x}`;
-        assert.ok(Math.abs(x - sun) >= 32.9, `clear of the sun: ${where}`);
-        assert.ok(i === 0 || x - out[i - 1] >= 25, `clear of the one before: ${where}`);
-        assert.ok(x >= 12 && x <= width - 12, `on the arc: ${where}`);
-      });
-    }
-  }
-});
-
-test('the marks make way as soon as the sun comes', () => {
-  const { node, update, asked } = arc();
-  update(0, [{ tick: 500, need: 'hungry' }], false);
-  const mark = () => at(classed(node, 'play-mark'));
-  const before = mark();
-  node.dispatch('pointerdown', pointer(60 + before));
-  assert.ok(Math.abs(mark() - before) >= 32.9);
-  node.dispatch('pointerup');
-  assert.equal(asked.length, 2);
+  update(600, false);
+  assert.deepEqual(drawings(node), ['night', 'night']);
 });
 
 test('the evening shows on the arc', () => {
   const { node, update } = arc();
-  update(1200, [], true);
+  update(1200, true);
   assert.ok(node.classList.contains('play-arc--night'));
 });

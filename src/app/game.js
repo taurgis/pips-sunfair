@@ -84,7 +84,7 @@ export function createGame({
   let isOpen = false;
   let seconds = 0;
   /** What the arc showed last. A plan of `undefined` is none that there can be: draw it again. */
-  const shownSun = { tick: -1, seen: 0, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
+  const shownSun = { tick: -1, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
   /** A park that is only looked at (`#look`) is never saved. */
   let looking = false;
   let asked = 0; // the questions to the day maker: only the answer to the last one is taken
@@ -109,7 +109,7 @@ export function createGame({
   desk.building = createBuilding(desk);
   const dressing = createDressing(desk);
   const coach = createCoach(desk);
-  const help = createHelp(desk);
+  const help = createHelp(desk, () => balloons.shown);
   const evening = createEvening(desk, {
     dayDone: () => playTime.dayDone(), onLimit: () => onHome(),
     // When the day ends, who walks along lets go and what was chosen is let go: nothing may lie over the letters.
@@ -126,7 +126,8 @@ export function createGame({
   const noises = createNoises(desk);
   const air = createDayAir(desk);
   const balloons = createHanging(desk, {
-    quiet: () => evening.showing || Boolean(desk.building.chosen || dressing.chosen) || desk.sun.dragging,
+    quiet: () => evening.showing || Boolean(dressing.chosen) || desk.sun.dragging,
+    inHand: () => desk.building.chosen,
     pick: (list, hidden) => coach.balloons(list, hidden),
   });
 
@@ -167,8 +168,11 @@ export function createGame({
     onSun: (at, phase) => { desk.building.tidy(); desk.sun.drag(at, phase); },
     onRun: (on) => desk.sun.run(on),
     onBalloon: (balloon) => {
+      // Helped already: the sun goes on, and they come.
+      if (balloon.help) { desk.sun.run(true); return; }
       follow.follow(null);
       help.balloon(balloon);
+      balloons.ask(balloon);
       coach.tapped(balloon);
     },
     onTab: (tab) => {
@@ -236,23 +240,13 @@ export function createGame({
   }))), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
-  /** What hangs on the arc, made again only when another one has come. */
-  const onArc = { plan: /** @type {Desk['plan']|undefined} */ (undefined), seen: -1, list: /** @type {{ tick: number, need: string }[]} */ ([]) };
-
-  /** The arc with its marks, only when something on it changed. It is asked each frame, so nothing is made unless it did. */
+  /** The arc, only when something on it changed. It is asked each frame. */
   function drawSun() {
     const tick = clampTick(desk.t);
-    const troubles = desk.plan?.troubles ?? [];
-    // The troubles are in order of time, so those that have been are the first so many.
-    let seen = 0;
-    while (seen < troubles.length && troubles[seen].tick <= desk.seen) seen++;
     const words = t('play.sun');
-    if (tick === shownSun.tick && seen === shownSun.seen && words === shownSun.words && desk.plan === shownSun.plan) return;
-    Object.assign(shownSun, { tick, seen, words, plan: desk.plan });
-    if (onArc.plan !== desk.plan || onArc.seen !== seen) {
-      Object.assign(onArc, { plan: desk.plan, seen, list: troubles.slice(0, seen).map((trouble) => ({ tick: trouble.tick, need: trouble.need })) });
-    }
-    desk.ui.sun(tick, onArc.list, isEvening(tick), air.shower);
+    if (tick === shownSun.tick && words === shownSun.words && desk.plan === shownSun.plan) return;
+    Object.assign(shownSun, { tick, words, plan: desk.plan });
+    desk.ui.sun(tick, isEvening(tick), air.shower);
   }
 
   /** Counts the parks that were put up: one that was overtaken is dropped. */
@@ -372,7 +366,7 @@ export function createGame({
       noises.step();
       coach.step(dt);
       drawSun();
-      balloons.draw();
+      balloons.draw(dt);
       rideHere.draw();
       mark.step(evening.showing || Boolean(desk.building.chosen) || follow.who !== null);
       air.sound();

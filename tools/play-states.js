@@ -25,26 +25,23 @@ const stalls = (ready) => ['icecream', 'chips', 'drinks', 'toilet', 'bin', 'benc
   .map((kind) => item(kind, ['icecream', 'chips', 'drinks', 'toilet'].includes(kind) ? { ready } : {}));
 const green = () => ['tree', 'tree2', 'pink', 'bush', 'tulip', 'sun', 'shroom', 'rock', 'fence', 'flag', 'lamp'].map((kind) => item(kind));
 
-const balloon = (need, count, x, y, edge = false) => ({
-  balloon: { need, count, x: 0, y: 0, first: 0, lead: 0, visitors: [] }, at: [x, y], edge,
+const balloon = (need, x, y, edge = false, look = undefined) => ({
+  balloon: { need, count: 4, x: 0, y: 0, first: 0, lead: 0, visitors: [] }, at: [x, y], edge, look,
 });
-const marks = [
-  { tick: 90, need: 'hungry' }, { tick: 250, need: 'hungry' }, { tick: 255, need: 'toilet' }, { tick: 260, need: 'hungry' },
-  { tick: 470, need: 'thirsty' }, { tick: 700, need: 'paper' },
-];
 const wide = () => window.innerWidth;
 const tall = () => window.innerHeight;
 const ALL = ['help', 'photo', 'undo', 'album'];
 const TABS = ['tab-green', 'tab-path', 'tab-track'];
 const evening = (more) => ({
-  happy: 37, visitors: 52, hearts: 120, next: { area: 'garden', left: 63 }, opens: null, letters: ['plain'], ...more,
+  happy: 37, visitors: 52, hearts: 120, next: { area: 'garden', left: 63, from: 0.1, to: 0.7 }, opens: null, letters: ['plain'],
+  faces: ['rabbit', 'duck', 'mole', 'penguin'].map((animal, n) => ({ animal, look: n % 3, paint: n })), ...more,
 });
 
 /** name → what to show. Each begins from a park at ten in the morning with nothing open. */
 export const STATES = {
   start: (ui) => {
     ui.buttons(['help', 'photo']);
-    ui.sun(0, [], false);
+    ui.sun(0, false);
     ui.say({ key: 'play.say.welcome' }, { point: 'tab-rides' });
   },
   rides: (ui) => ui.strip('rides', rides(3), 'carousel'),
@@ -67,25 +64,29 @@ export const STATES = {
     ui.strip('green', green(), 'pink');
   },
   balloons: (ui) => ui.balloons([
-    balloon('hungry', 4, wide() * 0.34, tall() * 0.45), balloon('thirsty', 12, wide() * 0.7, tall() * 0.58),
-    balloon('toilet', 3, 48, 150, true),
+    balloon('hungry', wide() * 0.34, tall() * 0.45), balloon('thirsty', wide() * 0.7, tall() * 0.58),
+    balloon('toilet', 48, 150, true),
   ]),
+  helped: (ui) => {
+    ui.balloons([balloon('hungry', wide() * 0.34, tall() * 0.45, false, 'glad'), balloon('thirsty', wide() * 0.7, tall() * 0.58, false, 'here')]);
+    ui.hearts([0, 1, 2, 3].map((n) => ({ x: wide() * (0.3 + n * 0.1), y: tall() * 0.3, size: 1, seen: 1 })));
+  },
   'balloons-edge': (ui) => ui.balloons([
-    balloon('paper', 2, wide() - 48, tall() * 0.45, true), balloon('wet', 7, wide() * 0.5, tall() - 190, true),
-    balloon('hot', 5, 48, tall() * 0.6, true),
+    balloon('paper', wide() - 48, tall() * 0.45, true), balloon('wet', wide() * 0.5, tall() - 190, true),
+    balloon('hot', 48, tall() * 0.6, true),
   ]),
   running: (ui) => {
     ui.running(true);
-    ui.sun(640, marks, false);
+    ui.sun(640, false);
   },
   refused: (ui) => ui.say({ key: 'play.refuse.clouds' }),
   evening: (ui) => {
-    ui.sun(1200, marks, true);
+    ui.sun(1200, true);
     ui.evening(evening({}));
   },
   'evening-letters': (ui) => {
-    ui.sun(1200, marks, true);
-    ui.evening(evening({ letters: ['plain', 'warm', 'rain'], opens: 'garden' }));
+    ui.sun(1200, true);
+    ui.evening(evening({ letters: ['plain', 'warm', 'rain'], opens: 'garden', next: { area: 'garden', left: 0, from: 0.4, to: 1 } }));
   },
   guest: (ui) => {
     ui.buttons([...ALL, 'along', 'follow']);
@@ -140,7 +141,7 @@ async function show() {
   if (!STATES[name]) return menu();
   let tab = null;
   const ui = createPlayUi(document.getElementById('ui-root'), {
-    onSun: (at) => ui.sun(at, marks, at >= 1140),
+    onSun: (at) => ui.sun(at, at >= 1140),
     onRun: (on) => ui.running(on),
     onTab: (next) => {
       tab = next;
@@ -151,7 +152,7 @@ async function show() {
     onAlbum() {}, onHome() {}, onSettings() {}, onRead() {},
   });
   ui.buttons(ALL);
-  ui.sun(230, marks, false);
+  ui.sun(230, false);
   STATES[name](ui);
   document.body.dataset.ready = name;
   return null;

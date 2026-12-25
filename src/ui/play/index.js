@@ -19,6 +19,7 @@ import { icon } from '../base/icons.js';
 import '../names/index.js';
 import { createArc } from './arc.js';
 import { createBalloons } from './balloons.js';
+import { createHearts } from './hearts.js';
 import { createDock } from './dock.js';
 import { createEveningCard } from './evening.js';
 import { freeOf } from './free.js';
@@ -69,6 +70,7 @@ export function createPlayUi(parent, callbacks) {
   const free = freeOf(root);
   const stepBack = createStepBack(root);
   const balloons = createBalloons(callbacks, () => free);
+  const hearts = createHearts();
   /** Whether the screen was measured once, on the page. */
   let settled = false;
   const dock = createDock(callbacks, () => settle());
@@ -76,8 +78,9 @@ export function createPlayUi(parent, callbacks) {
   const evening = createEveningCard(callbacks);
   const guest = createGuestCard(callbacks);
 
+  // The hearts first: every button lies over them.
   root.append(
-    home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo, redo,
+    hearts.node, home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo, redo,
   );
   parent.append(root);
 
@@ -158,15 +161,24 @@ export function createPlayUi(parent, callbacks) {
     side(view, quarters) {
       pack.turned(view, quarters);
     },
-    sun(tick, marks, night, shower) {
+    sun(tick, night, shower) {
       // The screen may only now be on the page, with sizes to measure.
       // Once it is set, the page is not asked for its size again: that would make it lay itself out in every frame.
       if (!settled && root.clientWidth) settle();
       root.classList.toggle('play--night', night);
-      arc.update(tick, marks, night, shower);
+      arc.update(tick, night, shower);
     },
     balloons(list) {
       balloons.show(list);
+    },
+    hearts(list) {
+      hearts.show(list);
+    },
+    nudge() {
+      run.classList.remove('play-run--nudge');
+      // Asked for its width, the page begins the hop again.
+      run.getBoundingClientRect();
+      run.classList.add('play-run--nudge');
     },
     strip(tab, items, chosen, folded) {
       dock.strip(tab, items, chosen, folded);

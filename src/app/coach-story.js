@@ -230,7 +230,11 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       // Seen in an earlier visit: what the day itself holds, one at most.
       if (learnt('balloon') && !first.shown) return list.slice(0, 1);
       const one = quiet || fed || !first.shown ? null : first.balloon();
-      return one ? [one] : [];
+      if (!one) return [];
+      // It stays with its animal, pink from when the stall stands that it gets its ice cream from.
+      const stall = foodStands(desk) && desk.park.state.things.find((thing) => thing.until === undefined && THINGS[thing.kind]?.serves === 'hungry');
+      const leg = stall && first.served(stall.opens);
+      return [leg ? { ...one, help: { thing: stall.id, x: one.x, y: one.y, from: stall.opens, until: leg.to, who: one.visitors } } : one];
     },
     /**
      * Pip is tapped while the balloon hangs: one step for each tap, and the third puts the stall down.

@@ -26,8 +26,8 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 
 1. The child puts rides, stalls and paths on the island. Everything works at once. The way to it grows by itself.
 2. Animals come to visit. Each has a small book of what it wants that day.
-3. When a few of them miss something, a balloon hangs there with a picture: an ice cream, a drop, a bin.
-4. A tap on the balloon turns the sun back to just before that moment. The child puts something down, and the rest of the day runs another way at once.
+3. When a few of them miss something, a balloon hangs there with a picture: an ice cream, a drop, a bin. Put down what helps, and the balloon flies to it, turns pink and bursts into hearts.
+4. A tap on a balloon turns the sun back to just before that moment, so that those who missed it before get something too. The rest of the day runs another way at once.
 5. In the evening the lamps go on. Visitors leave hearts, which blow away the clouds over a new part of the island, where a giant animal lies asleep.
 
 ## 3. A day, and the sun
@@ -96,7 +96,7 @@ An animal chooses what to do next by a few plain rules, in a fixed order, and th
 
 Later: families who stay together, an ice cream before the coaster (a green face, a moment on a bench, and it is over), a lost cuddly toy that the sun finds back, a quiet corner.
 
-**At most three balloons at once,** two on a phone, the largest group first, and one for a place. They do not blink and do not run out.
+**At most three balloons at once,** two on a phone, the largest group first, and one for a place. They do not blink and do not run out. From 19:00 on none asks for anything: a stall hardly serves anybody then. Who turns the sun back sees them again. **A balloon answers what is put down:** when the worked-out day has somebody from it at the new thing within a minute, it flies there within a second and turns pink, also while the sun stands still; when the first has it, it bursts into hearts. One that nothing helped stays, and hops once in its place when the thing was too far. After a burst a group that misses the same again gets a new balloon, at the earliest a minute after the thing was put down. Who got something has a heart over the head for a moment ([research/happy.md](research/happy.md)).
 
 ## 6. Areas, rides and giants
 

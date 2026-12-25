@@ -1,5 +1,6 @@
 /** @file The calls of a `DayPlan` on the packed day, the same in the worker and on the page. */
 import { ANIMALS } from '../../shared/animals.js';
+import { createAnswers } from './answer.js';
 import { balloonsOf } from './balloons.js';
 import { firstDay } from './needs.js';
 import { T } from './constants.js';
@@ -42,7 +43,8 @@ export function readPlan(data) {
   const trains = new Map(data.trains);
   const whole = /** @type {[number, number]} */ ([0, T]);
   const guests = new Map(data.guests);
-  return {
+  /** @type {import('../../contracts.js').DayPlan & { packed: any }} */
+  const plan = {
     packed: data,
     stands: (id) => stands.get(id) ?? whole,
     lies: (tile) => [late.get(tile) ?? input.paths.find(([at]) => at === tile)?.[1] ?? 0, lies.get(tile) ?? T],
@@ -64,7 +66,8 @@ export function readPlan(data) {
     train: (id) => trains.get(id) ?? null,
     rounds: (ride) => data.rounds.filter((round) => round.ride === ride).sort((a, b) => a.from - b.from),
     troubles,
-    balloons: (most) => balloonsOf(troubles, data.visitors, most, firstDay(input)),
+    balloons: (most) => balloonsOf(plan, data.visitors, most, firstDay(input)),
+    answer: (balloon, since) => createAnswers(plan)(balloon, since),
     litter: data.litter,
     score() {
       const sad = new Set(troubles.map((trouble) => trouble.visitor));
@@ -72,4 +75,5 @@ export function readPlan(data) {
       return { visitors: data.visitors, rode: data.rode.length, happy, hearts: data.rode.length + 2 * happy, wishes: [] };
     },
   };
+  return plan;
 }

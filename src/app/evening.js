@@ -8,6 +8,7 @@ import { GIANTS } from '../shared/catalog/land.js';
 import { clampTick } from '../shared/clock.js';
 import { LETTERS_FROM } from '../shared/first-days.js';
 import { HEIGHT_PX, fromPixel, toPixel } from '../shared/iso.js';
+import { paintOf } from '../render/crowd/looks.js';
 import { framed, openLand } from './framing.js';
 import { isCalm } from '../ui/base/calm.js';
 
@@ -21,7 +22,25 @@ const LIFT = 0.09;
 const FARTHEST = 0.4;
 const CLOSEST = () => (window.innerWidth < 700 ? 0.85 : 1.3);
 
+/** So many faces of who had a good day are on the card, at most: more when more of them had. */
+const FACES = 5;
+
 /** @typedef {import('./game.js').Desk} Desk */
+
+/**
+ * Some of those who rode and missed nothing, of as many kinds as there are.
+ * @param {import('../contracts.js').DayPlan} plan @param {{ happy: number, visitors: number }} score
+ */
+export function facesOf(plan, { happy, visitors }) {
+  const many = happy ? Math.max(1, Math.round((FACES * happy) / Math.max(1, visitors))) : 0;
+  const kinds = new Map();
+  for (let n = 0; n < plan.count && kinds.size < many; n++) {
+    const { animal, look, missed, legs } = plan.visitor(n);
+    if (kinds.has(animal) || missed.length || !legs.some((leg) => leg.kind === 'ride')) continue;
+    kinds.set(animal, { animal, look: look % 3, paint: paintOf(animal, look % 3, n) });
+  }
+  return [...kinds.values()];
+}
 
 /**
  * @param {Desk} desk
@@ -31,6 +50,8 @@ const CLOSEST = () => (window.innerWidth < 700 ? 0.85 : 1.3);
 export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
   /** @type {import('../contracts.js').EveningCard|null} */
   let card = null;
+  /** The hearts that this evening brought and that were not heard yet. */
+  let added = 0;
 
   /** Seconds until the card comes; none while it is there, or no evening. */
   let wait = 0;
@@ -82,7 +103,8 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
     desk.ui.evening(card);
     desk.say(card.letters.length > 1 ? 'letters' : 'evening');
     desk.audio.sfx('evening');
-    if (card.hearts) desk.audio.sfx('heart', { count: card.hearts });
+    if (added) desk.audio.sfx('heart', { count: added });
+    added = 0;
   }
 
   return {
@@ -103,17 +125,26 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       }
       const score = desk.plan.score();
       const result = desk.park.evening(score);
+      added = result.hearts;
       desk.keep();
       const there = Boolean(card) && wait <= 0;
       const { state, world } = desk.park;
       // Only an area that this version opens is named (the later ones stay under their clouds).
-      const next = world.areas.find((area) => VERSION_AREAS.includes(area.name) && !state.open.includes(area.name) && area.hearts > state.hearts);
+      const next = world.areas.find((area) => area.name === result.opens)
+        ?? world.areas.find((area) => VERSION_AREAS.includes(area.name) && !state.open.includes(area.name) && area.hearts > state.hearts);
+      // The way to it begins where the last cloud went.
+      const start = Math.max(0, ...world.areas.filter((area) => next && area.hearts < next.hearts).map((area) => area.hearts));
+      const part = (hearts) => Math.max(0, Math.min(1, (hearts - start) / (next.hearts - start)));
       card = {
         happy: score.happy,
         visitors: score.visitors,
-        hearts: result.hearts,
+        faces: facesOf(desk.plan, score),
+        hearts: state.counted,
         // On the free island nothing has to be earned, and the clouds over later areas stay.
-        next: next && !desk.island.free ? { area: next.name, left: next.hearts - state.hearts } : null,
+        next: next && !desk.island.free ? {
+          area: next.name, left: Math.max(0, next.hearts - state.hearts), from: part(state.hearts - state.counted),
+          to: result.opens ? 1 : part(state.hearts),
+        } : null,
         opens: result.opens,
         letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
       };

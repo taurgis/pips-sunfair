@@ -11,7 +11,7 @@ import { WALK } from './looks.js';
 
 /** A day, and the ticks at the end of a stall's leg in which somebody is served (core/day/constants.js). */
 const T = 1200;
-const SERVE = 14;
+const SERVE = 10;
 /** What a friend hands over, by the kind of stall: a frame of `carried`. */
 export const HANDED = Object.freeze({ icecream: 'cone', chips: 'chips', drinks: 'cup' });
 /** The places at a counter in the order of `Leg.place` (core/day/stalls.js): which side, and where from the middle. */

@@ -1,0 +1,26 @@
+/* The hearts over the park (hearts.js), and a balloon that is helped, that shows where it is, or whose stall is in the hand (balloons.js). */
+.play-hearts { position: absolute; top: 0; left: 0; pointer-events: none; }
+/* Over a place in the park: the point is its lowest corner. */
+.play-heart { position: absolute; top: -26px; left: -14px; width: 28px; height: 28px; transform-origin: 50% 90%; will-change: transform; }
+.play-heart[hidden] { display: none; }
+.play-heart .play-picture { width: 28px; height: 28px; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+
+/* Helped: pink, with a heart on it, so that it is seen without colour too. */
+.play-balloon--glad .play-balloon-shape { background: #ffc2cd; }
+.play .play-balloon--glad .play-balloon-shape { border-style: solid; }
+/* What helps it is out of view: there is nothing to do there, so no hand asks to go and look. */
+.play .play-balloon--glad .play-balloon-hand { display: none; }
+.play-balloon-heart { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; display: none; z-index: 1; }
+.play-balloon-heart .play-picture { width: 26px; height: 26px; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.play-balloon--glad .play-balloon-heart { display: block; }
+/* Nothing of what was put down reaches it: it hops where it hangs. */
+.play-balloon--here .play-balloon-shape { animation: play-hop 0.5s ease-out; }
+/* What helps against it is in the hand: it sways, and lets the finger through. */
+.play .play-balloon--wanted { pointer-events: none; }
+.play-balloon--wanted .play-balloon-shape { animation: play-sway 1.6s ease-in-out infinite; }
+@keyframes play-sway {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+/* The sun stands still and there is somebody to see on their way: the button that lets it go hops once. */
+.play .play-run--nudge { animation: play-hop 0.5s ease-out; }

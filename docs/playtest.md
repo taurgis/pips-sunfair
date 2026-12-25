@@ -11,6 +11,7 @@ One grown-up, one child of about 7, one day in the park (ten to twenty minutes),
 | The start | A first ride stands within a minute | Looks, taps around, waits for you |
 | The first balloon | Taps it by itself | Does not see it, or waits for it to go |
 | The sun goes back | Notices that it is the same rabbit, and that it now gets an ice cream | Does not connect the two |
+| The balloon that turns pink | Sees that the stall helped, and who got something | Asks why it is pink, or puts down another one at once |
 | The sun by hand | Drags it, to see something again | Never touches it, or only by accident |
 | What it put down later | Expects it to be there from that moment on | Is surprised or cross |
 | Animals | Follows one, takes a photo, goes back to it | Never taps an animal |
@@ -20,6 +21,7 @@ One grown-up, one child of about 7, one day in the park (ten to twenty minutes),
 | Ask afterwards | What to listen for |
 | --- | --- |
 | What happened when you tapped the balloon? | The day went back |
+| You put this stall down. Did it help? How can you see that? | The hearts, the pink balloon, the animal with the ice cream |
 | What is different now? | The rabbit has an ice cream |
 | What do you want to do next time? | Anything: write it down as said |
 
@@ -42,6 +44,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, één dag in het park (tien tot
 | Het begin | Binnen een minuut staat er een eerste attractie | Kijkt, tikt wat rond, wacht op jou |
 | De eerste ballon | Tikt er zelf op | Ziet hem niet, of wacht tot hij weggaat |
 | De zon gaat terug | Merkt dat het hetzelfde konijn is, en dat het nu een ijsje krijgt | Legt het verband niet |
+| De ballon die roze wordt | Ziet dat de kraam hielp, en wie er iets kreeg | Vraagt waarom hij roze is, of zet er meteen nog een neer |
 | De zon met de hand | Sleept eraan om iets opnieuw te zien | Raakt ze niet aan, of alleen per ongeluk |
 | Wat het later neerzette | Verwacht dat het er vanaf dat moment staat | Is verrast of boos |
 | De dieren | Volgt er een, maakt een foto, gaat ernaar terug | Tikt nooit op een dier |
@@ -51,6 +54,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, één dag in het park (tien tot
 | Vraag achteraf | Waar je op let |
 | --- | --- |
 | Wat gebeurde er toen je op de ballon tikte? | De dag ging terug |
+| Je zette deze kraam neer. Heeft dat geholpen? Hoe zie je dat? | De hartjes, de roze ballon, het dier met het ijsje |
 | Wat is er nu anders? | Het konijn heeft een ijsje |
 | Wat wil je de volgende keer doen? | Alles telt: schrijf het op zoals gezegd |
 

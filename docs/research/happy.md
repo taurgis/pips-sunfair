@@ -2,7 +2,7 @@
 
 The question of the owner, 25 December 2026: an ice cream appears on the bar with the sun, you put down another ice cream stall, and it stays. That is unclear, for children above all. What does the game show, and what would a child of 7 understand?
 
-Status: research and a proposal. **Nothing in the game has changed yet;** the owner chooses first.
+Status: the owner chose section 4, "the happy balloon", on 25 December 2026. **It is built** (package HB, [plan.md](../plan.md)). Sections 1 to 6 are what was found before that; section 7 says what the building added and where it differs.
 
 ## 1. What the ice cream on the bar means now
 
@@ -100,5 +100,31 @@ The same first two seconds: the balloon flies, turns pink, and those who will co
 - That the friend who comes up behind the counter looks like an animal that gets up, and leaves as he does now.
 - The first day has its own story and its own balloon; it must stay as it is.
 - In calm motion the balloon is there without flying, and hearts fade.
+
+## 7. As built
+
+**First, how many a stall can serve.** Two things held it back: only one body at a time could move in front of the counter, and a turn took 14 ticks. Now two may walk there at once when they stay clear of each other all the way, and a turn takes 10. With the friend behind the counter and the call, in 24 tries in small parks and 24 in large ones without other stalls (three quarters of the tries are faster than the last number):
+
+| | Small, before | Small, now | Large, before | Large, now |
+| --- | --- | --- | --- | --- |
+| The first leaves with an ice cream, seconds | 49, 58, 88 | 15, 19, 24 | 44, 57, 61 | 15, 21, 26 |
+| Served in the first minute, and in the second | 1 and 4 | 4 and 4 | 1 and 6 | 6 and 6 |
+| Ticks at the stall, with walking in and out | 25 | 17 | 27 | 19 |
+| Things missed after the stall came, of those without it | 657 of 809 | 578 of 734 | 3572 of 3667 | 3609 of 3667 |
+| Four or more miss the same there later | 6 of 24 | 4 of 24 | 23 of 24 | 20 of 24 |
+
+- In a small park one stall is nearly always enough. **In a large park without any other stall it is not,** and no stall could be: everybody there wants the same. A new balloon comes back after about a minute and a half, and the film shows it with a second stall.
+- The balloon finds somebody to help within a minute in 23 of 24 small parks and 30 of 32 large ones.
+- **Nobody walks through anybody:** `npm run clip` with all of this, 995 days and 174,027 visitors, found nothing on any line.
+
+**What differs from section 4 and 5**
+- A new balloon comes up when a whole group has missed the same from a minute after the stall on, so at its fourth visitor and not at its first.
+- The hearts of the first seconds are for the first three who will be served, not for all: eight hearts at once hid the visitors.
+- Two balloons that go to the same stall become one, and it bursts once.
+- A tap on a pink balloon lets the sun go on.
+- From 19:00 no white balloon hangs. A stall put down beside one helped in 17 of 17 tries at 16:00, 11 at 18:00, 3 at 19:00 and none at 19:30.
+- Hearts are also for who had a ride they were glad of, at most four of the eight.
+- On the evening card the bar of hearts starts where it stood this morning and fills up to now.
+- The trial said that nobody was anywhere else up to the moment of building. That holds: the friend and the call are there from the tick after it, and the tests of rule 6 are unchanged.
 
 **Not known:** no child has seen the old or the new way. For the child test: "You put this stall down. Did it help? How can you see that?"

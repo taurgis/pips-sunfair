@@ -38,7 +38,7 @@ All in `rules.js`. 100 ticks is an hour in the park, 1.7 ticks a second on the s
 
 | Name | Value | | Name | Value |
 | --- | --- | --- | --- | --- |
-| Pages in a book | 5 | | At a stall | 14 ticks |
+| Pages in a book | 5 | | At a stall | 10 ticks |
 | Dares above its own nerve | 0.9 | | On a bench | 30 ticks |
 | Short, too long | 65, 110 ticks | | Waiting becomes `waiting` | 130 ticks |
 | Sees something new | 60 steps | | Decides before the end of a stroll | 12 ticks |
@@ -65,7 +65,9 @@ Why 100 and 80: with 40 and 40 a park that a child had solved was still happy in
 | Wet | In a line when the rain comes, no umbrella. Ducks and penguins like it | A roof |
 | Waiting | 130 ticks in one line, or twice nothing to choose | Another ride. A bench helps with nothing to choose |
 
-**Balloons:** a group counts from 4 visitors, or from one in 60 of all visitors in a park of more than 240. In a park of up to 40 visitors one is enough, and on the first day three. Below that, small shifts after a move make balloons elsewhere that nobody understands (section 8).
+**Balloons** (`balloons.js`, `answer.js`): a group counts from 4 visitors, or from one in 60 of all visitors in a park of more than 240. In a park of up to 40 visitors one is enough, and on the first day three. Below that, small shifts after a move make balloons elsewhere that nobody understands (section 8).
+
+**A balloon that was helped.** The finished day is asked who of this group has something at a thing put down since, within 100 ticks. Is there somebody, then the balloon belongs to that thing until the first has it. Shade, a roof, a bin or a bench help who is within reach, after 5 ticks. Who misses the same more than 100 ticks after the thing was put down makes a new group, and its balloon comes up when there are enough of them.
 
 ## 4. Characters
 | Animal | Nerve, 0 to 2.4 | What a child notices |
@@ -96,7 +98,7 @@ Each visitor lies at most 0.45 from the middle of its kind. So a park of only ca
 - **The line moves up like a real one:** the front one starts, the next follows a quarter tick later, at half walking pace, along the line. Who comes while it moves stands behind the last one, then follows. Those who board still count as places until the line has moved.
 - Places are 0.39 apart, in a row and from row to row: a standing animal is up to 0.38 deep. A body on the way is 0.30.
 - Out by the other door, one a tick. Who cannot get onto the path yet stays inside a little longer.
-- **A stall** has four places in front of it, the back two 0.39 behind the front two. One party at a time comes or goes, up the middle. A place stays taken until its visitor has a way on; it chooses that while eating.
+- **A stall** has four places in front of it, the back two 0.39 behind the front two. They come and go up the middle, two at once when they stay clear of each other all the way, looked at four times a tick. A place stays taken until its visitor has a way on; it chooses that while eating.
 
 ## 6. Walking: the one rule that keeps it moving
 **Nobody ever holds a way that ends on a path.** It ends in a yard, at a stall, on a bench or at the gate.
@@ -109,6 +111,7 @@ Before this rule, 0 to 34 visitors in six parks had to stand where somebody else
 **Changes during the day**
 - **Put down at u:** it exists for decisions from u on. A new ride brings 17 visitors of its own, 8 ticks apart, from u + 10. They must not change the numbers or the times of those who were there.
 - **A new ride is answered at once.** The nearest ones who walk to another ride in sight of it, and would like it, turn round at u: at most one round of them. Without this the first one came after 26 ticks, 15 seconds. With it, up to 8 at once.
+- **A new stall is answered at once too.** The friend comes up from behind the counter in the first tick after u. Who walks within 80 steps of it, wants just that by now and is not on the way to another stall turns round, the nearest first, up to the places at the counter. Nobody leaves a line for it. In 24 small parks the first has it after 19 seconds in the middle, where it was 58, and four are served in the first minute instead of one ([research/happy.md](research/happy.md), section 7).
 - **A ride goes at u.** Who is on the way chooses again from where it is. A round that runs ends. Who stands in the line walks out by the other door. The yard was empty after 10 to 60 ticks, most often 40. The picture takes the ride away then, not before, and nothing new opens on that spot until then.
 - **A path goes at u.** Who still had to cross it chooses again. The tile was empty at the latest 4 ticks after u. Again: only then something new may open on it.
 - A stall or bench that goes works like a ride.

@@ -10,8 +10,8 @@
 }
 
 /* The fireworks (app/day-air.js): the balloons over the park fade out, and the building buttons step back but still take a finger. */
-.play-balloons, .play .play-build, .play .play-undo, .play .play-redo { transition: opacity 0.3s; }
-.play.play--fireworks .play-balloons { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
+.play-balloons, .play-hearts, .play .play-build, .play .play-undo, .play .play-redo { transition: opacity 0.3s; }
+.play.play--fireworks :is(.play-balloons, .play-hearts) { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
 .play.play--fireworks .play-build, .play.play--fireworks .play-undo:not(.play-undo--rest), .play.play--fireworks .play-redo {
   opacity: 0.25; transition: opacity 1.5s;
 }

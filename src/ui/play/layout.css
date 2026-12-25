@@ -14,8 +14,6 @@
   .play-icon { width: 36px; height: 36px; }
   .play-balloon-hand .play-icon { width: 30px; height: 38px; left: -11px; top: -58px; }
   .play-sun-hour { font-size: 20px; }
-  .play-mark { width: 26px; height: 26px; top: -13px; left: -13px; }
-  .play-mark .play-picture { width: 20px; height: 20px; }
 }
 
 /* A narrow phone: less room between the buttons. */
