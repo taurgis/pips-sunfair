@@ -8,6 +8,9 @@ import { SPINE } from './rules.js';
 
 const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
 const WIDE = [1.15, 1.45, 1.8, 2.2, 2.6]; // tiles from the middle of a gate to its posts
+/** An arm comes to the spine so far from the side, and a mast's so far from below: a train is narrower and higher. */
+const BESIDE = 0.65;
+const BELOW = 3.5; // times the way from the rails to the spine
 
 /** The stretches of a track, as sample numbers [from, to], that have posts of their own. */
 export const hungOn = (track) => (track.pieces ?? []).filter((one) => HUNG.has(one.kind)).map((one) => {
@@ -46,7 +49,11 @@ function gate(track, i, one, stands) {
         let k = i;
         while (k > one.from && k < one.to && Math.abs(sin(frames.pitch[k])) < 0.97) k += way;
         const foot = length(feet[0][0] - x[k], feet[0][1] - y[k]) < length(feet[1][0] - x[k], feet[1][1] - y[k]) ? feet[0] : feet[1];
-        arms.push({ from: [...foot, h[k] + 0.2], to: outside(track, k) });
+        // from the side, straight to the spine: a slanting arm would cross the train inside the looping
+        const spine = outside(track, k);
+        const aside = (foot[0] - spine[0]) * across[0] + (foot[1] - spine[1]) * across[1] < 0 ? -BESIDE : BESIDE;
+        const elbow = [spine[0] + across[0] * aside, spine[1] + across[1] * aside, spine[2]];
+        arms.push({ from: [...foot, h[k] + 0.2], to: elbow }, { from: elbow, to: spine });
       }
     }
     return { s: i * step, x: x[i], y: y[i], top, kind: 'gate', feet, arms };
@@ -54,8 +61,8 @@ function gate(track, i, one, stands) {
   return null;
 }
 
-/** The spine at sample `i`, which lies under the rails, wherever that is. */
-function outside(track, i) {
+/** The spine at sample `i`, which lies under the rails, wherever that is: [x, y, height]. */
+export function outside(track, i) {
   const { turn, pitch, roll } = track.frames;
   const [st, ct, sp, cp, c, k] = [sin(turn[i]), cos(turn[i]), sin(pitch[i]), cos(pitch[i]), cos(roll[i]), sin(roll[i])];
   return [track.x[i] - SPINE * (-st * sp * c - ct * k), track.y[i] - SPINE * (-ct * sp * c + st * k), track.h[i] - SPINE * cp * c];
@@ -75,7 +82,14 @@ function mast(track, one, stands) {
   if (!stands(middle, [cx, cy, 0], [cx, cy, top])) return null;
   const arms = [];
   const every = Math.max(4, Math.floor(3.6 / step));
-  for (let i = from + 3; i <= to; i += every) if (h[i] > 1) arms.push({ from: [cx, cy, h[i] - SPINE - 0.35], to: outside(track, i) });
+  for (let i = from + 3; i <= to; i += every) {
+    if (h[i] <= 1) continue;
+    // to the spine from under the rails, however they lean
+    const spine = outside(track, i);
+    const rail = [x[i], y[i], h[i]];
+    const elbow = spine.map((value, a) => rail[a] + (value - rail[a]) * BELOW);
+    arms.push({ from: [cx, cy, elbow[2] - 0.2], to: elbow }, { from: elbow, to: spine });
+  }
   return { s: middle * step, x: x[middle], y: y[middle], top, kind: 'mast', feet: [[cx, cy]], arms };
 }
 
