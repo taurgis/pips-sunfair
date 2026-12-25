@@ -6,12 +6,18 @@
 import { cos, length, PI, sin } from './maths.js';
 import { SPINE } from './rules.js';
 
-const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
+const HUNG = new Set(['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix']);
 const WIDE = [1.15, 1.45, 1.8, 2.2, 2.6]; // tiles from the middle of a gate to its posts
 const SCREW = [0.7, 1, 1.3, 1.7]; // and for a corkscrew, from where its rails come furthest aside
+const LEANING = [2.2, 2.7, 3.2]; // and for a leaning looping, whose top lies over to one side of its legs
+/** A leaning looping's gate need not be the same on both sides of its top: the narrowest two widths first. */
+const UNEVEN = [1.5, ...LEANING, 3.8].flatMap((a) => [1.5, ...LEANING, 3.8].map((b) => [a, b])).sort((p, q) => p[0] + p[1] - q[0] - q[1]);
 
 /** Tiles from the middle of the way to the posts of a gate, from the narrowest. @param {{ kind: string, size: number }} one */
-export const gatesOf = (one) => (one.kind === 'corkscrew' ? SCREW.map((more) => one.size / 2 + more) : WIDE);
+export const gatesOf = (one) => {
+  if (one.kind === 'corkscrew') return SCREW.map((more) => one.size / 2 + more);
+  return one.kind === 'lean' ? LEANING : WIDE;
+};
 /** An arm comes to the spine so far from the side, and a mast's so far from below: a train is narrower and higher. */
 const BESIDE = 0.65;
 const BELOW = 3.5; // times the way from the rails to the spine
@@ -28,7 +34,7 @@ export const hungOn = (track) => (track.pieces ?? []).filter((one) => HUNG.has(o
 /** The samples where a piece is at its highest, one for each time that it turns over. */
 function topsOf(track, one) {
   const roll = one.kind === 'curls' ? track.frames.pitch : track.frames.roll; // a looping turns over by its slope
-  if (one.kind === 'loop') return [one.peak];
+  if (one.kind === 'loop' || one.kind === 'lean') return [one.peak];
   const out = [];
   for (let i = one.from + 1; i <= one.to; i++) {
     const turns = Math.abs(roll[i]) / PI;
@@ -59,8 +65,8 @@ function gate(track, i, one, stands) {
   const across = screw ? acrossAxis(track, i, one) : [cos(frames.turn[i]), -sin(frames.turn[i])];
   const top = h[i] + SPINE + 0.06;
   // the posts of a corkscrew stand outside the whole round of its rails
-  for (const wide of gatesOf(one)) {
-    const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
+  for (const [left, right] of one.kind === 'lean' ? UNEVEN : gatesOf(one).map((wide) => [wide, wide])) {
+    const feet = [left, -right].map((far) => [x[i] + across[0] * far, y[i] + across[1] * far]);
     if (!feet.every((foot) => stands(i, [...foot, 0], [...foot, top]))) continue;
     const arms = [];
     if (one.kind === 'loop' || one.kind === 'curls') {

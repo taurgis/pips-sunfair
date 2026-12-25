@@ -13,6 +13,7 @@ import { woven } from './weave.js';
 
 const LEAST_OVER = 1.3; // tiles a second: slower than this a train does not go over the top of a looping
 const HANDLE_OVER = 1.9; // how far over the rails the handle of a tunnel is
+const SHARP = 0.955; // the cosine of 0.3 radians: a sharper bend from one sample to the next shows as a corner
 
 /**
  * @param {import('../../contracts.js').Track} base the plain track
@@ -64,8 +65,18 @@ export function pieced(base, pieces) {
 
 /** Whether a piece has not all the gates that it hangs in, or a stretch beside it has too few posts. */
 const unheld = (track, posts, field) => longSpans(track, posts, field).length > 0
-  || track.pieces.some((one) => ['loop', 'curls', 'corkscrew', 'roll', 'helix'].includes(one.kind)
+  || track.pieces.some((one) => ['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix'].includes(one.kind)
     && !posts.some((post) => (post.kind === 'gate' || post.kind === 'mast') && post.s >= one.from * track.step && post.s <= one.to * track.step));
+
+/** Whether the rails of a piece bend from one sample to the next so much that a corner shows. */
+function sharp({ x, y, h }, { from, to }) {
+  for (let i = from + 1; i < to; i++) {
+    const [ax, ay, ah] = [x[i] - x[i - 1], y[i] - y[i - 1], h[i] - h[i - 1]];
+    const [bx, by, bh] = [x[i + 1] - x[i], y[i + 1] - y[i], h[i + 1] - h[i]];
+    if (ax * bx + ay * by + ah * bh < SHARP * Math.sqrt((ax * ax + ay * ay + ah * ah) * (bx * bx + by * by + bh * bh))) return true;
+  }
+  return false;
+}
 
 /**
  * What is wrong with the pieces of a track whose plain way is right: the first that is found.
@@ -93,6 +104,8 @@ export function* pieceFaults(track, field) {
   if (!hillsFree(track, field)) faults.add('piece-room');
   if (track.stalls) faults.add('piece-stalls');
   for (const one of pieces) if (PIECES[one.kind].over && speed[one.peak] < LEAST_OVER) faults.add('piece-slow');
+  // laid on a bend of the way, a looping that leans out sideways can come to a corner: then it leans the other way
+  if (pieces.some((one) => one.kind === 'lean' && sharp(track, one))) faults.add('piece-sharp');
   if (!faults.size && unheld(track, supportsOf(track, field), field)) faults.add('piece-supports');
   return [...faults];
 }

@@ -6,10 +6,11 @@
  * Nothing here knows of a park. Where a piece comes is in marks.js, how it gets into a track in weave.js.
  */
 import { atan, clamp, cos, radians, sin, TAU } from './maths.js';
-import { corkscrew, RISE } from './twists.js';
+import { corkscrew, leaned, RISE } from './twists.js';
 
 const DS = 0.05; // tiles between two places of a curve
 const APART = 0.98; // the two legs of a looping, from middle to middle
+const LEAN = radians(35); // a leaning looping
 const BETWEEN = 0.3; // tiles of level way from one curl to the next
 const HEART = 0.3; // the middle of who rides, over the rail: a roll goes round it
 const TURN_DOWN = 1.55; // tiles that a helix goes down in a round, so that heads stay clear of the rails above
@@ -21,6 +22,7 @@ export const HELIX = 2.35; // its radius
  */
 export const PIECES = Object.freeze({
   loop: { least: 2.5, usual: 3.2, most: 4.4, counts: [1, 1], give: 1, over: true },
+  lean: { least: 2.5, usual: 3.2, most: 4.4, counts: [1, 1], give: 1, over: true },
   curls: { least: 2.3, usual: 2.6, most: 3.2, counts: [1, 3], give: 1.2, over: true },
   corkscrew: { least: 1.8, usual: 2.2, most: 2.6, counts: [1, 3], give: 1.2, over: true },
   roll: { least: 1.4, usual: 1.9, most: 2.6, counts: [1, 1], give: 1, over: true },
@@ -189,6 +191,7 @@ export function curveOf(kind, size, count, side) {
   let curve = known.get(key);
   if (curve) return curve;
   if (kind === 'loop') curve = loops(size, 1, 2.4);
+  else if (kind === 'lean') curve = leaned(loops(size, 1, 2.4), LEAN, 2.4);
   else if (kind === 'curls') curve = loops(size, count, 2, 0.42);
   else if (kind === 'corkscrew') curve = corkscrew(size, count);
   else if (kind === 'roll') curve = roll(size);

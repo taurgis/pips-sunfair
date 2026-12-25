@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { readTrack } from '../../../src/core/coaster/index.js';
 import { hillTiles, hillsFree } from '../../../src/core/coaster/hill.js';
 import { makeField } from '../../../src/core/coaster/field.js';
+import { refitSteps } from '../../../src/core/coaster/refit.js';
 import { pieceFaults } from '../../../src/core/coaster/pieced.js';
-import { packPiece, readPiece } from '../../../src/core/coaster/pieces.js';
+import { fitting, packPiece, readPiece } from '../../../src/core/coaster/pieces.js';
 import { readSigns } from '../../../src/core/coaster/signs.js';
 import { GRAVITY } from '../../../src/core/coaster/rules.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
@@ -144,6 +145,38 @@ test('every piece that a tap gives has a handle: it can be pulled one way or the
     assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at(), by: 0, next: true }, 0).ok);
   }
   assert.ok(seen.includes('curls'), seen.join(' '));
+});
+
+test('a tap on a looping gives the leaning one, never with a corner in its rails', () => {
+  for (const [from, hill] of [[0.75, 1], [0.75, 2], [1.75, 2]]) {
+    const park = makePark(1, 0, 0);
+    assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * from }) }, 0).ok);
+    const ride = () => park.state.rides.find((one) => one.track);
+    let at = hill;
+    for (let tap = 0; tap < 2; tap++) {
+      assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0).ok);
+      at = readTrack(ride().track).hills.findIndex((one) => one.piece !== undefined);
+    }
+    const track = readTrack(ride().track);
+    assert.equal(track.pieces[0].kind, 'lean', `${from} ${hill}`);
+    assert.deepEqual(broken(track), [], `${from} ${hill}`);
+  }
+});
+
+test('a leaning looping that would show a corner, lying over to the other side, is not laid', () => {
+  const park = makePark(1, 0, 0);
+  assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * 0.75 }) }, 0).ok);
+  const ride = () => park.state.rides.find((one) => one.track);
+  let at = 2;
+  for (let tap = 0; tap < 2; tap++) {
+    assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0).ok);
+    at = readTrack(ride().track).hills.findIndex((one) => one.piece !== undefined);
+  }
+  const [lean] = ride().track.pieces.map(readPiece);
+  const field = makeField(siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
+  // the same looping the same place, over to its other side: there the way bends under it
+  assert.ok(all(refitSteps(ride().track, { pieces: [lean] }, field)));
+  assert.equal(all(refitSteps(ride().track, { pieces: [fitting({ ...lean, side: lean.side === 1 ? -1 : 1 })] }, field)), null);
 });
 
 /** An oval with a straight enough side on free grass, and its taps on every hill until a tunnel comes. */

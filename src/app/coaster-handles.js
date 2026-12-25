@@ -33,6 +33,7 @@ const ARROWS = {
 /** What a piece is, drawn as a child draws it: the handle on it says what the line was taken for. */
 const SIGNS = {
   loop: 'M2 17.5h9.5a5.6 5.6 0 1 0-2.6-1c1.6 1.2 5 1 13.1 1',
+  lean: 'M2 18.5h8c4.5 0 10-6.5 10-11 0-5-7-4-9.5 1S9 18.5 22 18.5',
   curls: 'M1.5 16c4 0 7-1.5 7-5.5a3 3 0 0 0-6 0c0 4 3.5 5.5 7 5.5s7-1.5 7-5.5a3 3 0 0 0-6 0c0 4 4 5.5 12 5.5',
   corkscrew: 'M1.5 17.5c6 0 9.5-11 6-11s-1.5 11 3.5 11 9-11 5.5-11-1.5 11 6 11',
   roll: 'M2 17c5 0 5-9 10-9s5 9 10 9M8.5 5.5a4.5 4.5 0 0 1 7-.5M15.8 2v3.3h-3.3',

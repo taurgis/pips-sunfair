@@ -40,3 +40,18 @@ export function corkscrew(high, turns) {
     return spot(g, r * sin(a), RISE * soft(Math.min(g, long - g) / EASE) + r * (1 - cos(a)), [0, -sin(a), cos(a)]);
   });
 }
+
+/**
+ * A looping tipped over to one side, by `lean` radians. `places` are those of an upright one; over `lead` tiles at each
+ * end the rails come to lie over, and back.
+ * @param {Spot[]} places
+ */
+export function leaned(places, lean, lead) {
+  const tip = sin(lean);
+  return places.map((p, i) => {
+    const w = lean * soft(Math.min(i, places.length - 1 - i) * DS / lead);
+    const a = p.loop ?? 0;
+    const up = [-sin(a), cos(a) * sin(w), cos(a) * cos(w)];
+    return { ...p, l: p.l + p.z * tip, up };
+  });
+}

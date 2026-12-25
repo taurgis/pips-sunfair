@@ -221,7 +221,7 @@ function between(brush, track, from, to, c) {
 }
 
 /** The pieces whose rails are seen from every side, also from the sides where a flat ribbon is only its edge. */
-const OVER = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
+const OVER = new Set(['loop', 'lean', 'curls', 'corkscrew', 'roll', 'helix']);
 
 /** Whether such a piece lies between `from` and `to`, tiles. */
 const turnsOver = (track, from, to) => (track.pieces ?? []).some((one) => OVER.has(one.kind) && one.from * track.step < to && one.to * track.step > from);

@@ -33,14 +33,14 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, corkscrew, loopings in a row, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: looping, leaning looping, corkscrew, loopings in a row, helix, row of hills, steep drop, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
 
 ## 2. Riding along
 
-- **Through looping, loopings in a row, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
+- **Through looping, leaning looping, loopings in a row, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
 - **With calm motion nobody goes upside down.** The seven still views stay; for each such piece one of them is **from beside it, level**, with the train at the top.
 - Open for the child test: whether some children of five to seven want the calm look while everything else moves. Then a third choice, "look level", belongs in the settings, not on the screen.
 
@@ -78,7 +78,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Two or three loopings in a row, interlocking corkscrews | LO | A tap on a corkscrew, or curls apart from each other. Really through each other: no, there is not room enough for the riders |
 | Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings that turn the train about. **Cobra roll** as the one: seen from the front it is a face of a snake. A heart, two bumps side by side, is its sign |
 | Immelmann, dive loop, cutback, dog tongue, tongue, saxophone, raven turn, scorpion tail, SkyLoop | Later, **one of them** | Half a looping, half a roll, and off the other way. It turns the way over the ground about, so a line has to be drawn for it: a curl with the way on back |
-| Inclined looping, inclined dive loop | LO2 | A looping with a lean, by pulling the handle sideways |
+| Inclined looping, inclined dive loop | LO2 (the looping) | A looping with a lean: a tap after the upright one |
 | Pretzel loop, flying snake dive, fly to lie, lie to fly | No | Only for a train under the rails or for riders lying down |
 | Zero-g stall, inverted stall, negative-g stall loop, Top-Gun stall, step-up under flip | Later | Upside down in a straight line. Lovely to look at; needs more length than most lines have |
 | Zero-g winder, over-banked inversion, banana roll, demonic knot, Finnish loop, Norwegian loop, Lagoon roll, roll over, rollover camelback, wraparound corkscrew, barrel roll downdrop, pretzel knot, twisted horseshoe roll, double inverting dive loop | No | One of a kind. In our view a looping, a roll or a corkscrew |
@@ -86,7 +86,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 ### Everything beside the rails
 | Piece | | How, or why not |
 |---|---|---|
-| **Tunnel** | LO2 | Draw through the mountain or a wood and it comes. |
+| **Tunnel** | LO2 | A tap, on a straight stretch over free grass: a grassy hill comes over the rails. |
 | **Splashdown, splash effect, water brakes, water spout** | LO2 | A low stretch over water throws it up by itself, no sign. |
 | Head chopper, foot chopper, supports close by | No | Built to frighten. Also against the free room round the riders |
 | Photo along the way | Now | The camera of the game does it |
@@ -94,7 +94,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Turntable, switch track, tilting track, vertical rollback, drop track | No | The train stands still or goes back. The day is worked out for one round without a stop |
 | Two trains that race or meet | Later | Two rounds beside each other; asks for more than one train in the rules of the day |
 
-**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: tunnel and splash (they need no sign), double drop, cobra roll, leaning looping, overbanked turn. The pre-drop and the trick track come in LO2 only when they cost little. The rest waits for a wish.
+**LO:** looping, loopings in a row, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: corkscrew, tunnel, double drop, leaning looping, sea serpent (for the cobra roll), overbanked turn; the splash after the water. The pre-drop and the trick track come in LO2 only when they cost little. The rest waits for a wish.
 
 ### Styles
 Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whole coaster**, not pieces. The mine train and the sledge run have a sheet of their own. A choice of style belongs with colours and themes ([themes.md](themes.md)), not in the line.
@@ -111,7 +111,7 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 
 | | Smallest | Usual | Largest |
 |---|---|---|---|
-| Looping, high | 2.5 | 3.2 | 4.4 |
+| Looping, upright or leaning, high | 2.5 | 3.2 | 4.4 |
 | Loopings in a row, high; loopings | 2.3; 1 | 2.6; 2 | 3.2; 3 |
 | Corkscrew, high; turns | 1.8; 1 | 2.2; 2 | 2.6; 3 |
 | Roll, high | 1.4 | 1.9 | 2.6 |
@@ -159,11 +159,11 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 
 | Piece | How a child gets it | What to watch |
 |---|---|---|
-| **Tunnel** | By itself, where the line goes through the mountain or a wood | Until now the way bends round both. So a new rule in the ground that a track sees: through the mountain only where rock stands on both sides, with a mouth at each end and free room inside. From four sides the train goes in and comes out, and is not drawn through the rock. Riding along it is dark for at most two seconds, with light at the end, never a fright |
+| **Tunnel** | A tap on a hill handle | A grassy hill over a straight stretch of free grass, never over a tree, a path, water or a thing. Nothing is put down under it. From four sides the train goes in and comes out, and is not drawn through the earth. Riding along it is dark for a moment, with lamps and light at the end, never a fright. Where a tunnel would have come but there is no room, the handle says so with a picture |
 | **Splash** | By itself, where a low, level stretch runs over water: the sea, or water that the child drew ([water.md](water.md)) | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
 | **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
 | **Cobra roll** | Two bumps side by side, a heart | It turns the train about, so the way over the ground has to turn there too. The largest piece of all: often it will not fit, and then two loopings come |
-| **Leaning looping** | Pull the handle of a looping sideways | Its gate leans along. Its free room is wider than its foot |
+| **Leaning looping** | A tap on a looping | Tipped 35 degrees to one side, so from most sides it reads as a slanted eye. It leans to the side where there is room. Its gate stands wider on one side than on the other where that is what fits. It is not laid where a bend of the way would give its rails a corner |
 | **Overbanked turn** | A tap on the outside of a wide bend | Leans to 100 degrees at most. Only for a bend of at least 3 tiles round |
 
 None of them has been tried out: each begins with a sketch in the real park, shown before it is finished. A piece that turns out dull or unclear at our size is left out, with the reason in the report.

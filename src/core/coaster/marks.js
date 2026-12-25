@@ -65,7 +65,7 @@ export function lesser(pieces) {
   return sets;
 }
 
-const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll']);
+const HUNG = new Set(['loop', 'lean', 'curls', 'corkscrew', 'roll']);
 /** Whether the gate over a place has a pair of feet on free ground: off the paths, not in or against anything. */
 function gated(field, piece, x, y, ux, uy) {
   const foot = (u, v) => !field.walk(u, v) && field.stands(u, v) && field.open(u, v);

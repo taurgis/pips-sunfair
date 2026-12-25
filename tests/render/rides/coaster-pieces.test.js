@@ -166,6 +166,24 @@ test('a corkscrew of three turns: nobody hanging in it touches anything', () => 
   assert.deepEqual(passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world })).touched.slice(0, 5), []);
 });
 
+test('a leaning looping: nobody in it touches anything', () => {
+  let seen = 0;
+  for (const from of [0.75, 1.25]) {
+    const park = makePark(1, 0, 0);
+    assert.ok(park.ask({ do: 'track', line: withSigns(32, 46, 11, 7, [{ t: 0.5, kind: 'loop' }], { from: Math.PI * from }) }, 0).ok);
+    const ride = () => park.state.rides.find((one) => one.track);
+    const hill = readTrack(ride().track).hills.findIndex((one) => one.piece !== undefined);
+    assert.ok(park.ask({ do: 'hill', id: ride().id, hill, by: 0, next: true }, 0).ok);
+    const track = readTrack(ride().track);
+    if (track.pieces[0].kind !== 'lean') continue;
+    seen++;
+    const { touched, lowest } = passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
+    assert.deepEqual(touched.slice(0, 5), []);
+    assert.ok(lowest > WALKER, `${lowest.toFixed(2)} over a path`);
+  }
+  assert.ok(seen > 0, 'a tap on a looping gives the leaning one');
+});
+
 test('the floor of a tunnel lies over the ground: at the same height the two flicker', async () => {
   const { mounds } = await import('../../../src/render/track/tunnel.js');
   const { LAND_COLOURS } = await import('../../../src/render/gl/land-colours.js');
