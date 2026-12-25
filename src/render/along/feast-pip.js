@@ -6,19 +6,22 @@
 import { themeOf } from '../../core/park/index.js';
 import { landRow, THEMES } from '../../shared/themes/index.js';
 
-/** On his head, in the numbers of his shape: how high, how far ahead, how far tipped forward, and how large. */
-export const HAT = Object.freeze({ up: 0.47, ahead: 0.115, tip: 0.42, size: 0.6 });
+/**
+ * On his head, in the numbers of his shape: how high, how far ahead, how far tipped forward, how large, and how much
+ * taller than that: a hat as low as a visitor's would be hidden by his head from where the child sits.
+ */
+export const HAT = Object.freeze({ up: 0.47, ahead: 0.12, tip: 0.25, size: 0.6, tall: 1.8 });
 /** On the nose of a car of a coaster: how far to the child's side of its middle, where Pip does not hide it, how high and far ahead. */
 export const LANTERN = Object.freeze({ aside: -0.13, up: 0.27, ahead: 0.29, size: 0.4 });
 
 /**
- * `out` = `on` after: made `size` as large, tipped forward by `tip`, and put `aside`, `up` and `ahead`. Matrices of
- * three rows of four: x, height, ahead. @param {ArrayLike<number>} on
+ * `out` = `on` after: made `size` as large and `tall` times as tall as that, tipped forward by `tip`, and put `aside`,
+ * `up` and `ahead`. Matrices of three rows of four: x, height, ahead. @param {ArrayLike<number>} on
  */
-export function set(on, { aside = 0, up, ahead, size, tip = 0 }, out) {
+export function set(on, { aside = 0, up, ahead, size, tip = 0, tall = 1 }, out) {
   const c = Math.cos(tip) * size;
   const s = Math.sin(tip) * size;
-  const local = [size, 0, 0, aside, 0, c, -s, up, 0, s, c, ahead];
+  const local = [size, 0, 0, aside, 0, c * tall, -s, up, 0, s * tall, c, ahead];
   for (let r = 0; r < 3; r++) {
     for (let k = 0; k < 4; k++) {
       out[r * 4 + k] = on[r * 4] * local[k] + on[r * 4 + 1] * local[4 + k] + on[r * 4 + 2] * local[8 + k] + (k === 3 ? on[r * 4 + 3] : 0);

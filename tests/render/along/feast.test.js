@@ -66,7 +66,8 @@ test("Pip's hat goes through neither ear, however he holds them", () => {
         const p = apply(matrix.subarray(part * 12, part * 12 + 12), [x, h, y]);
         // Back into the numbers of the hat: turned back is rows for columns, and as large again.
         const from = [p[0] - hat[3], p[1] - hat[7], p[2] - hat[11]];
-        const own = [0, 1, 2].map((c) => (from[0] * hat[c] + from[1] * hat[4 + c] + from[2] * hat[8 + c]) / HAT.size ** 2);
+        const large = [HAT.size, HAT.size * HAT.tall, HAT.size];
+        const own = [0, 1, 2].map((c) => (from[0] * hat[c] + from[1] * hat[4 + c] + from[2] * hat[8 + c]) / large[c] ** 2);
         const inside = own[1] > 0 && Math.hypot(own[0], own[2]) < wide(own[1]) - 0.008;
         assert.ok(!inside, `${theme}: an ear at ${own.map((v) => v.toFixed(3))} with ears ${now.ears} out ${now.out} nod ${now.nod}`);
       }
