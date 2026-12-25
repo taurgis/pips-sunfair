@@ -232,9 +232,11 @@ for (const size of SIZES) {
         return still;
       }, null, { polling: 500 });
       const before = await saved();
-      await page.touchscreen.tap(...await page.evaluate(noAnimal, middle));
+      // The ride stands a little above the finger that put it down.
+      const ride = /** @type {[number, number]} */ ([middle[0], middle[1] - 30]);
+      await page.touchscreen.tap(...await page.evaluate(noAnimal, ride));
       await page.waitForSelector('[data-key="move-it"]');
-      await touch.stroke(middle, at(0.78, 0.56));
+      await touch.stroke(ride, at(0.78, 0.56));
       await tab('stalls');
       await page.waitForFunction(([key, old]) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park !== old, [KEY, before]);
       await count('rides', 2);

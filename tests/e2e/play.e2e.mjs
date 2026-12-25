@@ -7,12 +7,26 @@ import { preview } from 'vite';
 /** Every button that is on the screen, and where the bars at the top and the bottom end. */
 const measure = () => {
   const boxes = (selector) => [...document.querySelectorAll(selector)].map((node) => ({
-    key: node.getAttribute('data-key'), box: node.getBoundingClientRect(),
+    node, key: node.getAttribute('data-key'), box: node.getBoundingClientRect(),
   })).filter(({ box }) => box.width > 0);
   const middle = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+  // A button may be drawn smaller than it answers: then what a finger reaches counts, from its middle outwards.
+  const answers = (node, box) => {
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const reach = (dx, dy) => {
+      let n = 0;
+      while (node.contains(document.elementFromPoint(x + dx * (n + 1), y + dy * (n + 1)))) n++;
+      return n;
+    };
+    return Math.min(reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)) + 1;
+  };
+  const side = (node, box) => {
+    const drawn = Math.min(box.width, box.height);
+    return drawn >= 52 ? drawn : answers(node, box);
+  };
   return {
     height: window.innerHeight,
-    buttons: boxes('.play button').map(({ key, box }) => ({ key, side: Math.min(box.width, box.height) })),
+    buttons: boxes('.play button').map(({ node, key, box }) => ({ key, side: side(node, box) })),
     top: Math.max(...boxes('.play-arc, .play-home, .play-run').map(({ box }) => box.bottom)),
     bottom: Math.min(...boxes('.play-strip, .play-tools').map(({ box }) => box.top)),
     coveredBy: middle?.closest('.play') ? middle.className : '',

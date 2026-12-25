@@ -7,7 +7,7 @@
 /** How far a thing reaches from the point that places it, in pixels. @typedef {{ left: number, right: number, up: number, down: number }} Reach */
 
 /** What of the play screen lies over the park and takes a finger. */
-const OVER = ['.play-home', '.play-run', '.play-arc', '.play-side .btn', '.play-tools .btn', '.play-items', '.play-chip', '.play-pip',
+const OVER = ['.play-home', '.play-run', '.play-arc', '.play-arc-touch', '.play-side .btn', '.play-tools .btn', '.play-items', '.play-chip', '.play-pip',
   '.play-undo', '.play-say', '.play-evening', '.play-guest'];
 /** Room kept between a thing and a button. */
 const GAP = 4;

@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { apart, cluster, createArc, hourOf, pointOn } from '../../../src/ui/play/arc.js';
 import { classed, drawings, installPlayDom, recorder, under } from './dom.js';
 
-function arc() {
+function arc(wide = 248) {
   installPlayDom();
   const { asked, callbacks } = recorder();
   const made = createArc(callbacks);
   Object.assign(made.node, {
-    clientWidth: 248, clientHeight: 60, getBoundingClientRect: () => ({ left: 60, top: 6, width: 248, height: 60 }),
+    clientWidth: wide, clientHeight: 60, getBoundingClientRect: () => ({ left: 60, top: 6, width: wide, height: 60 }),
   });
   made.layout();
   return { ...made, asked, orb: classed(made.node, 'play-sun'), range: classed(made.node, 'play-range') };
@@ -52,6 +52,33 @@ test('while a finger holds the sun, the day does not move it', () => {
   node.dispatch('pointerup');
   update(100, [], false);
   assert.ok(at(orb) < 124);
+});
+
+test('a tap beside the moon stops at half past seven; the evening comes by the moon or by dragging', () => {
+  // The bar is 448 wide from 60: the sun would be at 1200, and the moon stands, at 60 + 424. 1150 is at 60 + 407.
+  const tap = (x) => {
+    const made = arc(448);
+    made.node.dispatch('pointerdown', pointer(x));
+    made.node.dispatch('pointermove', pointer(x + 2));
+    made.node.dispatch('pointerup', pointer(x + 2));
+    return made.asked.at(-1)[1];
+  };
+  assert.equal(tap(60 + 408), 1150);
+  assert.equal(tap(60 + 424), 1200);
+  assert.equal(tap(60 + 444), 1200);
+  assert.equal(tap(60 + 222), 600);
+  const made = arc(448);
+  made.node.dispatch('pointerdown', pointer(60 + 300));
+  made.node.dispatch('pointermove', pointer(60 + 430));
+  made.node.dispatch('pointerup');
+  assert.equal(made.asked.at(-1)[1], 1200);
+});
+
+test('a finger on a sun that stands late takes the sun, not the moon', () => {
+  const made = arc();
+  made.update(1180, [], true);
+  made.node.dispatch('pointerdown', pointer(60 + 220));
+  assert.equal(made.asked.at(-1)[1], 1176);
 });
 
 test('the arrow keys move the sun a quarter of an hour, Home and End to the ends', () => {

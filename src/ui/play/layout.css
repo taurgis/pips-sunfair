@@ -1,6 +1,13 @@
 /* The play screen on a tablet, on a phone on its side, on a very narrow phone, and for a left hand. */
 @media (min-width: 600px) and (min-height: 600px) {
-  #ui-root > .play { --b: 64px; --gap: 10px; --arc: 84px; }
+  #ui-root > .play { --b: 64px; --gap: 10px; --arc: 56px; --bar: 38px; --home: 56px; --run: 48px; --sun-size: 46px; }
+  .play .play-run::after { top: -11px; bottom: -11px; }
+  .play .play-home::after { right: -7px; }
+  .play-moon { width: 26px; height: 26px; top: -13px; left: -13px; }
+  .play-moon .play-picture { width: 18px; height: 18px; }
+  /* The sun in the middle of the top, run at its left end. */
+  .play-arc { left: calc(50% - 174px); right: auto; width: 400px; }
+  .play .play-run { left: calc(50% - 228px); }
   .play { --tools: 88px; --strip: 124px; }
   .play-tools { left: calc(var(--left) + 92px); right: calc(var(--right) + 92px); }
   .play .play-tab { max-width: 116px; }
@@ -21,10 +28,9 @@
   .play .play-small .play-picture { width: 44px; height: 44px; }
   .play-icon { width: 36px; height: 36px; }
   .play-balloon-hand .play-icon { width: 30px; height: 38px; left: -11px; top: -64px; }
-  .play-sun { width: 52px; height: 52px; top: -26px; left: -26px; }
-  .play-sun-hour { font-size: 22px; }
-  .play-mark { width: 32px; height: 32px; top: -16px; left: -16px; }
-  .play-mark .play-picture { width: 25px; height: 25px; }
+  .play-sun-hour { font-size: 20px; }
+  .play-mark { width: 26px; height: 26px; top: -13px; left: -13px; }
+  .play-mark .play-picture { width: 20px; height: 20px; }
 }
 
 /* A phone with all the tabs: the words get smaller, and with a sixth tab the pictures speak alone. */
@@ -46,7 +52,8 @@
 /* A phone on its side: the buttons stand at the sides, so that the park keeps the middle. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play { --tools: 0px; --strip: 92px; }
-  .play-arc { max-width: 440px; }
+  .play-arc { left: calc(50% - 170px); right: auto; width: 340px; }
+  .play .play-run { left: calc(50% - 222px); }
   .play-tools {
     top: calc(var(--top) + var(--arc) + 8px); bottom: auto; left: var(--left); right: auto; width: 120px;
     flex-wrap: wrap; justify-content: flex-start; gap: 8px 6px;

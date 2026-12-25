@@ -32,7 +32,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 
 ## 3. A day, and the sun
 
-**A day is 1200 ticks,** 8:00 to 20:00. By itself it runs at 1.7 ticks a second. The sun stands on an arc; the child drags it back and forth, over the whole day. The hour in it is decoration: reading a clock is hard until 11 or so. While a finger builds, the sun stands still.
+**A day is 1200 ticks,** 8:00 to 20:00. By itself it runs at 1.7 ticks a second. The sun stands on an arc; the child drags it back and forth, over the whole day. The arc is slim and answers a finger from the edge of the screen down ([screen.md](screen.md)); a tap makes it evening only on the little moon at its end, else it stops at 19:30. The hour in it is decoration: reading a clock is hard until 11 or so. While a finger builds, the sun stands still.
 
 **The day is worked out ahead, and it always comes out the same.** Everybody's whole day follows from the park, the kind of day and the day's number. So turning the sun back shows exactly what happened, and a wish can be checked.
 
@@ -149,7 +149,7 @@ Twelve in version 2, 24 in version 3.
 | Screen | Contents |
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip as the sun, the name, one large yellow Play that shows which island it opens, beside it that island's free one. Below it the three islands, each with the face of a visitor. Behind it the park of the last visit, in its evening light; on the first visit the empty island at sunrise. While there is no picture of that park, a painted island in the same pixels |
-| Park | Top: Home, the arc with the sun, run and pause. Balloons in the park. Bottom: the strip with rides, stalls, green, path and coaster, Undo, and Pip as the help button. Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
+| Park | Top: Home, run and pause, and the arc with the sun. Balloons in the park. Bottom: the strip with rides, stalls, green, path and coaster, Undo, and Pip as the help button. Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
 | Evening card | Low, at the edge. The park stays in view |
 | Visitor | A small card with who it is, its book, the camera and "ride along" when it sits in a coaster |
 | Album | Photos, the newest first. Tapping one shows it large, with a button back to that moment |

@@ -29,7 +29,7 @@ test('a ride is put down, the sun dragged, the evening reached and the next morn
     await page.waitForFunction(() => window['__peek']().ready);
     // On the first morning the rides lie open already.
     await page.tap('[data-key="item-carousel"]');
-    const [x, y] = await page.evaluate(() => window['__peek']().screenOf(28, 40));
+    const [x, y] = await page.evaluate(() => window['__peek']().screenOf(28, 44));
     await page.touchscreen.tap(x, y);
     await page.waitForFunction(() => window['__peek']().rides === 1);
 

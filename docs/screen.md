@@ -1,6 +1,6 @@
 # More room for the park: the play screen
 
-Design of 25 December 2026. It is built in steps (section 11). **Built so far:** step 1, the free part of the park is measured (`src/ui/play/free.js`). The rest of this text is what comes.
+Design of 25 December 2026. It is built in steps (section 11). **Built so far:** step 1, the free part of the park is measured (`src/ui/play/free.js`), and step 2, the slim sun. The rest of this text is what comes.
 
 ## 1. What was wrong
 
@@ -36,7 +36,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Undo** stands beside the hand and beside Build, and only while the last step was less than about 20 seconds ago or something is in the hand. It still lights up and hops after Take away. The keyboard has it always.
 
-**The sun.** A slim bar, 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
+**The sun (built).** A slim bar, 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
 - The evening comes only by dragging, or by a tap on the little moon at the end of the bar. A tap elsewhere stops at 19:30. A finger nearer to the sun than to the moon takes the sun.
 
 **The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
@@ -119,7 +119,7 @@ Other moments, before and in the drawing: something in the hand 32 to 6 (iPad on
 ## 11. Order of the steps
 
 1. `free.js`, and balloons, bells and tools on it. Works with the old layout too. **Built.**
-2. The slim sun with its large area, the evening by dragging.
+2. The slim sun with its large area, the evening by dragging. **Built.**
 3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none.
 4. Backpack, words, plate, visitor's card, evening card.
 5. Stepping back, and the park that slides at the edge.

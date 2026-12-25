@@ -14,6 +14,12 @@ const DAY = 1200;
 const PAD = 24;
 /** How far one press of a key goes, in ticks: a quarter of an hour, and an hour. */
 const STEPS = { ArrowRight: 25, ArrowUp: 25, ArrowLeft: -25, ArrowDown: -25, PageUp: 100, PageDown: -100 };
+/** Where a finger that only taps beside the moon stops: half past seven. */
+const LAST_TAP = 1150;
+/** A finger that moved no further than this, in pixels, has tapped and not dragged. */
+const TAP = 8;
+/** Half the width of the place where a tap is on the moon, in pixels. */
+const MOON = 13;
 /** At most this many marks on the arc: one for each hour of the day. A short arc has fewer. */
 const MOST_MARKS = 12;
 
@@ -90,12 +96,18 @@ export function createArc(callbacks) {
   const range = /** @type {HTMLInputElement} */ (el('input', { class: 'play-range', type: 'range', min: '0', max: String(DAY), step: '1' }));
   const rain = createShowerMark();
   range.setAttribute('aria-describedby', rain.id);
-  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [curve, ...rain.nodes, marksNode, orb, range]);
+  // The evening stands at the end: a tap makes it evening only there.
+  const moon = el('span', { class: 'play-moon', 'aria-hidden': 'true' }, [picture('night')]);
+  // The bar is slim, and answers a finger from the edge of the screen down.
+  const touch = el('span', { class: 'play-arc-touch', 'aria-hidden': 'true' });
+  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [touch, curve, ...rain.nodes, marksNode, moon, orb, range]);
 
   let tick = 0;
   let width = 0;
   let height = 0;
   let dragging = false;
+  /** The finger on the bar: where it came down, whether on the moon, how far a tap may bring the sun, and whether it moved. */
+  let finger = { x: 0, moon: false, cap: LAST_TAP, moved: false };
   let keyed = false;
   let held = false;
   let marks = [];
@@ -165,6 +177,7 @@ export function createArc(callbacks) {
       curve.setAttribute('viewBox', `0 0 ${width} ${height}`);
       const [low, high] = [point(0)[1], point(DAY / 2)[1]];
       line.setAttribute('d', `M${PAD} ${low} Q${width / 2} ${2 * high - low} ${width - PAD} ${low}`);
+      moon.style.transform = `translate(${width - PAD}px, ${low}px)`;
     }
     place(tick);
     drawMarks();
@@ -181,16 +194,29 @@ export function createArc(callbacks) {
     callbacks.onSun(tick, phase);
   };
 
+  /** Where the sun goes for this finger: a tap reaches the evening on the moon only, a drag anywhere. */
+  const under = (event) => {
+    if (finger.moved) return at(event);
+    return finger.moon ? DAY : Math.min(at(event), finger.cap);
+  };
   node.addEventListener('pointerdown', (event) => {
     if (dragging || event.button > 0) return;
     event.preventDefault();
     dragging = true;
     node.setPointerCapture?.(event.pointerId);
     measure();
-    move('start', at(event));
+    const box = node.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const moonX = box.width - PAD;
+    // A finger nearer to the sun than to the moon takes the sun, also where the two stand close.
+    const onMoon = x >= moonX - MOON && Math.abs(x - moonX) <= Math.abs(x - point(tick)[0]);
+    finger = { x: event.clientX, moon: onMoon, cap: Math.max(LAST_TAP, tick), moved: false };
+    move('start', under(event));
   });
   node.addEventListener('pointermove', (event) => {
-    if (dragging) move('move', at(event));
+    if (!dragging) return;
+    finger.moved ||= Math.abs(event.clientX - finger.x) >= TAP;
+    move('move', under(event));
   });
   const letGo = () => {
     if (!dragging) return;
