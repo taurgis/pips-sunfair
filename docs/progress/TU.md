@@ -19,7 +19,7 @@ the themes draw a ride or stall on the side that it looks to (`facing.js` is the
 4. **2,000 fingers:** `building.test.js`, also the way it looks. **40 parks:** of 845 stalls put down within three
    tiles of a path, 798 had it straight ahead and 47 beside the front, none elsewhere. **Not met:** 96 of them grew a
    path of two tiles, not one. With 0.25 a tile (turning.md section 3) a stall stays under the finger rather than
-   move a tile closer. Raising that weight changes where things land, so it was left as designed.
+   move a tile closer. Kept as it is, by choice: turning.md says why.
 5. **All four ways, side by side, in every light and theme:** not done here; the pictures of the sides are VW's, and
    the fence of a turned ride and the small frames over a turned stall are still to come. `can` takes about 0.5 ms
    for a ride and 0.8 ms for a stall.

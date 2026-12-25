@@ -52,6 +52,7 @@ For every place near the finger the park counts, in tiles, and takes the lowest:
 | Something high before the counter, such as a tree or another stall | 0.5 |
 
 - So near a path it comes against the path and looks at it. Far from any path it comes under the finger, and the path grows.
+- **The 0.25 a tile is kept low on purpose:** a stall that stays under the finger matters more to a child than one tile of path less. So near a path it may still grow two tiles instead of one: measured, 96 of 845 stalls put down within three tiles of a path.
 - **When the child chose the way with Turn, that way is kept** in that move, also when the path lies elsewhere.
 - **What stands in the way.** What grows wild makes way, as it does now. What a child put down, a path, rails and a low track never do: a place on them does not count, so it takes the other way to look, or the next place near the finger.
 - **Turn** stays on its spot when it can, whatever path that takes. With no room there it shifts, by two tiles at most. When there is no such place either it stays as it was, sways once, and what is in the way lights up; Pip says that there is no room.
