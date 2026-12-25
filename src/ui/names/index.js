@@ -8,6 +8,7 @@ import bin from './bin.js';
 import birdhouse from './birdhouse.js';
 import bunch from './bunch.js';
 import bush from './bush.js';
+import cactus from './cactus.js';
 import carousel from './carousel.js';
 import chairSwing from './chair-swing.js';
 import caterpillarTrain from './caterpillar-train.js';
@@ -32,14 +33,17 @@ import lights from './lights.js';
 import mole from './mole.js';
 import moonflower from './moonflower.js';
 import mouse from './mouse.js';
+import palm from './palm.js';
 import parasol from './parasol.js';
 import penguin from './penguin.js';
 import pennants from './pennants.js';
+import pine from './pine.js';
 import pink from './pink.js';
 import pinwheel from './pinwheel.js';
 import planter from './planter.js';
 import pond from './pond.js';
 import rabbit from './rabbit.js';
+import redrock from './redrock.js';
 import rock from './rock.js';
 import rose from './rose.js';
 import shelter from './shelter.js';
@@ -69,6 +73,7 @@ const NAMES = {
   birdhouse,
   bunch,
   bush,
+  cactus,
   carousel,
   'chair-swing': chairSwing,
   'caterpillar-train': caterpillarTrain,
@@ -93,14 +98,17 @@ const NAMES = {
   mole,
   moonflower,
   mouse,
+  palm,
   parasol,
   penguin,
   pennants,
+  pine,
   pink,
   pinwheel,
   planter,
   pond,
   rabbit,
+  redrock,
   rock,
   rose,
   shelter,

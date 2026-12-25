@@ -17,7 +17,7 @@ const NEAR = 30;
 const ON_ANIMAL = 0.4;
 /** So many of the things that were planted last stand in front of the green ones. */
 const RECENT = 4;
-const TREES = new Set(['tree', 'tree2', 'spruce', 'stonepine', 'willow', 'bush', 'topiary', 'hedge']);
+const TREES = new Set(['tree', 'tree2', 'spruce', 'pine', 'stonepine', 'palm', 'willow', 'bush', 'topiary', 'hedge']);
 const FLOWERS = new Set(['daisies', 'tulip', 'rose', 'lavender', 'foxglove', 'hydrangea', 'pink', 'sun', 'planter']);
 
 /**

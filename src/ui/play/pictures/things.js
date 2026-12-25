@@ -36,6 +36,15 @@ export default {
     + '<ellipse cx="15.500" cy="9.500" rx="5" ry="5"/><ellipse cx="32.500" cy="9.500" rx="5" ry="5"/><ellipse cx="15.500" cy="26.500" rx="5" ry="5"/>'
     + '<ellipse cx="32.500" cy="26.500" rx="5" ry="5"/></g><circle cx="24" cy="18" r="8" fill="#8a5a2b"/>',
   rock: '<path d="M3 41l7-17 10-4 6-9 11 8 8 22z" fill="#b9c0c6"/><path d="M20 20l5 10-3 11M37 19l-6 11 6 11M2 41h44"/>',
+  cactus: '<path d="M19 45V9c0-7 10-7 10 0v36z" fill="#6cc35a"/><path d="M19 29h-7c-3 0-5-2-5-5V15c0-4 6-4 6 0v8h6'
+    + 'M29 35h7c3 0 5-2 5-5v-9c0-4-6-4-6 0v8h-6" fill="#6cc35a"/>'
+    + '<circle cx="24" cy="4" r="3" fill="#ff8fae"/><path d="M5 45h38"/>',
+  redrock: '<path d="M4 44c0-10 6-14 12-14 1-10 8-15 14-11 6 3 8 9 7 14 5 1 8 5 8 11z" fill="#e08a4e"/><path d="M17 31l4 8-2 5M30 20l-3 9 6 5M2 45h44"/>',
+  palm: '<path d="M20 45c0-12 1-21 5-29h5c-4 8-5 17-4 29z" fill="#a8744d"/>'
+    + '<path d="M27 16C20 9 10 10 5 18c8-2 15-1 22-2zM27 16c7-7 17-6 20 2-8-2-13-1-20-2zM27 16c-3-10-12-13-19-11 8 3 12 6 19 11zM27 16'
+    + 'c3-10 11-13 17-10-7 2-11 6-17 10z" fill="#4e9a50"/>'
+    + '<circle cx="27" cy="19" r="3.500" fill="#8a5a34"/><path d="M10 45h30"/>',
+  pine: '<path d="M21 37h6v8h-6z" fill="#8a5a34"/><path d="M24 3 35 18H13zM24 12l13 15H11zM24 21l15 17H9z" fill="#3f8f5a"/><path d="M8 45h32"/>',
   shroom: '<path d="M14 30h8l1 15h-10zM32 34h6l1 11h-8z" fill="#fff3d6"/><path d="M3 30c1-13 8-18 15-18s14 5 15 18z" fill="#e8462f"/>'
     + '<path d="M26 35c1-8 5-12 9-12s8 4 9 12z" fill="#e8462f"/><g fill="#fff" stroke="none"><circle cx="12" cy="23" r="2.600"/>'
     + '<circle cx="22" cy="19" r="2.600"/><circle cx="25" cy="26" r="2"/><circle cx="35" cy="29" r="2"/></g>',

@@ -3,13 +3,14 @@ import { ball, cone, cyl } from '../../kit/index.js';
 
 const big = (c, r, colour) => ball(c, r, colour, { seg: [18, 12] });
 
-export const pine = (snow) => [
+/** `girth`: how wide, as a part of the pine of the sketch. */
+export const pine = (snow, girth = 1) => [
   cyl(0.09, 0.13, 0.5, '#8a5a34', [0, 0.25, 0], 8),
   ...[
     [0.72, 0.85, 0.85],
     [0.58, 0.75, 1.35],
     [0.4, 0.65, 1.8],
-  ].flatMap(([r, h, y]) => [
+  ].map(([r, h, y]) => [r * girth, h, y]).flatMap(([r, h, y]) => [
     cone(r, h, snow ? '#4f9a86' : '#3f8f5a', [0, y, 0], 12),
     ...(snow ? [cone(r * 0.72, h * 0.62, '#ffffff', [0, y + h * 0.22, 0], 12)] : []),
   ]),

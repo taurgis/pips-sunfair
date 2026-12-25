@@ -5,6 +5,7 @@ import bin from './bin.js';
 import birdhouse from './birdhouse.js';
 import bunch from './bunch.js';
 import bush from './bush.js';
+import cactus from './cactus.js';
 import chips from './chips.js';
 import daisies from './daisies.js';
 import drinks from './drinks.js';
@@ -18,12 +19,15 @@ import lamp from './lamp.js';
 import lantern from './lantern.js';
 import lavender from './lavender.js';
 import lights from './lights.js';
+import palm from './palm.js';
 import parasol from './parasol.js';
 import pennants from './pennants.js';
+import pine from './pine.js';
 import pink from './pink.js';
 import pinwheel from './pinwheel.js';
 import planter from './planter.js';
 import pond from './pond.js';
+import redrock from './redrock.js';
 import rock from './rock.js';
 import rose from './rose.js';
 import shelter from './shelter.js';
@@ -48,6 +52,7 @@ export const THINGS = Object.freeze({
   birdhouse,
   bunch,
   bush,
+  cactus,
   chips,
   daisies,
   drinks,
@@ -61,12 +66,15 @@ export const THINGS = Object.freeze({
   lantern,
   lavender,
   lights,
+  palm,
   parasol,
   pennants,
+  pine,
   pink,
   pinwheel,
   planter,
   pond,
+  redrock,
   rock,
   rose,
   shelter,

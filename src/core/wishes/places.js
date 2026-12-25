@@ -11,7 +11,7 @@ const SEA = 6;
 const UNDER = 2;
 const POND = 4;
 
-const TREES = new Set(['tree', 'tree2', 'willow', 'spruce', 'stonepine']);
+const TREES = new Set(['tree', 'tree2', 'willow', 'spruce', 'pine', 'stonepine', 'palm']);
 const LAMPS = new Set(['lamp', 'lantern', 'lights']);
 
 const there = (stay, t) => t >= stay.opens && t < (stay.until ?? 1200);

@@ -39,7 +39,7 @@ export const TOO_NEAR = 0.35;
  * Trunks and the signs of the stops stand a few hands from the rails and would fill the picture as they pass, or for as
  * long as the train waits beside one.
  */
-export const TALL = new Set(['train-stop', 'tree', 'tree2', 'pink', 'spruce', 'stonepine', 'willow']);
+export const TALL = new Set(['train-stop', 'tree', 'tree2', 'pink', 'spruce', 'pine', 'stonepine', 'palm', 'willow']);
 /** So near to the eyes what is in `TALL` is left out, in tiles. */
 export const ROOM_AHEAD = 1.6;
 /** The models that grow a crown, which a car that passes may meet. */
