@@ -29,14 +29,14 @@ export { standingWild } from './wild.js';
 
 const HOW = {
   ride: build.ride, thing: build.thing, move: edit.move, remove: edit.remove,
-  path: edit.path, unpath: edit.unpath, water: waters.water, dry: waters.dry, paint: edit.paint, theme: edit.theme, open: edit.open,
+  path: edit.path, unpath: edit.unpath, water: waters.water, dry: waters.dry, paint: edit.paint, theme: edit.theme, tale: edit.tale, open: edit.open,
 };
 
 /** So many steps back are kept. Far more than a day of building takes: it only bounds what going back and forth piles up. */
 const MOST_STEPS = 400;
 
 /** These change nothing that boats or bridges mind. */
-const LOOKS = new Set(['paint', 'theme']);
+const LOOKS = new Set(['paint', 'theme', 'tale']);
 
 /** What takes long is worked out in small steps (`Park.trying`). */
 const STEPPED = { train: rails.draw, stop: rails.pull, track: build.drawTrack, hill: edit.pull };
@@ -63,7 +63,7 @@ const stepOf = (state) => ({
 
 /** What a day depends on of one ride or thing: nothing that is only there to look at. */
 function forDay(stay) {
-  const { paint: _paint, theme: _theme, since: _since, grew: _grew, kept: _kept, ...rest } = stay;
+  const { paint: _paint, theme: _theme, tale: _tale, since: _since, grew: _grew, kept: _kept, ...rest } = stay;
   return rest;
 }
 

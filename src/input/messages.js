@@ -5,6 +5,7 @@ export default {
     remove: 'Weg',
     along: 'Rij mee',
     turn: 'Draai',
+    tale: 'Ander verhaal',
     move: 'Verplaats',
   },
   en: {
@@ -12,6 +13,7 @@ export default {
     remove: 'Take away',
     along: 'Ride along',
     turn: 'Turn',
+    tale: 'Other story',
     move: 'Move',
   },
 };

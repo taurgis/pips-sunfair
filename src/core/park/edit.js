@@ -321,6 +321,17 @@ export function paint({ draft }, { id, paint: row }) {
   return done();
 }
 
+/** A story corner tells the next of its stories. */
+export function tale({ draft }, { id }) {
+  const found = find(draft, id);
+  const stories = found && RIDES[found.stay.kind]?.tales;
+  if (!stories) return no('no-room');
+  const { tale: now = 0, ...rest } = found.stay;
+  const next = (now + 1) % stories;
+  found.list[found.i] = next ? { ...rest, tale: next } : rest;
+  return done();
+}
+
 /** A ride or thing without a choice of its own. */
 function undressed(stay) {
   const { theme: _theme, ...rest } = stay;

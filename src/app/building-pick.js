@@ -10,6 +10,15 @@ import { aboard } from './along-where.js';
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {Extract<import('./building-find.js').Found, { id: number }>} Standing */
 
+/** The picture on the button that changes the story of a corner: of the story that comes next. */
+const STORIES = [
+  // a turnip
+  'M12 9c5 0 8 2.500 8 5.500s-4 5.500-8 8c-4-2.500-8-5-8-8S7 9 12 9zM12 9C11 6 9 4 6 4M12 9c1-3 3-5 6-5M12 9V2.500',
+  // a note
+  'M9 18.500a3 2.500 0 1 1-6 0a3 2.500 0 1 1 6 0M9 18.500V5l11-2.500v13.500M20 16a3 2.500 0 1 1-6 0a3 2.500 0 1 1 6 0',
+  // a little house
+  'M3 11.500 12 3l9 8.500M6 9v12h12V9M10 21v-6h4v6',
+];
 /** So far beside what is chosen a finger still takes it along, in pixels. */
 const GRAB = 16;
 /** How high something is to a finger, in tiles, when no list says so. */
@@ -89,11 +98,33 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     const tools = [
       ...(seat ? [{ name: /** @type {const} */ ('along'), label: t('input.along'), run: () => { desk.building.close(); desk.ride?.(seat); } }] : []),
       ...(turnable(what.kind) ? [{ name: /** @type {const} */ ('turn'), label: t('input.turn'), run: turn }] : []),
+      ...(RIDES[what.kind]?.tales ? [{ name: /** @type {const} */ ('tale'), label: t('input.tale'), icon: STORIES[next()], run: tell }] : []),
       { name: /** @type {const} */ ('move'), label: t('input.move'), run: carry },
       { name: /** @type {const} */ ('remove'), label: t('input.remove'), run: remove },
     ];
     marks.tools({ box: () => box(now()), tools });
     return true;
+  }
+
+  /** Which story the chosen corner would tell next. */
+  function next() {
+    const there = find.stayOf(picked.id);
+    const ride = /** @type {import('../contracts.js').Ride|undefined} */ (there?.stay);
+    return ((ride?.tale ?? 0) + 1) % (RIDES[picked.kind]?.tales ?? 1);
+  }
+
+  /** The funny moment of a story corner, at once. @param {Standing} what */
+  function show(what) {
+    if (RIDES[what.kind]?.tales) desk.view.lap?.(what.id);
+  }
+
+  /** The next story, and its funny moment. */
+  function tell() {
+    const it = picked;
+    if (!it || !ask({ do: 'tale', id: it.id }, 'pick')) return;
+    select(it);
+    show(it);
+    chosen();
   }
 
   /** It goes into the hand. */
@@ -150,7 +181,7 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       idle.for += dt;
       return idle.for > LINGER;
     },
-    select, carry, turn, remove,
+    select, show, carry, turn, remove,
     /** The edge and the buttons again, after something else was lit. */
     again() {
       if (picked) select(picked);

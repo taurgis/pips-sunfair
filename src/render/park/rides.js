@@ -263,8 +263,8 @@ export function createRideDrawing(painter, models, lift) {
           }
         }
         if (laps.size) {
-          const round = lapped(ride.id, seconds);
-          if (round >= 0) k = round;
+          const share = lapped(ride.id, seconds);
+          if (share >= 0) k = look.lapK ? look.lapK(share) : share;
         }
         const frame = look.frame(k, i, calm, t);
         const how = ride.id === glass ? stand.how | SHEER : stand.how;

@@ -31,7 +31,7 @@ const BENCH = 0.075;
 /** Where who bought holds it, from where they stand: where the friend's paws left it (friends.js). */
 const BOUGHT = Object.freeze({ aside: 0.15, up: 0.085, ahead: -0.03 });
 /** The ways of sitting that a ride can ask for (`RideShow.sits`), and riding astride. */
-const WAYS_OF_SITTING = Object.freeze(/** @type {const} */ (['sit', 'straddle', 'slide', 'hold', 'up']));
+const WAYS_OF_SITTING = Object.freeze(/** @type {const} */ (['sit', 'straddle', 'slide', 'hold', 'up', 'stand']));
 
 /**
  * @param {import('../../contracts.js').Painter} painter

@@ -17,7 +17,7 @@ export const from = (text) => (/^-?[0-9a-z]+$/.test(text) ? parseInt(text, 36) :
 export const tickFrom = (text) => (/^[0-9a-z]+(\.[0-9a-z]+)?$/.test(text) ? parseInt(text, 36) : NaN);
 
 /** The number fields: their letter and their name on a ride or thing. */
-const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front'], ['d', 'face']];
+const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front'], ['d', 'face'], ['a', 'tale']];
 
 /** `round:low:points:pieces`. Each point is written as its difference from the one before. */
 function packTrack(track) {

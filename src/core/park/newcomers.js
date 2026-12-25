@@ -9,6 +9,7 @@ import { RIDES } from '../../shared/catalog/index.js';
 export const NEWCOMERS = Object.freeze([
   { kind: 'swing-boat', hearts: 350 },
   { kind: 'chair-swing', hearts: 500 },
+  { kind: 'story-corner', hearts: 650 },
 ]);
 
 /** @param {string} kind */

@@ -177,7 +177,7 @@ function readList(state, text, how) {
     for (const key of Object.keys(stay)) if (stay[key] === undefined) delete stay[key];
     // There and gone between two ticks: it was never there.
     if (stay.until <= stay.opens && /,[ou][0-9a-z]+\./.test(record)) continue;
-    must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255));
+    must(whole(stay.opens, 0, 1200) && orNone(stay.until, stay.opens + 1, 1200) && orNone(stay.paint, 0, 255) && orNone(stay.tale, 0, 9));
     must(orNone(stay.gate, 0, TILES - 1) && orNone(stay.out, 0, TILES - 1) && orNone(stay.front, 0, TILES - 1));
     must((stay.grew ?? []).every((t) => whole(t, 0, TILES - 1)));
     const track = stay.track;

@@ -184,7 +184,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   /** The same for a finger or a key: what it chose closes the tray. */
   function tapped(what) {
     if (!select(what)) return false;
-    if (what.train === undefined) fold();
+    if (what.train === undefined) { fold(); pick.show(what); }
     return true;
   }
 

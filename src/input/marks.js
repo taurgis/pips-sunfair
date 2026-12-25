@@ -14,7 +14,7 @@ const MOVE = 'M12 3v18M3 12h18M9.3 5.7L12 3l2.7 2.7M9.3 18.3L12 21l2.7-2.7M5.7 9
 /** Somebody's head over the car of a ride, on two wheels. */
 const RIDE = 'M9 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3.5 12.5h17l-2 5h-13zM8 20.5h.01M16 20.5h.01';
 /** The pictures of the buttons of what is chosen. */
-const TOOLS = { along: RIDE, turn: TURN, move: MOVE, remove: BIN };
+const TOOLS = { along: RIDE, turn: TURN, move: MOVE, remove: BIN, tale: '' };
 /** What moves over the park and the buttons of what is chosen never cover: hills' handles and a guest's thought. */
 const ALSO = ['.coaster-handle', '.guest-thought'];
 
@@ -194,7 +194,8 @@ export function createMarks(parent, free = () => null) {
     },
     /**
      * The buttons of what is chosen, in a row close to it.
-     * @param {{ box: () => import('./tools-place.js').Box, tools: { name: 'along'|'turn'|'move'|'remove', label: string, run: () => void }[] }} [what]
+     * @param {{ box: () => import('./tools-place.js').Box,
+     *   tools: { name: 'along'|'turn'|'move'|'remove'|'tale', label: string, icon?: string, run: () => void }[] }} [what]
      */
     tools(what) {
       tools?.node.remove();
@@ -202,14 +203,14 @@ export function createMarks(parent, free = () => null) {
       if (!what || !parent()?.append) return;
       const node = document.createElement('div');
       node.setAttribute('class', 'mark-tools');
-      for (const { name, label, run } of what.tools) {
+      for (const { name, label, icon, run } of what.tools) {
         const button = document.createElement('button');
         button.setAttribute('class', `mark-tool mark-tool--${name}`);
         button.setAttribute('type', 'button');
         button.setAttribute('data-key', `${name}-it`);
         const words = document.createElement('span');
         words.textContent = label;
-        button.append(drawing(TOOLS[name]), words);
+        button.append(drawing(icon ?? TOOLS[name]), words);
         button.addEventListener('click', run);
         node.append(button);
       }

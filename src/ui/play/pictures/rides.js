@@ -36,6 +36,8 @@ export default {
     + '<path d="M13 9c2-7 12-6 14-1l-3 8c-4 3-10 2-12-1z" fill="#ffcf4d"/><path d="M16 4l-1-3M23 4l2-3"/><circle cx="20" cy="9" r="1.6" fill="#173f45"/>'
     + '<path d="M20 22c6 4 10 16 24 22" stroke="#5fb7e8" stroke-width="7"/><path d="M20 22c6 4 10 16 24 22"/>'
     + '<circle cx="15" cy="27" r="2" fill="#c78d5c"/><circle cx="17" cy="37" r="2.5" fill="#c78d5c"/>',
+  'story-corner': '<path d="M6 40V12l6-6h24l6 6v28z" fill="#aee0ee"/><path d="M6 12c6 2 8 10 6 20H6zM42 12c-6 2-8 10-6 20h6z" fill="#ff6a55"/>'
+    + '<path d="M24 24c6 0 9 4 9 7s-4 8-9 8-9-5-9-8 3-7 9-7z" fill="#fff3da"/><path d="M24 24c-2-5-5-7-7-7M24 24c1-6 3-8 6-9M24 24v-9"/><path d="M4 41h40"/>',
   'sun-clock': '<path d="M21 26h6l2 19H19z" fill="#a8744d"/><path d="M13 16h22v13H13z" fill="#e0a86a"/><path d="M4 18 24 3l20 15z" fill="#ff6a55"/>'
     + '<circle cx="24" cy="21" r="6.500" fill="#ffd23e"/><circle cx="24" cy="21" r="3.500" fill="#fff6da" stroke="none"/><path d="M24 21v-3M24 21l2 1"/>'
     + '<path d="M7 16v13M41 16v13"/><path d="M3 30c0-4 8-4 8 0l-1 7H4zM37 30c0-4 8-4 8 0l-1 7h-6z" fill="#c78d5c"/><path d="M12 45h24"/>',

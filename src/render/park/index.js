@@ -339,7 +339,7 @@ export function createParkView(painter, { sound } = {}) {
     there: rides.there,
     lap(id) {
       const ride = seen.park?.state.rides.find((one) => one.id === id && one.track);
-      if (ride) return rides.lap(ride, calmNow ? 0 : LAYING);
+      if (ride) return rides.lap(ride, calmNow || RIDES[ride.kind]?.tales ? 0 : LAYING);
       const seconds = trains.lap(id);
       secrets.lap(id, seconds);
       return seconds;

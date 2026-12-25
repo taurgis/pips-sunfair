@@ -7,6 +7,7 @@ import elephant from './elephant.js';
 import giraffeSlide from './giraffe-slide.js';
 import lilyBoats from './lily-boats.js';
 import moonflower from './moonflower.js';
+import storyCorner from './story-corner.js';
 import sunClock from './sun-clock.js';
 import sunflowerWheel from './sunflower-wheel.js';
 import swanPond from './swan-pond.js';
@@ -23,6 +24,7 @@ export const RIDES = Object.freeze({
   'giraffe-slide': giraffeSlide,
   'lily-boats': lilyBoats,
   moonflower,
+  'story-corner': storyCorner,
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'swan-pond': swanPond,

@@ -11,13 +11,15 @@ function given(hearts, { open = ['meadow', 'garden'], known = [], busy = false }
   return state.known.slice(known.length);
 }
 
-test('the swing boat comes from 350 hearts and the chair swing from 500, one a morning', () => {
+test('the swing boat comes from 350 hearts, the chair swing from 500 and the story corner from 650, one a morning', () => {
   assert.deepEqual(given(349), []);
   assert.deepEqual(given(350), ['swing-boat']);
   assert.deepEqual(given(2000), ['swing-boat']);
   assert.deepEqual(given(499, { known: ['swing-boat'] }), []);
   assert.deepEqual(given(500, { known: ['swing-boat'] }), ['chair-swing']);
-  assert.deepEqual(given(2000, { known: ['swing-boat', 'chair-swing'] }), []);
+  assert.deepEqual(given(649, { known: ['swing-boat', 'chair-swing'] }), []);
+  assert.deepEqual(given(650, { known: ['swing-boat', 'chair-swing'] }), ['story-corner']);
+  assert.deepEqual(given(2000, { known: ['swing-boat', 'chair-swing', 'story-corner'] }), []);
 });
 
 test('nothing comes while the garden is under clouds, or on a morning on which something else is new', () => {

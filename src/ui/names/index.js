@@ -55,6 +55,7 @@ import spout from './spout.js';
 import spruce from './spruce.js';
 import stonepine from './stonepine.js';
 import sun from './sun.js';
+import storyCorner from './story-corner.js';
 import sunClock from './sun-clock.js';
 import sunflowerWheel from './sunflower-wheel.js';
 import swanPond from './swan-pond.js';
@@ -122,6 +123,7 @@ const NAMES = {
   spruce,
   stonepine,
   sun,
+  'story-corner': storyCorner,
   'sun-clock': sunClock,
   'sunflower-wheel': sunflowerWheel,
   'lily-boats': lilyBoats,
