@@ -1,7 +1,7 @@
 # TU Turning and moving
 
-Status: done, except what waits for `sides: 4` (VW): no kind looks four ways in the game yet, so there is no Turn
-button and nothing turns by itself. The rules, the save, the day, the fingers and the drawing are ready for it.
+Status: done. Every ride and stall that can turn has four sides now (VW), so the Turn button shows and the park
+turns what is put down to its path.
 
 A tap chooses what stands there; Move and Take away stand beside it (Turn joins them for a kind with four sides). A
 finger that starts on what is chosen carries it. Take away does not ask again: Undo lights up. The park, the crowd and
@@ -33,6 +33,11 @@ for the animal, also on a ride with a line in front: the ride was not chosen, an
 room yields to a ride or stall under the finger. The test also stops the day, which runs by itself on day one:
 animals walk exactly under the finger (still theirs), and later the story of Pip moves the view.
 
+**Checked with four sides.** 576 pictures from the built game: the 12 kinds that turn, on each of the four sides, plain
+and with the three themes, in the morning, at midday and in the evening. No side lacks a part, and the dressing follows.
+A film on a phone-sized screen puts an ice cream stall down, turns it, moves it, takes it away, brings it back with
+Undo, and turns the carousel.
+
 ## docs/lessons.md
 
 - A finger never has to aim; what lights up is what letting go does: 2,000 tries, `can` and `ask` agree.
@@ -43,7 +48,6 @@ animals walk exactly under the finger (still theirs), and later the story of Pip
 ## Not checked
 
 - No real phone or iPad, and no child. Frame rate with many turned rides.
-- A theme on a turned stall was looked at in one picture (Christmas); the other themes were not.
 - A turned friend at a counter only stands: the pictures of serving face south (`render/gl/turned.js`).
 
 ## Changes in files of others
@@ -51,7 +55,6 @@ animals walk exactly under the finger (still theirs), and later the story of Pip
 - `app/coach.js` (CO) passes `folded` through to the strip.
 - The row of rides that Pip closes on day one now leaves what was just put down chosen (`app/building.js`).
 - The buttons lie under the balloons and keep clear of the handles of a coaster's hills (`input/marks.js`).
-- VW: when `sides: 4` is set, the shows of rides that use other still frames than `e` and `bare` need a look.
 
 ## For the other Pip games
 
