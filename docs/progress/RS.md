@@ -11,7 +11,7 @@ All numbers are from the build machine, which draws with its processor. They say
 | Line | How it was checked | Met |
 |---|---|---|
 | RA's budgets: no step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap; our own steps timed one by one | **no.** See "Getting on, later": our own steps are short now, but a frame of the park alone takes 100 to 150 ms there, and the first drawing with a program still costs more |
-| At most 60 drawings and 45,000 triangles in the middle | counted in the real game at moments of each ride, in a small park | yes: 7 to 14 drawings, up to 42,000 triangles; one calm view of the Moonflower has 49,500. The fullest island was not measured (RA found it over the limit there) |
+| At most 60 drawings and 45,000 triangles in the middle | counted in the real game at moments of each ride, in a small park | yes: 7 to 14 drawings, up to 42,000 triangles; one calm view of the Moonflower has 49,500. The fullest island: "The finishing" below |
 | Pip covers at most a quarter | `tests/render/along/seats.test.js`, train, two rides, phone upright, tablet, wide screen | yes: at most 22%. On an upright phone the eyes are a little higher for this |
 | The change differs by at most 12 of 255 | the game's canvas just before and after getting on, 1024x768 | **no:** by day 13.3 (train), 17.9 (Sun Clock), 12.6 (Moonflower), in the evening 12.9, 18.8, 12.9. At the Sun Clock the near clouds differ and the wish bubbles go. Rain and the way back were not measured. Since then one picture flows into the other (`app/along-flow.js`): on a coaster, from one frame to the next at 15 a second, at most 2.7 by day, 2.1 in the evening and 5.3 with the view turned, there and back |
 | Never tilts, at most 45 degrees a second | the eyes have no roll; `seats.test.js`, all three rides and calm, 30 samples a second | yes |
@@ -49,6 +49,14 @@ The same for all four rides.
 ## After the day's end
 
 A round that the child rides in the evening may end after tick 1200, the end of the day. From tick 1201 on, what "stays to the end of the day" counted as gone: the coaster, its rails and station, the stalls, the lamps and awnings. The car vanished from under Pip. What stays now never goes (`shared/clock.js`, `lasting`), measured in `tests/render/along/after-day.test.js`.
+
+## The finishing
+
+For the whole ride on a coaster.
+
+- **Fullest island** (30 rides). Counted over one ride: 41,000 triangles in the middle and at most 54,000. What is large is drawn a size less fine there; before that the peak was 73,000. RA's earlier 63,000 in the middle was counted in another way.
+- **Nothing in the car.** At the station the booth stands 0.05 tiles further back, the front corner post where trains come in stands out at the corner too, and the railing turns in less far: some tracks already bend inside the station. A planted tree whose crown would come into the car is left out of the ride, as in the train (`along/coaster-trees.js`); in the park it stays. `node tools/ride-room.mjs 100` finds nothing, and nothing on 48 tracks with loopings, curls, drops and a helix (a one-off script).
+- **Trees** that are large on the screen keep their limbs: at the coarsest size a bare pointed stake stood under a floating crown.
 
 ## Still to do
 
