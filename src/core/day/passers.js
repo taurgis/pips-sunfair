@@ -118,6 +118,15 @@ function builtAt(park, t) {
 }
 
 /**
+ * The tiles of what was taken away before tick t. Those who stood in its line walk out over them for a while yet, so
+ * the ducklings leave them alone for the rest of the day.
+ */
+function leftAt(park, t) {
+  const gone = (stays) => stays.filter((stay) => stay.until <= t).map((stay) => ({ ...stay, until: undefined }));
+  return builtAt({ rides: gone(park.rides), things: gone(park.things), trains: gone(park.trains ?? []) }, t);
+}
+
+/**
  * The tiles that grass dwellers keep off at tick t: everything that stands or is built on, rails, what grows wild,
  * Pip's own tile and the grass beside the gates where the first visitors wait.
  * @param {import('../../contracts.js').World} world
@@ -177,12 +186,13 @@ export function findRoute({ world, park, open, paved }, t) {
   if (!ponds.length || !benches.length) return null;
   const taken = takenAt(world, park, t);
   const built = builtAt(park, t);
+  const left = leftAt(park, t);
   const gone = (tile) => built.has(tile) || paved(tile);
   const allowed = new Set(open);
   const grass = (x, y) => {
     if (!inIsland(x, y)) return false;
     const tile = tileOf(x, y);
-    return Boolean(world.ground[tile]) && !world.road[tile] && !paved(tile) && !taken.has(tile)
+    return Boolean(world.ground[tile]) && !world.road[tile] && !paved(tile) && !taken.has(tile) && !left.has(tile)
       && (!world.area[tile] || allowed.has(world.areas[world.area[tile]]?.name));
   };
   const apart = (a, b) => Math.max(Math.abs((a % N) - (b % N)), Math.abs(Math.floor(a / N) - Math.floor(b / N)));
@@ -268,7 +278,8 @@ export function createPassers(sim) {
   const stillGood = (route, t) => {
     const taken = takenAt(world, input, t);
     const there = (id) => input.things.some((thing) => thing.id === id && thing.opens <= t && !(thing.until <= t));
-    const free = (tile) => !taken.has(tile) && !sim.ground.open(tile, t);
+    const left = leftAt(input, t);
+    const free = (tile) => !taken.has(tile) && !left.has(tile) && !sim.ground.open(tile, t);
     return there(route.pond) && there(route.bench) && (route.grass ? free(route.path) : sim.ground.open(route.path, t))
       && free(route.home) && free(route.far);
   };
