@@ -59,7 +59,7 @@ export function pieced(base, pieces) {
 
 /** Whether a piece has not all the gates that it hangs in, or a stretch beside it has too few posts. */
 const unheld = (track, posts, field) => longSpans(track, posts, field).length > 0
-  || track.pieces.some((one) => ['loop', 'corkscrew', 'roll', 'helix'].includes(one.kind)
+  || track.pieces.some((one) => ['loop', 'curls', 'corkscrew', 'roll', 'helix'].includes(one.kind)
     && !posts.some((post) => (post.kind === 'gate' || post.kind === 'mast') && post.s >= one.from * track.step && post.s <= one.to * track.step));
 
 /**

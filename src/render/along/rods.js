@@ -4,7 +4,7 @@
  * edge, as a line of dashes, or from behind, where only the ink shows. Here each becomes a square rod in the same
  * place and colour, and its ink is left out: the ride draws its own round everything. Flat faces stay as they are.
  */
-import { VIEW } from '../track/ribbon.js';
+import { EYES } from '../track/ribbon.js';
 
 /** How far the brush lays a colour before its ink, and how much wider the ink is to each side. */
 const NEAR = 0.035;
@@ -27,6 +27,7 @@ const unit = (a) => {
 };
 const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-3;
 const at = (data, i) => [data[i], data[i + 1], data[i + 2]];
+const shifted = (p, eye, by) => [p[0] + eye[0] * by, p[1] + eye[1] * by, p[2] + eye[2] * by];
 
 /**
  * The quads of a buffer: a ribbon has its two ends `p` and `q`, half its width and its colour.
@@ -36,12 +37,12 @@ function quadsOf(data) {
   const out = [];
   for (let i = 0; i + QUAD <= data.length; i += QUAD) {
     const half = Math.hypot(data[i + 3], data[i + 4], data[i + 5]);
-    out.push({ from: i, half, p: at(data, i), q: at(data, i + CORNER * 2), colour: at(data, i + 6), ink: false, nudged: false });
+    out.push({ from: i, half, p: at(data, i), q: at(data, i + CORNER * 2), colour: at(data, i + 6), ink: false, nudged: null });
   }
   return out;
 }
 
-/** Marks the ink behind a colour, and that colour, which lies `NEAR` before its true place. */
+/** Marks the ink behind a colour, and that colour, which lies `NEAR` before its true place, towards one of the eyes. */
 function findInk(quads) {
   const cells = new Map();
   const key = (p, x = 0, y = 0, z = 0) => `${Math.floor(p[0] / CELL) + x},${Math.floor(p[1] / CELL) + y},${Math.floor(p[2] / CELL) + z}`;
@@ -51,17 +52,18 @@ function findInk(quads) {
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k).push(quad);
   }
-  const before = (p) => [p[0] + VIEW[0] * NEAR, p[1] + VIEW[1] * NEAR, p[2] + VIEW[2] * NEAR];
   for (const quad of quads) {
     if (!quad.half) continue;
-    const [p, q] = [before(quad.p), before(quad.q)];
-    for (let n = 0; n < 27; n++) {
-      const found = cells.get(key(p, (n % 3) - 1, (Math.floor(n / 3) % 3) - 1, Math.floor(n / 9) - 1))
-        ?.find((o) => Math.abs(o.half - (quad.half - INK)) < 1e-4 && near(o.p, p) && near(o.q, q));
-      if (!found) continue;
-      quad.ink = true;
-      found.nudged = true;
-      break;
+    for (const eye of EYES) {
+      const [p, q] = [shifted(quad.p, eye, NEAR), shifted(quad.q, eye, NEAR)];
+      for (let n = 0; n < 27; n++) {
+        const found = cells.get(key(p, (n % 3) - 1, (Math.floor(n / 3) % 3) - 1, Math.floor(n / 9) - 1))
+          ?.find((o) => Math.abs(o.half - (quad.half - INK)) < 1e-4 && near(o.p, p) && near(o.q, q));
+        if (!found) continue;
+        quad.ink = true;
+        found.nudged = eye;
+        break;
+      }
     }
   }
 }
@@ -99,6 +101,8 @@ export function roundRods(data) {
       out.push(p[0], p[1], p[2], off[0] * radius, off[1] * radius, off[2] * radius, colour[0], colour[1], colour[2], ...facing);
     }
   };
+  /** Pieces that are there already: the park lays a post as several ribbons, one for each side it is seen from. */
+  const made = new Set();
   /** The rod that is open: its last ring goes on into the next piece. */
   let open = null;
   const close = () => {
@@ -112,9 +116,11 @@ export function roundRods(data) {
       continue;
     }
     if (quad.ink) continue;
-    const back = quad.nudged ? NEAR : 0;
-    const p = [quad.p[0] - VIEW[0] * back, quad.p[1] - VIEW[1] * back, quad.p[2] - VIEW[2] * back];
-    const q = [quad.q[0] - VIEW[0] * back, quad.q[1] - VIEW[1] * back, quad.q[2] - VIEW[2] * back];
+    const p = quad.nudged ? shifted(quad.p, quad.nudged, -NEAR) : quad.p;
+    const q = quad.nudged ? shifted(quad.q, quad.nudged, -NEAR) : quad.q;
+    const name = [...p, ...q, ...quad.colour, quad.half].map((v) => Math.round(v * 500)).join();
+    if (made.has(name)) continue;
+    made.add(name);
     const along = unit(sub(q, p));
     const goesOn = open && near(open.end, p) && near(open.colour, quad.colour) && Math.abs(open.half - quad.half) < 1e-4;
     if (!goesOn) close();

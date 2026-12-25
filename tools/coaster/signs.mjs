@@ -47,3 +47,16 @@ export function withSigns(cx, cy, rx, ry, signs, { from = Math.PI, steps = 200 }
   }
   return line;
 }
+
+/** Nine lines that a child might draw, around a place: the measure of how often a sign gets its piece. */
+export const nineLines = (cx, cy) => ({
+  loop: withSigns(cx, cy, 9, 6, [{ t: 0.5, kind: 'loop', r: 1.5 }]),
+  twoLoops: withSigns(cx, cy, 10, 7, [{ t: 0.35, kind: 'loop', r: 1.5 }, { t: 0.7, kind: 'loop', r: 1.1 }]),
+  curls: withSigns(cx, cy, 10, 7, [{ t: 0.45, kind: 'eee', r: 1.2 }]),
+  snail: withSigns(cx, cy, 10, 7, [{ t: 0.55, kind: 'snail' }]),
+  point: withSigns(cx, cy, 9, 6, [{ t: 0.55, kind: 'peak' }]),
+  waves: withSigns(cx, cy, 10, 7, [{ t: 0.5, kind: 'zig' }]),
+  earlyPoint: withSigns(cx, cy, 10, 7, [{ t: 0.3, kind: 'peak' }]),
+  loopAndCurls: withSigns(cx, cy, 14, 9, [{ t: 0.4, kind: 'loop', r: 1.5 }, { t: 0.75, kind: 'eee', r: 1.2 }]),
+  everything: withSigns(cx, cy, 14, 9, [{ t: 0.3, kind: 'loop', r: 1.5 }, { t: 0.5, kind: 'eee', r: 1.2 }, { t: 0.75, kind: 'snail' }]),
+});

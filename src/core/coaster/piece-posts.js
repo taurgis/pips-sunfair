@@ -6,7 +6,7 @@
 import { cos, length, PI, sin } from './maths.js';
 import { SPINE } from './rules.js';
 
-const HUNG = new Set(['loop', 'corkscrew', 'roll', 'helix']);
+const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
 const WIDE = [1.15, 1.45, 1.8, 2.2, 2.6]; // tiles from the middle of a gate to its posts
 
 /** The stretches of a track, as sample numbers [from, to], that have posts of their own. */
@@ -20,7 +20,7 @@ export const hungOn = (track) => (track.pieces ?? []).filter((one) => HUNG.has(o
 
 /** The samples where a piece is at its highest, one for each time that it turns over. */
 function topsOf(track, one) {
-  const { roll } = track.frames;
+  const roll = one.kind === 'curls' ? track.frames.pitch : track.frames.roll; // a looping turns over by its slope
   if (one.kind === 'loop') return [one.peak];
   const out = [];
   for (let i = one.from + 1; i <= one.to; i++) {
@@ -40,7 +40,7 @@ function gate(track, i, one, stands) {
     const feet = [1, -1].map((side) => [x[i] + across[0] * wide * side, y[i] + across[1] * wide * side]);
     if (!feet.every((foot) => stands(i, [...foot, 0], [...foot, top]))) continue;
     const arms = [];
-    if (one.kind === 'loop') {
+    if (one.kind === 'loop' || one.kind === 'curls') {
       // to where it goes straight up and straight down
       for (const way of [-1, 1]) {
         let k = i;

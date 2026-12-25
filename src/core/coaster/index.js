@@ -23,7 +23,7 @@ import { stationStart } from './station.js';
 import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
 import { siteOf } from './site.js';
 import { fromPoints, lineSteps, lowOf, pieceSteps, remember } from './track.js';
-import { lesser, levelsOf, placed, roundFor as longFor, topOf, wantedFor } from './marks.js';
+import { levelsOf, placed, roundFor as longFor, topOf, turnsFor, wantedFor, within } from './marks.js';
 import { pieceFaults } from './pieced.js';
 import { readSigns } from './signs.js';
 import { CEILING, DROP, RAIL, SHORTEST_STROKE, STATION, STEP, TOP_MAX, TOP_MIN } from './rules.js';
@@ -38,13 +38,7 @@ export { makeField } from './field.js';
 
 const MENDS = 4; // how often a curve is mended before it is given up
 const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
-// Tries for a way with pieces: first among the stations near the line, then far and wide, then with less of the pieces.
-const TRIES_NEAR = 10;
-const TRIES_WIDE = 60;
-const TRIES_LESS = 30;
-const PIECE_TRIES = 400; // and no more than this for one line: a finger is waiting
-const MANY_SIGNS = 4; // a line with this many is more a scribble than a drawing: nothing is looked for far and wide
-const HILL_ATTEMPTS = 5; // where all of them are hills there are fewer tries: without them the way has its own
+const PIECE_MENDS = 2; // with pieces more hardly ever helps, and each costs a try
 const SOFT = 6; // places to each side whose middle a softened line takes
 const SOFT_ATTEMPTS = 10; // tries for the softened line: it costs the same again, and most lines that fit fit early
 const NEAR = 3; // tiles from the middle of the line to the middle of a plain round
@@ -119,7 +113,7 @@ function* mended(way, station, top, field, notes, asked) {
   let aside = [];
   const rounds = [];
   let last = '';
-  for (let k = 0; k <= MENDS; k++) {
+  for (let k = 0; k <= (asked ? PIECE_MENDS : MENDS); k++) {
     const { why, track } = yield* judged(shifted(now, aside), station, top, field, [], asked);
     last = why;
     if (!why) {
@@ -171,34 +165,35 @@ const waitedFor = (pieces) => pieces.some(({ kind }) => kind !== 'hops');
  *
  * @yields {void}
  */
-function* followed(base, field, high, notes, attempts = ATTEMPTS, asWanted = [], look = 'near', count = { tries: 0 }) {
+function* followed(base, field, high, notes, attempts = ATTEMPTS, asWanted = [], look = 'plain') {
   let tries = 0;
   const least = asWanted.length ? Math.max(TOP_MIN, topOf(asWanted)) : TOP_MIN;
-  const options = yield* optionsFor(base, field, notes, asWanted, waitedFor(asWanted), look);
-  for (const { ring, shape, wanted, station, pieces } of options) {
-    field.setHome(station);
-    const way = yield* stationed(ring, station);
-    if (unlike(way, shape) > LIKE) {
-      notes.push('station-bends-it');
-      continue;
-    }
-    if (pieces.length && lengthOf(way, true) < longFor(pieces)) {
-      notes.push('pieces-short');
-      continue;
-    }
-    const asked = pieces.length ? { pieces, turned: (station.i - 2) / ring.length } : null;
-    for (const top of wanted > least ? [wanted, least] : [least]) {
-      const at = { ...station, top };
-      field.setHome(at);
-      // a way that already runs into the sea or into something is not worth the work of a try
-      if (pieces.length && !dryAt(way, field, top)) continue;
-      if (tries++ >= attempts) return null;
-      count.tries++;
-      const found = yield* mended(way, at, top, field, notes, asked);
-      if (found) return yield* pulled(found.track, at, field, top, high, found.again);
+  for (let handful = 0; ; handful++) {
+    const options = yield* optionsFor(base, field, notes, asWanted, waitedFor(asWanted), look, handful);
+    if (!options) return null;
+    for (const { ring, shape, wanted, station, pieces } of options) {
+      field.setHome(station);
+      const way = yield* stationed(ring, station);
+      if (unlike(way, shape) > LIKE) {
+        notes.push('station-bends-it');
+        continue;
+      }
+      if (pieces.length && lengthOf(way, true) < longFor(pieces)) {
+        notes.push('pieces-short');
+        continue;
+      }
+      const asked = pieces.length ? { pieces, turned: (station.i - 2) / ring.length } : null;
+      for (const top of wanted > least ? [wanted, least] : [least]) {
+        const at = { ...station, top };
+        field.setHome(at);
+        // a way that already runs into the sea or into something is not worth the work of a try
+        if (pieces.length && !dryAt(way, field, top)) continue;
+        if (tries++ >= attempts) return null;
+        const found = yield* mended(way, at, top, field, notes, asked);
+        if (found) return yield* pulled(found.track, at, field, top, high, found.again);
+      }
     }
   }
-  return null;
 }
 
 /**
@@ -225,17 +220,12 @@ function* withPieces(way, own, signs, field, high, notes) {
     if (!sizes.has(times)) sizes.set(times, spaced(moved(ring, times)));
     return sizes.get(times);
   };
-  const count = { tries: 0 };
-  /** All of them near the line, then anywhere on it; only then smaller, and only then fewer. */
-  const sets = over ? [all, ...lesser(all)] : [all];
-  for (const [k, pieces] of sets.entries()) {
-    const base = ringFor(pieces);
-    const tries = k ? TRIES_LESS : TRIES_NEAR;
-    let found = yield* followed(base, field, high, notes, over ? tries : HILL_ATTEMPTS, pieces, 'near', count);
-    if (!found && over && !k && all.length < MANY_SIGNS) found = yield* followed(base, field, high, notes, TRIES_WIDE, pieces, 'wide', count);
+  const count = { steps: 0 };
+  for (const [pieces, look, attempts] of turnsFor(all, over)) {
+    const search = followed(ringFor(pieces), field, high, notes, attempts, pieces, look);
+    const found = yield* within(search, all, count);
     if (found) return found;
     notes.push('fewer');
-    if (count.tries >= PIECE_TRIES) break;
   }
   return null;
 }
@@ -266,12 +256,14 @@ function* shaped(stroke, field, high, notes) {
   }
   const base = own ?? ringOf(stroke);
   if (!base) return null;
-  const first = yield* followed(base, field, high, notes);
+  // after pieces that found no room a child has waited long enough: fewer places then
+  const look = signs.length ? 'near' : 'plain';
+  const first = yield* followed(base, field, high, notes, ATTEMPTS, [], look);
   if (first) return first;
   // only where there is room for a station at all: where there is none, softening does not help
   if (!notes.some((note) => note !== 'no-land' && note !== 'no-station')) return null;
   notes.push('softened');
-  return yield* followed(softened(base), field, high, notes, SOFT_ATTEMPTS);
+  return yield* followed(softened(base), field, high, notes, SOFT_ATTEMPTS, [], look);
 }
 
 /**

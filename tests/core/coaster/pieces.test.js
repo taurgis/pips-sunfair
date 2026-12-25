@@ -11,7 +11,7 @@ import { makePark } from '../../../tools/coaster/parks.mjs';
 import { withSigns } from '../../../tools/coaster/signs.mjs';
 
 const round = (signs) => withSigns(32, 46, 11, 7, signs, { from: Math.PI * 0.75 });
-const DRAWN = /** @type {const} */ ({ loop: 'loop', corkscrew: 'eee', helix: 'snail', hops: 'zig', drop: 'peak' });
+const DRAWN = /** @type {const} */ ({ loop: 'loop', curls: 'eee', helix: 'snail', hops: 'zig', drop: 'peak' });
 
 function laid(signs) {
   const park = makePark(1, 0, 0);
@@ -80,4 +80,18 @@ test('a piece grows, becomes another one with a tap, and goes when it is pulled 
   assert.notEqual(track().pieces[0].kind, 'loop');
   assert.ok(pull({ by: -4 }).ok);
   assert.equal(ride().track.pieces, undefined);
+});
+
+test('a point drawn falls nearly straight the way the train goes, and climbs easily', () => {
+  const { track } = laid([{ t: 0.5, kind: 'peak' }]);
+  const { frames, pieces } = track();
+  const [drop] = pieces;
+  const slopes = frames.pitch.slice(drop.from, drop.to + 1);
+  assert.ok(Math.min(...slopes) < -1.25, 'down at more than 70 degrees');
+  assert.ok(Math.max(...slopes) < 0.65, 'up at less than 37 degrees');
+});
+
+test('as many hills and as many curls as were drawn, where there is room', () => {
+  for (const n of [3, 4]) assert.deepEqual(readSigns(round([{ t: 0.5, kind: 'zig', n }])).signs.map((one) => one.count), [n]);
+  assert.deepEqual(laid([{ t: 0.5, kind: 'eee', n: 2 }]).track().pieces.map((one) => [one.kind, one.count]), [['curls', 2]]);
 });

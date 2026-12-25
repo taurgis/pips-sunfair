@@ -16,7 +16,7 @@ function tracks(count) {
   const found = [];
   for (let i = 0; i < 80 && found.length < count; i++) {
     const drawn = trackOf(stroke(i, openTiles(park), KINDS[i % KINDS.length]), park);
-    if (drawn.ok) found.push(readTrack(drawn.points));
+    if (drawn.ok) found.push(readTrack(drawn));
   }
   return found;
 }

@@ -24,7 +24,8 @@ import { createWorld } from './world.js';
  *   course: { from: number, to: number }|null, seconds: number, length: number,
  *   enter(t: number, calm: boolean): void, at(t: number, now: number): number,
  *   clock(sec: number, now: number, still: boolean): number,
- *   eye(sec: number, out: import('./camera.js').Eye, tall: number, open: number): unknown,
+ *   eye(sec: number, out: import('./camera.js').Eye, tall: number, open: number, across: number, lift: number): unknown,
+ *   still?(k: number, views: number): number,
  *   frame(sec: number): void, hidden(model: string, x: number, h: number, y: number): boolean,
  *   add(gather: ReturnType<typeof createGather>, sec: number, now: number): void,
  *   go?(now: number): void, motion(sec: number): any,
@@ -53,8 +54,9 @@ export function createAlong(painter) {
   let scene = null;
   let gather = null;
   let way = /** @type {Vehicle|null} */ (null);
-  /** Which of the calm views is shown, null in the ride that moves. */
+  /** Which of the calm views is shown, null in the ride that moves, and the second of the way that it shows. */
   let still = /** @type {number|null} */ (null);
+  let stillSec = 0;
   const shownSize = { width: 0, height: 0, ratio: 0 };
   let calmNow = false;
   /** How long this way to the seat or back takes, in seconds; 0 until its first frame. */
@@ -75,7 +77,7 @@ export function createAlong(painter) {
   let lastTick = 0;
 
   /** Seconds along the way at tick `t` and at second `now` of the screen. */
-  const secondsAt = (t, now) => (still !== null ? ((still + 0.5) / VIEWS) * way.length : way.at(t, now));
+  const secondsAt = (t, now) => (still !== null ? stillSec : way.at(t, now));
 
   /** Who moves close to the eyes is drawn finer. */
   const finer = (model, x, h, y) => (Math.hypot(x - eye.x, h - eye.h, y - eye.y) < CLOSE ? FINER.get(model) : undefined);
@@ -108,7 +110,7 @@ export function createAlong(painter) {
     const { innerWidth: wide, innerHeight: high } = window;
     // On the way back the eyes stay as they were when the child got off: the train goes on without them.
     if (phase !== 'out') {
-      way.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+      way.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high, looking.across, looking.up);
     }
     let e = 1;
     if (calmNow) {
@@ -167,7 +169,7 @@ export function createAlong(painter) {
   async function warm(t) {
     const { innerWidth: wide, innerHeight: high } = window;
     way.enter(t, false);
-    way.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+    way.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high, 0, 0);
     const view = between(1, camera, 1, eye, seatFov(wide, high));
     for (const only of scene.programs) {
       await next();
@@ -235,7 +237,8 @@ export function createAlong(painter) {
     /** With calm motion: shows view `k` of `VIEWS`, and gives the share of the way that lies behind it. @param {number} k */
     view(k) {
       still = k;
-      return (k + 0.5) / VIEWS;
+      stillSec = way.still?.(k, VIEWS) ?? ((k + 0.5) / VIEWS) * way.length;
+      return stillSec / way.length;
     },
     look(across, up) {
       looking.across = clamp(looking.across + across, -2.8, 2.8);

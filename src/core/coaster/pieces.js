@@ -9,6 +9,7 @@ import { atan, clamp, cos, radians, sin, TAU } from './maths.js';
 
 const DS = 0.05; // tiles between two places of a curve
 const APART = 0.98; // the two legs of a looping, from middle to middle
+const BETWEEN = 0.3; // tiles of level way from one curl to the next
 const HEART = 0.3; // the middle of who rides, over the rail: a roll goes round it
 const TURN_DOWN = 1.55; // tiles that a helix goes down in a round, so that heads stay clear of the rails above
 export const HELIX = 2.35; // its radius
@@ -19,12 +20,13 @@ export const HELIX = 2.35; // its radius
  */
 export const PIECES = Object.freeze({
   loop: { least: 2.5, usual: 3.2, most: 4.4, counts: [1, 1], give: 1, over: true },
+  curls: { least: 2.3, usual: 2.6, most: 3.2, counts: [1, 3], give: 1.2, over: true },
   corkscrew: { least: 1.6, usual: 1.9, most: 2.3, counts: [1, 3], give: 1.2, over: true },
   roll: { least: 1.4, usual: 1.9, most: 2.6, counts: [1, 1], give: 1, over: true },
   helix: { least: 1.55, usual: 1.55, most: 1.55, counts: [1, 3], give: 0.8, over: false },
   hops: { least: 1.1, usual: 1.4, most: 2, counts: [2, 4], give: 0.8, over: false },
   hill: { least: 1, usual: 2, most: 5, counts: [1, 1], give: 0.7, over: false },
-  drop: { least: 2, usual: 3.2, most: 5.5, counts: [1, 1], give: 0.6, over: false },
+  drop: { least: 2.8, usual: 3.6, most: 5.5, counts: [1, 1], give: 0.6, over: false },
   plunge: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
 });
 
@@ -83,6 +85,47 @@ function levelled(curve, wanted) {
   return curve.map((p, i) => ({ ...p, z: p.z + off * smooth(i / (curve.length - 1)) }));
 }
 
+/** An egg in the upright plane, wide below and narrow above, `high` high: where each of its places is, along and up. */
+function egg(high, wide) {
+  const steps = 240;
+  // how sharp it bends, round it: least where the train is fastest
+  const bend = (a) => wide + (1 - wide) * (1 - cos(a)) / 2;
+  const plain = [[0, 0]];
+  for (let k = 0; k < steps; k++) {
+    const a = TAU * (k + 0.5) / steps;
+    const long = TAU / steps / bend(a);
+    const [g, z] = plain[plain.length - 1];
+    plain.push([g + cos(a) * long, z + sin(a) * long]);
+  }
+  const k = high / plain[steps / 2][1];
+  return plain.map(([g, z]) => [g * k, z * k]);
+}
+
+/**
+ * Loopings in a row. The way moves over to one side before them, a little further in each, and back after them, so that the
+ * train passes itself; `loop` goes on round from one to the next.
+ */
+function loops(high, count, side, round = 0.26) {
+  const shape = egg(high, round);
+  const wide = APART * count;
+  const out = [];
+  for (let s = 0; s < side; s += DS) out.push(spot(s, -wide / 2 * smooth(s / side), 0));
+  let from = side;
+  for (let n = 0; n < count; n++) {
+    if (n) {
+      for (let s = DS; s < BETWEEN - DS / 2; s += DS) out.push(spot(from + s, wide * (n / count - 0.5), 0, 0, TAU * n));
+      from += BETWEEN;
+    }
+    shape.forEach(([g, z], i) => {
+      const t = i / (shape.length - 1);
+      out.push(spot(from + g, wide * ((n + smooth(t)) / count - 0.5), z, 0, TAU * (n + t)));
+    });
+    from += shape[shape.length - 1][0];
+  }
+  for (let s = DS; s <= side + DS / 2; s += DS) out.push(spot(from + s, wide / 2 * (1 - smooth(s / side)), 0));
+  return out;
+}
+
 /** A hill: up at one slope, over the top, and down at another. */
 function hill(high, up, down, top, foot) {
   const a = slopeFor(high, up, foot, top);
@@ -99,32 +142,6 @@ function chained(...curves) {
     const first = curve[0];
     for (const p of out.length ? curve.slice(1) : curve) out.push({ ...p, g: p.g - first.g + last.g, l: p.l - first.l + last.l, z: p.z - first.z + last.z });
   }
-  return out;
-}
-
-/** The looping: an egg, wide below and narrow above, its legs beside each other. */
-function loop(high) {
-  const steps = 240;
-  // how sharp it bends, round it: least where the train is fastest
-  const bend = (a) => 0.26 + 0.74 * (1 - cos(a)) / 2;
-  const plain = [[0, 0]];
-  for (let k = 0; k < steps; k++) {
-    const a = TAU * (k + 0.5) / steps;
-    const long = TAU / steps / bend(a);
-    const [g, z] = plain[plain.length - 1];
-    plain.push([g + cos(a) * long, z + sin(a) * long]);
-  }
-  const k = high / plain[steps / 2][1];
-  // the way moves over to one side before it and back after it, so that the train passes itself
-  const side = 2.4;
-  const out = [];
-  for (let s = 0; s < side; s += DS) out.push(spot(s, -APART / 2 * smooth(s / side), 0));
-  plain.forEach(([g, z], i) => {
-    const t = i / steps;
-    out.push(spot(side + g * k, APART * (smooth(t) - 0.5), z * k, 0, TAU * t));
-  });
-  const end = side + plain[steps][0] * k;
-  for (let s = DS; s <= side + DS / 2; s += DS) out.push(spot(end + s, APART / 2 * (1 - smooth(s / side)), 0));
   return out;
 }
 
@@ -184,12 +201,14 @@ export function curveOf(kind, size, count, side) {
   const key = `${kind} ${size} ${count} ${side}`;
   let curve = known.get(key);
   if (curve) return curve;
-  if (kind === 'loop') curve = loop(size);
+  if (kind === 'loop') curve = loops(size, 1, 2.4);
+  else if (kind === 'curls') curve = loops(size, count, 2, 0.42);
   else if (kind === 'corkscrew') curve = corkscrew(size, count);
   else if (kind === 'roll') curve = roll(size);
   else if (kind === 'helix') curve = helix(count, atan(0.72));
   else if (kind === 'hops') curve = chained(...Array.from({ length: count }, (_, k) => hill(size * (1 - 0.1 * k), radians(32), radians(32), 1.3, 1.9)));
-  else if (kind === 'drop') curve = hill(size, radians(38), radians(72), 1.05, 1.9);
+  // up at an easy slope and down almost straight: which side the train falls is seen at once
+  else if (kind === 'drop') curve = hill(size, radians(32), radians(84), 1.2, 1.9);
   else curve = hill(size, radians(38), radians(40), 1.9, 2);
   if (side < 0) curve = curve.map((p) => ({ ...p, l: -p.l, roll: -p.roll }));
   if (known.size > 200) known.clear();

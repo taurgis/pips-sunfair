@@ -12,9 +12,9 @@ import { CEILING, STEP, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
 
 /** What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. */
-const NEXT = ['loop', 'corkscrew', 'roll', 'helix', 'hops', 'drop'];
+const NEXT = ['loop', 'curls', 'corkscrew', 'roll', 'helix', 'hops', 'drop'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
-const MORE = { corkscrew: 1.5, helix: 1.5, hops: 1.2 };
+const MORE = { curls: 2.2, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
 const GONE = 0.7;
 /** So much less is tried each time that a pull does not fit, in tiles. */

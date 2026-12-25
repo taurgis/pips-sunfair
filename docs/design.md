@@ -117,7 +117,7 @@ Later: families who stay together, an ice cream before the coaster (a green face
 
 **One stroke of a finger makes a coaster.** Station, lift, hills, supports and closing the loop come by themselves. Then a hill can be pulled higher or lower. Every track works. It bends round what stands there. It comes on day two.
 
-**A small sign in the line is a piece of a real coaster:** a curl is a looping, curls in a row a corkscrew, a snail a helix, waves a row of hills, a sharp point a steep drop. It stands up while the finger still draws, and afterwards it can be made larger, smaller, into something else, or taken away. Tunnel, splash and more follow. The whole list: [loops.md](loops.md).
+**A small sign in the line is a piece of a real coaster:** a curl is a looping, curls in a row loopings in a row, a snail a helix, waves a row of hills, a sharp point a steep drop. It stands up while the finger still draws, and afterwards it can be made larger, smaller, into something else, or taken away. Tunnel, splash and more follow. The whole list: [loops.md](loops.md).
 
 ![Left the park in pixels, right the same place from the first car](pictures/park-and-ride.jpg)
 

@@ -27,6 +27,18 @@ test('a rod with ink becomes one rod in its colour, round its own middle line', 
   }
 });
 
+test('a post, which the park lays for each side it is seen from, is one rod on the ride', () => {
+  const { flat, round } = laid((brush) => brush.rod([[1, 0, 2], [1.1, 1.5, 2]], 0.034, '#ff0000', '#000000'));
+  assert.equal(flat.length, 6 * 6 * 12);
+  assert.equal(round.length, (4 + 2) * 6);
+});
+
+test('rails that the park lays crosswise are one rod on the ride', () => {
+  const bend = [[1, 2, 3], [1.5, 2.2, 3], [2, 2.2, 3.4]];
+  const { round } = laid((brush) => brush.rod(bend, 0.02, '#ff0000', '#000000', undefined, true));
+  assert.equal(round.length, (2 * 4 + 2) * 6);
+});
+
 test('a rod along the height, one without ink and a flat face are all there', () => {
   const { round } = laid((brush) => {
     brush.rod([[0, 0, 0], [0, 1, 0]], 0.02, '#ff0000', '#000000');

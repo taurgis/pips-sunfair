@@ -63,7 +63,7 @@ export function lesser(pieces) {
   return sets;
 }
 
-const HUNG = new Set(['loop', 'corkscrew', 'roll']);
+const HUNG = new Set(['loop', 'curls', 'corkscrew', 'roll']);
 const GATES = [1.15, 1.45, 1.8, 2.2, 2.6];
 
 /** Whether the gate over a place has a pair of feet on free ground: off the paths, not in or against anything. */
@@ -165,3 +165,50 @@ export function placed(wanted, line, turned, top, field, keep = KEEP) {
 /** The level stretches that the pieces lie over: from a little before each to a little after it. */
 export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge')
   .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5 }));
+
+// How many tries each turn of the search gets: near the line, anywhere on it, with smaller or fewer pieces, and for hills
+const TRIES_NEAR = 6;
+const TRIES_WIDE = 60;
+const TRIES_LESS = 30;
+const HILL_ATTEMPTS = 5; // where all of them are hills: hardly worth waiting for
+const MANY_SIGNS = 4; // a line with this many is more a scribble than a drawing: nothing is looked for far and wide
+/**
+ * And no more work than this for one line, in steps of the planner: a child is waiting, and with the plain way that
+ * may still come after it this is about 3 s on an old iPad. A line with three pieces or more is large, and so is its plain way.
+ */
+const BUDGET = 18_000;
+const BUDGET_MANY = 12_000;
+
+/**
+ * What is tried for the pieces of a line, in this order, each as `[pieces, look, attempts]`: all of them near the line;
+ * then all of them anywhere on it and all of them small (with one piece in that order, with more the other way round);
+ * and only then fewer. A drawn piece counts for more than the exact line.
+ * @param {any[]} all @param {boolean} waited whether a child waits for one of them
+ * @returns {[any[], 'near'|'wide', number][]}
+ */
+export function turnsFor(all, waited) {
+  if (!waited) return [[all, 'near', HILL_ATTEMPTS]];
+  const [small, ...fewer] = lesser(all);
+  const soft = /** @type {[any[], 'near', number]} */ ([small, 'near', TRIES_LESS]);
+  const wide = /** @type {[any[], 'wide', number][]} */ (all.length < MANY_SIGNS ? [[all, 'wide', TRIES_WIDE]] : []);
+  const then = all.length === 1 ? [...wide, soft] : [soft, ...wide];
+  return [[all, 'near', TRIES_NEAR], ...then, ...fewer.map((pieces) => /** @type {[any[], 'near', number]} */ ([pieces, 'near', TRIES_LESS]))];
+}
+
+/**
+ * A search that gives up, with null, once all the searching for these pieces has taken its budget of steps: steps and
+ * not milliseconds, so that a line gives the same coaster on every device.
+ * @template T
+ * @param {Generator<void, T>} search @param {any[]} all the pieces of the line
+ * @param {{ steps: number }} count kept over the searches for one line
+ * @returns {Generator<void, T|null>}
+ * @yields {void}
+ */
+export function* within(search, all, count) {
+  const most = all.length > 2 ? BUDGET_MANY : BUDGET;
+  for (let got = search.next(); ; got = search.next()) {
+    if (got.done) return got.value;
+    if (++count.steps > most) return null;
+    yield got.value;
+  }
+}

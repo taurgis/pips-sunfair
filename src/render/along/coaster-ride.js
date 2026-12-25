@@ -22,13 +22,18 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export function coasterRide({ park, plan, world }, id) {
   const ride = park.state.rides.find((one) => one.id === id && one.track);
   if (!ride) return null;
-  const seat = createSeat(readTrack(ride.track.points));
+  const seat = createSeat(readTrack(ride.track));
   let pip = null;
   let figure = null;
   let course = /** @type {{ from: number, to: number }|null} */ (null);
   /** The second of the screen at which the train set off by itself, null before. */
   let left = /** @type {number|null} */ (null);
   let enteredAt = 0;
+  /** The still views of the calm ride, and the one that is shown. */
+  let stills = /** @type {ReturnType<typeof seat.stills>} */ ([]);
+  let shown = /** @type {(typeof stills)[number]|null} */ (null);
+  /** Whether the eyes go along with the car just now. */
+  let tilted = false;
   const car = [0, 0, 0, 0, 0, 0];
   const behind = [0, 0, 0, 0, 0, 0];
   const pipCar = new Float32Array(12);
@@ -37,7 +42,7 @@ export function coasterRide({ park, plan, world }, id) {
   const spot = { x: 0, h: 0, y: 0 };
   const own = { x: 0, h: 0, y: 0 };
   const carIs = new Float32Array(12);
-  const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
+  const seats = Array.from({ length: 6 }, () => ({ x: 0, h: 0, y: 0 }));
   /** What the ride takes up, worked out when the child first gets on: what of a feast would be in it is left out. */
   let room = null;
   let wear = null;
@@ -62,6 +67,7 @@ export function coasterRide({ park, plan, world }, id) {
       wear = createPipWear({ park, world }, ride, true);
       course = courseAt(t);
       left = null;
+      shown = null;
       pip = createPipMoves(seat, sightsOf(park, ride), calm);
     },
     at(t, now) {
@@ -70,7 +76,17 @@ export function coasterRide({ park, plan, world }, id) {
     },
     /** A train that goes by itself is placed by the clock of the screen: for a still view that clock stands. */
     clock: (sec, now, still) => (still && !course ? (left ?? now) + sec : now),
-    eye: (sec, out, tall, open) => seat.eye(sec, out, tall, open),
+    eye(sec, out, tall, open, across, lift) {
+      seat.eye(sec, out, tall, open, across, lift);
+      tilted = Boolean(out.axes);
+      // Calm: nobody goes upside down. A looping is seen from beside it.
+      if (shown?.round) seat.beside(shown.round, out);
+    },
+    still(k, views) {
+      if (stills.length !== views) stills = seat.stills(views);
+      shown = stills[k];
+      return shown.sec;
+    },
     frame(sec) {
       seat.car(sec, car);
       inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
@@ -79,6 +95,10 @@ export function coasterRide({ park, plan, world }, id) {
       seat.car(sec, behind, 1);
       inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[2]);
       inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[3]);
+      // On top of a looping the heads come together: there those of the third car would be in the way as well.
+      if (tilted) seat.car(sec, behind, 2);
+      inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[4]);
+      inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[5]);
     },
     /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
     hidden(model, x, h, y) {

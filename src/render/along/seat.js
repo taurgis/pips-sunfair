@@ -5,9 +5,10 @@
  * train leaves, so it can be smoothed over the time to come too. Pure.
  */
 import { pointAt } from '../../core/coaster/index.js';
-import { FAST, MIDDLE, STATION } from '../../core/coaster/rules.js';
+import { CAR_GAP, FAST, MIDDLE, STATION } from '../../core/coaster/rules.js';
 import { CAR } from '../../core/coaster/shape.js';
 import { carAt, frontOf } from '../rides/coaster-cars.js';
+import { beside, goAlong, roundsOf, shareAt } from './turned.js';
 
 /** Samples a second. */
 const RATE = 30;
@@ -80,6 +81,9 @@ export function createSeat(track) {
   const slopes = new Float64Array(count);
   /** Where the front car points, as `yaws` counts round. */
   const points = new Float64Array(count);
+  /** Pieces that go upside down or round and round: there the look goes along with the car (turned.js). */
+  const rounds = roundsOf(track);
+  const alongs = new Float64Array(count);
   let last = null;
   /** The seconds between which the front car is out from under the station's roof and clear of its posts. */
   let from = 0;
@@ -89,13 +93,17 @@ export function createSeat(track) {
     const front = frontOf(track, k);
     if (i < count / 2 && front < STATION + 0.8) from = (i + 1) / RATE;
     if (i > count / 2 && shut === seconds && front > track.n * track.step - 1.2) shut = i / RATE;
+    alongs[i] = rounds.length ? shareAt(rounds, front) : 0;
     const a = pointAt(track, front + 0.2);
     const b = pointAt(track, front + 2.4);
     let yaw = Math.atan2(b.x - a.x, b.y - a.y);
+    const inside = rounds.some((one) => front > one.from - 2.4 && front < one.to);
+    // In a looping the way over the ground turns about: the ordinary look is not asked there, and goes straight on.
+    if (inside && last !== null) yaw = last;
     if (last !== null) yaw += Math.round((last - yaw) / TAU) * TAU;
     last = yaws[i] = yaw;
     carAt(track, 0, k, car, front);
-    slopes[i] = -car[4] * TAU;
+    slopes[i] = inside ? 0 : -car[4] * TAU;
     points[i] = car[3] * TAU + Math.round((yaw - car[3] * TAU) / TAU) * TAU;
   }
   // Among the posts of the station one looks where the car goes: turned to the first bend already, the eyes would be out
@@ -107,6 +115,13 @@ export function createSeat(track) {
   const look = limit(ahead, TURN / RATE);
   const slope = smooth(slopes, 0.6);
   const wide = smooth(slopes, 1.2);
+
+  /** The second at which the front car is at `s` tiles. */
+  const secondOf = (s) => {
+    let i = 0;
+    while (i < count - 1 && frontOf(track, i / (count - 1)) < s) i++;
+    return i / RATE;
+  };
 
   const read = (list, sec) => {
     const at = clamp(sec * RATE, 0, count - 1);
@@ -167,7 +182,7 @@ export function createSeat(track) {
       for (let i = 0; i < count; i++) {
         const sec = i / RATE;
         sit(sec, at, tall);
-        want[i] = at.yaw + short(sec, at, open);
+        want[i] = at.yaw + short(sec, at, open) * (1 - alongs[i]);
       }
       list = limit(smooth(want, 0.6), TURN / RATE);
       turned.set(key, list);
@@ -194,11 +209,27 @@ export function createSeat(track) {
      * @param {number} sec @param {import('./camera.js').Eye} out
      * @param {number} [tall] how much the screen stands upright, 0 to 1: then the eyes are further back and over to Pip
      * @param {number} [open] half the width of the picture at distance 1: the eyes turn so that Pip's head is in it
+     * @param {number} [across] looked round by hand, radians, which the eyes that go along need to know
+     * @param {number} [lift]
      */
-    eye(sec, out, tall = 0, open = 1) {
+    eye(sec, out, tall = 0, open = 1, across = 0, lift = 0) {
       sit(sec, out, tall);
       out.yaw = read(lookFor(tall, open), sec);
-      return out;
+      out.axes = null;
+      const much = read(alongs, sec);
+      return much > 0 ? goAlong(out, car, much, SEATS.child, inCar, across, lift, tall) : out;
     },
+    /** The seconds of `views` still views, spread over the ride: where a piece goes round, one is at its top. */
+    stills(views) {
+      const list = Array.from({ length: views }, (_, k) => ({ sec: ((k + 0.5) / views) * seconds, round: /** @type {any} */ (null) }));
+      for (const round of rounds) {
+        const middle = secondOf(round.top + CAR_GAP * 1.5);
+        const free = list.filter((one) => !one.round).sort((a, b) => Math.abs(a.sec - middle) - Math.abs(b.sec - middle))[0];
+        if (free) Object.assign(free, { sec: middle, round });
+      }
+      return list.sort((a, b) => a.sec - b.sec);
+    },
+    /** The eye beside a piece (`stills`). */
+    beside: (round, out) => beside(track, round, out),
   };
 }

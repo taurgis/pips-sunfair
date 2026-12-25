@@ -216,6 +216,12 @@ function between(brush, track, from, to, c) {
   });
 }
 
+/** The pieces whose rails are seen from every side, also from the sides where a flat ribbon is only its edge. */
+const OVER = new Set(['loop', 'curls', 'corkscrew', 'roll', 'helix']);
+
+/** Whether such a piece lies between `from` and `to`, tiles. */
+const turnsOver = (track, from, to) => (track.pieces ?? []).some((one) => OVER.has(one.kind) && one.from * track.step < to && one.to * track.step > from);
+
 /**
  * Everything of a track, piece by piece, so that the park goes on while a new one is made: after each piece the
  * triangles so far can be drawn.
@@ -251,9 +257,10 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
     }
     ties(brush, track, from, to, c);
     const corners = cornersOf(track, from, to);
-    brush.rod(corners.map((f) => add(f.p, f.up, -SPINE_UNDER)), SPINE_HALF, c.spine, c.spineInk);
+    const round = turnsOver(track, from, to);
+    brush.rod(corners.map((f) => add(f.p, f.up, -SPINE_UNDER)), SPINE_HALF, c.spine, c.spineInk, undefined, round);
     if (!bare) between(brush, track, from, to, c);
-    for (const side2 of [-1, 1]) brush.rod(corners.map((f) => add(f.p, f.right, GAUGE * side2)), RAIL_HALF, c.rail, c.railInk);
+    for (const side2 of [-1, 1]) brush.rod(corners.map((f) => add(f.p, f.right, GAUGE * side2)), RAIL_HALF, c.rail, c.railInk, undefined, round);
     if (!bare && from <= track.lift.to && track.lift.to < to) flags(brush, track, c);
     ends.push(tris.count * 36);
     yield { tris, ends, lamps };
