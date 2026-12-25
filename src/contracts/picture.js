@@ -28,12 +28,13 @@
  *   `head`: for a body, for each frame, where a hat goes: x, y, height, turn.
  *   `live`: it moves on a ride, so it has shapes and no pictures (`frames` is empty, no png). See `Painter.live`.
  *   `lantern`: its lamps are lit from inside, a little warmer in the middle.
+ *   `turned`: the frames that have a shape of their name, so that another side of them can be made on the device.
  *   `source`: a number made from the shapes and colours, so that a test finds a picture that is out of date.
  * @typedef {{
  *   name: string, set: string, source: string, frames: Record<string, [Cut, Cut, Cut]>, floor?: [Cut, Cut, Cut], casts?: Cut[],
  *   seats?: Record<string, [number, number, number, number, SitName][]>, lamps?: [number, number, number, number][],
  *   outline: [number, number][], tall: number, triangles?: number, hang?: Hang, head?: Record<string, [number, number, number, number]>,
- *   lantern?: true, live?: true,
+ *   lantern?: true, live?: true, turned?: string[],
  * }} BakedModel
  */
 /**
