@@ -117,9 +117,15 @@ function walkable(track, s, at) {
 function walk(brush, track, from, to, side, c, lamps) {
   const lift = track.lift;
   const rail = [];
+  /* A beam under each side of the planks, so that they lie on something, also from close by. */
+  const beams = [[], []];
   const flush = () => {
     if (rail.length > 1) brush.rod(rail.splice(0), 0.012, c.trim, c.trimInk);
     rail.length = 0;
+    for (const beam of beams) {
+      if (beam.length > 1) brush.rod(beam.splice(0), 0.016, c.deckDark);
+      beam.length = 0;
+    }
   };
   const step = 0.16;
   for (let k = Math.ceil((from - lift.from) / step); lift.from + k * step < Math.min(to, lift.to); k++) {
@@ -132,7 +138,7 @@ function walk(brush, track, from, to, side, c, lamps) {
     }
     const next = (w) => add(out(w, -0.015), [f.along[0], 0, f.along[2]], step * 0.72);
     brush.face(out(WALK_FROM, -0.015), out(WALK_TO, -0.015), next(WALK_TO), next(WALK_FROM), c.deck);
-    brush.rod([out(WALK_TO, -0.04), next(WALK_TO)], 0.014, c.deckDark);
+    [WALK_FROM, WALK_TO].forEach((w, i) => beams[i].push(out(w, -0.035)));
     rail.push(out(WALK_TO, 0.3));
     if (k % 4 === 0) brush.rod([out(WALK_TO), out(WALK_TO, 0.3)], 0.012, c.post, c.postInk);
     if (k % Math.round(LAMP_EVERY / step) === 2) {
@@ -141,10 +147,11 @@ function walk(brush, track, from, to, side, c, lamps) {
       lamps.push(bulb);
     }
   }
-  // the rail of this piece reaches the first post of the next
+  // the rail and the beams of this piece reach the first post of the next
   if (rail.length && to < lift.to) {
     const f = frameAt(track, to);
     rail.push(add([f.p[0], f.p[1] + 0.3, f.p[2]], f.flat, WALK_TO * side));
+    [WALK_FROM, WALK_TO].forEach((w, i) => beams[i].push(add([f.p[0], f.p[1] - 0.035, f.p[2]], f.flat, w * side)));
   }
   flush();
 }

@@ -1,0 +1,379 @@
+/**
+ * @file One frame of the ride, in the park's order: shadows, the light of lamps on the ground, the park (land, shapes,
+ * track, specks), ink and sky, the halo round the lamps, and the park's own enlarging to the screen with its rain.
+ */
+import { codePixels } from '../gl/live-poses.js';
+import { createBinder, createProgram, createTexture } from '../gl/device.js';
+import { CODES, fillLight } from '../gl/light-table.js';
+import { createColourRows } from '../gl/rows.js';
+import { BLOCK } from '../gl/shapes.js';
+import { N, TILES } from '../../shared/iso.js';
+import { createBatch, rowsOf } from './batch.js';
+import { K, matrixOf } from './camera.js';
+import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
+import { mapPixels, skyOf } from './sky.js';
+import { createTargets } from './targets.js';
+
+const LINE = 12;
+const GLOW = 5;
+const SPARK = 8;
+const NONE = new Float32Array(0);
+const HALO = [0.34, 0.24];
+
+/**
+ * @param {WebGL2RenderingContext} gl
+ * @param {ReturnType<typeof import('../gl/shapes.js').createShapes>} shapes
+ */
+export function createScene(gl, shapes) {
+  /** @type {Record<string, ReturnType<typeof createProgram>>} */
+  const programs = {};
+  const binder = createBinder(gl);
+  const targets = createTargets(gl);
+  const batch = createBatch(shapes);
+  const rows = createColourRows(gl);
+  const code = createTexture(gl, 64, 64, gl.R8);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 64, gl.RED, gl.UNSIGNED_BYTE, codePixels());
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  const map = createTexture(gl, N, N, gl.RGBA8);
+  const mapData = new Uint8Array(TILES * 4);
+  const light = createTexture(gl, CODES, 2, gl.RGBA8);
+  const lightData = new Uint8Array(CODES * 2 * 4);
+  let mapVersion = -1;
+  let pose = null;
+  let poseRows = 0;
+  const matrix = new Float32Array(16);
+  const empty = gl.createVertexArray();
+  const stats = { calls: 0, triangles: 0, bytes: 0 };
+
+  /** A buffer with its attributes, each `[location, size, offset]` in floats. */
+  function buffer(stride, attributes, divisor) {
+    const made = { buffer: gl.createBuffer(), array: gl.createVertexArray(), room: 0 };
+    gl.bindVertexArray(made.array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
+    for (const [location, size, offset] of attributes) {
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
+      gl.vertexAttribDivisor(location, divisor);
+    }
+    gl.bindVertexArray(null);
+    return made;
+  }
+
+  function fill(into, data, length) {
+    // With a length of 0 WebGL would take all that the array holds.
+    if (!length) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, into.buffer);
+    if (length > into.room) {
+      into.room = length * 2;
+      gl.bufferData(gl.ARRAY_BUFFER, into.room * 4, gl.DYNAMIC_DRAW);
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, length);
+  }
+
+  const free = (made) => {
+    gl.deleteBuffer(made.buffer);
+    gl.deleteVertexArray(made.array);
+  };
+
+  const block = [[0, 4, 0]];
+  const instances = buffer(4, block, 1);
+  const casts = buffer(4, block, 1);
+  const puffs = buffer(8, [[0, 4, 0], [1, 4, 4]], 1);
+  const glows = buffer(GLOW, [[0, 4, 0], [1, 1, 4]], 1);
+  const sparks = buffer(SPARK, [[0, 4, 0], [1, 4, 4]], 1);
+  /** name → the triangles of a track or of its lights */
+  const lines = new Map();
+
+  function takeRecords(recorder) {
+    for (const name of recorder.newLines) {
+      const before = lines.get(name);
+      if (before) free(before);
+      lines.delete(name);
+      const data = recorder.lines.get(name);
+      if (!data) continue;
+      const made = buffer(LINE, [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9]], 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      lines.set(name, { ...made, corners: data.length / LINE, bytes: data.byteLength });
+    }
+    recorder.newLines.clear();
+    for (const row of recorder.newColours) rows.set(row, recorder.colours.get(row));
+    recorder.newColours.clear();
+    if (recorder.map.version !== mapVersion && recorder.map.ground) {
+      mapVersion = recorder.map.version;
+      mapPixels(mapData, recorder.map.ground, recorder.map.paint);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, map);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, mapData);
+    }
+  }
+
+  function sendPoses(count, from) {
+    const need = rowsOf(count);
+    gl.activeTexture(gl.TEXTURE0);
+    if (need > poseRows) {
+      if (pose) gl.deleteTexture(pose);
+      poseRows = need + 16;
+      pose = createTexture(gl, POSE_WIDTH, poseRows, gl.RGBA32F);
+      from = 0;
+    } else gl.bindTexture(gl.TEXTURE_2D, pose);
+    const first = Math.floor((from * 4) / POSE_WIDTH);
+    batch.poses.take(Math.max(0, need * POSE_WIDTH * 4 - batch.poses.length));
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, first, POSE_WIDTH, need - first, gl.RGBA, gl.FLOAT,
+      batch.poses.data, first * POSE_WIDTH * 4);
+  }
+
+  /** The soft lights of this frame, five numbers each, spread out for the buffer. */
+  function sendGlows(list) {
+    fill(glows, list, list.length);
+    return list.length / GLOW;
+  }
+
+  return {
+    stats,
+    batch,
+    /** Builds one program; true while more are left. */
+    build() {
+      const name = Object.keys(ALONG_PROGRAMS).find((key) => !programs[key]);
+      if (name) programs[name] = createProgram(gl, name, ALONG_PROGRAMS[name][0], ALONG_PROGRAMS[name][1]);
+      return Object.keys(programs).length < Object.keys(ALONG_PROGRAMS).length;
+    },
+    /**
+     * @param {Object} now
+     * @param {import('./record.js').Recorder} now.recorder
+     * @param {any} now.gather @param {boolean} now.changed what stands still is another list
+     * @param {import('./camera.js').View} now.view
+     * @param {import('../../contracts.js').Light} now.light
+     * @param {number} now.seconds
+     * @param {{ width: number, height: number }} now.size of the picture that is drawn
+     * @param {number} now.soft how sharp it is enlarged @param {number} now.haze 0 to 1
+     * @param {boolean} now.strict whether it keeps to its triangles
+     */
+    draw({ recorder, gather, changed, view, light: lit, seconds, size, soft, haze, strict }) {
+      const { width, height } = size;
+      const aspect = width / height;
+      const t = targets.sized(width, height);
+      const extra = recorder.frame.extra ?? {};
+      const rain = extra.rain ?? 0;
+      const lamps = lit.night > 0.02;
+      const sun = Math.max(0, 1 - lit.night * 1.1) * (1 - 0.8 * rain) > 0.08;
+      const fallX = -lit.dir[0] / lit.dir[1];
+      const fallY = -lit.dir[2] / lit.dir[1];
+      stats.calls = 0;
+      takeRecords(recorder);
+      if (changed) batch.still(gather.still.list, gather.still.count);
+      const all = batch.frame(gather, view, aspect, height, sun, strict);
+      sendPoses(all, changed ? 0 : batch.fixed);
+      fill(instances, batch.blocks.data, batch.blocks.length);
+      fill(casts, batch.casts.data, batch.casts.length);
+      fill(puffs, batch.puffs.data, batch.puffs.length);
+      const depth = matrixOf(view, aspect, matrix);
+      fillLight(lightData, lit);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, light);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, 2, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
+
+      binder.forget();
+      const use = (name) => {
+        const { program, u } = programs[name];
+        gl.useProgram(program);
+        if (u.uMatrix) gl.uniformMatrix4fv(u.uMatrix, false, matrix);
+        if (u.uTime) gl.uniform1f(u.uTime, seconds);
+        if (u.uNight) gl.uniform1f(u.uNight, lit.night);
+        if (u.uSky) gl.uniform3fv(u.uSky, lit.sky);
+        if (u.uSun) gl.uniform3fv(u.uSun, lit.sun);
+        if (u.uDir) gl.uniform3fv(u.uDir, lit.dir);
+        return u;
+      };
+      const full = () => {
+        gl.bindVertexArray(empty);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        stats.calls++;
+      };
+      const shaped = (u, into, count) => {
+        if (!count) return;
+        const textures = shapes.textures;
+        binder.bindTo(u.uPoints, 0, textures.points);
+        binder.bindTo(u.uCorners, 3, textures.corners);
+        binder.bindTo(u.uPose, 1, pose);
+        gl.bindVertexArray(into.array);
+        gl.enable(gl.CULL_FACE);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, BLOCK * 3, count);
+        gl.disable(gl.CULL_FACE);
+        stats.calls++;
+      };
+      const tracks = (flat) => {
+        if (!lines.size) return;
+        const u = use('lines');
+        gl.uniform1f(u.uThick, 1);
+        gl.uniform3f(u.uFlat, flat ? fallX : 0, flat ? fallY : 0, flat ? 1 : 0);
+        for (const [name, entry] of lines) {
+          gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
+          gl.bindVertexArray(entry.array);
+          gl.drawArrays(gl.TRIANGLES, 0, entry.corners);
+          stats.calls++;
+        }
+      };
+
+      gl.disable(gl.BLEND);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.frontFace(gl.CCW);
+      gl.viewport(0, 0, width, height);
+      gl.clearColor(0, 0, 0, 0);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.shade.frame);
+      gl.disable(gl.DEPTH_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (sun) {
+        const u = use('cast');
+        gl.uniform2f(u.uFall, fallX, fallY);
+        shaped(u, casts, batch.casts.length / 4);
+        tracks(true);
+      }
+
+      let glowing = 0;
+      if (lamps) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.glow.frame);
+        gl.viewport(0, 0, t.glow.width, t.glow.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        glowing = sendGlows(extra.glows ?? NONE);
+        if (glowing) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          use('glow');
+          gl.bindVertexArray(glows.array);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, glowing);
+          gl.disable(gl.BLEND);
+          stats.calls++;
+        }
+        gl.viewport(0, 0, width, height);
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.world.frame);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.depthFunc(gl.LEQUAL);
+      gl.clearDepth(1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      binder.forget();
+      let u = use('land');
+      binder.bindTo(u.uMap, 0, map);
+      binder.bindTo(u.uShade, 1, t.shade.texture);
+      binder.bindTo(u.uLand, 2, rows.land);
+      binder.bindTo(u.uLight, 3, light);
+      gl.uniform2f(u.uAt, view.c[0], view.c[2]);
+      gl.uniform1f(u.uWet, lit.wet);
+      gl.uniform1f(u.uRain, rain);
+      gl.uniform4f(u.uBrush, 0, 0, 0, 0);
+      gl.bindVertexArray(empty);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      stats.calls++;
+      tracks(false);
+      binder.forget();
+      u = use('shape');
+      binder.bindTo(u.uShade, 2, t.shade.texture);
+      binder.bindTo(u.uPalette, 4, rows.palette);
+      binder.bindTo(u.uCode, 5, code);
+      binder.bindTo(u.uLight, 6, light);
+      shaped(u, instances, batch.blocks.length / 4);
+      if (batch.puffs.length) {
+        u = use('puff');
+        binder.bindTo(u.uLight, 6, light);
+        gl.uniform3fv(u.uR, view.r);
+        gl.uniform3fv(u.uU, view.u);
+        gl.uniform1f(u.uRide, haze);
+        gl.bindVertexArray(puffs.array);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, batch.puffs.length / 8);
+        stats.calls++;
+      }
+      const spark = extra.sparks;
+      if (spark?.length) {
+        fill(sparks, spark, spark.length);
+        u = use('sparks');
+        gl.uniform2f(u.uSize, width, height);
+        gl.uniform1f(u.uPixel, height / 2 / (view.half * K));
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+        gl.depthMask(false);
+        gl.bindVertexArray(sparks.array);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spark.length / SPARK);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        stats.calls++;
+      }
+
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.inked.frame);
+      binder.forget();
+      u = use('ink');
+      binder.bindTo(u.uColour, 0, t.world.colour);
+      binder.bindTo(u.uDeep, 1, t.world.deep);
+      gl.uniform3f(u.uDepth, depth.a, depth.b, view.p);
+      const [top, low] = skyOf(lit.night, rain);
+      gl.uniform3fv(u.uTop, top);
+      gl.uniform3fv(u.uLow, low);
+      gl.uniform3fv(u.uF, view.f);
+      gl.uniform3fv(u.uR, view.r);
+      gl.uniform3fv(u.uU, view.u);
+      gl.uniform4f(u.uLens, view.half * aspect, view.half, 0, 0);
+      gl.uniform1f(u.uHaze, haze);
+      full();
+
+      if (lamps) {
+        const [first, second] = t.halo;
+        gl.viewport(0, 0, first.width, first.height);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, first.frame);
+        u = use('keep');
+        binder.bindTo(u.uWorld, 0, t.inked.texture);
+        gl.uniform1f(u.uGain, HALO[0]);
+        full();
+        u = use('soft');
+        for (const [from, to, x, y] of [[first, second, 1 / first.width, 0], [second, first, 0, 1 / first.height]]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, to.frame);
+          binder.bindTo(u.uPic, 0, from.texture);
+          gl.uniform2f(u.uStep, x, y);
+          gl.uniform1f(u.uWide, 1);
+          full();
+        }
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      binder.forget();
+      u = use('show');
+      binder.bindTo(u.uWorld, 0, t.inked.texture);
+      binder.bindTo(u.uGlow, 1, t.glow.texture);
+      binder.bindTo(u.uHalo, 2, t.halo[0].texture);
+      gl.uniform4f(u.uWin, 0, 0, width, height);
+      gl.uniform2f(u.uSize, width, height);
+      gl.uniform1f(u.uSoft, soft);
+      gl.uniform1f(u.uRain, rain);
+      const fall = extra.fall;
+      gl.uniform4f(u.uFall, fall?.[0] ?? 0, fall?.[1] ?? 0, fall?.[2] ?? 0, fall?.[3] ?? 0);
+      gl.uniform4f(u.uMore, fall?.[5] ?? 0, fall?.[6] ?? 0, fall?.[7] ?? 0, fall?.[4] ?? 0);
+      gl.uniform1f(u.uRise, fall?.[8] ?? 0);
+      const pool = extra.pool;
+      gl.uniform3f(u.uPool, pool?.[0] ?? 1.02, pool?.[1] ?? 0.83, pool?.[2] ?? 0.56);
+      gl.uniform2f(u.uOrg, 0, 0);
+      full();
+
+      gl.bindVertexArray(null);
+      gl.activeTexture(gl.TEXTURE0);
+      stats.triangles = batch.stats.triangles;
+      stats.bytes = shapes.bytes + targets.bytes + rows.bytes + poseRows * POSE_WIDTH * 16
+        + (instances.room + casts.room + puffs.room + glows.room + sparks.room) * 4 + mapData.length + lightData.length + 4096;
+      for (const entry of lines.values()) stats.bytes += entry.bytes;
+    },
+    /** Everything is given back. */
+    free() {
+      targets.free();
+      for (const { program } of Object.values(programs)) gl.deleteProgram(program);
+      for (const texture of [code, map, light, pose, rows.palette, rows.land]) if (texture) gl.deleteTexture(texture);
+      for (const made of [instances, casts, puffs, glows, sparks, ...lines.values()]) free(made);
+      lines.clear();
+      gl.deleteVertexArray(empty);
+    },
+  };
+}

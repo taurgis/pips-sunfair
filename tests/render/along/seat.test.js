@@ -1,0 +1,67 @@
+/** @file Where the eyes are on a coaster: they turn softly, and Pip's head stays in the picture on every shape of screen. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readTrack, trackOf } from '../../../src/core/coaster/index.js';
+import { between, ISO, matrixOf, seatFov } from '../../../src/render/along/camera.js';
+import { createSeat, inCar, SEATS, TURN } from '../../../src/render/along/seat.js';
+import { makePark, openTiles } from '../../../tools/coaster/parks.mjs';
+import { KINDS, stroke } from '../../../tools/coaster/strokes.mjs';
+
+/** Screens: a phone upright, the same lying, a tablet. */
+const SCREENS = [[375, 667], [667, 375], [1024, 768]];
+
+function tracks(count) {
+  const park = makePark(1, 3, 6);
+  const found = [];
+  for (let i = 0; i < 80 && found.length < count; i++) {
+    const drawn = trackOf(stroke(i, openTiles(park), KINDS[i % KINDS.length]), park);
+    if (drawn.ok) found.push(readTrack(drawn.points));
+  }
+  return found;
+}
+
+/** How far to the side of a picture `wide` to `high` a place is: -1 at the left edge, 1 at the right, null behind. */
+function across(eye, wide, high, x, h, y) {
+  const view = between(1, { x: 0, y: 0 }, 1, eye, seatFov(wide, high));
+  const m = new Float32Array(16);
+  matrixOf(view, wide / high, m);
+  const w = m[3] * x + m[7] * h + m[11] * y + m[15];
+  return w > 0 ? (m[0] * x + m[4] * h + m[8] * y + m[12]) / w : null;
+}
+
+test('the eyes turn no faster than they may, and Pip stays in the picture', () => {
+  const some = tracks(12);
+  assert.equal(some.length, 12);
+  for (const track of some) {
+    const seat = createSeat(track);
+    for (const [wide, high] of SCREENS) {
+      const tall = Math.max(0, Math.min(1, (high / wide - 1) / 0.6));
+      const open = (Math.tan(seatFov(wide, high) / 2) * wide) / high;
+      const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
+      const car = [0, 0, 0, 0, 0, 0];
+      const head = { x: 0, h: 0, y: 0 };
+      let last = null;
+      let worst = 0;
+      for (let sec = 0; sec <= seat.seconds; sec += 1 / 30) {
+        seat.eye(sec, eye, tall, open);
+        if (last !== null) assert.ok(Math.abs(eye.yaw - last) * 30 <= TURN * 1.001, `turns at ${sec}`);
+        last = eye.yaw;
+        inCar(seat.car(sec, car), SEATS.pip, SEATS.up + 0.3, SEATS.ahead, head);
+        const side = across(eye, wide, high, head.x, head.h, head.y);
+        // The middle of his head, with room for half of it: never cut through the eye.
+        worst = Math.max(worst, side === null ? 9 : Math.abs(side));
+      }
+      // The middle of his head, with room for the whole of it: he is never cut through the eye.
+      assert.ok(worst < 0.75, `Pip at ${worst} on ${wide}x${high}`);
+    }
+  }
+});
+
+test('at the start of getting on the camera is the view of the park, without a tilt', () => {
+  const eye = { x: 10, h: 2, y: 10, yaw: 1, pitch: -0.2 };
+  const view = between(0, { x: 30, y: 40 }, 8, eye, 1);
+  assert.equal(view.p, 0);
+  assert.ok(Math.abs(view.pitch - ISO.pitch) < 1e-9);
+  assert.ok(Math.abs(Math.cos(view.yaw - ISO.yaw) - 1) < 1e-9);
+  for (let e = 0; e <= 1; e += 0.05) assert.equal(between(e, { x: 30, y: 40 }, 8, eye, 1).r[1], 0);
+});

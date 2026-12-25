@@ -1,0 +1,110 @@
+/**
+ * @file The park of the ride, made while the train is followed: a park view of its own that tells the recorder what
+ * stands where, and the shapes of everything it names. Slow things are spread over frames.
+ */
+import { createParkView } from '../park/index.js';
+import { RIDES } from '../../shared/catalog/index.js';
+import { createShapes } from '../gl/shapes.js';
+import { webSource } from '../gl/sheets.js';
+import { giantPlace } from '../land/scenery.js';
+import { createRecorder } from './record.js';
+
+/** A zoom at which the park view takes the whole island for seen. */
+const ALL = 0.2;
+
+/** A turn of its own, so that getting ready is not one long step. */
+const next = () => new Promise((done) => {
+  window.setTimeout(done, 0);
+});
+
+/** The things worth a look from a car: giants first, then large rides (docs/rides/pip-in-the-car.md). */
+export function sightsOf(park, ride) {
+  const sights = park.world.giants.map((giant) => {
+    const [x, y] = giantPlace(giant);
+    return { x, y, rank: 0 };
+  });
+  for (const other of park.state.rides) {
+    const spec = RIDES[other.kind];
+    if (other.id === ride.id || !spec) continue;
+    sights.push({ x: other.x + spec.cx, y: other.y + spec.cy, rank: spec.w * spec.h >= 9 ? 1 : 2 });
+  }
+  return sights;
+}
+
+/** @param {import('../../contracts.js').Painter} painter */
+export function createWorld(painter) {
+  const base = new URL('sheets/', document.baseURI).href;
+  const source = webSource(base);
+  const recorder = createRecorder(painter);
+  const view = createParkView(recorder.painter);
+  const shapes = createShapes(painter.gl, source);
+  /** model → its set, and the sets whose shapes are known */
+  const sets = new Map();
+  const known = new Set();
+
+  async function readIndex() {
+    const answer = await fetch(`${base}index.json`);
+    if (!answer.ok) throw new Error(`no index of sheets: ${answer.status}`);
+    for (const [set, entry] of Object.entries(await answer.json())) for (const model of entry.models) sets.set(model, set);
+  }
+
+  /** Brings the shapes of these models. @param {Iterable<string>} models */
+  async function bring(models) {
+    for (const model of models) {
+      const set = sets.get(model);
+      if (!set || known.has(set)) continue;
+      known.add(set);
+      shapes.register((await source.sheet(set)).shapes);
+    }
+    for (const model of models) if (sets.has(model)) await shapes.request(model);
+  }
+
+  /** The models that the last recorded frame names. */
+  function named() {
+    const models = new Set(['pip', 'coaster-car', 'coaster-gate', 'coaster', 'visitors', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck']);
+    for (const [model] of recorder.names.values()) models.add(model);
+    for (let c = 0; c < recorder.live.count; c++) {
+      const call = recorder.live.calls[c];
+      for (let i = 0; i < call.count; i++) models.add(call.parts[i].model);
+    }
+    return models;
+  }
+
+  const where = { x: 32, y: 32, zoom: ALL };
+
+  /** Lets the park view tell the recorder about tick `t`. */
+  function record(t, seconds, calm) {
+    recorder.begin();
+    view.draw(t, where, seconds, calm);
+  }
+
+  return {
+    recorder,
+    shapes,
+    record,
+    /** @param {any} park @param {any} plan @param {number} t */
+    async prepare(park, plan, t) {
+      await readIndex();
+      await view.setPark(park);
+      await next();
+      view.show(plan);
+      // The land and the lamps follow a change one frame later each.
+      for (let i = 0; i < 4; i++) {
+        record(t, i / 30, false);
+        await next();
+      }
+      await bring(named());
+    },
+    /** The train of this ride does a round of its own, which the next records show. @param {number} id */
+    lap: (id) => view.lap?.(id) ?? 0,
+    /** What appears later, such as a giant who gets up. */
+    keepUp() {
+      const late = [...named()].filter((model) => sets.has(model) && !known.has(sets.get(model)));
+      if (late.length) bring(late).catch((error) => console.warn('A shape did not come', error));
+    },
+    dispose() {
+      view.dispose();
+      shapes.free();
+    },
+  };
+}

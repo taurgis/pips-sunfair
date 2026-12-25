@@ -1,0 +1,201 @@
+/**
+ * @file The shaders of the ride: the park of the pixel picture seen through a real camera. Colours, light and weather are
+ * those of the park (render/gl/), only the places go through a matrix.
+ */
+import { CAR } from '../../core/coaster/shape.js';
+import { EFFECT_PROGRAMS } from '../gl/effect-shaders.js';
+import { CORNER, FULL, SNOW, TABLE } from '../gl/glsl.js';
+import { LAND_PROGRAMS } from '../gl/land-shader.js';
+import { BLOCK, CORNERS_WIDE, POINTS_WIDE } from '../gl/shapes.js';
+import { HOW } from '../gl/sprite-shaders.js';
+
+/** Texels of one pose: three rows of a matrix, then paint, how it is drawn, the number of its thing. */
+export const POSE = 4;
+export const POSE_WIDTH = POSE * 256;
+
+const UNIT = 'precision highp usampler2D;';
+
+/**
+ * One instance is a block of triangles of one shape: its first corner, the pose, where its points begin, and how many
+ * pieces of the shape have a pose of their own (0: none). `w` is the place of the corner in the park.
+ */
+const CORNER_OF_SHAPE = `${UNIT} layout(location=0) in vec4 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
+uniform float uTime;
+void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 about, out vec3 p){
+  int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
+  int at = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
+  uvec4 d = texelFetch(uPoints, ivec2(at % ${POINTS_WIDE}, at / ${POINTS_WIDE}), 0);
+  p = vec3(int(d.r << 16) >> 16, int(d.r) >> 16, int(d.g << 16) >> 16) / 2000.0;
+  int part = int((d.g >> 16u) & 255u); number = int(d.g >> 24u);
+  vec3 face = vec3(int(d.b << 24) >> 24, int(d.b << 16) >> 24, int(d.b << 8) >> 24); lamp = (d.b >> 24u) != 0u;
+  int pose = int(aBlock.y) + (part < int(aBlock.w) ? part : 0);
+  int k = pose * ${POSE}; ivec2 q = ivec2(k % ${POSE_WIDTH}, k / ${POSE_WIDTH});
+  vec4 X = texelFetch(uPose, q, 0), Y = texelFetch(uPose, q + ivec2(1, 0), 0), Z = texelFetch(uPose, q + ivec2(2, 0), 0);
+  about = texelFetch(uPose, q + ivec2(3, 0), 0);
+  w = vec3(dot(X.xyz, p) + X.w, dot(Y.xyz, p) + Y.w, dot(Z.xyz, p) + Z.w);
+  n = vec3(dot(X.xyz, face), dot(Y.xyz, face), dot(Z.xyz, face));
+  if ((int(about.y) & ${HOW.sways}) != 0) w.x += sin(uTime * 1.4 + Z.w * 2.0 + X.w) * 0.025 * max(0.0, p.y); }`;
+
+const SHAPE = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform sampler2D uShade; uniform vec2 uShift;
+out vec3 vNormal; out vec3 vAt; flat out ivec4 vWhat; flat out float vShade; flat out float vOwn;
+void main(){
+  vec3 w, n, p; int number; bool lamp; vec4 about; corner(w, n, number, lamp, about, p);
+  vAt = p; vOwn = about.w > 1.5 ? 1.0 : 0.0;
+  int how = int(about.y);
+  vNormal = n; vWhat = ivec4(number, int(about.x), lamp ? 1 : 0, how);
+  vShade = 1.0;
+  // Who stands in the shadow of something large takes it at their feet, all of them alike.
+  if ((how & ${HOW.shaded}) != 0) { vec4 foot = uMatrix * vec4(w.x, 0.0, w.z, 1.0);
+    vShade = 1.0 - 0.8 * textureLod(uShade, foot.xy / foot.w * 0.5 + 0.5, 0.0).r; }
+  gl_Position = uMatrix * vec4(w, 1.0); }`;
+
+const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight;
+in vec3 vNormal; in vec3 vAt; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; out vec4 o;
+${SNOW}
+void main(){
+  int how = vWhat.w;
+  // The head rest of the child's own seat would stand right before their eyes.
+  if (vOwn > 0.5 && vAt.x < 0.0 && vAt.z < -0.17 && vAt.y > ${(CAR.seat.up + 0.19).toFixed(3)}) discard;
+  if ((how & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
+  vec3 n = vNormal / max(0.001, abs(vNormal.x) + abs(vNormal.y) + abs(vNormal.z)); vec2 e = n.xz;
+  if (n.y < 0.0) e = (1.0 - abs(n.zx)) * vec2(n.x < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
+  int code = int(texelFetch(uCode, ivec2(clamp((e * 0.5 + 0.5) * 64.0, 0.0, 63.0)), 0).r * 255.0 + 0.5);
+  vec4 wears = texelFetch(uPalette, ivec2(vWhat.x, vWhat.y), 0);
+  vec3 colour = snowed(wears.rgb, wears.a, code, 0.5);
+  if (vWhat.z != 0) { o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
+  o = vec4(lit(colour, max(code, 1), vShade), 0.0);
+  if ((how & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+
+/** Laid flat on the ground, `uFall` tiles along x and y for each tile of its height. */
+const CAST = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform vec2 uFall;
+void main(){
+  vec3 w, n, p; int number; bool lamp; vec4 about; corner(w, n, number, lamp, about, p);
+  w.xz += max(0.0, w.y) * uFall; w.y = 0.005;
+  gl_Position = (int(about.y) & ${HOW.noShadow}) != 0 ? vec4(2.0, 2.0, 2.0, 1.0) : uMatrix * vec4(w, 1.0); }`;
+
+const white = 'out vec4 o; void main(){ o = vec4(1.0); }';
+
+/** The land of the park, looked up by the place on the ground and not by the pixel. */
+function land() {
+  let text = LAND_PROGRAMS.land[1];
+  const swap = (from, to) => {
+    if (!text.includes(from)) throw new Error(`the land changed: ${from}`);
+    text = text.replace(from, to);
+  };
+  swap('vec2 px = floor(vec2(gl_FragCoord.x, uCam.w - gl_FragCoord.y) + uCam.xy); vec2 s0 = floor(px / uScale + 0.01);',
+    // coarser far off, where one pixel covers many of the park: else the ground glitters
+    'float lv = max(1.0, floor(fwidth(vW.x) * 24.0 + 0.5)); vec2 px = vec2((vW.x - vW.y) * 32.0, (vW.x + vW.y) * 16.0);'
+    + ' vec2 s0 = floor(px / lv + 0.01) * lv;');
+  swap('out vec4 o;', 'out vec4 o; in vec2 vW;');
+  return text;
+}
+
+const GROUND = `uniform mat4 uMatrix; uniform vec2 uAt; out vec2 vW;
+void main(){ vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); vW = uAt + (c - 0.5) * 300.0;
+  gl_Position = uMatrix * vec4(vW.x, 0.0, vW.y, 1.0); }`;
+
+/**
+ * The ink round what stands in front of something else, the sky where nothing is, and haze far off. Depth is linear in
+ * the picture for every flat face, so an edge shows where it bends.
+ * `uDepth`: a, b and p of the camera (camera.js).
+ */
+const inkColour = `uniform sampler2D uColour, uDeep; uniform vec3 uDepth, uTop, uLow, uF, uR, uU; uniform vec4 uLens;
+uniform float uHaze, uNight; out vec4 o;
+float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float raw(ivec2 q){ return texelFetch(uDeep, q, 0).r * 2.0 - 1.0; }
+void main(){
+  ivec2 q = ivec2(gl_FragCoord.xy), top = textureSize(uDeep, 0) - 1;
+  float z = raw(q); vec4 c = texelFetch(uColour, q, 0);
+  ivec2 side[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
+  float d[4]; for (int i = 0; i < 4; i++) d[i] = raw(clamp(q + side[i], ivec2(0), top));
+  // tiles that one step of the raw depth is here
+  float depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z), w = 1.0 + uDepth.z * depth;
+  float per = w * w / (uDepth.x - uDepth.z * uDepth.y);
+  int near_ = -1; float most = 0.18 + 0.012 * max(0.0, w);
+  for (int i = 0; i < 4; i++) { float bend = (2.0 * z - d[i] - d[i ^ 1]) * per; if (d[i] < z && bend > most) { most = bend; near_ = i; } }
+  if (near_ >= 0) {
+    vec3 other = texelFetch(uColour, clamp(q + side[near_], ivec2(0), top), 0).rgb;
+    vec3 line = mix(other * 0.42, vec3(0.09, 0.2, 0.25), 0.45);
+    // what is white and bluish, such as a cloud, has a soft edge
+    if (other.r > 0.72 && other.b > other.r + 0.008) line = mix(other, line, 0.3);
+    c = vec4(line, 0.0); z = d[near_];
+    depth = (z - uDepth.y) / (uDepth.x - uDepth.z * z); w = 1.0 + uDepth.z * depth;
+  }
+  if (z >= 0.99999) {
+    vec2 s = gl_FragCoord.xy / vec2(textureSize(uDeep, 0)) * 2.0 - 1.0;
+    vec3 ray = normalize(uF + (uR * s.x * uLens.x + uU * s.y * uLens.y) * uDepth.z);
+    float up = clamp(ray.y * 2.2, 0.0, 1.0);
+    vec3 sky = mix(uLow, uTop, floor(sqrt(up) * 9.0 + hash(floor(gl_FragCoord.xy)) * 0.7) / 9.0);
+    if (uNight > 0.55) { vec2 cell = floor(vec2(atan(ray.x, ray.z) * 160.0, ray.y * 160.0));
+      if (hash(cell) > 0.992 && ray.y > 0.04) sky = mix(sky, vec3(1.0, 0.96, 0.82), (uNight - 0.55) * 2.0); }
+    o = vec4(sky, 1.0); return;
+  }
+  if (uHaze > 0.0) { float far = uDepth.z > 0.001 ? w / uDepth.z : 0.0; c.rgb = mix(c.rgb, uLow, uHaze * smoothstep(26.0, 90.0, far) * (1.0 - c.a)); }
+  o = c; }`;
+
+/** A coaster's track and the other triangles, as the park draws them. */
+const LINES = `uniform mat4 uMatrix; uniform float uThick; uniform vec3 uFlat;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aOff; layout(location=2) in vec3 aCol; layout(location=3) in vec3 aNor;
+out vec3 vC; out vec3 vN;
+void main(){ vec3 w = aPos + aOff * uThick; vC = aCol; vN = aNor;
+  if (uFlat.z > 0.0) { w.x += w.y * uFlat.x; w.z += w.y * uFlat.y; w.y = 0.005; }
+  gl_Position = uMatrix * vec4(w, 1.0); }`;
+
+/** The light of a lamp on the ground: the park's own fragment over a flat square. */
+const GLOW = `uniform mat4 uMatrix; ${CORNER} layout(location=0) in vec4 aPos; layout(location=1) in vec3 aId;
+out vec2 vC; flat out float vPower; flat out float vTall;
+void main(){ vC = corner() * 2.0 - 1.0; vPower = aId.x; vTall = 0.0;
+  gl_Position = uMatrix * vec4(aPos.x + (vC.x - vC.y) * aPos.w * 0.707, 0.03, aPos.z + (vC.x + vC.y) * aPos.w * 0.707, 1.0); }`;
+
+/**
+ * A cloud: a few overlapping balls on a flat underside, turned to the eyes. Its few faces would show as a shape, and a
+ * whole area of them would cost as much as the park.
+ */
+const PUFF = `uniform mat4 uMatrix; uniform vec3 uR, uU; uniform float uRide; ${CORNER}
+layout(location=0) in vec4 aPos; layout(location=1) in vec4 aHow; out vec2 vP; flat out int vHow; flat out float vSeed;
+void main(){ vP = (corner() * 2.0 - 1.0) * 1.05; vHow = int(aHow.x); vSeed = fract(sin(dot(floor(aPos.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453);
+  // From a seat the clouds lie low and apart, so that one looks over them at the sea and what sleeps further off.
+  float gone = step(vSeed, 0.42) * uRide;
+  float size = aPos.w * mix(1.1, 0.5 + 0.4 * fract(vSeed * 7.0), uRide) * (1.0 - gone);
+  vec3 at = aPos.xyz; at.y = mix(at.y, size * 0.45, uRide);
+  vec3 w = at + (uR * vP.x + uU * vP.y) * size; gl_Position = uMatrix * vec4(w, 1.0); }`;
+const puffColour = `${TABLE} in vec2 vP; flat in int vHow; flat in float vSeed; out vec4 o;
+void main(){
+  if ((vHow & ${HOW.sheer}) != 0 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;
+  vec3 balls[5] = vec3[5](vec3(-0.52, -0.16, 0.44), vec3(0.52, -0.18, 0.42), vec3(-0.14, 0.12, 0.6), vec3(0.3, 0.02, 0.5),
+    vec3(0.02, -0.22, 0.52));
+  float best = -1.0; vec3 n = vec3(0.0);
+  for (int i = 0; i < 5; i++) {
+    vec2 d = (vP - balls[i].xy - vec2(0.0, (fract(vSeed * float(i + 3)) - 0.5) * 0.1)) / balls[i].z;
+    float in_ = 1.0 - dot(d, d);
+    if (in_ <= 0.0) continue;
+    float deep = sqrt(in_) * balls[i].z - float(i) * 0.001;
+    if (deep > best) { best = deep; n = vec3(d, sqrt(in_)); }
+  }
+  if (best < 0.0 || vP.y < -0.5) discard;
+  float light = dot(n, normalize(vec3(-0.35, 0.75, 0.55)));
+  vec3 c = light > 0.5 ? vec3(1.0) : light > 0.0 ? vec3(0.93, 0.96, 1.0) : vec3(0.82, 0.89, 0.98);
+  o = vec4(lit(c, 2, 1.0) * 0.95, 0.0); }`;
+
+/** Little squares and soft lights: `uPixel` picture pixels for one of the park's large ones at a depth of 1. */
+const SPARKS = `uniform mat4 uMatrix; uniform vec2 uSize; uniform float uPixel; ${CORNER}
+layout(location=0) in vec4 aPos; layout(location=1) in vec4 aCol; out vec4 vC; out vec2 vP; flat out float vSoft;
+void main(){ vC = aCol; vSoft = aPos.w < 0.0 ? 1.0 : 0.0; vP = corner() * 2.0 - 1.0;
+  vec4 at = uMatrix * vec4(aPos.xyz, 1.0);
+  float r = clamp(floor(abs(aPos.w) * uPixel / max(at.w, 0.2) + 0.5), 1.0, 160.0);
+  vec2 off = vSoft > 0.0 ? vP * vec2(r * 0.5, r * 0.25) : (corner() - 0.5) * r;
+  at.xy += off / uSize * 2.0 * at.w; gl_Position = at; }`;
+
+export const ALONG_PROGRAMS = {
+  shape: [SHAPE, shapeColour],
+  cast: [CAST, white],
+  puff: [PUFF, puffColour],
+  land: [GROUND, land()],
+  ink: [FULL, inkColour],
+  lines: [LINES, EFFECT_PROGRAMS.lines[1]],
+  glow: [GLOW, EFFECT_PROGRAMS.glow[1]],
+  sparks: [SPARKS, EFFECT_PROGRAMS.sparks[1]],
+  keep: EFFECT_PROGRAMS.keep,
+  soft: EFFECT_PROGRAMS.soft,
+  show: EFFECT_PROGRAMS.show,
+};

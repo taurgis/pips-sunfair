@@ -9,6 +9,7 @@ import { SIZE } from './pip/fox/shape.js';
 import {
   binning, crouching, pointing, sitting, STEPS, UNIT, walking, waving,
 } from './pip/poses.js';
+import { cut } from './pip/smooth.js';
 
 /** A figure unit in tiles. */
 const SCALE = UNIT / SIZE;
@@ -134,12 +135,13 @@ function friend() {
   return group(
     ...corners.map((keep, part) => {
       const piece = new THREE.BufferGeometry();
-      for (const [name, from] of [['position', bent.attributes.position], ['normal', bent.attributes.normal], ['color', color]]) {
-        const values = new Float32Array(keep.length * 3);
-        keep.forEach((i, at) => {
-          for (let k = 0; k < 3; k++) values[at * 3 + k] = from.getComponent(i, k);
-        });
-        piece.setAttribute(name, new THREE.BufferAttribute(values, 3));
+      const of = (from, i) => [from.getX(i), from.getY(i), from.getZ(i)];
+      const corner = (i) => ({ position: of(bent.attributes.position, i), normal: of(bent.attributes.normal, i), colour: of(color, i) });
+      // He is seen from close by: the borders of his fur are cut straight.
+      const made3 = [];
+      for (let i = 0; i < keep.length; i += 3) made3.push(...cut(keep.slice(i, i + 3).map(corner)).flat());
+      for (const [name, field] of [['position', 'position'], ['normal', 'normal'], ['color', 'colour']]) {
+        piece.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(made3.flatMap((one) => one[field])), 3));
       }
       const made = new THREE.Mesh(piece, new THREE.MeshBasicMaterial({ vertexColors: true }));
       made.userData.part = part;
@@ -173,7 +175,7 @@ WAYS.forEach((turn, d) => {
 export default [{
   name: 'pip',
   // He sits beside the child, who sees him from close by: keep his eyes, muzzle and ears round.
-  ride: { big: 3, keep: 4000 },
+  ride: { big: 3, keep: 9000 },
   set: 'pip',
   outline: false,
   frames,
