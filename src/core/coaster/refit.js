@@ -17,7 +17,7 @@ import { readSteps } from './track.js';
  */
 const NEXT = ['loop', 'curls', 'helix', 'hops', 'drop'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
-const MORE = { curls: 2.2, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
+const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
 const GONE = 0.7;
 /** So much less is tried each time that a pull does not fit, in tiles. */

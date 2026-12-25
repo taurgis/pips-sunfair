@@ -7,6 +7,7 @@ import { pieceFaults } from '../../../src/core/coaster/pieced.js';
 import { packPiece, readPiece } from '../../../src/core/coaster/pieces.js';
 import { readSigns } from '../../../src/core/coaster/signs.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
+import { hillWays } from '../../../src/core/park/index.js';
 import { makePark } from '../../../tools/coaster/parks.mjs';
 import { withSigns } from '../../../tools/coaster/signs.mjs';
 
@@ -94,4 +95,18 @@ test('a point drawn falls nearly straight the way the train goes, and climbs eas
 test('as many hills and as many curls as were drawn, where there is room', () => {
   for (const n of [3, 4]) assert.deepEqual(readSigns(round([{ t: 0.5, kind: 'zig', n }])).signs.map((one) => one.count), [n]);
   assert.deepEqual(laid([{ t: 0.5, kind: 'eee', n: 2 }]).track().pieces.map((one) => [one.kind, one.count]), [['curls', 2]]);
+});
+
+test('every piece that a tap gives has a handle: it can be pulled one way or the other', () => {
+  const { park, ride, track } = laid([{ t: 0.5, kind: 'loop' }]);
+  const at = () => track().hills.findIndex((one) => one.piece !== undefined);
+  const seen = [];
+  for (let k = 0; k < 8 && at() >= 0; k++) {
+    const [{ kind }] = track().pieces;
+    seen.push(kind);
+    const way = all(hillWays(park, ride().id))[at()];
+    assert.ok(way.up || way.down, kind);
+    assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at(), by: 0, next: true }, 0).ok);
+  }
+  assert.ok(seen.includes('curls'), seen.join(' '));
 });
