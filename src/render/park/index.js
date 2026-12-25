@@ -49,6 +49,25 @@ function fileOf(address) {
 
 /** How much of the screen a photo keeps of somebody who is followed, so that the picture is of them. */
 const CLOSE = 0.6;
+/** A portrait is so many tiles high, standing or lying, and has this height over the ground in its middle. */
+const PORTRAIT = { upright: 1.8, wide: 1.5, middle: 0.4 };
+
+/**
+ * The part of a canvas around `at` that is `high` pixels of it high, at another size, as a picture file. Its pixels stay
+ * sharp.
+ */
+function portrait(from, width, height, at, high) {
+  const h = Math.min(from.height, high);
+  const w = Math.min(from.width, (h * width) / height);
+  const to = document.createElement('canvas');
+  to.width = width;
+  to.height = height;
+  const pen = to.getContext('2d');
+  if (pen) pen.imageSmoothingEnabled = false;
+  const inside = (middle, side, all) => Math.max(0, Math.min(all - side, middle - side / 2));
+  pen?.drawImage(from, inside(at[0], w, from.width), inside(at[1], h, from.height), w, h, 0, 0, width, height);
+  return Promise.resolve(fileOf(to.toDataURL('image/png')));
+}
 
 /**
  * The middle of what is on a canvas, or the part around `at` (in its own pixels), at another size, as a picture file.
@@ -177,15 +196,27 @@ export function createParkView(painter, { sound } = {}) {
     return seen.plan?.where(n, t, where) ? [where.x, where.y, where.height ?? 0] : null;
   }
 
+  /** Whether an item stands in the lot in front of somebody, at `front`. It stands in the middle of its tile. */
+  const before = (item, front) => item.x > front.x && item.x < front.x + ROOM && item.y > front.y && item.y < front.y + ROOM;
+  const lot = (at) => ({ x: Math.floor(at[0]), y: Math.floor(at[1]), w: ROOM, h: ROOM });
+
+  /** Draws with nothing of the child's between the one at `at` and who looks: for a portrait. */
+  function clear(at, draw) {
+    const hidden = canopies.filter((item) => before(item, lot(at))).map((item) => ({ item, to: item.to }));
+    for (const one of hidden) one.item.to = -1;
+    if (hidden.length) blocks.touch(0xffff);
+    draw();
+    for (const one of hidden) one.item.to = one.to;
+    if (hidden.length) blocks.touch(0xffff);
+  }
+
   /** What grows steps aside, for the ghost or in front of whoever is walked along with; a tree or stall of the child's is half away. */
   function aside() {
     const at = followed === null ? null : spot(followed, seen.t);
-    const front = at && { x: Math.floor(at[0]), y: Math.floor(at[1]), w: ROOM, h: ROOM };
+    const front = at && lot(at);
     let changed = false;
     for (const item of canopies) {
-      // An item stands in the middle of its tile, so whole tiles of difference say whether it is in the lot.
-      const inFront = front !== null && item.x > front.x && item.x < front.x + ROOM && item.y > front.y && item.y < front.y + ROOM;
-      const how = inFront ? item.how | GHOST : item.how & ~GHOST;
+      const how = front !== null && before(item, front) ? item.how | GHOST : item.how & ~GHOST;
       changed ||= how !== item.how;
       item.how = how;
     }
@@ -329,12 +360,25 @@ export function createParkView(painter, { sound } = {}) {
     blow(area) {
       land.blow(area);
     },
-    picture(width, height, midday = false) {
+    picture(width, height, midday = false, of = undefined) {
       // The drawn frame is gone after it was shown: draw it again and take it at once.
       noon = midday;
-      view.draw(seen.t, camera, seconds, calmNow);
+      const sitter = of === undefined ? null : spot(of, seen.t);
+      const draw = () => view.draw(seen.t, camera, seconds, calmNow);
+      crowd.plain(of !== undefined);
+      if (sitter) clear(sitter, draw);
+      else draw();
+      crowd.plain(false);
       noon = false;
       const canvas = /** @type {HTMLCanvasElement} */ (painter.gl.canvas);
+      const sharp = canvas.width / (canvas.clientWidth || canvas.width);
+      if (sitter) {
+        const [x, y, up = 0] = sitter;
+        const at = (above) => painter.toScreen(x, y, up + above);
+        const tile = Math.abs(at(1)[1] - at(0)[1]) * sharp;
+        const middle = at(PORTRAIT.middle);
+        return portrait(canvas, width, height, [middle[0] * sharp, middle[1] * sharp], tile * (height > width ? PORTRAIT.upright : PORTRAIT.wide));
+      }
       // The picture of the park that the start screen shows stays the whole view.
       const one = midday || followed === null ? null : crowd.drawn();
       const friend = one && painter.toScreen(one.x, one.y, one.height + EARS / 2);

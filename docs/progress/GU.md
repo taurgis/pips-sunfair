@@ -8,6 +8,10 @@ a cloud with a picture over the head. A tap walks along with them and Pip says t
 and a book with the wishes in it. When a wish comes true there is a sound, a word of Pip and a photo for the album, and
 the next wish counts from the next morning.
 
+The photo of a wish is a portrait (`app/guest-photo.js`): who sits is taken as soon as the view is there, who rides when
+they come past the front. No need bubble is drawn for it, and a stall or parasol of the child's that stands in front of
+the guest is left out. While somebody is walked along with, no other guest's thought hangs over the park.
+
 `core/wishes/` (who they are, what they wish, whether it came true, who comes today), `core/day/guests.js` (rule 0),
 `app/guests.js`, `ui/guest/` (the thought and the words), `ui/play/pictures/wishes.js` (faces and wishes, drawn) and
 `art/models/animals/guest-*.js`.
@@ -51,6 +55,9 @@ also likes two rides more than others do, and picks them first for its book.
 
 ## What I did not check
 
+- A bench turns to its path. Where the path is behind it, the photo of the mole shows their back and straw hat. The
+  wish for shade comes true late in the day, so that photo is in evening light.
+
 - No real phone or iPad, no WebKit by hand. Working out a full park takes no longer with the three (about 140 ms in Node
   on the build machine, longest step 6 ms; twelve times slower is about 1.7 s, reckoned, not measured on a device).
 - No child has played it: whether the pictures of the wishes are understood without a word is not known.
@@ -58,6 +65,9 @@ also likes two rides more than others do, and picks them first for its book.
 - In one park of the measurements, without any help, the rabbit found no free seat and strolled for a while.
 
 ## Changes in files of others
+
+- For the portrait, asked for after the film of one wish: `picture(..., of)` in `contracts/picture.js` and
+  `render/park/index.js`, `plain()` in `render/crowd/index.js`, and `photo(of)` in `app/album.js`.
 
 - **V1:** `art/models/animals/{visitor,form}.js`, `render/crowd/{looks,frames,index}.js`: an animal with a look of its
   own, a wave, a stick. **WE:** `render/sky/{walkers,puddles}.js` for the three in rain.

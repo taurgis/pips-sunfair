@@ -5,6 +5,7 @@
 import { guestsToday } from '../core/wishes/arrive.js';
 import { GUESTS, guestIn, parseGuest, wishDone } from '../core/wishes/index.js';
 import { t } from '../i18n/index.js';
+import { createSitting } from './guest-photo.js';
 import { createThoughts } from '../ui/guest/index.js';
 import { picture } from '../ui/play/pictures/index.js';
 
@@ -12,12 +13,10 @@ import { picture } from '../ui/play/pictures/index.js';
 const HEAD = 0.55;
 /** So many ticks after it came true a wish is still under way: the child who is there sees it. */
 const LASTS = 100;
-/** Seconds the picture has to come to the guest before the photo is taken. */
-const SHUTTER = 1.2;
 
 /** @typedef {import('./game.js').Desk} Desk */
 
-/** @param {Desk} desk @param {{ follow(n: number): void, readonly who: number|null }} follow @param {{ photo(): void }} photos */
+/** @param {Desk} desk @param {{ follow(n: number): void, readonly who: number|null }} follow @param {{ photo(of?: number): void }} photos */
 export function createGuests(desk, follow, photos) {
   /** @type {ReturnType<typeof createThoughts>|null} */
   let thoughts = null;
@@ -25,7 +24,7 @@ export function createGuests(desk, follow, photos) {
   let of = { plan: null, list: /** @type {{ name: string, id: string, n: number, at: number }[]} */ ([]) };
   /** Wishes that were celebrated, so that turning back does not take the same photo again. */
   const had = new Set();
-  let shutter = 0;
+  const sitting = createSitting(desk, (n) => photos.photo(n));
 
   function guests() {
     if (of.plan !== desk.plan) {
@@ -61,13 +60,14 @@ export function createGuests(desk, follow, photos) {
     follow.follow(guest.n);
     desk.audio.sfx('wish');
     say({ key: 'guest.came' });
-    shutter = SHUTTER;
+    sitting.wait(guest.n);
   }
 
   function thought(guest) {
     const spot = desk.view.spotOf(guest.n, desk.t);
     const came = guest.at >= 0 && desk.t >= guest.at;
-    const quiet = !spot || follow.who === guest.n || desk.sun.dragging || desk.building.chosen || desk.t >= 1200;
+    // While somebody is walked along with, no other thought hangs over their moment.
+    const quiet = !spot || follow.who !== null || desk.sun.dragging || desk.building.chosen || desk.t >= 1200;
     thoughts.put(guest.name, quiet ? null : { wish: guest.id, came, at: /** @type {any} */ (desk.painter.toScreen(spot[0], spot[1], HEAD)) });
   }
 
@@ -83,7 +83,7 @@ export function createGuests(desk, follow, photos) {
     },
     /** On every frame. @param {number} dt seconds */
     step(dt) {
-      if (shutter > 0 && (shutter -= dt) <= 0) photos.photo();
+      sitting.step(dt);
       if (!desk.plan) return thoughts?.clear();
       thoughts ??= createThoughts(desk.ui.root, picture, tap);
       for (const guest of guests()) {

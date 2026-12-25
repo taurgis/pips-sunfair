@@ -62,6 +62,8 @@ export function createCrowd(painter, sky) {
   let followed = -1;
   /** Where the followed one was drawn last, and at which tick; `there` is false while they are not. `bubble`: one hangs over their head. */
   const drawn = { there: false, x: 0, y: 0, height: 0, t: 0, bubble: false };
+  /** For a portrait nobody has a bubble over their head. */
+  let plain = false;
   let held = null;
 
   /** @param {DayPlan} next */
@@ -164,6 +166,10 @@ export function createCrowd(painter, sky) {
     },
     /** Where the followed one is on the screen, also on a ride or in a train; null when they are not drawn. */
     drawn: () => (drawn.there ? drawn : null),
+    /** @param {boolean} on no bubbles, until it is off again */
+    plain(on) {
+      plain = on;
+    },
     /**
      * @param {number} t the exact time of this frame
      * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
@@ -205,7 +211,7 @@ export function createCrowd(painter, sky) {
         // Who holds an umbrella up has no paw left for what they bought.
         const bought = riding || (rain && umbrella[n]) ? -1 : eating(n, t);
         if (bought >= 0) painter.put(things.bought[got[bought]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
-        if (now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
+        if (!plain && now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
           painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
           if (n === followed) drawn.bubble = true;
         }

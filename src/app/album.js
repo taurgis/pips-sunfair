@@ -43,17 +43,18 @@ export function createPhotos(desk, { follow, past }) {
     closed() {
       if (!past.active) forget();
     },
-    photo() {
+    /** @param {number} [of] a portrait of this visitor, for a wish that came true */
+    photo(of) {
       taken += 1;
       const id = `${Date.now().toString(36)}-${taken}`;
       const snapshot = snapshotOf({
         park: desk.park, plan: desk.plan, t: desk.t, camera: desk.camera.value,
-        guests: desk.plan?.input.guests ?? [], visitor: follow.who,
+        guests: desk.plan?.input.guests ?? [], visitor: of ?? follow.who,
       }, id);
       // A screen held upright keeps more of what the child sees in a picture that stands upright.
       const upright = window.innerHeight > window.innerWidth;
       const [width, height] = upright ? [LONG * 3 / 4, LONG] : [LONG, LONG * 3 / 4];
-      waited(async () => savePicture(id, await desk.view.picture(width, height)));
+      waited(async () => savePicture(id, await desk.view.picture(width, height, false, of)));
       const all = [...album(), snapshot];
       for (const old of all.slice(0, -MOST_PHOTOS)) waited(() => removePicture(old.id));
       desk.keep({ album: all.slice(-MOST_PHOTOS) });

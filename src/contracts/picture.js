@@ -225,6 +225,7 @@
  * holds and whether it fits. `follow`: this visitor stays in the middle, null lets go; `mark` is told after each picture where
  * on the screen the top of the followed one's head is, or null. `spotOf`: the third number is how high they are, in tiles. `picture`: what is on the screen
  * as a PNG, while somebody is followed the part around them; `midday` draws all of it in the light of noon, for a park that is left and shown again.
+ * `of`: a portrait of this visitor, so large that one knows them, and with no bubble over anybody.
  * `busy`: the finger let go and what comes of the line is
  * being made, so the line glows and lives until it is there.
  * `lap`: this train or coaster was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
@@ -237,7 +238,8 @@
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
  *   lap?(id: number): number,
- *   blow(area: string): void, picture(width: number, height: number, midday?: boolean): Promise<Blob>, stir(seconds: number): void, dispose(): void,
+ *   blow(area: string): void, stir(seconds: number): void, dispose(): void,
+ *   picture(width: number, height: number, midday?: boolean, of?: number): Promise<Blob>,
  * }} ParkView
  */
 
