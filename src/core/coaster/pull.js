@@ -6,7 +6,7 @@
  */
 import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
-import { fitsPark } from './index.js';
+import { fitsPark } from './fits.js';
 import { CEILING, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
 

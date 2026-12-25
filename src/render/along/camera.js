@@ -1,6 +1,7 @@
 /**
  * @file One camera for both worlds. With `p` 0 it is the slanted view of the pixel park, to the pixel; with `p` 1 over a
- * distance it is an eye in the park. In between it goes over without a cut. The picture never tilts: there is no roll.
+ * distance it is an eye in the park. In between it goes over without a cut. The picture never tilts, but on a piece
+ * where the car goes upside down or round and round (`axes`, turned.js).
  * Places are x, height, y in tiles. Pure.
  */
 import { TILE_H, TILE_W } from '../../shared/iso.js';
@@ -51,7 +52,8 @@ export const flightSeconds = (usual, yaw, side = 0) => Math.max(usual, (Math.abs
 export const seatFov = (width, height) => ((width >= height ? 62 : 74) * Math.PI) / 180;
 
 /**
- * @typedef {{ x: number, h: number, y: number, yaw: number, pitch: number }} Eye  `yaw` 0 looks to +y, a quarter turn
+ * @typedef {{ x: number, h: number, y: number, yaw: number, pitch: number, axes?: { f: number[], u: number[], r: number[] }|null }} Eye
+ * `yaw` 0 looks to +y, a quarter turn
  * to +x, in radians; `pitch` above 0 looks up
  * @typedef {{
  *   c: number[], f: number[], r: number[], u: number[], half: number, p: number, yaw: number, pitch: number
@@ -70,13 +72,18 @@ function viewOf(c, yaw, pitch, half, p) {
 
 /** The view from a seat. @param {Eye} eye @param {number} fov @returns {View} */
 function seatView(eye, fov) {
+  const half = AHEAD * Math.tan(fov / 2);
+  if (eye.axes) {
+    const { f, u, r } = eye.axes;
+    return { c: [eye.x + f[0] * AHEAD, eye.h + f[1] * AHEAD, eye.y + f[2] * AHEAD], f, u, r, half, p: 1 / AHEAD, yaw: eye.yaw, pitch: eye.pitch };
+  }
   const cp = Math.cos(eye.pitch);
   const c = [
     eye.x + Math.sin(eye.yaw) * cp * AHEAD,
     eye.h + Math.sin(eye.pitch) * AHEAD,
     eye.y + Math.cos(eye.yaw) * cp * AHEAD,
   ];
-  return viewOf(c, eye.yaw, eye.pitch, AHEAD * Math.tan(fov / 2), 1 / AHEAD);
+  return viewOf(c, eye.yaw, eye.pitch, half, 1 / AHEAD);
 }
 
 /** Half the height of the pixel park's picture in tiles. @param {number} height of the screen, CSS pixels */

@@ -13,6 +13,7 @@ import { tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { BELOW, SIDE, STATION_HIGH } from './rules.js';
 import { unpack } from './curve.js';
+import { fromPoints } from './track.js';
 import { deepOf, tallOf } from './tall.js';
 
 const WIDE = { tree: 0.13, tree2: 0.13, pink: 0.13, pine: 0.72, snowpine: 0.72, palm: 0.18, parasol: 0.57, snowman: 0.33 };
@@ -33,7 +34,7 @@ function rideSolid(ride) {
 
 /** The rails of another coaster: nothing passes under them, and whatever goes over keeps the distance. */
 function railSolids(track) {
-  const { n, x, y, h } = unpack(track.points);
+  const { n, x, y, h } = track.pieces?.length ? fromPoints(track) : unpack(track.points);
   const out = [];
   for (let i = 0; i < n; i += 2) out.push(box(x[i] - 0.3, y[i] - 0.3, x[i] + 0.3, y[i] + 0.3, h[i] + 1.1));
   return out;

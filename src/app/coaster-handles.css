@@ -5,6 +5,13 @@
   background: var(--paper); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink); color: var(--ink);
 }
 .coaster-handle svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.coaster-handle--piece { background: var(--sky, #bfe6ff); }
+.coaster-handle--piece::before, .coaster-handle--piece::after {
+  content: ''; position: absolute; left: 50%; width: 9px; height: 9px; margin-left: -6px; box-sizing: border-box;
+  border: solid var(--ink); border-width: 3px 0 0 3px;
+}
+.coaster-handle--piece::before { top: -13px; transform: rotate(45deg); }
+.coaster-handle--piece::after { bottom: -16px; transform: rotate(225deg); }
 .coaster-handle--held { background: var(--sun); }
 /* A hop up and down for a finger that only tapped. `translate` keeps the place, which `transform` holds. */
 .coaster-handle--nudge { animation: coaster-handle-hop 0.5s ease; }

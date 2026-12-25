@@ -5,7 +5,8 @@
  */
 import { createTris } from '../gl/tris.js';
 import { GAUGE, RAIL_HALF } from '../../core/coaster/shape.js';
-import { createBrush } from './ribbon.js';
+import { frameAt } from './frame.js';
+import { add, createBrush } from './ribbon.js';
 
 /** The light edge of what lies under a finger, as the rails of the train have it. */
 const LIT = '#fffdf2';
@@ -17,17 +18,25 @@ const DROP = 3;
 const HIGH = 1.8;
 
 /**
- * @param {import('../../contracts.js').Track} track
+ * @param {import('../../contracts.js').Track|import('../../contracts.js').Track[]} track
  * @param {ReturnType<typeof import('./colours.js').coloursOf>} c
  * @returns {Float32Array} for `Painter.lines`
  */
 export function layGhost(track, c) {
   const tris = createTris();
-  const brush = createBrush(tris);
+  for (const one of Array.isArray(track) ? track : [track]) lay(createBrush(tris), one, c);
+  return tris.data();
+}
+
+function lay(brush, track, c) {
   const { n, step, x, y, h } = track;
   const sides = [[], []];
   /** The two rails beside sample `k`. */
   const beside = (k) => {
+    if (track.frames) {
+      const { p, right } = frameAt(track, k * step);
+      return [add(p, right, -GAUGE), add(p, right, GAUGE)];
+    }
     const a = (k + n - 1) % n;
     const b = (k + 1) % n;
     const long = Math.hypot(x[b] - x[a], y[b] - y[a]) || 1;
@@ -35,8 +44,8 @@ export function layGhost(track, c) {
     return [[x[k] - fx, h[k], y[k] - fy], [x[k] + fx, h[k], y[k] + fy]];
   };
   // a segment to a tile: enough for the tightest bend, and half as much to make
-  const every = 4;
-  for (let k = 0; k <= n; k += every) beside(k % n).forEach((at, side) => sides[side].push(at));
+  const every = track.frames ? 2 : 4;
+  for (let k = 0; k <= (track.open ? n - 1 : n); k += every) beside(k % n).forEach((at, side) => sides[side].push(at));
   // the light first and a little lower, so that the colour lies on it
   for (const rail of sides) brush.rod(rail.map(([u, v, w]) => [u, v - 0.04, w]), RAIL_HALF + RIM, LIT);
   for (let s = 0; s < track.length; s += TIE) {
@@ -48,5 +57,4 @@ export function layGhost(track, c) {
     if (h[k] > HIGH) brush.rod([[x[k], h[k] - 0.1, y[k]], [x[k], 0.05, y[k]]], 0.022, LIT, c.postInk);
   }
   for (const rail of sides) brush.rod(rail, RAIL_HALF, c.rail, c.railInk);
-  return tris.data();
 }

@@ -4,6 +4,8 @@
 import { pack, unpack } from './curve.js';
 import { peaks } from './heights.js';
 import { nearest, whole } from './maths.js';
+import { pieced } from './pieced.js';
+import { readPiece } from './pieces.js';
 import { banks, roundOf, speeds, timetable } from './ride.js';
 import { BRAKE, RAIL_WIDE, SIDE, SIZE, STATION, WALK } from './rules.js';
 
@@ -36,13 +38,16 @@ function tilesUnder(track, half) {
 
 /**
  * The track of saved points. `data.round` and `data.low` are filled in here when the track is new.
- * @param {number[]} points x, y and height in sixteenths of a tile, station first
+ * @param {number[]|Saved} saved x, y and height in sixteenths of a tile, station first, and the pieces
  * @returns {import('../../contracts.js').Track}
  */
-export const fromPoints = (points) => whole(readSteps(points));
+export const fromPoints = (saved) => whole(readSteps(saved));
+
+/** @typedef {{ points: number[], pieces?: string[] }} Saved */
 
 /**
- * The same in small steps, for a track that is planned while a finger waits.
+ * The same in small steps, for a track that is planned while a finger waits, all but the tiles that it covers:
+ * most tries of a line are given up before anybody asks for those.
  * @param {number[]} points
  * @returns {Generator<void, import('../../contracts.js').Track>}
  * @yields {void}
@@ -71,9 +76,6 @@ function* pointSteps(points) {
   track.bank = banks(track);
   track.data.round = roundOf(track.seconds);
   yield;
-  track.data.low = lowOf(track);
-  yield;
-  track.room = tilesUnder(track, SIDE);
   const after = peaks(h, Math.ceil(to / step), n - 1);
   track.hills = [Math.round(to / step), ...after].map((i) => ({ s: i * step, x: x[i], y: y[i], height: h[i] }));
   return track;
@@ -86,9 +88,12 @@ export const lowOf = (track) => [...tilesUnder(track, RAIL_WIDE)].filter(([, hei
 const known = new Map();
 const KEPT = 8;
 
+/** What tells one saved track from another. @param {number[]|Saved} saved */
+export const keyOf = (saved) => (Array.isArray(saved) ? saved.join() : [saved.points.join(), ...(saved.pieces ?? [])].join('|'));
+
 /** Keeps a track that was worked out, so that reading its points costs nothing. Nobody changes a track that is read. */
-export function remember(points, track) {
-  const key = points.join();
+export function remember(saved, track) {
+  const key = keyOf(saved);
   known.delete(key);
   known.set(key, track);
   if (known.size > KEPT) known.delete(known.keys().next().value);
@@ -97,16 +102,33 @@ export function remember(points, track) {
 
 /**
  * A saved track, in small steps.
- * @param {number[]} points
+ * @param {number[]|Saved} saved
  * @returns {Generator<void, import('../../contracts.js').Track>}
  * @yields {void}
  */
-export function* readSteps(points) {
-  return known.get(points.join()) ?? remember(points, yield* pointSteps(points));
+export function* readSteps(saved) {
+  const kept = known.get(keyOf(saved));
+  if (kept) return kept;
+  const { points, pieces = [] } = Array.isArray(saved) ? { points: saved } : saved;
+  return remember(saved, yield* pieceSteps(yield* pointSteps(points), pieces.map(readPiece).filter((one) => one !== null)));
 }
 
 /**
- * A track from a line in the flat and a height for each of its places.
+ * A plain track with its pieces, and the tiles that it covers: the same track when there are none.
+ * @yields {void}
+ */
+export function* pieceSteps(plain, pieces) {
+  yield;
+  const track = pieces.length ? pieced(plain, pieces) : plain;
+  yield;
+  track.data.low = lowOf(track);
+  yield;
+  track.room = tilesUnder(track, SIDE);
+  return track;
+}
+
+/**
+ * A track from a line in the flat and a height for each of its places, without the tiles that it covers.
  * @yields {void}
  */
 export function* lineSteps(xs, ys, hs) {

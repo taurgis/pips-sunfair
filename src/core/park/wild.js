@@ -58,7 +58,7 @@ export function standingWild(world, park) {
     if (!spot) continue;
     // A crown that would reach into the cars of a coaster makes way too, without taking its tile.
     for (const ride of coasters) {
-      if (!(until <= ride.opens) && crownInRails(ride.track.points, wild.kind, spot[0], spot[1])) until = ride.opens;
+      if (!(until <= ride.opens) && crownInRails(ride.track, wild.kind, spot[0], spot[1])) until = ride.opens;
     }
     if (until !== 0) standing.push({ kind: wild.kind, x: spot[0], y: spot[1], tile, ...(until === undefined ? {} : { until }) });
   }

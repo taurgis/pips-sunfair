@@ -52,7 +52,7 @@ function lay(rides) {
   const grid = new Map();
   for (const ride of rides) {
     if (ride.kind !== 'coaster' || !ride.track) continue;
-    const track = readTrack(ride.track.points);
+    const track = readTrack(ride.track);
     for (let i = 0; i < track.n; i++) {
       const key = Math.floor(track.y[i]) * SIZE + Math.floor(track.x[i]);
       if (!grid.has(key)) grid.set(key, []);

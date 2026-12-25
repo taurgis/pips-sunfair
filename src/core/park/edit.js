@@ -2,6 +2,7 @@
 import { AREAS, RIDES, VERSION_AREAS } from '../../shared/catalog/index.js';
 import { makeField } from '../coaster/field.js';
 import { pullSteps } from '../coaster/pull.js';
+import { nextPiece, pullPieces } from '../coaster/refit.js';
 import { siteOf } from '../coaster/site.js';
 import { readSteps } from '../coaster/track.js';
 import { tallOf } from '../coaster/tall.js';
@@ -120,6 +121,9 @@ export function move({ draft, world }, { id, x, y, face }, at) {
 /** The ground and everything on it, as the track of `ride` sees it: without itself. */
 const around = (state, world, ride) => makeField(siteOf({ state: { ...state, rides: state.rides.filter((other) => other !== ride) }, world }));
 
+/** A track with pieces is laid anew as a whole; a plain one is pulled as it always was. */
+const pulled = (data, hill, by, field) => (data.pieces?.length ? pullPieces(data, hill, by, field) : pullSteps(data.points, hill, by, field));
+
 /**
  * What each hill of the coaster `id` can do: the track as a pull of a tile up or down would leave it, or null when the
  * hill cannot move that way.
@@ -130,11 +134,11 @@ export function* hillWays({ state, world }, id) {
   if (!ride?.track) return [];
   const field = around(state, world, ride);
   yield;
-  const { hills } = yield* readSteps(ride.track.points);
+  const { hills } = yield* readSteps(ride.track);
   const ways = [];
   for (let hill = 0; hill < hills.length; hill++) {
-    const up = yield* pullSteps(ride.track.points, hill, 1, field);
-    const down = yield* pullSteps(ride.track.points, hill, -1, field);
+    const up = yield* pulled(ride.track, hill, 1, field);
+    const down = yield* pulled(ride.track, hill, -1, field);
     ways.push({ up: up?.track ?? null, down: down?.track ?? null });
   }
   return ways;
@@ -145,16 +149,17 @@ export function* hillWays({ state, world }, id) {
  * stays as it was.
  * @yields {void}
  */
-export function* pull({ draft, world }, { id, hill, by }, at) {
+export function* pull({ draft, world }, { id, hill, by, next }, at) {
   const found = find(draft, id);
   if (!found?.stay.track) return no('no-room');
   const { list, i, stay } = found;
   const field = around(draft, world, stay);
   yield;
-  const made = yield* pullSteps(stay.track.points, hill, by, field);
+  const made = next ? yield* nextPiece(stay.track, hill, field) : yield* pulled(stay.track, hill, by, field);
   if (!made) return no('no-room');
-  const { round, low } = made.track.data;
-  const moved = { ...stay, track: { ...stay.track, points: made.points, round, low: [...low] } };
+  const { round, low, pieces } = made.track.data;
+  const { pieces: _pieces, ...rest } = stay.track;
+  const moved = { ...stay, track: { ...rest, points: made.points, round, low: [...low], ...(pieces ? { pieces } : {}) } };
   if (stay.opens >= at) list[i] = moved;
   else {
     moved.id = nextId(draft);

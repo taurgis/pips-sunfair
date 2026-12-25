@@ -52,6 +52,7 @@ export function createAlong(painter) {
   let left = /** @type {number|null} */ (null);
   /** Which of the calm views is shown, null in the ride that moves. */
   let still = /** @type {number|null} */ (null);
+  let stills = /** @type {{ sec: number, round: any }[]} */ ([]);
   const shownSize = { width: 0, height: 0, ratio: 0 };
   let calmNow = false;
   /** How long this way to the seat or back takes, in seconds; 0 until its first frame. */
@@ -63,14 +64,14 @@ export function createAlong(painter) {
   let camera = { x: 32, y: 40, zoom: 0.5, side: 0 };
   let done = /** @type {(() => void)|null} */ (null);
   const looking = { across: 0, up: 0, touched: -10 };
-  const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
+  const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0, axes: null };
   const car = [0, 0, 0, 0, 0, 0];
   const pipCar = new Float32Array(12);
   const pipPoses = new Float32Array(PIECES * 12);
   const pipMoment = moment();
   const spot = { x: 0, h: 0, y: 0 };
   const behind = [0, 0, 0, 0, 0, 0];
-  const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
+  const seats = Array.from({ length: 6 }, () => ({ x: 0, h: 0, y: 0 }));
   const size = { width: 1, height: 1 };
   let last = 0;
   let lastTick = 0;
@@ -92,7 +93,7 @@ export function createAlong(painter) {
 
   /** Seconds of the train's way at tick `t` and at second `now` of the screen. */
   function secondsAt(t, now) {
-    if (still !== null) return ((still + 0.5) / VIEWS) * seat.seconds;
+    if (still !== null) return stills[still].sec;
     if (course) return clamp((t - course.from) / Math.max(1, course.to - course.from), 0, 1) * seat.seconds;
     return left === null ? 0 : clamp(now - left - LAYING, 0, seat.seconds);
   }
@@ -142,7 +143,9 @@ export function createAlong(painter) {
     const { innerWidth: wide, innerHeight: high } = window;
     // On the way back the eyes stay as they were when the child got off: the train goes on without them.
     if (phase !== 'out') {
-      seat.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+      seat.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high, looking.across, looking.up);
+      // Calm: nobody goes upside down. The looping is seen from beside it.
+      if (still !== null && stills[still].round) seat.beside(stills[still].round, eye);
     }
     let e = 1;
     if (calmNow) {
@@ -170,6 +173,10 @@ export function createAlong(painter) {
     seat.car(sec, behind, 1);
     inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[2]);
     inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[3]);
+    // On top of a looping the heads come together: there those of the third car would be in the way as well.
+    if (eye.axes) seat.car(sec, behind, 2);
+    inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[4]);
+    inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[5]);
     // A train that goes by itself is placed by the clock of the screen: for a calm view that clock stands.
     world.record(t, still !== null && !course ? (left ?? now) + secondsAt(t, now) : now, calmNow);
     world.keepUp();
@@ -181,10 +188,6 @@ export function createAlong(painter) {
       const back = Math.exp(-step * 1.4);
       looking.across *= back;
       looking.up *= back;
-    }
-    if (phase !== 'out') {
-      eye.yaw += looking.across * e;
-      eye.pitch += looking.up * e;
     }
     const { width, height, soft } = measure();
     const view = between(e, camera, isoHalf(height, camera.zoom), eye, seatFov(width, height));
@@ -233,7 +236,8 @@ export function createAlong(painter) {
       await world.prepare(park, plan, of.t);
       scene = createScene(gl, world.shapes);
       while (scene.build()) await next();
-      seat = createSeat(readTrack(ride.track.points));
+      seat = createSeat(readTrack(ride.track));
+      stills = seat.stills(VIEWS);
       gather = createGather(world.recorder, world.shapes, (x, h, y, model) => hidden(model, x, h, y));
       await warm(of.t);
       return true;
@@ -276,7 +280,7 @@ export function createAlong(painter) {
     /** With calm motion: shows view `k` of `VIEWS`, and gives the share of the way that lies behind it. @param {number} k */
     view(k) {
       still = k;
-      return (k + 0.5) / VIEWS;
+      return stills[k].sec / seat.seconds;
     },
     look(across, up) {
       looking.across = clamp(looking.across + across, -2.8, 2.8);

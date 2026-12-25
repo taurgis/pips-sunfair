@@ -4,7 +4,7 @@
  */
 import { frontAfter } from '../../core/coaster/index.js';
 import { CARS, CAR_GAP, HEAD } from '../../core/coaster/rules.js';
-import { CAR, placeAt } from '../../core/coaster/shape.js';
+import { CAR, placeAt, poseAt } from '../../core/coaster/shape.js';
 
 export { CARS };
 
@@ -12,8 +12,13 @@ const TAU = Math.PI * 2;
 /** The shape of each car, from the front: the one with the face leads and the one with the lamp is last. */
 export const CAR_SHAPES = Object.freeze(['0', '1', '2', '1', '2', '3']);
 
+/** A part of a whole turn, 0 to 1, and -0.5 to 0.5. */
+const round = (u) => u - Math.floor(u);
+const half = (u) => u - Math.round(u);
+
 const ahead = [0, 0, 0, 0];
 const behind = [0, 0, 0, 0];
+const pose = [0, 0, 0, 0, 0, 0];
 
 /**
  * Car `i` when the train has been under way for the share `k` of its time (below 0: it stands), into `out`: x, y,
@@ -31,6 +36,14 @@ export function carAt(track, i, k, out, front = frontOf(track, k)) {
   out[0] = (ahead[0] + behind[0]) / 2;
   out[1] = (ahead[1] + behind[1]) / 2;
   out[2] = (ahead[2] + behind[2]) / 2;
+  if (track.frames) {
+    // upright or upside down, no slope tells which way a car looks: the rails say it themselves
+    poseAt(track, s, pose);
+    out[3] = round(pose[3] / TAU);
+    out[4] = half(-pose[4] / TAU);
+    out[5] = half(pose[5] / TAU);
+    return out;
+  }
   out[3] = (Math.atan2(dx, dy) / TAU + 1) % 1;
   out[4] = -Math.atan2(dh, Math.hypot(dx, dy)) / TAU;
   out[5] = Math.atan((ahead[3] + behind[3]) / 2) / TAU;
