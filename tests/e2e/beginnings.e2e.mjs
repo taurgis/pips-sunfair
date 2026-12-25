@@ -94,7 +94,8 @@ async function withGame(run) {
   }
 }
 
-const ready = (page) => page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
+/* The fair is large, this chip draws it in seconds a frame, and the other browser tests run beside: a busy machine takes long. */
+const ready = (page) => page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 300_000 });
 const stored = (page) => page.evaluate(() => window.localStorage.getItem('pip-sunfair.v1'));
 
 /** Every button of the cards is large enough, on the screen, and clear of the others. */

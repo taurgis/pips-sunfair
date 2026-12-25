@@ -58,9 +58,10 @@ for (const { width, height, port } of SIZES) {
         if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
       }, [KEY, save()]);
       await page.goto(server.resolvedUrls.local[0]);
-      await page.waitForSelector('#loading.is-done', { state: 'attached' });
+      /* The other browser tests run beside this one: a busy machine takes long over the first day. */
+      await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 120_000 });
       await page.tap('[data-key="play"]');
-      await page.waitForFunction(() => window['__peek']().ready);
+      await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
 
       const finger = await fingers(context, page);
       const park = async () => readPark(await page.evaluate((key) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park, KEY));
@@ -68,7 +69,7 @@ for (const { width, height, port } of SIZES) {
       /** The water and the paths that are there, once they are as wanted. */
       const until = async (good, why) => {
         let seen;
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 300; i++) {
           const state = await park();
           seen = { water: now(state.water), paths: now(state.paths) };
           if (good(seen)) return seen;

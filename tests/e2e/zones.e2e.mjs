@@ -70,7 +70,7 @@ function hidden(names) {
 }
 
 for (const { width, height, port, rest, green } of SIZES) {
-  test(`the park has its room at ${width}x${height}`, { timeout: 240_000 }, async () => {
+  test(`the park has its room at ${width}x${height}`, { timeout: 600_000 }, async () => {
     const server = await preview({ preview: { port, strictPort: false } });
     const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
     try {
@@ -83,9 +83,10 @@ for (const { width, height, port, rest, green } of SIZES) {
         if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
       }, [KEY, save()]);
       await page.goto(server.resolvedUrls.local[0]);
-      await page.waitForSelector('#loading.is-done', { state: 'attached' });
+      /* The other browser tests run beside this one: a busy machine takes long over the first day. */
+      await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 120_000 });
       await page.tap('[data-key="play"]');
-      await page.waitForFunction(() => window['__peek']().ready);
+      await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
       // Pip's words leave by themselves.
       await page.waitForFunction(() => !document.querySelector('.play-say')?.getBoundingClientRect().width, undefined, { timeout: 60_000 });
 

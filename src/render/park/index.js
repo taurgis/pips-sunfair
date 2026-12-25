@@ -21,6 +21,7 @@ import { createDust } from './dust.js';
 import { createHit } from './hit.js';
 import { createPortraits, snapshot } from './photo.js';
 import { createModels } from './models.js';
+import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
 import { createRideDrawing } from './rides.js';
 import { createStalls } from './stalls.js';
 import { createInView } from './view.js';
@@ -137,18 +138,26 @@ export function createParkView(painter, { sound } = {}) {
     blocks.set(items);
   }
 
-  /** The pictures that this park needs, then everything that hangs on their numbers. */
-  async function pictures() {
-    const park = /** @type {Park} */ (seen.park);
-    const names = [...ALWAYS, ...park.state.rides.map((ride) => ride.kind),
-      ...park.state.things.map((thing) => thing.kind), ...park.state.known, ...(park.state.trains?.length ? TRAIN_MODELS : []),
-      // A ride that will soon be given is fetched ahead, so that it is there the morning it comes.
-      ...nearly(park.state.hearts), ...(park.state.day >= WATER_DAY - 1 ? ['lily-boats'] : [])];
+  /** Brings the sets of these models, then everything that hangs on their numbers. */
+  async function bring(names) {
     if (!await models.need(names)) window.addEventListener('online', () => pictures(), { once: true });
     rides.forget();
-    rides.show(park, seen.plan);
+    rides.show(/** @type {Park} */ (seen.park), seen.plan);
     blocks.touch(0xffff);
     land.changed();
+  }
+
+  /**
+   * The pictures that this park needs. A later set of which no ride stands yet, one that is known or will soon be given,
+   * comes after the park is shown, so that no child waits for it.
+   */
+  async function pictures() {
+    const { rides: stood, things, known, trains, hearts, day } = /** @type {Park} */ (seen.park).state;
+    await bring([...ALWAYS, ...stood.map((ride) => ride.kind), ...things.map((thing) => thing.kind),
+      ...known.filter((kind) => !LATER_RIDE_SETS.includes(kind)), ...(trains?.length ? TRAIN_MODELS : [])]);
+    const ahead = [...known.filter((kind) => LATER_RIDE_SETS.includes(kind)), ...nearly(hearts), ...(day >= WATER_DAY - 1 ? ['lily-boats'] : [])];
+    const missing = ahead.filter((kind) => !models.of(kind));
+    if (missing.length) bring(missing).catch((error) => console.warn('Some pictures did not come', error));
   }
 
   const rider = (at, t, who) => {

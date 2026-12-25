@@ -27,6 +27,12 @@ Status: done. The second quay shares a water only with a round of its own (see b
 6. **Quay put down, taken away, a step back and forward in every order** (`tests/core/park/water.test.js`).
 7. **Riders over stall or tree:** the painter decides per pixel by depth, so what stands nearer covers them; not measured.
 8. **Films:** shown in the thread.
+9. **`npm run clip`** was only run after the push. One kind more gives other thrown parks, and three of them turned the
+   check on GitHub red (thrown 82 and 147 at `22046d8`, thrown 82 at `d1fcf51`), none with boats in it. All three were
+   ducklings and are mended since `8da87f4`: planned again from the same parks, nobody is nearer or inside.
+10. **No child waits longer:** the boats' pictures were fetched before the park was shown, also with no quay: 0.13 s more
+    on a slowed processor. A later set of which no ride stands now comes after the park (`render/park/index.js`); measured
+    in turns with the build before the boats, the park is ready as soon as then.
 
 ## Lessons
 
