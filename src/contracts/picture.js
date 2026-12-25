@@ -129,7 +129,8 @@
  * tile the row that its grass, ground and paths take their colours from. `load` brings the sheets of a set to the graphics
  * chip and `drop` takes them away. `turn`: turns the triangles that `lines` keeps under a name about an axis, without sending
  * them again. `live`: what moves on one ride, riders too, drawn from the shapes of its parts into the same pixels as the pictures.
- * Given anew each frame, as `put`; `paint` is for the parts that do not have their own.
+ * Given anew each frame, as `put`; `paint` is for the parts that do not have their own. `home`: where what runs about
+ * belongs, the station of a train out on its track: a theme takes its colours from there, so that they stay as they are.
  * `sparks`: x, height, y, size, red, green, blue and how much, for a firework or what falls. `fall`: something small
  * comes down over the whole picture, such as snow: red, green, blue (0 to 1) and how much; after that, and without it
  * snow, its shape (0 flakes, 1 petals, 2 leaves), a second red, green and blue, and what rises in the evening (0 nothing,
@@ -144,7 +145,7 @@
  *   frame(camera: Camera, light: Light, seconds: number,
  *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[], pool?: number[] }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
- *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number): void,
+ *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number, home?: { x: number, y: number }): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
  *   facts?(model: string): BakedModel|null, headOf?(model: string, shape: string): [number, number, number, number]|null,
  *   feast?: { colours?: number[][], shape?: 'star'|'blossom'|'pumpkin', shapeColours?: number[][], middle?: number[] },
