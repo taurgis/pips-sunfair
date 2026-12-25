@@ -5,7 +5,7 @@
  * train leaves, so it can be smoothed over the time to come too. Pure.
  */
 import { pointAt } from '../../core/coaster/index.js';
-import { FAST, MIDDLE } from '../../core/coaster/rules.js';
+import { FAST, MIDDLE, STATION } from '../../core/coaster/rules.js';
 import { CAR } from '../../core/coaster/shape.js';
 import { carAt, frontOf } from '../rides/coaster-cars.js';
 
@@ -78,10 +78,17 @@ export function createSeat(track) {
   const car = [0, 0, 0, 0, 0, 0];
   const yaws = new Float64Array(count);
   const slopes = new Float64Array(count);
+  /** Where the front car points, as `yaws` counts round. */
+  const points = new Float64Array(count);
   let last = null;
+  /** The seconds between which the front car is out from under the station's roof and clear of its posts. */
+  let from = 0;
+  let shut = seconds;
   for (let i = 0; i < count; i++) {
     const k = i / (count - 1);
     const front = frontOf(track, k);
+    if (i < count / 2 && front < STATION + 0.8) from = (i + 1) / RATE;
+    if (i > count / 2 && shut === seconds && front > track.n * track.step - 1.2) shut = i / RATE;
     const a = pointAt(track, front + 0.2);
     const b = pointAt(track, front + 2.4);
     let yaw = Math.atan2(b.x - a.x, b.y - a.y);
@@ -89,8 +96,15 @@ export function createSeat(track) {
     last = yaws[i] = yaw;
     carAt(track, 0, k, car, front);
     slopes[i] = -car[4] * TAU;
+    points[i] = car[3] * TAU + Math.round((yaw - car[3] * TAU) / TAU) * TAU;
   }
-  const look = limit(smooth(yaws, 1.4), TURN / RATE);
+  // Among the posts of the station one looks where the car goes: turned to the first bend already, the eyes would be out
+  // to the side, where a post stands.
+  const ahead = smooth(yaws, 1.4).map((v, i) => {
+    const free = clamp(Math.min(i / RATE - from, shut - i / RATE) / 1.5, 0, 1);
+    return points[i] + (v - points[i]) * free;
+  });
+  const look = limit(ahead, TURN / RATE);
   const slope = smooth(slopes, 0.6);
   const wide = smooth(slopes, 1.2);
 
@@ -163,6 +177,8 @@ export function createSeat(track) {
 
   return {
     seconds,
+    open: from,
+    shut,
     /** The front car at `sec`: x, y, height, turn, pitch, roll. @param {number[]} out */
     car: (sec, out, back = 0) => carAt(track, back, share(sec), out),
     /** How the train goes at `sec`, for the ear: `speed` of the fastest, `lift` on the chain, `brake` at the end. */

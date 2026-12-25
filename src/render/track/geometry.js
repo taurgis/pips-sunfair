@@ -16,6 +16,9 @@ const TIE_EVERY = 0.5;
 const WALK_FROM = 0.45;
 const WALK_TO = 0.66;
 
+/** How far the flags stand from the middle: clear of who leans out of a car on the ride along. */
+const FLAG_OUT = 0.58;
+
 const CHAIN = 0.17;
 const FIN = 0.3;
 const LAMP_EVERY = 1.3;
@@ -160,7 +163,7 @@ function walk(brush, track, from, to, side, c, lamps) {
 function flags(brush, track, c) {
   const f = frameAt(track, track.lift.to);
   for (const side of [1, -1]) {
-    const foot = add(add(f.p, f.flat, 0.46 * side), [0, -0.12, 0]);
+    const foot = add(add(f.p, f.flat, FLAG_OUT * side), [0, -0.12, 0]);
     const head = add(foot, [0, 0.82, 0]);
     brush.rod([foot, head], 0.014, c.post, c.postInk);
     const hue = side > 0 ? c.flag : c.trim;

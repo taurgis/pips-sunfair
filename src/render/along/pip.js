@@ -27,7 +27,7 @@ const ramp = (x) => {
  * @typedef {{
  *   turn: number, body: number, lean: number, roll: number, paws: number, wave: number, ears: number, mouth: number,
  *   lids: boolean, tremble: number
- * }} Moment `turn` of the head and `body` to the left, `lean` forward, `roll` into a bend, `paws` up, `wave` of the right
+ * }} Moment `turn` of the head and `body` to the left, `lean` forward, `roll` into a bend, `paws` up, `wave` of a
  * paw, `ears` back
  */
 
@@ -85,8 +85,9 @@ export function createPipMoves(seat, sights, calm) {
   /** When he looks round and waves: at the start, and after a longer drop, with time between. */
   const waves = [];
   if (!calm) {
-    for (const at of [0.8, ...drops.filter(([a, b]) => b - a > 0.5).map(([, b]) => b + 0.5)]) {
-      if (at + 0.6 < seat.seconds && (!waves.length || at - waves[waves.length - 1] > WAVE_EVERY)) waves.push(at);
+    // Not before the station's posts are behind him: his arm would meet one.
+    for (const at of [Math.max(0.8, seat.open), ...drops.filter(([a, b]) => b - a > 0.5).map(([, b]) => b + 0.5)]) {
+      if (at + WAVE < seat.shut && (!waves.length || at - waves[waves.length - 1] > WAVE_EVERY)) waves.push(at);
     }
   }
 
@@ -104,7 +105,8 @@ export function createPipMoves(seat, sights, calm) {
       since = sec;
     }
     let aim = 0;
-    if (sight && !dropping(sec, 0.3)) {
+    // In the station he looks ahead: turned, his nose would meet a post.
+    if (sight && sec > seat.open + 0.3 && sec < seat.shut - 0.8 && !dropping(sec, 0.3)) {
       const side = Math.atan2(sight.x - at.x, sight.y - at.y) - at.heading;
       aim = clamp(Math.atan2(Math.sin(side), Math.cos(side)), -1.5, 1.5);
     }
@@ -136,9 +138,7 @@ export function createPipMoves(seat, sights, calm) {
           wave = Math.min(ramp((sec - at) / 0.35), ramp((at + WAVE - sec) / 0.35));
         }
       }
-      // Turning round to the child, who sits on his right.
-      // With his paws up he laughs at the child, so that the child sees his face and not the side of his head.
-      // Paws up he looks right round over his shoulder: else the far paw stands behind his muzzle and lengthens it.
+      // Turning round to the child, who sits on his right: with his arm up he laughs over his shoulder at them.
       const to = Math.max(wave, paws);
       into.turn = look * (1 - to) * 0.62 - Math.max(wave * 0.94, paws * 1.45);
       into.body = look * (1 - to) * 0.38 - Math.max(wave * 0.31, paws * 0.55);

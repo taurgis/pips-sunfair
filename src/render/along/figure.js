@@ -4,11 +4,11 @@
  */
 
 /**
- * Where his arms are when both are all the way up. The child sits behind him and to his right: the near arm goes up past
- * his cheek and a bit forward, the far one out to the other side, so that both show as arms with sky between. Straight up
- * they stood behind his head like two horns.
+ * Where his arm is when it is all the way up: out to the far side from the child, who sits behind him and to his right,
+ * so that the whole arm shows with sky round it. Only that one goes up. Straight up, both stood behind his head like two
+ * horns, and the near one lay along his muzzle from where the child looks and made a long black snout of it.
  */
-const RAISED = Object.freeze({ near: { pitch: 0.06, roll: 2.54 }, far: { pitch: -0.5, roll: 2.2 } });
+const RAISED = Object.freeze({ pitch: -0.5, roll: 2.2 });
 /** A raised arm stretches: at its own length the paw would not come above his ears. */
 const STRETCH = 0.25;
 
@@ -121,11 +121,12 @@ export function createFigure(boxes) {
       after(headIn, about(joints[lids], 0, 0, 0, own, now.lids ? 1 : 0), rows(lids));
       for (const paw of [pawL, pawR]) {
         const side = middle(boxes[paw], 0) < 0 ? -1 : 1;
-        const waving = paw === right ? now.wave : 0;
-        const up = Math.max(now.paws, waving);
-        const swing = waving * Math.sin(seconds * 11) * 0.35;
-        const to = paw === right ? RAISED.near : RAISED.far;
-        after(bodyIn, about(joints[paw], 0, up * to.pitch + now.tremble * now.paws, side * (up * to.roll + swing), own, 1 + up * STRETCH), rows(paw));
+        // The paw on the child's side stays on the bar.
+        const free = paw !== right;
+        const up = free ? Math.max(now.paws, now.wave) : 0;
+        const swing = free ? now.wave * Math.sin(seconds * 11) * 0.35 : 0;
+        const pitch = up * RAISED.pitch + now.tremble * now.paws;
+        after(bodyIn, about(joints[paw], 0, pitch, side * (up * RAISED.roll + swing), own, 1 + up * STRETCH), rows(paw));
       }
       return out;
     },
