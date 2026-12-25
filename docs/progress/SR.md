@@ -1,0 +1,62 @@
+# SR Room on the screen
+
+Status: done, with two things short of the design: see line 1 and "Not checked".
+
+The buttons of the play screen take a half to a third of what they took ([screen.md](../screen.md)). All five steps of
+the design are built: one Build button with one tray, a slim sun, the backpack, Pip's words as a balloon that leaves
+by itself, one plate for what is chosen, the two cards in one row, riding along on the ride itself, buttons that step
+back while a finger is busy, and a park that slides under a finger at the edge. The wish balloons are smaller, one
+for a place, and stand beside a ride.
+
+## The "Done when" lines (screen.md section 10)
+
+1. **The table:** day 9, share of the screen under buttons, in per cent. At rest and with the green row open every
+   screen is within 2 points of the drawing. `tests/e2e/screen.e2e.mjs` holds 1024x768 and 375x667.
+
+   | Screen | Nothing open | Rides | Green |
+   | --- | --- | --- | --- |
+   | 1024x768 | 5.3 | 9.6 | 14.5 |
+   | 1024x698 | 5.9 | 10.9 | 16.6 |
+   | 768x1024 | 5.3 | 9.6 | 11.0 |
+   | 1366x1024 | 2.9 | 5.4 | 9.9 |
+   | 375x667 | 10.0 | 17.9 | 17.9 |
+   | 667x375 | 11.6 | **21.9** (drawing 18) | 24.4 |
+
+2. **52 px:** asked with `elementFromPoint` on the park, the tray, the plate and both cards. The cross of what is in
+   the hand answers over 44, so that it takes no tap meant for the park beside it. On a phone 320 wide the buttons of
+   the visitor's card are smaller than 52 (44 to 52).
+3. **Nothing under a button:** balloons, thoughts, bells, the offer of the train, the bin and the plate take their
+   place from `ui/play/free.js`. The test asks it for balloons at rest; the other states were looked at.
+4. **Day one:** `first-day.e2e.mjs` passes, the keyboard child too.
+5. **A tulip:** four taps the first time, three the next: `screen.e2e.mjs`.
+6. **Words:** `words.e2e.mjs` passes at 320 and up, in the languages that exist.
+7. **The sun:** `touch.e2e.mjs` and the tests of the arc.
+8. **Grey:** looked at, 1024x768 and 375x667. Calm motion: the one rule of `base.css` stops the fading too; not looked
+   at in pictures.
+
+## Lessons
+
+`docs/lessons.md` has no lines of its own for SR. Of "Fingers and screens": what lights up is still what letting go
+does, also while the park slides (the ghost is asked again, a drawn line moves with the ground); a finger never has to
+aim; the hand finds a folded-away button (`tray-way.js`); the keyboard child plays day one and with keys nothing
+fades.
+
+## Not checked
+
+- No real iPad or iPhone, no Safari of iOS 15, no child. Whether a child finds what is folded away is not known.
+- The slide at the edge was tried with fingers that a test makes, not with a hand: its speed is a guess.
+- The first day was filmed with a computer child that does what Pip's hand shows, waiting time sped up.
+
+## Changes in the files of others
+
+- **ON** (`tests/e2e/first-day.e2e.mjs`, the child that taps): it taps Play when it sees it, and once on GitHub the
+  button was on its way out at that moment, so the test waited 30 seconds for nothing and failed.
+- **Owner of `tests/e2e/words.e2e.mjs`:** on GitHub it takes 5 to 10 minutes of its 10, and was over once.
+- **FO:** the card of somebody followed stays after that animal has left the park.
+- **D1:** on day one the ride that was just put down stays chosen, with its plate, until a tap elsewhere. It was so
+  before; with less around it, it stands out more.
+
+## For the other Pip games
+
+Measure what of the screen no button covers and place from that (`free.js`); let what Pip says go by itself and keep
+it behind a tap on Pip; let buttons step back while a finger drags.
