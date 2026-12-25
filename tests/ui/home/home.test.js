@@ -110,3 +110,22 @@ test('a live park is seen through the screen, until the screen closes', () => {
   ui.home.close();
   assert.equal(screen.className, 'home');
 });
+
+test('a painting that waits is called off by its own kind of number: a timer’s number is also some frame’s', () => {
+  const ui = setUp();
+  const calledOff = [];
+  const frames = [];
+  const timers = [];
+  Object.assign(globalThis.window, {
+    requestAnimationFrame: (run) => frames.push(run),
+    cancelAnimationFrame: (id) => calledOff.push(`frame ${id}`),
+    setTimeout: (run) => timers.push(run),
+    clearTimeout: (id) => calledOff.push(`timer ${id}`),
+  });
+  ui.home.open();
+  // The frame has come, and the painting waits for its timer: number 1 of the timers, not of the frames.
+  frames[0]();
+  calledOff.length = 0;
+  ui.home.close();
+  assert.deepEqual(calledOff.filter((one) => one !== 'frame 0'), ['timer 1']);
+});
