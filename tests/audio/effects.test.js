@@ -26,7 +26,7 @@ function measure(name, theme, detail = {}, seed = 7) {
 
 /** Every sound the package promises (docs/plan.md, A2): what the game may call. */
 const PROMISED = [
-  'button', 'undo', 'no', 'pick', 'letter', 'photo', 'evening', 'morning', 'build', 'path', 'remove', 'paint', 'balloon',
+  'button', 'undo', 'no', 'pick', 'letter', 'photo', 'evening', 'morning', 'build', 'path', 'water', 'remove', 'paint', 'balloon',
   'balloonTap', 'sun', 'heart', 'cloud', 'guest', 'wish', 'firework', 'yawn', 'trumpet', 'spray', 'icecream', 'chips',
   'drink', 'flush', 'bin', 'aboard', 'bell', 'cheer', 'animal', 'chime',
 ];

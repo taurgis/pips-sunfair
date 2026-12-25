@@ -5,6 +5,7 @@ import { gridOf } from '../../../src/core/park/grid.js';
 import { boatWay } from '../../../src/core/park/boats.js';
 import { bridgesOf } from '../../../src/core/park/bridges.js';
 import { N, TILES } from '../../../src/shared/iso.js';
+import { THINGS } from '../../../src/shared/catalog/index.js';
 import { LAKE } from '../../../src/shared/water.js';
 import { partOnly } from '../../helpers/part.mjs';
 import { chance, newState, randomAsk, richState, sketchPark } from './parks.js';
@@ -82,7 +83,8 @@ test(`${PARKS * STEPS} asks and undos with water, bridges and boats on ${PARKS} 
 test('a lake takes nothing that a child put down, and Undo gives every tree and flower back', () => {
   const pick = chance(7);
   const busy = sketchPark();
-  const kinds = ['tree', 'tulip', 'bush', 'pink', 'flag', 'fence', 'bench', 'lamp'];
+  // Every kind of thing there is: whatever a child can put down stays.
+  const kinds = Object.keys(THINGS);
   for (let i = 0; i < 300; i++) busy.ask({ do: 'thing', kind: kinds[pick(kinds.length)], x: 16 + pick(34), y: 24 + pick(36) }, 0);
   const start = busy.state;
   const lakes = PART ? 100 : 1000;

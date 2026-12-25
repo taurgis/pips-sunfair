@@ -1,7 +1,7 @@
 // The park itself: birds in the morning, crickets in the evening, rain, the sea at the edge of the
 // island, and now and then a voice from the animals that are near.
 
-import { whoosh, tone, noise } from '../steps.js';
+import { whoosh, tone, noise, bubbles } from '../steps.js';
 import { voiceOf } from '../sounds/animals.js';
 import { createBed } from './bed.js';
 import { createPlace } from './rides.js';
@@ -27,16 +27,23 @@ const wave = (rng) => [
   whoosh(1.7, 2.2, 2400, 1200, 0.1, 0.7),
 ];
 
+/** Drawn water near by: it laps at its bank, far softer than the sea. */
+const lapping = (rng) => [
+  whoosh(0, 0.7, 620 + rng() * 200, 1100, 0.09, 0.9),
+  ...bubbles(rng, { at: 0.12, count: 2 + Math.floor(rng() * 3), gap: 0.13, freq: 430 + rng() * 260, rise: 1.02, peak: 0.05 }),
+];
+
 const drop = (rng) => [noise(0, 0.018, 2500 + rng() * 2500, 0.12 + rng() * 0.12)];
 
 /** How loud each part of the park is at full strength, set with tools/sound-levels.mjs. */
 const RAIN_LEVEL = 0.05;
-const LEVELS = { birds: 2.3, crickets: 4.3, sea: 1.25, drops: 0.56, animals: 6.7 };
+const LEVELS = { birds: 2.3, crickets: 4.3, sea: 1.25, water: 1.8, drops: 0.56, animals: 6.7 };
 /** The park's own short sounds, each with its level, for the tests. */
 export const PARK_PLANS = {
   birds: { plan: birdSong, level: LEVELS.birds },
   crickets: { plan: cricketSong, level: LEVELS.crickets },
   sea: { plan: wave, level: LEVELS.sea },
+  water: { plan: lapping, level: LEVELS.water },
   drops: { plan: drop, level: LEVELS.drops },
 };
 
@@ -44,7 +51,7 @@ export function createNature(ctx, destination, budget, queue, rng) {
   const rain = createBed(ctx, destination, budget, 'rain', { type: 'bandpass', freq: 3200, q: 0.5 });
   const side = createPlace(ctx, destination);
   side.set(1);
-  const state = { t: 0, rain: 0, sea: 0, animals: [] };
+  const state = { t: 0, rain: 0, sea: 0, water: 0, animals: [] };
   /** name -> the audio time of its next turn */
   const next = {};
 
@@ -76,9 +83,10 @@ export function createNature(ctx, destination, budget, queue, rng) {
       state.t = Number(t) || 0;
       state.rain = clamp01(wet);
     },
-    setPlace({ animals = {}, sea = 0 } = {}) {
+    setPlace({ animals = {}, sea = 0, water = 0 } = {}) {
       state.animals = Object.entries(animals).filter(([, count]) => count > 0);
       state.sea = clamp01(sea);
+      state.water = clamp01(water);
     },
     tick(until) {
       const dry = 1 - state.rain;
@@ -88,6 +96,7 @@ export function createNature(ctx, destination, budget, queue, rng) {
       every('birds', until, birds > 0.05 ? 2.2 / birds : null, () => birdSong(rng), LEVELS.birds * (0.6 + birds * 0.4));
       every('crickets', until, crickets > 0.05 ? 0.75 : null, () => cricketSong(rng), LEVELS.crickets * crickets);
       every('sea', until, state.sea > 0.05 ? 4 : null, () => wave(rng), LEVELS.sea * state.sea);
+      every('water', until, state.water > 0.05 ? 1.6 : null, () => lapping(rng), LEVELS.water * (0.4 + state.water * 0.6));
       every('drops', until, state.rain > 0.05 ? 0.2 : null, () => drop(rng), LEVELS.drops * state.rain);
       every('animals', until, crowd > 0.02 ? 1.6 / crowd : null, () => {
         const animal = someAnimal();

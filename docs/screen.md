@@ -28,7 +28,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 - Build opens at the kind that was used last. In [a review of a city builder](https://www.imore.com/pocket-city-review), starting at the beginning each time was the complaint.
 - The tray closes with the cross, with a tap on empty grass, or when something is chosen. It stays open while the park is pushed. While the first cart of day one is being emptied, a tap on the grass does not close it: a first tap is often just a look.
 - No cart or bench chip any more. The cart is the number on Build and on Rides; free friends are a number on Stalls.
-- Path has nothing to choose: a tap goes straight to the hand.
+- Path has nothing to choose before water comes (day 9): a tap goes straight to the hand. From then on its row is Path, Water, Grass, like the rails with coaster and train.
 - A row that goes on shows half a card at its end.
 - Green: the last four that were planted first, then trees, flowers, and other things, with a thin line between the groups.
 

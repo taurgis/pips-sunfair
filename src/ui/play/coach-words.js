@@ -28,6 +28,7 @@ export default {
     dream: 'Daar droomde hij van!',
     train: 'Teken waar de trein mag rijden.',
     toot: 'Tuut! Daar gaat hij.',
+    water: 'Teken water in een rondje.',
     refuse: {
       'no-room': 'Daar is geen plek.',
       clouds: 'Daar liggen nog wolken.',
@@ -66,6 +67,7 @@ export default {
     dream: 'That was its dream!',
     train: 'Draw where the train may go.',
     toot: 'Toot! Off it goes.',
+    water: 'Draw water in a circle.',
     refuse: {
       'no-room': 'No room there.',
       clouds: 'There are still clouds there.',

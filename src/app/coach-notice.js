@@ -16,6 +16,10 @@ export function createNotes(desk, { learnt, mark, tell, tab }) {
   let open = 0;
   let count = 0;
   let trains = 0;
+  /** How many tiles are wet, and in which park they were counted. */
+  let wet = 0;
+  let counted = null;
+  const wetted = () => desk.park.state.water?.size ?? 0;
   const running = () => (desk.park.state.trains ?? []).filter((train) => train.until === undefined).length;
 
   /** What stands in the park now is no news. */
@@ -23,6 +27,8 @@ export function createNotes(desk, { learnt, mark, tell, tab }) {
     open = desk.park.state.open.length;
     count = rides(desk).length;
     trains = running();
+    wet = wetted();
+    counted = desk.park;
   }
 
   return {
@@ -55,6 +61,10 @@ export function createNotes(desk, { learnt, mark, tell, tab }) {
         mark('train');
       }
       trains = running();
+      // Water that the child drew: a park that came with water counts for nothing.
+      if (desk.park === counted && wetted() > wet && !learnt('water')) mark('water');
+      wet = wetted();
+      counted = desk.park;
       if (now.some((ride) => ride.kind === 'coaster')) mark('track');
       if (now.some((ride) => RIDES[ride.kind]?.once)) mark('gift');
       // Who put down what helps before anybody missed it has understood it: that line is skipped (onboarding.md 5).

@@ -50,7 +50,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   /* ---------------------------------------------------------------- the strip */
 
   function draw() {
-    showTray(desk, { tab, items: tab ? find.items(tab) : [], picked: tab === 'track' ? lines.show() : chosen, folded });
+    showTray(desk, { tab, items: tab ? find.items(tab) : [], picked: drawing() ? lines.show() : chosen, folded });
   }
 
   /* ---------------------------------------------------------------- the park and the sun */
@@ -302,8 +302,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     /** @param {string} kind a second tap puts it back */
     item(kind) {
       folded = false;
-      // Among the rails a card says what the next line draws.
-      if (tab === 'track') {
+      // Among the rails and on the path tab a card says what the next line draws.
+      if (drawing()) {
         lines.choose(kind);
         drop();
         draw();

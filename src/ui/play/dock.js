@@ -38,7 +38,7 @@ export function createDock(callbacks, moved = () => {}) {
   let folded = false;
   /** The six kinds are on show. */
   let kinds = false;
-  /** Among the rails something was chosen: there is always a kind of rails, so the game cannot tell. */
+  /** Among the rails or on the path tab something was chosen. */
   let took = false;
   /** Where Build opens again. @type {Tab|null} */
   let last = null;
@@ -50,10 +50,12 @@ export function createDock(callbacks, moved = () => {}) {
   /** Whose things stood in the row at the last picture. @type {Tab|null} */
   let shownTab = null;
 
-  /** A path, or a coaster before the train came: there is nothing to choose, it goes straight into the hand. */
-  const straight = () => tab === 'path' || (tab === 'track' && !items.length);
+  /** There is always a kind chosen on these, so the game cannot tell whether the child has taken one. */
+  const lined = () => tab === 'path' || tab === 'track';
+  /** A path before water came, or a coaster before the train: there is nothing to choose, it goes straight into the hand. */
+  const straight = () => lined() && !items.length;
   const inHand = () => !kinds && Boolean(tab) && tab !== 'feast'
-    && (straight() || (picked !== null && (tab !== 'track' || took || folded)));
+    && (straight() || (picked !== null && (!lined() || took || folded)));
   const view = () => {
     if (kinds) return 'kinds';
     return !tab || folded || inHand() ? 'closed' : 'things';
@@ -150,7 +152,7 @@ export function createDock(callbacks, moved = () => {}) {
       look.replaceChildren(lookOf(item));
     }
     words.textContent = item.name;
-    node.setAttribute('aria-pressed', String(picked === item.kind && (tab !== 'track' || took)));
+    node.setAttribute('aria-pressed', String(picked === item.kind && (!lined() || took)));
     node.classList.toggle('play-item--not', !item.ready);
     node.setAttribute('aria-disabled', String(!item.ready));
     // A tap still goes through: putting it down then says why not, in Pip's words.

@@ -157,7 +157,7 @@ test('every ride noise has a phrase within its length, of one voice a step, at a
 
 /** name -> [longest seconds, lowest peak, highest peak]; rain and wind are held, so sound-levels.mjs measures them. */
 const PARK_LIMITS = {
-  birds: [0.6, 0.04, 0.2], crickets: [0.2, 0.03, 0.15], sea: [4, 0.1, 0.4], drops: [0.05, 0.01, 0.1],
+  birds: [0.6, 0.04, 0.2], crickets: [0.2, 0.03, 0.15], sea: [4, 0.1, 0.4], water: [0.8, 0.02, 0.15], drops: [0.05, 0.01, 0.1],
   clack: [0.15, 0.2, 0.5], joint: [0.1, 0.02, 0.12], brake: [1, 0.1, 0.35],
 };
 

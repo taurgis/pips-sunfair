@@ -17,10 +17,10 @@ function island() {
   return { ground, area, areas: [{ name: 'meadow' }, { name: 'forest' }, { name: 'beach' }], giants: [{ kind: 'elephant', area: 'beach', x: 20, y: 20 }] };
 }
 
-function setup({ open = ['meadow', 'forest'], rides = [], things = [], rounds = [{ from: 0, to: 2000 }], visitors = 0 } = {}) {
+function setup({ open = ['meadow', 'forest'], rides = [], things = [], rounds = [{ from: 0, to: 2000 }], visitors = 0, water = new Map() } = {}) {
   const told = [];
   let clock = 0;
-  const park = { state: { open, rides, things }, world: island() };
+  const park = { state: { open, rides, things, water }, world: island() };
   const plan = {
     count: visitors,
     where: (n, t, out) => Object.assign(out, { x: 20 + (n % 3), y: 30 }),
@@ -120,6 +120,13 @@ test('the animals near by and the sea at the edge are counted', () => {
   assert.equal(middle.sea, 0);
   const edge = run(1000, still(at(6, 32)));
   assert.ok(edge.sea > 0.5);
+});
+
+test('water that was drawn is heard by it, not far from it', () => {
+  const pond = new Map([-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => [tileOf(20 + dx, 30 + dy), { opens: 0 }])));
+  const { run } = setup({ water: pond });
+  assert.ok(run(1000, still(at(20.5, 30.5))).water > 0.5);
+  assert.equal(run(1000, still(at(40, 30))).water, 0);
 });
 
 test('after the start screen everything is heard anew, and it is told a few times a second only', () => {

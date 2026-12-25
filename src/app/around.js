@@ -1,10 +1,11 @@
 /**
  * @file What is heard where the child looks (MU): how near each ride, stall and giant is and whether it turns,
- * which area's tune plays, how many animals and how much sea are near, and whether the sun is being dragged.
+ * which area's tune plays, how many animals, how much sea and drawn water are near, and whether the sun is being dragged.
  */
 import { SHOWS } from '../render/rides/index.js';
 import { THINGS, specOf } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
+import { waterNow } from '../core/park/water.js';
 import { createRailVoices } from './rails-noises.js';
 
 /** @typedef {import('../contracts.js').Camera} Camera */
@@ -146,6 +147,20 @@ export function createAround({ audio, park, plan, now = () => performance.now(),
     return Math.min(1, wet / 12);
   }
 
+  /** How much of what is near the middle is water that was drawn: a small pond close by is heard well. */
+  function waterAt(camera) {
+    const wet = waterNow(park().state);
+    const reach = reachOf(camera);
+    let near = 0;
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 8) * Math.PI;
+      const far = reach * (i < 8 ? 0.15 : i < 16 ? 0.35 : 0.6);
+      const [x, y] = [camera.x + Math.cos(angle) * far, camera.y + Math.sin(angle) * far];
+      if (inIsland(x, y) && wet[tileOf(x, y)]) near += 1;
+    }
+    return Math.min(1, near / 8);
+  }
+
   /** The area under the middle. Over the sea or under the clouds the last one goes on. */
   function areaAt(camera) {
     const { state, world } = park();
@@ -206,7 +221,7 @@ export function createAround({ audio, park, plan, now = () => performance.now(),
       const { state } = park();
       const dressed = state.themes?.[heard] ?? state.theme;
       const feast = dressed === 'plain' ? undefined : dressed;
-      audio.around(voicesAt(camera, t), { animals, sea: seaAt(camera), area: heard, evening, dragged, ...(feast && { feast }) });
+      audio.around(voicesAt(camera, t), { animals, sea: seaAt(camera), water: waterAt(camera), area: heard, evening, dragged, ...(feast && { feast }) });
     },
   };
 }

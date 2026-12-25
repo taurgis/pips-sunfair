@@ -15,14 +15,16 @@ How water is laid, what crosses it, and which rides use it. The rides have sheet
 | Water over a path | The path stays and becomes a bridge |
 
 - **No new button.** The Path tab opens a row of three cards: Path, Water, Grass. That row works as the row for rails with coaster and train.
-- **It closes kindly.** What counts is the line that the finger drew, also over a tile that cannot take water (a cloud, a road). So a lake at the edge of the clouds still closes.
+- **It closes kindly.** What counts is the line that the finger drew, also over a tile that cannot take water (a cloud, a road). So a lake at the edge of the clouds still closes. A round that misses its beginning by up to 1.5 tiles, short of it or past it, closes too; a line shorter than 8 tiles never does.
 - **Trees and flowers.** What grew by itself makes way. **What the child put down stays,** each on a small piece of land of its own: a lake drawn round five tulips and a tree has six little islands. Nothing a child placed ever drowns or goes back to the cart by itself. Who wants water there takes the tree away first, or moves it.
 - **Undo brings everything back,** also all that grew by itself, tile for tile. Grass over the water does too. Both looked at in the trial, for a lake of 36 tiles with a tree and a tulip in it.
-- **What else stays dry:** the main road, rides, stalls, the little train's rails that lie there already, the feet of supports, the tiles before a counter or gate, the clouds and the beach. A stream of one wide stops at such a thing and goes on behind it; the line shows that gap before the finger lets go.
+- **What else stays dry:** the main road, rides, stalls, the little train's rails that lie there already, the feet of supports, the hill of a tunnel, the tiles before a counter or gate, the clouds and the beach. A stream of one wide stops at such a thing and goes on behind it; the line shows that gap before the finger lets go.
 - **Under a coaster** water may be drawn, under low rails and high ones; only the feet stay dry.
 - **Grass in a round** makes the inside dry too, up to 150 tiles, but only when the whole line lay on water. A line round the shore takes only what lies under it. Where boats need what would go dry, nothing changes.
 - **While drawing** the line is white, as for a path. On letting go the water runs in from the start of the line to its end, a tile every 40 ms, at most a second. Calm: all at once with a soft fade.
 - Water costs nothing from the cart, as a path does.
+- **It is heard.** A rush with bubbles when it runs in, longer for a lake; by drawn water a soft lapping, far softer than the sea.
+- **By keys and a screen reader** arrows and Enter lay tiles as for a path, and "water" and "bridge" are said.
 - **It is never deep.** Nobody can fall in, and Pip says so by wading at the bank once.
 
 **The coach** shows it once, on the free island from the first minute, on the own park on a day of its own after the train: the hand draws a round, then waits. Nothing on that day is lost by not doing it.
@@ -124,6 +126,7 @@ Measured in the trial at 1024x768 on a build machine without a graphics chip; **
 | Finding a place for the quay | 2.5 ms; swan pond 2.6 ms | 4 ms |
 
 - Water costs four texture reads more on a pixel of water, none on dry land.
+- **A park without water costs nothing.** The land has two programs, and the one with water is taken only when the map has some. With one program for both, a dry park's land took 5 percent longer on the build machine (34.7 against 33.1 ms at 1024x768); with two it takes as long as before water.
 - **Bridges are the dear part,** against 64 triangles a tile for rails. At most 60 for a tile of low deck, 216 only for an arch, and at most 2 MB for all bridges. As built (WA2) they stay under it: 80 tiles of arch are 1.7 MB, so no flat board is needed.
 - The estimate of the build machine says nothing about the graphics chip of an iPad. The land is the dearest step there (8.4 ms). The measuring page has a lake that fills the screen, with lamps and two bridges; one run on the old iPad decides whether strokes and rim stay as they are.
 - **The download is the narrowest.** All files of the build came to 9.77 of 10 MB on 25 December 2026, of which 1.45 MB are sets that no visitor gets yet. Water itself adds code only. The lily boats add 50 kB. The caves and every later ride go in sets that are fetched when they can stand in the park.

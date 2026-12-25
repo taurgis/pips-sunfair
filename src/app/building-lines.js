@@ -7,6 +7,7 @@ import { tilesAlong } from '../input/line.js';
 import { N } from '../shared/iso.js';
 import { createCoasterLine } from './coaster-line.js';
 import { createRails } from './rails.js';
+import { createWaterLine } from './water-line.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Ask} Ask */
@@ -114,7 +115,8 @@ export function createSteps(desk, {
 }
 
 /**
- * The line of a finger in the tabs of paths and of the rails, and which of the two kinds of rails it draws.
+ * The line of a finger in the tabs of paths and of the rails: which of the two kinds of rails it draws, and whether it
+ * draws a path, water or grass.
  * @param {Desk} desk
  * @param {{ find: ReturnType<typeof import('./building-find.js').createFind>,
  *   marks: ReturnType<typeof import('../input/marks.js').createMarks>,
@@ -126,6 +128,9 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
   const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
   /** What a line draws among the rails: a coaster, or a train once that has come. */
   let rail = 'coaster';
+  /** What a line draws on the ground: a path, water, or grass where there was water. @type {'path'|'water'|'dry'} */
+  let ground = 'path';
+  const water = createWaterLine(desk, { steps, marks, ask, pause, resume, dark });
   const coaster = createCoasterLine(desk, { steps, ask, pause, resume, dark, close, on: () => tab() === 'track' && rail === 'coaster' });
   // One tap goes to whichever offer is there, then to the trains.
   const { tap, drop } = trains;
@@ -142,6 +147,10 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
       coaster.stroke(spots, done);
       return;
     }
+    if (ground !== 'path') {
+      water.stroke(spots, done, ground);
+      return;
+    }
     // What stands there is not dug up, so the light leaves it out as letting go does.
     const tiles = tilesAlong(spots).filter((tile) => desk.park.world.ground[tile]
       && !find.taken((tile % N) + 0.5, Math.floor(tile / N) + 0.5));
@@ -152,7 +161,7 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
       return;
     }
     dark();
-    if (tiles.length) ask({ do: 'path', tiles }, 'path', { count: tiles.length });
+    if (tiles.length && ask({ do: 'path', tiles }, 'path', { count: tiles.length })) water.bridged(tiles);
     resume();
   }
 
@@ -160,24 +169,29 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
     lay,
     trains,
     get rail() { return rail; },
-    /** The strip of the rails is drawn: the handles on the hills come with the coaster tool. Gives what a line draws. */
+    /** The strip of paths or rails is drawn: the handles on the hills come with the coaster tool. Gives what a line draws. */
     show() {
       coaster.show();
-      return rail;
+      return tab() === 'path' ? ground : rail;
     },
     holds: coaster.holds,
-    /** A card among the rails was tapped. @param {string} kind */
+    /** A card among the rails or of the ground was tapped. @param {string} kind */
     choose(kind) {
-      if (rail !== kind) desk.audio.sfx('pick');
-      rail = kind;
+      const next = tab() === 'path' ? /** @type {'path'|'water'|'dry'} */ (kind) : null;
+      if (next ? ground !== next : rail !== kind) desk.audio.sfx('pick');
+      if (next) ground = next;
+      else rail = kind;
     },
     stop(all = false) {
       trains.drop();
+      water.forget();
       steps.stop(all);
     },
     /** Another park, or none: nothing is left over. */
     reset() {
       rail = 'coaster';
+      ground = 'path';
+      water.forget();
       trains.reset();
       coaster.reset();
       steps.stop(true);

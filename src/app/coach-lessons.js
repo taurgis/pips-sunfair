@@ -3,7 +3,7 @@
  * and a gesture that the hand shows. A lesson is over when the child has done it, whether the hand showed it or not.
  */
 import { RIDES, THINGS } from '../shared/catalog/index.js';
-import { AFTERNOON } from '../shared/first-days.js';
+import { AFTERNOON, waterOn } from '../shared/first-days.js';
 import { isEvening } from '../shared/clock.js';
 import { trainsCome } from '../core/park/index.js';
 
@@ -34,7 +34,8 @@ export const foodStands = (desk) => desk.park.state.things.some((thing) => thing
  * @param {{
  *   learnt(name: string): boolean, gestures: ReturnType<typeof import('./coach-gestures.js').createGestures>,
  *   first: ReturnType<typeof import('./coach-balloon.js').createFirstBalloon>, root: () => (HTMLElement|null),
- *   tab: () => (string|null), rail: () => string, idle: () => number, tapped: () => boolean, busy: () => boolean, started: (id: string) => boolean,
+ *   tab: () => (string|null), rail: () => string, ground: () => string, idle: () => number,
+ *   tapped: () => boolean, busy: () => boolean, started: (id: string) => boolean,
  * }} know `tapped`: the first balloon was tapped. `busy`: its story runs. `started`: a lesson that was offered today
  */
 export function createLessons(desk, know) {
@@ -95,6 +96,16 @@ export function createLessons(desk, know) {
     return { ...lesson, phase: 'draw', hand: gestures.round() };
   }
 
+  /** @returns {Lesson|null} a day of its own after the train: a round of water */
+  function water() {
+    const { day, island } = desk.park.state;
+    if (!waterOn(day, island) || learnt('water') || !learnt('train') || day === trainDay) return null;
+    const lesson = { id: 'water', say: 'water' };
+    if (know.tab() !== 'path') return { ...lesson, phase: 'tab', hand: { key: 'tab-path' } };
+    if (know.ground() !== 'water') return { ...lesson, phase: 'item', hand: { key: 'item-water' } };
+    return { ...lesson, phase: 'draw', hand: gestures.pond() };
+  }
+
   /**
    * @returns {Lesson|null} once, without words: the hand pulls the handle on a hill, and the rails that would come of it
    * are lit. The handles are there while the coaster tool is chosen (coaster-handles.js).
@@ -151,7 +162,7 @@ export function createLessons(desk, know) {
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
       const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day);
-      return early ?? pull() ?? curl() ?? train() ?? coaster(day) ?? weather();
+      return early ?? pull() ?? curl() ?? train() ?? coaster(day) ?? water() ?? weather();
     },
   };
 }

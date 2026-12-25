@@ -11,7 +11,7 @@ import { rides } from './coach-lessons.js';
 /** @typedef {import('./coach-lessons.js').Lesson} Lesson */
 
 /** Each gesture, and the lesson after which a child knows it; putting down is known to everybody who has a park. */
-const GESTURES = Object.freeze({ place: null, balloon: 'balloon', sun: 'sun', follow: 'follow', track: 'track', train: 'train' });
+const GESTURES = Object.freeze({ place: null, balloon: 'balloon', sun: 'sun', follow: 'follow', track: 'track', train: 'train', water: 'water' });
 /** So long the child has to wait where the gesture is made, in seconds; and so long nothing has happened for the rest. */
 const AT_HAND = 4;
 const QUIET = 20;
@@ -35,7 +35,7 @@ export function askAgain(learnt) {
  * @param {Desk} desk
  * @param {{
  *   wanted(name: string): boolean, done(name: string): void, gestures: ReturnType<typeof import('./coach-gestures.js').createGestures>,
- *   root: () => (HTMLElement|null), tab: () => (string|null), rail: () => string, idle: () => number,
+ *   root: () => (HTMLElement|null), tab: () => (string|null), rail: () => string, ground: () => string, idle: () => number,
  * }} know
  */
 export function createAgain(desk, know) {
@@ -62,8 +62,9 @@ export function createAgain(desk, know) {
     return lesson('balloon', { key: 'balloon-0' });
   }
 
-  /** @returns {Lesson|null} a line for the coaster, or a round for the train */
+  /** @returns {Lesson|null} a line for the coaster, a round for the train, or one of water */
   function draw() {
+    if (know.tab() === 'path') return know.ground() === 'water' && ask('water') ? lesson('water', gestures.pond()) : null;
     if (know.tab() !== 'track') return null;
     if (know.rail() === 'coaster' && ask('track')) return lesson('track', gestures.track());
     if (know.rail() === 'train' && trainsCome(desk.park.state) && ask('train')) return lesson('train', gestures.round());
@@ -79,13 +80,13 @@ export function createAgain(desk, know) {
   }
 
   /** How much stands there, and how many coasters and trains: who adds one knows how. */
-  let before = { park: null, stays: 0, rails: 0 };
+  let before = { park: null, stays: 0, rails: 0, wet: 0 };
 
   function count() {
     const { state } = desk.park;
     const live = (list) => list.filter((stay) => stay.until === undefined);
     return {
-      park: desk.park, stays: live(state.rides).length + live(state.things).length,
+      park: desk.park, stays: live(state.rides).length + live(state.things).length, wet: state.water?.size ?? 0,
       rails: live(state.rides).filter((ride) => ride.kind === 'coaster').length + live(state.trains ?? []).length,
     };
   }
@@ -96,6 +97,7 @@ export function createAgain(desk, know) {
     step() {
       const now = count();
       if (now.park === before.park && now.stays > before.stays && wanted(againName('place'))) know.done(againName('place'));
+      if (now.park === before.park && now.wet > before.wet && wanted(againName('water'))) know.done(againName('water'));
       if (now.park === before.park && now.rails > before.rails) {
         if (wanted(againName('track'))) know.done(againName('track'));
         if (wanted(againName('train'))) know.done(againName('train'));

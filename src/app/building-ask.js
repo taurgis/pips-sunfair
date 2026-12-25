@@ -39,7 +39,7 @@ export function createAsk(desk, draw) {
       }
       desk.hush();
       // Undo lights up when something was taken away, until the next thing is done.
-      desk.ui.undoLit?.(what.do === 'remove' || what.do === 'unpath');
+      desk.ui.undoLit?.(what.do === 'remove' || what.do === 'unpath' || what.do === 'dry');
       desk.ui.stepped?.();
       desk.view.changed(answer.made.length ? answer.made : undefined);
       desk.audio.sfx(sound, heard);

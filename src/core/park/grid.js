@@ -1,11 +1,12 @@
 /** @file What is where right now, tile by tile, for finding places and ways. */
 import { AREAS, GROUNDS, RIDES, THINGS, WONDERS, GIANTS } from '../../shared/catalog/index.js';
 import { TILES, inIsland, tileOf } from '../../shared/iso.js';
+import { hillTiles } from '../coaster/hill.js';
 import { crossingPlaces, tilesOf } from '../train/way.js';
 import { PIP_HOME } from '../world/index.js';
 import { tallOf } from '../coaster/tall.js';
 import { sailedOn } from './boats.js';
-import { railsOver } from './room.js';
+import { railsOver, trackOfRide } from './room.js';
 import { aheadOf, beside, block, lineOf, liveRides, liveThings, liveTrains, rideTiles, thingTiles } from './stays.js';
 import { isNewcomer } from './newcomers.js';
 import { waterNow } from './water.js';
@@ -91,6 +92,10 @@ export function gridOf(state, world, lifted) {
   let tall = null;
   let sailed = null;
   let dryPlaces = null;
+  let hills = null;
+  /** The tiles under the hill of a tunnel. */
+  const underHills = () => (hills ??= new Set(liveRides(state).filter((ride) => ride.track?.pieces?.length && ride.id !== lifted)
+    .flatMap((ride) => hillTiles(trackOfRide(ride)))));
   /** Where somebody steps in or out, and before a counter or gate: these stay dry, and no bridge over boats is here. */
   function steps() {
     const found = new Uint8Array(TILES);
@@ -141,7 +146,7 @@ export function gridOf(state, world, lifted) {
     openWater: (tile) => water[tile] === 1 && !closed(tile) && !path[tile] && !built[tile],
     /** Water may be drawn here: over grass, under low rails and under a path, which becomes a bridge. */
     pours: (tile) => tile >= 0 && !closed(tile) && world.ground[tile] !== SAND && !FIXED[tile] && !built[tile] && !world.road[tile]
-      && !kept[tile] && !(dryPlaces ??= steps())[tile],
+      && !kept[tile] && !(dryPlaces ??= steps())[tile] && !underHills().has(tile),
     /** The tiles that no arch or ramp may be on. */
     held: () => {
       const found = (dryPlaces ??= steps()).slice();

@@ -66,6 +66,7 @@ const PARK = [
   { name: 'crickets', heard: { t: 1200 }, target: -40 },
   { name: 'rain', heard: { t: QUIET, rain: 1 }, target: -32 },
   { name: 'sea', heard: { t: QUIET, place: { sea: 1 } }, target: -33 },
+  { name: 'water', heard: { t: QUIET, place: { water: 1 } }, target: -38 },
   { name: 'animals', heard: { t: QUIET, place: { animals: { rabbit: 200, duck: 120, mouse: 100 } } }, target: -36 },
   { name: 'along', heard: { t: QUIET, speed: 1 }, target: -27 },
   { name: 'along lift', heard: { t: QUIET, speed: 0.2, along: { lift: true } }, target: -31 },

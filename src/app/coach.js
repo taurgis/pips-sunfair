@@ -50,8 +50,8 @@ export function createCoach(desk) {
   let down = false;
   let day = 0;
   let tab = null;
-  /** What the next line among the rails draws. */
-  let rail = 'coaster';
+  /** What the next line draws among the rails, and on the path tab. */
+  let [rail, ground] = ['coaster', 'path'];
   /** @type {Set<string>} */
   let said = new Set();
   /** @type {Set<string>} */
@@ -115,7 +115,7 @@ export function createCoach(desk) {
     walking: () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width),
   });
   const lessons = createLessons(desk, {
-    learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, idle: () => idle, tapped: () => story.tapped,
+    learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle, tapped: () => story.tapped,
     busy: () => story.running || story.touring, started: (id) => offered.has(id),
   });
   const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
@@ -126,13 +126,14 @@ export function createCoach(desk) {
     left = Infinity;
   }, hush, root });
   const again = createAgain(desk, {
-    wanted: (name) => saved()[name] === 1, done: mark, gestures, root, tab: () => tab, rail: () => rail, idle: () => idle,
+    wanted: (name) => saved()[name] === 1, done: mark, gestures, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle,
   });
   const dresser = createDresser(desk, {
     learnt,
     onStrip(next, chosen) {
       tab = next;
       if (next === 'track') rail = chosen;
+      else if (next === 'path') ground = chosen ?? 'path';
     },
     onGuest() {
       mark('follow');
@@ -251,7 +252,7 @@ export function createCoach(desk) {
       // A finger that puts something down is not looking elsewhere.
       if (!desk.building.chosen) story.letGo();
       // A tap on nothing brings the hand back; a finger that draws sees its own line, not the hand.
-      if (tab === 'track') hand.hide();
+      if (tab === 'track' || tab === 'path') hand.hide();
       else if (lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(lesson.hand);
     }
   }
@@ -322,7 +323,7 @@ export function createCoach(desk) {
       if (lesson?.once && hand.shown && (shownFor += dt) >= lesson.once) mark(lesson.id);
       flush();
       // While a line is being drawn no hand comes; it waits until nothing happens for a while.
-      if (down && tab === 'track') {
+      if (down && (tab === 'track' || tab === 'path')) {
         hand.hide();
         idle = 0;
       }

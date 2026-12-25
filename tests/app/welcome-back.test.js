@@ -102,7 +102,7 @@ test('the line is about rails when the last thing put down was a coaster or a tr
 
 test('a hand comes back only for what the child knew, and once', async () => {
   assert.deepEqual(Object.keys(askAgain(() => false)), ['again-place']);
-  assert.equal(Object.keys(askAgain(() => true)).length, 6);
+  assert.equal(Object.keys(askAgain(() => true)).length, 7);
 
   const park = await leftFor(10);
   park.browser.window.dispatch('pointerdown', { target: { id: 'scene' } });

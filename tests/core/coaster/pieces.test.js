@@ -259,3 +259,12 @@ test('no hill of a tunnel comes on water that was drawn', () => {
   const { track } = tapped(park);
   assert.ok(hillTiles(track).every((tile) => !wet(tile % N, Math.floor(tile / N))));
 });
+
+test('no water is drawn under the hill of a tunnel that is there: it stops at the hill', () => {
+  const park = makePark(1, 0, 0);
+  const { track } = tapped(park);
+  const under = hillTiles(track);
+  park.ask({ do: 'water', tiles: under }, 0);
+  const wet = makeField(siteOf({ state: { ...park.state, rides: [] }, world: park.world })).site.wet;
+  assert.ok(under.every((tile) => !wet(tile % N, Math.floor(tile / N))));
+});

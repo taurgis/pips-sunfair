@@ -1,5 +1,5 @@
 /** @file Building: hammering, a path that grows, taking away, paint. The form of a sound: see `ui.js`. */
-import { note, noise, whoosh, pop, tone } from '../steps.js';
+import { note, noise, whoosh, pop, tone, bubbles } from '../steps.js';
 
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);
 const tiles = (count = 1) => Math.min(6, Math.max(1, Math.round(count)));
@@ -28,6 +28,18 @@ export const BUILD_SOUNDS = {
         pop(i * 0.075, around(rng, 560 + i * 60, 0.05), 0.1 * boost),
         noise(i * 0.075, 0.03, around(rng, 1800), 0.22 * boost),
       ]).flat();
+    },
+  },
+  // Water runs into what was drawn: a soft rush with bubbles in it, longer for a lake than for a puddle.
+  water: {
+    by: 'count', forms: [{ count: 2 }, { count: 12 }, { count: 40 }], trim: 1, target: -27, limits: [1.4, 0.03, 0.45],
+    plan: (k, rng, { count = 1 } = {}) => {
+      const long = 0.35 + Math.min(25, count) * 0.024;
+      return [
+        whoosh(0, long, around(rng, 500), 1300, 0.22, 0.8),
+        whoosh(0.08, long, around(rng, 2100), 900, 0.08, 1.6),
+        ...bubbles(rng, { at: 0.05, count: 3 + Math.round(long * 6), gap: long / 9, freq: around(rng, 520), peak: 0.07 }),
+      ];
     },
   },
   // Taken away: a soft tumble of planks and a breath of dust.

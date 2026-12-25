@@ -4,8 +4,10 @@ import { lotOf } from '../core/park/stays.js';
 import { t } from '../i18n/index.js';
 import { RIDES, THINGS, turnSize } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
+import { waterOn } from '../shared/first-days.js';
 import { nameKey } from '../ui/names/index.js';
 import { TRAIN_CARD } from './rails-card.js';
+import { GRASS_CARD, WATER_CARD } from './water-card.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** A ride or thing that stands there, or one path tile. */
@@ -126,6 +128,14 @@ export function createFind(desk) {
       return [
         { kind: 'coaster', name: t(nameKey('coaster')), picture: '', ready: true },
         { kind: 'train', name: t(nameKey('train')), picture: TRAIN_CARD, ready: true },
+      ];
+    }
+    // On the path tab there is something to choose once water has come.
+    if (tab === 'path' && waterOn(state.day, state.island)) {
+      return [
+        { kind: 'path', name: t('play.tab.path'), picture: '', ready: true },
+        { kind: 'water', name: t(nameKey('water')), picture: WATER_CARD, ready: true },
+        { kind: 'dry', name: t(nameKey('dry')), picture: GRASS_CARD, ready: true },
       ];
     }
     if (tab === 'rides') {

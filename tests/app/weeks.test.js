@@ -67,4 +67,7 @@ test('on the day of the train the hand does not go on to the ride along on the c
   assert.equal(lessons.now(8), null);
   state.day = 9;
   assert.equal(lessons.now(9)?.id, 'along');
+  // The water lesson waits for it: one thing at a time.
+  learnt.add('along');
+  assert.equal(lessons.now(9)?.id, 'water');
 });

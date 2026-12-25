@@ -42,7 +42,7 @@ for three seconds after a touch: it waits and comes then. A tap on the balloon o
 | 6 | Toilet. The first regular guest | Somebody at the gate waves, with a wish in its book |
 | 7 | **Themes:** the button "Feest" ([themes.md](themes.md)) | The button wiggles once. Pip wears a hat. On the free island it was there from the start |
 | 8 | **The train** through the park ([park-train.md](rides/park-train.md)) | It stands beside the coaster in the tray and wiggles once. The hand draws a round, once. On the free island it was there from the start. On that day the hand does not go on to "ride along" on the coaster: it would sound like the train |
-| 9 | Nothing new | A day to play |
+| 9 | **Water and grass** beside the path ([water.md](water.md)) | The Path tray has three cards from now on. The hand picks water and draws a round, once. A day later than the train if the train came that day. On the free island it was there from the start |
 
 - **Two gifts,** one of a kind: the [Sun Clock](rides/sun-clock.md) on the morning of day 3, the [Moonflower](rides/moonflower.md) on the first morning after the clouds over the flower garden have gone, from day 4 on. Never two on one morning. They stand in front in the tray with a bow, and cost no place on the cart. **A gift is no lesson:** no hand, no balloon, nothing asked, so it may come on a day with something new. It waits as long as the child likes.
 - **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the tray, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
@@ -76,6 +76,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | Day 5, warm · rain | In de schaduw is het koel. · Straks regent het. Waar kunnen ze schuilen? · *It's cool in the shade. · Rain is coming. Where can they shelter?* |
 | Day 6 | Iemand moet heel nodig. · *Somebody really needs to go.* |
 | Day 8 | Teken waar de trein mag rijden. · *Draw where the train may go.* |
+| Day 9 | Teken water in een rondje. · *Draw water in a circle.* |
 | It has its rails | Tuut! Daar gaat hij. · *Toot! Off it goes.* |
 | No room for rails | Hier kan de trein niet door. Teken er eens omheen. · *The train can't get through here. Try drawing around it.* |
 | A line too short for rails | Maak de lijn wat langer, and the hand draws one that is long enough. · *Make the line a bit longer.* |

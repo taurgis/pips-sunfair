@@ -16,6 +16,7 @@ import chips from './chips.js';
 import coaster from './coaster.js';
 import daisies from './daisies.js';
 import drinks from './drinks.js';
+import dry from './dry.js';
 import duck from './duck.js';
 import elephant from './elephant.js';
 import fence from './fence.js';
@@ -64,6 +65,7 @@ import train from './train.js';
 import tree from './tree.js';
 import tree2 from './tree2.js';
 import tulip from './tulip.js';
+import water from './water.js';
 import willow from './willow.js';
 
 const NAMES = {
@@ -81,6 +83,7 @@ const NAMES = {
   coaster,
   daisies,
   drinks,
+  dry,
   duck,
   elephant,
   fence,
@@ -129,6 +132,7 @@ const NAMES = {
   tree,
   tree2,
   tulip,
+  water,
   willow,
 };
 

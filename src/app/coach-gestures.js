@@ -1,5 +1,6 @@
 /** @file Where Pip's hand goes: a free spot for a ride, a line on the grass, the sun's arc, somebody who walks. */
 import { worldOf } from '../core/world/index.js';
+import { tilesAlong } from '../input/line.js';
 import { N, tileOf } from '../shared/iso.js';
 import { pointOn } from '../ui/play/arc.js';
 
@@ -15,6 +16,9 @@ const TRIES = 8;
 const CLOSE = 3.5;
 /** So long the search for it works on one frame, in milliseconds. */
 const SLICE = 4;
+/** A round of water for the hand: half as wide and deep, in tiles, and the points on its way. */
+const POND = [2.5, 2];
+const AROUND = 17;
 
 /** @param {Desk} desk */
 export function createGestures(desk) {
@@ -94,6 +98,26 @@ export function createGestures(desk) {
     return { way };
   }
 
+  /** The round that was last found for water, for which park and view. */
+  let pool = { key: '', tiles: /** @type {[number, number][]} */ ([]) };
+
+  /** Where a round near the middle of the view holds the most water: all of it in sight. */
+  function lookForPond() {
+    const { x, y } = desk.camera.value;
+    let best = { much: 0, tiles: /** @type {[number, number][]} */ ([]) };
+    for (const [dx, dy] of RINGS) {
+      const tiles = Array.from({ length: AROUND }, (_, i) => {
+        const turn = (i / (AROUND - 1)) * Math.PI * 2;
+        return /** @type {[number, number]} */ ([x + dx + Math.sin(turn) * POND[0], y + dy - Math.cos(turn) * POND[1]]);
+      });
+      if (!tiles.every((tile) => open(tile) && seen(desk.painter.toScreen(...tile)))) continue;
+      const answer = /** @type {any} */ (desk.park.can({ do: 'water', tiles: tilesAlong(tiles) }));
+      const much = answer.ok ? answer.wet?.length ?? 0 : 0;
+      if (much > best.much) best = { much, tiles };
+    }
+    return best.tiles;
+  }
+
   /** The same round with a small curl at the top: how a looping is drawn. */
   function curl() {
     const round = track().way;
@@ -115,6 +139,16 @@ export function createGestures(desk) {
   return {
     curl,
     freeSpot,
+    /** A round of water on a free piece of grass; drawn as for a track when no place is found. */
+    pond() {
+      const way = () => {
+        const { x, y } = desk.camera.value;
+        const key = `${desk.island?.n} ${desk.park.state.day} ${Math.round(x / 4)} ${Math.round(y / 4)}`;
+        if (pool.key !== key) pool = { key, tiles: lookForPond() };
+        return pool.tiles.length ? pool.tiles.map((tile) => desk.painter.toScreen(...tile)) : track().way();
+      };
+      return { way };
+    },
     /** A round for the little train, where it would really run; drawn as for a track when no place is found. */
     round() {
       const way = () => {

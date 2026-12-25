@@ -3,6 +3,7 @@
  * done with Enter. Everything that it does goes through the same hands as the fingers' (app/building.js).
  */
 import { N } from '../shared/iso.js';
+import { announceAt } from './water-light.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 
@@ -49,6 +50,7 @@ export function createKeyboard(desk, marks, hands) {
       cursor = [Math.max(0, Math.min(N - 1, cursor[0] + across)), Math.max(0, Math.min(N - 1, cursor[1] + down))];
     }
     show();
+    if (hands.drawing()) announceAt(desk, cursor);
     if (hands.inHand()) hands.light(...middle());
     else if (pen) {
       pen.push(middle());
