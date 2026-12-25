@@ -32,6 +32,8 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   const hooks = {};
   const questions = [];
   const spoken = [];
+  /** What was put on the play screen beside its own parts: Pip's hand among them. */
+  const drawn = [];
   let home = 0;
 
   const painter = { toTile: (sx, sy) => [sx, sy], toScreen: (x, y) => [x, y], load: async () => {}, setQuality() {} };
@@ -60,7 +62,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   const screens = {
     createPlayUi: (_root, callbacks) => {
       hooks.ui = callbacks;
-      return recorder(calls.ui, { root: { hidden: false, append() {} } });
+      return recorder(calls.ui, { root: { hidden: false, append: (...nodes) => drawn.push(...nodes) } });
     },
     createAlbum: (_root, callbacks) => {
       hooks.album = callbacks;
@@ -86,7 +88,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   });
 
   return {
-    browser, game, state, dayMaker, questions, spoken, calls, hooks,
+    browser, game, state, dayMaker, questions, spoken, calls, hooks, drawn,
     get home() { return home; },
     /** The arguments of the last call of `name` on this part, or null. */
     last(part, name) {

@@ -322,3 +322,30 @@ test('on the eighth day Pip asks for a round for the little train, says what hel
   await run(30);
   assert.ok(!said.includes('coach.track'), said.join());
 });
+
+test('a line too short for rails gets an example by the hand', async () => {
+  const park = openGame();
+  const start = newState('home');
+  // Nothing is left to learn about rails, so that no lesson brings the hand.
+  park.state.island(0, { park: packPark({ ...start, day: 9, known: [...start.known, 'coaster'] }), help: { track: 9, train: 9, pull: 9 } });
+  await park.open(0);
+  park.hooks.ui.onTab('track');
+  const hand = () => park.drawn.find((node) => String(node.className).includes('coach-hand'));
+  for (const kind of ['coaster', 'train']) {
+    park.hooks.ui.onItem(kind);
+    park.game.update(0.5);
+    assert.ok(hand()?.hidden ?? true, `${kind}: no hand before`);
+    park.calls.ui.length = 0;
+    park.hooks.fingers.onLine([[28, 40], [28.3, 40]], false);
+    park.hooks.fingers.onLine([[28, 40], [28.3, 40]], true);
+    for (let i = 0; i < 100; i++) park.browser.frame();
+    await settle();
+    park.game.update(0.5);
+    const said = park.calls.ui.filter(([name, line]) => name === 'say' && line).map(([, line]) => line.key);
+    assert.ok(said.includes('play.refuse.too-short') || said.includes('coach.refuse.too-short'), said.join());
+    assert.equal(hand()?.hidden, false, `${kind}: the hand shows a line`);
+    // The finger on the park again: the hand makes way.
+    park.browser.window.dispatchEvent?.({ type: 'pointerdown', target: { id: 'scene', closest: () => null } });
+    park.game.update(20);
+  }
+});

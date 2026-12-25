@@ -78,6 +78,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | Day 8 | Teken waar de trein mag rijden. · *Draw where the train may go.* |
 | It has its rails | Tuut! Daar gaat hij. · *Toot! Off it goes.* |
 | No room for rails | Hier kan de trein niet door. Teken er eens omheen. · *The train can't get through here. Try drawing around it.* |
+| A line too short for rails | Maak de lijn wat langer, and the hand draws one that is long enough. · *Make the line a bit longer.* |
 | A regular guest | Ken jij dat konijntje al? · *Have you met that little rabbit?* |
 | Themes | Zullen we het park versieren? · *Shall we dress up the park?* |
 | Back after a week or more | Hier waren we aan het bouwen. · *This is where we were building.* After rails: Hier legden we samen rails. · *Here we were laying rails together.* |

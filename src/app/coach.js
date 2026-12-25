@@ -278,6 +278,8 @@ export function createCoach(desk) {
       back.clear();
       queue.length = 0;
       if (event !== 'refused') hand.hide();
+      // Too short for rails: words alone do not say how long, the hand draws one that is long enough.
+      else if (why === 'too-short' && active && tab === 'track') hand.show(rail === 'train' ? gestures.round() : gestures.track());
       // Water or a wall of rides in the way of the little train: what helps is a round.
       speak(event, why === 'no-room' && tab === 'track' && rail === 'train' ? 'train-room' : why);
     },
