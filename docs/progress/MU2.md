@@ -38,10 +38,11 @@ What was tried, why, and what was left: [research/sound.md](../research/sound.md
 | The same, dressed | 3.7 to 5.6 MB | 2.9 to 4.8 MB |
 | Notes in memory, start (limit 6 MB) | 4.6 MB | 4.6 MB |
 | Making all notes of the park, desktop | 145 ms | 130 ms, in slices of 5 ms |
-| Computing 20 s of the busiest meadow, desktop Chromium | 1.5 s | 1.85 s |
+| Computing 20 s of the busiest meadow, desktop Chromium | 1.4 to 1.6 s | 1.8 to 2.0 s |
+| Six times slower: the first step, and steps over 16 ms in 40 s of the meadow | 55 to 77 ms, 2 or 3 | 64 to 72 ms, 2 or 3 |
 | Loudness of the places and the start | -21.4 to -23.7 LUFS | -23.2 to -23.8 LUFS |
 
-So playing costs about a quarter more than before, all voices together; a voice that is not heard still costs nothing. The download does not change in a way that counts: only code was added.
+So playing costs a quarter to a third more than before, all voices together; a voice that is not heard still costs nothing. The download does not change in a way that counts: only code was added.
 
 ## How it was checked
 `npm run verify` is green, and so are the browser tests of playing and of coming up (Chromium). `tools/sound-levels.mjs` measured the start, all places and the effects: all within their limits. The hearing range, rubbing, gaps and joins of all tunes, in every place, dressed and not: `tests/audio/`.
