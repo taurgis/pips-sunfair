@@ -117,7 +117,7 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 | Roll, high | 1.4 | 1.9 | 2.6 |
 | Helix; rounds of 1.55 high | 1 | 2 | 3 |
 | Row, high; hills | 1.1; 2 | 1.4; 2 | 2; 4 |
-| Steep drop, high | 2.8 | 3.6 | 5.5 |
+| Steep drop, high | 4.25 | 4.5 | 5.5 |
 
 **What a coaster of a child keeps.** A saved track without pieces is read, drawn and ridden as before: nothing of it changes, to the byte. The new part is `pieces` in `TrackData`, which the contract and the save had already: `corkscrew 409 37 2 -1` is kind, place, size, count and side, in whole numbers. A version that does not know a kind leaves it out.
 

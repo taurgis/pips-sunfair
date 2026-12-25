@@ -26,7 +26,7 @@ export const PIECES = Object.freeze({
   helix: { least: 1.55, usual: 1.55, most: 1.55, counts: [1, 3], give: 0.8, over: false },
   hops: { least: 1.1, usual: 1.4, most: 2, counts: [2, 4], give: 0.8, over: false },
   hill: { least: 1, usual: 2, most: 5, counts: [1, 1], give: 0.7, over: false },
-  drop: { least: 2.8, usual: 3.6, most: 5.5, counts: [1, 1], give: 0.6, over: false },
+  drop: { least: 4.25, usual: 4.5, most: 5.5, counts: [1, 1], give: 0.6, over: false },
   plunge: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
 });
 
