@@ -112,8 +112,10 @@ export function createSeat(track) {
     // Going down it leans along with the car. Going up it stays high and moves back, and over towards Pip, so that the
     // nose of the car does not fill the view and he stays in it.
     const back = (t > 0 ? -0.55 - sp * 0.2 : -0.55 * Math.cos(t) - 0.82 * sp * 0.3) - tall * 0.22;
-    const up = t > 0 ? 0.86 : -0.4 * sp + 0.86 * Math.cos(t);
-    const aside = SEATS.child + Math.max(0, sp) * 0.22 + tall * (SEATS.pip - SEATS.child) * 0.34;
+    // On an upright screen they sit higher, most of all going down: else the side of the car is the lower half of it.
+    const raise = tall * (0.1 - 0.2 * Math.max(0, sp) + 0.45 * Math.max(0, -sp));
+    const up = (t > 0 ? 0.86 : -0.4 * sp + 0.86 * Math.cos(t)) + raise;
+    const aside = SEATS.child + Math.max(0, sp) * 0.22 + tall * ((SEATS.pip - SEATS.child) * 0.34 + 0.1);
     // Behind as one looks, not as the car points: in a sharp bend the eyes swing out, and Pip stays before them.
     inCar([car[0], car[1], car[2], read(look, sec) / TAU, 0, car[5]], aside, up, back, place);
     const g = read(wide, sec);

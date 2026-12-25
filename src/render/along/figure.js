@@ -3,6 +3,15 @@
  * shape itself, each giving a matrix from the shape to the park. Pure numbers.
  */
 
+/**
+ * Where his arms are when both are all the way up. The child sits behind him and to his right: the near arm goes up past
+ * his cheek and a bit forward, the far one out to the other side, so that both show as arms with sky between. Straight up
+ * they stood behind his head like two horns.
+ */
+const RAISED = Object.freeze({ near: { pitch: 0.06, roll: 2.54 }, far: { pitch: -0.5, roll: 2.2 } });
+/** A raised arm stretches: at its own length the paw would not come above his ears. */
+const STRETCH = 0.25;
+
 /** The pieces by their part number. */
 const PIECE = Object.freeze({ body: 0, head: 1, earL: 2, earR: 3, pawL: 4, pawR: 5, mouth: 6, lids: 7 });
 export const PIECES = 8;
@@ -115,11 +124,8 @@ export function createFigure(boxes) {
         const waving = paw === right ? now.wave : 0;
         const up = Math.max(now.paws, waving);
         const swing = waving * Math.sin(seconds * 11) * 0.35;
-        // Out to the side and up, in a V, so that there is sky between a paw and his head. A paw that goes forward over his
-        // head would read from behind as a long snout with a black tip.
-        // Both high: his head is turned to the child, and a paw held out to that side lies along his muzzle and lengthens it.
-        const lifted = paw === right ? 2.95 : 2.65;
-        after(bodyIn, about(joints[paw], 0, -up * 0.2 + now.tremble * now.paws, side * (up * lifted + swing), own), rows(paw));
+        const to = paw === right ? RAISED.near : RAISED.far;
+        after(bodyIn, about(joints[paw], 0, up * to.pitch + now.tremble * now.paws, side * (up * to.roll + swing), own, 1 + up * STRETCH), rows(paw));
       }
       return out;
     },
