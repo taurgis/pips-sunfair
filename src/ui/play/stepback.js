@@ -75,9 +75,10 @@ export function createStepBack(root, doc = globalThis.document) {
     root.classList.remove('play--through');
   }
 
+  const off = String(globalThis['__diag']);
   const heard = { pointerdown: land, pointermove: move, pointerup: lift, pointercancel: lift, keydown: keys };
-  for (const [type, listener] of Object.entries(heard)) doc?.addEventListener?.(type, listener, true);
-  rest();
+  for (const [type, listener] of Object.entries(heard)) if (off !== 'nolisten') doc?.addEventListener?.(type, listener, true);
+  if (off !== 'noidle') rest();
 
   return {
     dispose() {

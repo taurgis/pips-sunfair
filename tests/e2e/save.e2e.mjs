@@ -42,19 +42,21 @@ async function stored(page) {
 }
 
 /** The width of the picture on the first photo of the album, once it has loaded. */
+const RUNS = [1, 2, 3].flatMap((n) => ['base', 'nostepback', 'noidle', 'nolisten'].map((v) => `${v}${n}`));
+
 const pictureWidth = (page) => page.waitForFunction(() => {
   const image = document.querySelector('[data-key^="photo-"] img');
   return image instanceof window.HTMLImageElement && image.complete && image.naturalWidth;
 }).then((handle) => handle.jsonValue());
 
-for (const { name, port, launch, missing } of browsers) for (const diag of name === 'WebKit' ? ['', 'nostepback', 'noride', 'nosw'] : ['']) {
+for (const { name, port, launch, missing } of browsers) for (const diag of name === 'WebKit' ? RUNS : ['']) {
   test(`a photo keeps its picture when the page is opened again, in ${name} ${diag}`, { timeout: 90_000, skip: missing }, async () => {
-    const server = await preview({ preview: { port: port + ['', 'nostepback', 'noride', 'nosw'].indexOf(diag) * 100, strictPort: false } });
+    const server = await preview({ preview: { port: port + RUNS.indexOf(diag) * 100 + 100, strictPort: false } });
     const browser = await launch();
     try {
       const extra = diag === 'nosw' ? { serviceWorkers: 'block' } : {};
       const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, ...extra });
-      await context.addInitScript((d) => { window['__diag'] = d; }, diag);
+      await context.addInitScript((d) => { window['__diag'] = d.replace(/\d+$/, ''); }, diag);
       const problems = [];
       const open = async () => {
         const page = await context.newPage();

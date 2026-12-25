@@ -239,7 +239,9 @@ export function createSheets(gl, jobs, source) {
 
   /** Brings the pictures of one page over, a piece a step. */
   async function upload(entry, page, slots, format, layout) {
+    console.warn(`diag image ${page.file}`);
     const image = await source.image(page.file);
+    console.warn(`diag got ${page.file} ${image.constructor.name}`);
     if (entry.gone) return null;
     const texture = createTexture(gl, page.w, page.h, format);
     const placed = { slot: takeSlot(slots, texture), texture, w: page.w, h: page.h };
@@ -257,12 +259,16 @@ export function createSheets(gl, jobs, source) {
       }
       if ('close' in piece.from) piece.from.close();
     }));
+    console.warn(`diag cut ${page.file} ${steps.length}`);
     await Promise.all(steps);
+    console.warn(`diag sent ${page.file}`);
     return placed;
   }
 
   async function bring(set, entry) {
+    console.warn(`diag bring ${set}`);
     entry.sheet = await source.sheet(set);
+    console.warn(`diag sheet ${set}`);
     const { sheet } = entry;
     // Pages are placed in the order of the sheet, whichever picture arrives first.
     const colours = [];
