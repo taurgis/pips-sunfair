@@ -1,5 +1,5 @@
 /** @file What lies near what, for the wishes: the same answer for who steers and for who checks. */
-import { RIDES, WILD } from '../../shared/catalog/index.js';
+import { RIDES, WILD, turnSize } from '../../shared/catalog/index.js';
 import { N } from '../../shared/iso.js';
 import { treesOf } from '../day/around.js';
 import { worldOf } from '../world/index.js';
@@ -19,7 +19,10 @@ const there = (stay, t) => t >= stay.opens && t < (stay.until ?? 1200);
 /** How far a tile is from a box of tiles, in tiles, the longer way of the two. 0 is inside it. */
 const gap = (x, y, box) => Math.max(0, box.x - x, x - (box.x + box.w - 1), box.y - y, y - (box.y + box.h - 1));
 
-const lotOf = (ride) => ({ x: ride.x, y: ride.y, w: RIDES[ride.kind]?.w ?? 1, h: RIDES[ride.kind]?.h ?? 1 });
+const lotOf = (ride) => {
+  const [w, h] = turnSize(RIDES[ride.kind]?.w ?? 1, RIDES[ride.kind]?.h ?? 1, ride.face);
+  return { x: ride.x, y: ride.y, w, h };
+};
 const tileOfThing = (thing) => [thing.tile % N, Math.floor(thing.tile / N)];
 
 export const benchByRide = (bench, ride) => bench.kind === 'bench' && gap(...tileOfThing(bench), lotOf(ride)) <= SEEN;
