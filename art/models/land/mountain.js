@@ -6,7 +6,19 @@ import { ball, cone, group, mesh, rod } from '../../kit/index.js';
 
 const big = (c, r, colour, extra = {}) => ball(c, r, colour, { seg: [18, 12], ...extra });
 
-function make() {
+/** The water's way down the front, as it is in the pictures of the park: it stands a little off the rock. */
+const FALL = [
+  [0.9, 2.2, 1.35],
+  [1.0, 1.4, 1.9],
+  [1.05, 0.1, 2.5],
+];
+/** For the ride, where it is seen from the side too: on the rock of the highest peak, all the way down. */
+const onRock = [2.6, 1.8, 1, 0.05].map((h) => {
+  const out = 2.6 * (1 - h / 4.2) + 0.04;
+  return [out * Math.sin(0.45), h, out * Math.cos(0.45)];
+});
+
+function make(fall = FALL) {
   const thing = mesh(
     [
       [0, 0, 2.6, 4.2],
@@ -26,16 +38,7 @@ function make() {
         ),
       ])
       .concat([
-        rod(
-          [
-            [0.9, 2.2, 1.35],
-            [1.0, 1.4, 1.9],
-            [1.05, 0.1, 2.5],
-          ],
-          0.16,
-          '#8fdcf2',
-          10,
-        ),
+        rod(fall, 0.16, '#8fdcf2', 10),
       ]),
   );
   thing.scale.setScalar(2.3);
@@ -47,5 +50,6 @@ export default {
   ride: { big: 6 },
   set: 'land',
   sketch: true,
-  frames: { e: make },
+  frames: { e: () => make() },
+  shapes: { e: () => make(onRock) },
 };

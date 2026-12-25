@@ -8,6 +8,8 @@ const clock = (p) => p * 1.65 - 0.8;
 
 export default giant('octopus', octopus, {
   scale: 2.6,
+  // Far off it still has its eyes, and its arms still reach its seats.
+  keep: 700,
   tick: (animal, p, k) => animal.tick(clock(p), k, 0),
   seats: (p, k) =>
     Array.from({ length: 6 }, (_, arm) => {

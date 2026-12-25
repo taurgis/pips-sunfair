@@ -19,6 +19,8 @@ const sliding = (p) =>
 
 export default giant('giraffe', giraffe, {
   fine: 6,
+  // Far off it is still a giraffe: with fewer it loses its eyes, ears and horns.
+  keep: 700,
   scale: 3.4,
   turn: 0.35,
   way: 'slide',

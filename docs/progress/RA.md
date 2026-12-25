@@ -74,7 +74,9 @@ Not built:
 
 Made, with the coordinator's leave: finer Pip for the ride (`art/models/pip.js`, `pip/smooth.js`, PP); two side beams for the walk beside the lift (`render/track/geometry.js`, CR); the wiring in `app/game.js`; `Along` in `contracts/picture.js` (RS builds on it); one raised arm in `docs/rides/pip-in-the-car.md`; a tree's crown makes way for the cars (`core/coaster/crowns.js`, `core/park/wild.js`); the station's end railings, its front roof post at the leaving end (out at the corner of the platform), and its shape when it faces west (`art/models/rides/station.js`, CR); the note in `CO.md`; the pieces of the walk and its rail meet (`render/track/geometry.js`); the sky skips its fireworks for a view without
 a screen, which is the ride's recorder (`render/sky/sky.js`, one line; the ride lays out its own in `along/fireworks.js`); the giant
-giraffe's slide runs out on the ground, in its shape for the ride only (`art/models/giants/giraffe-body.js`, `giant.js`); Pip in the car has his tail against his flank and no
+giant giraffe has a shape of its own for the ride (flat spots, an eye, one slide down to the ground; `art/models/giants/giraffe-body.js`,
+`giant.js`); the other far giants keep their eyes, horns, arms and pole (`keep` in `goat.js`, `octopus.js`, `turtle.js`), and the
+mountain's water lies on the rock in the ride (`art/models/land/mountain.js`); Pip in the car has his tail against his flank and no
 crack at his neck, and no white of his chest coming through his flank (`art/models/pip.js`, PP).
 
 Still needed:

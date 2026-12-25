@@ -6,6 +6,8 @@ const TAU = Math.PI * 2;
 
 export default giant('turtle', turtle, {
   scale: 2.6,
+  // With fewer its parasol loses its pole, and the roof hangs in the air.
+  keep: 700,
   tick: (animal, p, k) => animal.tick(p * 1.05, k * 0.7, 0),
   seats: () =>
     Array.from({ length: 8 }, (_, i) => {
