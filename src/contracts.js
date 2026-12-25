@@ -315,10 +315,10 @@
  */
 /** A friend who runs a stall, or somebody who works in the park: the same legs, the same places. */
 /** @typedef {{ n: number, animal: Animal, at?: number, legs: Leg[] }} Friend */
-/** Somebody missed something, at this moment and place. */
-/** @typedef {{ need: Need, tick: Tick, tile: Tile, visitor: number }} Trouble */
-/** Troubles close to each other, for one balloon. `lead`: where the sun goes when a finger taps it, just before the first. */
-/** @typedef {{ need: Need, x: number, y: number, count: number, first: Tick, lead: Tick, visitors: number[] }} Balloon */
+/** What visitors missed, and the balloons over it: contracts/balloons.js. */
+/** @typedef {import('./contracts/balloons.js').Trouble} Trouble */
+/** @typedef {import('./contracts/balloons.js').Balloon} Balloon */
+/** @typedef {import('./contracts/balloons.js').Answers} Answers */
 /** `missed`: visitors who missed something. `happy`: who rode and missed nothing. */
 /** @typedef {{ visitors: number, rode: number, happy: number, hearts: number, wishes: string[] }} Score */
 /**
@@ -340,7 +340,7 @@
  *   readonly input: DayInput, readonly count: number, visitor(n: number): Visitor, readonly friends: Friend[],
  *   where(n: number, t: number, out: Whereabouts): Whereabouts|null, friendAt(n: number, t: number, out: Whereabouts): Whereabouts|null,
  *   pip?(t: number, out: Whereabouts): Whereabouts|null,
- *   passers?: number, passerAt?(n: number, t: number, out: Whereabouts): Whereabouts|null,
+ *   answer?: Answers, passers?: number, passerAt?(n: number, t: number, out: Whereabouts): Whereabouts|null,
  *   rounds(ride: number): Round[], troubles: Trouble[], balloons(most: number): Balloon[], litter: { tick: Tick, x: number, y: number, gone?: Tick }[],
  *   score(): Score, stands?(id: number): [Tick, Tick], lies?(tile: Tile): [Tick, Tick], train?(id: number): TrainDay|null,
  * }} DayPlan
