@@ -158,7 +158,7 @@ void main(){ vRide = uRide; vP = (corner() * 2.0 - 1.0) * 1.05; vHow = int(aHow.
   vSeed = fract(sin(dot(floor(aPos.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453);
   // From a seat the clouds lie low and apart, so that one looks over them at the sea and what sleeps further off.
   float gone = step(vSeed, 0.42) * uRide;
-  float size = aPos.w * mix(0.95, 0.5 + 0.4 * fract(vSeed * 7.0), uRide) * (1.0 - gone);
+  float size = aPos.w * mix(0.76, 0.5 + 0.4 * fract(vSeed * 7.0), uRide) * (1.0 - gone);
   vec3 at = aPos.xyz; at.y = mix(at.y, size * 0.45, uRide);
   vec3 w = at + (uR * vP.x + uU * vP.y) * size; gl_Position = uMatrix * vec4(w, 1.0); }`;
 const puffColour = `${TABLE} in vec2 vP; flat in int vHow; flat in float vSeed; flat in float vRide; out vec4 o;
@@ -174,10 +174,11 @@ void main(){
     float deep = sqrt(in_) * balls[i].z - float(i) * 0.001;
     if (deep > best) { best = deep; n = vec3(d, sqrt(in_)); }
   }
-  if (best < 0.0 || vP.y < -0.5) discard;
-  // Over the pixel park the clouds are as that has them, lilac and lit from the right; from the seat white.
+  // Flat underneath only from the seat: in the pixel park they are round below too.
+  if (best < 0.0 || vP.y < mix(-1.1, -0.5, vRide)) discard;
+  // Over the pixel park the clouds are as that has them, lit from the right with a lilac side; from the seat all white.
   float light = dot(n, normalize(vec3(mix(0.6, -0.35, vRide), 0.75, 0.55)));
-  vec3 park = light > 0.6 ? vec3(0.86, 0.82, 0.93) : light > 0.15 ? vec3(0.69, 0.65, 0.8) : vec3(0.6, 0.62, 0.79);
+  vec3 park = light > 0.72 ? vec3(1.04) : light > 0.3 ? vec3(0.92, 0.91, 0.98) : vec3(0.68, 0.69, 0.84);
   vec3 seat = light > 0.5 ? vec3(1.0) : light > 0.0 ? vec3(0.93, 0.96, 1.0) : vec3(0.82, 0.89, 0.98);
   vec3 c = mix(park, seat, vRide);
   o = vec4(lit(c, 2, 1.0) * 0.95, 0.0); }`;
