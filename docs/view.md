@@ -41,17 +41,17 @@ The child can walk round the park in four steps, and a ride or stall can look to
 | Sound to the left and right | follows the view | |
 | What is left out because it is off the screen (`render/gl/live-cull.js`) | follows the view | |
 | Finger on a tall thing | follows the view | |
-| Photos in the album | the picture is as seen | going back to its moment keeps the side that is looked from now |
+| Photos in the album | the picture is as seen, and going back to its moment shows that side | |
 | Diving into a ride | starts from the side that is seen | |
-| The coach's hand and the first days | the hand follows `toScreen`; no first day asks for turning | |
-| Snow and themes | | not looked at in a turned view |
+| The coach's hand and the first days | the hand follows `toScreen`; no first day asks for turning. On day one the button comes with the camera, or at once when two fingers have turned the view | |
+| Snow and themes | looked at, the three of them | |
 
 ## 4. What it costs
 
 - **Download:** nothing now. The shapes of the small frames come on top; they are small, and are counted when they are baked.
-- **Picture memory,** measured in a full park at 1024x768: 4 MB more in a turned view that is far out, 8 MB close by, and 15 to 20 MB more during the second that it turns. **It fits:** the finished sets had kept 10 MB more than they use ([architecture.md](architecture.md) section 8). The pictures of the other sides may take 8 MB, and a turn 12 more while the picture of live rides (7 MB) is given back: 90 of 100 MB standing, 95 in a turn. The prototype does not give that picture back yet.
+- **Picture memory,** measured in a full park at 1024x768: 4 MB more in a turned view that is far out, 8 MB close by, and 15 to 20 MB more during the second that it turns. **It fits:** the finished sets had kept 10 MB more than they use ([architecture.md](architecture.md) section 8). The pictures of the other sides may take 8 MB, and a turn 12 more while the picture of live rides (7 MB) is given back: 90 of 100 MB standing, 95 in a turn. In the built game the painter counts 47 MB for the full park from the front and 66 to 69 MB on the other sides (a short run of the measuring page, 25 December, without a graphics chip).
 - **Work:** about 1 ms or less for each picture that is made, spread out over frames; in a full park 0.8 to 1.2 ms a frame, the same as from the front. 20 drawings a frame instead of 14, 27 instead of 21 in the evening.
-- **Not known:** the graphics chip of an old iPad. That decides whether the turn runs at 60 or 30 frames. If it cannot reach 25, that device gets the fade of calm motion.
+- **Not known:** the graphics chip of an old iPad; the measuring page turns the view (`?only=game`), so that it can say. That decides whether the turn runs at 60 or 30 frames. If it cannot reach 25, that device gets the fade of calm motion.
 
 ## 5. What is built, and what is not yet
 
@@ -62,7 +62,8 @@ The park and the crowd pass the face on (TU): a turned ride or stall is drawn wi
 **The view turns** as section 1 says: two fingers, the button with the island, `E` and `Q` (`input/`, `app/look-round.js`). The painter does it (`look`, `side`, `seen`, `back` in `render/gl/`), and everybody goes on giving places in the park. Where an app file works with the screen, it asks the painter where a place is seen:
 
 - the camera, framing the evening and the new rails, walking along with somebody, the arrow keys over the tiles, left and right of the sound, portraits, and what makes room in front of who is walked along with.
-- A park opens from the gate side; the side is not kept. Looking back at a photo, the view can be turned as well.
+- A park opens from the gate side; the side is not kept. A photo keeps the side it was taken from, and going back to it
+  shows the park from there.
 
 In the painter:
 
@@ -77,7 +78,3 @@ Three things a shape cannot do by itself, so that a turned side looks like the b
 - **Lamps.** A lamp gives its soft light only where the shape does not hide it from that side. A stall's string of lamps is a picture of its own (`lit`), as at the front; what moves on a stall is left out.
 
 The small frames over a stall (its gate and shutters, the toilet's doors and signs) and the Moonflower's fence have shapes of their own, of one size, and are printed like the rest. A test keeps every picture of the front there on the other three sides. Smaller parts of a ride are a little rougher than at the front: a shape has about a tenth of the triangles. The railing of the coaster's station is thinner than such a shape holds: from another side it is drawn as runs of fence at the height of the platform.
-
-## 6. For who takes the prototype over
-
-`src/render/gl/` went on after it was made. `live-cull.js` leaves out parts and shadows beyond the edge of the screen, and works with the straight view. In a turned view it has to be given what is seen: the poses after `seenPose`, the middle of the ride through `view.seen`, and the fall of the shadow (`fallX`, `fallY` of `live.prepare`) turned as well. Else parts at the edge go missing. Pictures for another side (`live.print`) have no edge of the screen. To look at: a full park in every view and halfway, zoomed in, with long evening shadows.
