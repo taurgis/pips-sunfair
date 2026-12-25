@@ -1,6 +1,9 @@
 /**
  * The room that the park gets (docs/screen.md): how much of the screen the buttons take, that each of them answers
  * over at least 52 px, that no balloon lies under one, and how many taps a tulip is.
+ *
+ * Its name sorts last on purpose: GitHub's three runners get the files in turn, so a new name in the middle moves every
+ * file after it, and slow ones then meet on one runner and miss their time limits.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
