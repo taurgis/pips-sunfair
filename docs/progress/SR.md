@@ -30,7 +30,8 @@ for a place, and stand beside a ride.
 4. **Day one:** `first-day.e2e.mjs` passes, the keyboard child too.
 5. **A tulip:** four taps the first time, three the next: `zones.e2e.mjs`.
 6. **Words:** `words.e2e.mjs` passes at 320 and up, in the languages that exist.
-7. **The sun:** `touch.e2e.mjs` and the tests of the arc.
+7. **The sun:** `touch.e2e.mjs` and the tests of the arc. A faded button answers again as soon as the finger leaves the
+   park, earlier than the design first said: a drag of the sun right after a push of the park pushed the park instead.
 8. **Grey:** looked at, 1024x768 and 375x667. Calm motion: the one rule of `base.css` stops the fading too; not looked
    at in pictures.
 
@@ -47,6 +48,16 @@ fades.
 - The slide at the edge was tried with fingers that a test makes, not with a hand: its speed is a guess.
 - The first day was filmed with a computer child that does what Pip's hand shows, waiting time sped up.
 
+## Mended on the way
+
+A park sometimes never came after Play: in WebKit on GitHub when it was opened again or offline, seldom in Chromium,
+since 24 December and on nearly every run after step 5. `ui/home/index.js` gave one number to `clearTimeout` and to
+`cancelAnimationFrame`. The two kinds are numbered apart, so a timer's number called off somebody's frame, often the
+one that compiles the shaders. Step 5 only added a timer at the start, which moved the numbers onto it. The other Pip
+games were searched for the same mistake: none has it. The fix is in a file of H1's, `ui/home/`, with a test there.
+
+The new browser test is called `zones.e2e.mjs` so that it sorts last: GitHub's runners get the files in turn.
+
 ## Changes in the files of others
 
 - **ON** (`tests/e2e/first-day.e2e.mjs`, the child that taps): it taps Play when it sees it, and once on GitHub the
@@ -58,5 +69,6 @@ fades.
 
 ## For the other Pip games
 
+Give each kind of waiting its own variable: a frame's number and a timer's number can be the same.
 Measure what of the screen no button covers and place from that (`free.js`); let what Pip says go by itself and keep
 it behind a tap on Pip; let buttons step back while a finger drags.
