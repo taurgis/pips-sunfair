@@ -32,7 +32,7 @@ How water is laid, what crosses it, and which rides use it. The rides have sheet
 - The water lies 0.15 tile below the grass. Seen from the front that shows a **bank: a dark wall under a light rim**. That edge, and the flat light strokes on the water, tell it from grass in grey too.
 - The strokes run along the screen in every view. (In the trial they stood upright from two of the four sides.)
 - The corners are round, as those of paths are. The same rounding goes for a stream of one tile.
-- Trees and bridges throw their shadow on it. No mirror image: it would cost a second drawing of everything.
+- Trees and bridges throw their shadow on it; whoever walks over a bridge does not stand in that shadow. No mirror image: it would cost a second drawing of everything.
 - **Evening.** In the trial the water is dark and flat at dusk, next to warm paths. It has to hold light: the colour of the evening sky, pink to violet, in its strokes and strongest towards the far bank, and under a lamp that stands behind the water a warm yellow streak that starts at the bank, runs down the screen and dies out. The round glow of the lamps does not lie on the water. In snow the water is paler and cooler than in summer. Darkest blue only at night. No mirror image for it: a colour, and the lamps that the land shader knows already.
 - **Rain:** small rings on the water, a few on each tile, from the rain that is there already. Calm: rings that stand still. **Snow:** a white rim on the bank; the water stays open, so boats sail on.
 - **Feasts:** paper lanterns that float (Chinese New Year), small pumpkins that bob (Halloween), a string of lights along the quay (Christmas). At most one for every six tiles of water, never in the way of a boat.

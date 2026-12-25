@@ -39,7 +39,7 @@ export function createTargets(gl) {
       made = {
         world: createWorld(gl, width, height),
         inked: createTarget(gl, width, height, { smooth: true }),
-        shade: createTarget(gl, width, height, { format: gl.R8 }),
+        shade: createTarget(gl, width, height, { format: gl.RG8 }),
         glow: quarter(),
         halo: [quarter(), quarter()],
       };

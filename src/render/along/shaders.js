@@ -62,7 +62,7 @@ void main(){
   vShade = 1.0;
   // Who stands in the shadow of something large takes it at their feet, all of them alike.
   if ((how & ${HOW.shaded}) != 0) { vec4 foot = uMatrix * vec4(w.x, 0.0, w.z, 1.0);
-    vShade = 1.0 - 0.8 * textureLod(uShade, foot.xy / foot.w * 0.5 + 0.5, 0.0).r; }
+    vShade = 1.0 - 0.8 * textureLod(uShade, foot.xy / foot.w * 0.5 + 0.5, 0.0).g; }
   gl_Position = uMatrix * vec4(w, 1.0); }`;
 
 const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight, uRoof;

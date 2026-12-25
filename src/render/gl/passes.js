@@ -156,6 +156,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform1f(u.uThick, thick);
       gl.uniform3f(u.uFlat, flat ? px : 0, flat ? pz : 0, flat ? 1 : 0);
       for (const [name, entry] of lines.kept) {
+        // A bridge shades the water, not who walks on it: its shadow stays out of the second layer (see `shadows`).
+        if (flat) gl.colorMask(true, name !== 'bridges', true, true);
         gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
         gl.uniform3fv(u.uAbout, entry.about);
         gl.uniformMatrix3fv(u.uTurn, false, entry.turn);
@@ -163,6 +165,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
         gl.drawArrays(gl.TRIANGLES, 0, entry.corners);
         stats.calls++;
       }
+      if (flat) gl.colorMask(true, true, true, true);
     };
 
     const area = () => {

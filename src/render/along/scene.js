@@ -215,11 +215,14 @@ export function createScene(gl, shapes) {
         gl.uniform3f(u.uFlat, flat ? fallX : 0, flat ? fallY : 0, flat ? 1 : 0);
         for (const [name, entry] of lines.list) {
           if (flat && name.startsWith('feast')) continue; // a feast throws no shadow
+          // A bridge shades the water, not who walks on it: they read the second layer.
+          if (flat) gl.colorMask(true, name !== 'bridges', true, true);
           gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
           gl.bindVertexArray(entry.array);
           paint(gl.TRIANGLES, entry.corners);
           stats.calls++;
         }
+        if (flat) gl.colorMask(true, true, true, true);
       };
 
       gl.disable(gl.BLEND);
