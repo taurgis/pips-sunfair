@@ -66,7 +66,10 @@ async function sunTo(page, share) {
 /** A ride of the strip, put down near this tile; where it fits is the game's matter. */
 async function ride(page, kind, x, y) {
   const before = (await peek(page)).rides;
-  if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count())) await page.tap('[data-key="tab-rides"]');
+  // The tray opens where it was used last; else at the row of the kinds.
+  for (const way of ['[data-key="build"]', '[data-key="tab-rides"]']) {
+    if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count()) && await page.isVisible(way)) await page.tap(way);
+  }
   await page.tap(`[data-key="item-${kind}"]`);
   const [sx, sy] = await page.evaluate(([tx, ty]) => window['__peek']().screenOf(tx, ty), [x, y]);
   await page.touchscreen.tap(sx, sy);

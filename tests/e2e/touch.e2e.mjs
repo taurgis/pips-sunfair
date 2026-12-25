@@ -93,7 +93,7 @@ test('two fingers on two buttons do not zoom the page', { timeout: 180_000 }, as
   await game(SIZES[0], 4197, async ({ page, touch, middle }) => {
     for (const size of SIZES) {
       await page.setViewportSize(size);
-      for (const [one, two] of [['tab-rides', 'tab-stalls'], ['home', 'run'], ['item-carousel', 'help']]) {
+      for (const [one, two] of [['item-carousel', 'item-teacups'], ['home', 'run'], ['tray-close', 'item-carousel']]) {
         await spread(page, touch, await middle(one), await middle(two));
         assert.equal(await page.evaluate(() => window.visualViewport.scale), 1, `${one} and ${two} at ${size.width}x${size.height}`);
       }
@@ -149,10 +149,10 @@ test('the settings and the grown-ups corner still scroll with one finger', { tim
 test('the evening card that comes under a finger hears neither it nor the next tap', { timeout: 180_000 }, async () => {
   await game({ width: 375, height: 667 }, 4199, async ({ page, touch, middle }) => {
     const card = page.locator('.play-evening');
-    const tab = await middle('tab-rides');
-    // A finger on its way to a tab, down while the day still runs and lifted where the card has come.
+    const build = await middle('build');
+    // A finger on its way to Build, down while the day still runs and lifted where the card has come.
     assert.equal(await card.isVisible(), false, 'the day has not ended yet');
-    await touch('touchStart', [tab]);
+    await touch('touchStart', [build]);
     await page.waitForSelector('.play-evening:not([hidden])', { timeout: 60_000 });
     const [stop, letter] = [await middle('evening-home'), await middle('letter-plain')];
     await touch('touchEnd', []);
@@ -220,16 +220,20 @@ test('a photo takes no tap with it, and the park still moves under the card of a
   }, { save: lateDay(600) });
 });
 
-test('for a left hand, on a phone on its side, Pip’s words keep off the tabs', { timeout: 120_000 }, async () => {
+test('for a left hand, on a phone on its side, the buttons change sides and Pip’s words keep off them', { timeout: 120_000 }, async () => {
   await game({ width: 667, height: 375 }, 4203, async ({ page }) => {
     await page.tap('[data-key="help"]');
     await page.waitForSelector('.play-say:not([hidden])');
-    // Between the two columns of buttons, at whatever height the words stand.
-    const [tabs, words, side] = await page.evaluate(() => {
-      const boxes = (name) => [...document.querySelectorAll(name)].map((node) => node.getBoundingClientRect()).filter((box) => box.width);
-      const [say] = boxes('.play-say');
-      return [Math.max(...boxes('.play-tools .btn').map((box) => box.right)), [say.left, say.right], boxes('.play-side')[0].left];
+    const [left, over] = await page.evaluate(() => {
+      const box = (name) => document.querySelector(name).getBoundingClientRect();
+      const say = box('.play-say');
+      const buttons = [...document.querySelectorAll('.play-side .btn, .play-build, .play-held, .play-tray, .play-pip')]
+        .filter((node) => node.getBoundingClientRect().width);
+      const meets = (b) => b.left < say.right && b.right > say.left && b.top < say.bottom && b.bottom > say.top;
+      return [['.play-side', '.play-build, .play-held'].map((name) => box(name).right < window.innerWidth / 2),
+        buttons.filter((node) => meets(node.getBoundingClientRect())).map((node) => node.getAttribute('data-key'))];
     });
-    assert.ok(words[0] >= tabs && words[1] <= side, `the words from ${words} between ${tabs} and ${side}`);
+    assert.deepEqual(left, [true, true], 'the column and Build are on the left');
+    assert.deepEqual(over, [], 'the words lie on no button');
   }, { save: lateDay(900, { leftHanded: true }) });
 });

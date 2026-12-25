@@ -33,6 +33,8 @@ export function createPhotos(desk, { follow, past }) {
       if (picture) urls.set(photo.id, picture);
       return { id: photo.id, day: photo.day, t: photo.t, picture, lost: !readPark(photo.park) };
     }));
+    // The pictures come out of the store a moment later: by then the child may have gone home.
+    if (desk.ui.root.hidden) return;
     desk.album.open(photos.reverse());
   }
 

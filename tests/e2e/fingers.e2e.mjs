@@ -111,8 +111,12 @@ async function play({ width, height, port }, run) {
     const tab = async (name, how = 'tap') => {
       const key = `[data-key="tab-${name}"]`;
       const button = page.locator(key);
-      await button.evaluate((node) => { /** @type {HTMLElement} */ (node).hidden = false; });
-      if (await button.getAttribute('aria-pressed') !== 'true') {
+      if (await button.getAttribute('aria-pressed') !== 'true' || !(await button.isVisible())) {
+        // To the row of the kinds first, from wherever the bottom of the screen is.
+        for (const way of ['[data-key="drop"]', '[data-key="build"]', '.play-tab--back']) {
+          if (await page.isVisible(way)) await page.click(way);
+        }
+        await button.evaluate((node) => { /** @type {HTMLElement} */ (node).hidden = false; });
         if (how === 'press') await button.press('Enter');
         else await button[how]();
       }

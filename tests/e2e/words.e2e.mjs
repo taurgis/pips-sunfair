@@ -59,22 +59,31 @@ const say = async (word) => {
   await frames();
 };
 
-/** Opens every tab that shows, chooses its first card, and collects what is too tight, at every size. */
+/** To the row of the kinds, from wherever the bottom of the screen is. */
+async function kinds(page) {
+  for (const button of ['[data-key="drop"]', '[data-key="build"]', '.play-tab--back']) {
+    if (await page.isVisible(button)) await page.tap(button);
+  }
+}
+
+/** Opens every kind that shows, chooses its first card, and collects what is too tight, at every size. */
 async function rows(page) {
   const found = [];
   let seen = 0;
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
+    await kinds(page);
     const tabs = await page.$$eval('.play-tab', (nodes) => nodes.filter((node) => !node.hidden).map((node) => node.getAttribute('data-key')));
+    found.push(...(await tight(page)).map((line) => `${width}x${height} ${line}`));
     for (const tab of tabs) {
-      if (await page.getAttribute(`[data-key="${tab}"]`, 'aria-pressed') !== 'true') await page.tap(`[data-key="${tab}"]`);
+      await kinds(page);
+      await page.tap(`[data-key="${tab}"]`);
       found.push(...(await tight(page)).map((line) => `${width}x${height} ${line}`));
       const first = page.locator('.play-item:not(.play-item--not)').first();
       if (await first.count() && await first.isVisible()) {
         await first.tap();
         seen += 1;
         found.push(...(await tight(page)).map((line) => `${width}x${height} chosen ${line}`));
-        await first.tap();
       }
     }
   }
@@ -97,7 +106,7 @@ async function open(browser, url, locale, free) {
   await page.waitForSelector('#loading.is-done', { state: 'attached' });
   await page.tap(free ? '[data-key="free"]' : '[data-key="play"]');
   await page.waitForFunction(() => window['__peek']().ready);
-  await page.waitForSelector('[data-key="tab-rides"]');
+  await page.waitForSelector('[data-key="build"]');
   return { context, page };
 }
 
@@ -116,6 +125,7 @@ test('the words on the two bottom rows fit their buttons, on small phones, in ev
           // Words as long as other languages have them, in the tabs as they are.
           for (const [width, height] of [[320, 568], [568, 320]]) {
             await page.setViewportSize({ width, height });
+            await kinds(page);
             for (const long of LONG) {
               await page.evaluate(say, long);
               assert.deepEqual(await tight(page), [], `${width}x${height}: every tab says ${long}`);

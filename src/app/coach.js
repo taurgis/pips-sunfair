@@ -225,7 +225,7 @@ export function createCoach(desk) {
 
   /** What is new today wiggles once; on the first morning the carousel does. */
   function wiggle() {
-    for (const kind of day === 1 && !rides(desk).length ? ['carousel'] : newThingsOn(day)) dresser.wiggleOnce(`item-${kind}`);
+    for (const kind of day === 1 && !rides(desk).length ? ['carousel'] : newThingsOn(day)) dresser.wiggleNew(`item-${kind}`);
     // The button of the themes, once it is there (package TH1).
     if (!learnt('theme') && dresser.wiggleOnce('feast')) {
       mark('theme');

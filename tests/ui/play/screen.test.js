@@ -42,12 +42,12 @@ test('run turns into stop, with its own drawing and words', () => {
   assert.deepEqual(asked, [['onRun', true], ['onRun', false]]);
 });
 
-test('Escape closes the strip and keeps the keyboard on its tab', () => {
+test('Escape closes the tray and keeps the keyboard on Build', () => {
   const { ui, key, asked, page } = screen();
   ui.strip('stalls', [], null);
   ui.root.dispatch('keydown', { key: 'Escape' });
   assert.deepEqual(asked, [['onTab', null]]);
-  assert.equal(page.document.activeElement, key('tab-stalls'));
+  assert.equal(page.document.activeElement, key('build'));
   ui.strip(null, [], null);
   ui.root.dispatch('keydown', { key: 'Escape' });
   assert.equal(asked.length, 1);

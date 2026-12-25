@@ -1,61 +1,130 @@
-/** The tabs and their strip: what is there from the start, what is on the cart and on the bench, what cannot be had. */
+/** Build, the tray and the hand: the kinds and their things, what is on the cart and the bench, what cannot be had. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDock } from '../../../src/ui/play/dock.js';
 import '../../../src/ui/names/index.js';
 import { classed, drawings, installPlayDom, keyed, recorder, under } from './dom.js';
 
+/** The tray with a game behind it that answers as app/building.js does. */
 function dock() {
   installPlayDom();
   const { asked, callbacks } = recorder();
   const made = createDock(callbacks);
-  const [tools, strip] = made.nodes;
-  return { ...made, dock: made, tools, strip, asked };
+  made.buttons(['help']);
+  made.label();
+  const [build, tray, close, held, drop] = made.nodes;
+  return { ...made, dock: made, build, tray, close, held, drop, asked };
 }
 
-const item = (kind, ready = true, left) => ({ kind, name: kind, picture: '', ready, left });
-const tabs = (tools) => under(tools).filter((one) => one.tagName === 'BUTTON' && !one.hidden).map((one) => one.getAttribute('data-key'));
+const item = (kind, ready = true, left, group) => ({ kind, name: kind, picture: '', ready, left, group });
+const tabs = (tray) => under(tray).filter((one) => one.getAttribute('data-key')?.startsWith('tab-') && !one.hidden)
+  .map((one) => one.getAttribute('data-key'));
+const count = (node) => classed(node, 'play-count');
 
-test('rides and stalls are there from the start, the other tabs come when they are of use', () => {
-  const { tools, buttons, label } = dock();
-  label();
-  buttons(['help']);
-  assert.deepEqual(tabs(tools), ['tab-rides', 'tab-stalls']);
-  assert.ok(!tools.classList.contains('play-tools--many'));
-  buttons(['tab-green', 'tab-path', 'tab-track']);
-  assert.equal(tabs(tools).length, 5);
-  assert.ok(tools.classList.contains('play-tools--many'));
-  assert.equal(keyed(tools, 'tab-path').getAttribute('aria-label'), 'Pad');
+test('Build opens the kinds: rides and stalls from the start, the others when they are of use', () => {
+  const { dock: made, build, tray, close } = dock();
+  assert.equal(tray.hidden, true);
+  assert.equal(close.hidden, true);
+  build.click();
+  assert.equal(made.view, 'kinds');
+  assert.equal(build.hidden, true);
+  assert.deepEqual(tabs(tray), ['tab-rides', 'tab-stalls']);
+  made.buttons(['tab-green', 'tab-path', 'tab-track']);
+  assert.equal(tabs(tray).length, 5);
+  assert.equal(keyed(tray, 'tab-path').getAttribute('aria-label'), 'Pad');
+  close.click();
+  assert.equal(tray.hidden, true);
 });
 
-test('a tab opens its strip, and a tap on the open tab closes it', () => {
-  const { dock: made, tools, strip, asked } = dock();
-  keyed(tools, 'tab-rides').click();
+test('a kind shows its things with itself in front as the way back, and Build opens there again', () => {
+  const { dock: made, build, tray, close, asked } = dock();
+  build.click();
+  keyed(tray, 'tab-rides').click();
+  assert.deepEqual(asked.at(-1), ['onTab', 'rides']);
   made.strip('rides', [item('carousel', true, 3)], null);
-  assert.equal(strip.hidden, false);
-  assert.equal(made.open, 'rides');
-  assert.equal(keyed(tools, 'tab-rides').getAttribute('aria-pressed'), 'true');
-  keyed(tools, 'tab-rides').click();
-  assert.deepEqual(asked, [['onTab', 'rides'], ['onTab', null]]);
+  assert.equal(made.view, 'things');
+  assert.deepEqual(tabs(tray), ['tab-rides']);
+  assert.ok(keyed(tray, 'tab-rides').classList.contains('play-tab--back'));
+  keyed(tray, 'tab-rides').click();
+  assert.deepEqual(asked.at(-1), ['onTab', null]);
   made.strip(null, [], null);
-  assert.equal(strip.hidden, true);
+  assert.equal(made.view, 'kinds');
+  close.click();
+  made.strip(null, [], null);
+  build.click();
+  assert.deepEqual(asked.at(-1), ['onTab', 'rides']);
+});
+
+test('what is chosen goes into the hand: a tap on it shows its kind again, the cross puts it back', () => {
+  const { dock: made, build, tray, held, drop, asked } = dock();
+  made.strip('rides', [item('carousel', true, 3)], null);
+  keyed(tray, 'item-carousel').click();
+  made.strip('rides', [item('carousel', true, 3)], 'carousel');
+  assert.equal(made.view, 'closed');
+  assert.ok(made.holds);
+  assert.equal(held.hidden, false);
+  assert.equal(drop.hidden, false);
+  assert.equal(build.hidden, true);
+  assert.deepEqual(drawings(held), ['carousel']);
+  held.click();
+  assert.deepEqual(asked.at(-1), ['onTab', 'rides']);
+  made.strip('rides', [item('carousel', true, 3)], null);
+  assert.equal(made.view, 'things');
+  made.strip('rides', [item('carousel', true, 3)], 'carousel');
+  drop.click();
+  assert.deepEqual(asked.at(-1), ['onTab', null]);
+  made.strip(null, [], null);
+  assert.equal(held.hidden, true);
+  assert.equal(build.hidden, false);
+});
+
+test('a path goes straight into the hand, and the coaster too until there is a train to choose', () => {
+  const { dock: made, held, tray } = dock();
+  made.buttons(['tab-path', 'tab-track']);
+  made.strip('path', [], null);
+  assert.equal(made.view, 'closed');
+  assert.deepEqual(drawings(held), ['path']);
+  made.strip('track', [], null);
+  assert.deepEqual(drawings(held), ['track']);
+  // With the train come there is a choice, also though one kind of rails is chosen from the start.
+  made.strip(null, [], null);
+  made.strip('track', [item('coaster'), item('train')], 'coaster');
+  assert.equal(made.view, 'things');
+  keyed(tray, 'item-train').click();
+  made.strip('track', [item('coaster'), item('train')], 'train');
+  assert.equal(made.view, 'closed');
+  assert.deepEqual(drawings(held), ['train']);
+});
+
+test('the game closes the tray when something in the park is chosen', () => {
+  const { dock: made, build } = dock();
+  made.strip('rides', [item('carousel', true, 3)], null);
+  made.strip('rides', [item('carousel', true, 3)], null, true);
+  assert.equal(made.view, 'closed');
+  assert.equal(build.hidden, false);
 });
 
 test('the same things keep their buttons, so the keyboard keeps its place', () => {
-  const { dock: made, strip, asked } = dock();
+  const { dock: made, tray, asked } = dock();
   made.strip('rides', [item('carousel', true, 3), item('teacups', true, 3)], null);
-  const carousel = keyed(strip, 'item-carousel');
-  made.strip('rides', [item('carousel', true, 2), item('teacups', true, 2)], 'carousel');
-  assert.equal(keyed(strip, 'item-carousel'), carousel);
-  assert.equal(carousel.getAttribute('aria-pressed'), 'true');
+  const carousel = keyed(tray, 'item-carousel');
+  made.strip('rides', [item('carousel', true, 2), item('teacups', true, 2)], null);
+  assert.equal(keyed(tray, 'item-carousel'), carousel);
   carousel.click();
   assert.deepEqual(asked, [['onItem', 'carousel']]);
 });
 
+test('a thin line stands between two groups of things', () => {
+  const { dock: made, tray } = dock();
+  made.strip('green', [item('tulip', true, undefined, 'last'), item('tree', true, undefined, 'trees'), item('bush', true, undefined, 'trees')], null);
+  const first = (kind) => keyed(tray, `item-${kind}`).classList.contains('play-item--first');
+  assert.deepEqual(['tulip', 'tree', 'bush'].map(first), [false, true, false]);
+});
+
 test('what cannot be had now says why, shows it, and still answers a tap', () => {
-  const { dock: made, strip, asked } = dock();
+  const { dock: made, tray, asked } = dock();
   made.strip('rides', [item('carousel', false, 0)], null);
-  const button = keyed(strip, 'item-carousel');
+  const button = keyed(tray, 'item-carousel');
   assert.equal(button.getAttribute('aria-disabled'), 'true');
   assert.match(button.getAttribute('aria-label'), /de kar is leeg/);
   assert.deepEqual(drawings(button), ['carousel', 'cart']);
@@ -63,36 +132,34 @@ test('what cannot be had now says why, shows it, and still answers a tap', () =>
   assert.deepEqual(asked, [['onItem', 'carousel']]);
 });
 
-test('a gift stands in front with a bow, without the number of the cart, also when the cart is empty', () => {
-  const { dock: made, strip } = dock();
+test('a gift stands in front with a bow, also when the cart is empty', () => {
+  const { dock: made, tray } = dock();
   made.strip('rides', [{ kind: 'teacups', name: 'Theekopjes', picture: '', gift: true, ready: true }, item('carousel', false, 0)], null);
-  const gift = keyed(strip, 'item-teacups');
+  const gift = keyed(tray, 'item-teacups');
   assert.deepEqual(drawings(gift), ['teacups', 'bow']);
   assert.ok(gift.classList.contains('play-item--gift'));
   assert.equal(gift.getAttribute('aria-disabled'), 'false');
   assert.equal(gift.getAttribute('aria-label'), 'Theekopjes, een cadeau');
-  assert.equal(classed(strip, 'play-chip').getAttribute('aria-label'), 'Op de kar: nog 0 attracties');
-  assert.deepEqual(drawings(keyed(strip, 'item-carousel')), ['carousel', 'cart']);
+  assert.deepEqual(drawings(keyed(tray, 'item-carousel')), ['carousel', 'cart']);
 });
 
-test('the cart says how many rides are left, the bench who is free', () => {
-  const { dock: made, strip } = dock();
-  const chip = classed(strip, 'play-chip');
-  made.strip('rides', [item('carousel', true, 3)], null);
-  assert.equal(chip.getAttribute('aria-label'), 'Op de kar: nog 3 attracties');
-  made.strip('stalls', [item('icecream')], null);
-  assert.equal(chip.hidden, true);
+test('the cart is a number on Build and on Rides, who is free a number on Stalls', () => {
+  const { dock: made, build, tray } = dock();
+  made.cart(3);
   made.bench(2, 3);
-  assert.equal(chip.hidden, false);
-  assert.equal(chip.getAttribute('aria-label'), 'Vriendjes op de bank: 2 van 3');
-  assert.equal(drawings(chip).filter((name) => name === 'friend').length, 2);
-  made.bench(0, 3);
-  assert.ok(chip.classList.contains('play-chip--empty'));
+  assert.equal(count(build).textContent, '3');
+  assert.equal(build.getAttribute('aria-label'), 'Bouwen, Op de kar: nog 3 attracties');
+  build.click();
+  assert.equal(count(keyed(tray, 'tab-rides')).textContent, '3');
+  assert.equal(count(keyed(tray, 'tab-stalls')).textContent, '2');
+  assert.match(keyed(tray, 'tab-stalls').getAttribute('aria-label'), /Vriendjes op de bank: 2 van 3/);
+  made.cart(0);
+  assert.equal(count(build).hidden, true);
 });
 
 test('a picture of the thing itself is used when the game gives one', () => {
-  const { dock: made, strip } = dock();
+  const { dock: made, tray } = dock();
   made.strip('rides', [{ ...item('carousel'), picture: 'data:image/png;base64,AAAA' }], null);
-  const image = under(keyed(strip, 'item-carousel')).find((one) => one.tagName === 'IMG');
+  const image = under(keyed(tray, 'item-carousel')).find((one) => one.tagName === 'IMG');
   assert.equal(image.getAttribute('src'), 'data:image/png;base64,AAAA');
 });

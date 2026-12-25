@@ -15,6 +15,8 @@ export default {
   path: '<path d="M12 45C6 33 30 24 20 3h12c10 21-14 30-6 42z" fill="#e6cfa3"/><path d="M20 38l5-1M22 29l5-3M25 19l5 0M22 10h5"/>',
   track: '<path d="M3 42C10 8 20 8 24 24s13 17 21-9"/><path d="M11 42V22M36 42V33"/><path d="M29 40l9-12 7 6-9 12z" fill="#fff"/>'
     + '<path d="M29 40l-3 6 7-1"/>',
+  // The button that opens the tray: a hammer.
+  build: '<path d="M27 19 11 38a4 4 0 0 0 6 5L33 25" fill="#d9a15b"/><path d="M18 11c5-5 12-6 17-3l-3 4 9 8-7 8-8-8-4 1z" fill="#a9c4cc"/>',
   // What is left, and who is free.
   cart: '<path d="M5 14h34l-4 20H10z" fill="#ffb845"/><path d="M39 14l2-7h5"/><circle cx="14" cy="41" r="4.500" fill="#fff"/>'
     + '<circle cx="31" cy="41" r="4.500" fill="#fff"/><path d="M13 14l3 20M24 14v20M33 14l-2 20"/>',

@@ -28,7 +28,7 @@ const measure = () => {
     height: window.innerHeight,
     buttons: boxes('.play button').map(({ node, key, box }) => ({ key, side: side(node, box) })),
     top: Math.max(...boxes('.play-arc, .play-home, .play-run').map(({ box }) => box.bottom)),
-    bottom: Math.min(...boxes('.play-strip, .play-tools').map(({ box }) => box.top)),
+    bottom: Math.min(...boxes('.play-tray').map(({ box }) => box.top)),
     coveredBy: middle?.closest('.play') ? middle.className : '',
   };
 };
@@ -49,20 +49,22 @@ test('the park stays in view, the buttons are large and the keys do everything',
     await page.waitForFunction(() => window['__peek']().ready);
     await page.waitForSelector('[data-key="tab-rides"]');
 
-    // The keyboard: open the rides, take one, close the strip again.
+    // The keyboard: on the first morning the rides lie open. Escape closes the tray, Enter on Build opens it again.
     await page.focus('[data-key="tab-rides"]');
-    // On the first morning the rides lie open already: shut them first.
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.isVisible('[data-key="item-carousel"]'), false);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-key')), 'build');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-key="item-carousel"]');
     const open = await page.evaluate(measure);
     assert.ok(open.bottom - open.top >= 0.6 * open.height, `the park keeps ${Math.round(open.bottom - open.top)} of ${open.height} px`);
     assert.equal(open.coveredBy, '', 'nothing lies over the middle of the park');
     assert.deepEqual(open.buttons.filter(({ side }) => side < 52), [], 'every button is 52 px or more');
-    await page.keyboard.press('Tab');
+    await page.focus('[data-key="item-carousel"]');
     await page.keyboard.press('Escape');
     assert.equal(await page.isVisible('[data-key="item-carousel"]'), false);
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-key')), 'tab-rides');
+    const closed = await page.evaluate(measure);
+    assert.deepEqual(closed.buttons.filter(({ side }) => side < 52), [], 'every button is 52 px or more, with the tray closed');
 
     // The sun by keys: the slider under the arc is a stop of the Tab key.
     await page.focus('.play-range');

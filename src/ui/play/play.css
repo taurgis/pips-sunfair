@@ -17,7 +17,7 @@
   --bottom: calc(8px + var(--safe-bottom));
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
 }
-.play .btn, .play .play-balloon, .play .card, .play .play-arc, .play .play-chip, .play .play-items { pointer-events: auto; }
+.play .btn, .play .play-balloon, .play .card, .play .play-arc { pointer-events: auto; }
 .play .btn { min-width: var(--b); min-height: var(--b); padding: 2px; font-size: 13px; line-height: 1.1; }
 .play .play-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip: rect(0 0 0 0); }
 

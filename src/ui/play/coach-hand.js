@@ -5,6 +5,7 @@
 import './coach.css';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { wayTo } from './tray-way.js';
 
 /** A gesture is shown this long, and one turn of a drag or a line takes so long, in seconds. */
 const SHOW = 9;
@@ -55,9 +56,8 @@ export function createHand(root, { calm }) {
 
   /** The middle of a button that can be seen, or null. */
   function button(key) {
-    const target = /** @type {HTMLElement|null} */ (root()?.querySelector?.(`[data-key="${key}"]`) ?? null);
-    const box = target && !target.hidden ? target.getBoundingClientRect?.() : null;
-    return box?.width ? /** @type {[number, number]} */ ([box.left + box.width / 2, box.top + box.height / 2]) : null;
+    const box = wayTo(root(), key)?.getBoundingClientRect();
+    return box ? /** @type {[number, number]} */ ([box.left + box.width / 2, box.top + box.height / 2]) : null;
   }
 
   function put(point, down, pressing) {

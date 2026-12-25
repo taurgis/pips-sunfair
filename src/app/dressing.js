@@ -22,7 +22,6 @@ export function createDressing(desk) {
   function draw() {
     if (!open) return;
     desk.ui.strip('feast', [...Object.keys(THEMES), 'undressed', 'whole'].map(item), chosen);
-    desk.ui.bench(0, 0);
   }
 
   /**

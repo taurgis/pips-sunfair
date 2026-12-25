@@ -18,8 +18,11 @@ function widths(label) {
   return { word: range.getBoundingClientRect().width, room: label.getBoundingClientRect().width };
 }
 
-/** @param {HTMLElement} label the word in a button, as wide as it may be @param {HTMLElement} button */
-export function fitWord(label, button) {
+/**
+ * @param {HTMLElement} label the word in a button, as wide as it may be @param {HTMLElement} button
+ * @param {number} [smallest] the smallest letters before it goes over two lines
+ */
+export function fitWord(label, button, smallest = SMALLEST) {
   // Without a page (the tests of the dock) there is nothing to measure.
   if (!label.getBoundingClientRect || !document.createRange) return;
   label.style.fontSize = '';
@@ -30,7 +33,7 @@ export function fitWord(label, button) {
   if (!room || word <= room) return;
   const size = Number.parseFloat(getComputedStyle(label).fontSize);
   const fitted = Math.floor((size * room * 2) / word) / 2;
-  label.style.fontSize = `${Math.max(SMALLEST, fitted)}px`;
+  label.style.fontSize = `${Math.max(smallest, fitted)}px`;
   const now = widths(label);
   if (now.word <= now.room) return;
   label.classList.add('play-label--two');
@@ -40,8 +43,8 @@ export function fitWord(label, button) {
 
 /**
  * Fits the word again whenever its button gets another size: the row comes, the phone turns.
- * @param {HTMLElement} label @param {HTMLElement} button
+ * @param {HTMLElement} label @param {HTMLElement} button @param {number} [smallest]
  */
-export function keepFitted(label, button) {
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitWord(label, button)).observe(button);
+export function keepFitted(label, button, smallest) {
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitWord(label, button, smallest)).observe(button);
 }

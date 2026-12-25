@@ -17,6 +17,8 @@ export function createDresser(desk, { learnt, onStrip, onGuest }) {
   let art = null;
   /** What has wiggled in this park. @type {Set<string>} */
   const wiggled = new Set();
+  /** What is new and folded away in the tray: it wiggles when the tray shows it. @type {Set<string>} */
+  const folded = new Set();
   const root = () => desk.ui?.root ?? null;
   const island = () => (desk.island?.free ? 'free' : 'home');
 
@@ -29,9 +31,10 @@ export function createDresser(desk, { learnt, onStrip, onGuest }) {
   /** @param {import('../contracts.js').PlayUi} ui */
   function dress(ui) {
     const { strip, buttons, say, guest } = ui;
-    ui.strip = (next, items, chosen, folded) => {
+    ui.strip = (next, items, chosen, shut) => {
       onStrip(next, chosen);
-      strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, folded);
+      strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, shut);
+      unfold();
     };
     ui.buttons = (shown) => {
       const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall'), turned: desk.turned });
@@ -55,8 +58,27 @@ export function createDresser(desk, { learnt, onStrip, onGuest }) {
     if (!node || node.hidden || wiggled.has(key)) return false;
     wiggled.add(key);
     node.classList.add('coach-wiggle');
+    // The tray takes its buttons away and brings them back, and a class that stayed would wiggle them every time.
+    node.addEventListener?.('animationend', () => node.classList.remove('coach-wiggle'), { once: true });
     return true;
   }
 
-  return { dress, paint, wiggleOnce, forget: () => wiggled.clear() };
+  function unfold() {
+    for (const key of folded) if (wiggleOnce(key)) folded.delete(key);
+  }
+
+  /** Something new: it wiggles where it is, and as long as it is folded away Build wiggles for it. @param {string} key */
+  function wiggleNew(key) {
+    if (wiggleOnce(key) || wiggled.has(key)) return;
+    folded.add(key);
+    wiggled.delete('build');
+    wiggleOnce('build');
+  }
+
+  function forget() {
+    wiggled.clear();
+    folded.clear();
+  }
+
+  return { dress, paint, wiggleOnce, wiggleNew, forget };
 }

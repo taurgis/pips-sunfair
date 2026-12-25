@@ -36,16 +36,16 @@ for three seconds after a touch: it waits and comes then. A tap on the balloon o
 | --- | --- | --- |
 | 1 | Rides, food, the sun. In the evening the free island opens | Section 2 |
 | 2 | **The coaster, and riding along.** In the evening the clouds over the flower garden go; the next morning the view goes to the elephant, who wakes | Pip rolls a chest full of rails into the park. The hand draws one line, unless the little train is what is chosen. A minute later a "ride along" button at the train |
-| 3 | Drinks | First thirst, first balloon with a drop. The stall is new in the strip and wiggles once |
+| 3 | Drinks | First thirst, first balloon with a drop. The stall is new in the tray: Build wiggles, and the stall where the tray shows it, once |
 | 4 | Paper and bins | A bin that eats. Paper lies a little past the food |
 | 5 | **Three letters:** ordinary, warm or rain tomorrow. Shade and shelter | The first evening card with letters. If warm: Pip taps on a tree on the next day. If rain: on a parasol |
 | 6 | Toilet. The first regular guest | Somebody at the gate waves, with a wish in its book |
 | 7 | **Themes:** the button "Feest" ([themes.md](themes.md)) | The button wiggles once. Pip wears a hat. On the free island it was there from the start |
-| 8 | **The train** through the park ([park-train.md](rides/park-train.md)) | It stands beside the coaster in the strip and wiggles once. The hand draws a round, once. On the free island it was there from the start. On that day the hand does not go on to "ride along" on the coaster: it would sound like the train |
+| 8 | **The train** through the park ([park-train.md](rides/park-train.md)) | It stands beside the coaster in the tray and wiggles once. The hand draws a round, once. On the free island it was there from the start. On that day the hand does not go on to "ride along" on the coaster: it would sound like the train |
 | 9 | Nothing new | A day to play |
 
-- **Two gifts,** one of a kind: the [Sun Clock](rides/sun-clock.md) on the morning of day 3, the [Moonflower](rides/moonflower.md) on the first morning after the clouds over the flower garden have gone, from day 4 on. Never two on one morning. They stand in front in the strip with a bow, and cost no place on the cart. **A gift is no lesson:** no hand, no balloon, nothing asked, so it may come on a day with something new. It waits as long as the child likes.
-- **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the strip, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
+- **Two gifts,** one of a kind: the [Sun Clock](rides/sun-clock.md) on the morning of day 3, the [Moonflower](rides/moonflower.md) on the first morning after the clouds over the flower garden have gone, from day 4 on. Never two on one morning. They stand in front in the tray with a bow, and cost no place on the cart. **A gift is no lesson:** no hand, no balloon, nothing asked, so it may come on a day with something new. It waits as long as the child likes.
+- **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the tray, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
 - The rules of the day know it too (`needsOn(day)`): on day one nobody is thirsty.
 - The other two guests come once the park has what their first wish needs, at least two days after each other.
 - The free island knows everything from the start. Pip shows nothing there, except when tapped.

@@ -15,12 +15,28 @@ import { TRAIN_CARD } from './rails-card.js';
 const NEAR = 30;
 /** A finger this near to the middle of an animal is on it, as a part of the width of a tile on the screen. */
 const ON_ANIMAL = 0.4;
+/** So many of the things that were planted last stand in front of the green ones. */
+const RECENT = 4;
+const TREES = new Set(['tree', 'tree2', 'spruce', 'stonepine', 'willow', 'bush', 'topiary', 'hedge']);
+const FLOWERS = new Set(['daisies', 'tulip', 'rose', 'lavender', 'foxglove', 'hydrangea', 'pink', 'sun', 'planter']);
 
 /**
  * The tiles that a kind takes, the way it looks: a ride its lot, a stall itself and the place in front, anything else one.
  * @param {string} kind @param {number} [face]
  */
 export const sizeOf = (kind, face) => turnSize(RIDES[kind]?.w ?? 1, RIDES[kind]?.h ?? (THINGS[kind]?.friend ? 2 : 1), face);
+
+/**
+ * The question that a finger asks at this point of the ground: to move what is held, or to put down what is chosen.
+ * @param {{ held: { id: number }|null, chosen: string|null, face: import('../contracts.js').Face|undefined }} hand
+ * @returns {import('../contracts.js').Ask}
+ */
+export function questionFor({ held, chosen, face }, x, y) {
+  const way = face === undefined ? {} : { face };
+  if (held) return { do: 'move', id: held.id, x, y, ...way };
+  if (RIDES[chosen]) return { do: 'ride', kind: chosen, x, y, ...way };
+  return { do: 'thing', kind: chosen, x, y, ...way };
+}
 
 /** @param {Desk} desk */
 export function createFind(desk) {
@@ -125,9 +141,24 @@ export function createFind(desk) {
     if (tab !== 'stalls' && tab !== 'green') return [];
     // A stall without a friend can still be chosen: Pip then offers to move one.
     const friend = !home || desk.park.friends().free > 0;
-    return Object.values(THINGS).filter((spec) => Boolean(spec.friend) === (tab === 'stalls')).map((spec) => ({
+    const cards = Object.values(THINGS).filter((spec) => Boolean(spec.friend) === (tab === 'stalls')).map((spec) => ({
       kind: spec.kind, name: t(nameKey(spec.kind)), picture: '', ready: !spec.friend || friend,
     }));
+    return tab === 'green' ? grouped(cards) : cards;
+  }
+
+  /** The green ones: what was planted last in front, then trees, flowers and the other things. */
+  function grouped(cards) {
+    const newest = [...things()].sort((a, b) => b.id - a.id).map((thing) => thing.kind);
+    const recent = [...new Set(newest)].filter((kind) => cards.some((card) => card.kind === kind)).slice(0, RECENT);
+    const rest = cards.filter((card) => !recent.includes(card.kind));
+    const groups = [
+      ['last', recent.map((kind) => cards.find((card) => card.kind === kind))],
+      ['trees', rest.filter((card) => TREES.has(card.kind))],
+      ['flowers', rest.filter((card) => FLOWERS.has(card.kind))],
+      ['other', rest.filter((card) => !TREES.has(card.kind) && !FLOWERS.has(card.kind))],
+    ];
+    return groups.flatMap(([group, list]) => /** @type {any[]} */ (list).map((card) => ({ ...card, group })));
   }
 
   return {

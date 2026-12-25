@@ -1,6 +1,6 @@
 # More room for the park: the play screen
 
-Design of 25 December 2026. It is built in steps (section 11). **Built so far:** step 1, the free part of the park is measured (`src/ui/play/free.js`), and step 2, the slim sun. The rest of this text is what comes.
+Design of 25 December 2026. It is built in steps (section 11). **Built so far:** steps 1 to 3: the free part of the park is measured (`src/ui/play/free.js`), the slim sun, and Build with its tray and the hand (`src/ui/play/dock.js`). The rest of this text is what comes.
 
 ## 1. What was wrong
 
@@ -26,7 +26,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 **The tray.** One row, never two. First the kinds (Rides, Stalls, Green, Path, Coaster, Party), each with its word. A tap on a kind puts its things in the same place. In front stands the kind in yellow with a small arrow: back to the kinds.
 - On an upright phone the kinds stand in two rows of three, so that each is about 97 x 66 with a readable word.
 - Build opens at the kind that was used last. In [a review of a city builder](https://www.imore.com/pocket-city-review), starting at the beginning each time was the complaint.
-- The tray closes with the cross, with a tap on empty grass, or when something is chosen. It stays open while the park is pushed.
+- The tray closes with the cross, with a tap on empty grass, or when something is chosen. It stays open while the park is pushed. While the first cart of day one is being emptied, a tap on the grass does not close it: a first tap is often just a look.
 - No cart or bench chip any more. The cart is the number on Build and on Rides; free friends are a number on Stalls.
 - Path has nothing to choose: a tap goes straight to the hand.
 - A row that goes on shows half a card at its end.
@@ -120,7 +120,7 @@ Other moments, before and in the drawing: something in the hand 32 to 6 (iPad on
 
 1. `free.js`, and balloons, bells and tools on it. Works with the old layout too. **Built.**
 2. The slim sun with its large area, the evening by dragging. **Built.**
-3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none.
+3. Build, tray and hand, with Pip's hand and the first days. This is one push: half of it is worse than none. **Built.** For a left hand on a phone on its side the column of camera and settings changes sides too.
 4. Backpack, words, plate, visitor's card, evening card.
 5. Stepping back, and the park that slides at the edge.
 

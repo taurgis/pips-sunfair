@@ -46,7 +46,8 @@ const visible = (page, key) => page.locator(`[data-key="${key}"]`).first().isVis
 
 async function tap(page, key) {
   if (!(await visible(page, key))) return false;
-  await page.tap(`[data-key="${key}"]`, { timeout: 2000 }).catch(() => {});
+  // What is new wiggles for under three seconds where the tray shows it, and Playwright waits until it is still.
+  await page.tap(`[data-key="${key}"]`, { timeout: 5000 }).catch(() => {});
   await seconds(page, 1);
   return true;
 }
@@ -57,9 +58,22 @@ async function letGo(page) {
   await tap(page, 'follow');
 }
 
+/** Opens the tray at this kind: by Build, and by way of the button back to the kinds. */
+async function openTab(page, tab) {
+  await tap(page, 'drop');
+  await tap(page, 'build');
+  const back = page.locator('.play-tab--back');
+  if (await back.isVisible()) {
+    if (await back.getAttribute('data-key') === `tab-${tab}`) return;
+    await page.tap('.play-tab--back');
+    await seconds(page, 1);
+  }
+  await tap(page, `tab-${tab}`);
+}
+
 /** From a tab of the strip onto the park, at one place after another until it stands. @returns {boolean} */
 async function put(page, size, tab, kind) {
-  if (!(await visible(page, `item-${kind}`))) await tap(page, `tab-${tab}`);
+  if (!(await visible(page, `item-${kind}`))) await openTab(page, tab);
   if (!(await tap(page, `item-${kind}`))) return false;
   const before = await peek(page);
   for (const [x, y] of PLACES) {
@@ -72,7 +86,7 @@ async function put(page, size, tab, kind) {
     }
     // A tap on a visitor follows them, on a train rides along, on a thing chooses it: let go and choose again.
     await letGo(page);
-    if (!(await visible(page, `item-${kind}`))) await tap(page, `tab-${tab}`);
+    if (!(await visible(page, `item-${kind}`))) await openTab(page, tab);
     await tap(page, `item-${kind}`);
   }
   return false;
@@ -125,7 +139,7 @@ async function draws(page, what) {
   }
   await planned(page);
   // The strip is put away again.
-  if (await visible(page, 'item-coaster') || await visible(page, 'item-train')) await tap(page, 'tab-track');
+  await tap(page, 'tray-close');
 }
 
 /** A day after the first. */

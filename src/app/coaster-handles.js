@@ -20,7 +20,7 @@ const ASIDE = [[0, 0], [0, -30], [-38, 0], [38, 0], [0, 34], [-34, -34], [34, -3
 /** The time of each picture that goes to what can move, and how long the places of the buttons are kept, in ms. */
 const SLICE = 5;
 const KEEP = 400;
-const BUTTONS = '.btn, .play-arc, .play-balloon, .play-chip, .play-say';
+const BUTTONS = '.btn, .play-arc, .play-balloon, .play-tray, .play-say';
 const SVG = 'http://www.w3.org/2000/svg';
 const ARROWS = {
   up: 'M12 19V5M6.5 10.5L12 5l5.5 5.5',

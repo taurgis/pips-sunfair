@@ -6,6 +6,7 @@ import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { picture } from './pictures/index.js';
+import { wayTo } from './tray-way.js';
 
 /** @typedef {import('../../contracts.js').Line} Line */
 
@@ -56,9 +57,8 @@ export function createSay(callbacks, root) {
   /** The hand over or under the button that Pip points at; gone while there is none to see. */
   function point() {
     const key = line ? options.point : null;
-    const target = key ? /** @type {HTMLElement|null} */ (root.querySelector(`[data-key="${key}"]`)) : null;
-    const box = target && !target.hidden ? target.getBoundingClientRect?.() : null;
-    hand.hidden = !box || !box.width;
+    const box = key ? wayTo(root, key)?.getBoundingClientRect() : null;
+    hand.hidden = !box;
     const above = !hand.hidden && box.top > window.innerHeight / 2;
     // The words make way for the hand, and for the yes that they offer: they go to the top.
     bubble.classList.toggle('play-say--up', above || Boolean(options.offer));

@@ -63,7 +63,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 | **Colours** | A tent, flags, cars and roofs can be painted. Nothing about beauty gets points |
 | **Undo** | Takes back each step, without limit until the next morning. Yesterday's park is kept too |
 
-**Putting down.** Choose in the strip, then tap on the park. It goes to the nearest place where it fits, so a finger never has to aim. The place that will be taken lights up first. A stall or ride turns to the path by itself ([turning.md](turning.md)), and a way to the nearest path grows by itself. Where it cannot be, Pip says why in a few words.
+**Putting down.** Tap Build, choose in the tray, then tap on the park ([screen.md](screen.md)). It goes to the nearest place where it fits, so a finger never has to aim. The place that will be taken lights up first. A stall or ride turns to the path by itself ([turning.md](turning.md)), and a way to the nearest path grows by itself. Where it cannot be, Pip says why in a few words.
 
 **Rules of the ground**
 - Every ride has a yard in front, where everybody waits. A stall is two tiles: the stall, and the place to stand.
@@ -151,7 +151,7 @@ Twelve in version 2, 24 in version 3.
 | Screen | Contents |
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip as the sun, the name, one large yellow Play that shows which island it opens, beside it that island's free one. Below it the three islands, each with the face of a visitor. Behind it the park of the last visit, in its evening light; on the first visit the empty island at sunrise. While there is no picture of that park, a painted island in the same pixels |
-| Park | Top: Home, run and pause, and the arc with the sun. Balloons in the park. Bottom: the strip with rides, stalls, green, path and coaster, Undo, and Pip as the help button. Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
+| Park | Top: Home, run and pause, and the arc with the sun. Balloons in the park. Bottom: the Build button, which opens one tray with rides, stalls, green, path, coaster and party, Undo after a step, and Pip as the help button ([screen.md](screen.md)). Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
 | Evening card | Low, at the edge. The park stays in view |
 | Visitor | A small card with who it is, its book, the camera and "ride along" when it sits in a coaster |
 | Album | Photos, the newest first. Tapping one shows it large, with a button back to that moment |

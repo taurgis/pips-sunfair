@@ -1,6 +1,6 @@
 /**
  * @file The play screen: everything round the park. At the top home, the sun on its arc, and run; at the side
- * the small buttons; at the bottom the tabs with their strip, Pip, undo and the cards. It shows what it is
+ * the small buttons; at the bottom Build with its tray, Pip, undo and the cards. It shows what it is
  * given and tells what a finger wants; app/game.js decides.
  *
  * `buttons(shown)` knows 'help', 'undo', 'photo', 'album', 'along' and 'round', and for the tabs that come later
@@ -19,7 +19,7 @@ import { icon } from '../base/icons.js';
 import '../names/index.js';
 import { createArc } from './arc.js';
 import { createBalloons } from './balloons.js';
-import { createDock, keyOf } from './dock.js';
+import { createDock } from './dock.js';
 import { createEveningCard } from './evening.js';
 import { freeOf } from './free.js';
 import { createGuestCard } from './guest.js';
@@ -59,13 +59,15 @@ export function createPlayUi(parent, callbacks) {
   const side = el('div', { class: 'play-side' }, [settings, album, photo, along, round]);
   const help = plain('help', 'help', 'play-pip', pipEmblem(), () => callbacks.onHelp());
   const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onUndo());
+  /** How long Undo stays after a step, in milliseconds. */
+  const UNDO_STAYS = 20000;
 
   /** Where no button is (free.js): told after anything that moves one. */
   const free = freeOf(root);
   const balloons = createBalloons(callbacks, () => free);
   /** Whether the screen was measured once, on the page. */
   let settled = false;
-  const dock = createDock(callbacks);
+  const dock = createDock(callbacks, () => settle());
   const say = createSay(callbacks, root);
   const evening = createEveningCard(callbacks);
   const guest = createGuestCard(callbacks);
@@ -75,9 +77,25 @@ export function createPlayUi(parent, callbacks) {
   );
   parent.append(root);
 
+  // Undo is there while there is something to take back: just after a step, with something in the hand, and lit.
+  let fresh = false;
+  let lit = false;
+  let cooling = null;
+  /** Without them it rests: unseen and deaf to a finger, and still a stop of the Tab key. */
+  function rest() {
+    undo.classList.toggle('play-undo--rest', !(fresh || lit || dock.holds));
+  }
+  function cool() {
+    fresh = false;
+    rest();
+    free.changed();
+  }
+
   /** After anything that moves a button. */
   function settle() {
-    root.classList.toggle('play--strip', dock.showing);
+    root.classList.toggle('play--strip', dock.open);
+    root.classList.toggle('play--kinds', dock.view === 'kinds');
+    rest();
     root.classList.toggle('play--card', !evening.node.hidden || guest.shown);
     settled = Boolean(root.clientWidth);
     say.point();
@@ -94,14 +112,11 @@ export function createPlayUi(parent, callbacks) {
     free.changed();
   }
 
-  // Escape closes the strip, and leaves the focus on its tab.
+  // Escape closes the tray, and leaves the focus on Build.
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !dock.open) return;
     event.stopPropagation();
-    const key = keyOf(dock.open);
-    const tab = /** @type {HTMLElement|null} */ (root.querySelector(`[data-key="${key}"]`));
-    callbacks.onTab(null);
-    tab?.focus?.();
+    dock.shut();
   });
 
   const resized = () => {
@@ -147,8 +162,7 @@ export function createPlayUi(parent, callbacks) {
     },
     bench(seats, all) {
       dock.bench(seats, all);
-      say.point();
-      free.changed();
+      settle();
     },
     say(line, options) {
       say.show(line, options);
@@ -157,6 +171,19 @@ export function createPlayUi(parent, callbacks) {
     buttons,
     undoLit(on) {
       undo.classList.toggle('play-undo--lit', on);
+      lit = on;
+      rest();
+    },
+    stepped() {
+      fresh = true;
+      clearTimeout(cooling);
+      cooling = setTimeout(cool, UNDO_STAYS);
+      /** @type {any} */ (cooling)?.unref?.();
+      settle();
+    },
+    cart(count) {
+      dock.cart(count);
+      settle();
     },
     running(on) {
       if (running === on) return;
@@ -174,6 +201,7 @@ export function createPlayUi(parent, callbacks) {
       settle();
     },
     dispose() {
+      clearTimeout(cooling);
       window.removeEventListener?.('resize', resized);
       unheard();
       root.remove();

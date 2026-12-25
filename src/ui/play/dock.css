@@ -1,75 +1,166 @@
-/* The bottom of the play screen: the tabs, the strip above them, Pip and undo. */
-.play { --tools: 66px; --strip: 96px; --above: calc(var(--bottom) + var(--tools) + 10px); }
-.play.play--strip { --above: calc(var(--bottom) + var(--tools) + var(--strip) + 10px); }
-
-.play-tools {
-  position: absolute; bottom: var(--bottom); left: var(--left); right: var(--right); display: flex; justify-content: center; gap: 5px;
+/* The bottom of the play screen: Build and the tray that it opens, what is in the hand, Pip and undo. */
+.play {
+  --main: 72px; --main-wide: 84px; --tray: 82px; --cross: 52px;
+  --above: calc(var(--bottom) + var(--main) + 10px);
 }
-.play .play-tab { flex: 1 1 0; min-width: 0; max-width: 92px; height: var(--tools); flex-direction: column; gap: 0; padding: 0 3px; }
-.play .play-tab .play-picture { width: 38px; height: 38px; }
+.play.play--strip { --above: calc(var(--bottom) + var(--tray) + 10px); }
+
+/* Build, and in its place what is in the hand: the largest button, in colour. */
+.play .play-build, .play .play-held {
+  position: absolute; right: var(--right); bottom: var(--bottom); width: var(--main-wide); height: var(--main);
+  flex-direction: column; gap: 0; padding: 0; background: var(--sun); overflow: visible;
+}
+.play .play-build::after, .play .play-held::after { content: ""; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; }
+.play .play-build .play-picture { width: 42px; height: 42px; }
+.play .play-build .play-label { font-family: var(--display); font-size: 14px; }
+.play-build .play-count { position: absolute; top: -9px; left: -9px; }
+.play-count {
+  display: block; min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 13px;
+  background: var(--paper); font-family: var(--display); font-weight: 800; font-size: 15px; line-height: 22px; text-align: center;
+}
+.play-held .play-art, .play-held .play-art .play-picture, .play-held .play-art img { width: 54px; height: 54px; }
+/* The cross that puts it back stands on the corner of what is held, and answers well round its circle. */
+.play .play-drop {
+  position: absolute; right: calc(var(--right) - 8px); bottom: calc(var(--bottom) + var(--main) - 30px); width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--ink);
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+}
+.play-drop .play-icon {
+  width: 30px; height: 30px; padding: 3px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
+  stroke-width: 3.5;
+}
+
+/* The tray: one row on a card, with the cross beside it. */
+.play-tray {
+  position: absolute; bottom: var(--bottom); left: var(--left); right: calc(var(--right) + var(--cross) + 6px); height: var(--tray);
+  display: flex; align-items: stretch; gap: 2px; padding: 3px; box-sizing: border-box;
+  background: var(--paper); border: var(--edge); border-radius: 20px; box-shadow: 0 3px 0 var(--ink); pointer-events: auto;
+}
+.play-tools { display: flex; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.play-tray:not(.play-tray--kinds) .play-tools { flex: none; }
+.play .play-close-tray { position: absolute; right: var(--right); bottom: var(--bottom); width: var(--cross); min-width: var(--cross); height: var(--tray); }
+.play .play-close-tray .play-icon { width: 32px; height: 32px; stroke-width: 3.5; }
+
+.play .play-tab, .play .play-item {
+  flex-direction: column; gap: 0; border: 0; border-radius: 14px; box-shadow: none; background: none; height: 100%; min-height: 0;
+}
+.play .play-tab { position: relative; flex: 1 1 0; min-width: 0; padding: 0 6px; }
+.play .play-tab .play-picture { width: 40px; height: 40px; }
+.play .play-tab .play-icon { display: none; }
+.play-tab .play-count { position: absolute; top: 2px; right: 6px; }
 .play-label { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
-.play .play-tab .play-label { align-self: stretch; text-align: center; font-size: 12px; }
-/* A word that stays too wide in the smallest letters (fit.js). */
+.play .play-tab .play-label { align-self: stretch; text-align: center; font-size: 14px; }
+/* A word that stays too wide in its smallest letters goes over two lines (fit.js). */
 .play .play-tab .play-label--two { white-space: normal; word-break: break-word; line-height: 1; }
-.play .play-tab--two .play-picture { width: 30px; height: 30px; }
-/* Chosen is seen without colour too: a thick edge, and pressed down. A tab is narrow, so its edge grows only above and
- * below, and its word keeps all the room at the sides. */
-.play .play-tab[aria-pressed="true"], .play .play-item[aria-pressed="true"] { background: var(--sun); transform: translateY(3px); }
-.play .play-tab[aria-pressed="true"] { box-shadow: inset 0 3px 0 var(--ink), inset 0 -3px 0 var(--ink), 0 1px 0 var(--ink); }
-.play .play-item[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink), 0 1px 0 var(--ink); }
+/* In front of its things the kind is the way back: in yellow, with an arrow. */
+.play .play-tab--back { flex: none; width: 54px; min-width: 54px; background: var(--sun); box-shadow: inset 0 0 0 2px var(--ink); }
+.play .play-tab--back .play-label { display: none; }
+.play .play-tab--back .play-icon { display: block; width: 22px; height: 22px; stroke-width: 4; }
 
-.play-strip {
-  position: absolute; bottom: calc(var(--bottom) + var(--tools) + 6px); left: var(--safe-left); right: var(--safe-right);
-  display: flex; align-items: center; justify-content: center; height: var(--strip); padding-left: var(--gap);
-}
-/* On a phone, upright or on its side, the row makes way while something in the park is chosen. */
-@media (max-width: 599px), (max-height: 599px) {
-  .play-strip.play-strip--folded { display: none; }
-}
-
-/* In the middle, the cart beside it, when there is room; scrolled from the start when there is not. */
+/* A row that goes on is cut through a card, so that it is seen to go on (dock.js). */
 .play-items {
-  flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px 4px;
+  flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: stretch; gap: 2px;
   overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none;
 }
 .play-items::-webkit-scrollbar { display: none; }
 /* As wide as its word: a long word is never cut or broken. */
-.play .play-item { position: relative; flex: 0 0 auto; min-width: 84px; height: 84px; padding: 2px 7px; flex-direction: column; gap: 0; }
-.play .play-item .play-label { font-size: 12px; max-width: none; }
-.play-art { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; }
-.play-art .play-picture, .play-art img { width: 54px; height: 54px; object-fit: contain; }
+.play .play-item { position: relative; flex: 0 0 auto; min-width: 76px; padding: 0 10px; }
+.play .play-item .play-label { font-size: 14px; max-width: none; }
+.play-art { display: flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; }
+.play-art .play-picture, .play-art img { width: 46px; height: 46px; object-fit: contain; }
+/* A thin line between two groups. */
+.play .play-item--first { margin-left: 9px; }
+.play-item--first::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 2px; background: var(--ink); opacity: 0.25; }
+/* Chosen is seen without colour too: a thick edge. */
+.play .play-item[aria-pressed="true"] { background: var(--sun); box-shadow: inset 0 0 0 3px var(--ink); }
 /* Not to be had now: a broken edge, a faded drawing, and what is missing in the corner. */
-.play .play-item--not { border-style: dashed; }
+.play .play-item--not { border: 2px dashed var(--ink); }
 .play-item--not .play-art { filter: grayscale(1); opacity: 0.4; }
-.play-missing { position: absolute; top: -2px; right: -2px; }
+.play-missing { position: absolute; top: 0; right: 0; }
 .play-missing .play-picture {
-  width: 30px; height: 30px; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
+  width: 28px; height: 28px; padding: 2px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%;
 }
 .play-missing:empty { display: none; }
 /* A present: a bow on the corner, and a double edge, so that it is told apart without colour. */
-.play .play-item--gift { box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--ink), 0 4px 0 var(--ink); }
-.play-bow { position: absolute; top: -8px; left: -6px; pointer-events: none; }
-.play-bow .play-picture { width: 34px; height: 34px; }
+.play .play-item--gift { box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--ink); }
+.play-bow { position: absolute; top: -4px; left: -4px; pointer-events: none; }
+.play-bow .play-picture { width: 30px; height: 30px; }
 
-.play-chip {
-  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 84px; margin-right: 2px;
-  background: var(--paper); border: var(--edge); border-radius: var(--radius); box-shadow: 0 4px 0 var(--ink);
-}
-.play-chip b { font-family: var(--display); font-size: 22px; line-height: 1; }
-.play-chip .play-picture { width: 36px; height: 36px; }
-.play-faces { display: flex; height: 18px; }
-.play-faces .play-face { width: 18px; height: 18px; margin: 0 -2px; }
-.play-chip--empty { border-style: dashed; }
-
-.play .play-pip, .play .play-undo { position: absolute; bottom: var(--above); }
+.play .play-pip, .play .play-undo { position: absolute; bottom: var(--bottom); }
 .play .play-pip { left: var(--left); width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
 .play-pip .brand-emblem { width: 52px; height: 52px; }
-.play .play-undo { right: var(--right); width: 56px; height: 56px; }
+/* Undo stands beside Build and the hand. */
+.play .play-undo { right: calc(var(--right) + var(--main-wide) + 10px); bottom: calc(var(--bottom) + 6px); width: 56px; height: 56px; }
+.play.play--strip .play-undo { right: var(--right); bottom: var(--above); }
 .play-undo .play-icon { width: 32px; height: 32px; }
-.play.play--card .play-tools, .play.play--card .play-strip, .play.play--card .play-pip, .play.play--card .play-undo { display: none; }
+/* With nothing to take back it rests: unseen and deaf to a finger, and still there for the Tab key. */
+.play .play-undo.play-undo--rest:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.play.play--card .play-build, .play.play--card .play-held, .play.play--card .play-drop, .play.play--card .play-tray,
+.play.play--card .play-close-tray, .play.play--card .play-pip, .play.play--card .play-undo { display: none; }
 
 /* Something was just taken away: Undo lights up and gives one hop, not in calm motion. */
 .play .play-undo.play-undo--lit { background: var(--sun); box-shadow: inset 0 0 0 3px var(--ink), 0 4px 0 var(--ink); animation: play-hop 0.5s ease-out; }
 @keyframes play-hop {
   40% { transform: translateY(-14px); }
+}
+
+/* A phone held upright: the six kinds stand in two rows, large enough to hit and to read, and Pip makes way. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .play.play--strip .play-pip { display: none; }
+  .play.play--kinds { --tray: 142px; }
+  .play-tray--kinds .play-tools { flex-wrap: wrap; gap: 0; }
+  .play .play-tray--kinds .play-tab { flex: 0 0 33.3%; width: 33.3%; height: 50%; }
+}
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .play { --main: 80px; --main-wide: 100px; --tray: 92px; --cross: 60px; }
+  .play .play-build .play-picture { width: 48px; height: 48px; }
+  .play .play-build .play-label { font-size: 16px; }
+  .play-held .play-art, .play-held .play-art .play-picture, .play-held .play-art img { width: 62px; height: 62px; }
+  /* The tray stands beside its cross, as wide as what is in it, and leaves Pip room. */
+  .play-tray { left: auto; max-width: calc(100% - var(--left) - var(--right) - var(--cross) - 100px); }
+  .play .play-tray--kinds .play-tab { flex: 0 1 92px; width: 92px; }
+  .play .play-tab .play-picture { width: 50px; height: 50px; }
+  .play .play-tab .play-label, .play .play-item .play-label { font-size: 16px; }
+  .play .play-tab--back { width: 64px; min-width: 64px; }
+  .play .play-item { min-width: 90px; }
+  .play-art, .play-art .play-picture, .play-art img { width: 54px; height: 54px; }
+  .play .play-pip { width: 72px; height: 72px; }
+  .play-pip .brand-emblem { width: 64px; height: 64px; }
+  .play .play-pip::after { content: ""; }
+  .play .play-undo { width: 64px; height: 64px; }
+  .play.play--strip .play-undo { right: var(--right); }
+  .play .play-undo .play-icon { width: 40px; height: 40px; }
+}
+
+/* A phone on its side: the same places, a little smaller. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play { --main: 66px; --main-wide: 80px; --tray: 76px; }
+  .play-art, .play-art .play-picture, .play-art img { width: 40px; height: 40px; }
+  .play .play-tab .play-picture { width: 36px; height: 36px; }
+  .play-tray { left: auto; max-width: calc(100% - var(--left) - var(--right) - var(--cross) - 76px); }
+  .play .play-tray--kinds .play-tab { flex: 0 1 84px; width: 84px; }
+  /* Six kinds need the whole width: Pip makes way. */
+  .play.play--kinds .play-pip { display: none; }
+  .play.play--kinds .play-tray { max-width: calc(100% - var(--left) - var(--right) - var(--cross) - 6px); }
+}
+
+/* With its word on two lines the picture of a kind makes room, on every screen. */
+.play .play-tab.play-tab--two .play-picture { width: 30px; height: 30px; }
+
+/* A narrow phone: less room between the buttons. */
+@media (max-width: 340px) {
+  .play .play-tab .play-label { font-size: 13px; }
+}
+
+/* For a left hand, what is under the right thumb moves to the other side. */
+:root.left-handed .play .play-build, :root.left-handed .play .play-held { right: auto; left: var(--left); }
+:root.left-handed .play .play-drop { right: auto; left: calc(var(--left) - 8px); }
+:root.left-handed .play-tray { left: calc(var(--left) + var(--cross) + 6px); right: var(--right); }
+:root.left-handed .play .play-close-tray { right: auto; left: var(--left); }
+:root.left-handed .play .play-pip { left: auto; right: var(--right); }
+:root.left-handed .play .play-undo { right: auto; left: calc(var(--left) + var(--main-wide) + 10px); }
+:root.left-handed .play.play--strip .play-undo { left: var(--left); }
+@media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  :root.left-handed .play-tray { right: auto; }
 }

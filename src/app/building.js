@@ -11,16 +11,16 @@ import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { createMarks } from '../input/marks.js';
 import { freeOf } from '../ui/play/free.js';
 import { createAsk } from './building-ask.js';
-import { createFind } from './building-find.js';
+import { createFind, questionFor } from './building-find.js';
 import { createFriend } from './building-friend.js';
 import { createKeyboard } from './building-keys.js';
 import { createLight } from './building-light.js';
 import { createLines } from './building-lines.js';
 import { createPick, turnable } from './building-pick.js';
 import { createScrap } from './building-scrap.js';
+import { firstCart, showTray } from './building-tray.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-/** @typedef {import('../contracts.js').Ask} Ask */
 /** @typedef {import('../contracts.js').Face} Face */
 /** @typedef {import('./building-find.js').Found} Found */
 
@@ -40,7 +40,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   let held = null;
   /** The way that the child gave to what is in the hand: then the park does not choose it any more. @type {Face|undefined} */
   let face;
-  /** Something in the park is chosen: on a phone the row of the open tab makes way. */
+  /** Something in the park is chosen, or was put down: the tray is closed. */
   let folded = false;
   /** Where the light was asked for last. @type {[number, number]|null} */
   let last = null;
@@ -50,9 +50,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   /* ---------------------------------------------------------------- the strip */
 
   function draw() {
-    desk.ui.strip(tab, tab ? find.items(tab) : [], tab === 'track' ? lines.show() : chosen, folded);
-    const { all, free } = tab === 'stalls' ? desk.park.friends() : { all: 0, free: 0 };
-    desk.ui.bench(free, all);
+    showTray(desk, { tab, items: tab ? find.items(tab) : [], picked: tab === 'track' ? lines.show() : chosen, folded });
   }
 
   /* ---------------------------------------------------------------- the park and the sun */
@@ -82,18 +80,10 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     lit = { ask: null };
   }
 
-  /** The question that the finger asks at this point of the ground. @returns {Ask} */
-  function question(tx, ty) {
-    const way = face === undefined ? {} : { face };
-    if (held) return { do: 'move', id: held.id, x: tx, y: ty, ...way };
-    if (RIDES[chosen]) return { do: 'ride', kind: chosen, x: tx, y: ty, ...way };
-    return { do: 'thing', kind: chosen, x: tx, y: ty, ...way };
-  }
-
   /** Lights the place where it would come. @param {number} tx in tiles @param {number} ty */
   function light(tx, ty) {
     last = [tx, ty];
-    lit = lamp.ask(question(tx, ty), held?.kind ?? chosen);
+    lit = lamp.ask(questionFor({ held, chosen, face }, tx, ty), held?.kind ?? chosen);
   }
 
   /* ---------------------------------------------------------------- doing it */
@@ -139,6 +129,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       lit = null;
       lightHeld();
       friend.offer(what, (moved) => {
+        folded = true;
         if (chosen === moved.kind && ask(moved)) choose(null);
       });
       return;
@@ -148,16 +139,24 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     // Flowers, trees and the like are without end: they stay in the hand for the next one.
     if (moving) drop();
     else if (THINGS[chosen]?.free) return;
-    else choose(null);
+    else {
+      // Back to watching; on the first morning the rides stay while there are more.
+      folded = !firstCart(desk, tab);
+      choose(null);
+    }
     // It keeps its buttons: turning it is one tap away.
     select(find.found(answer.made[0]));
   }
 
-  /** Something was chosen in the park: the row of the strip makes way. */
-  function fold() {
+  function shut() {
     folded = true;
-    pick.claim();
     draw();
+  }
+
+  /** Something was chosen in the park: the tray closes. */
+  function fold() {
+    pick.claim();
+    shut();
   }
 
   /** Picks up a ride or thing. A giant stays where she is; a train shows its bells and the bin. */
@@ -167,6 +166,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     pause();
     chosen = null;
     held = what;
+    folded = true;
     scrap.forget();
     setMode();
     lightHeld();
@@ -181,7 +181,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     return what.train === undefined ? pick.select(what) : lines.trains.open(what.train, what.at);
   }
 
-  /** The same for a finger or a key: what it chose makes the row of the strip give way. */
+  /** The same for a finger or a key: what it chose closes the tray. */
   function tapped(what) {
     if (!select(what)) return false;
     if (what.train === undefined) fold();
@@ -334,7 +334,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       if (had) {
         drop();
         fold();
-      }
+      } else if (free && !firstCart(desk, tab)) shut();
       return had;
     },
     hold,
@@ -384,11 +384,12 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       desk.audio.sfx('undo');
       desk.keep();
       desk.replan(park.now());
+      desk.ui.stepped?.();
       draw();
     },
     close() {
       tab = null;
-      folded = false;
+      folded = true;
       park.forgetPause();
       lines.reset();
       keyboard.hide();
