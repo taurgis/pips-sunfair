@@ -1,6 +1,7 @@
 /**
  * @file The park as an object with rules (contracts.js, `Park`). Only `ask` changes what stands there, and each
- * of its changes can be undone until the next morning. `can` answers the same and changes nothing.
+ * of its changes can be undone until the next morning, and then put forward again. `can` answers the same and
+ * changes nothing.
  */
 import { worldOf } from '../world/index.js';
 import * as build from './build.js';
@@ -29,6 +30,9 @@ const HOW = {
   path: edit.path, unpath: edit.unpath, water: waters.water, dry: waters.dry, paint: edit.paint, theme: edit.theme, open: edit.open,
 };
 
+/** So many steps back are kept. Far more than a day of building takes: it only bounds what going back and forth piles up. */
+const MOST_STEPS = 400;
+
 /** These change nothing that boats or bridges mind. */
 const LOOKS = new Set(['paint', 'theme']);
 
@@ -49,7 +53,7 @@ function told(answer) {
   return said;
 }
 
-/** What a child changed, and so what undo gives back. Hearts, days and open areas never go back. */
+/** What a child changed, and so what undo and redo give back. Hearts, days and open areas never go back. */
 const stepOf = (state) => ({
   rides: [...state.rides], things: [...state.things], paths: new Map(state.paths), cart: state.cart, theme: state.theme,
   themes: state.themes, trains: state.trains && [...state.trains], water: state.water && new Map(state.water),
@@ -80,6 +84,34 @@ export function createPark(start) {
   let state = draftOf(start ?? newState());
   const world = worldOf(state.island);
   let history = [];
+  /** What undo took back and redo can put there again: the next one forward is last. */
+  let ahead = [];
+
+  /**
+   * Before a change. After some undos there is nothing forward any more, so what was there goes into the steps back:
+   * one undo takes the change away, and the next one gives back the park as it was before the first undo. So a slip
+   * of the finger after undoing too much loses nothing.
+   */
+  function remember() {
+    if (ahead.length) history.push(stepOf(state), ...ahead.splice(0).reverse());
+    history.push(stepOf(state));
+    history.splice(0, history.length - MOST_STEPS);
+  }
+
+  /** Puts a step on the screen and the park as it was on the other pile. */
+  function move(from, to) {
+    const step = from.pop();
+    if (!step) return false;
+    to.push(stepOf(state));
+    state = { ...state, ...step, paths: new Map(step.paths), rides: [...step.rides], things: [...step.things] };
+    if (step.theme === undefined) delete state.theme;
+    if (step.themes === undefined) delete state.themes;
+    if (step.trains === undefined) delete state.trains;
+    else state.trains = [...step.trains];
+    if (step.water === undefined) delete state.water;
+    else state.water = new Map(step.water);
+    return true;
+  }
 
   /** An answer of the rules, as the boats and the bridges over them leave it. */
   function afloat(draft, what, answer, at) {
@@ -102,16 +134,16 @@ export function createPark(start) {
   function turnedTo(at) {
     // The sun stands between two ticks while it runs. The park keeps whole ones only, or it cannot be read back.
     const t = Math.floor(at);
-    for (const step of history) carryAll(step, t);
+    for (const step of [...history, ...ahead]) carryAll(step, t);
     const draft = draftOf(state);
     const changed = carryAll(draft, t);
     if (changed) state = draft;
     return changed;
   }
 
-  /** Opened areas stay open, also after undo: their giant and her path go into every earlier step. */
+  /** Opened areas stay open, also after undo and redo: their giant and her path go into every other step. */
   function keepOpened(draft, answer) {
-    for (const step of history) {
+    for (const step of [...history, ...ahead]) {
       step.rides.push(...draft.rides.filter((ride) => answer.made.includes(ride.id)));
       for (const tile of answer.ways) step.paths.set(tile, draft.paths.get(tile));
     }
@@ -130,7 +162,7 @@ export function createPark(start) {
       const { same, ...said } = /** @type {any} */ (answer);
       if (same) return said;
       if (what.do === 'open') keepOpened(draft, answer);
-      else history.push(stepOf(state));
+      else remember();
       state = draft;
       return said;
     },
@@ -142,19 +174,10 @@ export function createPark(start) {
       const draft = draftOf(state);
       return told(afloat(draft, what, yield* STEPPED[what.do]({ draft, world, park }, what, 1200), 1200));
     },
-    undo() {
-      const step = history.pop();
-      if (!step) return false;
-      state = { ...state, ...step, paths: new Map(step.paths), rides: [...step.rides], things: [...step.things] };
-      if (step.theme === undefined) delete state.theme;
-      if (step.themes === undefined) delete state.themes;
-      if (step.trains === undefined) delete state.trains;
-      else state.trains = [...step.trains];
-      if (step.water === undefined) delete state.water;
-      else state.water = new Map(step.water);
-      return true;
-    },
+    undo: () => move(history, ahead),
+    redo: () => move(ahead, history),
     get canUndo() { return history.length > 0; },
+    get canRedo() { return ahead.length > 0; },
     turnedTo,
     friends: () => benchOf(state),
     evening(score) {
@@ -168,6 +191,7 @@ export function createPark(start) {
       morning(draft, world, kind, crowd);
       state = draft;
       history = [];
+      ahead = [];
     },
     dayInput() {
       const paths = [];

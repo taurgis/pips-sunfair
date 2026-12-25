@@ -245,7 +245,7 @@
 /** @typedef {{ rough: { way: number[], closed: boolean } }} Rough */
 
 /**
- * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone.
+ * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone and redone.
  * `turnedTo(t)`: the child let the sun go at t. What was put down later today is carried along: it is there
  * from t on. Gives true when that changed anything, so that the day has to be worked out again.
  * `trying`: the answer of `can` in small steps, for what takes long, such as rails while the finger draws: `next()` until `done`.
@@ -253,7 +253,7 @@
  * @typedef {{
  *   readonly state: ParkState, readonly world: World,
  *   ask(what: Ask, at: Tick): Answer, can(what: Ask): Answer, trying?(what: Ask): Iterator<any, Answer>,
- *   undo(): boolean, readonly canUndo: boolean,
+ *   undo(): boolean, readonly canUndo: boolean, redo(): boolean, readonly canRedo: boolean,
  *   turnedTo(t: Tick): boolean, friends(): { all: number, free: number },
  *   evening(score: Score): { hearts: number, opens: AreaName|null }, morning(kind: DayKind, crowd?: Crowd): void,
  *   dayInput(): DayInput,

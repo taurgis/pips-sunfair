@@ -28,6 +28,17 @@ export function createAsk(desk, draw) {
     forgetPause() {
       paused = null;
     },
+    /** One step back, or that step forward again. @param {'undo'|'redo'} way */
+    step(way) {
+      desk.ui.undoLit?.(false);
+      if (!desk.park[way]()) return;
+      desk.view.changed();
+      desk.audio.sfx(way);
+      desk.keep();
+      desk.replan(now());
+      desk.ui.stepped?.();
+      draw();
+    },
     /** @returns {{ made: number[] }|false} the answer when it was done */
     ask(what, sound = 'build', heard = {}) {
       const tick = now();

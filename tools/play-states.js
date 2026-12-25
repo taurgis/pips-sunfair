@@ -147,7 +147,7 @@ async function show() {
       ui.strip(tab, tab === 'rides' ? rides(3) : tab === 'stalls' ? stalls(true) : green(), null);
     },
     onItem: (kind) => ui.strip(tab, tab === 'rides' ? rides(3) : tab === 'stalls' ? stalls(true) : green(), kind),
-    onBalloon() {}, onUndo() {}, onHelp() {}, onLetter() {}, onOpen() {}, onFollow: () => ui.guest(null), onPhoto() {}, onAlong() {},
+    onBalloon() {}, onStep() {}, onHelp() {}, onLetter() {}, onOpen() {}, onFollow: () => ui.guest(null), onPhoto() {}, onAlong() {},
     onAlbum() {}, onHome() {}, onSettings() {}, onRead() {},
   });
   ui.buttons(ALL);

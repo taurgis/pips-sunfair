@@ -4,7 +4,7 @@ import { createPark, packPark, readPark } from '../../../src/core/park/index.js'
 import { giveGift } from '../../../src/core/park/gifts.js';
 import { RIDES } from '../../../src/shared/catalog/index.js';
 import { partOnly } from '../../helpers/part.mjs';
-import { chance, newState, randomAsk, richState } from './parks.js';
+import { chance, newState, randomAsk, richState, stepsOf } from './parks.js';
 
 /** `npm run quick` takes fewer parks: half of them new, half rich, as in all of them. */
 const PARKS = partOnly(import.meta.url) ? 8 : 50;
@@ -73,7 +73,7 @@ test('a ride brings two friends, a gift too', () => {
   assert.equal(park.friends().all, before + 2);
 });
 
-test(`${PARKS * DAYS} days with asks, undos and saving: never two of a gift, the cart never wrong`, () => {
+test(`${PARKS * DAYS} days with asks, undos, redos and saving: never two of a gift, the cart never wrong`, () => {
   let put = 0;
   let taken = 0;
   let moved = 0;
@@ -84,12 +84,11 @@ test(`${PARKS * DAYS} days with asks, undos and saving: never two of a gift, the
     for (let day = 0; day < DAYS; day++) {
       const where = () => `park ${n}, day ${park.state.day}`;
       let held = tokens(park.state);
-      const stack = [];
+      const steps = stepsOf(park);
       let t = 0;
       for (let step = 0; step < ASKS; step++) {
         if (!pick(8)) {
-          if (!park.undo()) continue;
-          assert.equal(packPark(park.state), stack.pop(), `${where()}: undo`);
+          if (steps.take(steps.ahead && !pick(3) ? 'redo' : 'undo', where())) assert.equal(tokens(park.state), held, `${where()}: the cart`);
           continue;
         }
         t = Math.min(1200, t + pick(60));
@@ -103,7 +102,7 @@ test(`${PARKS * DAYS} days with asks, undos and saving: never two of a gift, the
         const before = packPark(park.state);
         const answer = park.ask(what, t);
         // A move to where it stands already, or a path that is there, is no step to undo.
-        if (answer.ok && (packPark(park.state) !== before || (what.do !== 'move' && what.do !== 'path'))) stack.push(before);
+        if (answer.ok && (packPark(park.state) !== before || (what.do !== 'move' && what.do !== 'path'))) steps.changed(before);
         if (answer.ok && what.kind === GIFT) put++;
         if (answer.ok && there && what.id === there.id) {
           if (what.do === 'remove') taken++;

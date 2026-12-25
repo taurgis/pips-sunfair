@@ -8,7 +8,7 @@
 
 /** What of the play screen lies over the park and takes a finger. */
 const OVER = ['.play-home', '.play-run', '.play-arc', '.play-arc-touch', '.play-side .btn', '.play-sack', '.play-build', '.play-tray', '.play-close-tray',
-  '.play-held', '.play-drop', '.play-pip', '.play-undo:not(.play-undo--rest)', '.play-say', '.play-evening', '.play-guest'];
+  '.play-held', '.play-drop', '.play-pip', '.play-undo:not(.play-undo--rest)', '.play-redo', '.play-say', '.play-evening', '.play-guest'];
 /** Room kept between a thing and a button. */
 const GAP = 4;
 

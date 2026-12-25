@@ -227,6 +227,13 @@ for (const size of SIZES) {
       await count('rides', 1);
       await page.tap('[data-key="undo"]');
       await count('rides', 2);
+      // Tapped once too often: Undo stays where it is, and Redo beside it puts the step there again.
+      const undoAt = await page.locator('[data-key="undo"]').boundingBox();
+      await page.tap('[data-key="undo"]');
+      await count('rides', 1);
+      assert.deepEqual(await page.locator('[data-key="undo"]').boundingBox(), undoAt, 'Undo never moves');
+      await page.tap('[data-key="redo"]');
+      await count('rides', 2);
 
       // Chosen with a tap, then a finger that starts on it carries it elsewhere. The tap on a button right after is not lost.
       // Taking away with somebody on it sends the sun on: the tap comes when it stands again, on a spot without an animal.

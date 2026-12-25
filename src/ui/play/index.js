@@ -59,7 +59,9 @@ export function createPlayUi(parent, callbacks) {
     say.bring();
     settle();
   });
-  const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onUndo());
+  const undo = plain('undo', 'undo', 'play-undo', icon('undo', 'play'), () => callbacks.onStep('undo'));
+  // Forward again, after an undo. It has a place of its own, so Undo never moves under a finger that taps on.
+  const redo = plain('redo', 'redo', 'play-redo', icon('redo', 'play'), () => callbacks.onStep('redo'));
   /** How long Undo stays after a step, in milliseconds. */
   const UNDO_STAYS = 20000;
 
@@ -75,17 +77,18 @@ export function createPlayUi(parent, callbacks) {
   const guest = createGuestCard(callbacks);
 
   root.append(
-    home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo,
+    home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo, redo,
   );
   parent.append(root);
 
-  // Undo is there while there is something to take back: just after a step, with something in the hand, and lit.
+  // Undo is there while there is something to take back: just after a step, with something in the hand, lit, and as
+  // long as there is something to put forward again.
   let fresh = false;
   let lit = false;
   let cooling = null;
   /** Without them it rests: unseen and deaf to a finger, and still a stop of the Tab key. */
   function rest() {
-    undo.classList.toggle('play-undo--rest', !(fresh || lit || dock.holds));
+    undo.classList.toggle('play-undo--rest', !(fresh || lit || dock.holds || !redo.hidden));
   }
   function cool() {
     fresh = false;
@@ -137,7 +140,9 @@ export function createPlayUi(parent, callbacks) {
   /** @param {string[]} shown */
   function buttons(shown) {
     help.hidden = !shown.includes('help');
-    undo.hidden = !shown.includes('undo');
+    undo.hidden = !(shown.includes('undo') || shown.includes('redo'));
+    /** @type {HTMLButtonElement} */ (undo).disabled = !shown.includes('undo');
+    redo.hidden = !shown.includes('redo');
     pack.buttons(shown);
     guest.along(shown.includes('along'));
     dock.buttons(shown);

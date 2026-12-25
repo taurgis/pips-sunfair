@@ -18,6 +18,20 @@ test('the buttons that come later are not there at the start', () => {
   assert.deepEqual(['undo', 'photo', 'album'].map((name) => key(name).hidden), [false, false, true]);
 });
 
+test('after an undo there is a redo, and Undo stays where it was, dimmed when nothing is left to take back', () => {
+  const { ui, key, asked } = screen();
+  ui.buttons(['help', 'undo']);
+  assert.equal(key('redo').hidden, true);
+  ui.buttons(['help', 'redo']);
+  assert.deepEqual([key('undo').hidden, key('undo').disabled, key('redo').hidden], [false, true, false]);
+  assert.ok(!key('undo').classList.contains('play-undo--rest'), 'it does not rest while there is a way forward');
+  assert.equal(key('redo').getAttribute('aria-label'), 'Opnieuw doen');
+  ui.buttons(['help', 'undo', 'redo']);
+  key('undo').click();
+  key('redo').click();
+  assert.deepEqual(asked.filter(([name]) => name === 'onStep').map(([, way]) => way), ['undo', 'redo']);
+});
+
 test('every button has words for a screen reader', () => {
   const { ui } = screen();
   ui.buttons(['help', 'undo', 'photo', 'album']);

@@ -11,7 +11,8 @@
 /**
  * The play screen (ui/play/). It shows, and tells what a finger wants; app/game.js decides. `folded`: something in the park
  * is chosen, and on a phone the row of the open tab makes way for it; one tap on the tab opens it again. `undoLit`:
- * something was just taken away, and Undo lights up until the next thing is done.
+ * something was just taken away, and Undo lights up until the next thing is done. 'redo' is in `buttons` only after an
+ * undo; 'undo' without it then stands dimmed, so that a finger that goes on tapping lands on nothing else.
  */
 /**
  * @typedef {{
@@ -40,7 +41,7 @@
  */
 /**
  * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
- * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'photo', 'album', 'along', 'round', and for the
+ * `kind`, such as moving the friend of that stall. `buttons`: 'help', 'undo', 'redo', 'photo', 'album', 'along', 'round', and for the
  * tabs that come later 'tab-green', 'tab-path' and 'tab-track'. A visitor's card says `name`; without it the `animal` and
  * what it `wears`, as words such as "with the red cap".
  */
@@ -61,8 +62,9 @@
 /**
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
- *   onTab(tab: Tab|null): void, onItem(kind: string): void, onUndo(): void, onHelp(): void, onLetter(kind: DayKind): void, onOpen(area: string): void,
- *   onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void, onHome(): void, onSettings(): void,
+ *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
+ *   onOpen(area: string): void, onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
+ *   onHome(): void, onSettings(): void,
  *   onRead?(line: Line): void,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.

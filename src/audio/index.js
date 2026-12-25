@@ -50,7 +50,7 @@ const PIP_HOLD_MS = 60;
 /** And it waits no longer than this for an effect to end: longer than any of them. */
 const MAX_TURN_WAIT_S = 2.5;
 /** A button, or Step back, ends what Pip was about to say. */
-const HUSHES = new Set(['button', 'undo']);
+const HUSHES = new Set(['button', 'undo', 'redo']);
 /** Sounds of something that moves on by itself: they do not hold up the building of notes. */
 const STILL_SOUNDS = new Set(['button', 'heart']);
 /** How loud the park round you stays while a line is read aloud. */

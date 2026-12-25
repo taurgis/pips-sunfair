@@ -148,8 +148,8 @@ export function createGame({
   };
   desk.buttons = () => desk.ui.buttons([
     // What of this is there on which day, the coach knows.
-    'help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(photos.any ? ['album'] : []),
-    ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
+    'help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(desk.park.canRedo ? ['redo'] : []),
+    ...(photos.any ? ['album'] : []), ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
   desk.replan = (later) => {
     const input = desk.park.dayInput();
@@ -177,8 +177,8 @@ export function createGame({
       if (tab === 'feast') dressing.show();
     },
     onItem: (kind) => (dressing.open ? dressing.item(kind) : desk.building.item(kind)),
-    onUndo: () => {
-      desk.building.undo();
+    onStep: (way) => {
+      desk.building[way]();
       dressing.draw();
     },
     onHelp: () => {

@@ -55,7 +55,7 @@ test('undo takes the ride away again', async () => {
   await park.open();
   await park.putRide();
   assert.ok(park.last('ui', 'buttons')[0].includes('undo'));
-  park.hooks.ui.onUndo();
+  park.hooks.ui.onStep('undo');
   await settle();
 
   assert.equal(park.game.peek().rides, 0);

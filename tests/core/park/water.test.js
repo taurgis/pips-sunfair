@@ -8,7 +8,7 @@ import { N, TILES } from '../../../src/shared/iso.js';
 import { THINGS } from '../../../src/shared/catalog/index.js';
 import { LAKE } from '../../../src/shared/water.js';
 import { partOnly } from '../../helpers/part.mjs';
-import { chance, newState, randomAsk, richState, sketchPark } from './parks.js';
+import { chance, newState, randomAsk, richState, sketchPark, stepsOf } from './parks.js';
 import { BOAT, before, block, lendBoats, loop, quayPark, sound, spot, waterAsk } from './water.js';
 
 const PART = partOnly(import.meta.url);
@@ -36,18 +36,17 @@ function startOf(n) {
   return quayPark(n % 4).park.state;
 }
 
-test(`${PARKS * STEPS} asks and undos with water, bridges and boats on ${PARKS} parks`, () => {
+test(`${PARKS * STEPS} asks, undos and redos with water, bridges and boats on ${PARKS} parks`, () => {
   const seen = { done: 0, undone: 0, quays: 0, bridged: 0, why: /** @type {Record<string, number>} */ ({}) };
   for (let n = 0; n < PARKS; n++) {
     const pick = chance(1000 + n);
     const park = createPark(startOf(n));
-    const stack = [];
+    const steps = stepsOf(park);
     let t = 0;
     for (let step = 0; step < STEPS; step++) {
       if (!pick(7)) {
-        if (!park.undo()) continue;
-        seen.undone++;
-        assert.equal(packPark(park.state), stack.pop(), `park ${n}, step ${step}: undo`);
+        const way = steps.ahead && !pick(3) ? 'redo' : 'undo';
+        if (steps.take(way, `park ${n}, step ${step}`) && way === 'undo') seen.undone++;
         continue;
       }
       t = Math.min(1199, t + pick(20));
@@ -64,8 +63,7 @@ test(`${PARKS * STEPS} asks and undos with water, bridges and boats on ${PARKS} 
         continue;
       }
       seen.done++;
-      if (packPark(park.state) !== text) stack.push(text);
-      else if (what.do !== 'move' && what.do !== 'path' && what.do !== 'water') stack.push(text);
+      if (packPark(park.state) !== text || (what.do !== 'move' && what.do !== 'path' && what.do !== 'water')) steps.changed(text);
       assert.deepEqual(before(park.state.water, t), water, `${where}: what was, stays`);
       assert.deepEqual(before(park.state.paths, t), paths, `${where}: the paths that were, stay`);
       sound(park, where);

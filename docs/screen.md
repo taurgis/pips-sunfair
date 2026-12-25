@@ -36,6 +36,10 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Undo** stands beside the hand and beside Build, and only while the last step was less than about 20 seconds ago or something is in the hand. It still lights up and hops after Take away. The keyboard has it always.
 
+**Redo** is there after an Undo, for whoever tapped it by mistake, until the child changes something ([research/undo.md](research/undo.md)). It is yellow and gives one hop when it comes. It stays when another tool is chosen, the tray closes or the game goes to the background; like Undo it does not live through a reload or a way home.
+- **Undo never moves.** Redo has its place between Undo and Build also while it is not there, so a finger that taps Undo again and again stays on Undo. While there is something to put forward, Undo stays too: dimmed when there is nothing left to take back.
+- **Something put down after undoing too much loses nothing.** Redo is gone then, but the steps that were taken back stay among the steps back: one Undo takes the new thing away, the next one gives the park as it was before the first Undo.
+
 **The sun (built).** A slim bar, 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
 - The evening comes only by dragging, or by a tap on the little moon at the end of the bar. A tap elsewhere stops at 19:30. A finger nearer to the sun than to the moon takes the sun.
 

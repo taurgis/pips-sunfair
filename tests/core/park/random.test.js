@@ -4,7 +4,7 @@ import { createPark, packPark, readPark } from '../../../src/core/park/index.js'
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { N } from '../../../src/shared/iso.js';
 import { partOnly } from '../../helpers/part.mjs';
-import { chance, lowTrackState, newState, randomAsk, richState, sketchPark } from './parks.js';
+import { chance, lowTrackState, newState, randomAsk, richState, sketchPark, stepsOf } from './parks.js';
 
 const PARKS = 100;
 const STEPS = 100;
@@ -71,9 +71,10 @@ function benchHolds(park) {
   return park.state.island !== 'home' || busy <= all;
 }
 
-test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () => {
+test(`${NUMBERS.length * STEPS} asks, undos and redos on ${NUMBERS.length} parks`, () => {
   let done = 0;
   let undone = 0;
+  let redone = 0;
   // Processor time and asks, in rounds of parks one after the other in turn: a busy moment spoils one round, not all.
   const rounds = Array.from({ length: 5 }, () => ({ spent: 0, asks: 0 }));
   for (const [i, n] of NUMBERS.entries()) {
@@ -82,13 +83,14 @@ test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () =
     if (n % 10 === 9) start = newState('free');
     if (n % 10 === 7) start = lowTrackState();
     const park = createPark(n % 10 === 8 ? sketchPark().state : start);
-    const stack = [];
+    const steps = stepsOf(park);
     let t = 0;
     for (let step = 0; step < STEPS; step++) {
       if (!pick(6)) {
-        if (!park.undo()) continue;
-        undone++;
-        assert.equal(packPark(park.state), stack.pop(), `park ${n}, step ${step}: undo`);
+        const way = steps.ahead && !pick(3) ? 'redo' : 'undo';
+        if (!steps.take(way, `park ${n}, step ${step}`)) continue;
+        if (way === 'undo') undone++;
+        else redone++;
         continue;
       }
       t = Math.min(1200, t + pick(30));
@@ -108,8 +110,7 @@ test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () =
       }
       done++;
       // A move to where it stands already changes nothing, and is no step to undo.
-      if (packPark(park.state) !== before) stack.push(before);
-      else if (what.do !== 'move' && what.do !== 'path') stack.push(before);
+      if (packPark(park.state) !== before || (what.do !== 'move' && what.do !== 'path')) steps.changed(before);
       const where = `park ${n}, step ${step}, ${JSON.stringify(what)}`;
       assert.equal(overlap(park), null, where);
       assert.equal(unreached(park), null, where);
@@ -119,7 +120,7 @@ test(`${NUMBERS.length * STEPS} asks and undos on ${NUMBERS.length} parks`, () =
     assert.equal(packPark(readPark(text)), text, `park ${n}: comes back the same`);
     assert.deepEqual(createPark(readPark(text)).dayInput(), park.dayInput(), `park ${n}: and gives the same day`);
   }
-  assert.ok(done > 25 * NUMBERS.length && undone > 5 * NUMBERS.length, `${done} done, ${undone} undone`);
+  assert.ok(done > 25 * NUMBERS.length && undone > 5 * NUMBERS.length && redone > NUMBERS.length, `${done} done, ${undone} undone, ${redone} redone`);
   // can and ask together, processor time: the middle round of five. Nearly all of it is laying a coaster.
   // Measured over all parks in December 2026: 7 to 8.5 ms on a machine that does nothing else, 9.5 with the other
   // tests beside it (it was 5 before the station of a coaster could stand on a raised deck, with a second try for
@@ -135,7 +136,7 @@ test('the sun let go anywhere keeps the park whole', () => {
     const park = createPark([richState(), sketchPark().state, lowTrackState()][n % 3]);
     for (let step = 0; step < 80; step++) {
       const t = pick(1201);
-      if (!pick(8)) park.undo();
+      if (!pick(8)) park[pick(3) ? 'undo' : 'redo']();
       else if (!pick(5)) park.turnedTo(t);
       else park.ask(/** @type {any} */ (randomAsk(park, pick)), t);
       const where = `park ${n}, step ${step}`;

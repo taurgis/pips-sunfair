@@ -1,6 +1,6 @@
-/* The bottom of the play screen: Build and the tray that it opens, what is in the hand, Pip and undo. */
+/* The bottom of the play screen: Build and the tray that it opens, what is in the hand, Pip, undo and redo. */
 .play {
-  --main: 72px; --main-wide: 84px; --tray: 82px; --cross: 52px;
+  --main: 72px; --main-wide: 84px; --tray: 82px; --cross: 52px; --turn: 56px;
   --above: calc(var(--bottom) + var(--main) + 10px);
 }
 .play.play--strip { --above: calc(var(--bottom) + var(--tray) + 10px); }
@@ -86,17 +86,22 @@
 .play-bow { position: absolute; top: -4px; left: -4px; pointer-events: none; }
 .play-bow .play-picture { width: 30px; height: 30px; }
 
-.play .play-pip, .play .play-undo { position: absolute; bottom: var(--bottom); }
+.play .play-pip, .play .play-undo, .play .play-redo { position: absolute; bottom: var(--bottom); }
 .play .play-pip { left: var(--left); width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
 .play-pip .brand-emblem { width: 52px; height: 52px; }
-/* Undo stands beside Build and the hand. */
-.play .play-undo { right: calc(var(--right) + var(--main-wide) + 10px); bottom: calc(var(--bottom) + 6px); width: 56px; height: 56px; }
-.play.play--strip .play-undo { right: var(--right); bottom: var(--above); }
-.play-undo .play-icon { width: 32px; height: 32px; }
+/* Undo and redo stand beside Build and the hand. Redo has its place also while it is not there, so Undo never moves. */
+.play .play-undo, .play .play-redo { bottom: calc(var(--bottom) + 6px); width: var(--turn); min-width: var(--turn); height: var(--turn); }
+.play .play-redo { right: calc(var(--right) + var(--main-wide) + 10px); }
+.play .play-undo { right: calc(var(--right) + var(--main-wide) + var(--turn) + 20px); }
+.play.play--strip .play-undo { right: calc(var(--right) + var(--turn) + 10px); bottom: var(--above); }
+.play.play--strip .play-redo { right: var(--right); bottom: var(--above); }
+.play-undo .play-icon, .play-redo .play-icon { width: 32px; height: 32px; }
+/* Redo is only there just after an undo: in yellow and with one hop, so that a child who slipped finds it. */
+.play .play-redo { background: var(--sun); animation: play-hop 0.5s ease-out; }
 /* With nothing to take back it rests: unseen and deaf to a finger, and still there for the Tab key. */
 .play .play-undo.play-undo--rest:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .play.play--card .play-build, .play.play--card .play-held, .play.play--card .play-drop, .play.play--card .play-tray,
-.play.play--card .play-close-tray, .play.play--card .play-pip, .play.play--card .play-undo { display: none; }
+.play.play--card .play-close-tray, .play.play--card .play-pip, .play.play--card .play-undo, .play.play--card .play-redo { display: none; }
 
 /* Something was just taken away: Undo lights up and gives one hop, not in calm motion. */
 .play .play-undo.play-undo--lit { background: var(--sun); box-shadow: inset 0 0 0 3px var(--ink), 0 4px 0 var(--ink); animation: play-hop 0.5s ease-out; }
@@ -128,9 +133,8 @@
   .play .play-pip { width: 72px; height: 72px; }
   .play-pip .brand-emblem { width: 64px; height: 64px; }
   .play .play-pip::after { content: ""; }
-  .play .play-undo { width: 64px; height: 64px; }
-  .play.play--strip .play-undo { right: var(--right); }
-  .play .play-undo .play-icon { width: 40px; height: 40px; }
+  .play { --turn: 64px; }
+  .play .play-undo .play-icon, .play .play-redo .play-icon { width: 40px; height: 40px; }
 }
 
 /* A phone on its side: the same places, a little smaller. */
@@ -160,7 +164,9 @@
 :root.left-handed .play .play-close-tray { right: auto; left: var(--left); }
 :root.left-handed .play .play-pip { left: auto; right: var(--right); }
 :root.left-handed .play .play-undo { right: auto; left: calc(var(--left) + var(--main-wide) + 10px); }
+:root.left-handed .play .play-redo { right: auto; left: calc(var(--left) + var(--main-wide) + var(--turn) + 20px); }
 :root.left-handed .play.play--strip .play-undo { left: var(--left); }
+:root.left-handed .play.play--strip .play-redo { left: calc(var(--left) + var(--turn) + 10px); }
 @media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
   :root.left-handed .play-tray { right: auto; }
 }

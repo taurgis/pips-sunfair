@@ -34,6 +34,15 @@ export const UI_SOUNDS = {
       whoosh(0, 0.24, 2900, 900, 0.34),
     ],
   },
+  // And forward again: the same notes, going up.
+  redo: {
+    trim: 0.6, target: -20, limits: [0.75, 0.1, 0.55],
+    plan: (k, rng) => [
+      ...[0, 2, 4].map((s, n) => note('kalimba', k(s, -1), n * 0.06, 0.1, 0.45, rng)),
+      note('kalimba', k(4), 0.18, 0.08, 0.36, rng),
+      whoosh(0, 0.24, 900, 2900, 0.34),
+    ],
+  },
   // It cannot stand there: one soft wooden "bom", never a buzzer.
   no: {
     trim: 1.2, target: -24, limits: [0.55, 0.05, 0.5],

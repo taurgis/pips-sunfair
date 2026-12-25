@@ -1,5 +1,6 @@
 /** @file Parks for tests: the meadow and the garden of the sketch, and parks thrown together. */
-import { createPark, newState } from '../../../src/core/park/index.js';
+import assert from 'node:assert/strict';
+import { createPark, newState, packPark } from '../../../src/core/park/index.js';
 import { turnOnSpot } from '../../../src/core/park/stays.js';
 import { RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { rnd } from '../../../src/core/world/noise.js';
@@ -44,6 +45,33 @@ export function lowTrackState() {
 
 const KINDS = Object.keys(THINGS);
 const RIDE_KINDS = Object.keys(RIDES).filter((kind) => !RIDES[kind].giant && kind !== 'coaster');
+
+/**
+ * What the steps back and forward of a park must hold, kept beside it as texts. For parks whose sun only goes on.
+ * @param {import('../../../src/contracts.js').Park} park
+ */
+export function stepsOf(park) {
+  const back = [];
+  const forward = [];
+  return {
+    get ahead() { return forward.length; },
+    /** The park was changed; `before` is how it was. After some steps back, those are kept as steps back too. */
+    changed(before) {
+      if (forward.length) back.push(before, ...forward.splice(0).reverse());
+      back.push(before);
+    },
+    /** One step back or forward, checked. @param {'undo'|'redo'} way @returns {boolean} false when there was none */
+    take(way, where) {
+      const [from, to] = way === 'undo' ? [back, forward] : [forward, back];
+      const text = packPark(park.state);
+      assert.equal(way === 'undo' ? park.canUndo : park.canRedo, from.length > 0, `${where}: can ${way}`);
+      if (!park[way]()) return false;
+      to.push(text);
+      assert.equal(packPark(park.state), from.pop(), `${where}: ${way}`);
+      return true;
+    },
+  };
+}
 
 /** A source of numbers that is the same every time. */
 export function chance(seed) {

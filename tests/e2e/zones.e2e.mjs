@@ -18,7 +18,7 @@ const KEY = 'pip-sunfair.v1';
 const SIZES = [{ width: 1024, height: 768, port: 4197, rest: 7, green: 17 }, { width: 375, height: 667, port: 4198, rest: 12, green: 20 }];
 /** What of the play screen is drawn over the park and takes a finger. Pip's words go by themselves. */
 const OVER = ['.play-home', '.play-run', '.play-arc', '.play-side .btn', '.play-sack', '.play-build', '.play-tray', '.play-close-tray', '.play-held',
-  '.play-drop', '.play-pip', '.play-undo:not(.play-undo--rest)', '.ride-here'];
+  '.play-drop', '.play-pip', '.play-undo:not(.play-undo--rest)', '.play-redo', '.ride-here'];
 
 /** Day nine, with something to do. */
 function save() {

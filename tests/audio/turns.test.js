@@ -82,6 +82,7 @@ test('Step back, a button, a new screen, muting, hiding and reading aloud each d
   });
   const drops = {
     undo: (audio) => audio.sfx('undo'),
+    redo: (audio) => audio.sfx('redo'),
     button: (audio) => audio.sfx('button', { keep: true }),
     home: (audio) => audio.scene('menu'),
     mute: (audio) => audio.setMuted(true),

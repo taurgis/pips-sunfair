@@ -282,6 +282,13 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     },
   });
 
+  /** A step back or forward: what is in the hand is let go first. @param {'undo'|'redo'} way */
+  const turnBack = (way) => {
+    lines.stop(true);
+    if (held || scrap.open || pick.id !== null || lines.trains.isOpen) drop();
+    park.step(way);
+  };
+
   return {
     get chosen() { return chosen ?? held?.kind ?? null; },
     /** Something is in the child's hand, or chosen by them. */
@@ -376,18 +383,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       else if (pick.id !== null) pick.again();
       else if (!chosen) resume();
     },
-    undo() {
-      lines.stop(true);
-      if (held || scrap.open || pick.id !== null || lines.trains.isOpen) drop();
-      desk.ui.undoLit?.(false);
-      if (!desk.park.undo()) return;
-      desk.view.changed();
-      desk.audio.sfx('undo');
-      desk.keep();
-      desk.replan(park.now());
-      desk.ui.stepped?.();
-      draw();
-    },
+    undo: () => turnBack('undo'),
+    redo: () => turnBack('redo'),
     close() {
       tab = null;
       folded = true;

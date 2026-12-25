@@ -13,6 +13,8 @@ const PATHS = {
   home: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
+  // The same arrow the other way round.
+  redo: 'M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3',
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
   // Two arrows round: begin anew. Not the one arrow back of `undo`.
   again: 'M5 9a7.5 7.5 0 0 1 13.2-2.5M18.5 2.5V7H14M19 15a7.5 7.5 0 0 1-13.2 2.5M5.5 21.5V17H10',
