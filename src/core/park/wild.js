@@ -4,6 +4,7 @@
  */
 import { RIDES, THINGS, WILD } from '../../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../../shared/iso.js';
+import { crownInRails } from '../coaster/crowns.js';
 import { tilesOf } from '../train/way.js';
 import { rideTiles, thingTiles, yardTiles } from './stays.js';
 
@@ -48,12 +49,18 @@ export function standingWild(world, park) {
   }
   for (let tile = 0; tile < world.road.length; tile++) if (world.road[tile]) busy.add(tile);
 
+  const coasters = park.rides.filter((ride) => RIDES[ride.kind] && ride.track);
   const standing = [];
   for (const [tile, wild] of world.wild) {
-    const until = covered.get(tile);
+    let until = covered.get(tile);
     if (until === 0) continue;
     const spot = aside(wild, tile, busy);
-    if (spot) standing.push({ kind: wild.kind, x: spot[0], y: spot[1], tile, ...(until === undefined ? {} : { until }) });
+    if (!spot) continue;
+    // A crown that would reach into the cars of a coaster makes way too, without taking its tile.
+    for (const ride of coasters) {
+      if (!(until <= ride.opens) && crownInRails(ride.track.points, wild.kind, spot[0], spot[1])) until = ride.opens;
+    }
+    if (until !== 0) standing.push({ kind: wild.kind, x: spot[0], y: spot[1], tile, ...(until === undefined ? {} : { until }) });
   }
   return standing;
 }

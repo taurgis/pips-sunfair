@@ -91,7 +91,10 @@ function gatePosts(dir) {
   }).flat();
 }
 
-/** A rail at the back of the back platform and across both ends of it. */
+/**
+ * A rail at the back of the back platform and round both its ends, a good step short of the track: a car that swings
+ * out on its way through met a post at the very edge.
+ */
 function railing() {
   const parts = [];
   const z = -back + 0.03;
@@ -100,9 +103,10 @@ function railing() {
     parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, z], 6));
   }
   parts.push(rod([[-END + 0.04, platform + 0.3, z], [0, platform + 0.3, z], [END - 0.04, platform + 0.3, z]], 0.016, role('trim')));
+  const inner = -(back + edge) / 2;
   for (const x of [-END + 0.04, END - 0.04]) {
-    parts.push(rod([[x, platform + 0.3, z], [x, platform + 0.3, -(back + edge) / 2], [x, platform + 0.3, -edge - 0.03]], 0.014, role('trim')));
-    parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, -edge - 0.03], 6));
+    parts.push(rod([[x, platform + 0.3, z], [x, platform + 0.3, inner]], 0.014, role('trim')));
+    parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, inner], 6));
   }
   return parts;
 }
