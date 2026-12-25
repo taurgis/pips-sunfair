@@ -23,11 +23,11 @@ test('what grows makes way with its crown for the cars, and its tile stays free'
     if (!park) continue;
     const { track } = park.state.rides.find((ride) => ride.track);
     const standing = standingWild(park.world, park.state);
-    for (const wild of standing) assert.ok(!crownInRails(track.points, wild.kind, wild.x, wild.y), `stroke ${n}: ${wild.kind} at ${wild.tile}`);
+    for (const wild of standing) assert.ok(!crownInRails(track, wild.kind, wild.x, wild.y), `stroke ${n}: ${wild.kind} at ${wild.tile}`);
     const left = new Set(standing.map((wild) => wild.tile));
     const grid = gridOf(park.state, park.world);
     for (const wild of before) {
-      if (!left.has(wild.tile) && crownInRails(track.points, wild.kind, wild.x, wild.y) && grid.free(wild.tile)) freed++;
+      if (!left.has(wild.tile) && crownInRails(track, wild.kind, wild.x, wild.y) && grid.free(wild.tile)) freed++;
     }
   }
   assert.ok(freed > 0, 'no coaster came near enough to a crown');

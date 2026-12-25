@@ -1,0 +1,155 @@
+/**
+ * @file Changing the pieces of a coaster that is there (docs/loops.md): larger or smaller, another one in its place, or
+ * none. The line on the ground stays; the heights are laid anew by the rules that the track was planned with.
+ */
+import { faultsSteps } from './check.js';
+import { heightsFor } from './heights.js';
+import { fitsPark } from './fits.js';
+import { levelsOf, placed, topOf } from './marks.js';
+import { pieceFaults } from './pieced.js';
+import { PIECES, fitting, footOf, packPiece, readPiece } from './pieces.js';
+import { CEILING, STEP, TOP_MIN } from './rules.js';
+import { readSteps } from './track.js';
+
+/** What a tap makes of a hill, and of each piece in turn; after the last the way is plain again. */
+const NEXT = ['loop', 'corkscrew', 'roll', 'helix', 'hops', 'drop'];
+/** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
+const MORE = { corkscrew: 1.5, helix: 1.5, hops: 1.2 };
+/** Pulled so much lower than its smallest, a piece is gone. */
+const GONE = 0.7;
+/** So much less is tried each time that a pull does not fit, in tiles. */
+const LESS = 0.25;
+const STAY = 5; // what a tile of moving costs a piece that is there already
+
+const topIn = (points) => Math.ceil(Math.max(...points.filter((_, i) => i % 3 === 2)) / 4) / 4;
+
+/** `piece` pulled up or down by `by` tiles; null when that takes it away. */
+function resized(piece, by) {
+  const { least, counts } = PIECES[piece.kind];
+  const each = MORE[piece.kind];
+  if (each) {
+    const count = piece.count + Math.round(by / each);
+    return count < counts[0] ? null : fitting({ ...piece, count });
+  }
+  const size = piece.size + by;
+  return size < least - GONE ? null : fitting({ ...piece, size });
+}
+
+/**
+ * The track with other pieces, a higher or lower lift, or a pulled hill; null when the rules do not let it.
+ * @param {import('./track.js').Saved} data
+ * @param {{ pieces: any[], top?: number, pulls?: number[] }} how
+ * @param {ReturnType<import('./field.js').makeField>} field of the park without this coaster
+ * @returns {Generator<void, { points: number[], track: import('../../contracts.js').Track }|null>}
+ * @yields {void}
+ */
+export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
+  const plain = yield* readSteps(data.points);
+  field.setHome(plain.station);
+  const { x, y } = plain;
+  const before = topIn(data.points);
+  const wanted = Math.max(top || Math.max(before, TOP_MIN), topOf(pieces));
+  if (wanted > CEILING) return null;
+  const asked = pieces.map((one) => ({ ...one, share: (one.at + (one.kind === 'plunge' ? 1 : footOf(one) / 2)) / (x.length * STEP) }));
+  const laid = placed(asked, { xs: [...x], ys: [...y] }, 0, wanted, field, STAY);
+  if (!laid) return null;
+  const levels = levelsOf(laid.pieces);
+  const after = yield* heightsFor(x, y, wanted, field, pulls, levels);
+  if (typeof after === 'string') return null;
+  const old = yield* heightsFor(x, y, before, field, [], levelsOf((data.pieces ?? []).map(readPiece).filter((one) => one !== null)));
+  const apart = plain.length / (data.points.length / 3);
+  const at = (row, s) => row[Math.round(s / plain.step) % row.length];
+  const inLevel = (s) => levels.some(({ from, to }) => s > from - 1 && s < to + 1);
+  // hills that were pulled before stay so where nothing changes; where that does not go, everything is laid anew
+  for (const keeps of typeof old === 'string' ? [false] : [true, false]) {
+    const points = data.points.map((value, i) => {
+      if (i % 3 !== 2) return value;
+      const s = (i - 2) / 3 * apart;
+      return keeps && !inLevel(s) ? value + Math.round((at(after, s) - at(old, s)) * 16) : Math.round(at(after, s) * 16);
+    });
+    const next = { points, pieces: laid.pieces.map(packPiece) };
+    const made = yield* readSteps(next.pieces.length ? next : points);
+    const base = made.base ?? made;
+    const faults = (yield* faultsSteps(base, field)).filter((fault) => !next.pieces.length || fault !== 'supports');
+    if (faults.length || (made.pieces && (yield* pieceFaults(made, field)).length)) continue;
+    const track = { ...made, data: { ...made.data, low: [...made.data.low] } };
+    if (fitsPark(track, plain.station, field.site)) return { points, track };
+  }
+  return null;
+}
+
+const piecesOf = (data) => (data.pieces ?? []).map(readPiece).filter((one) => one !== null);
+
+/**
+ * A hill or a piece pulled by `by` tiles, on a track with pieces.
+ * @yields {void}
+ */
+export function* pullPieces(data, hill, by, field) {
+  const track = yield* readSteps(data);
+  const held = track.hills[hill];
+  if (!held) return null;
+  const pieces = piecesOf(data);
+  const top = topIn(data.points);
+  if (held.piece === undefined) {
+    const wanted = hill === 0 || by > 0 ? Math.min(CEILING, top + by) : top;
+    const later = track.hills.slice(0, hill + 1).filter((one) => one.piece === undefined).length - 1;
+    const pulls = [];
+    if (hill) pulls[later] = by;
+    const made = yield* refitSteps(data, { pieces, top: Math.max(TOP_MIN, wanted), pulls }, field);
+    return made && Math.abs(made.track.top - track.top) + Math.abs(by) * (hill ? 1 : 0) > 0.12 ? made : null;
+  }
+  let last = packPiece(pieces[held.piece]);
+  // Pulled further than it goes, it stays at the largest or smallest that fits: what was lit is what comes.
+  for (let far = by; far * by > 0; far -= Math.sign(by) * LESS) {
+    const next = resized(pieces[held.piece], far);
+    if (next && packPiece(next) === last) continue;
+    last = next ? packPiece(next) : '';
+    const made = yield* refitSteps(data, { pieces: pieces.flatMap((one, k) => (k !== held.piece ? [one] : next ? [next] : [])) }, field);
+    if (made) return made;
+  }
+  return null;
+}
+
+/**
+ * Another piece in the place of a hill or a piece: the next in the row that fits there.
+ * @yields {void}
+ */
+export function* nextPiece(data, hill, field) {
+  const track = yield* readSteps(data);
+  const held = track.hills[hill];
+  if (!held) return null;
+  const pieces = piecesOf(data);
+  const now = held.piece === undefined ? null : pieces[held.piece];
+  const others = pieces.filter((one) => one !== now);
+  if (hill === 0 || now?.kind === 'plunge') {
+    const steep = pieces.find((one) => one.kind === 'plunge');
+    const next = steep ? pieces.filter((one) => one !== steep) : [fitting({ kind: 'plunge', at: track.lift.to, size: 0, count: 1, side: 1 }), ...pieces];
+    return yield* refitSteps(data, { pieces: next }, field);
+  }
+  // where it is on the plain way
+  const middle = now ? now.at + footOf(now) / 2 : placeOn(track, held);
+  for (let k = now ? NEXT.indexOf(now.kind) + 1 : 0; k <= NEXT.length; k++) {
+    if (k === NEXT.length) return now ? yield* refitSteps(data, { pieces: others }, field) : null;
+    const kind = /** @type {import('./pieces.js').PieceKind} */ (NEXT[k]);
+    const { usual, counts } = PIECES[kind];
+    for (const count of [Math.min(2, counts[1]), counts[0]]) {
+      const one = fitting({ kind, at: 0, size: usual, count, side: now?.side ?? 1 });
+      const at = Math.max(0, middle - footOf(one) / 2);
+      const made = yield* refitSteps(data, { pieces: [...others, { ...one, at }].sort((a, b) => a.at - b.at) }, field);
+      if (made) return made;
+    }
+  }
+  return null;
+}
+
+/** Tiles along the plain way to a hill of a track that may have pieces before it. */
+function placeOn(track, { x, y }) {
+  const { base = track } = track;
+  let best = 0;
+  let near = Infinity;
+  for (let i = Math.ceil(track.lift.to / base.step); i < base.n; i++) {
+    const far = (base.x[i] - x) * (base.x[i] - x) + (base.y[i] - y) * (base.y[i] - y);
+    if (far < near) [near, best] = [far, i];
+  }
+  return best * base.step;
+}

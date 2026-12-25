@@ -4,7 +4,7 @@
  * and the train does its first round. A line that finds no room is tried a little aside and smaller, and what does fit
  * is offered. A finger that comes down on the handle of a hill pulls that hill instead (coaster-handles.js, coaster-pull.js).
  */
-import { readTrack } from '../core/coaster/index.js';
+import { plainWay, readTrack, standing } from '../core/coaster/index.js';
 import { thinned } from '../input/line.js';
 import { createHandles } from './coaster-handles.js';
 import { createPull } from './coaster-pull.js';
@@ -23,6 +23,8 @@ const SMALLER = 0.7;
 /** Rails that are shown under the finger lie so near its line, in tiles, and so much of both do: else only the line. */
 const NEAR = 2;
 const ALIKE = 0.85;
+/** A round with pieces is laid so that they come where they were drawn, and its station a little further from the line. */
+const ALIKE_PIECES = 0.75;
 
 /** @param {Line} spots @returns {[number, number]} */
 const middleOf = (spots) => [
@@ -49,9 +51,13 @@ function far(x, y, line) {
  */
 export function alike(line, track) {
   const rails = /** @type {Line} */ ([]);
-  for (let i = 0; i <= track.n; i += 4) rails.push([track.x[i % track.n], track.y[i % track.n]]);
+  // a looping in the line stands up on the rails: only the way under it is held against them
+  const { n, x, y } = track.base ?? track;
+  if (track.base) line = /** @type {Line} */ (plainWay(line));
+  for (let i = 0; i <= n; i += 4) rails.push([x[i % n], y[i % n]]);
   const share = (points, other) => points.filter(([x, y]) => far(x, y, other) <= NEAR).length / points.length;
-  return line.length > 1 && share(rails, line) >= ALIKE && share(line, rails) >= ALIKE;
+  const least = track.base ? ALIKE_PIECES : ALIKE;
+  return line.length > 1 && share(rails, line) >= least && share(line, rails) >= least;
 }
 
 /** The same line a little further along, and last of all smaller. @param {Line} line @returns {Line[]} */
@@ -84,7 +90,7 @@ export function createCoasterLine(desk, {
   /** What the finger has drawn, and the rails that would come of it. */
   function show() {
     if (ghost) desk.view.ghost(drawn ? { line: drawn, coaster: ghost, busy } : { coaster: ghost });
-    else if (drawn) desk.view.ghost({ line: drawn, busy });
+    else if (drawn) desk.view.ghost({ line: drawn, busy, coaster: standing(drawn) });
     else dark();
   }
 
@@ -106,7 +112,7 @@ export function createCoasterLine(desk, {
     resume();
     const made = done && coasters().find((ride) => !before.includes(ride.id));
     // Showing it off closes the strip: in the next picture, so that laying it and that are two short steps, not one.
-    if (made) frame(() => honour.show(made, { rails: { line: readTrack(made.track.points) }, sound: null }));
+    if (made) frame(() => honour.show(made, { rails: { line: readTrack(made.track) }, sound: null }));
   }
 
   const offer = createOffer(desk, {
@@ -170,7 +176,7 @@ export function createCoasterLine(desk, {
     tap(sx, sy) {
       const top = handles.under(sx, sy);
       if (top && on()) {
-        handles.nudge(top);
+        pull.turn(top, () => handles.nudge(top));
         return true;
       }
       const [x, y] = desk.painter.toTile(sx, sy);

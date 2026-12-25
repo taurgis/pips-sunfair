@@ -147,12 +147,9 @@ export function* pushed(ring, costs) {
   return out;
 }
 
-/** True when the station and the first of the lift have room along this row. */
-function straightFits(field, start, y, dir, top) {
-  const at = (s) => {
-    const x = start + dir * s;
-    return field.open(x, y) ? field.floor(x, y) : Infinity;
-  };
+/** True when the station and the first of the lift have room along this row; `low` is the lowest a rail may be. */
+function straightFits(low, start, y, dir, top) {
+  const at = (s) => low(start + dir * s, y);
   for (let s = -1; s <= STATION; s += 0.5) if (at(s) > RAIL) return false;
   for (let s = STATION + 0.5; s <= STATION + 5; s += 0.5) if (at(s) > liftAt(s, top) - 0.1) return false;
   return true;
@@ -240,6 +237,21 @@ export function* stationsOn(ring, field, top, most = 4) {
   const n = ring.length;
   const found = [];
   field.setHome(null);
+  // places next to each other on the curve ask for the same straights
+  const seen = new Map();
+  const floors = new Map();
+  const low = (x, y) => {
+    const key = (x + 256) * 2048 + y;
+    let floor = floors.get(key);
+    if (floor === undefined) floors.set(key, floor = field.open(x, y) ? field.floor(x, y) : Infinity);
+    return floor;
+  };
+  const fits = (start, y, dir) => {
+    const key = ((start + 256) * 1024 + y + 256) * dir;
+    let yes = seen.get(key);
+    if (yes === undefined) seen.set(key, yes = straightFits(low, start, y, dir, top));
+    return yes;
+  };
   for (let i = 0; i < n; i++) {
     if (i % 4 === 3) yield;
     const a = ring[(i - 3 + n) % n];
@@ -258,7 +270,7 @@ export function* stationsOn(ring, field, top, most = 4) {
         const start = nearest(cx - dir * 2) + slid;
         const x = dir > 0 ? start : start - STATION;
         const score = Math.abs(y + 1 - cy) + Math.abs(slid) * 0.5 + (1 - Math.abs(tx)) * 10 + bulge;
-        if ((best && score >= best.score) || !straightFits(field, start, y + 1, dir, top)) continue;
+        if ((best && score >= best.score) || !fits(start, y + 1, dir)) continue;
         // a lot that is asked for the first time is a search through the park: a step of its own
         const free = field.site.lot(x, y);
         yield;
@@ -295,13 +307,15 @@ export function* stationed(ring, station) {
 function meanFar(from, to) {
   const [ax, ay] = middleOf(from);
   const [bx, by] = middleOf(to);
+  const us = Float64Array.from(to, (p) => p[0]);
+  const vs = Float64Array.from(to, (p) => p[1]);
   let sum = 0;
   for (const [x, y] of from) {
     const px = x - ax + bx;
     const py = y - ay + by;
     let least = Infinity;
-    for (const [u, v] of to) {
-      const far = (u - px) * (u - px) + (v - py) * (v - py);
+    for (let k = 0; k < us.length; k++) {
+      const far = (us[k] - px) * (us[k] - px) + (vs[k] - py) * (vs[k] - py);
       if (far < least) least = far;
     }
     sum += Math.sqrt(least);

@@ -3,7 +3,7 @@
  * so that each reads as a hill after a real drop. The wanted shape is laid first; then it is bent until it clears
  * paths and things, no slope is too steep, and track over track has room.
  */
-import { clamp, length } from './maths.js';
+import { clamp } from './maths.js';
 import { liftAt, liftLength, ramp } from './profile.js';
 import { APART, CEILING, DROP, LEVEL_IN, LOWEST, NEAR, RAIL, STATION, STEP, WALK } from './rules.js';
 
@@ -11,27 +11,56 @@ const FAR = 3.5; // closer along the track than this is the same piece of track
 const HILL_LONG = 11; // tiles of track for one hill after the first drop
 const HILL_HIGH = 0.82; // of the way from a valley to the top, for the first of those hills
 
+const ACROSS = 128; // places of the grid that crossings are looked for on: the island and room round it
+const firstIn = new Int32Array(ACROSS * ACROSS); // the first sample in a tile, plus 1; 0 for none
+const placeOf = (v) => clamp(Math.floor(v) + 32, 1, ACROSS - 2);
+
 /** The pairs of places, on different pieces of the track, that lie on top of each other. */
 export function crossings(xs, ys) {
   const n = xs.length;
-  const cells = new Map();
+  const cells = new Int32Array(n);
+  const next = new Int32Array(n);
+  const last = new Int32Array(n);
+  const near = (NEAR + 0.05) * (NEAR + 0.05);
   const pairs = [];
   for (let i = 0; i < n; i++) {
-    const u = Math.floor(xs[i]);
-    const v = Math.floor(ys[i]);
-    for (let dv = -1; dv <= 1; dv++) {
-      for (let du = -1; du <= 1; du++) {
-        for (const j of cells.get((v + dv) * 64 + u + du) ?? []) {
-          const arc = Math.min(i - j, n - i + j) * STEP;
-          if (arc > FAR && length(xs[i] - xs[j], ys[i] - ys[j]) < NEAR + 0.05) pairs.push([j, i]);
+    const cell = placeOf(ys[i]) * ACROSS + placeOf(xs[i]);
+    for (let row = cell - ACROSS; row <= cell + ACROSS; row += ACROSS) {
+      for (let c = row - 1; c <= row + 1; c++) {
+        for (let j = firstIn[c] - 1; j >= 0; j = next[j] - 1) {
+          const dx = xs[i] - xs[j];
+          const dy = ys[i] - ys[j];
+          if (dx * dx + dy * dy < near && Math.min(i - j, n - i + j) * STEP > FAR) pairs.push([j, i]);
         }
       }
     }
-    const key = v * 64 + u;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
+    // in the order of the track, as the pairs have to be
+    const head = firstIn[cell] - 1;
+    if (head < 0) firstIn[cell] = i + 1;
+    else next[last[head]] = i + 1;
+    last[head < 0 ? i : head] = i;
+    cells[i] = cell;
   }
+  for (let i = 0; i < n; i++) firstIn[cells[i]] = 0;
   return pairs;
+}
+
+/** The same for a way with pieces on it: a hill wherever there is room for one between two level stretches. */
+function between(from, to, top, pulls, valley, levels) {
+  const out = [[from, top], [from + (top - valley) / DROP * 1.45 + 0.5, valley]];
+  let hill = 1;
+  for (const next of [...levels, { from: to - 2.5, to }]) {
+    const begin = Math.max(out[out.length - 1][0], out[1][0]);
+    const long = next.from - begin;
+    if (long > 6) {
+      const wanted = valley + (top - valley) * 0.6 + (pulls[hill++] ?? 0);
+      out.push([begin + long / 2, clamp(wanted, valley + 0.4, Math.min(top - 0.5, valley + long * 0.5 * DROP / 1.45))]);
+    }
+    if (next.from > begin) out.push([next.from, valley]);
+    if (next.to < to && next.to > out[out.length - 1][0]) out.push([next.to, valley]);
+  }
+  out.push([to, RAIL]);
+  return out;
 }
 
 /** The wanted heights between the top of the lift and the brakes, as knots [s, height]. */
@@ -66,8 +95,10 @@ function shape(points, s) {
 /** Raises (or lowers, with `sign` -1) a row so that it nowhere climbs more steeply than a drop. */
 function cone(row, sign) {
   const rise = DROP * STEP;
-  for (let i = 1; i < row.length; i++) row[i] = sign * Math.max(sign * row[i], sign * row[i - 1] - rise);
-  for (let i = row.length - 2; i >= 0; i--) row[i] = sign * Math.max(sign * row[i], sign * row[i + 1] - rise);
+  const step = sign * rise;
+  const lower = (a, b) => (sign > 0 ? a < b : a > b);
+  for (let i = 1; i < row.length; i++) if (lower(row[i], row[i - 1] - step)) row[i] = row[i - 1] - step;
+  for (let i = row.length - 2; i >= 0; i--) if (lower(row[i], row[i + 1] - step)) row[i] = row[i + 1] - step;
 }
 
 /** The saved points round off a sudden step, so what has to be cleared is cleared a tile early and held a tile long. */
@@ -106,32 +137,36 @@ function sides(pairs, fixed, lo, hi) {
   });
 }
 
-/** One pass of bending: the bounds from paths, things and crossings, then the slopes, then smoothing. */
+/**
+ * One pass of bending: the bounds from paths, things and crossings, then the slopes, then smoothing. `fixed` has
+ * no number (NaN) where the height is free: this runs dozens of times a try, and a row of only numbers is fast.
+ */
 function bend(h, lo, hi, fixed, over, free) {
   const need = lo.slice();
   const roof = hi.slice();
-  // a meeting is held a little before and after, or the saved points round it off
-  const around = (row, i, value, take) => {
-    for (let d = -3; d <= 3; d++) if (fixed[i + d] === null) row[i + d] = take(row[i + d], value);
-  };
   for (const [u, l] of over) {
     const room = APART + 0.2;
     if (h[u] - h[l] >= room - 0.02) continue;
     let mid = (h[u] + h[l]) / 2;
-    if (fixed[u] !== null) mid = h[u] - room / 2;
-    else if (fixed[l] !== null) mid = h[l] + room / 2;
+    if (!Number.isNaN(fixed[u])) mid = h[u] - room / 2;
+    else if (!Number.isNaN(fixed[l])) mid = h[l] + room / 2;
     else mid = Math.max(mid, lo[l] + room / 2);
-    around(need, u, mid + room / 2, Math.max);
-    around(roof, l, Math.max(lo[l], mid - room / 2), Math.min);
+    const least = mid + room / 2;
+    const most = Math.max(lo[l], mid - room / 2);
+    // a meeting is held a little before and after, or the saved points round it off
+    for (let d = -3; d <= 3; d++) {
+      if (Number.isNaN(fixed[u + d]) && need[u + d] < least) need[u + d] = least;
+      if (Number.isNaN(fixed[l + d]) && roof[l + d] > most) roof[l + d] = most;
+    }
   }
   for (let i = 0; i < h.length; i++) {
-    if (fixed[i] !== null) need[i] = roof[i] = fixed[i];
+    if (!Number.isNaN(fixed[i])) need[i] = roof[i] = fixed[i];
     else if (roof[i] < need[i]) roof[i] = need[i];
   }
   cone(need, 1);
   cone(roof, -1);
   const bound = (i) => {
-    h[i] = fixed[i] ?? Math.max(need[i], Math.min(roof[i], h[i]));
+    h[i] = Number.isNaN(fixed[i]) ? Math.max(need[i], Math.min(roof[i], h[i])) : fixed[i];
   };
   for (let i = 0; i < h.length; i++) bound(i);
   const rise = DROP * STEP;
@@ -177,24 +212,26 @@ export function peaks(h, from, to) {
 /**
  * The height of every sample, or the name of what stands in the way of hills that hold.
  * `xs`, `ys`: the line in the flat, `STEP` apart. `top`: of the lift. `pulls`: how much each later hill is pulled.
+ * `levels`: the stretches { from, to } under the pieces, which are level.
  * @yields {void}
  */
-export function* heightsFor(xs, ys, top, field, pulls = []) {
+export function* heightsFor(xs, ys, top, field, pulls = [], levels = []) {
   const n = xs.length;
   const long = n * STEP;
   const from = STATION + liftLength(top);
   const to = long - LEVEL_IN;
   if (from + 4 > to || top > CEILING) return 'short';
-  const h = new Array(n);
-  const lo = new Array(n);
-  const hi = new Array(n);
+  const h = new Float64Array(n);
+  const lo = new Float64Array(n);
+  const hi = new Float64Array(n);
   const fixed = new Array(n).fill(null);
   const first = Math.ceil(from / STEP);
   const free = { from: first, to: Math.floor(to / STEP) };
   // where the line goes over paths or things, the valleys all lie above them, or each would be a little hill
   let crosses = false;
   for (let i = free.from; i < free.to - 12; i++) crosses ||= field.floor(xs[i], ys[i]) > LOWEST;
-  const wanted = knots(from, to, top, pulls, crosses ? Math.min(WALK + 0.15, top - 0.9) : LOWEST);
+  const valley = crosses || levels.length ? Math.min(WALK + 0.15, top - 0.9) : LOWEST;
+  const wanted = levels.length ? between(from, to, top, pulls, valley, levels) : knots(from, to, top, pulls, valley);
   if (!wanted) return 'short';
   for (let i = 0; i < n; i++) {
     const s = i * STEP;
@@ -211,14 +248,21 @@ export function* heightsFor(xs, ys, top, field, pulls = []) {
     h[i] = fixed[i] ?? clamp(shape(wanted, s), lo[i], hi[i]);
   }
   widen(lo, free);
+  for (const level of levels) {
+    const [a, b] = [Math.max(free.from + 1, Math.floor(level.from / STEP)), Math.min(free.to - 1, Math.ceil(level.to / STEP))];
+    let high = valley;
+    for (let i = a; i <= b; i++) high = Math.max(high, lo[i]);
+    for (let i = a; i <= b; i++) h[i] = lo[i] = hi[i] = fixed[i] = high;
+  }
   for (let i = free.from; i < free.to; i++) {
     hi[i] = Math.max(hi[i], lo[i]);
     h[i] = Math.max(h[i], lo[i]);
   }
   const over = sides(crossings(xs, ys), fixed, lo, hi);
   if (over.some(([u, l]) => fixed[u] !== null && fixed[l] !== null && fixed[u] - fixed[l] < APART)) return 'crossing';
+  const held = Float64Array.from(fixed, (v) => v ?? NaN);
   for (let pass = 0; pass < 24; pass++) {
-    bend(h, lo, hi, fixed, over, free);
+    bend(h, lo, hi, held, over, free);
     yield;
   }
   // a later hill that came out higher than an earlier one: lift the earlier one over it, if the ceiling allows
@@ -236,7 +280,7 @@ export function* heightsFor(xs, ys, top, field, pulls = []) {
     }
     if (!wrong) break;
     for (let pass = 0; pass < 8; pass++) {
-      bend(h, lo, hi, fixed, over, free);
+      bend(h, lo, hi, held, over, free);
       yield;
     }
   }

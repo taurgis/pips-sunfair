@@ -18,7 +18,8 @@ test('strokes of every kind on an empty park become coasters that keep the whole
   for (let i = 0; i < KINDS.length; i++) {
     const answer = trackOf(stroke(i, tiles), empty);
     assert.ok(answer.ok, KINDS[i]);
-    assert.deepEqual(broken(answer.track, site), [], KINDS[i]);
+    // The table is for the plain way; what a piece may do is measured by itself (pieces.test.js).
+    assert.deepEqual(broken(answer.track.base ?? answer.track, site), [], KINDS[i]);
   }
 });
 
@@ -34,7 +35,7 @@ test('on a half full park what is given back keeps the table too, and its posts 
       continue;
     }
     made++;
-    assert.deepEqual(broken(answer.track, site), []);
+    assert.deepEqual(broken(answer.track.base ?? answer.track, site), []);
     const posts = supportsOf(answer.track, field);
     assert.deepEqual(longSpans(answer.track, posts, field), []);
   }

@@ -27,7 +27,7 @@ const PIECE_LEAST = 3;
 /** Whether the rail of a coaster stays high enough over every train that is there. */
 export function clearsTrains(state, track) {
   const covered = new Set(liveTrains(state).flatMap((train) => Object.values(tilesOf(train)).flat()));
-  return !covered.size || [...readTrack(track.points).room].every(([tile, height]) => height >= UNDER || !covered.has(tile));
+  return !covered.size || [...readTrack(track).room].every(([tile, height]) => height >= UNDER || !covered.has(tile));
 }
 
 /** Sea near land of an area that is open. */
@@ -63,7 +63,7 @@ export function railGround(state, world, own) {
   const rides = liveRides(state);
   for (const ride of rides) {
     if (!ride.track) continue;
-    for (const [tile, height] of readTrack(ride.track.points).room) if (height < UNDER) ground[tile] = 0;
+    for (const [tile, height] of readTrack(ride.track).room) if (height < UNDER) ground[tile] = 0;
   }
   // Where Pip waits, and the path that a sleeping giant will need.
   ground[PIP_HOME] = 0;

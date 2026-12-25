@@ -55,6 +55,12 @@ function closedOf(line) {
   return resample([...line, [b[0] + nx * off, b[1] + ny * off], [a[0] + nx * off, a[1] + ny * off], a], 0.5);
 }
 
+/** Which part of the closed curve of a stroke was drawn: the rest is the way back. */
+export const drawnPart = (stroke) => {
+  const line = smooth(resample(stroke, 0.5));
+  return lengthOf(line) / lengthOf(closedOf(line), true);
+};
+
 /** A loop that is nearly a stripe is pulled wider, across its long side. */
 function widened(ring) {
   const [cx, cy] = middleOf(ring);
@@ -132,10 +138,22 @@ export function tightOf(p, radius, marks) {
   return count;
 }
 
+/** Moves a place where it is: rounding does so many thousands of times for a line. */
+function move(place, x, y) {
+  place[0] += x;
+  place[1] += y;
+}
+
+const ACROSS = 128; // places of two tiles that `parted` looks in
+const firstIn = new Int32Array(ACROSS * ACROSS); // the first place in a square, plus 1; 0 for none
+const squareOf = (v) => Math.min(ACROSS - 2, Math.max(1, Math.floor(v / 2) + 32));
+
 /** Stretches that run along each other make way; those that cross each other stay. Returns how many moved. */
 function parted(p, pinned) {
   const n = p.length;
-  const cells = new Map();
+  const squares = new Int32Array(n);
+  const next = new Int32Array(n);
+  const last = new Int32Array(n);
   const way = (i) => {
     const a = p[(i - 1 + n) % n];
     const b = p[(i + 1) % n];
@@ -144,11 +162,10 @@ function parted(p, pinned) {
   };
   let count = 0;
   for (let i = 0; i < n; i++) {
-    const u = Math.floor(p[i][0] / 2);
-    const v = Math.floor(p[i][1] / 2);
-    for (let dv = -1; dv <= 1; dv++) {
-      for (let du = -1; du <= 1; du++) {
-        for (const j of cells.get((v + dv) * 128 + u + du) ?? []) {
+    const square = squareOf(p[i][1]) * ACROSS + squareOf(p[i][0]);
+    for (let row = square - ACROSS; row <= square + ACROSS; row += ACROSS) {
+      for (let c = row - 1; c <= row + 1; c++) {
+        for (let j = firstIn[c] - 1; j >= 0; j = next[j] - 1) {
           if (Math.min(i - j, n - i + j) < 7) continue;
           let dx = p[i][0] - p[j][0];
           let dy = p[i][1] - p[j][1];
@@ -159,16 +176,20 @@ function parted(p, pinned) {
           if (Math.abs(ax * bx + ay * by) < ALONG) continue;
           if (d < 0.05) [dx, dy] = [-ay, ax];
           const push = (BESIDE_LEAST - d) * 0.25 / (length(dx, dy) || 1);
-          if (!pinned?.[i]) p[i] = [p[i][0] + dx * push, p[i][1] + dy * push];
-          if (!pinned?.[j]) p[j] = [p[j][0] - dx * push, p[j][1] - dy * push];
+          if (!pinned?.[i]) move(p[i], dx * push, dy * push);
+          if (!pinned?.[j]) move(p[j], -dx * push, -dy * push);
           count++;
         }
       }
     }
-    const key = v * 128 + u;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
+    // in the order of the curve, so that the same places make way first
+    const head = firstIn[square] - 1;
+    if (head < 0) firstIn[square] = i + 1;
+    else next[last[head]] = i + 1;
+    last[head < 0 ? i : head] = i;
+    squares[i] = square;
   }
+  for (let i = 0; i < n; i++) firstIn[squares[i]] = 0;
   return count;
 }
 
@@ -181,12 +202,12 @@ function eased(p, marks, pinned) {
     const b = p[(i + 1) % n];
     const mx = (a[0] + b[0]) / 2 - p[i][0];
     const my = (a[1] + b[1]) / 2 - p[i][1];
-    if (marks[i]) p[i] = [p[i][0] + mx / 2, p[i][1] + my / 2];
+    if (marks[i]) move(p[i], mx / 2, my / 2);
     else {
       // only along the line, so that a bend that fits stays as it is
       const l = length(b[0] - a[0], b[1] - a[1]) || 1;
       const t = (mx * (b[0] - a[0]) + my * (b[1] - a[1])) / (l * l) * 0.5;
-      p[i] = [p[i][0] + (b[0] - a[0]) * t, p[i][1] + (b[1] - a[1]) * t];
+      move(p[i], (b[0] - a[0]) * t, (b[1] - a[1]) * t);
     }
   }
 }

@@ -63,7 +63,7 @@ function bare() {
  * @param {{ x: number, y: number, track: { points: number[] } }} ride
  */
 function showOf(ride) {
-  const track = readTrack(ride.track.points);
+  const track = readTrack(ride.track);
   const { dir } = track.station;
   const [mx, my] = [ride.x + RIDE.cx, ride.y + RIDE.cy];
   const frame = dir > 0 ? 'e' : 'w';

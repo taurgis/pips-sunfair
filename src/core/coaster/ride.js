@@ -71,14 +71,15 @@ export const roundOf = (seconds) => Math.floor(seconds / TICK) + 1 + WAIT + HOME
 /**
  * The lean into each bend as its tangent: what the speed asks for, four fifths of it, never more than 40 degrees,
  * and rolled in and out slowly. Positive: the rail on the outside of a bend towards (-y, x) is the higher one.
+ * `held`: where else than in the station and the brakes the track has to be level, as at the start of a looping.
  */
-export function banks(track) {
+export function banks(track, held = (_s) => false) {
   const { n, step, speed } = track;
   const bend = curvature(track.x, track.y);
   const long = n * step;
   let angle = Float64Array.from(bend, (k, i) => {
     const s = i * step;
-    if (s < STATION || s > long - BRAKE) return 0;
+    if (s < STATION || s > long - BRAKE || held(s)) return 0;
     return atan(clamp(BANK_PART * speed[i] * speed[i] * k / GRAVITY, -BANK_MAX, BANK_MAX));
   });
   for (let r = 0; r < 2; r++) {
@@ -88,7 +89,7 @@ export function banks(track) {
       return sum / 9;
     });
   }
-  const level = (i) => i * step < STATION || i * step > long - BRAKE;
+  const level = (i) => i * step < STATION || i * step > long - BRAKE || held(i * step);
   const most = radians(ROLL_MAX - 1.5) * step;
   for (let i = 0; i < n; i++) if (level(i)) angle[i] = 0;
   for (let r = 0; r < 2; r++) {

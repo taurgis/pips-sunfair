@@ -6,6 +6,7 @@
  * of another piece of the track passes. Then the neighbours take over, at most three tiles apart.
  */
 import { clamp, length } from './maths.js';
+import { hungOn, piecePosts } from './piece-posts.js';
 import { curvature, pointAt } from './ride.js';
 import {
   ABOVE, AFRAME_OVER, BELOW, BLOCKS_UNDER, BRIDGE, POST_EVERY, POST_GAP, SIDE, SIZE, SPINE, STATION, STEP,
@@ -124,20 +125,25 @@ export function supportsOf(track, ground) {
   const cells = byTile(track);
   const bends = curvature(track.x, track.y);
   const long = track.n * track.step;
-  const out = [];
+  const hung = hungOn(track);
+  const posted = (i) => (hung.some(([a, b]) => i >= a && i <= b) ? null : postAt(track, cells, bends, i, ground));
+  const stands = (i, a, b) => !ground.walk(a[0], a[1]) && ground.stands(a[0], a[1]) && freeLeg(track, cells, i, a, b)
+    && pastSolids(ground.site?.solid ?? [], a, b);
+  const out = track.pieces ? piecePosts(track, stands).filter((post) => post !== null) : [];
   const count = Math.floor(long / POST_EVERY) + 1;
   for (let k = 0; k < count; k++) {
     const wanted = long * k / count;
     for (const off of [0, 1, -1, 2, -2]) {
       const s = wanted + off * STEP;
       const i = Math.floor(s / track.step + track.n) % track.n;
-      const post = postAt(track, cells, bends, i, ground);
+      const post = posted(i);
       if (post) {
         out.push(post);
         break;
       }
     }
   }
+  if (track.pieces) out.sort((p, q) => p.s - q.s);
   // a second pass closes what is left open: any place in a long span may take a post. The first stands at the start
   // of the station, so no span is looked for past the end of the round
   for (let k = 0; k < out.length; k++) {
@@ -145,7 +151,7 @@ export function supportsOf(track, ground) {
     const b = k + 1 < out.length ? out[k + 1].s : out[0].s + long;
     if (b - a <= POST_GAP) continue;
     for (let s = Math.min(a + POST_GAP, b - 0.5); s > a + 0.4; s -= STEP) {
-      const post = postAt(track, cells, bends, Math.floor(s / track.step) % n, ground);
+      const post = posted(Math.floor(s / track.step) % n);
       if (post) {
         out.splice(k + 1, 0, post);
         break;
@@ -169,6 +175,9 @@ export function longSpans(track, posts, ground) {
     }
     return false;
   };
+  // a piece that hangs in its own gate needs no post under it
+  const hung = hungOn(track).map(([a, b]) => [a * track.step, b * track.step]);
+  const held = (from, to) => hung.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(to, b) - Math.max(from, a)), 0);
   return posts.map((p, k) => ({ from: p.s, to: k + 1 < posts.length ? posts[k + 1].s : posts[0].s + long }))
-    .filter(({ from, to }) => to - from > POST_GAP + 0.05 && (to - from > BRIDGE || !overPath(from, to)));
+    .filter(({ from, to }) => to - from - held(from, to) > POST_GAP + 0.05 && (to - from - held(from, to) > BRIDGE || !overPath(from, to)));
 }

@@ -48,7 +48,13 @@ function support(brush, post, c) {
     }
     return;
   }
-  if (post.kind === 'portal') {
+  // the arms from a gate or a mast to the rails that hang beside it
+  for (const { from, to } of post.arms ?? []) rod([from[0], from[2], from[1]], [to[0], to[2], to[1]], 0.026);
+  if (post.kind === 'mast') {
+    rod(feet[0], [feet[0][0], post.top, feet[0][2]], 0.075);
+    return;
+  }
+  if (post.kind === 'portal' || post.kind === 'gate') {
     for (const foot of feet) rod(foot, [foot[0], post.top, foot[2]], 0.042);
     rod([feet[0][0], post.top - 0.02, feet[0][2]], [feet[1][0], post.top - 0.02, feet[1][2]], 0.034);
     return;

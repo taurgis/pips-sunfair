@@ -45,17 +45,21 @@ function endFaults(track, faults) {
 export const faultsOf = (track, field) => whole(faultsSteps(track, field));
 
 /**
- * The same in small steps, for a track that is planned while a finger waits.
+ * The same in small steps, for a track that is planned while a finger waits. `first`: only the first that is found,
+ * which is all that a try needs to know; `posts` false: what holds it up is looked at later, with its pieces in it.
  * @param {import('../../contracts.js').Track} track
  * @param {ReturnType<import('./field.js').makeField>} field
+ * @param {{ first?: boolean, posts?: boolean }} [how]
  * @returns {Generator<void, string[]>}
  * @yields {void}
  */
-export function* faultsSteps(track, field) {
+export function* faultsSteps(track, field, { first: one = false, posts = true } = {}) {
   const faults = new Set();
+  const enough = () => one && faults.size > 0;
   const { n, step, x, y, h, bank } = track;
   slopeFaults(track, faults);
   endFaults(track, faults);
+  if (enough()) return [...faults];
   yield;
   const bend = curvature(x, y);
   const roll = radians(ROLL_MAX) * step;
@@ -66,6 +70,7 @@ export function* faultsSteps(track, field) {
     if (Math.abs(bank[i]) > TAN40 + 1e-6) faults.add('bank');
     if (Math.abs(atan(bank[(i + 1) % n]) - atan(bank[i])) > roll) faults.add('roll');
     if (!field.clear(x[i], y[i], h[i] + 0.01)) faults.add('room');
+    if (enough()) return [...faults];
   }
   yield;
   const crossed = crossings(x, y);
@@ -73,6 +78,7 @@ export function* faultsSteps(track, field) {
   for (const [i, j] of crossed) {
     if (length(x[i] - x[j], y[i] - y[j]) < NEAR && Math.abs(h[i] - h[j]) < APART) faults.add('crossing');
   }
+  if (enough()) return [...faults];
   const first = Math.ceil(track.lift.to / step);
   const tops = peaks(h, first, n - 1);
   let last = track.top;
@@ -82,6 +88,6 @@ export function* faultsSteps(track, field) {
   }
   if (track.stalls) faults.add('stalls');
   yield;
-  if (!faults.size && longSpans(track, supportsOf(track, field), field).length) faults.add('supports');
+  if (posts && !faults.size && longSpans(track, supportsOf(track, field), field).length) faults.add('supports');
   return [...faults];
 }

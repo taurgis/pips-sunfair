@@ -48,7 +48,7 @@ export function createTrack(painter) {
    */
   function* making(entry, seen) {
     const { ride } = entry;
-    const track = yield* readSteps(ride.track.points);
+    const track = yield* readSteps(ride.track);
     // One that was put down when this one went never stood beside it: a coaster that was moved or pulled keeps its posts.
     const gone = ride.until ?? Infinity;
     const others = park.state.rides.filter((other) => other.id !== ride.id && other.opens < gone);
@@ -59,7 +59,7 @@ export function createTrack(painter) {
     ground.setHome(track.station);
     const posts = supportsOf(track, ground);
     const colours = coloursOf(park, ride);
-    const key = JSON.stringify([ride.track.points, posts, colours]);
+    const key = JSON.stringify([ride.track.points, ride.track.pieces ?? [], posts, colours]);
     if (entry.key === key) return;
     entry.key = '';
     yield;
@@ -123,7 +123,7 @@ export function createTrack(painter) {
   }
 
   return {
-    /** The coaster under the finger, or none. @param {import('../../contracts.js').Track|null} track */
+    /** The coaster under the finger, or none. @param {import('../../contracts.js').Track|import('../../contracts.js').Track[]|null} track */
     ghost(track) {
       if (track === drawing) return;
       drawing = track;

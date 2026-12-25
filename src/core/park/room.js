@@ -14,8 +14,8 @@ const PLAY = 0.07;
 /** A saved track is read once. */
 const read = new WeakMap();
 function trackOfRide(ride) {
-  let track = read.get(ride.track.points);
-  if (!track) read.set(ride.track.points, track = fromPoints(ride.track.points));
+  let track = read.get(ride.track);
+  if (!track) read.set(ride.track, track = fromPoints(ride.track));
   return track;
 }
 

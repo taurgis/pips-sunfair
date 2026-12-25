@@ -26,17 +26,25 @@ export function evenly(line, step) {
 /** The line as saved: x, y and height of points about a tile apart, in sixteenths, station first. */
 export const pack = (line) => evenly(line, SPACING).flatMap((p) => p.map((v) => nearest(v * 16)));
 
+/** What each of four points in a row counts for, at eight places between the middle two. */
+const WEIGHTS = Array.from({ length: 8 }, (_, k) => {
+  const t = k / 8;
+  const u = 1 - t;
+  return [u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6, t * t * t / 6];
+});
+
 /** A smooth closed curve past the saved points (a cubic B-spline), sampled `STEP` apart in the flat. */
 export function unpack(points) {
   const n = points.length / 3;
-  const at = (i, c) => points[((i + n) % n) * 3 + c] / 16;
   const fine = [];
   for (let i = 0; i < n; i++) {
-    for (let k = 0; k < 8; k++) {
-      const t = k / 8;
-      const u = 1 - t;
-      const w = [u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6, t * t * t / 6];
-      fine.push([0, 1, 2].map((c) => w[0] * at(i - 1, c) + w[1] * at(i, c) + w[2] * at(i + 1, c) + w[3] * at(i + 2, c)));
+    const a = ((i - 1 + n) % n) * 3;
+    const b = i * 3;
+    const d = ((i + 1) % n) * 3;
+    const e = ((i + 2) % n) * 3;
+    for (const w of WEIGHTS) {
+      const on = (c) => w[0] * (points[a + c] / 16) + w[1] * (points[b + c] / 16) + w[2] * (points[d + c] / 16) + w[3] * (points[e + c] / 16);
+      fine.push([on(0), on(1), on(2)]);
     }
   }
   const even = evenly(fine, STEP);

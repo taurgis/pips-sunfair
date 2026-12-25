@@ -4,13 +4,13 @@
  * asks which of them it came down on (coaster-pull.js). What can move is worked out a little in each picture.
  */
 import './coaster-handles.css';
-import { readTrack } from '../core/coaster/index.js';
+import { keyOf, readTrack } from '../core/coaster/index.js';
 import { hillWays } from '../core/park/index.js';
 import { el } from '../ui/base/dom.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Track} Track */
-/** @typedef {{ id: number, hill: number, x: number, y: number, height: number }} Top a hill of a coaster */
+/** @typedef {{ id: number, hill: number, x: number, y: number, height: number, kind: string }} Top a hill of a coaster */
 
 /** Half of a handle, and so near to its middle that a finger means it, in pixels. */
 const HALF = 22;
@@ -26,6 +26,16 @@ const ARROWS = {
   up: 'M12 19V5M6.5 10.5L12 5l5.5 5.5',
   down: 'M12 5v14M6.5 13.5L12 19l5.5-5.5',
   both: 'M12 4v16M7.5 8.5L12 4l4.5 4.5M7.5 15.5L12 20l4.5-4.5',
+};
+
+/** What a piece is, drawn as a child draws it: the handle on it says what the line was taken for. */
+const SIGNS = {
+  loop: 'M2 17.5h9.5a5.6 5.6 0 1 0-2.6-1c1.6 1.2 5 1 13.1 1',
+  corkscrew: 'M1.5 16c4 0 7-1.5 7-5.5a3 3 0 0 0-6 0c0 4 3.5 5.5 7 5.5s7-1.5 7-5.5a3 3 0 0 0-6 0c0 4 4 5.5 12 5.5',
+  roll: 'M2 17c5 0 5-9 10-9s5 9 10 9M8.5 5.5a4.5 4.5 0 0 1 7-.5M15.8 2v3.3h-3.3',
+  helix: 'M20 7c0 2-3.6 3.5-8 3.500S4 9 4 7s3.6-3.5 8-3.5 8 1.5 8 3.500v5c0 2-3.6 3.5-8 3.500S4 14 4 12M20 12v5c0 2-3.6 3.5-8 3.5',
+  hops: 'M1.5 17c3 0 2.5-9 5.5-9s2.5 9 5 9 2.5-7 5-7 2.5 7 5.5 7',
+  drop: 'M2 18c5 0 7-13 10.5-13 3 0 1.5 13 9 13',
 };
 
 /** A handle with its arrow. */
@@ -72,7 +82,7 @@ export function createHandles(desk, {
    */
   function* findOut(park) {
     for (const ride of coasters()) {
-      const key = ride.track.points.join();
+      const key = keyOf(ride.track);
       const ways = yield* hillWays(park, ride.id);
       known.set(ride.id, { key, ways });
       yield;
@@ -107,11 +117,11 @@ export function createHandles(desk, {
     const out = [];
     for (const ride of coasters()) {
       const found = known.get(ride.id);
-      if (!found || found.key !== ride.track.points.join()) continue;
-      readTrack(ride.track.points).hills.forEach(({ x, y, height }, hill) => {
+      if (!found || found.key !== keyOf(ride.track)) continue;
+      readTrack(ride.track).hills.forEach(({ x, y, height, kind = '' }, hill) => {
         const way = found.ways[hill];
         const arrows = way?.up && way.down ? 'both' : way?.up ? 'up' : way?.down ? 'down' : null;
-        if (arrows) out.push({ id: ride.id, hill, x, y, height, arrows, ways: way });
+        if (arrows) out.push({ id: ride.id, hill, x, y, height, kind, arrows, ways: way });
       });
     }
     return out;
@@ -122,7 +132,7 @@ export function createHandles(desk, {
     const { id, hill, track } = held;
     const ride = coasters().find((other) => other.id === id);
     if (!ride) return null;
-    const s = readTrack(ride.track.points).hills[hill]?.s ?? 0;
+    const s = readTrack(ride.track).hills[hill]?.s ?? 0;
     const hills = track?.hills;
     if (!hills) return held;
     return hill === 0 ? hills[0] : hills.reduce((best, other) => (Math.abs(other.s - s) < Math.abs(best.s - s) ? other : best));
@@ -135,7 +145,8 @@ export function createHandles(desk, {
       let mark = nodes.get(name);
       if (!mark) nodes.set(name, mark = handle());
       if (!mark.node.isConnected) desk.ui?.root?.prepend?.(mark.node);
-      mark.arrow.setAttribute('d', ARROWS[arrows]);
+      mark.arrow.setAttribute('d', SIGNS[top.kind] ?? ARROWS[arrows]);
+      mark.node.classList.toggle('coaster-handle--piece', top.kind in SIGNS);
       mark.node.setAttribute('data-pull', arrows);
       if (top.hill === 0) mark.node.setAttribute('data-lift', '');
       mark.node.style.transform = `translate(${Math.round(at[0])}px, ${Math.round(at[1])}px) translate(-50%, -50%)`;
@@ -206,10 +217,10 @@ export function createHandles(desk, {
       if (best) return best;
       for (const ride of coasters()) {
         const found = known.get(ride.id);
-        const ways = found?.key === ride.track.points.join() ? found.ways : null;
-        readTrack(ride.track.points).hills.forEach(({ x, y, height }, hill) => {
+        const ways = found?.key === keyOf(ride.track) ? found.ways : null;
+        readTrack(ride.track).hills.forEach(({ x, y, height, kind = '' }, hill) => {
           if (ways && !ways[hill]?.up && !ways[hill]?.down) return;
-          see({ id: ride.id, hill, x, y, height }, desk.painter.toScreen(x, y, height));
+          see({ id: ride.id, hill, x, y, height, kind }, desk.painter.toScreen(x, y, height));
         });
       }
       return best;

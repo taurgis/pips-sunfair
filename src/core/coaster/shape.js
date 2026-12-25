@@ -3,6 +3,7 @@
  * In tiles. A car stands with its origin on the middle line of the track, at the height of the middle of the rails.
  */
 import { CAR_GAP, HEAD } from './rules.js';
+import { TAU } from './maths.js';
 import { BESIDE } from '../../shared/seats.js';
 
 /** The rails: this far to each side of the middle line, and this thick. */
@@ -74,4 +75,30 @@ export function placeAt(track, s, out) {
   out[2] = h[i] + (h[j] - h[i]) * f;
   out[3] = bank[i] + (bank[j] - bank[i]) * f;
   return out;
+}
+
+/**
+ * The same with the way that the rails look there: x, y, height, turn (0 looks to +y), pitch (up above 0) and roll, in
+ * radians. Only for a track with pieces, whose rails may stand upright or hang upside down.
+ */
+export function poseAt(track, s, out) {
+  const { n, step, x, y, h, frames } = track;
+  const at = s / step - n * Math.floor(s / step / n);
+  const i = Math.floor(at) % n;
+  const j = (i + 1) % n;
+  const f = at - Math.floor(at);
+  out[0] = x[i] + (x[j] - x[i]) * f;
+  out[1] = y[i] + (y[j] - y[i]) * f;
+  out[2] = h[i] + (h[j] - h[i]) * f;
+  out[3] = mixed(frames.turn[i], frames.turn[j], f);
+  out[4] = mixed(frames.pitch[i], frames.pitch[j], f);
+  out[5] = mixed(frames.roll[i], frames.roll[j], f);
+  return out;
+}
+
+/** Between two angles, the short way round: after a looping the count begins anew. */
+function mixed(a, b, f) {
+  let by = b - a;
+  if (by > 3.2 || by < -3.2) by -= TAU * Math.floor(by / TAU + 0.5);
+  return a + by * f;
 }
