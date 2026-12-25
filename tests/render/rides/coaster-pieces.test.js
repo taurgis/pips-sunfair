@@ -1,16 +1,17 @@
 /**
- * The train through the pieces (docs/loops.md): it and everybody in it pass every gate, mast and post without touching
- * it, and over a path they stay above who walks there.
+ * The train through the pieces (docs/loops.md): it and everybody in it pass every gate, mast and post, and the rails of
+ * every other stretch, without touching them, also hanging upside down; and over a path they stay above who walks there.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readTrack } from '../../../src/core/coaster/index.js';
-import { CAR } from '../../../src/core/coaster/shape.js';
+import { CAR, GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../../src/core/coaster/shape.js';
 import { supportsOf } from '../../../src/core/coaster/supports.js';
 import { makeField } from '../../../src/core/coaster/field.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
 import { carAt, frontOf } from '../../../src/render/rides/coaster-cars.js';
 import { poseOf } from '../../../src/render/gl/live-poses.js';
+import { frameAt } from '../../../src/render/track/frame.js';
 import { loadModels } from '../../../tools/bake/models.mjs';
 import { takeApart } from '../../../tools/bake/triangles.mjs';
 import { makePark } from '../../../tools/coaster/parks.mjs';
@@ -18,6 +19,8 @@ import { withSigns } from '../../../tools/coaster/signs.mjs';
 
 /** The tallest that walks: a visitor with a balloon or an umbrella. */
 const WALKER = 0.95;
+/** Rails nearer along the track than this are the car's own, which it sits on; tiles. */
+const OWN = 2.5;
 /** A cell of the train's room, in tiles. */
 const CELL = 0.03;
 /** The underside of a car, under the rails' top. */
@@ -92,6 +95,17 @@ function rods(posts) {
   return out;
 }
 
+/** The rails and the spine of the whole track, a point every twentieth of a tile: [x, height, y, half, along]. */
+function rails(track) {
+  const out = [];
+  for (let s = 0; s < track.length; s += 0.05) {
+    const f = frameAt(track, s);
+    for (const side of [-GAUGE, GAUGE]) out.push([...f.p.map((v, k) => v + f.right[k] * side), RAIL_HALF, s]);
+    out.push([...f.p.map((v, k) => v - f.up[k] * SPINE_UNDER), SPINE_HALF, s]);
+  }
+  return out;
+}
+
 /** Where a car is, as a turn (rows) and a place: world = turn · own + place, both as [x, height, y]. */
 function poseAt(track, k) {
   const [x, y, height, turn, pitch, roll] = carAt(track, 0, k, [], frontOf(track, k));
@@ -102,6 +116,7 @@ function poseAt(track, k) {
 
 function passes(track, site) {
   const near = rods(supportsOf(track, makeField(site)));
+  const laid = rails(track);
   const touched = new Set();
   let lowest = Infinity;
   // every car runs the same way round, so the first stands for all of them
@@ -109,7 +124,9 @@ function passes(track, site) {
     const k = step / 500;
     const m = poseAt(track, k);
     const [cx, ch, cy] = [m[3], m[7], m[11]];
-    for (const [x, h, y, half] of near) {
+    const at = frontOf(track, k);
+    const apart = (s) => Math.min(Math.abs(s - at), track.length - Math.abs(s - at));
+    for (const [x, h, y, half] of [...near, ...laid.filter((point) => apart(point[4]) > OWN)]) {
       const [dx, dh, dy] = [x - cx, h - ch, y - cy];
       if (dx * dx + dh * dh + dy * dy > 1.7) continue;
       const own = [0, 1, 2].map((a) => m[a] * dx + m[4 + a] * dh + m[8 + a] * dy);
@@ -140,3 +157,11 @@ for (const [sign, kind] of Object.entries({ loop: 'loop', eee: 'corkscrew', snai
     assert.ok(lowest > WALKER, `${lowest.toFixed(2)} over a path`);
   });
 }
+
+test('a corkscrew of three turns: nobody hanging in it touches anything', () => {
+  const park = makePark(1, 0, 0);
+  assert.ok(park.ask({ do: 'track', line: withSigns(32, 46, 13, 8, [{ t: 0.5, kind: 'eee', n: 3, r: 1.2 }], { from: Math.PI * 0.75 }) }, 0).ok);
+  const track = readTrack(park.state.rides.find((one) => one.track).track);
+  assert.deepEqual(track.pieces.map((one) => [one.kind, one.count]), [['corkscrew', 3]]);
+  assert.deepEqual(passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world })).touched.slice(0, 5), []);
+});

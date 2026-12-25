@@ -5,13 +5,17 @@
  */
 import { unpack } from './curve.js';
 import { fromPoints } from './track.js';
-import { BELOW, SIZE } from './rules.js';
+import { outside } from './piece-posts.js';
+import { BELOW, SIZE, SPINE } from './rules.js';
 import { tallOf } from './tall.js';
 
 /** How far a crown reaches from the trunk, in tiles, where that is much further than the trunk (art/models). */
 const CROWN = { tree: 0.87, tree2: 0.65, pink: 1.04, palm: 1.27 };
 /** The cars and who sits in them, to each side of the middle of the rails. */
 const CARS = 0.45;
+/** With rails that lean further than this (the part of up that still points up), riders are looked for along their own up. */
+const LEANS = 0.7;
+const RIDERS = [0.6, 1.1];
 
 /** The saved points of a track → for each tile of the island its samples of rail there: x, y, height. */
 const laid = new WeakMap();
@@ -21,12 +25,21 @@ function railsOf(saved) {
   let rails = laid.get(saved);
   if (rails) return rails;
   laid.set(saved, rails = new Map());
-  const { n, x, y, h } = 'pieces' in saved ? fromPoints(saved) : unpack(Array.isArray(saved) ? saved : saved.points);
-  for (let i = 0; i < n; i++) {
-    const tile = Math.floor(y[i]) * SIZE + Math.floor(x[i]);
+  const track = /** @type {any} */ ('pieces' in saved ? fromPoints(saved) : unpack(Array.isArray(saved) ? saved : saved.points));
+  const { n, x, y, h } = track;
+  const note = (u, v, height) => {
+    const tile = Math.floor(v) * SIZE + Math.floor(u);
     let here = rails.get(tile);
     if (!here) rails.set(tile, here = []);
-    here.push(x[i], y[i], h[i]);
+    here.push(u, v, height);
+  };
+  for (let i = 0; i < n; i++) {
+    note(x[i], y[i], h[i]);
+    if (!track.frames) continue;
+    // where the rails lie over, who rides hangs beside them or under them: there they are room to keep too
+    const under = outside(track, i);
+    const [ux, uy, uh] = [(x[i] - under[0]) / SPINE, (y[i] - under[1]) / SPINE, (h[i] - under[2]) / SPINE];
+    if (uh < LEANS) for (const far of RIDERS) note(x[i] + ux * far, y[i] + uy * far, h[i] + uh * far);
   }
   return rails;
 }

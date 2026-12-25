@@ -166,7 +166,7 @@ export function shareOf(pip, places, eye, wide, high) {
 
 /** The ride as the child has it: where the eyes, the car and Pip are at each moment. */
 function rideOf(park, plan, ride) {
-  const seat = createSeat(readTrack(ride.track.points));
+  const seat = createSeat(readTrack(ride.track));
   const moves = createPipMoves(seat, sightsOf(park, ride), false);
   const round = plan.rounds(ride.id).map((one) => movingOf(one))[0];
   const tick = (sec) => (round ? Math.round(round[0] + ((round[1] - round[0]) * sec) / seat.seconds) : 300);
