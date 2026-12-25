@@ -2,14 +2,12 @@
  * @file Pip beside the child in the front car (docs/rides/pip-in-the-car.md): what he does at every moment follows from
  * the track and from what stands near, so it is the same each time. Pure numbers: angles in radians, 0 to 1 elsewhere.
  */
+import { mixActs, planActs } from './acts.js';
 
 const RATE = 30;
 const TAU = Math.PI * 2;
 /** A slope down from which on it is a drop. */
 const DROP = (-14 * Math.PI) / 180;
-const PAWS_BEFORE = 0.7;
-const WAVE = 1.9;
-const WAVE_EVERY = 6.4;
 const LOOK_HOLD = 2.6;
 const SIGHT_REACH = 15;
 const LEAN_MOST = (13 * Math.PI) / 180;
@@ -26,13 +24,13 @@ const ramp = (x) => {
 /**
  * @typedef {{
  *   turn: number, body: number, lean: number, roll: number, paws: number, wave: number, ears: number, mouth: number,
- *   lids: boolean, tremble: number
+ *   lids: boolean, tremble: number, nod: number, tilt: number, up: number
  * }} Moment `turn` of the head and `body` to the left, `lean` forward, `roll` into a bend, `paws` up, `wave` of a
- * paw, `ears` back
+ * paw, `ears` back, `nod` of the nose down, `tilt` of the head to one side, `up` off the seat in tiles
  */
 
 /** @returns {Moment} */
-export const moment = () => ({ turn: 0, body: 0, lean: 0, roll: 0, paws: 0, wave: 0, ears: 0, mouth: 0, lids: false, tremble: 0 });
+export const moment = () => ({ turn: 0, body: 0, lean: 0, roll: 0, paws: 0, wave: 0, ears: 0, mouth: 0, lids: false, tremble: 0, nod: 0, tilt: 0, up: 0 });
 
 /**
  * @typedef {{ x: number, y: number, rank: number }} Sight what is worth a look: the lower `rank`, the lovelier
@@ -70,7 +68,7 @@ export function createPipMoves(seat, sights, calm) {
     return { x: car[0], y: car[1], heading: car[3] * TAU, roll: car[5] * TAU, slope: seat.slope(sec) };
   });
 
-  /** From and to of every drop, in seconds. */
+  /** From and to of every drop, in seconds. @type {[number, number][]} */
   const drops = [];
   for (let i = 0; i < count; i++) {
     if (track[i].slope > DROP) continue;
@@ -81,15 +79,8 @@ export function createPipMoves(seat, sights, calm) {
     else drops.push([from, i / RATE]);
   }
   const dropping = (sec, early = 0) => drops.some(([a, b]) => sec >= a - early && sec <= b + 0.15);
-
-  /** When he looks round and waves: at the start, and after a longer drop, with time between. */
-  const waves = [];
-  if (!calm) {
-    // Not before the station's posts are behind him: his arm would meet one.
-    for (const at of [Math.max(0.8, seat.open), ...drops.filter(([a, b]) => b - a > 0.5).map(([, b]) => b + 0.5)]) {
-      if (at + WAVE < seat.shut && (!waves.length || at - waves[waves.length - 1] > WAVE_EVERY)) waves.push(at);
-    }
-  }
+  const height = (sec) => seat.car(sec, car)[2];
+  const acts = calm ? [] : planActs(drops, drops.map(([a, b]) => height(a) - height(b)), seat.open, seat.shut);
 
   /** Where the head looks, worked through once: a sight is held for a while, and the head turns softly to it. */
   const turns = new Float32Array(count);
@@ -118,7 +109,7 @@ export function createPipMoves(seat, sights, calm) {
 
   return {
     drops,
-    waves,
+    acts,
     /** @param {number} sec @param {Moment} into */
     at(sec, into) {
       const now = read(sec);
@@ -126,36 +117,26 @@ export function createPipMoves(seat, sights, calm) {
       const i = clamp(sec * RATE, 0, count - 1);
       const low = Math.floor(i);
       const look = turns[low] + (turns[Math.min(count - 1, low + 1)] - turns[low]) * (i - low);
-      let paws = 0;
-      let ears = 0;
-      if (!calm) {
-        for (const [a, b] of drops) paws = Math.max(paws, Math.min(ramp((sec - a + PAWS_BEFORE) / 0.45), ramp((b + 0.35 - sec) / 0.35)));
-        ears = ramp(-now.slope / 0.7) * 0.9 + 0.08;
-      }
-      let wave = 0;
-      for (const at of waves) {
-        if (sec >= at && sec <= at + WAVE && !dropping(sec, PAWS_BEFORE)) {
-          wave = Math.min(ramp((sec - at) / 0.35), ramp((at + WAVE - sec) / 0.35));
-        }
-      }
-      // Turning round to the child, who sits on his right: with his arm up he laughs over his shoulder at them.
-      const to = Math.max(wave, paws);
-      into.turn = look * (1 - to) * 0.62 - Math.max(wave * 0.94, paws * 1.45);
-      into.body = look * (1 - to) * 0.38 - Math.max(wave * 0.31, paws * 0.55);
-      into.lean = calm ? 0 : ramp(now.slope / 0.6) * 0.28;
+      const { sum, taken, shut } = mixActs(acts, sec);
+      into.turn = look * (1 - taken) * 0.62 - sum.child;
+      into.body = look * (1 - taken) * 0.38 - sum.side;
+      into.lean = calm ? 0 : ramp(now.slope / 0.6) * 0.28 + sum.low;
       const bend = Math.atan2(Math.sin(now.heading - before.heading), Math.cos(now.heading - before.heading));
       into.roll = calm ? 0 : clamp(bend * 0.9 - now.roll * 0.3, -LEAN_MOST, LEAN_MOST);
-      into.paws = paws;
-      into.wave = wave;
-      into.ears = ears;
-      into.tremble = paws > 0.5 ? Math.sin(sec * 37) * 0.06 : 0;
-      into.mouth = Math.max(paws * 0.75, wave * 0.6);
+      into.paws = sum.paw;
+      into.wave = sum.hello;
+      into.nod = sum.nod;
+      into.tilt = sum.tilt;
+      into.up = sum.up;
+      into.ears = calm ? 0 : Math.min(1, ramp(-now.slope / 0.7) * 0.9 + 0.08 + sum.back);
+      into.tremble = sum.paw > 0.5 ? Math.sin(sec * 37) * 0.06 : 0;
+      into.mouth = Math.min(1, sum.mouth);
       into.lids = false;
       if (!calm) {
         let next = BLINKS[0];
         let n = 0;
         while (next < sec) next += BLINKS[++n % BLINKS.length];
-        into.lids = next - sec < BLINK;
+        into.lids = shut || next - sec < BLINK;
       }
       return into;
     },

@@ -107,10 +107,10 @@ export function createFigure(boxes) {
     pose(now, car, seconds, out) {
       const rows = (piece) => out.subarray(piece * 12, piece * 12 + 12);
       const breath = Math.sin(seconds * 2.1) * 0.006;
-      about(joints[body], now.body, now.lean, -now.roll, own, 1, [0, breath + now.wave * 0.04, 0]);
+      about(joints[body], now.body, now.lean, -now.roll, own, 1, [0, breath + now.wave * 0.04 + now.up, 0]);
       after(car, own, bodyIn);
       rows(body).set(bodyIn);
-      about(joints[head], now.turn, -now.lean * 0.6 - now.paws * 0.12, -now.roll * 0.5, own, 1, [0, now.lean * 0.05, 0]);
+      about(joints[head], now.turn, now.nod - now.lean * 0.6, now.tilt - now.roll * 0.5, own, 1, [0, now.lean * 0.05, 0]);
       after(bodyIn, own, headIn);
       rows(head).set(headIn);
       const flap = now.ears * (0.1 * Math.sin(seconds * 19) + 0.05 * Math.sin(seconds * 31));

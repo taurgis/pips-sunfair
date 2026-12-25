@@ -30,9 +30,9 @@ What is left of the difference at the change: live shapes (about a tenth of the 
 | Getting on with a hop | **no:** he sits there when the eyes arrive |
 | Looking aside, to the loveliest within 15 tiles | yes |
 | Leaning forward uphill | yes |
-| Paws up in a drop | yes, one arm (the sheet now says so): with two, his muzzle was a black shape |
+| Paws up in a drop | one arm (with two, his muzzle was a black shape), and only at the biggest drop: at every drop it was too much of the same. The other drops and the calm stretches have things of their own (`acts.js`) |
 | Ears back | yes |
-| Looking round and waving | yes, not in the station |
+| Looking round and waving | once, not in the station |
 | Leaning along in bends | yes |
 | Blinking | yes |
 | Calm | no paws, waving, leaning or blinking; the views are still |
