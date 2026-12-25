@@ -277,6 +277,8 @@ export function createScene(gl, shapes) {
       binder.bindTo(u.uShade, 1, t.shade.texture);
       binder.bindTo(u.uLand, 2, rows.land);
       binder.bindTo(u.uLight, 3, light);
+      // The ride is in the park's own places, however the park's view is turned.
+      gl.uniform2f(u.uView, 1, 0);
       gl.uniform2f(u.uAt, view.c[0], view.c[2]);
       gl.uniform1f(u.uWet, lit.wet);
       gl.uniform1f(u.uRain, rain);
