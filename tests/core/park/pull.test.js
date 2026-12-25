@@ -1,7 +1,9 @@
 /** @file Pulling a hill of a coaster: the line stays, the height follows, and what rode before stays. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { makePark as makeDay } from '../../../tools/clip/parks.mjs';
 import { readTrack } from '../../../src/core/coaster/index.js';
+import { planDay } from '../../../src/core/day/index.js';
 import { createPark } from '../../../src/core/park/index.js';
 import { FILLS, makePark, openTiles } from '../../../tools/coaster/parks.mjs';
 import { KINDS, stroke } from '../../../tools/coaster/strokes.mjs';
@@ -61,4 +63,16 @@ test('a hill that cannot move says no and changes nothing', () => {
   assert.deepEqual(park.ask({ do: 'hill', id, hill: 9, by: 1 }, 0), { ok: false, why: 'no-room' });
   assert.deepEqual(park.ask({ do: 'hill', id: 999, hill: 0, by: 1 }, 0), { ok: false, why: 'no-room' });
   assert.equal(park.state, before);
+});
+
+test('a ride that nobody is in gives its place at the very tick: also while the sun stands still', () => {
+  /* So early that nobody is through the gate yet. */
+  const t = 3;
+  const day = makeDay({ rides: 4, day: 2 });
+  const [ride] = day.rides;
+  day.rides.push({ ...ride, id: 900, opens: t });
+  ride.until = t;
+  const plan = planDay(day).result();
+  assert.equal(plan.stands(ride.id)[1], t);
+  assert.equal(plan.stands(900)[0], t);
 });

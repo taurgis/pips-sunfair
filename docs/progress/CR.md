@@ -78,7 +78,9 @@ height is added to the saved points, and what results passes the same rules as a
 
 - The first time, Pip's hand pulls one handle, with the rails of that lit, without words (lesson `pull`, once).
 - Handles keep clear of the buttons and of each other: one moves a little off its top, or is left out.
-- Riders finish their round on the old rails. Until then the new rails stay lit, then the coaster stands. Undo works.
+- With nobody in the old coaster and nobody on the way to it, the new one stands at that very tick, also while the sun
+  stands still, and it is not laid again from nothing. Otherwise the old rails are drawn faded, the new ones full, until
+  the riders are off and the yard is empty. Undo works.
 - Not every hill can move both ways. On 96 planned tracks: the lift up on 95 and down on 63, the second hill up on 59 and
   down on 86. Where it cannot, it has no arrow for that way.
 - What can move is worked out a few milliseconds in each picture, so on a slow device the handles come a second or so
@@ -94,6 +96,8 @@ film the camera rides along; the game does not.
 
 - **CO:** the planner stops more often; `readSteps` and a small memory of tracks that were read; `shape.js` moved here.
 - **BD:** `drawTrack` and the stepped `track` ask; the rule that nothing is put down into the rails; `pull` in `edit.js`.
+- **DY:** `closeRide` in `core/day/rides.js`: a ride that nobody is in or on the way to is gone at the tick it goes,
+  not a tick later. This holds for every ride, not only coasters.
 - **PK, GL:** coaster parts and the lap in `render/park`, `feet.js`; the glowing line in `dust.js`; contracts for the ghost,
   `away` parts and the lap.
 - **TN2:** `building-lines.js` (the last search of a line has more of each picture), `rails-offer.js`, `rails-honour.js` (also for

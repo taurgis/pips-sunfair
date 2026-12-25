@@ -21,7 +21,9 @@ const LAMP = [0.55, 0.75];
 const NONE = new Float32Array(0);
 
 const nameOf = (id) => `coaster-${id}`;
-/** Not `ghost…`: the painter would draw it half away. */
+/** A track that goes is drawn half away (`ghost…`) until whoever rides it has had their round. */
+const fadedOf = (id) => `ghost-coaster-${id}`;
+/** The one under the finger. Not `ghost…`: the painter would draw it half away. */
 const DRAWN = 'drawn-coaster';
 
 /** @param {import('../../contracts.js').Painter} painter */
@@ -34,7 +36,7 @@ export function createTrack(painter) {
   let drawing = null;
 
   function drop(id) {
-    painter.lines(nameOf(id), null);
+    painter.lines(all.get(id)?.faded ? fadedOf(id) : nameOf(id), null);
     all.delete(id);
   }
 
@@ -82,15 +84,15 @@ export function createTrack(painter) {
   }
 
   /** A coaster that comes with its park is there at once; one that is new or changed is made a piece in each picture. */
-  function build(ride, fresh) {
+  function build(ride, fresh, again) {
     const entry = all.get(ride.id) ?? {
       data: NONE, ends: [], lamps: [], key: '', pieces: 0,
       // How many numbers of `data` are drawn, -1 to draw again; `born`: when the laying began, -1: not yet.
-      drawn: -1, born: -1, laying: fresh,
+      drawn: -1, born: -1, laying: fresh && !again, faded: false,
     };
     all.set(ride.id, entry);
     entry.ride = ride;
-    entry.work = making(entry, fresh);
+    entry.work = making(entry, fresh && !again);
     if (fresh) return;
     while (!entry.work.next().done);
     entry.work = null;
@@ -108,8 +110,10 @@ export function createTrack(painter) {
   function look(next, fresh) {
     park = next;
     const coasters = (park?.state.rides ?? []).filter((ride) => ride.kind === 'coaster' && ride.track);
+    // A coaster that was pulled or moved on its spot was there already: it is not laid again from nothing.
+    const stood = new Set([...all.values()].map(({ ride }) => `${ride.x},${ride.y}`));
     for (const id of [...all.keys()]) if (!coasters.some((ride) => ride.id === id)) drop(id);
-    for (const ride of coasters) build(ride, fresh);
+    for (const ride of coasters) build(ride, fresh, !all.has(ride.id) && stood.has(`${ride.x},${ride.y}`));
   }
 
   /** Whether the coaster of `ride` stands at t, as its station does. */
@@ -150,9 +154,11 @@ export function createTrack(painter) {
             else drawn = entry.ends[Math.floor(part * entry.pieces)] ?? drawn;
           }
         }
-        if (drawn !== entry.drawn) {
-          entry.drawn = drawn;
-          painter.lines(nameOf(id), drawn ? entry.data.subarray(0, drawn) : null);
+        const faded = t >= (entry.ride.until ?? Infinity);
+        if (drawn !== entry.drawn || faded !== entry.faded) {
+          if (faded !== entry.faded) painter.lines(entry.faded ? fadedOf(id) : nameOf(id), null);
+          Object.assign(entry, { drawn, faded });
+          painter.lines(faded ? fadedOf(id) : nameOf(id), drawn ? entry.data.subarray(0, drawn) : null);
         }
         if (drawn && drawn === entry.data.length) lit += entry.lamps.length;
       }

@@ -143,6 +143,13 @@ function join(sim, run, v, leg, t) {
 /** The ride goes: nobody else boards. Everybody who waits, or is on the way, leaves the yard again, the last first. */
 export function closeRide(sim, run, t) {
   run.line.close();
+  /* Nobody in it and nobody who comes: it is gone at this very tick, also while the sun stands still. */
+  const over = run.rounds.length ? run.rounds[run.rounds.length - 1].to + 2 * run.spec.seats : t;
+  if (!run.line.count && !run.aboard && over <= t && run.outAt <= t) {
+    run.emptyAt = t;
+    settle(run, t);
+    return;
+  }
   const free = Math.max(t, run.line.last) + 1;
   sim.push(free, CHANGES, run.index, (now) => clearLine(sim, run, now));
 }
