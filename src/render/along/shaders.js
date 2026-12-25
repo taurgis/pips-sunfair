@@ -204,7 +204,9 @@ function behind(fragment) {
   if (!fragment.includes('void main(){')) throw new Error('a shader changed: no main to cut in');
   return fragment.replace('void main(){', `uniform sampler2D uDeep; uniform vec3 uDepth; uniform vec2 uSize; flat in float vReach;
 void main(){ float z_ = texture(uDeep, gl_FragCoord.xy / uSize).r * 2.0 - 1.0;
-  if (1.0 + uDepth.z * (z_ - uDepth.y) / (uDepth.x - uDepth.z * z_) < 1.0 / gl_FragCoord.w - uDepth.z * vReach) discard;`);
+  float there_ = 1.0 + uDepth.z * (z_ - uDepth.y) / (uDepth.x - uDepth.z * z_);
+  // Nor is what is within two tiles of the eyes, the car and Pip: a pool would light the one half of him with a straight edge.
+  if (there_ < 1.0 / gl_FragCoord.w - uDepth.z * vReach || there_ < 1.9 * uDepth.z) discard;`);
 }
 
 /**

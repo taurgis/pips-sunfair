@@ -224,6 +224,16 @@ function friend() {
     return bones[skinIndex.getComponent(i, most)].name;
   };
   tidy(fox, places, boneOf, color);
+  const fur = new THREE.Color('#f07f2c');
+  for (let i = 0; i < count; i++) {
+    const bone = boneOf(i);
+    // His tail lies drawn in against him: as far out as in the park it came through the back of the car.
+    if (bone.startsWith('tail')) places[i * 3 + 2] = Math.max(places[i * 3 + 2], -0.17);
+    // White of his chest that comes through his flank, behind his middle: a speck with a line round it.
+    else if (bone !== 'head' && places[i * 3 + 2] < -0.02 && places[i * 3 + 1] > 0.1 && color.getX(i) > 0.5 && color.getZ(i) > 0.1) {
+      color.setXYZ(i, fur.r, fur.g, fur.b);
+    }
+  }
   const bent = new THREE.BufferGeometry();
   bent.setAttribute('position', new THREE.BufferAttribute(places, 3));
   bent.setIndex(geometry.index);
