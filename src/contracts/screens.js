@@ -84,7 +84,7 @@
  * @typedef {{
  *   onTap(sx: number, sy: number): void, onHover(sx: number, sy: number, dragged?: boolean): void,
  *   onPlace(sx: number, sy: number, dragged?: boolean): void,
- *   onPan(dx: number, dy: number): void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
+ *   onPan(dx: number, dy: number): [number, number]|void, onZoom(factor: number, sx: number, sy: number): void, onGlide(vx: number, vy: number): void,
  *   onLine(points: [number, number][], done: boolean): void, onCancel(): void,
  *   onHold?(sx: number, sy: number): void, onKey?(name: string): void,
  *   onGrab?(sx: number, sy: number): boolean, onCarry?(): void, onTwist?(angle: number|null, sx?: number, sy?: number, seen?: number): void,
