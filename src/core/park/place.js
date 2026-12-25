@@ -54,7 +54,8 @@ export function rideAt(grid, net, kind, x, y, low = [], face = 0) {
   const inside = new Set(lot);
   if (!low.every((tile) => inside.has(tile) || grid.free(tile))) return null;
   const barred = new Set([...lot, ...low]);
-  if (row.some((tile) => barred.has(tile))) return null;
+  // Its way in and out are its own: two lines at one tile would walk through each other.
+  if (row.some((tile) => barred.has(tile)) || grid.taken.has(gate) || grid.taken.has(out)) return null;
   // The row in front of the lot is path. When it does not touch the network, a way grows from it.
   const touches = row.some((tile) => net[tile] || beside(tile).some((next) => net[next] && !barred.has(next)));
   const way = touches ? [] : wayTo(grid, net, row, barred);
@@ -116,7 +117,7 @@ function stallAt(grid, net, kind, tile, face) {
   const front = frontOf(tile, face);
   const ahead = aheadOf({ tile, face });
   if (!grid.free(tile) || !grid.free(front) || !grid.empty(ahead) || !grid.clears(tile, tallOf(kind))) return null;
-  const around = aroundOf(tile, face).filter((next) => !grid.rail[next]);
+  const around = aroundOf(tile, face).filter((next) => !grid.rail[next] && !grid.doors.has(next));
   const joined = around.find((next) => net[next]);
   const way = joined === undefined ? wayTo(grid, net, around, new Set([tile, front])) : [];
   if (!way) return null;

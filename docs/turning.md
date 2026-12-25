@@ -60,6 +60,7 @@ For every place near the finger the park counts, in tiles, and takes the lowest:
 - `can` and `ask` give the same answer, always. What is lit is what comes.
 - Straight in front of the place where people stand at a stall there has to be path or grass, and nothing is put there later. Else two people stand closer than a body.
 - The lines of two rides stay 0.375 tile apart, as far as two who stand one behind the other (`grid.spaced`). Two that look south are never nearer; turned, they can stand with the narrow ends of their yards to each other.
+- A stall never comes in by the way in or out of a ride, and no ride puts one where a stall comes in (`grid.doors`, `grid.taken`): two lines at one tile walk through each other. The clip measurement found it once the park turned stalls by itself.
 - **A path that grew by itself goes with what it grew for** (`grew`), as long as nothing else needs it: at once when nobody can have walked on it yet, else on the next morning. What a child drew stays. Taking it away while somebody is still in the yard left them standing there until the evening.
 
 ## 4. For who builds it

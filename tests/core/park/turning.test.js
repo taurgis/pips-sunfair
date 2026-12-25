@@ -244,3 +244,24 @@ test('the lines of two rides never come closer than two who stand one behind the
   }
   assert.ok(beside > 0, 'the two did come to stand side by side');
 });
+
+test('a stall never comes in by the way in or out of a ride, whichever is put down first', () => {
+  const park = free();
+  const made = park.ask({ do: 'ride', kind: 'teacups', x: 38, y: 50, face: 1 }, 0);
+  assert.ok(made.ok);
+  const ride = park.state.rides.find((one) => one.id === made.made[0]);
+  // The teacups look east, so their way in is at the upper end. A stall two tiles above it would have it straight ahead.
+  const [gx, gy] = xyOf(ride.gate);
+  const asked = park.ask({ do: 'thing', kind: 'chips', x: gx + 0.5, y: gy - 1, face: 0 }, 0);
+  assert.ok(asked.ok);
+  const stall = park.state.things.find((one) => one.id === asked.made[0]);
+  assert.ok(![ride.gate, ride.out].includes(stall.gate), `the stall comes in at ${xyOf(stall.gate)}`);
+  // And the other way round: the ride does not put a door where the stall comes in.
+  const other = free();
+  assert.ok(other.ask({ do: 'path', tiles: [ride.gate] }, 0).ok);
+  assert.ok(other.ask({ do: 'thing', kind: 'chips', x: gx + 0.5, y: gy - 1, face: 0 }, 0).ok);
+  const taken = other.state.things[0].gate;
+  assert.ok(other.ask({ do: 'ride', kind: 'teacups', x: 38, y: 50, face: 1 }, 0).ok);
+  const late = other.state.rides[0];
+  assert.ok(![late.gate, late.out].includes(taken), `the ride has a door at ${xyOf(taken)}`);
+});

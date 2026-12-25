@@ -36,12 +36,18 @@ export function gridOf(state, world, lifted) {
   const kept = new Uint8Array(TILES);
   /** Where what is picked up stands: it may always go back there. */
   const own = new Set();
+  /** The way in and the way out of every ride: nobody else's way in. */
+  const doors = new Set();
+  /** Where the way in of a stall meets the path: no ride puts a door there. */
+  const taken = new Set();
   for (const ride of liveRides(state)) {
+    const { lot, gate, out } = rideTiles(ride);
     if (ride.id === lifted) {
-      for (const tile of rideTiles(ride).lot) own.add(tile);
+      for (const tile of lot) own.add(tile);
       continue;
     }
-    for (const tile of rideTiles(ride).lot) used[tile] = 1;
+    for (const tile of lot) used[tile] = 1;
+    doors.add(gate).add(out);
     for (const tile of ride.track?.low ?? []) used[tile] = 1;
   }
   for (const thing of liveThings(state)) {
@@ -50,7 +56,10 @@ export function gridOf(state, world, lifted) {
       continue;
     }
     for (const tile of thingTiles(thing)) used[tile] = 1;
-    if (THINGS[thing.kind]?.friend) kept[aheadOf(thing)] = 1;
+    if (THINGS[thing.kind]?.friend) {
+      kept[aheadOf(thing)] = 1;
+      taken.add(thing.gate);
+    }
   }
   // Nothing stands on the rails of a train or its platforms. A path may cross where the rails are straight.
   const rail = new Uint8Array(TILES);
@@ -95,6 +104,8 @@ export function gridOf(state, world, lifted) {
     /** Where the lowest rail over or beside a tile is: x, y, height, or null. */
     railAt: over.at,
     path,
+    doors,
+    taken,
     /** Where a path may cross rails: 1 when they run along x there, 2 along y. */
     rail,
     closed,
