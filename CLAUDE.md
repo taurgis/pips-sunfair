@@ -20,7 +20,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 8. **Every ride starts from a real one:** its sheet in `docs/rides/`. The owner asked for this too. We take the type of a ride, never the design, name or figure of one park or maker.
 9. `src/core/`, `src/shared/` and `src/worker/` import no DOM, no WebGL and no `Math.random()`. `src/core/` uses no function that differs between devices, such as `Math.sin` or `**`. Nothing in `src/` imports Three.js.
 10. Only `src/platform/store.js` touches `localStorage`, only `src/platform/pictures.js` IndexedDB. Never clear either: the other Pip games live on the same origin.
-11. Every text on screen is a message key. No loose strings.
+11. Every text on screen is a message key. No loose strings. Every page says `translate="no"` and has `<meta name="google" content="notranslate">`: the game has its own languages, and a browser that translates it garbles them.
 12. A finger never has to aim, no park is ever lost, and what lights up before letting go is what letting go does.
 
 ## This repository is public
