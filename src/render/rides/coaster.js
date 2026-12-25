@@ -16,7 +16,7 @@ import { WALK, livePart, movingOf, partList, place, turn01 } from './form.js';
 const TAU = Math.PI * 2;
 const { seat: SEAT } = CAR;
 /** The booth on the back platform: at the end where the trains go, seen along the train. */
-const BOOTH = [1.45, -0.56];
+const BOOTH = [1.45, -0.595];
 /** The share of a round in which the gates swing. */
 const SWING = 0.03;
 /** Arms go up where a car points this far down (of a turn), and go on until it is level again. */

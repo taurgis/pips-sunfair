@@ -12,7 +12,7 @@ import { isWorn, trainRoomSteps } from './feast-room.js';
 import { createTrainPip } from './train-pip.js';
 import { createTrainSeat } from './train-seat.js';
 import { sightsOf } from './world.js';
-import { VISITORS, WARM_BIT } from './who.js';
+import { CROWNS, VISITORS, WARM_BIT } from './who.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Ticks that the child sits before the train leaves. */
@@ -21,7 +21,6 @@ const OWN = 0.14;
 /** A lamp of a path that stands nearer to the rails than this is left out: the basket would go through it. */
 const LAMP = 0.46;
 /** What grows a crown, and so much more room than straight along for where the basket swings out in a bend. */
-const CROWNS = /^(tree2?|pink|(snow|stone)?pine|spruce|willow|palm)$/;
 const BEND = 0.16;
 
 /**

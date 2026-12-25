@@ -12,6 +12,7 @@ import { planDay } from '../src/core/day/index.js';
 import { createPark } from '../src/core/park/index.js';
 import { between, matrixOf, seatFov } from '../src/render/along/camera.js';
 import { coasterRoom, isWorn } from '../src/render/along/feast-room.js';
+import { treeRoom } from '../src/render/along/coaster-trees.js';
 import { boxesOf, createFigure, PIECES } from '../src/render/along/figure.js';
 import { createPipMoves, moment } from '../src/render/along/pip.js';
 import { createSeat, inCar, SEATS } from '../src/render/along/seat.js';
@@ -174,9 +175,9 @@ function rideOf(park, plan, ride) {
 }
 
 /** Every thing but the train as triangles in the space, those near the way only. */
-function fill(space, things, seats, feast) {
+function fill(space, things, seats, feast, trees) {
   for (const thing of things) {
-    if (PASSED.test(thing.model) || feast?.hides(thing.model, thing.x, thing.h, thing.y)) continue;
+    if (PASSED.test(thing.model) || feast?.hides(thing.model, thing.x, thing.h, thing.y) || trees(thing.model, thing.x, thing.h, thing.y)) continue;
     const worn = isWorn(thing.model);
     if ((worn || SITTING.has(thing.model))
       && seats.some((at) => Math.hypot(thing.x - at.x, thing.y - at.y) < 0.24 && thing.h - at.h > -0.35 && thing.h - at.h < (worn ? 0.9 : 0.35))) continue;
@@ -213,7 +214,8 @@ export async function rideRoom(park, pip, box, dressed = false) {
   // A feast goes over the island one block a frame.
   for (let i = 0; i < (dressed ? 40 : 6); i++) await scenery.at(tick(0), i / 30);
   const first = await scenery.at(tick(0), 0);
-  fill(stands, first.still, way, scenery.feast);
+  const trees = treeRoom(shapes, seat);
+  fill(stands, first.still, way, scenery.feast, trees);
   // The rails, the spine and the supports are triangles of their own.
   for (const [name, data] of scenery.recorder.lines) {
     for (let i = 0; i + 35 < data.length; i += 36) {
@@ -242,7 +244,7 @@ export async function rideRoom(park, pip, box, dressed = false) {
       const seats = [car, behind].flatMap((c) => [SEATS.pip, SEATS.child].map((aside) => inCar(c, aside, SEATS.up, SEATS.ahead, {})));
       seats.near = way.near;
       moving = createSpace(near);
-      fill(moving, (await scenery.at(tick(sec), sec)).moving, seats, scenery.feast);
+      fill(moving, (await scenery.at(tick(sec), sec)).moving, seats, scenery.feast, trees);
     }
     const frame = carFrame(car);
     figure.pose(moves.at(sec, now), matrixOfCar(car, inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, {})), sec, poses);

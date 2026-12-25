@@ -42,6 +42,8 @@ export const TOO_NEAR = 0.35;
 export const TALL = new Set(['train-stop', 'tree', 'tree2', 'pink', 'spruce', 'stonepine', 'willow']);
 /** So near to the eyes what is in `TALL` is left out, in tiles. */
 export const ROOM_AHEAD = 1.6;
+/** The models that grow a crown, which a car that passes may meet. */
+export const CROWNS = /^(tree2?|pink|(snow|stone)?pine|spruce|willow|palm)$/;
 
 /** A piece of a feast is its own finer shape: coarser, a round light of a station is a flat six-sided patch. */
 class Finer extends Map {

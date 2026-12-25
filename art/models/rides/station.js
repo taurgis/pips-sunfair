@@ -19,6 +19,10 @@ const END = 1.97;
 /** The posts under the front platform and at the ends of its roof stand back from its edge: stairs and gate pass clear. */
 const FRONT_POST = front - 0.2;
 const RIDGE = eaves + 0.42;
+/** The front of the booth's counter: clear of the front car also where the rails already begin to turn. */
+const COUNTER = edge + 0.105;
+/** The railing turns in at both ends, this far: a car that already turns as it leaves passes well clear. */
+const END_IN = -back + 0.08;
 const EAVE_Z = 0.78;
 
 /** A board that is tipped round x, its middle at [x, y, z]. */
@@ -98,13 +102,13 @@ function gatePosts(dir) {
  */
 function railing() {
   const parts = [];
-  const z = -back + 0.03;
+  const z = -back + 0.01;
   for (let i = 0; i <= 12; i++) {
     const x = -END + 0.04 + ((END * 2 - 0.08) * i) / 12;
     parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, z], 6));
   }
   parts.push(rod([[-END + 0.04, platform + 0.3, z], [0, platform + 0.3, z], [END - 0.04, platform + 0.3, z]], 0.016, role('trim')));
-  const inner = -(back + edge) / 2;
+  const inner = END_IN;
   for (const x of [-END + 0.04, END - 0.04]) {
     parts.push(rod([[x, platform + 0.3, z], [x, platform + 0.3, inner]], 0.014, role('trim')));
     parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, inner], 6));
@@ -114,13 +118,13 @@ function railing() {
 
 /** The railing as a shape holds it: who rides along sees it, a picture of another side draws it as a run of fence. */
 function railingRuns() {
-  const [z, inner, x] = [-back + 0.03, -(back + edge) / 2, END - 0.04];
+  const [z, inner, x] = [-back + 0.01, END_IN, END - 0.04];
   return group(Object.assign(group(mesh(railing())), { userData: { part: LEFT_OUT } }),
     fenceRun([-x, z], [x, z], platform), fenceRun([-x, z], [-x, inner], platform), fenceRun([x, z], [x, inner], platform));
 }
 
 /** A gabled roof along the rail, in stripes, open at both ends. */
-function roof(dir) {
+function roof() {
   const parts = [];
   const n = 13;
   const wide = (END * 2 + 0.14) / n;
@@ -138,12 +142,13 @@ function roof(dir) {
   parts.push(rod([[-END - 0.08, RIDGE + 0.02, 0], [0, RIDGE + 0.02, 0], [END + 0.08, RIDGE + 0.02, 0]], 0.04, role('trim')));
   for (const x of [-END - 0.08, END + 0.08]) parts.push(nub([x, RIDGE + 0.02, 0], [0.065, 0.065, 0.065], role('trim')));
   // the posts: at the back they stand along the platform, at the front only at the two ends, out of everybody's way.
-  // Where the trains leave, the front one stands out at the corner above the platform: a car that swings out met it.
+  // Those stand out at the corners above the platform: a car that swings out as it leaves met one, and as it comes
+  // back in the eyes of who rides along met the other.
   const hang = eaves + 0.02;
   const post = (x, z) => cyl(0.028, 0.034, hang - platform, role('post'), [x, (hang + platform) / 2, z], 8);
   for (const x of [-END + 0.02, -0.65, 0.65, END - 0.02]) parts.push(post(x, -back + 0.03));
-  for (const [x, z] of [[-(END - 0.02) * dir, FRONT_POST], [(END - 0.02) * dir, front - 0.02]]) {
-    parts.push(post(x, z), cyl(0.04, 0.05, platform, role('post'), [x, platform / 2, FRONT_POST], 8));
+  for (const x of [-END + 0.02, END - 0.02]) {
+    parts.push(post(x, front - 0.02), cyl(0.04, 0.05, platform, role('post'), [x, platform / 2, FRONT_POST], 8));
   }
   for (const x of [-1.3, 0, 1.3]) parts.push(nub([x, eaves + 0.06, 0.56], [0.05, 0.055, 0.05], glowing('#ffe08a')));
   return parts;
@@ -153,10 +158,10 @@ function roof(dir) {
 function booth(dir) {
   const x = 1.45 * dir;
   return [
-    box(0.42, 0.24, 0.05, 0.015, role('car1'), [x, platform + 0.12, -edge - 0.06]),
-    box(0.46, 0.035, 0.1, 0.012, role('base'), [x, platform + 0.255, -edge - 0.07]),
-    ...[-1, 1].map((s) => box(0.05, 0.24, 0.24, 0.012, role('car1', 'dark'), [x + 0.19 * s, platform + 0.12, -edge - 0.18])),
-    nub([x, platform + 0.14, -edge - 0.028], [0.06, 0.06, 0.015], role('trim')),
+    box(0.42, 0.24, 0.05, 0.015, role('car1'), [x, platform + 0.12, -COUNTER]),
+    box(0.46, 0.035, 0.1, 0.012, role('base'), [x, platform + 0.255, -COUNTER - 0.01]),
+    ...[-1, 1].map((s) => box(0.05, 0.24, 0.22, 0.012, role('car1', 'dark'), [x + 0.19 * s, platform + 0.12, -COUNTER - 0.11])),
+    nub([x, platform + 0.14, -COUNTER + 0.032], [0.06, 0.06, 0.015], role('trim')),
   ];
 }
 
@@ -168,7 +173,7 @@ function station(dir, shape = false) {
     ...handRail({ from: down.ground, to: down.top }),
     ...gatePosts(dir),
     ...(shape ? [] : railing()),
-    ...roof(dir),
+    ...roof(),
     ...booth(dir),
   ]);
   const edges = (z) => [-END, -END / 2, 0, END / 2, END].map((x) => [x, eaves - 0.06, z]);

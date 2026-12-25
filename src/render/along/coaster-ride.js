@@ -7,6 +7,7 @@ import { movingOf } from '../rides/form.js';
 import { LAYING } from '../track/index.js';
 import { createPipWear } from './feast-pip.js';
 import { coasterRoomSteps, isWorn } from './feast-room.js';
+import { treeRoom } from './coaster-trees.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createPipMoves, moment } from './pip.js';
 import { createSeat, inCar, SEATS } from './seat.js';
@@ -42,6 +43,7 @@ export function coasterRide({ park, plan, world }, id) {
   const ride = park.state.rides.find((one) => one.id === id && one.track);
   if (!ride) return null;
   const seat = createSeat(readTrack(ride.track));
+  const inTheWay = treeRoom(world.shapes, seat);
   let pip = null;
   let figure = null;
   let course = /** @type {{ from: number, to: number }|null} */ (null);
@@ -119,7 +121,7 @@ export function coasterRide({ park, plan, world }, id) {
     },
     /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
     hidden(model, x, h, y) {
-      if (world.feast?.hides(model, x, h, y)) return true;
+      if (world.feast?.hides(model, x, h, y) || inTheWay(model, x, h, y)) return true;
       const worn = isWorn(model);
       if (!worn && !VISITORS.has(model)) return false;
       // A hat stands high over where its wearer sits.
