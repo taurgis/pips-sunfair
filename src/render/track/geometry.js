@@ -9,6 +9,7 @@ import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../core/coaster/sh
 import { createTris } from '../gl/tris.js';
 import { cornersOf, frameAt } from './frame.js';
 import { add, createBrush } from './ribbon.js';
+import { buried, mounds } from './tunnel.js';
 
 /** Tiles of track in one piece. */
 export const PIECE = 2;
@@ -250,7 +251,7 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
       // the station stands on its own posts
       for (let k = 0; k < posts.length; k++) {
         const post = posts[k];
-        if (post.s < from || post.s >= to || post.s <= track.lift.from) continue;
+        if (post.s < from || post.s >= to || post.s <= track.lift.from || buried(track, post.s)) continue;
         support(brush, post, c);
         if (k && posts[k - 1].s > track.lift.from) braces(brush, track, posts[k - 1], post, c, clear);
       }
@@ -259,6 +260,7 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
       lamps.push(...own.map(([x, h, y]) => ({ x, h, y, s: from })));
     }
     ties(brush, track, from, to, c);
+    mounds(brush, track, from, to, c.land);
     const corners = cornersOf(track, from, to);
     const round = turnsOver(track, from, to);
     brush.rod(corners.map((f) => add(f.p, f.up, -SPINE_UNDER)), SPINE_HALF, c.spine, c.spineInk, undefined, round);

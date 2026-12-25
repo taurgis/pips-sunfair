@@ -10,6 +10,7 @@ import { lasting } from '../../shared/clock.js';
 import { lampGlow } from '../sky/index.js';
 import { coloursOf } from './colours.js';
 import { PIECE, laying } from './geometry.js';
+import { dressing } from './tunnel.js';
 import { layGhost } from './ghost.js';
 
 /** Seconds in which a new track is laid before the child's eyes. */
@@ -76,6 +77,7 @@ export function createTrack(painter) {
       yield;
     }
     show(entry, step.value);
+    entry.dressing = dressing(track);
     entry.key = key;
   }
 
@@ -160,7 +162,10 @@ export function createTrack(painter) {
           Object.assign(entry, { drawn, faded });
           painter.lines(faded ? fadedOf(id) : nameOf(id), drawn ? entry.data.subarray(0, drawn) : null);
         }
-        if (drawn && drawn === entry.data.length) lit += entry.lamps.length;
+        if (drawn && drawn === entry.data.length) {
+          lit += entry.lamps.length;
+          for (const d of entry.dressing ?? []) painter.put(painter.id(d.model, d.frame), d.x, d.height, d.y, 0, 0, 0);
+        }
       }
     },
     /**

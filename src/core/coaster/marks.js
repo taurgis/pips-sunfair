@@ -4,6 +4,7 @@
  */
 import { length } from './maths.js';
 import { crossings } from './heights.js';
+import { busyUnder } from './hill.js';
 import { gatesOf } from './piece-posts.js';
 import { liftLength } from './profile.js';
 import { PIECES, curveOf, fitting, footOf, highOf } from './pieces.js';
@@ -91,6 +92,8 @@ function costAt(piece, at, line, field, bends, crossed) {
   const to = Math.min(n - 1, Math.floor((at + curve[curve.length - 1].g) / STEP));
   for (let i = from; i <= to; i++) cost += Math.max(0, bends[i] - 0.05) * 0.8 + (crossed[i] ? 1.5 : 0);
   if (piece.kind === 'corkscrew') cost += sideOn(xs[from], ys[from], xs[to], ys[to]);
+  // a hill needs free grass all round it
+  if (piece.kind === 'tunnel') cost += busyUnder({ n, step: STEP, x: xs, y: ys }, at, at + curve[curve.length - 1].g, field) * 4;
   if (HUNG.has(piece.kind)) {
     // where each of its tops is, a gate has to stand
     let top = 0;
@@ -173,7 +176,7 @@ export function placed(wanted, line, turned, top, field, keep = KEEP) {
 
 /** The level stretches that the pieces lie over: from a little before each to a little after it. */
 export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge')
-  .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5 }));
+  .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5, ...(one.kind === 'tunnel' && { low: RAIL }) }));
 
 // How many tries each turn of the search gets: near the line, anywhere on it, with smaller or fewer pieces, and for hills
 const TRIES_NEAR = 6;

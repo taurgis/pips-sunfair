@@ -2,6 +2,7 @@
  * @file A track with pieces of real coasters in it (docs/loops.md): made from the plain track of the saved points and the
  * saved pieces, and held against the rules that a piece has of its own.
  */
+import { hillsFree } from './hill.js';
 import { atan, length } from './maths.js';
 import { crossings } from './heights.js';
 import { PIECES, footOf, packPiece } from './pieces.js';
@@ -11,6 +12,7 @@ import { longSpans, supportsOf } from './supports.js';
 import { woven } from './weave.js';
 
 const LEAST_OVER = 1.3; // tiles a second: slower than this a train does not go over the top of a looping
+const HANDLE_OVER = 1.9; // how far over the rails the handle of a tunnel is
 
 /**
  * @param {import('../../contracts.js').Track} base the plain track
@@ -50,8 +52,11 @@ export function pieced(base, pieces) {
     .filter((hill) => hill.i >= 0).map(({ i, ...hill }) => ({ ...hill, s: i * base.step }));
   // a piece has its handle at its top, as a hill has; the steep first drop shares that of the lift
   const [lift, ...later] = track.hills;
-  const own = made.places.filter((one) => one.kind !== 'plunge')
-    .map(({ peak, index, kind }) => ({ s: peak * base.step, x: track.x[peak], y: track.y[peak], height: track.h[peak], piece: index, kind }));
+  const own = made.places.filter((one) => one.kind !== 'plunge').map(({ from, to, peak, index, kind }) => {
+    // a tunnel is level under its hill: its handle is on the top of that, over its middle
+    const [at, over] = kind === 'tunnel' ? [Math.round((from + to) / 2), HANDLE_OVER] : [peak, 0];
+    return { s: at * base.step, x: track.x[at], y: track.y[at], height: track.h[at] + over, piece: index, kind };
+  });
   track.hills = [lift, ...[...later, ...own].sort((a, b) => a.s - b.s)];
   track.data = { points: base.data.points, pieces: pieces.map(packPiece), round: roundOf(track.seconds), low: [] };
   return track;
@@ -85,6 +90,7 @@ export function* pieceFaults(track, field) {
     if (length(x[i] - x[j], y[i] - y[j]) < NEAR && Math.abs(h[i] - h[j]) < APART) faults.add('piece-crossing');
   }
   yield;
+  if (!hillsFree(track, field)) faults.add('piece-room');
   if (track.stalls) faults.add('piece-stalls');
   for (const one of pieces) if (PIECES[one.kind].over && speed[one.peak] < LEAST_OVER) faults.add('piece-slow');
   if (!faults.size && unheld(track, supportsOf(track, field), field)) faults.add('piece-supports');

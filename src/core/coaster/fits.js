@@ -1,7 +1,8 @@
 /** @file Whether the park takes a track: what it covers low is free, and what grows there makes way. */
+import { hillTiles } from './hill.js';
 import { BELOW } from './rules.js';
 
-/** What grows where the rails come makes way: its tile counts as low. */
+/** What grows where the rails or a hill come makes way, and nothing is put down under a hill: those tiles count as low. */
 export function clearing(track, site) {
   const felled = (site.wild ?? []).filter((grows) => {
     for (let i = 0; i < track.n; i++) {
@@ -11,7 +12,8 @@ export function clearing(track, site) {
     }
     return false;
   });
-  if (felled.length) track.data.low = [...new Set([...track.data.low, ...felled.map((grows) => grows.tile)])].sort((a, b) => a - b);
+  const taken = [...felled.map((grows) => grows.tile), ...hillTiles(track)];
+  if (taken.length) track.data.low = [...new Set([...track.data.low, ...taken])].sort((a, b) => a - b);
 }
 
 /** True when the park takes this track: what it covers low is free. */

@@ -56,8 +56,8 @@ function between(from, to, top, pulls, valley, levels) {
       const wanted = valley + (top - valley) * 0.6 + (pulls[hill++] ?? 0);
       out.push([begin + long / 2, clamp(wanted, valley + 0.4, Math.min(top - 0.5, valley + long * 0.5 * DROP / 1.45))]);
     }
-    if (next.from > begin) out.push([next.from, valley]);
-    if (next.to < to && next.to > out[out.length - 1][0]) out.push([next.to, valley]);
+    if (next.from > begin) out.push([next.from, next.low ?? valley]);
+    if (next.to < to && next.to > out[out.length - 1][0]) out.push([next.to, next.low ?? valley]);
   }
   out.push([to, RAIL]);
   return out;
@@ -250,7 +250,7 @@ export function* heightsFor(xs, ys, top, field, pulls = [], levels = []) {
   widen(lo, free);
   for (const level of levels) {
     const [a, b] = [Math.max(free.from + 1, Math.floor(level.from / STEP)), Math.min(free.to - 1, Math.ceil(level.to / STEP))];
-    let high = valley;
+    let high = level.low ?? valley;
     for (let i = a; i <= b; i++) high = Math.max(high, lo[i]);
     for (let i = a; i <= b; i++) h[i] = lo[i] = hi[i] = fixed[i] = high;
   }

@@ -29,6 +29,7 @@ export const PIECES = Object.freeze({
   hill: { least: 1, usual: 2, most: 5, counts: [1, 1], give: 0.7, over: false },
   drop: { least: 4.25, usual: 4.5, most: 5.5, counts: [1, 1], give: 0.6, over: false },
   plunge: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
+  tunnel: { least: 0, usual: 0, most: 0, counts: [1, 3], give: 0, over: false },
 });
 
 /** @typedef {keyof typeof PIECES} PieceKind */
@@ -175,6 +176,9 @@ function helix(count, lean) {
 
 const known = new Map();
 
+/** A level stretch: what stands round it makes it a piece. */
+const level = (long) => Array.from({ length: Math.floor(long / DS) + 1 }, (_, k) => spot(k * DS, 0, 0));
+
 /**
  * The curve of a piece from its first place to its last, both on the way at its height (but for `side`: mirrored).
  * @param {PieceKind} kind @param {number} size @param {number} count @param {1|-1} side
@@ -189,6 +193,7 @@ export function curveOf(kind, size, count, side) {
   else if (kind === 'corkscrew') curve = corkscrew(size, count);
   else if (kind === 'roll') curve = roll(size);
   else if (kind === 'helix') curve = helix(count, atan(0.72));
+  else if (kind === 'tunnel') curve = level(2.5 + 1.5 * count);
   else if (kind === 'hops') curve = chained(...Array.from({ length: count }, (_, k) => hill(size * (1 - 0.1 * k), radians(32), radians(32), 1.3, 1.9)));
   // up at an easy slope and down almost straight: which side the train falls is seen at once
   else if (kind === 'drop') curve = hill(size, radians(32), radians(84), 1.2, 1.9);

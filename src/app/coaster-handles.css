@@ -21,3 +21,21 @@
 }
 @media (prefers-reduced-motion: reduce) { .coaster-handle--nudge { animation: none; } }
 :root.calm .coaster-handle--nudge { animation: none; }
+/* The tunnel that found no room: it shows, shakes its head and goes. Its picture says why: a tree stands there. */
+.coaster-handle--missed { background: var(--sky, #bfe6ff); animation: coaster-handle-missed 1.8s ease forwards; }
+@keyframes coaster-handle-missed {
+  0% { opacity: 0; }
+  10% { opacity: 1; translate: 0 0; }
+  20% { translate: -8px 0; }
+  30% { translate: 7px 0; }
+  40% { translate: -5px 0; }
+  50% { translate: 0 0; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .coaster-handle--missed { animation-name: coaster-handle-gone; } }
+:root.calm .coaster-handle--missed { animation-name: coaster-handle-gone; }
+@keyframes coaster-handle-gone {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}

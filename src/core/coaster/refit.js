@@ -16,9 +16,9 @@ import { readSteps } from './track.js';
  * loopings in a row, for one who meant those with a row of e's. The roll is not offered: from the side a child looks from it
  * is a plain hill, with no turning over to be seen.
  */
-const NEXT = ['loop', 'corkscrew', 'curls', 'helix', 'hops', 'drop'];
+const NEXT = ['loop', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'tunnel'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
-const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2 };
+const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2, tunnel: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
 const GONE = 0.7;
 /** So much less is tried each time that a pull does not fit, in tiles. */
@@ -132,8 +132,12 @@ export function* nextPiece(data, hill, field) {
   }
   // where it is on the plain way
   const middle = now ? now.at + footOf(now) / 2 : placeOn(track, held);
+  let missed = false;
   for (let k = now ? NEXT.indexOf(now.kind) + 1 : 0; k <= NEXT.length; k++) {
-    if (k === NEXT.length) return now ? yield* refitSteps(data, { pieces: others }, field) : null;
+    if (k === NEXT.length) {
+      const plain = now ? yield* refitSteps(data, { pieces: others }, field) : null;
+      return plain && missed ? { ...plain, missed: /** @type {const} */ ('tunnel') } : plain;
+    }
     const kind = /** @type {import('./pieces.js').PieceKind} */ (NEXT[k]);
     const { usual, counts } = PIECES[kind];
     // as many as there were, where the next piece comes in a row too
@@ -143,6 +147,7 @@ export function* nextPiece(data, hill, field) {
       const made = yield* refitSteps(data, { pieces: [...others, { ...one, at }].sort((a, b) => a.at - b.at) }, field);
       if (made) return made;
     }
+    missed ||= kind === 'tunnel';
   }
   return null;
 }

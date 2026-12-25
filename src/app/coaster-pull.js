@@ -132,15 +132,19 @@ export function createPull(desk, { steps, ask, pause, resume, dark, frame, handl
       }
       return true;
     },
-    /** A tap on a handle: another piece comes in the place of this hill or piece. `none`: called when none fits. */
-    turn(top, none) {
+    /**
+     * A tap on a handle: another piece comes in the place of this hill or piece. `none`: called when none fits;
+     * `missed`: when the tunnel was passed by for want of free grass.
+     */
+    turn(top, none, missed) {
       const what = /** @type {Ask} */ ({ do: 'hill', id: top.id, hill: top.hill, by: 0, next: true });
       drop();
       const now = holds;
       steps.finish(what, (answer) => {
         if (now !== holds) return;
-        if (answer.ok) frame(() => lay(what, answer.coaster));
-        else none();
+        if (!answer.ok) return none();
+        frame(() => lay(what, answer.coaster));
+        if (answer.missed) missed();
       });
     },
     drop,

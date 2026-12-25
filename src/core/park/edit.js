@@ -168,7 +168,7 @@ export function* pull({ draft, world }, { id, hill, by, next }, at) {
     list[i] = { ...stay, until: at };
     list.push(moved);
   }
-  return done({ made: [moved.id], coaster: made.track });
+  return done({ made: [moved.id], coaster: made.track, ...(made.missed && { missed: made.missed }) });
 }
 
 /** What needs a path: the row in front of every ride, and the gate of every stall and of what stands beside a path. */

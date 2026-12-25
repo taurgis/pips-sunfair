@@ -4,6 +4,7 @@
  */
 import { themeOf } from '../../core/park/index.js';
 import { PAINTS, PALETTE, paletteRow, roleNumber } from '../../shared/palette.js';
+import { LAND_COLOURS } from '../gl/land-colours.js';
 import { THEMES } from '../../shared/themes/index.js';
 
 /** Iron, stone and wood: what paint and themes leave alone. */
@@ -25,5 +26,6 @@ export function coloursOf({ state, world }, ride) {
     deck: of('base'), deckDark: of('base', 'dark'),
     trim: of('trim'), trimInk: of('trim', 'ink'),
     flag: of('cloth'),
+    land: { ...LAND_COLOURS, ...theme?.land },
   };
 }

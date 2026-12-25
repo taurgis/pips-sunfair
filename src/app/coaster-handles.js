@@ -17,6 +17,8 @@ const HALF = 22;
 const REACH = 32;
 /** A handle that would lie on a button or on another one moves this far off its top, the first way that is free. */
 const ASIDE = [[0, 0], [0, -30], [-38, 0], [38, 0], [0, 34], [-34, -34], [34, -34], [-56, 0], [56, 0], [0, -62]];
+/** Where the drawing of a tunnel that found no room comes, beside its hill: the first place that is free. */
+const BESIDE = [[0, -56], [-60, 0], [60, 0], [-60, -40], [60, -40], [0, 56]];
 /** The time of each picture that goes to what can move, and how long the places of the buttons are kept, in ms. */
 const SLICE = 5;
 const KEEP = 400;
@@ -37,7 +39,11 @@ const SIGNS = {
   helix: 'M20 7c0 2-3.6 3.5-8 3.500S4 9 4 7s3.6-3.5 8-3.5 8 1.5 8 3.500v5c0 2-3.6 3.5-8 3.500S4 14 4 12M20 12v5c0 2-3.6 3.5-8 3.5',
   hops: 'M1.5 17c3 0 2.5-9 5.5-9s2.5 9 5 9 2.5-7 5-7 2.5 7 5.5 7',
   drop: 'M2 18c5 0 7-13 10.5-13 3 0 1.5 13 9 13',
+  tunnel: 'M2 18c2.5-9 5.5-12 10-12s7.500 3 10 12M8.5 18v-3a3.500 3.500 0 0 1 7 0v3',
 };
+
+/** A tunnel with a tree standing in front of it: no room for its hill here. */
+const BLOCKED = 'M1.5 19c0-6.500 2-10 5.500-10s5.500 3.500 5.500 10M5 19v-2a2 2 0 0 1 4 0v2M18.500 19v-6M18.500 13a3.800 3.800 0 1 0-.1 0';
 
 /** A handle with its arrow. */
 function handle() {
@@ -242,6 +248,21 @@ export function createHandles(desk, {
       node?.classList.remove('coaster-handle--nudge');
       void node?.offsetWidth;
       node?.classList.add('coaster-handle--nudge');
+    },
+    /**
+     * A tunnel would have come with this tap, if there had been free grass for its hill: where the finger was, its
+     * drawing shows for a moment beside a tree that is in the way, and shakes its head.
+     */
+    missed(top) {
+      const { node, arrow } = handle();
+      arrow.setAttribute('d', BLOCKED);
+      node.classList.add('coaster-handle--missed');
+      const [x, y] = desk.painter.toScreen(top.x, top.y, top.height);
+      lookAtButtons();
+      const [a, b] = BESIDE.find(([a, b]) => free([x + a, y + b], placed)) ?? BESIDE[1];
+      node.style.transform = `translate(${Math.round(x + a)}px, ${Math.round(y + b)}px) translate(-50%, -50%)`;
+      node.addEventListener('animationend', () => node.remove());
+      desk.ui?.root?.prepend?.(node);
     },
   };
 }

@@ -176,7 +176,7 @@ export function createCoasterLine(desk, {
     tap(sx, sy) {
       const top = handles.under(sx, sy);
       if (top && on()) {
-        pull.turn(top, () => handles.nudge(top));
+        pull.turn(top, () => handles.nudge(top), () => handles.missed(top));
         return true;
       }
       const [x, y] = desk.painter.toTile(sx, sy);

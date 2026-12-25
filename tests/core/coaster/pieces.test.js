@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readTrack } from '../../../src/core/coaster/index.js';
+import { hillTiles, hillsFree } from '../../../src/core/coaster/hill.js';
 import { makeField } from '../../../src/core/coaster/field.js';
 import { pieceFaults } from '../../../src/core/coaster/pieced.js';
 import { packPiece, readPiece } from '../../../src/core/coaster/pieces.js';
@@ -10,6 +11,7 @@ import { GRAVITY } from '../../../src/core/coaster/rules.js';
 import { siteOf } from '../../../src/core/coaster/site.js';
 import { hillWays } from '../../../src/core/park/index.js';
 import { frameAt } from '../../../src/render/track/frame.js';
+import { N } from '../../../src/shared/iso.js';
 import { makePark } from '../../../tools/coaster/parks.mjs';
 import { withSigns } from '../../../tools/coaster/signs.mjs';
 
@@ -142,4 +144,51 @@ test('every piece that a tap gives has a handle: it can be pulled one way or the
     assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at(), by: 0, next: true }, 0).ok);
   }
   assert.ok(seen.includes('curls'), seen.join(' '));
+});
+
+/** An oval with a straight enough side on free grass, and its taps on every hill until a tunnel comes. */
+function tapped(park) {
+  assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * 0.75 }) }, 0).ok);
+  const ride = () => park.state.rides.find((one) => one.track && one.until === undefined);
+  const missed = [];
+  for (let hill = 1; hill < readTrack(ride().track).hills.length; hill++) {
+    let at = hill;
+    for (let tap = 0; tap < 9; tap++) {
+      const answer = park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0);
+      if (!answer.ok) break;
+      if (answer.missed) missed.push(answer.missed);
+      const track = readTrack(ride().track);
+      if (track.pieces?.some((one) => one.kind === 'tunnel')) return { ride, track, missed };
+      at = track.hills.findIndex((one) => one.piece !== undefined);
+      if (at < 0) break;
+    }
+  }
+  return { ride, track: readTrack(ride().track), missed };
+}
+
+test('a tap gives a tunnel on free grass: its hill takes its tiles, and nothing is put down under it', () => {
+  const park = makePark(1, 0, 0);
+  const { ride, track } = tapped(park);
+  assert.deepEqual(track.pieces?.map((one) => one.kind), ['tunnel']);
+  assert.deepEqual(broken(track), []);
+  const without = siteOf({ state: { ...park.state, rides: [] }, world: park.world });
+  assert.ok(hillsFree(track, makeField(without)));
+  const under = hillTiles(track);
+  assert.ok(under.length > 10 && under.every((tile) => ride().track.low.includes(tile)), 'the hill takes its tiles');
+  // a finger over the hill: what it puts down comes beside it, never under it
+  for (const tile of under) park.ask({ do: 'thing', kind: 'bush', x: (tile % N) + 0.5, y: Math.floor(tile / N) + 0.5 }, 0);
+  assert.ok(park.state.things.every((thing) => !under.includes(thing.tile)));
+});
+
+test('where the child has put things, no hill covers them: the tap says that the tunnel was passed by', () => {
+  const free = tapped(makePark(1, 0, 0));
+  const park = makePark(1, 0, 0);
+  // bushes all over the ground where the hills came in the empty park, and round it
+  for (const tile of hillTiles(free.track)) park.ask({ do: 'thing', kind: 'bush', x: (tile % N) + 0.5, y: Math.floor(tile / N) + 0.5 }, 0);
+  const bushes = park.state.things.length;
+  const { track, missed } = tapped(park);
+  const bare = () => makeField(siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
+  assert.ok(!track.pieces?.some((one) => one.kind === 'tunnel') || hillsFree(track, bare()));
+  assert.ok(track.pieces?.some((one) => one.kind === 'tunnel') || missed.includes('tunnel'));
+  assert.equal(park.state.things.length, bushes, 'nothing of the child is gone');
 });

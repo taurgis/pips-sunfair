@@ -165,3 +165,24 @@ test('a corkscrew of three turns: nobody hanging in it touches anything', () => 
   assert.deepEqual(track.pieces.map((one) => [one.kind, one.count]), [['corkscrew', 3]]);
   assert.deepEqual(passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world })).touched.slice(0, 5), []);
 });
+
+test('the floor of a tunnel lies over the ground: at the same height the two flicker', async () => {
+  const { mounds } = await import('../../../src/render/track/tunnel.js');
+  const { LAND_COLOURS } = await import('../../../src/render/gl/land-colours.js');
+  const park = makePark(1, 0, 0);
+  assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * 0.75 }) }, 0).ok);
+  const laid = readTrack(park.state.rides.find((one) => one.track).track);
+  const track = { ...laid, pieces: [{ kind: 'tunnel', from: 40, to: 60 }] };
+  const flat = [];
+  const brush = {
+    face: (...face) => {
+      const [a, b, c, d] = face.slice(0, 4);
+      if ([a, b, c, d].every((p) => p[1] < 0.01) && Math.hypot(c[0] - a[0], c[2] - a[2]) > 0.05 && Math.hypot(d[0] - b[0], d[2] - b[2]) > 0.05) {
+        flat.push(face);
+      }
+    },
+    rod: () => {},
+  };
+  mounds(brush, track, 0, track.n * track.step, { ...LAND_COLOURS });
+  assert.equal(flat.length, 0);
+});
