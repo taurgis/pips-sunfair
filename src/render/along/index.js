@@ -7,7 +7,7 @@ import { readTrack } from '../../core/coaster/index.js';
 import { levelOf } from '../gl/view.js';
 import { movingOf } from '../rides/form.js';
 import { LAYING } from '../track/index.js';
-import { between, isoHalf, seatFov } from './camera.js';
+import { between, flightSeconds, isoHalf, seatFov } from './camera.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createGather } from './gather.js';
 import { createPipMoves, moment } from './pip.js';
@@ -15,7 +15,7 @@ import { createScene } from './scene.js';
 import { createSeat, inCar, SEATS } from './seat.js';
 import { createWorld, sightsOf } from './world.js';
 
-/** Seconds that it takes to get on and to get off. */
+/** Seconds that it takes to get on and to get off, where the picture has not far to turn. */
 const IN = 3.4;
 const OUT = 2.4;
 /** With calm motion the child is shown so many views from the track, each still, and no flight. */
@@ -54,11 +54,13 @@ export function createAlong(painter) {
   let still = /** @type {number|null} */ (null);
   const shownSize = { width: 0, height: 0, ratio: 0 };
   let calmNow = false;
+  /** How long this way to the seat or back takes, in seconds; 0 until its first frame. */
+  let long = 0;
   /** The way in, the ride, or the way out. */
   let phase = /** @type {'out'|'in'|'ride'|'gone'} */ ('gone');
   let since = 0;
   let from = 0;
-  let camera = { x: 32, y: 40, zoom: 0.5 };
+  let camera = { x: 32, y: 40, zoom: 0.5, side: 0 };
   let done = /** @type {(() => void)|null} */ (null);
   const looking = { across: 0, up: 0, touched: -10 };
   const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
@@ -134,6 +136,14 @@ export function createAlong(painter) {
     if (!since) since = now;
     const step = clamp(now - last, 0, 0.1);
     last = now;
+    lastTick = t;
+    const sec = secondsAt(t, now);
+    seat.car(sec, car);
+    const { innerWidth: wide, innerHeight: high } = window;
+    // On the way back the eyes stay as they were when the child got off: the train goes on without them.
+    if (phase !== 'out') {
+      seat.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
+    }
     let e = 1;
     if (calmNow) {
       if (phase === 'in') {
@@ -142,17 +152,18 @@ export function createAlong(painter) {
         done = null;
       }
     } else if (phase === 'in') {
-      e = clamp((now - since) / IN, 0, 1);
+      long ||= flightSeconds(IN, eye.yaw, camera.side);
+      e = clamp((now - since) / long, 0, 1);
       if (e >= 1) {
         phase = 'ride';
         done?.();
         done = null;
       }
-    } else if (phase === 'out') e = from * (1 - clamp((now - since) / OUT, 0, 1));
+    } else if (phase === 'out') {
+      long ||= flightSeconds(OUT, eye.yaw, camera.side);
+      e = from * (1 - clamp((now - since) / long, 0, 1));
+    }
 
-    lastTick = t;
-    const sec = secondsAt(t, now);
-    seat.car(sec, car);
     inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
     inCar(car, SEATS.child, SEATS.up, SEATS.ahead, seats[1]);
     // The car behind is under the eyes: who sits there is not drawn either.
@@ -165,16 +176,16 @@ export function createAlong(painter) {
     const changed = gather.take();
     addPip(sec, now);
 
-    const { innerWidth: wide, innerHeight: high } = window;
-    seat.eye(sec, eye, clamp((high / wide - 1) / 0.6, 0, 1), (Math.tan(seatFov(wide, high) / 2) * wide) / high);
     // Looking round, and slowly back again when the finger has gone.
     if (now - looking.touched > 2.5) {
       const back = Math.exp(-step * 1.4);
       looking.across *= back;
       looking.up *= back;
     }
-    eye.yaw += looking.across * e;
-    eye.pitch += looking.up * e;
+    if (phase !== 'out') {
+      eye.yaw += looking.across * e;
+      eye.pitch += looking.up * e;
+    }
     const { width, height, soft } = measure();
     const view = between(e, camera, isoHalf(height, camera.zoom), eye, seatFov(width, height));
     scene.draw({
@@ -229,7 +240,8 @@ export function createAlong(painter) {
     },
     /** @param {number} _id @param {number} t @param {{ x: number, y: number, zoom: number }} at @param {boolean} calm */
     enter(_id, t, at, calm) {
-      camera = { ...at };
+      camera = { ...at, side: painter.side ?? 0 };
+      long = 0;
       calmNow = calm;
       enteredAt = t;
       course = courseAt(t);
@@ -274,7 +286,9 @@ export function createAlong(painter) {
     leave() {
       if (phase === 'gone') return Promise.resolve(camera);
       // Getting off in the middle of getting on starts from where one is.
-      from = phase === 'in' ? clamp((last - since) / IN, 0, 1) : 1;
+      from = phase === 'in' ? clamp((last - since) / (long || IN), 0, 1) : 1;
+      camera.side = painter.side ?? 0;
+      long = 0;
       phase = calmNow ? 'gone' : 'out';
       since = last;
       // A calm ride ends at once, under the veil.

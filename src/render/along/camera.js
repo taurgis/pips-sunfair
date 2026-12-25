@@ -19,6 +19,34 @@ const ease = (x) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 const mix = (a, b, f) => a + (b - a) * f;
+/** So fast the picture turns at most on the way to a seat and back, in radians a second. */
+const MOST_TURNING = (44 * Math.PI) / 180;
+/** The share of the way over which a turn gets up to speed, and slows down. */
+const RAMP = 0.25;
+/** How much faster than the mean a turn is in its middle. */
+const PEAK = 1 / (1 - RAMP);
+
+/** 0 to 1 at an even speed, with a soft start and end. */
+const even = (x) => {
+  const t = Math.min(1, Math.max(0, x));
+  if (t < RAMP) return (PEAK * t * t) / (2 * RAMP);
+  if (t > 1 - RAMP) return 1 - (PEAK * (1 - t) * (1 - t)) / (2 * RAMP);
+  return PEAK * (t - RAMP / 2);
+};
+
+/**
+ * How far round it is, the short way, from the view of the pixel park to `yaw`. A view that was turned a quarter
+ * (`Painter.side`) looks at the park from a quarter the other way round.
+ * @param {number} yaw radians @param {number} [side] 0 to 3
+ */
+export function swing(yaw, side = 0) {
+  const round = 2 * Math.PI;
+  const d = yaw - ISO.yaw + (side * Math.PI) / 2;
+  return d - Math.round(d / round) * round;
+}
+
+/** So long the way takes: `usual` seconds, longer where the picture has far to turn. */
+export const flightSeconds = (usual, yaw, side = 0) => Math.max(usual, (Math.abs(swing(yaw, side)) * PEAK) / MOST_TURNING);
 /** The upright opening of the view from a seat: wider on a screen that stands upright. */
 export const seatFov = (width, height) => ((width >= height ? 62 : 74) * Math.PI) / 180;
 
@@ -57,7 +85,8 @@ export const isoHalf = (height, zoom) => height / 2 / (zoom * K);
 /**
  * On the way from the pixel park to a seat and back.
  * @param {number} e 0 in the pixel park, 1 in the seat
- * @param {{ x: number, y: number }} on the tile the pixel park looks at
+ * @param {{ x: number, y: number, side?: number }} on the tile the pixel park looks at, and the quarter that it is seen
+ * from (`Painter.side`)
  * @param {number} half `isoHalf` there
  * @param {Eye} eye where the seat is now
  * @param {number} fov
@@ -68,15 +97,14 @@ export function between(e, on, half, eye, fov, bump = 0.16) {
   if (e >= 1) return seatView(eye, fov);
   const seat = seatView(eye, fov);
   const a = ease(e);
-  const turn = ease(e * 1.08 - 0.04);
+  const turn = even(e);
   // It stays high until it is behind the train.
   const fall = ease(e * 1.35 - 0.35);
   const c = [mix(on.x, seat.c[0], a), mix(0, seat.c[1], a), mix(on.y, seat.c[2], a)];
-  const round = 2 * Math.PI;
-  const d = seat.yaw - ISO.yaw - Math.round((seat.yaw - ISO.yaw) / round) * round;
+  const d = swing(seat.yaw, on.side);
   const h = Math.exp(mix(Math.log(half), Math.log(seat.half), a));
   const pitch = mix(ISO.pitch - Math.sin(Math.min(1, e * 1.2) * Math.PI) * bump, seat.pitch, fall);
-  return viewOf(c, ISO.yaw + d * turn, pitch, h, Math.tan((fov * a) / 2) / h);
+  return viewOf(c, seat.yaw - d * (1 - turn), pitch, h, Math.tan((fov * a) / 2) / h);
 }
 
 /**
