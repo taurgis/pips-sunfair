@@ -12,7 +12,10 @@ import { HEIGHT_PX, TILE_W } from '../../shared/iso.js';
 import { COLOURS, FEAST_SHAPES, PROGRAMME, SHAPES, SIZES } from './fireworks-look.js';
 
 /** @typedef {import('./specks.js').Specks} Specks */
-/** @typedef {{ x: number, y: number, zoom: number, width: number, height: number }} Seen  the camera and the screen */
+/**
+ * @typedef {{ x: number, y: number, zoom: number, width: number, height: number, under?: number, buttons?: number }} Seen  the
+ * camera and the screen; `under` and `buttons` when what is kept of it has no arc and no buttons
+ */
 /**
  * What a feast changes (shared/themes/): its colours, taken in turn, the shape of the special rockets and, where that
  * shape has colours of its own, those (of its parts 0, 1 and 2). `middle`: the heart of a burst in place of white.
@@ -53,13 +56,14 @@ export function burstsBetween(from, to) {
 /**
  * Where rocket `k` bursts, in pixels of the screen from its top left, and how far it reaches.
  * @param {number} width @param {number} height of the screen
+ * @param {number} [under] @param {number} [buttons] what the arc takes at the top and the buttons at the right
  */
-export function burstAt(k, width, height) {
+export function burstAt(k, width, height, under = UNDER, buttons = BUTTONS) {
   const rocket = PROGRAMME[k];
   const size = Math.min(width, height) * SIZES[rocket.size];
   const low = size + 8;
-  const high = Math.max(low, width - BUTTONS - size);
-  return { x: low + (high - low) * rocket.across, y: UNDER + size + rocket.high * height * 0.09, size };
+  const high = Math.max(low, width - buttons - size);
+  return { x: low + (high - low) * rocket.across, y: under + size + rocket.high * height * 0.09, size };
 }
 
 /** The burst that is being drawn: its place in the park and the size of one square on the screen. */
@@ -172,7 +176,7 @@ function lights(specks, t, seen) {
     const rocket = PROGRAMME[k];
     const one = lightOf((t - rocket.at) / PACE - riseOf(rocket));
     if (one <= 0) continue;
-    const at = burstAt(k, seen.width, seen.height);
+    const at = burstAt(k, seen.width, seen.height, seen.under, seen.buttons);
     centre(seen, at);
     halo(specks, 0, -at.size * 1.05, at.size * 3.8, colourOf(k, 0), (LIGHT * one) / Math.max(1, all));
   }
@@ -202,7 +206,7 @@ export function fireworks(specks, t, seen, calm, dressed) {
     const u = (t - rocket.at) / PACE;
     const rise = riseOf(rocket);
     if (u < 0 || u > rise + OPEN) continue;
-    const at = burstAt(k, seen.width, seen.height);
+    const at = burstAt(k, seen.width, seen.height, seen.under, seen.buttons);
     centre(seen, at);
     if (calm) still(specks, k, u, at.size);
     else if (u < rise) climb(specks, k, u, rise, seen.height - at.y);

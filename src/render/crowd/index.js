@@ -62,8 +62,10 @@ export function createCrowd(painter, sky) {
   let followed = -1;
   /** Where the followed one was drawn last, and at which tick; `there` is false while they are not. `bubble`: one hangs over their head. */
   const drawn = { there: false, x: 0, y: 0, height: 0, t: 0, bubble: false };
-  /** For a portrait nobody has a bubble over their head. */
-  let plain = false;
+  /** While a portrait is drawn: of whom, whether they are left out to measure what hides them, and how they look at us. */
+  let sitter = -1;
+  let gone = false;
+  let facing = 0;
   let held = null;
 
   /** @param {DayPlan} next */
@@ -147,6 +149,7 @@ export function createCrowd(painter, sky) {
     place.x = now.x + at[0];
     place.y = now.y + at[1];
     place.height = at[2];
+    place.turn = at[3];
     if (at[6]) place.id = 0;
     else if (at[4]) {
       now.turn = fromModel(at[3]);
@@ -155,6 +158,15 @@ export function createCrowd(painter, sky) {
       else place.id = set.walk ? stepOf(set, quarterOf(now.turn), at[9]) : set.stand[quarterOf(now.turn)];
     } else if (at[5]) place.id = set.straddle[Math.round(at[3] * 16) & 15];
     else place.id = set.sit[Math.round(at[3] * 8) & 7];
+  }
+
+  /** Puts the picture of visitor `n` at `place`, and for a portrait notes how they look our way. */
+  function figure(n) {
+    const { x, y, height, id, turn } = place;
+    if (n === sitter) facing = Math.cos(2 * Math.PI * (turn - 0.125));
+    if (!id) return;
+    /* In a photo nobody is lit up as who is followed is. */
+    painter.put(id, x, height, y, 0, n === followed && sitter < 0 ? SHADED | PICKED : SHADED, row[n]);
   }
 
   return {
@@ -166,10 +178,12 @@ export function createCrowd(painter, sky) {
     },
     /** Where the followed one is on the screen, also on a ride or in a train; null when they are not drawn. */
     drawn: () => (drawn.there ? drawn : null),
-    /** @param {boolean} on no bubbles, until it is off again */
-    plain(on) {
-      plain = on;
+    /** @param {number|null} n a portrait of them is drawn: no bubbles, nobody lit up; `left` leaves them out */
+    portray(n, left = false) {
+      sitter = n ?? -1;
+      gone = left;
     },
+    facing: () => facing,
     /**
      * @param {number} t the exact time of this frame
      * @param {(where: Whereabouts, t: number, who: object|null) => number[]|null} rider where a rider is from the middle
@@ -185,7 +199,8 @@ export function createCrowd(painter, sky) {
       listen(t);
       drawn.there = false;
       for (let n = 0; n < plan.count; n++) {
-        if (!plan.where(n, t, now)) continue;
+        // Left out of one drawing of a portrait; a rider is left out by not asking the ride for their place.
+        if ((gone && n === sitter) || !plan.where(n, t, now)) continue;
         const set = all[kind[n]];
         const riding = now.doing === 'ride' || now.doing === 'train';
         // Who rides goes with the ride (`rider`), and a train is elsewhere than the plan says.
@@ -202,16 +217,17 @@ export function createCrowd(painter, sky) {
           place.x = now.x;
           place.y = now.y;
           place.height = now.doing === 'sit' && !moving ? BENCH : now.height ?? 0;
+          place.turn = 1.25 - now.turn;
         }
         if (!riding) place.height += sky?.outdoors(beast[n], n, place.x, place.height, place.y, now, umbrella[n]) ?? 0;
-        const { x, y, height, id } = place;
+        const { x, y, height } = place;
         if (n === followed) Object.assign(drawn, { there: true, x, y, height, t, bubble: false });
-        if (id) painter.put(id, x, height, y, 0, n === followed ? SHADED | PICKED : SHADED, row[n]);
+        figure(n);
         if (!things) continue;
         // Who holds an umbrella up has no paw left for what they bought.
         const bought = riding || (rain && umbrella[n]) ? -1 : eating(n, t);
         if (bought >= 0) painter.put(things.bought[got[bought]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
-        if (!plain && now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
+        if (sitter < 0 && now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
           painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
           if (n === followed) drawn.bubble = true;
         }

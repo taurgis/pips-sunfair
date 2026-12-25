@@ -16,8 +16,15 @@ function park(spot, doing) {
       visitor: () => ({ legs: [{ kind: 'ride', from: 100, to: 140 }] }),
     },
   });
+  /* Looked at, a rider shows more of their head the nearer they are to the viewer, and looks our way there. */
+  desk.view.pose = () => {
+    const [x, y] = spot(desk.t);
+    const near = x + y - 70;
+    const at = desk.t;
+    return { facing: near / Math.SQRT2, clear: 100 + 100 * near, eyes: 60, file: () => /** @type {any} */ (at) };
+  };
   const shots = [];
-  const sitting = createSitting(desk, (n) => shots.push({ n, t: desk.t }));
+  const sitting = createSitting(desk, (n, made) => shots.push({ n, t: desk.t, made }), () => [240, 320]);
   const run = (seconds) => {
     for (let i = 0; i < seconds * 20; i++) {
       sitting.step(0.05);
@@ -40,16 +47,21 @@ test('who sits is taken once the view has come to them, and only once', () => {
   assert.deepEqual(shots.map((shot) => shot.n), [3]);
 });
 
-test('who rides is taken when they come past the front', () => {
+test('of who rides the best of the moments is kept, and only one photo is taken', () => {
   const { sitting, shots, run } = park(round, () => 'ride');
   sitting.wait(1);
-  run(25);
+  run(36);
   assert.equal(shots.length, 1);
-  const [x, y] = round(shots[0].t);
-  assert.ok(x + y > 30 + 40 + Math.SQRT2 - 0.15, `taken at tick ${shots[0].t}, at ${x}, ${y}`);
+  const [x, y] = round(/** @type {number} */ (/** @type {unknown} */ (shots[0].made)));
+  assert.ok(x + y > 30 + 40 + Math.SQRT2 - 0.15, `the picture is of tick ${shots[0].made}, at ${x}, ${y}`);
 });
 
 test('the photo does not wait for a ride that ends, and none is taken of a park that was left', () => {
+  const early = park(round, () => 'ride');
+  early.sitting.wait(1, 130);
+  early.run(2);
+  assert.equal(early.shots.length, 0, 'not worth it before the tick that was asked for');
+
   const late = park(round, () => 'ride');
   late.desk.t = 137;
   late.sitting.wait(1);
@@ -60,6 +72,6 @@ test('the photo does not wait for a ride that ends, and none is taken of a park 
   const left = park(round, () => 'ride');
   left.sitting.wait(1);
   left.desk.plan = null;
-  left.run(25);
+  left.run(36);
   assert.equal(left.shots.length, 0);
 });

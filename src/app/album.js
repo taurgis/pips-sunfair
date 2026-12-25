@@ -36,25 +36,30 @@ export function createPhotos(desk, { follow, past }) {
     desk.album.open(photos.reverse());
   }
 
+  /** A screen held upright keeps more of what the child sees in a picture that stands upright. */
+  const size = () => (window.innerHeight > window.innerWidth ? [LONG * 3 / 4, LONG] : [LONG, LONG * 3 / 4]);
+
   return {
+    size,
     get any() { return Boolean(desk.park) && album().length > 0; },
     open,
     /** The album is shut. Who went back to a moment may still need its picture. */
     closed() {
       if (!past.active) forget();
     },
-    /** @param {number} [of] a portrait of this visitor, for a wish that came true */
-    photo(of) {
+    /**
+     * @param {number} [of] a portrait of this visitor, for a wish that came true
+     * @param {Blob} [made] the picture of it, when it was taken already
+     */
+    photo(of, made) {
       taken += 1;
       const id = `${Date.now().toString(36)}-${taken}`;
       const snapshot = snapshotOf({
         park: desk.park, plan: desk.plan, t: desk.t, camera: desk.camera.value,
         guests: desk.plan?.input.guests ?? [], visitor: of ?? follow.who,
       }, id);
-      // A screen held upright keeps more of what the child sees in a picture that stands upright.
-      const upright = window.innerHeight > window.innerWidth;
-      const [width, height] = upright ? [LONG * 3 / 4, LONG] : [LONG, LONG * 3 / 4];
-      waited(async () => savePicture(id, await desk.view.picture(width, height, false, of)));
+      const [width, height] = size();
+      waited(async () => savePicture(id, made ?? await desk.view.picture(width, height, false, of)));
       const all = [...album(), snapshot];
       for (const old of all.slice(0, -MOST_PHOTOS)) waited(() => removePicture(old.id));
       desk.keep({ album: all.slice(-MOST_PHOTOS) });

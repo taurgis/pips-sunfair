@@ -17,6 +17,7 @@ import { TRAIN_MODELS, createTrains } from '../trains/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
 import { createHit } from './hit.js';
+import { createPortraits, snapshot } from './photo.js';
 import { createModels } from './models.js';
 import { createRideDrawing } from './rides.js';
 import { createStalls } from './stalls.js';
@@ -40,51 +41,6 @@ const EARS = 0.85;
 const BUBBLE = 1.5;
 /** The hour in whose light the picture of a park is taken when it is left. */
 const MIDDAY = tickOf(12);
-
-/** The bytes of a `data:` address as a file. */
-function fileOf(address) {
-  const bytes = Uint8Array.from(atob(address.slice(address.indexOf(',') + 1)), (byte) => byte.charCodeAt(0));
-  return new Blob([bytes], { type: 'image/png' });
-}
-
-/** How much of the screen a photo keeps of somebody who is followed, so that the picture is of them. */
-const CLOSE = 0.6;
-/** A portrait is so many tiles high, standing or lying, and has this height over the ground in its middle. */
-const PORTRAIT = { upright: 1.8, wide: 1.5, middle: 0.4 };
-
-/**
- * The part of a canvas around `at` that is `high` pixels of it high, at another size, as a picture file. Its pixels stay
- * sharp.
- */
-function portrait(from, width, height, at, high) {
-  const h = Math.min(from.height, high);
-  const w = Math.min(from.width, (h * width) / height);
-  const to = document.createElement('canvas');
-  to.width = width;
-  to.height = height;
-  const pen = to.getContext('2d');
-  if (pen) pen.imageSmoothingEnabled = false;
-  const inside = (middle, side, all) => Math.max(0, Math.min(all - side, middle - side / 2));
-  pen?.drawImage(from, inside(at[0], w, from.width), inside(at[1], h, from.height), w, h, 0, 0, width, height);
-  return Promise.resolve(fileOf(to.toDataURL('image/png')));
-}
-
-/**
- * The middle of what is on a canvas, or the part around `at` (in its own pixels), at another size, as a picture file.
- * Made at once: `toBlob` waits for a quiet moment, on a slow device more than a second, and a game that is closed
- * meanwhile has no picture.
- */
-function snapshot(from, width, height, at = null) {
-  const to = document.createElement('canvas');
-  to.width = width || from.width;
-  to.height = height || from.height;
-  const scale = Math.max(to.width / from.width, to.height / from.height);
-  const [w, h] = [to.width / scale, to.height / scale].map((side) => side * (at ? CLOSE : 1));
-  const [cx, cy] = at ?? [from.width / 2, from.height / 2];
-  const inside = (middle, side, all) => Math.max(0, Math.min(all - side, middle - side / 2));
-  to.getContext('2d')?.drawImage(from, inside(cx, w, from.width), inside(cy, h, from.height), w, h, 0, 0, to.width, to.height);
-  return Promise.resolve(fileOf(to.toDataURL('image/png')));
-}
 
 /**
  * @param {import('../../contracts.js').Painter} painter
@@ -127,6 +83,8 @@ export function createParkView(painter, { sound } = {}) {
   let canopies = /** @type {import('./blocks.js').Item[]} */ ([]);
   /** While a picture is taken in the light of midday. */
   let noon = false;
+  /** While a portrait is drawn: the part of the screen that is kept, which is what the sky keeps to. */
+  let framed = /** @type {{ width: number, height: number }|null} */ (null);
   let seconds = 0;
   /** The light changes slowly: it is made again only for another quarter of a tick. */
   let light = null;
@@ -256,6 +214,17 @@ export function createParkView(painter, { sound } = {}) {
     return light;
   }
 
+  /* The camera as it was before a portrait. */
+  let was = /** @type {import('../../contracts.js').Camera|null} */ (null);
+  const portraits = createPortraits(painter, crowd, (n) => spot(n, seen.t), (at, next, screen) => {
+    was ??= { ...camera };
+    framed = screen;
+    const draw = () => view.draw(seen.t, next ?? /** @type {import('../../contracts.js').Camera} */ (was), seconds, calmNow);
+    if (screen) clear(at, draw);
+    else draw();
+    if (!next) was = null;
+  });
+
   /** @type {import('../../contracts.js').ParkView} */
   const view = {
     async setPark(park) {
@@ -311,8 +280,10 @@ export function createParkView(painter, { sound } = {}) {
       seenNow.x = camera.x;
       seenNow.y = camera.y;
       seenNow.zoom = camera.zoom;
-      seenNow.width = size.width;
-      seenNow.height = size.height;
+      seenNow.width = framed?.width ?? size.width;
+      seenNow.height = framed?.height ?? size.height;
+      seenNow.under = framed ? 0 : undefined;
+      seenNow.buttons = framed ? 0 : undefined;
       sky.frame(plan, t, seconds, calm, seenNow);
       crowd.put(t, rider, sky.raining, calm, inView);
       sky.finish(land.lamps());
@@ -361,30 +332,20 @@ export function createParkView(painter, { sound } = {}) {
       land.blow(area);
     },
     picture(width, height, midday = false, of = undefined) {
+      const portrait = of === undefined ? null : portraits.take(of, width, height);
+      if (portrait) return Promise.resolve(portrait);
       // The drawn frame is gone after it was shown: draw it again and take it at once.
       noon = midday;
-      const sitter = of === undefined ? null : spot(of, seen.t);
-      const draw = () => view.draw(seen.t, camera, seconds, calmNow);
-      crowd.plain(of !== undefined);
-      if (sitter) clear(sitter, draw);
-      else draw();
-      crowd.plain(false);
+      view.draw(seen.t, camera, seconds, calmNow);
       noon = false;
       const canvas = /** @type {HTMLCanvasElement} */ (painter.gl.canvas);
-      const sharp = canvas.width / (canvas.clientWidth || canvas.width);
-      if (sitter) {
-        const [x, y, up = 0] = sitter;
-        const at = (above) => painter.toScreen(x, y, up + above);
-        const tile = Math.abs(at(1)[1] - at(0)[1]) * sharp;
-        const middle = at(PORTRAIT.middle);
-        return portrait(canvas, width, height, [middle[0] * sharp, middle[1] * sharp], tile * (height > width ? PORTRAIT.upright : PORTRAIT.wide));
-      }
       // The picture of the park that the start screen shows stays the whole view.
       const one = midday || followed === null ? null : crowd.drawn();
       const friend = one && painter.toScreen(one.x, one.y, one.height + EARS / 2);
       const ratio = canvas.width / (canvas.clientWidth || canvas.width);
       return snapshot(canvas, width, height, friend && [friend[0] * ratio, friend[1] * ratio]);
     },
+    pose: (n, width, height) => portraits.pose(n, width, height),
     stir() {},
     dispose() {
       crowd.dispose();

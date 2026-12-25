@@ -13,10 +13,15 @@ import { picture } from '../ui/play/pictures/index.js';
 const HEAD = 0.55;
 /** So many ticks after it came true a wish is still under way: the child who is there sees it. */
 const LASTS = 100;
+/** The tick at which the heart of the fireworks is open (render/sky/fireworks-look.js): the photo of that wish waits for it. */
+const HEART = 1131;
 
 /** @typedef {import('./game.js').Desk} Desk */
 
-/** @param {Desk} desk @param {{ follow(n: number): void, readonly who: number|null }} follow @param {{ photo(of?: number): void }} photos */
+/**
+ * @param {Desk} desk @param {{ follow(n: number): void, readonly who: number|null }} follow
+ * @param {{ photo(of?: number, made?: Blob): void, size(): number[] }} photos
+ */
 export function createGuests(desk, follow, photos) {
   /** @type {ReturnType<typeof createThoughts>|null} */
   let thoughts = null;
@@ -24,7 +29,7 @@ export function createGuests(desk, follow, photos) {
   let of = { plan: null, list: /** @type {{ name: string, id: string, n: number, at: number }[]} */ ([]) };
   /** Wishes that were celebrated, so that turning back does not take the same photo again. */
   const had = new Set();
-  const sitting = createSitting(desk, (n) => photos.photo(n));
+  const sitting = createSitting(desk, (n, made) => photos.photo(n, made), () => photos.size());
 
   function guests() {
     if (of.plan !== desk.plan) {
@@ -60,7 +65,7 @@ export function createGuests(desk, follow, photos) {
     follow.follow(guest.n);
     desk.audio.sfx('wish');
     say({ key: 'guest.came' });
-    sitting.wait(guest.n);
+    sitting.wait(guest.n, guest.id === 'fireworks' ? HEART : 0);
   }
 
   function thought(guest) {

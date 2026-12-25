@@ -73,7 +73,8 @@ void main(){
     vec3 warm = (vHow & ${HOW.lantern}) != 0 ? max(0.0, 1.0 - length(vMid * vec2(1.25, 1.1))) * vec3(0.32, 0.17, 0.05) : vec3(0.0);
     o = vec4(mix(lit(c, 1, vShade), c * vec3(1.05, 1.0, 0.86) + warm, uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
   o = vec4(lit(c, code, vShade), 0.0);
-  if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+  // Brighter in its own light: mixed with a pale colour, who is picked in the evening looked pale and half see-through.
+  if ((vHow & ${HOW.picked}) != 0) o.rgb = min(o.rgb * vec3(1.35, 1.32, 1.2) + 0.04, vec3(1.0)); }`;
 
 const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup;
 out vec2 vUv; flat out int vPage; flat out int vHow; flat out int vRow;
