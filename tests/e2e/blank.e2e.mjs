@@ -56,7 +56,7 @@ test('without the program of the leaning pictures the park is still drawn', { ti
     await page.waitForFunction(() => window['__peek']().ready);
     await page.waitForSelector('[data-key="tab-rides"]');
     await page.waitForTimeout(1000);
-    assert.equal(await page.$('.notice'), null);
+    assert.equal(await page.locator('.notice').count(), 0);
     assert.ok(await colours(page) >= 100, 'the park is there');
     assert.deepEqual(problems, []);
   });
