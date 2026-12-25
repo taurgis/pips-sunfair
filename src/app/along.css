@@ -1,0 +1,59 @@
+/* Riding along: over the picture only one round cross. A finger anywhere else looks round. */
+.along {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.along-veil {
+  position: absolute;
+  inset: 0;
+  background: #cfe9f6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+
+.along--veiled .along-veil {
+  opacity: 1;
+}
+
+.along .along-off {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  width: 64px;
+  height: 64px;
+  padding: 14px;
+  border-radius: 50%;
+}
+
+.along-off .along-icon {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* While the ride is being made, the cross breathes: something is coming. */
+.along--coming .along-off {
+  animation: along-coming 1s ease-in-out infinite alternate;
+}
+
+@keyframes along-coming {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .along--coming .along-off {
+    animation: none;
+  }
+}

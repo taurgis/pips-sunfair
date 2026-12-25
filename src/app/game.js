@@ -107,7 +107,7 @@ export function createGame({
     onCard: () => follow.leave(),
   });
   const follow = createFollow(desk);
-  const along = createAlongRide(desk);
+  const along = createAlongRide(desk, { onLayer });
   const past = createPast(desk, { dayMaker, follow, dressing });
   const photos = createPhotos(desk, { follow, past });
   const guests = createGuests(desk, follow, photos);
@@ -176,7 +176,10 @@ export function createGame({
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
-    onAlong: () => along.start(),
+    onAlong: () => {
+      follow.follow(null);
+      along.start();
+    },
     onAlbum: () => photos.open(),
     onRead: (line) => onReadAsked(t(line.key, line.vars)),
     onHome,
@@ -249,7 +252,7 @@ export function createGame({
     desk.park = park;
     desk.plan = null;
     shownSun.plan = undefined;
-    past.end({ leaving: true }); evening.hide();
+    along.stop(); past.end({ leaving: true }); evening.hide();
     follow.follow(null);
     help.reset();
     coach.reset();
@@ -315,7 +318,7 @@ export function createGame({
     stow,
     close() {
       if (!isOpen) return;
-      stow(); past.end({ leaving: true });
+      along.stop(); stow(); past.end({ leaving: true });
       isOpen = false;
       asked += 1;
       desk.sun.restart();
@@ -336,6 +339,8 @@ export function createGame({
     update(dt) {
       if (!isOpen) return;
       playTime.add(dt);
+      // While the child rides along the park stands still under the ride, which keeps its own time.
+      if (along.riding) return;
       if (past.active) { past.step(dt); camera.step(dt); around.update(camera.value, past.t); return; }
       desk.sun.step(dt);
       visit.step(dt);
@@ -355,6 +360,8 @@ export function createGame({
     draw(dt) {
       if (!isOpen) return;
       seconds += dt;
+      // The ride is drawn instead of the park.
+      if (along.draw(dt)) return;
       view.draw(past.active ? past.t : desk.t, camera.value, seconds, isCalm());
     },
     /** For the browser tests. */
