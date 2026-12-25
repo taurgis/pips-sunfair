@@ -23,9 +23,10 @@ const SPECK = 3;
 /** Triangles of shapes and shadows in a frame of the ride. */
 const AIM = 43000;
 /** How much sooner the sizes are asked when a frame would be too much: the first that fits is taken. */
-const TIGHT = [1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 6.5, 8.5, 11];
-/** Shadows fall of what stands this many tiles from the point looked at. */
+const TIGHT = [1, 1.3, 1.7, 2.2, 2.9, 3.8, 5, 6.5, 8.5, 11, 14, 18];
+/** Shadows fall of what stands this many tiles from the point looked at, and so many more while the picture is the park's. */
 const SHADOWS = 8;
+const PARK_SHADOWS = 40;
 /** Most things in one frame. */
 const MOST = 6000;
 
@@ -138,7 +139,8 @@ export function createBatch(shapes) {
   const casting = new Uint8Array(MOST);
   let count = 0;
 
-  function look(things, many, view, aspect, high, shade) {
+  /** @param {number} park 1 while the picture is that of the pixel park, in which everything throws a shadow, down to 0 */
+  function look(things, many, view, aspect, high, shade, park) {
     const back = view.p > 1e-4 ? 1 / view.p : 1e6;
     const eye = view.c.map((v, i) => v - view.f[i] * back);
     for (let i = 0; i < many && count < MOST; i++) {
@@ -148,7 +150,10 @@ export function createBatch(shapes) {
       const across = seen(view, aspect, high, one.x, h, one.y, radius + Math.hypot(centre[0], centre[2])) * radius * 2;
       const off = Math.hypot(one.x - view.c[0], one.y - view.c[2]);
       // Near by everything that is not tiny throws its shadow, further off only what is large.
-      const near = shade && !(one.how & HOW.noShadow) && off < SHADOWS + radius && radius > (off < SHADOWS / 2 ? 0.3 : 0.8);
+      const large = park > 0 || radius > (off < SHADOWS / 2 ? 0.3 : 0.8);
+      // Pip sits in the car, whose shadow is his too: his own would cost as many triangles as half the park.
+      const throws = shade && !(one.how & HOW.noShadow) && one.model !== 'pip';
+      const near = throws && off < SHADOWS + park * PARK_SHADOWS + radius && large;
       if (!near && across < SPECK) continue;
       // Pip and the car the child sits in are half a tile from their eyes.
       one.near = one.model === 'pip' || (one.model === 'coaster-car' && Math.hypot(one.x - eye[0], h - eye[1], one.y - eye[2]) < 1.3);
@@ -186,7 +191,7 @@ export function createBatch(shapes) {
     return TIGHT[at];
   }
 
-  function choose(strict) {
+  function choose(strict, park) {
     fine = strict ? 1 : AS_PARK;
     tight = fit(strict);
     for (let i = 0; i < count; i++) {
@@ -199,7 +204,7 @@ export function createBatch(shapes) {
         stats.triangles += 2;
         continue;
       }
-      if (casting[i]) add(casts, shapes.size(one.entry, 2), one.id, parts);
+      if (casting[i]) add(casts, shapes.size(one.entry, park > 0.5 ? 0 : 2), one.id, parts);
       const lod = lodOf(one, wide[i], tight);
       if (lod < 0) continue;
       stats.things++;
@@ -225,17 +230,18 @@ export function createBatch(shapes) {
      * @param {any} gather @param {import('./camera.js').View} view @param {number} aspect @param {number} high pixels
      * @param {boolean} shade whether shadows fall
      * @param {boolean} strict whether the frame keeps to its triangles; not while it is as large as the pixel park
+     * @param {number} [park] 1 while the picture is that of the pixel park, down to 0: how far its shadows reach
      * @returns {number} the number of poses in all
      */
-    frame(gather, view, aspect, high, shade, strict) {
+    frame(gather, view, aspect, high, shade, strict, park = 0) {
       poses.length = stillPoses * FLOATS;
       const posesInAll = place(gather.moving.list, gather.moving.count, stillPoses);
       blocks.length = casts.length = puffs.length = 0;
       stats.things = stats.triangles = 0;
       count = 0;
-      look(gather.still.list, stillThings, view, aspect, high, shade);
-      look(gather.moving.list, gather.moving.count, view, aspect, high, shade);
-      choose(strict);
+      look(gather.still.list, stillThings, view, aspect, high, shade, park);
+      look(gather.moving.list, gather.moving.count, view, aspect, high, shade, park);
+      choose(strict, park);
       return posesInAll;
     },
   };

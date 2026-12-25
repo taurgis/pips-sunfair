@@ -167,7 +167,7 @@ export function createScene(gl, shapes) {
       stats.calls = 0;
       takeRecords(recorder);
       if (changed) batch.still(gather.still.list, gather.still.count);
-      const all = batch.frame(gather, view, aspect, height, sun, strict);
+      const all = batch.frame(gather, view, aspect, height, sun, strict, Math.max(0, 1 - Math.sqrt(haze) / 0.6));
       sendPoses(all, changed ? 0 : batch.fixed);
       fill(instances, batch.blocks.data, batch.blocks.length);
       fill(casts, batch.casts.data, batch.casts.length);
