@@ -156,12 +156,12 @@
  * What an island looks like to somebody who draws a track (core/coaster/ makes it from a `Park`). `solid`:
  * boxes by their middle and half sizes, with how high they reach. `walk`: a tile where nobody can put a post and
  * the rails stay above heads. `lot`: a station may come with its corner here; `fits`: also with these low tiles. `wet`: water
- * that was drawn: no hill of a tunnel comes on it.
- * `wild`: what grows and makes way when the rails come through it.
+ * that was drawn: no hill of a tunnel comes on it. `pond`: such water with nothing built on or over it and no boats:
+ * the rails may come down to it there and splash. `wild`: what grows and makes way when the rails come through it.
  * @typedef {{
  *   solid: { x: number, y: number, w: number, h: number, top: number }[],
  *   walk(tx: number, ty: number): boolean, open(tx: number, ty: number): boolean, lot(tx: number, ty: number): boolean,
- *   fits?(tx: number, ty: number, low: Tile[]): boolean, wet?(tx: number, ty: number): boolean,
+ *   fits?(tx: number, ty: number, low: Tile[]): boolean, wet?(tx: number, ty: number): boolean, pond?(tx: number, ty: number): boolean,
  *   wild?: { x: number, y: number, tile: Tile, reach: number, top: number }[],
  * }} TrackSite
  */
