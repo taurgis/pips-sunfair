@@ -17,7 +17,10 @@ export const CLOSE_BIT = 512;
 /** A bit of `how`: not drawn where it comes right up to the eyes. */
 export const AWAY_BIT = 1024;
 
-/** A bit of `how`: at night in the warm light of the Sun Clock, so that its animal of the hour shows. */
+/**
+ * A bit of `how`: at night in a warm lamp's light. For the animal of the hour of the Sun Clock, and for Pip and whoever
+ * is close, so that a face can be read.
+ */
 export const WARM_BIT = 2048;
 
 /** A bit of `how`: made of stiff pieces that lie in one face, so no ink along the slight folds between them. */

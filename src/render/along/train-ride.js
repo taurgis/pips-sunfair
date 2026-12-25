@@ -12,7 +12,7 @@ import { isWorn, trainRoomSteps } from './feast-room.js';
 import { createTrainPip } from './train-pip.js';
 import { createTrainSeat } from './train-seat.js';
 import { sightsOf } from './world.js';
-import { VISITORS } from './who.js';
+import { VISITORS, WARM_BIT } from './who.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Ticks that the child sits before the train leaves. */
@@ -97,7 +97,7 @@ export function trainRide({ park, plan, world }, id) {
     enter(t, calm) {
       room ??= trainRoomSteps(line);
       world.feast?.keepOut(room);
-      wear = createPipWear({ park, world }, { tile: rails.stops[0].platform[0] }, false);
+      wear = createPipWear({ park, world }, { tile: rails.stops[0].platform[0] });
       course = trip(day, rails.stops.length, rails.closed, t);
       seat = createTrainSeat({ rails, day, ...course });
       const spot = { x: 0, y: 0, h: 0, heading: 0 };
@@ -134,9 +134,10 @@ export function trainRide({ park, plan, world }, id) {
       moves.at(sec, pipMoment);
       figure.pose(pipMoment, car, now, poses);
       const one = gather.moving.next();
-      Object.assign(one, { entry, x: at.x, h: at.h, y: at.y, paint: 0, how: 0, poses: PIECES, matrices: poses, model: 'pip' });
-      wear?.add(gather, poses, car);
+      Object.assign(one, { entry, x: at.x, h: at.h, y: at.y, paint: 0, how: WARM_BIT, poses: PIECES, matrices: poses, model: 'pip' });
+      wear?.add(gather, poses, pipMoment.ears, now);
     },
+    get own() { return wear?.own; },
     motion: () => null,
   };
 }

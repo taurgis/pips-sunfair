@@ -11,7 +11,7 @@ import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createPipMoves, moment } from './pip.js';
 import { createSeat, inCar, SEATS } from './seat.js';
 import { sightsOf } from './world.js';
-import { VISITORS } from './who.js';
+import { VISITORS, WARM_BIT } from './who.js';
 
 /** A round that begins no later than so many ticks from now is waited for; else the train does a round of its own. */
 const SOON = 120;
@@ -59,8 +59,6 @@ export function coasterRide({ park, plan, world }, id) {
   const pipPoses = new Float32Array(PIECES * 12);
   const pipMoment = moment();
   const spot = { x: 0, h: 0, y: 0 };
-  const own = { x: 0, h: 0, y: 0 };
-  const carIs = new Float32Array(12);
   const seats = Array.from({ length: 6 }, () => ({ x: 0, h: 0, y: 0 }));
   /** What the ride takes up, worked out when the child first gets on: what of a feast would be in it is left out. */
   let room = null;
@@ -83,7 +81,7 @@ export function coasterRide({ park, plan, world }, id) {
       enteredAt = t;
       room ??= coasterRoomSteps(seat);
       world.feast?.keepOut(room);
-      wear = createPipWear({ park, world }, ride, true);
+      wear = createPipWear({ park, world }, ride);
       course = courseAt(t);
       left = null;
       shown = null;
@@ -140,16 +138,10 @@ export function coasterRide({ park, plan, world }, id) {
       pip.at(sec, pipMoment);
       figure.pose(pipMoment, pipCar, now, pipPoses);
       const one = gather.moving.next();
-      Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: 0, poses: PIECES, matrices: pipPoses, model: 'pip' });
-      if (!wear) return;
-      // His lantern stands on the car itself, not at his seat: the same turn, from the middle of the car.
-      const { x, h, y } = inCar(car, 0, 0, 0, own);
-      carIs.set(pipCar);
-      carIs[3] = x;
-      carIs[7] = h;
-      carIs[11] = y;
-      wear.add(gather, pipPoses, carIs);
+      Object.assign(one, { entry, x: spot.x, h: spot.h, y: spot.y, paint: 0, how: WARM_BIT, poses: PIECES, matrices: pipPoses, model: 'pip' });
+      wear?.add(gather, pipPoses, pipMoment.ears, now);
     },
+    get own() { return wear?.own; },
     /** The child sits: a train that waits for no round sets off. */
     go(now) {
       if (course || left !== null) return;

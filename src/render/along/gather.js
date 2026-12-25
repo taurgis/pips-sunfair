@@ -98,7 +98,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
     made.y = data[at + 3] + Math.cos(stance.turn * TAU) * stance.ahead;
     made.turn = stance.turn + face / 4;
     made.low = stance.low;
-    made.how = data[at + 5] | (fine ? CLOSE_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0);
+    made.how = data[at + 5] | (fine ? CLOSE_BIT | WARM_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0);
     made.paint = data[at + 6];
     if (stance.walk >= 0) {
       made.gait = walkOf(model, stance.walk, (gaits[walkers] ??= gait()));
@@ -163,7 +163,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
         made.turn = part.turn + glance(part.model, part.frame);
         made.pitch = part.pitch || 0;
         made.roll = part.roll || 0;
-        made.how = (fine ? call.how | CLOSE_BIT : call.how) | (part.model.startsWith('hour-') ? WARM_BIT : 0)
+        made.how = (fine ? call.how | CLOSE_BIT | WARM_BIT : call.how) | (part.model.startsWith('hour-') ? WARM_BIT : 0)
           | (part.model === 'moonflower-petal' ? SEAM_BIT : 0);
         made.paint = part.paint ?? call.paint;
       }

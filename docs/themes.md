@@ -106,7 +106,8 @@ The ride dresses its park with the very code that dresses the park, so colours, 
 - **Strings** are one mesh for the whole island: thin rods for the cords and a small bulb for each light. As pieces they would be thousands of shapes.
 - **What would come into the car, the basket or a seat is left out of the ride**, a string from hook to hook; in the park it stays (`feast-room.js`).
 - **Ghosts** are things of the park that float round the pumpkins. The park's own are pictures over the screen, which from a seat would lie over Pip.
-- **Pip** wears the hat of the feast on his forehead; at Chinese New Year a small lantern stands on the nose of the car.
+- **Pip** wears the hat of the feast on the crown of his head, small and round, and his ears lean out to make room. At Chinese New Year, when nobody wears anything on their head, two red ribbons with golden ends hang from the knot of his scarf down his back (`feast-pip.js`). No costume of a people.
+- **In the evening** Pip and whoever is close by are drawn in a warm lamp's light, so that a face can be read (`who.js`).
 
 ## 7. Sound
 The same tunes with another set of voices, so nothing new has to be learned or loaded much:

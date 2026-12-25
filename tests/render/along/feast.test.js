@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { planDay } from '../../../src/core/day/index.js';
 import { ghostMesh, hauntsOf } from '../../../src/render/along/feast-ghosts.js';
-import { HAT, LANTERN, set } from '../../../src/render/along/feast-pip.js';
+import { HAT, RIBBONS, ribbons, set, splay } from '../../../src/render/along/feast-pip.js';
 import { createRoom } from '../../../src/render/along/feast-room.js';
 import { createMesh, stringsOf } from '../../../src/render/along/feast-strings.js';
 import { boxesOf, createFigure, PIECES } from '../../../src/render/along/figure.js';
@@ -60,6 +60,7 @@ test("Pip's hat goes through neither ear, however he holds them", () => {
     let seconds = 0;
     for (const now of POSES) {
       figure.pose(now, AT_SEAT, (seconds += 0.37), matrix);
+      splay(matrix);
       set(matrix.subarray(12, 24), HAT, hat);
       for (const [x, h, y, part] of pip.points) {
         if (part !== 2 && part !== 3) continue;
@@ -75,22 +76,18 @@ test("Pip's hat goes through neither ear, however he holds them", () => {
   }
 });
 
-test('the lantern on the nose of the car touches no part of Pip', () => {
-  const lantern = new Float32Array(12);
-  set(CAR, LANTERN, lantern);
-  const theme = Object.keys(THEMES).find((name) => THEMES[name].wear === 'lantern');
-  const shape = pointsOf(`theme-${theme}`, `${theme}-pip`, 'e').points.map((p) => apply(lantern, p));
-  const middle = [0, 1, 2].map((k) => (Math.min(...shape.map((p) => p[k])) + Math.max(...shape.map((p) => p[k]))) / 2);
-  const reach = Math.max(...shape.map((p) => Math.hypot(p[0] - middle[0], p[2] - middle[2])));
+test('the ribbons down his back lie behind him, however he sits and wherever the wind takes them', () => {
+  const data = new Float32Array(2 * (RIBBONS.way.length - 1) * 6 * 12);
   const matrix = new Float32Array(PIECES * 12);
+  const far = POSES.flatMap((now) => [-1.35, 1.35].map((turn) => ({ ...now, turn, body: turn * 0.65 })));
   let seconds = 0;
-  for (const now of POSES) {
-    figure.pose(now, AT_SEAT, (seconds += 0.37), matrix);
-    for (const [x, h, y, part] of pip.points) {
-      if (part > 5) continue;
-      const p = apply(matrix.subarray(part * 12, part * 12 + 12), [x, h, y]);
-      const far = Math.hypot(p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]);
-      assert.ok(far > reach + 0.02, `part ${part} is ${far.toFixed(3)} from the middle of the lantern`);
+  for (const now of far) {
+    figure.pose(now, CAR, (seconds += 0.37), matrix);
+    ribbons(matrix.subarray(0, 12), now.ears, seconds, data);
+    const fur = pip.points.filter((p) => p[3] < 4).map(([x, h, y, part]) => apply(matrix.subarray(part * 12, part * 12 + 12), [x, h, y]));
+    for (let i = 0; i < data.length; i += 12) {
+      const near = Math.min(...fur.map((p) => Math.hypot(p[0] - data[i], p[1] - data[i + 1], p[2] - data[i + 2])));
+      assert.ok(near > 0.004, `a ribbon ${near.toFixed(3)} from his fur at corner ${i / 12}, turned ${now.turn}`);
     }
   }
 });
