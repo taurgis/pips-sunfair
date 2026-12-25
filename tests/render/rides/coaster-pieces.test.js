@@ -188,6 +188,25 @@ test('a leaning looping and a sea serpent: nobody in them touches anything', () 
   assert.deepEqual([...seen].sort(), ['lean', 'serpent']);
 });
 
+test('an overbanked turn: nobody leaning over in it touches anything', () => {
+  for (const [from, hill] of [[0.75, 1], [1.25, 2], [1.75, 2]]) {
+    const park = makePark(1, 0, 0);
+    assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * from }) }, 0).ok);
+    const ride = () => park.state.rides.find((one) => one.track);
+    let at = hill;
+    let track;
+    for (let tap = 0; tap < 12 && track?.pieces[0].kind !== 'overbank'; tap++) {
+      assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0).ok, `${from} ${hill} ${tap} ${track?.pieces[0].kind}`);
+      track = readTrack(ride().track);
+      at = track.hills.findIndex((one) => one.piece !== undefined);
+    }
+    assert.equal(track.pieces[0].kind, 'overbank', `${from} ${hill}`);
+    const { touched, lowest } = passes(track, siteOf({ state: { ...park.state, rides: [] }, world: park.world }));
+    assert.deepEqual(touched.slice(0, 5), [], `${from} ${hill}`);
+    assert.ok(lowest > WALKER, `${lowest.toFixed(2)} over a path`);
+  }
+});
+
 test('the floor of a tunnel lies over the ground: at the same height the two flicker', async () => {
   const { mounds } = await import('../../../src/render/track/tunnel.js');
   const { LAND_COLOURS } = await import('../../../src/render/gl/land-colours.js');

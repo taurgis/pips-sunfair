@@ -220,8 +220,27 @@ function between(brush, track, from, to, c) {
   });
 }
 
+/** Half the width of that board, tiles: it stands out past the rails, so that it shows from outside the bend too. */
+const BOARD = 0.22;
+
+/** A board under the rails of an overbanked turn, in one colour with a quiet edge: it shows how far the track leans. */
+function board(brush, track, from, to, c) {
+  for (const piece of track.pieces ?? []) {
+    if (piece.kind !== 'overbank') continue;
+    const [a, b] = [Math.max(from, piece.from * track.step), Math.min(to, piece.to * track.step)];
+    for (let s = a; s < b - 1e-6; s += 0.25) {
+      const [f, g] = [frameAt(track, s), frameAt(track, Math.min(b, s + 0.25))];
+      // under the floor of the cars
+      const corner = (at, side) => add(add(at.p, at.right, side), at.up, -0.095);
+      // lit as flat ground, however it leans: turned from the sun a yellow board goes a muddy brown
+      brush.face(corner(f, -BOARD), corner(f, BOARD), corner(g, BOARD), corner(g, -BOARD), c.trim, [0, 1, 0]);
+      for (const side of [-BOARD, BOARD]) brush.rod([corner(f, side), corner(g, side)], 0.008, c.trimInk);
+    }
+  }
+}
+
 /** The pieces whose rails are seen from every side, also from the sides where a flat ribbon is only its edge. */
-const OVER = new Set(['loop', 'lean', 'serpent', 'curls', 'corkscrew', 'roll', 'helix']);
+const OVER = new Set(['loop', 'lean', 'serpent', 'overbank', 'curls', 'corkscrew', 'roll', 'helix']);
 
 /** Whether such a piece lies between `from` and `to`, tiles. */
 const turnsOver = (track, from, to) => (track.pieces ?? []).some((one) => OVER.has(one.kind) && one.from * track.step < to && one.to * track.step > from);
@@ -260,6 +279,7 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
       lamps.push(...own.map(([x, h, y]) => ({ x, h, y, s: from })));
     }
     ties(brush, track, from, to, c);
+    board(brush, track, from, to, c);
     mounds(brush, track, from, to, c.land);
     const corners = cornersOf(track, from, to);
     const round = turnsOver(track, from, to);

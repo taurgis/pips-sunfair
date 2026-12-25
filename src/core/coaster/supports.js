@@ -14,6 +14,7 @@ import {
 
 const OWN = 2.5; // the piece of track that a post holds is not in its way
 const STEEP = 0.75; // the slope of a piece, in radians, from which it is held from behind
+const LAID_OVER = 0.75; // and how far its rails lean, in radians, from which it is held from the outside only
 const NEXT_TO = 2; // samples of the track
 const BESIDE_GROWN = 0.6; // tiles from what grows to the foot of a gate that stays beside it
 const BESIDE_PUT = 0.3; // and from the room of what was put down
@@ -94,6 +95,18 @@ function postAt(track, cells, bends, i, ground) {
   const onGround = (foot) => !ground.walk(foot[0], foot[1]) && ground.stands(foot[0], foot[1]);
   const free = (a, b) => freeLeg(track, cells, i, a, b) && pastSolids(ground.site?.solid ?? [], a, b);
   const stands = (foot) => onGround(foot) && free([...foot, 0], [sx, sy, spine]);
+  // the riders of an overbanked turn hang inwards over the low side: one column outside, with an arm to the spine
+  if (Math.abs(track.frames?.roll[i] ?? 0) > LAID_OVER) {
+    const [bx, by, under] = outside(track, i);
+    const far = length(bx - x[i], by - y[i]) || 1;
+    for (const off of [0.22, 0.45, 0.75]) {
+      const foot = [bx + (bx - x[i]) / far * off, by + (by - y[i]) / far * off];
+      if (onGround(foot) && free([...foot, 0], [...foot, under]) && free([...foot, under], [bx, by, under])) {
+        return { ...at, x: bx, y: by, top: under, kind: 'column', feet: [foot] };
+      }
+    }
+    return null;
+  }
   const aframe = () => {
     for (const wide of [0.5 + 0.05 * height, 0.85, 0.35]) {
       const feet = [1, -1].map((side) => [sx + across[0] * wide * side, sy + across[1] * wide * side]);

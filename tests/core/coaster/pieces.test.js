@@ -165,6 +165,29 @@ test('a tap on a looping gives the leaning one and then the sea serpent, never w
   }
 });
 
+test('an overbanked turn leans past upright into its bend, with no corner in the rails', () => {
+  for (const [from, hill] of [[0.75, 1], [1.25, 2], [1.75, 2]]) {
+    const park = makePark(1, 0, 0);
+    assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * from }) }, 0).ok);
+    const ride = () => park.state.rides.find((one) => one.track);
+    let at = hill;
+    let track;
+    for (let tap = 0; tap < 12 && track?.pieces[0].kind !== 'overbank'; tap++) {
+      assert.ok(park.ask({ do: 'hill', id: ride().id, hill: at, by: 0, next: true }, 0).ok);
+      track = readTrack(ride().track);
+      at = track.hills.findIndex((one) => one.piece !== undefined);
+    }
+    assert.equal(track.pieces[0].kind, 'overbank', `${from} ${hill}`);
+    assert.deepEqual(broken(track), [], `${from} ${hill}`);
+    assert.ok(presses(track) <= 3, `${from} ${hill}: ${presses(track)} g`);
+    const middle = (track.pieces[0].from + track.pieces[0].to) / 2 * track.step;
+    const [before, here, after] = [-3, 0, 3].map((off) => frameAt(track, middle + off));
+    // its floor is past upright, and leans the way that the rails turn
+    assert.ok(here.up[1] < 0, `${from} ${hill}: ${here.up[1]}`);
+    assert.ok((after.along[0] - before.along[0]) * here.up[0] + (after.along[2] - before.along[2]) * here.up[2] > 0, `${from} ${hill}: outwards`);
+  }
+});
+
 test('a leaning looping that would show a corner, lying over to the other side, is not laid', () => {
   const park = makePark(1, 0, 0);
   assert.ok(park.ask({ do: 'track', line: withSigns(30, 48, 10, 7, [], { from: Math.PI * 0.75 }) }, 0).ok);

@@ -12,6 +12,7 @@ import { corkscrew, leaned, RISE } from './twists.js';
 const DS = 0.05; // tiles between two places of a curve
 const APART = 0.98; // the two legs of a looping, from middle to middle
 const LEAN = radians(35); // a leaning looping
+const OVERBANK = radians(100); // how far an overbanked turn leans at its top
 const BETWEEN = 0.3; // tiles of level way from one curl to the next
 const HEART = 0.3; // the middle of who rides, over the rail: a roll goes round it
 const TURN_DOWN = 1.55; // tiles that a helix goes down in a round, so that heads stay clear of the rails above
@@ -31,6 +32,7 @@ export const PIECES = Object.freeze({
   helix: { least: 1.55, usual: 1.55, most: 1.55, counts: [1, 3], give: 0.8, over: false },
   hops: { least: 1.1, usual: 1.4, most: 2, counts: [2, 4], give: 0.8, over: false },
   hill: { least: 1, usual: 2, most: 5, counts: [1, 1], give: 0.7, over: false },
+  overbank: { least: 0.8, usual: 1.4, most: 2, counts: [1, 1], give: 0.7, over: false },
   drop: { least: 4.25, usual: 4.5, most: 5.5, counts: [1, 1], give: 0.6, over: false },
   plunge: { least: 0, usual: 0, most: 0, counts: [1, 1], give: 0, over: false },
   tunnel: { least: 0, usual: 0, most: 0, counts: [1, 3], give: 0, over: false },
@@ -151,6 +153,17 @@ function chained(...curves) {
   return out;
 }
 
+/** A bend that rises and leans over until the rails are past upright: laid only where the way bends, leaning into it. */
+function overbank(high, side) {
+  const long = 7.5;
+  const steps = Math.floor(long / DS);
+  return Array.from({ length: steps + 1 }, (_, k) => {
+    const t = k / steps;
+    // it climbs over half its length, gently, and is over on its side a little sooner
+    return spot(long * t, 0, high * smooth(Math.min(t, 1 - t) * 2), side * OVERBANK * smooth(Math.min(t, 1 - t) * 2.4));
+  });
+}
+
 /** Over a hill, and once round about the middle of who rides. */
 function roll(high) {
   const over = hill(high - HEART, radians(34), radians(34), 1.7, 2);
@@ -195,6 +208,7 @@ export function curveOf(kind, size, count, side) {
   if (kind === 'loop') curve = loops(size, 1, 2.4);
   else if (kind === 'lean') curve = leaned(loops(size, 1, 2.4), LEAN, 2.4);
   else if (kind === 'serpent') curve = serpent(size);
+  else if (kind === 'overbank') curve = overbank(size, side);
   else if (kind === 'curls') curve = loops(size, count, 2, 0.42);
   else if (kind === 'corkscrew') curve = corkscrew(size, count);
   else if (kind === 'roll') curve = roll(size);

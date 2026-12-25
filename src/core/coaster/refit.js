@@ -6,7 +6,9 @@ import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
 import { fitsPark } from './fits.js';
 import { levelsOf, placed, topOf } from './marks.js';
+import { length } from './maths.js';
 import { pieceFaults } from './pieced.js';
+import { curvature } from './ride.js';
 import { PIECES, fitting, footOf, packPiece, readPiece } from './pieces.js';
 import { CEILING, STEP, TOP_MIN } from './rules.js';
 import { readSteps } from './track.js';
@@ -16,7 +18,7 @@ import { readSteps } from './track.js';
  * loopings in a row, for one who meant those with a row of e's. The roll is not offered: from the side a child looks from it
  * is a plain hill, with no turning over to be seen.
  */
-const NEXT = ['loop', 'lean', 'serpent', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'tunnel'];
+const NEXT = ['loop', 'lean', 'serpent', 'corkscrew', 'curls', 'helix', 'hops', 'drop', 'overbank', 'tunnel'];
 /** Those that grow by one more of the same, and how far a finger goes for it, in tiles. */
 const MORE = { curls: 1.5, corkscrew: 1.5, helix: 1.5, hops: 1.2, tunnel: 1.2 };
 /** Pulled so much lower than its smallest, a piece is gone. */
@@ -114,6 +116,41 @@ export function* pullPieces(data, hill, by, field) {
   return null;
 }
 
+/** How far, in radians, the way has to turn under an overbanked turn, and how tight it may be at most: 1 / tiles round. */
+const BENT = 0.9;
+const TIGHT = 1 / 3;
+
+/**
+ * The best bend near `middle` for `long` tiles: [tiles along of its middle, radians turned], and nothing turned where
+ * none will do. Of the bends that will, the board shows best on one that is seen face on from where the park is first
+ * looked at.
+ */
+function bendNear({ x, y, step }, middle, long) {
+  const bends = curvature(x, y);
+  const at = (i) => ((i % x.length) + x.length) % x.length;
+  let best = [middle, 0];
+  let most = 0;
+  for (const off of [0, -2, 2, -4, 4, -6, 6]) {
+    const from = Math.floor((middle + off - long / 2) / step);
+    let turned = 0;
+    let tight = 0;
+    for (let i = from; i < from + long / step; i++) {
+      turned += bends[at(i)] * step;
+      tight = Math.max(tight, Math.abs(bends[at(i)]));
+    }
+    const half = Math.floor((middle + off) / step);
+    const [ax, ay] = [x[at(half + 2)] - x[at(half - 2)], y[at(half + 2)] - y[at(half - 2)]];
+    // 1 where the way there runs level across the screen
+    const facing = Math.abs(ax - ay) / (Math.SQRT2 * length(ax, ay) || 1);
+    const worth = Math.abs(turned) * (0.3 + facing);
+    if (tight <= TIGHT && Math.abs(turned) >= BENT && worth > most * 1.1) {
+      best = [middle + off, turned];
+      most = worth;
+    }
+  }
+  return best;
+}
+
 /**
  * Another piece in the place of a hill or a piece: the next in the row that fits there.
  * @yields {void}
@@ -145,8 +182,15 @@ export function* nextPiece(data, hill, field) {
     const counted = new Set([Math.min(now && now.count > 1 ? now.count : 2, counts[1]), Math.min(2, counts[1]), counts[0]]);
     // a leaning looping leans the other way, and a sea serpent swings to the other side, where one side has no room
     for (const [count, side] of [...counted].flatMap((n) => (kind === 'lean' || kind === 'serpent' ? [[n, mine], [n, -mine]] : [[n, mine]]))) {
-      const one = fitting({ kind, at: 0, size: usual, count, side: /** @type {1|-1} */ (side) });
-      const at = Math.max(0, middle - footOf(one) / 2);
+      let one = fitting({ kind, at: 0, size: usual, count, side: /** @type {1|-1} */ (side) });
+      let centre = middle;
+      if (kind === 'overbank') {
+        // only where the way bends, and leaning into the bend
+        const [where, turned] = bendNear(track.base ?? track, middle, footOf(one));
+        if (Math.abs(turned) < BENT) break;
+        [one, centre] = [fitting({ kind, at: 0, size: usual, count, side: turned > 0 ? 1 : -1 }), where];
+      }
+      const at = Math.max(0, centre - footOf(one) / 2);
       const made = yield* refitSteps(data, { pieces: [...others, { ...one, at }].sort((a, b) => a.at - b.at) }, field);
       if (made) return made;
     }

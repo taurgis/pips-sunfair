@@ -33,14 +33,14 @@ Draw a coaster with a curl in it, and there is a looping. This is the design of 
 | Far down | Stays at its lowest | **Gone** | Stays at its lowest |
 | **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
 
-- The order of a tap: looping, leaning looping, sea serpent, corkscrew, loopings in a row, helix, row of hills, steep drop, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- The order of a tap: looping, leaning looping, sea serpent, corkscrew, loopings in a row, helix, row of hills, steep drop, overbanked turn, tunnel, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
 - Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
 - **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
 - Shape says it, not colour alone: the sign in the handle.
 
 ## 2. Riding along
 
-- **Through looping, leaning looping, sea serpent, loopings in a row, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
+- **Through looping, leaning looping, sea serpent, loopings in a row, corkscrew, roll, helix and overbanked turn the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
 - **With calm motion nobody goes upside down.** The seven still views stay; for each such piece one of them is **from beside it, level**, with the train at the top.
 - Open for the child test: whether some children of five to seven want the calm look while everything else moves. Then a third choice, "look level", belongs in the settings, not on the screen.
 
@@ -61,7 +61,7 @@ All names from the lists of [the research](research/coaster-pieces.md), with the
 | Pre-drop (a little dip before the first drop) | LO2 | By itself with a steep first drop. Only seen when riding along |
 | Top hat, twisted top hat, twisted arch | Later | Needs a launch to get over it; without one it is our steep drop |
 | Hammerhead turn, wave turn, outward banked hill or turn | Later | A bend with a lean of its own. Small in our view, so only for riding along |
-| Overbanked turn, overbanked pretzel | LO2 | A tap on the outside of a wide bend: it leans further than 90 degrees. No sign to draw needed |
+| Overbanked turn, overbanked pretzel | LO2 | A tap on a hill handle by a wide bend: it leans further than 90 degrees. No sign to draw needed |
 | Stengel dive | Later | An overbanked turn on top of a hill |
 | Horseshoe, horseshoe helix, high five, Jr. Immelmann, twisted horseshoe | Later | A narrow U that goes up and leans. The way over the ground already turns about; needs a sign that is no bend |
 | **Helix**, vertical spiral, wagon wheel | LO | A snail |
@@ -113,6 +113,7 @@ Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whol
 |---|---|---|---|
 | Looping, upright or leaning, high | 2.5 | 3.2 | 4.4 |
 | Sea serpent, high | 2.8 | 3.2 | 3.8 |
+| Overbanked turn, high | 0.8 | 1.4 | 2 |
 | Loopings in a row, high; loopings | 2.3; 1 | 2.6; 2 | 3.2; 3 |
 | Corkscrew, high; turns | 1.8; 1 | 2.2; 2 | 2.6; 3 |
 | Roll, high | 1.4 | 1.9 | 2.6 |
@@ -165,6 +166,6 @@ What LO made stays as it is: each of these is one curve in `pieces.js` and its s
 | **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
 | **Sea serpent** | A tap on a leaning looping | Up into a half looping, upside down, upright in the dip, the same again and down: from most sides two humps. It reaches about 1.4 tiles to either side. Each top is held by a gate, or where the other half is in the way by a mast with an arm |
 | **Leaning looping** | A tap on a looping | Tipped 35 degrees to one side, so from most sides it reads as a slanted eye. It leans to the side where there is room. Its gate stands wider on one side than on the other where that is what fits. It is not laid where a bend of the way would give its rails a corner |
-| **Overbanked turn** | A tap on the outside of a wide bend | Leans to 100 degrees at most. Only for a bend of at least 3 tiles round |
+| **Overbanked turn** | A tap on a hill handle by a wide bend | Rises and leans to 100 degrees into the bend, past upright, with a board under the rails that shows how far. Only where the way turns there by 50 degrees or more, never tighter than 3 tiles round; of the bends near the handle, one that is seen well from the first view. Held from outside by columns with arms, so nobody comes near a post |
 
 None of them has been tried out: each begins with a sketch in the real park, shown before it is finished. A piece that turns out dull or unclear at our size is left out, with the reason in the report.
