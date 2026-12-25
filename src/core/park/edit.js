@@ -106,7 +106,8 @@ export function move({ draft, world }, { id, x, y, face }, at) {
   const { face: _face, grew: _grew, ...rest } = stay;
   const moved = { ...rest, ...where, ...(ways.length ? { grew: ways } : {}) };
   const lot = lotOf(moved);
-  if (JSON.stringify(lot) === JSON.stringify(lotOf(stay))) return done({ made: [stay.id], lot, same: true });
+  const stands = isRide ? {} : { stands: { ...moved, opens: 0 } };
+  if (JSON.stringify(lot) === JSON.stringify(lotOf(stay))) return done({ made: [stay.id], lot, same: true, ...stands });
   draft.paths = lifted.paths;
   if (stay.opens >= at) list[i] = moved;
   else {
@@ -116,7 +117,7 @@ export function move({ draft, world }, { id, x, y, face }, at) {
     list.push(moved);
   }
   for (const tile of ways) layPath(draft.paths, tile, at);
-  return done({ made: [moved.id], ways, lot });
+  return done({ made: [moved.id], ways, lot, ...stands });
 }
 
 /** The ground and everything on it, as the track of `ride` sees it: without itself. */

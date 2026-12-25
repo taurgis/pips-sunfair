@@ -102,6 +102,22 @@ Words in the tray at least 16 px on a tablet and 14 on a phone; when a language 
 
 Two fingers push and zoom always. **When a finger that carries or draws comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. A finger still never has to aim: the place lights up as it lands. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
 
+**What it reaches lights up on the paths (built, 26 December).** The owner could not see where a bin, a bench or a toilet has to go, as a city builder shows so clearly. So while a food, drink or toilet stall, a bin or a bench is in the hand, or is chosen in the park, the paths say it, without a word:
+
+| On the path | means |
+|---|---|
+| light green, small white diamonds | one of these is near enough already |
+| warm yellow, larger ringed diamonds, a dark and white edge | the one in the hand would add this |
+| only the edge, over green | the one in the hand, or the chosen one, reaches this too |
+| plain stone | nothing is near |
+| a white bubble with the cup, the toilet bowl, the ice cream or the drop | here somebody missed it today. It becomes a tick when the one in the hand reaches there |
+
+- After letting go the new part glows yellow for half a second and turns green. The colour is a veil: the stones shine through, and everybody walks over it.
+- It tells the rules of the day and changes none (`src/core/day/reach.js`, tested tile by tile against the day): a bin 4 tiles as the crow flies, a stall 80 steps over the paths (20 tiles, half of that on the first day), a bench 50 steps.
+- Only what the child has seen of the day is told. A bubble in the green means that one is near and still too busy: another one helps.
+- A tick says "reached", and never "happy": pink and hearts are for who was really helped. While it is lit, no other wishes hang over the heads.
+- A bench shows no bubbles: it helps who finds nothing to choose, not who waits long. What only decorates shows nothing. A parasol and a shelter do not show their shade yet.
+
 ## 8. Small ones
 - A fade at the bottom of the settings when there is more below.
 - The left hand on a phone on its side comes by itself, because the places are the same everywhere.

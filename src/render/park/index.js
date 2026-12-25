@@ -18,11 +18,13 @@ import { LAYING, createTrack } from '../track/index.js';
 import { TRAIN_MODELS, createTrains } from '../trains/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
+import { createReachView } from './reach.js';
 import { createHit } from './hit.js';
 import { createPortraits, snapshot } from './photo.js';
 import { createModels } from './models.js';
 import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
 import { createRideDrawing } from './rides.js';
+import { roomAt, standsIn } from './room.js';
 import { createStalls } from './stalls.js';
 import { createInView } from './view.js';
 
@@ -37,10 +39,6 @@ const NO_SHADOW = 8;
 /** The bit of `how` for what moves a little in the wind, and the versions of a thing (`BakedModel.frames`). */
 const SWAYS = 128;
 const VERSIONS = Object.freeze(['e', 'e1', 'e2']);
-/** In front of somebody who is walked along with, this many tiles each way make room: what stands there may hide them. */
-const ROOM = 3;
-/** The way towards who looks, over the tiles, from each side. */
-const AHEAD = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 /** How far above the ground of an animal the top of its ears is, in tiles; and of the bubble over its head. */
 const EARS = 0.85;
 const BUBBLE = 1.5;
@@ -68,6 +66,7 @@ export function createParkView(painter, { sound } = {}) {
   const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null), lift: (x, y) => land.lift(x, y) };
   const blocks = createBlocks(painter);
   const dust = createDust();
+  const reach = createReachView(painter, (x, y) => land.lift(x, y));
   const inView = createInView();
   const seen = { park: /** @type {Park|null} */ (null), plan: /** @type {DayPlan|null} */ (null), t: 0, land };
   const hit = createHit(painter, seen, trains);
@@ -175,17 +174,10 @@ export function createParkView(painter, { sound } = {}) {
     return seen.plan?.where(n, t, where) ? [where.x, where.y, (where.height ?? 0) + land.lift(where.x, where.y)] : null;
   }
 
-  /** Whether an item stands in the lot in front of somebody, at `front`. It stands in the middle of its tile. */
-  const before = (item, front) => item.x > front.x && item.x < front.x + ROOM && item.y > front.y && item.y < front.y + ROOM;
-  const lot = (at) => {
-    // In front is towards who looks, which way that is in the park depends on the side that is seen.
-    const [dx, dy] = AHEAD[painter.side ?? 0];
-    return { x: Math.floor(at[0]) - (dx < 0 ? ROOM - 1 : 0), y: Math.floor(at[1]) - (dy < 0 ? ROOM - 1 : 0), w: ROOM, h: ROOM };
-  };
-
   /** Draws with nothing of the child's between the one at `at` and who looks: for a portrait. */
   function clear(at, draw) {
-    const hidden = canopies.filter((item) => before(item, lot(at))).map((item) => ({ item, to: item.to }));
+    const room = roomAt(at, painter.side);
+    const hidden = canopies.filter((item) => standsIn(item, room)).map((item) => ({ item, to: item.to }));
     for (const one of hidden) one.item.to = -1;
     if (hidden.length) blocks.touch(0xffff);
     draw();
@@ -196,10 +188,10 @@ export function createParkView(painter, { sound } = {}) {
   /** What grows steps aside, for the ghost or in front of whoever is walked along with; a tree or stall of the child's is half away. */
   function aside() {
     const at = followed === null ? null : spot(followed, seen.t);
-    const front = at && lot(at);
+    const front = at && roomAt(at, painter.side);
     let changed = false;
     for (const item of canopies) {
-      const how = front !== null && before(item, front) ? item.how | GHOST : item.how & ~GHOST;
+      const how = front !== null && standsIn(item, front) ? item.how | GHOST : item.how & ~GHOST;
       changed ||= how !== item.how;
       item.how = how;
     }
@@ -320,6 +312,7 @@ export function createParkView(painter, { sound } = {}) {
       stalls.put(t, seconds, calm, sky.raining, inView, land.lift);
       for (const part of extras) if (plan) part.put(plan, t, manner);
       drawGhost();
+      reach.put(seconds, calm);
       const own = land.extra();
       dust.facing(painter);
       more.sparks = dust.specks(seconds, calm, secrets.sparks(own.sparks));
@@ -330,6 +323,10 @@ export function createParkView(painter, { sound } = {}) {
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
       const last = followed === null ? null : crowd.drawn();
       marked?.(last ? painter.toScreen(last.x, last.y, last.height + (last.bubble ? BUBBLE : EARS)) : null);
+    },
+    reach(what) {
+      reach.show(what);
+      crowd.only(what?.need);
     },
     ghost(what) {
       ghost = what;

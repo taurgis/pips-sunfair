@@ -63,7 +63,7 @@ The owner approved the game plan on 2026-12-24. Details that it did not spell ou
 | **Colours** | A tent, flags, cars and roofs can be painted. Nothing about beauty gets points |
 | **Undo** | Takes back each step until the next morning. Redo puts it there again, and nothing is asked first. Yesterday's park is kept too ([research/undo.md](research/undo.md)) |
 
-**Putting down.** Tap Build, choose in the tray, then tap on the park; a finger that slides pushes the park, also with something in the hand ([screen.md](screen.md), section 7). It goes to the nearest place where it fits, so a finger never has to aim. The place that will be taken lights up first. A stall or ride turns to the path by itself ([turning.md](turning.md)), and a way to the nearest path grows by itself. Where it cannot be, Pip says why in a few words.
+**Putting down.** Tap Build, choose in the tray, then tap on the park; a finger that slides pushes the park, also with something in the hand ([screen.md](screen.md), section 7). It goes to the nearest place where it fits, so a finger never has to aim. The place that will be taken lights up first, and for a stall, a bin or a bench also the paths that it reaches. A stall or ride turns to the path by itself ([turning.md](turning.md)), and a way to the nearest path grows by itself. Where it cannot be, Pip says why in a few words.
 
 **Rules of the ground**
 - Every ride has a yard in front, where everybody waits. A stall is two tiles: the stall, and the place to stand.

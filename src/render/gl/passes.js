@@ -155,17 +155,38 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     const tracks = (u, thick, flat) => {
       gl.uniform1f(u.uThick, thick);
       gl.uniform3f(u.uFlat, flat ? px : 0, flat ? pz : 0, flat ? 1 : 0);
-      for (const [name, entry] of lines.kept) {
-        // A bridge shades the water, not who walks on it: its shadow stays out of the second layer (see `shadows`).
-        if (flat) gl.colorMask(true, name !== 'bridges', true, true);
-        gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
+      const one = (entry) => {
         gl.uniform3fv(u.uAbout, entry.about);
         gl.uniformMatrix3fv(u.uTurn, false, entry.turn);
         gl.bindVertexArray(entry.array);
         gl.drawArrays(gl.TRIANGLES, 0, entry.corners);
         stats.calls++;
+      };
+      let veiled = false;
+      for (const [name, entry] of lines.kept) {
+        if (name.startsWith('veil')) {
+          veiled = !flat;
+          continue;
+        }
+        // A bridge shades the water, not who walks on it: its shadow stays out of the second layer (see `shadows`).
+        if (flat) gl.colorMask(true, name !== 'bridges', true, true);
+        gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
+        one(entry);
       }
       if (flat) gl.colorMask(true, true, true, true);
+      if (!veiled) return;
+      // Colour on the ground: over what lies there, under whoever comes after, and no shadow of its own.
+      gl.uniform1f(u.uGhost, 0);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, gl.ZERO, gl.ONE);
+      for (const [name, entry] of lines.kept) {
+        if (!name.startsWith('veil') || !entry.much) continue;
+        gl.blendColor(0, 0, 0, entry.much);
+        one(entry);
+      }
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
     };
 
     const area = () => {

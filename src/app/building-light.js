@@ -3,8 +3,8 @@ import { sizeOf } from './building-find.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Face} Face */
-/** What letting go would do, and the middle of the place that it would take. */
-/** @typedef {{ ask: import('../contracts.js').Ask|null, middle?: [number, number] }} Lit */
+/** What letting go would do, the middle of the place that it would take, and a stall or thing as it would stand there. */
+/** @typedef {{ ask: import('../contracts.js').Ask|null, middle?: [number, number], stands?: import('../contracts.js').Thing, ways?: number[] }} Lit */
 
 /**
  * @param {Desk} desk
@@ -39,7 +39,8 @@ export function createLight(desk, marks, friend) {
         show(kind, Math.round(what.x - w / 2), Math.round(what.y - h / 2), answer.ok, what.face);
       }
       if (answer.ok === false && answer.where) marks.over(answer.where, onScreen);
-      return { ask: what, ...(lot ? { middle: /** @type {[number, number]} */ ([lot.x + lot.w / 2, lot.y + lot.h / 2]) } : {}) };
+      const stands = answer.ok && answer.stands ? { stands: answer.stands, ways: answer.ways } : {};
+      return { ask: what, ...stands, ...(lot ? { middle: /** @type {[number, number]} */ ([lot.x + lot.w / 2, lot.y + lot.h / 2]) } : {}) };
     },
   };
 }

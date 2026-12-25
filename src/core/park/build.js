@@ -64,7 +64,7 @@ export function thing({ draft, world }, { kind, x, y, face, from }, at) {
   const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day, ...(ways.length ? { grew: ways } : {}) };
   for (const tile of ways) layPath(draft.paths, tile, at);
   draft.things.push(made);
-  return { ok: /** @type {const} */ (true), made: [made.id], ways, lot: lotOf(made) };
+  return { ok: /** @type {const} */ (true), made: [made.id], ways, lot: lotOf(made), stands: { ...made, opens: 0 } };
 }
 
 /**

@@ -59,6 +59,8 @@ export function createCrowd(painter, sky) {
   const now = /** @type {Whereabouts} */ ({});
   const soon = /** @type {Whereabouts} */ ({});
   const bubbles = {};
+  /** While the child holds what helps one need, only that need shows. @type {string|undefined} */
+  let only;
   const place = { x: 0, y: 0, height: 0, id: 0 };
   let followed = -1;
   /** Where the followed one was drawn last, and at which tick; `there` is false while they are not. `bubble`: one hangs over their head. */
@@ -184,6 +186,10 @@ export function createCrowd(painter, sky) {
       sitter = n ?? -1;
       gone = left;
     },
+    /** @param {string} [need] of all bubbles only these; without it all */
+    only(need) {
+      only = need;
+    },
     facing: () => facing,
     /**
      * @param {number} t the exact time of this frame
@@ -230,7 +236,7 @@ export function createCrowd(painter, sky) {
         // Who holds an umbrella up has no paw left for what they bought.
         const bought = riding || (rain && umbrella[n]) ? -1 : eating(n, t);
         if (bought >= 0) painter.put(things.bought[got[bought]], x + BOUGHT.aside, BOUGHT.up, y + BOUGHT.ahead, 0.3, HELD, 0);
-        if (sitter < 0 && now.mood && now.mood !== 'glad' && t - told[n] < TOLD) {
+        if (sitter < 0 && now.mood && (!only || now.mood === only) && now.mood !== 'glad' && t - told[n] < TOLD) {
           painter.put(bubbles[now.mood], x, height + 0.72, y, 3, SHEER_ABOVE, 0);
           if (n === followed) drawn.bubble = true;
         }

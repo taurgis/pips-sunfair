@@ -1,6 +1,7 @@
 /**
  * @file Triangles that are not pictures: a coaster's track, the lights on a wheel. Kept under a name, turned without being
- * sent again. A name that begins with `ghost` is drawn half away. And the sparks: little squares given for one frame.
+ * sent again. A name that begins with `ghost` is drawn half away, one with `veil` colours the ground and lets it shine through.
+ * And the sparks: little squares given for one frame.
  */
 
 /** Numbers for one corner: place (3), offset that grows far out (3), colour (3), direction (3). */
@@ -41,7 +42,7 @@ function createBuffer(gl, stride, attributes, divisor) {
 
 /** @param {WebGL2RenderingContext} gl */
 export function createLines(gl) {
-  /** name → { data, buffer, array, corners, about, turn } */
+  /** name → { data, buffer, array, corners, about, turn, much } */
   const kept = new Map();
 
   function send(entry) {
@@ -67,7 +68,7 @@ export function createLines(gl) {
       if (!triangles?.length) return;
       const entry = {
         data: triangles, corners: triangles.length / CORNER_SIZE,
-        about: before?.about ?? [0, 0, 0], turn: before?.turn ?? STILL,
+        about: before?.about ?? [0, 0, 0], turn: before?.turn ?? STILL, much: before?.much ?? 0.6,
       };
       send(entry);
       kept.set(name, entry);
@@ -77,6 +78,10 @@ export function createLines(gl) {
       if (!entry) return;
       entry.about = about;
       entry.turn = turnOf(axis, angle);
+    },
+    veil(name, much) {
+      const entry = kept.get(name);
+      if (entry) entry.much = much;
     },
     restore() {
       for (const entry of kept.values()) send(entry);

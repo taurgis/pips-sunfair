@@ -50,6 +50,8 @@ export function openSite() {
     park: createPark(),
     /** What is lit now. @type {any} */
     ghost: null,
+    /** What lights up on the paths, asked for on a frame. @type {any} */
+    reach: null,
     /** Whether somebody stands under every finger. */
     body: false,
     /** What the park says is under every finger, when it is not the ground or a body. @type {{ kind: string, n: number }|null} */
@@ -95,7 +97,12 @@ export function openSite() {
     plan: null,
     t: 0,
     sun: site.sun,
-    view: { ghost: (what) => { site.ghost = what; }, changed() {}, hit: () => site.hit ?? { kind: site.body ? 'visitor' : 'ground', n: 0 } },
+    seen: 0,
+    view: {
+      ghost: (what) => { site.ghost = what; },
+      reach: (what) => { site.reach = what; },
+      changed() {}, hit: () => site.hit ?? { kind: site.body ? 'visitor' : 'ground', n: 0 },
+    },
     ui: { root: globalThis.document.body ?? null, strip() {}, bench() {}, say: (line, options) => site.said.push({ line, options }) },
     audio: { sfx: (name) => site.sounds.push(name) },
     say: (event, why) => site.said.push({ line: why ?? event, options: undefined }),

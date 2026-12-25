@@ -247,6 +247,7 @@ export function createPainter(canvas, options = {}) {
     facts: (model) => sheets.facts(model),
     headOf: (model, shape) => live.headOf(model, shape),
     lines: (name, triangles) => lines.set(name, triangles),
+    veil: (name, much) => lines.veil(name, much),
     turn: (name, middle, axis, angle) => lines.turn(name, middle, axis, angle),
     colours: (row, colours) => rows.set(row, colours),
     map(ground, paint) {

@@ -17,6 +17,7 @@ import { createKeyboard } from './building-keys.js';
 import { createLight } from './building-light.js';
 import { createLines } from './building-lines.js';
 import { createPick, turnable } from './building-pick.js';
+import { createReachLight } from './building-reach.js';
 import { createScrap } from './building-scrap.js';
 import { firstCart, showTray } from './building-tray.js';
 
@@ -24,14 +25,12 @@ import { firstCart, showTray } from './building-tray.js';
 /** @typedef {import('../contracts.js').Face} Face */
 /** @typedef {import('./building-find.js').Found} Found */
 
-/**
- * @param {Desk} desk
- * @param {ReturnType<typeof createMarks>} [marks]
- */
+/** @param {Desk} desk @param {ReturnType<typeof createMarks>} [marks] */
 export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () => freeOf(desk.ui?.root))) {
   const find = createFind(desk);
   const friend = createFriend(desk, find);
   const lamp = createLight(desk, marks, friend);
+  const reach = createReachLight(desk);
   /** @type {import('../contracts.js').Tab|null} */
   let tab = null;
   /** @type {string|null} */
@@ -268,10 +267,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     /** @returns {[number, number]|undefined} where it came, so that the marker can stand on it */
     putAt(tx, ty) {
       // Back on the spot it came from, and nothing was lit elsewhere: it is let go.
-      if (held && !lit?.ask && onHeld(tx, ty)) {
-        drop();
-        return undefined;
-      }
+      if (held && !lit?.ask && onHeld(tx, ty)) return void drop();
       light(tx, ty);
       const { middle } = lit;
       commit();
@@ -295,8 +291,12 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     get chosen() { return chosen ?? held?.kind ?? null; },
     /** Something is in the child's hand, or chosen by them. */
     get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
-    /** Lets go of what was only just put down, with its buttons: at once, or on a frame once nothing was done for a while. */
-    tidy: (dt) => (!pick.own && pick.id !== null && pick.rested(dt) ? drop() : undefined),
+    /** On a frame: what it reaches lights up. And lets go of what was only just put down, once nothing was done for a while, or at once. */
+    tidy(dt) {
+      if (!pick.own && pick.id !== null && pick.rested(dt)) drop();
+      const id = held?.id ?? pick.id;
+      if (dt !== undefined) reach.step({ kind: chosen ?? held?.kind ?? find.stayOf(id)?.stay.kind, id, hand: Boolean(chosen || held), ...lit });
+    },
     draw,
     ask,
     /** @param {import('../contracts.js').Tab|null} next */
