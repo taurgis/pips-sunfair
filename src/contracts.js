@@ -63,11 +63,13 @@
  * Its shape at the height of a visitor (`outline`) is made by the bake and is in its `BakedModel`.
  * `once`: only one of these on an island, and a gift: it is in `known` from its own morning on, takes no place on the cart, and is
  * ready as long as it does not stand there (docs/onboarding.md section 3). A lot is at most 8 by 9 tiles.
+ * `boats`: a quay, which stands with its back to water that the child drew; its boats find their own way (docs/water.md).
  * `sides`: 4 when there are pictures of it from all four sides; without it, it is put down looking south (shared/catalog/facing.js).
  * @typedef {{
  *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
  *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
  *   giant?: true, once?: true, tall?: number, sides?: 4,
+ *   boats?: true,
  * }} RideSpec
  */
 /**
@@ -106,7 +108,18 @@
  */
 /** @typedef {0|1|2|3} Face */
 /** `gate`: the path tile where the way to its line begins. `out`: where somebody comes back on the path. */
-/** @typedef {Stay & { kind: RideKind, x: number, y: number, gate: Tile, out: Tile, face?: Face, grew?: Tile[], track?: TrackData }} Ride */
+/** `boats`: of a quay, the way that its boats sail now. It follows from the water, so it is not saved. */
+/**
+ * @typedef {Stay & {
+ *   kind: RideKind, x: number, y: number, gate: Tile, out: Tile, face?: Face, grew?: Tile[], track?: TrackData, boats?: BoatWay,
+ * }} Ride
+ */
+/** `way`: water tiles, in the order in which the boats come past them, first those beside the quay. `round`: ticks of one round. */
+/** @typedef {{ way: Tile[], round: Tick }} BoatWay */
+/**
+ * When a tile was a path, or water, today. `until`: from when it is gone. `before`: earlier stretches of the same day.
+ * @typedef {{ opens: Tick, until?: Tick, before?: [Tick, Tick][] }} Stretches
+ */
 /** A stall is two tiles: `tile` and, in front of it, `front`, where somebody stands. `shut`: it has no friend to serve in it. */
 /** @typedef {Stay & { kind: ThingKind, tile: Tile, front?: Tile, gate?: Tile, face?: Face, grew?: Tile[], shut?: true }} Thing */
 
@@ -164,12 +177,13 @@
 /**
  * @typedef {{
  *   island: IslandName, day: number, open: AreaName[], rides: Ride[], things: Thing[],
- *   paths: Map<Tile, { opens: Tick, until?: Tick, before?: [Tick, Tick][] }>,
+ *   paths: Map<Tile, Stretches>, water?: Map<Tile, Stretches>,
  *   hearts: number, counted: number, cart: number, known: RideKind[], kind: DayKind, wishes: Record<string, number>,
  *   crowd?: Crowd, theme?: ThemeName, themes?: Partial<Record<AreaName, ThemeName>>, trains?: Train[], kept?: string[],
  * }} ParkState
  * `counted`: the hearts that this day already gave, so that helping after the evening adds only what is new.
  * `paths`: `before` holds the earlier stretches of a tile that was path, taken away and laid again on the same day.
+ * `water`: the water that the child drew, kept like the paths; absent while there is none. A path over water is a bridge.
  * `cart`: how many rides it still holds; the child chooses which when putting one down. `known`: rides that may come.
  * `kind`, `crowd`: the weather of this day and who comes, chosen the evening before. They are saved with the park, so a photo of a
  * rainy day comes back in the rain. `kept`: parts of a saved park that this version does not know, to save again unchanged.
@@ -182,6 +196,7 @@
  * area or the park it also takes away every choice of a theme under it, and one undo brings all of them back.
  * `train`: rails along this line. A line that begins and ends on the rails of a train changes that piece of them, and one from an end
  * makes them longer; any other line is a new train. `stop`: this stop of a train goes to the place on its rails nearest to the point.
+ * `water`: water on these tiles; a line that comes round is filled. `dry`: grass again where there is water (docs/water.md).
  * `face`: it looks this way and no other; without it the park takes the way that suits the paths there. A `move` to where it
  * stands with another `face` turns it. `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
  * `hill`: one of `Track.hills` of the coaster `id` (0 is the top of the lift) goes `by` tiles higher or lower, as far as the rules
@@ -199,22 +214,29 @@
  *   { do: 'move', id: number, x: number, y: number, face?: Face } |
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
+ *   { do: 'water', tiles: Tile[] } |
+ *   { do: 'dry', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
  *   { do: 'theme', theme: ThemeName|null, id?: number, area?: AreaName } |
  *   { do: 'open', area: AreaName }
  * )} Ask
  */
 /** Why something cannot be done. Each has words of Pip; none is a buzzer. */
-/** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'} Refusal */
+/** `no-water`: a quay needs water that comes round. `boats`: the boats would have no way. `bridge`: a bridge over them has no ramps. */
 /**
- * `made`: ids that are new. `ways`: path tiles that grew by themselves. `lot`: the tiles that a ride or thing takes, and the
- * way it looks. `train`: the railway as it will lie, for the ghost under the finger, and `coaster` the same for the track of
- * a coaster. `where`: what is in the way, x, y and, for rails that go over it, their height. `instead`: for a train that has
- * no room, a line in tiles that does give one, to offer in its place (asked as `{ do: 'train', line: instead }`).
+ * @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'
+ *   |'no-water'|'boats'|'bridge'} Refusal
+ */
+/**
+ * `made`: ids that are new. `ways`: path tiles that grew by themselves. `wet`: the tiles that `water` fills, or `dry` empties.
+ * `lot`: the tiles that a ride or thing takes, and the way it looks. `train`: the railway as it will lie, for the ghost
+ * under the finger, and `coaster` the same for the track of a coaster. `where`: what is in the way, x, y and, for rails that go
+ * over it, their height. `instead`: for a train that has no room, a line in tiles that does give one, to offer in its place
+ * (asked as `{ do: 'train', line: instead }`).
  */
 /**
  * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number, face?: Face },
- *   train?: Train, coaster?: Track } |
+ *   wet?: Tile[], train?: Train, coaster?: Track } |
  *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][] }} Answer
  */
 /** The rails of a train before its stops are made, for a ghost that is there at once. */
@@ -251,8 +273,10 @@
  * @typedef {{
  *   island: IslandName, day: number, kind: DayKind, crowd?: Crowd, open: AreaName[], rides: Ride[], things: Thing[],
  *   paths: [Tile, Tick, Tick][], guests: string[], deeds: { kind: string, x: number, y: number, at: Tick }[],
+ *   water?: [Tile, Tick][],
  *   trains?: Train[],
  * }} DayInput
+ * `water`: from when each tile has been water today; what grows there makes way.
  * `guests`: the regular guests who come today, each with its wish of today: `rabbit-0` (core/wishes/).
  * `deeds`: when a giant does its trick. Later also something that happens at a place and a tick, such as a parade.
  */
