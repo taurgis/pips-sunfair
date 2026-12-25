@@ -58,6 +58,21 @@ async function fingers(context, page) {
   };
 }
 
+/**
+ * A spot on the ride round this point where no animal stands: a tap on an animal is for the animal, and how far the
+ * day has come by now hangs on how fast the machine is. Runs in the page.
+ */
+function noAnimal([x, y]) {
+  const peek = window['__peek']();
+  const walking = [];
+  for (let n = 0; n < 500; n++) {
+    const at = peek.spotOf(n);
+    if (at && at[2] < 0.1) walking.push(peek.screenOf(at[0], at[1]));
+  }
+  const spots = [[0, 0], [0, -30], [30, -15], [-30, -15], [0, -60], [45, 0], [-45, 0]].map(([a, b]) => [x + a, y + b]);
+  return spots.find(([a, b]) => walking.every(([u, v]) => Math.hypot(u - a, v - b) > 32)) ?? [x, y];
+}
+
 /** The game in a browser of this size, on the park that is played, with what the test asks of it. */
 async function play({ width, height, port }, run) {
   const server = await preview({ preview: { port, strictPort: false } });
@@ -209,8 +224,15 @@ for (const size of SIZES) {
       await count('rides', 2);
 
       // Chosen with a tap, then a finger that starts on it carries it elsewhere. The tap on a button right after is not lost.
+      // Taking away with somebody on it sends the sun on: the tap comes when it stands again, on a spot without an animal.
+      await page.waitForFunction(() => {
+        const { t } = window['__peek']();
+        const still = window['__last'] === t;
+        window['__last'] = t;
+        return still;
+      }, null, { polling: 500 });
       const before = await saved();
-      await page.touchscreen.tap(...middle);
+      await page.touchscreen.tap(...await page.evaluate(noAnimal, middle));
       await page.waitForSelector('[data-key="move-it"]');
       await touch.stroke(middle, at(0.78, 0.56));
       await tab('stalls');
