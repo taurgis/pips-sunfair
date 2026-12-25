@@ -71,6 +71,7 @@ export function createAlong(painter) {
   const seats = Array.from({ length: 4 }, () => ({ x: 0, h: 0, y: 0 }));
   const size = { width: 1, height: 1 };
   let last = 0;
+  let lastTick = 0;
 
   /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
   function hidden(model, x, h, y) {
@@ -149,6 +150,7 @@ export function createAlong(painter) {
       }
     } else if (phase === 'out') e = from * (1 - clamp((now - since) / OUT, 0, 1));
 
+    lastTick = t;
     const sec = secondsAt(t, now);
     seat.car(sec, car);
     inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
@@ -252,6 +254,12 @@ export function createAlong(painter) {
       left = window.performance.now() / 1000;
       world.lap(ride.id);
       world.record(enteredAt, left, false);
+    },
+    /** How the child's train goes now, null while it stands, is not ridden yet or is left. */
+    get motion() {
+      if (phase !== 'ride' || calmNow) return null;
+      const sec = secondsAt(lastTick, last);
+      return sec > 0 && sec < seat.seconds ? seat.motion(sec) : null;
     },
     /** With calm motion: shows view `k` of `VIEWS`, and gives the share of the way that lies behind it. @param {number} k */
     view(k) {

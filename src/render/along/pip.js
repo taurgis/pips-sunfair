@@ -138,10 +138,10 @@ export function createPipMoves(seat, sights, calm) {
       }
       // Turning round to the child, who sits on his right.
       // With his paws up he laughs at the child, so that the child sees his face and not the side of his head.
-      const to = Math.max(wave, paws * 0.8);
-      const toChild = -1.25 * to;
-      into.turn = look * (1 - to) * 0.62 + toChild * 0.75;
-      into.body = look * (1 - to) * 0.38 + toChild * 0.25;
+      // Paws up he looks right round over his shoulder: else the far paw stands behind his muzzle and lengthens it.
+      const to = Math.max(wave, paws);
+      into.turn = look * (1 - to) * 0.62 - Math.max(wave * 0.94, paws * 1.45);
+      into.body = look * (1 - to) * 0.38 - Math.max(wave * 0.31, paws * 0.55);
       into.lean = calm ? 0 : ramp(now.slope / 0.6) * 0.28;
       const bend = Math.atan2(Math.sin(now.heading - before.heading), Math.cos(now.heading - before.heading));
       into.roll = calm ? 0 : clamp(bend * 0.9 - now.roll * 0.3, -LEAN_MOST, LEAN_MOST);

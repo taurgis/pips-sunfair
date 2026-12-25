@@ -117,8 +117,8 @@ export function createFigure(boxes) {
         const swing = waving * Math.sin(seconds * 11) * 0.35;
         // Out to the side and up, in a V, so that there is sky between a paw and his head. A paw that goes forward over his
         // head would read from behind as a long snout with a black tip.
-        // The paw on the child's side goes higher and less far out, so that it does not cross his face.
-        const lifted = paw === right ? 2.7 : 2.15;
+        // Both high: his head is turned to the child, and a paw held out to that side lies along his muzzle and lengthens it.
+        const lifted = paw === right ? 2.95 : 2.65;
         after(bodyIn, about(joints[paw], 0, -up * 0.2 + now.tremble * now.paws, side * (up * lifted + swing), own), rows(paw));
       }
       return out;

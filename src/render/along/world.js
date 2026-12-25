@@ -48,15 +48,17 @@ export function createWorld(painter) {
     for (const [set, entry] of Object.entries(await answer.json())) for (const model of entry.models) sets.set(model, set);
   }
 
-  /** Brings the shapes of these models. @param {Iterable<string>} models */
+  /**
+   * Brings the shapes of these models, all at once: one after another, each would wait until the park has drawn a
+   * picture in between.
+   * @param {Iterable<string>} models
+   */
   async function bring(models) {
-    for (const model of models) {
-      const set = sets.get(model);
-      if (!set || known.has(set)) continue;
-      known.add(set);
-      shapes.register((await source.sheet(set)).shapes);
-    }
-    for (const model of models) if (sets.has(model)) await shapes.request(model);
+    const wanted = [...models].filter((model) => sets.has(model));
+    const fresh = [...new Set(wanted.map((model) => sets.get(model)))].filter((set) => !known.has(set));
+    for (const set of fresh) known.add(set);
+    for (const sheet of await Promise.all(fresh.map((set) => source.sheet(set)))) shapes.register(sheet.shapes);
+    await Promise.all(wanted.map((model) => shapes.request(model)));
   }
 
   /** The models that the last recorded frame names. */

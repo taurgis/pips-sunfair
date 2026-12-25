@@ -64,10 +64,21 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     return node;
   }
 
+  /** Wind and rails that go with the speed, the clack of the lift, and a cheer at each drop. */
+  function sound(session) {
+    const motion = session.phase === 'ride' ? session.along.motion : null;
+    desk.audio.along(motion ? motion.speed : null, motion ?? {});
+    if (motion?.drop && !session.dropping) desk.audio.sfx('cheer');
+    session.dropping = Boolean(motion?.drop);
+  }
+
   /** Everything is the park's again. */
   function end(session) {
     if (now !== session) return;
     now = null;
+    desk.audio.along(null);
+    // The park looks where it looked before the ride.
+    Object.assign(desk.camera.value, session.home);
     session.along?.dispose();
     session.node.remove();
     session.leaveLayer();
@@ -91,6 +102,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       return;
     }
     session.phase = 'out';
+    desk.audio.along(null);
     if (session.calm) {
       session.node.classList.add('along--veiled');
       wait(VEIL).then(() => reached(session));
@@ -103,7 +115,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     desk.sun.run(false);
     const session = {
       phase: /** @type {'coming'|'in'|'ride'|'out'} */ ('coming'), from: desk.t, tick: desk.t, since: 0, along: null, calm: isCalm(),
-      node: /** @type {HTMLElement} */ (/** @type {unknown} */ (null)), leaveLayer: () => {},
+      node: /** @type {HTMLElement} */ (/** @type {unknown} */ (null)), leaveLayer: () => {}, dropping: false,
+      home: { ...desk.camera.value }, station: { x: found.x + 2, y: found.y + 1.5 },
     };
     now = session;
     session.node = cover(() => off());
@@ -132,12 +145,14 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       }
       session.along = along;
       session.phase = 'in';
+      desk.audio.sfx('aboard');
       desk.ui.root.hidden = true;
       along.enter(found.id, desk.t, desk.camera.value, session.calm).then(() => {
         if (now !== session || session.phase !== 'in') return;
         session.phase = 'ride';
         session.since = 0;
         along.go();
+        desk.audio.sfx('bell');
       });
     } catch (error) {
       end(session);
@@ -156,6 +171,16 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     if (session.since > VIEWS * VIEW - VEIL) off();
   }
 
+  /** While the ride is made ready the park comes closer to the station, so that the tap is seen to have worked. */
+  function approach(session, dt) {
+    if (session.calm) return;
+    const camera = desk.camera.value;
+    const near = 1 - Math.exp(-Math.min(dt, 0.1) * 0.5);
+    camera.x += (session.station.x - camera.x) * near;
+    camera.y += (session.station.y - camera.y) * near;
+    camera.zoom += (session.home.zoom * 1.5 - camera.zoom) * near;
+  }
+
   return {
     get possible() { return Boolean(ride()); },
     get riding() { return now !== null && now.phase !== 'coming'; },
@@ -168,6 +193,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
      */
     draw(dt) {
       const session = now;
+      if (session?.phase === 'coming') approach(session, dt);
       if (!session?.along || session.phase === 'coming') return false;
       const { along } = session;
       session.since += Math.min(dt, 0.1);
@@ -182,6 +208,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
         if (session.since > seconds + STAY) off();
       }
       along.draw(session.tick, lightAt(Math.min(DAY_TICKS, session.tick)));
+      sound(session);
       return true;
     },
   };

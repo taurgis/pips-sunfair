@@ -5,6 +5,7 @@
  * train leaves, so it can be smoothed over the time to come too. Pure.
  */
 import { pointAt } from '../../core/coaster/index.js';
+import { FAST, MIDDLE } from '../../core/coaster/rules.js';
 import { CAR } from '../../core/coaster/shape.js';
 import { carAt, frontOf } from '../rides/coaster-cars.js';
 
@@ -15,6 +16,8 @@ const TO_PIP = 0.08;
 /** The most that the look turns round in a second, in radians. */
 export const TURN = (40 * Math.PI) / 180;
 const TAU = Math.PI * 2;
+/** A slope down from which on they cheer. */
+const DROP = (-20 * Math.PI) / 180;
 /** Pip's head as the eyes have to keep it: so high over the floor of the seat, so wide to each side, in tiles. */
 const HEAD = Object.freeze({ up: 0.3, round: 0.24 });
 
@@ -160,6 +163,13 @@ export function createSeat(track) {
     seconds,
     /** The front car at `sec`: x, y, height, turn, pitch, roll. @param {number[]} out */
     car: (sec, out, back = 0) => carAt(track, back, share(sec), out),
+    /** How the train goes at `sec`, for the ear: `speed` of the fastest, `lift` on the chain, `brake` at the end. */
+    motion(sec) {
+      const long = track.n * track.step;
+      const gone = frontOf(track, share(sec)) - MIDDLE;
+      const speed = track.speed[Math.floor((((gone % long) + long) % long) / track.step) % track.n];
+      return { speed: clamp(speed / FAST, 0, 1), lift: gone < track.lift.to, brake: gone > long - 1.5, drop: read(slope, sec) < DROP };
+    },
     /** How steep the track is under the front car, radians, up above 0. */
     slope: (sec) => read(slope, sec),
     /**
