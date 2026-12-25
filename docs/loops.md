@@ -1,0 +1,166 @@
+# Pieces of real coasters in the line of a child
+
+Draw a coaster with a curl in it, and there is a looping. This is the design of the packages **LO** and **LO2** ([plan.md](plan.md)) and the lists that belong to them. What others found and what we measured: [research/coaster-pieces.md](research/coaster-pieces.md).
+
+**The owner asked for:** much more variety from the way a child draws, such as loopings and swirls; as many real things as possible, such as a drop; and changing them afterwards as hills go up and down now.
+
+**The answer in one line:** the large line is still the way over the ground, and a small sign drawn in it is a piece of a real coaster, seen from the side.
+
+## 1. For the child
+
+| Drawn in the line | What comes | Like on paper |
+|---|---|---|
+| **One small curl** | A **looping** | The sign everybody draws |
+| **Curls in a row**, "eee" | A **corkscrew**, as many turns as curls, up to 3 | A spring from the side |
+| **Round and round on one spot**, a snail | A **helix**: up, and round and round down again, up to 3 rounds | A snail |
+| **Up and down, up and down**, waves or a zigzag | A **row of hills**, up to 4 | Mountains |
+| **One sharp point** | A **steep drop**: a hill with a far steeper way down | A tooth |
+| The same point just after the lift | A **steep first drop** | A tooth |
+| Anything else, a large curl too | The line as it is, with the hills that come by themselves | A bend |
+
+- **How large a sign is, counts:** a larger curl is a larger looping, as far as it fits.
+- **A curl need not close**, and may stick out to either side, at any angle. Up to 8 tiles across it is a sign; larger, it is a bend that crosses itself.
+- **While the finger still draws, the piece stands up out of the line** as real rails. That is how a child sees at once what was understood. Close the round, and the whole coaster is lit; what is lit is what comes.
+- Nothing has to be learnt: a round without signs gives the coaster that it gave before.
+- **Pip never says that a sign was wrong.** Where a piece does not fit it becomes smaller, or moves along a little, or is left out, and the coaster comes all the same.
+
+**Changing it afterwards.** The handles on the hills stay as they are. A piece has one too, blue, with **its own sign in it** and small arrows for where it can go:
+
+| Finger | A plain hill | A piece | The top of the lift |
+|---|---|---|---|
+| Up | Higher | Larger. Corkscrew, helix and row: one more | Higher |
+| Down | Lower | Smaller, or one less | Lower |
+| Far down | Stays at its lowest | **Gone** | Stays at its lowest |
+| **Tap** | Becomes a looping | **Becomes the next piece that fits** | Steep first drop, on and off |
+
+- The order of a tap: looping, corkscrew, roll, helix, row of hills, steep drop, plain again. What does not fit there is passed over. So after some taps a child has seen them all, and is back where it was.
+- Pulled further than fits, it stays at the largest that fits. While the finger holds it, the new rails are lit.
+- **No new buttons on the screen.** The handles only show while the coaster tool is chosen, as now. Undo takes back any of it. Whoever is riding finishes the round on the old rails.
+- Shape says it, not colour alone: the sign in the handle.
+
+## 2. Riding along
+
+- **Through looping, corkscrew, roll and helix the look goes round with the car.** Kept level, it would turn about at the top. Over 2.6 tiles before and after it goes over into the ordinary level look. Pip stays in view all the way, and a finger can still look round.
+- **With calm motion nobody goes upside down.** The seven still views stay; for each such piece one of them is **from beside it, level**, with the train at the top.
+- Open for the child test: whether some children of five to seven want the calm look while everything else moves. Then a third choice, "look level", belongs in the settings, not on the screen.
+
+## 3. All pieces of real coasters
+
+All names from the lists of [the research](research/coaster-pieces.md), with their near doubles together. **Now:** the coaster has it. **LO:** works in the trial, built first. **LO2:** built after it. **Later:** fits, but is a package of its own; nobody has planned it. **No:** advised against.
+
+### Up, down and along
+| Piece | | How, or why not |
+|---|---|---|
+| Station, lift hill with chain, drive tyres, brakes, banked turn | Now | By themselves |
+| Hill, camelback, airtime hill | Now | By themselves; pull it higher |
+| **Row of small hills** (bunny hops, speed hills) | LO | Waves or a zigzag |
+| **Steep drop** | LO | One sharp point, 72 degrees |
+| **Steep first drop** | LO | A point just after the lift, or a tap on the lift, 68 degrees |
+| Vertical drop, beyond vertical | No | From the slanted view it is one line, and the train hides in it. 72 degrees looks upright already |
+| Double drop, double up, triple drop | LO2 | A point with a step in it. Is a hill with a level place halfway |
+| Pre-drop (a little dip before the first drop) | LO2 | By itself with a steep first drop. Only seen when riding along |
+| Top hat, twisted top hat, twisted arch | Later | Needs a launch to get over it; without one it is our steep drop |
+| Hammerhead turn, wave turn, outward banked hill or turn | Later | A bend with a lean of its own. Small in our view, so only for riding along |
+| Overbanked turn, overbanked pretzel | LO2 | A tap on the outside of a wide bend: it leans further than 90 degrees. No sign to draw needed |
+| Stengel dive | Later | An overbanked turn on top of a hill |
+| Horseshoe, horseshoe helix, high five, Jr. Immelmann, twisted horseshoe | Later | A narrow U that goes up and leans. The way over the ground already turns about; needs a sign that is no bend |
+| **Helix**, vertical spiral, wagon wheel | LO | A snail |
+| Bowl of rails, pretzel curve, hairpin dive | Now | Comes from the line itself: draw the bends |
+| Trick track (leans left and right) | LO2 | Tiny zigzag would be a row of hills, so by a tap only |
+| Windcatcher tower, octopus arm, kickflip, Jr. scorpion tail, non-inverted loop, non-inverted cobra roll | No | One of a kind, of one maker or park, and in our small size like a piece that we have |
+
+### Upside down
+| Piece | | How, or why not |
+|---|---|---|
+| **Looping** | LO | One small curl. A teardrop, as real ones |
+| **Corkscrew** | LO | "eee", one turn for each curl |
+| **Roll** (heartline roll, in-line twist, zero-g roll, barrel roll) | LO | By a tap only: the names differ in where the middle of the turn lies, which nobody sees at our size. The riders' heads stay in one place |
+| Two loopings in a row, interlocking loopings, interlocking corkscrews | LO | Two curls apart from each other. Really through each other: no, there is not room enough for the riders |
+| Cobra roll, reverse cobra roll, sidewinder, sea serpent, batwing, bowtie, butterfly | LO2, **one of them** | Two half loopings that turn the train about. **Cobra roll** as the one: seen from the front it is a face of a snake. A heart, two bumps side by side, is its sign |
+| Immelmann, dive loop, cutback, dog tongue, tongue, saxophone, raven turn, scorpion tail, SkyLoop | Later, **one of them** | Half a looping, half a roll, and off the other way. It turns the way over the ground about, so a line has to be drawn for it: a curl with the way on back |
+| Inclined looping, inclined dive loop | LO2 | A looping with a lean, by pulling the handle sideways |
+| Pretzel loop, flying snake dive, fly to lie, lie to fly | No | Only for a train under the rails or for riders lying down |
+| Zero-g stall, inverted stall, negative-g stall loop, Top-Gun stall, step-up under flip | Later | Upside down in a straight line. Lovely to look at; needs more length than most lines have |
+| Zero-g winder, over-banked inversion, banana roll, demonic knot, Finnish loop, Norwegian loop, Lagoon roll, roll over, rollover camelback, wraparound corkscrew, barrel roll downdrop, pretzel knot, twisted horseshoe roll, double inverting dive loop | No | One of a kind. In our view a looping, a roll or a corkscrew |
+
+### Everything beside the rails
+| Piece | | How, or why not |
+|---|---|---|
+| **Tunnel** | LO2 | Draw through the mountain or a wood and it comes. |
+| **Splashdown, splash effect, water brakes, water spout** | LO2 | A low stretch over water throws it up by itself, no sign. |
+| Head chopper, foot chopper, supports close by | No | Built to frighten. Also against the free room round the riders |
+| Photo along the way | Now | The camera of the game does it |
+| **Launch** (tyres or magnets), rolling launch | Later | A tap on the lift would make it a launch. Then all heights and speeds are worked out another way |
+| Turntable, switch track, tilting track, vertical rollback, drop track | No | The train stands still or goes back. The day is worked out for one round without a stop |
+| Two trains that race or meet | Later | Two rounds beside each other; asks for more than one train in the rules of the day |
+
+**LO:** looping, corkscrew, roll, helix, row of hills, steep drop, steep first drop. **LO2,** in this order: tunnel and splash (they need no sign), double drop, cobra roll, leaning looping, overbanked turn. The pre-drop and the trick track come in LO2 only when they cost little. The rest waits for a wish.
+
+### Styles
+Wood, a mine, a bobsleigh, hanging under the rail: these are **looks of the whole coaster**, not pieces. The mine train and the sledge run have a sheet of their own. A choice of style belongs with colours and themes ([themes.md](themes.md)), not in the line.
+
+## 4. The rules
+
+- **The way over the ground comes first.** Signs are taken out of the line, what is left is planned as before, and then each piece takes a stretch of it near its place. So it still bends round what stands there.
+- Under a piece the way is level, 1.59 tiles up, so that visitors walk on below. The lift becomes as high as the pieces ask.
+- **Speed.** Over the top of a looping at least 1.3 tiles a second, else the lift goes up or the looping gets smaller. Pieces come after the first drop.
+- **A looping is a teardrop**, its way out one place aside of its way in. The free room round the riders is that of the [table](rides/coaster.md), as everywhere.
+- **Held up as real ones:** a gate over the looping, corkscrew and roll, with arms to the rails, and one mast in the helix. Never a post through a car. A foot stands on free ground, or the piece does not come there.
+- **What it may not press:** at most 3 g with our speeds (now 2.7).
+
+| | Smallest | Usual | Largest |
+|---|---|---|---|
+| Looping, high | 2.5 | 3.2 | 4.4 |
+| Corkscrew, high; turns | 1.6; 1 | 1.9; 2 | 2.3; 3 |
+| Roll, high | 1.4 | 1.9 | 2.6 |
+| Helix; rounds of 1.55 high | 1 | 2 | 3 |
+| Row, high; hills | 1.1; 2 | 1.4; 2 | 2; 4 |
+| Steep drop, high | 2 | 3.2 | 5.5 |
+
+**What a coaster of a child keeps.** A saved track without pieces is read, drawn and ridden as before: nothing of it changes, to the byte. The new part is `pieces` in `TrackData`, which the contract and the save had already: `corkscrew 409 37 2 -1` is kind, place, size, count and side, in whole numbers. A version that does not know a kind leaves it out.
+
+## 5. In the code
+As the trial has it.
+
+| | |
+|---|---|
+| `core/coaster/signs.js` | Line → signs |
+| `core/coaster/standing.js` | The pieces that stand up while drawing |
+| `core/coaster/marks.js` | Signs → pieces with a place, a size and a height for the lift |
+| `core/coaster/pieces.js` | Each piece as a curve: **one more piece is one more curve here, one line in `PIECES`, and its sign** |
+| `core/coaster/weave.js`, `pieced.js` | The curve in the way; the finished track with `frames`, since no slope tells how a car stands that is upside down; what is wrong with it |
+| `core/coaster/options.js` | Where a station can stand on a curve, once for all tries |
+| `core/coaster/piece-posts.js` | Gates and masts |
+| `core/coaster/refit.js` | Pull, tap and take away |
+| `render/along/turned.js` | The look that goes along, and the one from beside |
+| `tools/coaster/signs.mjs` | Lines with signs, for tests |
+
+**Costs.** No picture, no file and no shape more: rails and posts are drawn live as before. A round with pieces has up to half as many rails again (61 to 90 tiles against 58). 40 to 60 bytes more in the save. Planning takes about a twentieth longer over many random lines; on the oldest iPad not measured.
+
+## 6. The trial, and what is known
+
+The trial works in the real park: draw, see it stand up, ride, change, ride along, calm view. It is commit 6b52f93 on the branch `claude/project-thread-uygg33`, on `develop` as it was at f7e4213. A reference: take it over file by file, do not merge it. What to build, in which steps and when it is done: LO in [plan.md](plan.md).
+
+**Known to be open in the trial**
+- A sign is left out in 11 of 45 lines on five places of the free island, most of all close to the mountain.
+- Lines of a person drawn from the side, open and flat, become a round. The hills in it are not taken over, only the signs.
+- Zigzag that a child means as ties can become hills. A heart can get a steep drop at its point when it is large.
+- Seen from the other three sides all thin posts look thin and dotted, of every coaster: the widening in `render/track/ribbon.js` only goes for the front.
+- All unit tests are green, with one change to them: in a track with pieces the table of [coaster.md](rides/coaster.md) (slope, bend, roll) is measured on the plain way under them. The pieces have `tests/core/coaster/pieces.test.js`; they need a table of their own, measured on many lines.
+- A point halfway the line can become the steep first drop when the station comes to lie near it. That is fine to ride, but is not what was drawn.
+- Not run: `clip`, `e2e`, a real iPad. Not tried by a child.
+
+## 7. The second round: LO2
+
+What LO made stays as it is: each of these is one curve in `pieces.js` and its sign, or something that comes by itself.
+
+| Piece | How a child gets it | What to watch |
+|---|---|---|
+| **Tunnel** | By itself, where the line goes through the mountain or a wood | Until now the way bends round both. So a new rule in the ground that a track sees: through the mountain only where rock stands on both sides, with a mouth at each end and free room inside. From four sides the train goes in and comes out, and is not drawn through the rock. Riding along it is dark for at most two seconds, with light at the end, never a fright |
+| **Splash** | By itself, where a low, level stretch runs over water | Water flies up beside the last car, never over a visitor. With calm motion only rings in the water. The noise is soft |
+| **Double drop** | A point with a step in it, or a tap | The level place halfway is at least a car long |
+| **Cobra roll** | Two bumps side by side, a heart | It turns the train about, so the way over the ground has to turn there too. The largest piece of all: often it will not fit, and then two loopings come |
+| **Leaning looping** | Pull the handle of a looping sideways | Its gate leans along. Its free room is wider than its foot |
+| **Overbanked turn** | A tap on the outside of a wide bend | Leans to 100 degrees at most. Only for a bend of at least 3 tiles round |
+
+None of them has been tried out: each begins with a sketch in the real park, shown before it is finished. A piece that turns out dull or unclear at our size is left out, with the reason in the report.

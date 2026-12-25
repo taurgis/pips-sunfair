@@ -19,6 +19,7 @@ A game for children of about 7. Put rides, stalls and trees on the island, and a
 | [docs/themes.md](docs/themes.md) | Rides, areas and the whole park dressed for a feast |
 | [docs/turning.md](docs/turning.md) | Turning and moving what stands there, and a place that finds the path |
 | [docs/view.md](docs/view.md) | Turning the view in quarters, and rides and stalls that look to four sides |
+| [docs/loops.md](docs/loops.md) | Loopings and other pieces of real coasters in the line of a child |
 | [docs/screen.md](docs/screen.md) | The calmer play screen: what stands on it at each moment, and in which steps it is built |
 | [docs/lasting.md](docs/lasting.md) | What keeps the game good after the first weeks |
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |

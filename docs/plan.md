@@ -43,6 +43,7 @@ flowchart LR
   GL & CR & TN2 & TU --> VW[VW Four sides, turning the view] --> D2 & RS
   RA & SC & MF --> RS[RS Along from a seat] --> TH3
   FO & FR & GU & RA & R & SC & MF & TN2 & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
+  CR & RA & VW --> LO[LO Loopings and other pieces] --> LO2[LO2 More pieces] --> PC
   D2 & BR & TH3 --> PC[PC Version 1 checked]
 ```
 
@@ -78,8 +79,10 @@ A package can start when what it needs is done, or has made the push that is nam
 | | RA | CR, PK, V1 |
 | 8 | RS | RA, SC, MF, TN2, VW |
 | | TH3 | TH1, RA, MU, RS |
+| | LO | CO, CR, RA and VW done |
+| | LO2 | LO |
 | | **D2** | TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2 |
-| 9 | PC | D2, BR, TH3 |
+| 9 | PC | D2, BR, TH3, LO2 |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
 
@@ -104,9 +107,9 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/shared/catalog/<kind>.js` | BD with all facts of version 1; then the package that makes the ride or thing. Its tests are BD's and DY's |
 | `src/render/gl/`, `src/render/sky/light.js` | GL, then TH1 for snow, falling and the breath of colour, then VW |
 | `src/render/{land,park,crowd}/`, `src/app/{camera,flight,evening,around}.js`, `src/input/` | The package that made them, then VW, and TU for its lines about `face` after VW's first push |
-| `src/render/along/` | RA, RS, then TH3 |
+| `src/render/along/` | RA, then RS and LO, each for its own files, then TH3 |
 | `src/core/park/` | BD, then SC for gifts only, TN1 for trains only, and TU |
-| `src/core/coaster/site.js` | CO, then TN1 for the rails of the train |
+| `src/core/coaster/`, `src/render/track/` | CO and CR, then LO and LO2. `site.js`: TN1 for the rails of the train |
 | `src/app/building*.js` | FI, then SC for gifts, CR and TN2, each for its own line of the finger, then TU |
 | `src/audio/` | A2, MU, then TH3 |
 | `src/shared/palette.js` | AR. The rows of a theme are in the theme's own file. Later areas get rows of their own, in a file of their own |
@@ -118,7 +121,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, TN2, CR, PK, RA, RS, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R6, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
 **Every ride package** (R1 to R6, SC, MF, TN2, CR, EL, T1) also gets this one: every design starts from the real ride. It begins with its sheet in [`rides/`](rides/README.md) and the measured drawing in it; where the two differ, the drawing leads. It looks at the linked photos when it can reach them, and mends every point under "Faults now". It makes a picture of ours, front and side, beside the drawing and the points of the sheet, and shows it in its conversation. The picture stays out of the repository.
 
@@ -509,13 +512,33 @@ What looks east, north or west stands turned that many quarters in the ride too 
 - **To show:** a film of a park with a stall that is turned all the way round, by day and in the evening, and one on a phone.
 - For the child test of D2: turn the park twice, then "where is your ice cream stall?" and "how do you get back?"
 
+### LO Pieces of real coasters in the line
+**Goal.** What a child draws in its line becomes a piece of a real coaster: a curl a looping, a snail a helix, a point a steep drop. Afterwards it can be changed like a hill.
+**Needs.** CO, CR, RA and VW done. **Files.** `src/core/coaster/`, `tools/coaster/`, `src/app/coaster-*.js`, `src/render/track/`, `src/render/rides/coaster*.js`, `src/render/along/turned.js`; in turn `src/render/along/{camera,index,seat}.js` and `src/core/park/`. RA may still mend something in its files, and RS begins in them: tell each other first.
+**Read.** [loops.md](loops.md), which leads; [research/coaster-pieces.md](research/coaster-pieces.md); [rides/coaster.md](rides/coaster.md); the reports of CO, CR, RA and VW.
+**Begin with the trial,** commit 6b52f93 on the branch `claude/project-thread-uygg33`. Take it over file by file, do not merge: `develop` has moved on in the same files, and the trial never ran `clip`, `e2e` or the build.
+**Build,** each step a push that leaves the game working.
+1. The contract in a commit of its own, `pieces`, `weave`, `pieced`, `piece-posts`, drawing and train.
+2. Signs and planning. Close to the mountain a sign was often left out in the trial: better than that.
+3. Handles and `refit`: larger, smaller, gone, and a tap for the next piece.
+4. Riding along: the look goes round with the car, with calm motion a level view from beside. Here, and only here, the picture tilts, against the rule of RA. And the coach: Pip shows a curl once, on the second coaster, not the first.
+5. `clip` with pieces: nobody through anybody, visitors under a piece, riders through a gate.
+**Done when.** No gap in the rails, no sudden turn and at most 3 g, for every piece at its least and its most. Every sign at eight angles, on both sides and in three sizes becomes its piece; of nine lines on five places of the free island at least 40 of 45 keep a piece (34 in the trial). A hundred lines with signs on a full island: every track that is given back passes the table, with a table of its own for the pieces. **The plain shapes of `shapes.mjs` give what they gave, and a saved track without pieces stays the same to the byte.** `can` and `ask` stay under the limit of `random.test.js`, which is not raised, and no planning step takes over 16 ms at six times slower. `verify`, `clip` and `e2e` green. A film of a line with each sign, changed afterwards and ridden along; pictures at both sizes, from four sides and in grey.
+
+### LO2 More pieces
+**Goal.** As many real things as a child can recognise: tunnel, splash, double drop, cobra roll, leaning looping, overbanked turn, in this order.
+**Needs.** LO. **Files.** Those of LO; in turn `src/render/land/` for the mouths of the tunnel, `src/render/sky/` for the splash, `src/audio/voices/`.
+**Read.** [loops.md](loops.md) sections 3 and 7; LO's report.
+**Build.** One piece at a time, each with its sketch in the real park first and a push of its own. A real one is looked up before each. A piece that is dull or unclear at our size is left out, with the reason.
+**Done when.** For each piece everything that LO asks for. A tunnel looks right from four sides, nobody is seen through the rock, and `ride-room` finds nothing that touches the eyes in it. The splash wets no visitor. A tap still shows every piece that fits and ends where it began. Three coasters with every piece on a full island keep to the budgets of drawings, triangles and memory. A film of each.
+
 ### D2 The first week
 **Needs.** TU, VW, FO, FR, GU, RA, CR, EL, WE, BH, R2 to R6, SC, MF, TN1, TN2, SE, T2, TH2, V2. **Files.** The shared files.
 **Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
 **Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. A park saved before day 8 and one saved before there were trains both get the train. All budgets hold in a full island in version 1, with three trains on it. The moment the elephant wakes is on film.
 
 ### PC Version 1 checked
-**Needs.** D2, BR. **Files.** Everything, with small repairs.
+**Needs.** D2, BR, TH3, LO2. **Files.** Everything, with small repairs.
 **Build.** All budgets again on the real game, the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
 **Done when.** Version 1 of design.md section 12 is complete, and everything that is not is named. Then the coordinator and the owner decide on version 2.
 
@@ -535,8 +558,8 @@ The packages are written when version 1 has been played, with what it taught. **
 | Octopus and giraffe, one package each, with their tricks | Turtle who walks a way that the child draws, and goat with her bell. **The turtle first on paper:** as live parts (shell with deck, head, four legs) she needs hardly any pictures |
 | Days: school trip, daredevils, shy mice, hungry bears. Courage. The green face | The cricket with a violin, and a parade |
 | Families who stay together, the lost cuddly toy | Twelve more regular guests |
-| Nine more regular guests, and more animals with their own walk | A splash, a loop and other pieces of track |
-| Tunnel and more for the coaster; riding along in wheel, boat and giants when children ask for it | **TR:** the other fourteen languages, all screens at four sizes |
+| Nine more regular guests, and more animals with their own walk | Pieces of track that [loops.md](loops.md) calls "Later", if children ask for them |
+| Riding along in wheel, boat and giants when children ask for it | **TR:** the other fourteen languages, all screens at four sizes |
 | V2 go live, with a check of memory: every ride of every area on one island fits at once (architecture.md section 8) | **FC:** final check. The privacy page and moving to `main` need the owner |
 
 **Moving to `main`,** once everything is finished: the workflow, the `github-pages` environment and `CLAUDE.md` then say `main` and pull requests, as in the other finished games.

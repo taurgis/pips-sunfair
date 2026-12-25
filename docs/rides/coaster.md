@@ -97,7 +97,7 @@ Where things are, in tiles from the back left corner of the lot (x to the right,
 Lamps along the lift and under the roof of the station. Clack-clack-clack on the lift, silence at the top, then wind and rumble with the speed, cheering, a hiss from the brakes.
 
 ## Left out
-Loops in version 1 (they come as a piece of an area), several trains at once, launches.
+Several trains at once, launches. Loopings and other pieces have a design of their own: [loops.md](../loops.md).
 
 ## Faults now
 1. **Slopes go to 52 degrees, but a car is only drawn level or at 31 degrees.** On steep parts it cuts through the rail.

@@ -67,6 +67,7 @@ Below is what counts most, what Burrow taught, and what this game asks for itsel
 | New things that all end in the same week leave nothing for the week after. Surprise, never promise; no calendar, no counter ([lasting.md](lasting.md)) | SE, D2 |
 | **What goes may still be in use.** Path that went together with its stall left people standing in the yard until the evening, and something new stood there before the last one was out ([research/turning.md](research/turning.md)) | TU, BH, GU |
 | A theme lives in its own files, and no ride knows of it. If one ride needs a line for one theme, the base is wrong | TH1, TH2 |
+| **A sign that is seen in everything costs twice.** Scribbles read as rows of hills made planning a track twice as slow, for pieces nobody had drawn. What stands in the way of a try is looked at once, and a try stops at its first fault ([research/coaster-pieces.md](research/coaster-pieces.md)) | LO, LO2 |
 | A solved park stays solved. What makes a child come back is other days, wishes, its own taste, its own coaster | GU, WE, D2 |
 | Seats that are drawn full while nobody rides, or empty while the animal you follow rides: draw the real ones | R1, rides, PK |
 | **A ride seen from the slanted side hides its faults.** In the car a child sees the back, the inside and below | rides, T1, RA |
