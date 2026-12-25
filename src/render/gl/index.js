@@ -18,6 +18,7 @@ import { createColourRows } from './rows.js';
 import { PRINT_PROGRAMS } from './print-shaders.js';
 import { createPrints } from './prints.js';
 import { createSheets, webSource } from './sheets.js';
+import { createSides } from './sides.js';
 import { SPRITE_PROGRAMS } from './sprite-shaders.js';
 import { createTurnedLight } from './turned-light.js';
 import { createTurned, turnsByShape } from './turned.js';
@@ -56,6 +57,9 @@ export function createPainter(canvas, options = {}) {
   const lightData = new Uint8Array(CODES * 2 * 4);
   /** The sky, sun and direction that the table of light was last made for. */
   const lit = new Float32Array(9).fill(-1);
+  /** Towards the sun on the island as it is turned: the sun stays over the park, not over the screen. */
+  const toSun = [0, 1, 0];
+  const lamp = /** @type {any} */ ({ sky: null, sun: null, dir: toSun });
   let quality = /** @type {import('../../contracts/picture.js').Quality} */ ('high');
   let lost = false;
   let ratio = 1;
@@ -87,13 +91,15 @@ export function createPainter(canvas, options = {}) {
   const rows = createColourRows(gl);
   const lines = createLines(gl);
   const sparks = createSparks(gl);
-  const live = createLive({ gl, programs, source });
+  const live = createLive({ gl, programs, source, view });
   const prints = createPrints({ gl, programs, sheets, tools: live.tools });
   const turnedLight = createTurnedLight({ gl, tools: live.tools });
   const turned = createTurned({ sheets, live, prints, light: turnedLight });
-  const layers = createLayers(gl, sheets, turned.see);
+  const sides = createSides(sheets, turned.id);
+  const layers = createLayers({ gl, sheets, turned, light: turnedLight, sides, seen: view.seen });
+  const lampsOf = (info) => sides.lamps(info, sides.state.quarter);
   let glowList = createList(gl);
-  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned: turnedLight, textures });
+  const makePasses = () => createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned: turnedLight, view, textures });
   let passes = makePasses();
 
   /** The soft lights that are given for this frame only. @param {Float32Array} glows */
@@ -143,14 +149,20 @@ export function createPainter(canvas, options = {}) {
   /** The table that a pixel looks its light up in, made and sent only when the light changed. */
   function relight(light) {
     const { sky, sun, dir } = light;
+    const { cos, sin } = view.turned;
+    toSun[0] = cos * dir[0] + sin * dir[2];
+    toSun[1] = dir[1];
+    toSun[2] = cos * dir[2] - sin * dir[0];
     let same = true;
     for (let k = 0; k < 9; k++) {
-      const value = Math.fround((k < 3 ? sky : k < 6 ? sun : dir)[k % 3]);
+      const value = Math.fround((k < 3 ? sky : k < 6 ? sun : toSun)[k % 3]);
       same &&= lit[k] === value;
       lit[k] = value;
     }
     if (same) return;
-    fillLight(lightData, light);
+    lamp.sky = sky;
+    lamp.sun = sun;
+    fillLight(lightData, lamp);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.light);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CODES, 2, gl.RGBA, gl.UNSIGNED_BYTE, lightData);
@@ -161,10 +173,10 @@ export function createPainter(canvas, options = {}) {
     if (built < names.length) names.forEach(build);
     const out = view.aim(quality);
     layers.prepare(out.left / out.scale, out.top / out.scale, (out.left + out.width) / out.scale, (out.top + out.height) / out.scale);
-    turned.frame(out.level);
+    turned.frame(out.level, lampsOf);
     relight(light);
     fillGlows(extra?.glows ?? NONE);
-    passes.render(out, view.camera, view.size, light, seconds, extra && { ...extra, glowList });
+    passes.render(out, view.camera, view.size, light, toSun, seconds, extra && { ...extra, glowList });
   }
 
   return {
@@ -206,6 +218,15 @@ export function createPainter(canvas, options = {}) {
     },
     toScreen: view.toScreen,
     toTile: view.toTile,
+    look(quarters) {
+      view.turn(quarters);
+      if (sides.turn(view.turned.quarters)) layers.again();
+    },
+    get side() {
+      return sides.state.quarter;
+    },
+    seen: view.seen,
+    back: view.back,
     resize,
     setQuality(next) {
       quality = next;

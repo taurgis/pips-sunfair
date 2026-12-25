@@ -1,4 +1,4 @@
-/** @file The two pieces of arithmetic of the live drawing: where the points of a part go, and which light a face takes. */
+/** @file The arithmetic of the live drawing: where the points of a part go, and which light a face takes. */
 import { DIRECTIONS } from '../../shared/palette.js';
 
 const TURN = Math.PI * 2;
@@ -42,4 +42,16 @@ export function poseOf(into, at, part) {
   into[at + 3] = part.x;
   into[at + 7] = part.height;
   into[at + 11] = part.y;
+}
+
+/**
+ * Turns the matrix from `at` with the island, by the cosine and sine of the view (view.js): then the part lies and is lit
+ * as it is seen.
+ */
+export function turnPose(into, at, cos, sin) {
+  for (let k = 0; k < 4; k++) {
+    const x = into[at + k], z = into[at + 8 + k];
+    into[at + k] = cos * x + sin * z;
+    into[at + 8 + k] = cos * z - sin * x;
+  }
 }

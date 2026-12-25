@@ -37,7 +37,8 @@ out vec2 vUv; out vec2 vMid; flat out int vPage; flat out int vHow; flat out int
 void main(){ ${FIND}
   vec2 c = corner(); vec2 foot = onScreen(vec3(aPos.x, 0.0, aPos.z)); vec2 p = onScreen(aPos.xyz) - a.xy + c * r.zw;
   vPage = page; vCap = vec2(r.y, uLv == 0 ? 1.0 : 0.5);
-  vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = aPos.x + aPos.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
+  vec3 at_ = seen(aPos.xyz);
+  vUv = r.xy + c * r.zw; vMid = c * 2.0 - 1.0; vNear = at_.x + at_.z + aPos.w; vHow = int(aId.y); vRow = int(aId.z);
   vShade = (vHow & ${HOW.shaded}) != 0 ? lightUnder(foot) : 1.0;
   if ((vHow & ${HOW.sways}) != 0) {
     float wind = sin(uTime * 1.7 + aPos.x * 0.7 + aPos.z * 0.5) * 0.7 + sin(uTime * 2.9 + aPos.x * 1.9) * 0.3;
@@ -76,11 +77,12 @@ void main(){
   // Brighter in its own light: mixed with a pale colour, who is picked in the evening looked pale and half see-through.
   if ((vHow & ${HOW.picked}) != 0) o.rgb = min(o.rgb * vec3(1.35, 1.32, 1.2) + 0.04, vec3(1.0)); }`;
 
-const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup;
+/** \`uRest\`: how far the view is past the whole quarter whose picture this is, while it turns. */
+const FLOOR = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup; uniform vec2 uRest;
 out vec2 vUv; flat out int vPage; flat out int vHow; flat out int vRow;
 void main(){ ${FIND}
   vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page; vHow = int(aId.y); vRow = int(aId.z);
-  gl_Position = clip(onScreen(aPos.xyz) - a.xy + c * r.zw, 0.0); }`;
+  gl_Position = clip(onScreen(aPos.xyz) + lying(c * r.zw - a.xy, uRest), 0.0); }`;
 
 /** A floor takes the shadow that lies on each of its pixels. */
 const floorColour = `${TABLE} ${pageReader('uPage')} ${PAINTED} uniform sampler2D uShade;
@@ -110,7 +112,7 @@ void main(){
   vec4 r, a; cutAt(uCast, (int(aId.x) * 13 + uStep) * 2, r, a); int page = int(a.z) - uGroup * ${PAGES};
   if (r.z == 0.0 || page < 0 || page >= ${PAGES}) { ${NOWHERE} }
   vec2 c = corner(); vUv = r.xy + c * r.zw; vPage = page;
-  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + (c * r.zw - a.xy) * 2.0 * uScale, 0.0); }`;
+  gl_Position = clip(onScreen(vec3(aPos.x, 0.0, aPos.z)) + lying((c * r.zw - a.xy) * 2.0, uView) * uScale, 0.0); }`;
 
 const castColour = `${pageReader('uPage')} in vec2 vUv; flat in int vPage; out vec4 o;
 void main(){ ivec2 p = ivec2(vUv); int eight = int(page_uPage(vPage, ivec2(p.x >> 3, p.y)).r * 255.0 + 0.5);

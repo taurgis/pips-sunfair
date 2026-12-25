@@ -9,6 +9,8 @@ import { createTexture } from './device.js';
 /** @typedef {import('../../contracts/picture.js').SetSheet} SetSheet */
 /** @typedef {import('../../contracts/picture.js').Cut} Cut */
 
+/** Frames that are no part put over a model but the whole of it in another form: the station that lies the other way. */
+const INSTEAD = { coaster: ['w'] };
 /** A piece of a picture brought over in one step: at most this many pixels. */
 const PIECE = 512 * 1024;
 const RECT_ROWS = 32;
@@ -88,8 +90,9 @@ export function webSource(base) {
 export function createSheets(gl, jobs, source) {
   /** name → { floor: number, frames: Map<string, number>, first: string, cast: number, lamps: number[][], lantern: boolean, set: string } */
   const models = new Map();
-  /** number → the model that it is a picture of; 0 is nothing. */
+  /** number → the model that it is a picture of; 0 is nothing. And number → the name of its frame. */
   const owners = [null];
+  const named = [''];
   /** number → how far it reaches round its foot, in large pixels: left, right, up, down. */
   const reaches = [[0, 0, 0, 0]];
   let casting = 0;
@@ -119,13 +122,14 @@ export function createSheets(gl, jobs, source) {
     if (models.has(name)) return models.get(name);
     const names = Object.keys(model.frames);
     const info = {
-      set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
+      name, set, floor: 0, frames: new Map(), first: names.includes('e') ? 'e' : names[0],
       cast: model.casts ? casting++ : -1, lamps: model.lamps ?? [], lantern: Boolean(model.lantern),
       // The frames that have a shape of their name, for another side; and what was made for other sides.
       parts: new Set(model.turned ?? []), sides: new Map(),
     };
     for (const frame of names) {
       info.frames.set(frame, owners.length);
+      named[owners.length] = frame;
       owners.push(info);
     }
     if (model.floor) {
@@ -175,21 +179,26 @@ export function createSheets(gl, jobs, source) {
    * floor and one for its string of lamps, empty until they are stamped. `cast` -2: its shadow is laid from its shape
    * (turned-light.js). `all`: its lamps, where they are in the shape and where turned; `shines`: those that are seen from
    * this side, once the picture was made. `part`: which part of the shape the picture is of (shared/shape.js), 0 all.
+   * `bare`: it stands for the picture without what moves, which from another side is the same.
    * @param {string} name @param {number} face 1 to 3
-   * @param {string} [frame] a part that is put over it, which has a shape of its name (`turned` of the baked model)
+   * @param {string} [frame] `bare`, or another frame that has a shape of its name (`turned` of the baked model): a part
+   * that is put over it, or what stands there in its place (`INSTEAD`)
    */
   function printed(name, face, frame) {
     const base = models.get(name);
-    if (!base || (frame && !base.parts.has(frame))) return null;
+    const bare = frame === 'bare';
+    const named_ = bare ? undefined : frame;
+    if (!base || (named_ && !base.parts.has(named_))) return null;
     const key = frame ? `${face}/${frame}` : face;
     const made = base.sides.get(key);
     if (made) return made;
     const id = owners.length;
     const all = base.lamps.map(([dx, dy, up, radius]) => ({ inShape: [dx, up, dy], turned: [...turnDir([dx, dy], face), up, radius] }));
+    const over = named_ !== undefined && !INSTEAD[name]?.includes(named_);
     // A part throws no shadow of its own where the whole, `e`, throws one; a fence has no whole.
-    const cast = base.cast >= 0 && !(frame && base.frames.has('e')) ? -2 : -1;
-    const floor = base.floor && !frame ? id + 1 : 0;
-    const info = { ...base, name, face, frame, id, floor, cast, lamps: [], all, shines: null, part: 0, lit: null };
+    const cast = base.cast >= 0 && !(over && base.frames.has('e')) ? -2 : -1;
+    const floor = base.floor && !over ? id + 1 : 0;
+    const info = { ...base, name, face, frame: named_, over, bare, id, floor, cast, lamps: [], all, shines: null, part: 0, lit: null, around: null };
     owners.push(info);
     if (info.floor) owners.push(info);
     // Turned, it may be as wide on either side of its foot as the baked one is altogether.
@@ -340,6 +349,8 @@ export function createSheets(gl, jobs, source) {
     colour,
     shade,
     printed,
+    /** The frame that the picture with this number is of, for a baked one. */
+    frameOf: (id) => named[id],
     stamp,
     sendRects,
     /** A place among the pages for a picture that is made on the device, and that place given back. */

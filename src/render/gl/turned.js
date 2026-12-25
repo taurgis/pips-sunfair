@@ -34,10 +34,20 @@ export function frameOfFace(model, frame, face) {
  * @param {any} given.prints from createPrints @param {any} given.light from createTurnedLight
  */
 export function createTurned({ sheets, live, prints, light }) {
-  /** What `see` was told of in this frame. */
+  /** What `see` was told of in this frame, and what `want` was. */
   const list = [];
+  const wanted = [];
   let count = 0;
   const part = [{ model: '', frame: 'e', x: 0, y: 0, height: 0, turn: 0, live: true }];
+
+  /** The shape of a picture that is not there as one: drawn live. `turn`: how it lies in the park, in quarters. */
+  function shape(info, x, height, y, how, paint, turn) {
+    part[0].model = info.name;
+    part[0].frame = info.frame ?? 'e';
+    part[0].height = height;
+    part[0].turn = turn / 4;
+    live.add(x, y, how | HOW.unlit, paint, part, 1);
+  }
 
   return {
     /** As `Painter.id`: 0 for a small picture that lies over a stall and has no shape yet. */
@@ -47,37 +57,47 @@ export function createTurned({ sheets, live, prints, light }) {
       // The frame with all of it and the bare one under parts that move are one picture here; the lamps are another, and a
       // part that is put over it has a shape of its own.
       if (frame === 'lit') return sheets.printed(model, face)?.lit?.id ?? 0;
-      return sheets.printed(model, face, frame === 'e' || frame === 'bare' ? undefined : frame)?.id ?? 0;
+      return sheets.printed(model, face, frame === 'e' ? undefined : frame)?.id ?? 0;
     },
-    /** A turned picture that is in view in this frame. */
-    see(info, x, height, y, how, paint) {
-      const item = (list[count++] ??= { info, x, height, y, how, paint });
+    shape,
+    /**
+     * A picture made on the device that is in view in this frame. `turn`: how the thing lies in the park, in quarters;
+     * the picture's `face` is how it is seen.
+     */
+    see(info, x, height, y, how, paint, turn) {
+      const item = (list[count++] ??= { info, x, height, y, how, paint, turn });
       item.info = info;
       item.x = x;
       item.height = height;
       item.y = y;
       item.how = how;
       item.paint = paint;
+      item.turn = turn;
     },
-    /** Makes some of the pictures that are missing, before anything is drawn. @param {number} level */
-    frame(level) {
+    /** A picture that will be seen soon, such as when the view stops turning. */
+    want(info) {
+      wanted.push(info);
+    },
+    /**
+     * Makes some of the pictures that are missing, before anything is drawn. `lamps`: those of a picture as they lie in
+     * the park. @param {number} level @param {(info: any) => number[][]|null} lamps
+     */
+    frame(level, lamps) {
       for (let i = 0; i < count; i++) if (!prints.has(list[i].info, level)) prints.want(list[i].info, level);
+      for (const info of wanted) if (!prints.has(info, level)) prints.want(info, level);
       prints.step();
       for (let i = 0; i < count; i++) {
-        const { info, x, height, y, how, paint } = list[i];
+        const { info, x, height, y, how, paint, turn } = list[i];
         if (!prints.has(info, level)) {
           // A part that is put over it is left away for the moment: it would be the whole thing a second time.
-          if (info.frame) continue;
-          part[0].model = info.name;
-          part[0].height = height;
-          part[0].turn = info.face / 4;
-          live.add(x, y, how | HOW.unlit, paint, part, 1);
-        } else light.add(info, x, height, y, how);
+          if (!info.over) shape(info, x, height, y, how, paint, turn);
+        } else light.shine(lamps(info), x, height, y, how);
       }
     },
     /** The frame is drawn. */
     done() {
       count = 0;
+      wanted.length = 0;
       light.clear();
     },
   };

@@ -1,5 +1,5 @@
 /** @file What the live drawing keeps on the graphics chip from frame to frame, made anew when the context comes back. */
-import { createTexture } from './device.js';
+import { createTarget, createTexture } from './device.js';
 import { createList } from './instances.js';
 
 /**
@@ -42,4 +42,21 @@ export function createLiveBuffers(gl, codes, inks, ride) {
     glow: createList(gl),
     pose: null, poseRows: 0, big: null, small: null,
   };
+}
+
+/**
+ * The small picture and the one of its samples, as large as the rides of this frame need. While the view turns, much that
+ * is built is in it too, so then it has one sample a pixel and a depth of its own: nobody sees that in a moving picture,
+ * and it takes no more room than a park that stands still.
+ * @param {WebGL2RenderingContext} gl @param {ReturnType<typeof createLiveBuffers> & Record<string, any>} made
+ * @param {number} width @param {number} height at most `made.side` @param {boolean} turning
+ */
+export function sizeBuffers(gl, made, width, height, turning) {
+  const h = Math.min(made.side, Math.ceil(height / 128) * 128);
+  const now = made.small;
+  if (now && Boolean(made.big) !== turning && now.width >= width && now.height >= h && now.width <= width * 2 && now.height <= h * 2 + 128) return;
+  made.big?.free();
+  made.small?.free();
+  made.big = turning ? null : createTarget(gl, width * 2, h * 2, { depth: 16 });
+  made.small = createTarget(gl, width, h, { depth: turning ? 16 : false });
 }

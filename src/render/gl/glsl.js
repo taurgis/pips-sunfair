@@ -1,16 +1,24 @@
 /** @file Pieces of shader that several programs share. */
-import { HEIGHT_PX } from '../../shared/iso.js';
+import { HEIGHT_PX, N } from '../../shared/iso.js';
 
 /** So many pages of pictures can be bound at once; more are drawn in a further drawing. */
 export const PAGES = 12;
 
+/** A place of the park as it lies on the island turned to the view (view.js, `seen`): `uView` the cosine and sine. */
+export const SEEN = `uniform vec2 uView;
+vec3 seen(vec3 w){ vec2 d = w.xz - ${N / 2}.0; return vec3(${N / 2}.0 + uView.x * d.x + uView.y * d.y, w.y, ${N / 2}.0 - uView.y * d.x + uView.x * d.y); }
+/* Pixels of the large picture, from the foot of what lies flat on the ground, as they are after it turned by \`by\`. */
+vec2 lying(vec2 l, vec2 by){ vec2 g = vec2(l.y / 32.0 + l.x / 64.0, l.y / 32.0 - l.x / 64.0);
+  g = vec2(by.x * g.x + by.y * g.y, by.x * g.y - by.y * g.x); return vec2((g.x - g.y) * 32.0, (g.x + g.y) * 16.0); }`;
+
 /**
  * From a place in tiles to a pixel of the drawn picture. `uCam`: the pixel at its top left, then its size.
- * `uScale`: 1, a half or a quarter of the large size. The depth of `clip` runs over the whole island.
+ * `uScale`: 1, a half or a quarter of the large size. The depth of `clip` runs over the whole island. `onScreen` takes a
+ * place of the park and turns it to the view.
  */
 export const PLACE = `
-uniform vec4 uCam; uniform float uScale;
-vec2 onScreen(vec3 w){ return floor(vec2((w.x - w.z) * 32.0, (w.x + w.z) * 16.0 - w.y * ${HEIGHT_PX}) * uScale + 0.5) - uCam.xy; }
+uniform vec4 uCam; uniform float uScale; ${SEEN}
+vec2 onScreen(vec3 w0){ vec3 w = seen(w0); return floor(vec2((w.x - w.z) * 32.0, (w.x + w.z) * 16.0 - w.y * ${HEIGHT_PX}) * uScale + 0.5) - uCam.xy; }
 vec4 clip(vec2 p, float near){ return vec4(p.x / uCam.z * 2.0 - 1.0, 1.0 - p.y / uCam.w * 2.0, 1.0 - 2.0 * (near + 8.0) / 150.0, 1.0); }`;
 
 /** The corner of a little picture, from 0 to 1, for a strip of two triangles. */

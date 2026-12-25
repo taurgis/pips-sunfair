@@ -5,13 +5,14 @@
  */
 import { PALETTE } from '../../shared/palette.js';
 import { HEIGHT_PX } from '../../shared/iso.js';
-import { createBinder, createTarget, createTexture } from './device.js';
+import { createBinder, createTexture } from './device.js';
 import { inkNumbers } from './ink.js';
-import { createLiveBuffers } from './live-buffers.js';
+import { createLiveBuffers, sizeBuffers } from './live-buffers.js';
 import { packCells } from './live-cells.js';
-import { BALL, createCull } from './live-cull.js';
-import { createLiveList, findShapes, PARTS, standIn } from './live-list.js';
-import { codePixels, poseOf } from './live-poses.js';
+import { createCull } from './live-cull.js';
+import { createLiveList, PARTS, standIn } from './live-list.js';
+import { codePixels } from './live-poses.js';
+import { reach, warm } from './live-reach.js';
 import { POSE, POSE_WIDTH } from './live-shaders.js';
 import { BLOCK, createShapes } from './shapes.js';
 import { HOW } from './sprite-shaders.js';
@@ -23,14 +24,18 @@ const INSIDE = [4, 7, 0];
 const EYE = PALETTE.indexOf('#173f45');
 /** Numbers of one ride on the graphics chip: its cell, where it stands, and its middle and first pose. */
 const RIDE = 11;
+/** While the view turns the small picture is at most this wide and high: it has to hold what is built as well. */
+const TURNING = 1536;
 
 /**
  * @param {Object} given
  * @param {WebGL2RenderingContext} given.gl
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} given.programs
  * @param {Parameters<typeof createShapes>[1]} given.source
+ * @param {ReturnType<typeof import('./view.js').createView>} given.view what is given is a place of the park, and is
+ *   turned to it here
  */
-export function createLive({ gl, programs, source }) {
+export function createLive({ gl, programs, source, view }) {
   const codes = codePixels();
   const inks = inkNumbers();
   const shapes = createShapes(gl, source);
@@ -57,17 +62,6 @@ export function createLive({ gl, programs, source }) {
   };
   make();
 
-  /** The small picture and the one of its samples, as large as the rides of this frame need. */
-  function sized(width, height) {
-    const h = Math.min(made.side, Math.ceil(height / 128) * 128);
-    const now = made.small;
-    if (now && now.width >= width && now.height >= h && now.width <= width * 2 && now.height <= h * 2 + 128) return;
-    made.big?.free();
-    made.small?.free();
-    made.big = createTarget(gl, width * 2, h * 2, { depth: 16 });
-    made.small = createTarget(gl, width, h);
-  }
-
   const room = (held, length) => {
     if (length <= held.length) return held;
     let size = held.length;
@@ -77,57 +71,19 @@ export function createLive({ gl, programs, source }) {
     return next;
   };
 
-  /** Puts into `box` where the parts of a ride reach, from its middle, in pixels as drawn; false while no shape is here. */
-  function reach(ride, scale) {
-    box.fill(Infinity, 0, 2).fill(-Infinity, 2);
-    let any = false;
-    poses = room(poses, (ride.from + ride.count) * POSE * 4);
-    for (let i = 0; i < ride.count; i++) {
-      const part = parts[ride.from + i];
-      findShapes(part, shapes);
-      const at = (ride.from + i) * POSE * 4;
-      poseOf(poses, at, part);
-      if (!part.shape) continue;
-      any = true;
-      const { 0: a, 1: b, 2: c } = part.shape.centre; // not as a list: that makes something each time
-      const x = poses[at] * a + poses[at + 1] * b + poses[at + 2] * c + poses[at + 3];
-      const h = poses[at + 4] * a + poses[at + 5] * b + poses[at + 6] * c + poses[at + 7];
-      const z = poses[at + 8] * a + poses[at + 9] * b + poses[at + 10] * c + poses[at + 11];
-      const sx = (x - z) * 32 * scale;
-      const sy = ((x + z) * 16 - h * HEIGHT_PX) * scale;
-      const r = part.shape.radius * BALL * scale;
-      box[0] = Math.min(box[0], sx - r);
-      box[1] = Math.min(box[1], sy - r);
-      box[2] = Math.max(box[2], sx + r);
-      box[3] = Math.max(box[3], sy + r);
-    }
-    return any;
-  }
-
-  /** The light of a ride in the evening: low over the lowest of what moves, so the ground before it gets as much as behind. */
-  function warm(ride, scale) {
-    let low = parts[ride.from].height;
-    for (let i = 1; i < ride.count; i++) low = Math.min(low, parts[ride.from + i].height);
-    const height = Math.max(0, low) + 0.4;
-    const across = (box[0] + box[2]) / 2 / (64 * scale);
-    const wide = ((box[2] - box[0]) * 0.58) / (32 * scale);
-    const up = -box[1] - height * HEIGHT_PX * scale;
-    const tall = Math.max(wide * 0.75, (up * 1.05) / (32 * scale));
-    made.glow.rows.add(ride.x + across, height, ride.y - across, wide, 0.9, tall, 0);
-  }
-
   /** The rides in view, each with its cell of the small picture, row after row. Returns the size that is needed. */
-  function arrange(out) {
+  function arrange(out, side) {
     placed.length = 0;
-    const { side } = made;
     const middleX = out.left + out.width / 2, middleY = out.top + out.height / 2;
     for (let n = 0; n < list.count; n++) {
       const ride = rides[n];
-      if (!reach(ride, out.scale)) continue;
+      poses = room(poses, (ride.from + ride.count) * POSE * 4);
+      if (!reach(poses, box, ride, parts, shapes, out.scale, view.turned)) continue;
+      [ride.sx, ride.sy] = view.turned.quarters ? view.seen(ride.x, ride.y) : [ride.x, ride.y];
       // What is not a ride has no lamps of its own (the secrets).
-      if (!(ride.how & HOW.unlit)) warm(ride, out.scale);
-      const originX = Math.floor((ride.x - ride.y) * 32 * out.scale + 0.5);
-      const originY = Math.floor((ride.x + ride.y) * 16 * out.scale + 0.5);
+      if (!(ride.how & HOW.unlit)) warm(made.glow.rows, ride, parts, box, out.scale, view.back);
+      const originX = Math.floor((ride.sx - ride.sy) * 32 * out.scale + 0.5);
+      const originY = Math.floor((ride.sx + ride.sy) * 16 * out.scale + 0.5);
       const x0 = Math.floor(box[0]) - 2, y0 = Math.floor(box[1]) - 2;
       const w = Math.min(side, Math.ceil(box[2]) + 2 - x0), h = Math.min(side, Math.ceil(box[3]) + 2 - y0);
       if (originX + x0 > out.left + out.width || originX + x0 + w < out.left
@@ -151,8 +107,11 @@ export function createLive({ gl, programs, source }) {
     for (let i = 0; i < ride.count; i++) {
       const part = parts[ride.from + i];
       const small = part.shape && part.shape.radius < SMALL;
-      const sx = (part.x - part.y) * 32 * scale;
-      const sy = ((part.x + part.y) * 16 - part.height * HEIGHT_PX) * scale;
+      // Where its matrix puts it, from the middle of the ride: that is turned to the view already.
+      const at = (ride.from + i) * POSE * 4;
+      const x = poses[at + 3], y = poses[at + 11];
+      const sx = (x - y) * 32 * scale;
+      const sy = ((x + y) * 16 - part.height * HEIGHT_PX) * scale;
       shifts[i * 2] = small ? Math.floor(sx + 0.5) - sx : 0;
       shifts[i * 2 + 1] = small ? Math.floor(sy + 0.5) - sy : 0;
     }
@@ -194,8 +153,8 @@ export function createLive({ gl, programs, source }) {
         packed[at + 14] = scale;
         packed[at + 15] = i;
         packed[at + 16] = part.paint;
-        packed[at + 17] = ride.x;
-        packed[at + 18] = ride.y;
+        packed[at + 17] = ride.sx;
+        packed[at + 18] = ride.sy;
         packed[at + 19] = piece(ride, i);
         if (!part.shape) continue;
         // Each size of picture has its size of shape (tools/bake/shapes.mjs). A shadow needs only the coarsest.
@@ -218,7 +177,7 @@ export function createLive({ gl, programs, source }) {
       quads[q + 3] = cell.h;
       quads[q + 4] = cell.originX;
       quads[q + 5] = cell.originY;
-      quads[q + 6] = ride.x + ride.y;
+      quads[q + 6] = ride.sx + ride.sy;
       quads[q + 7] = ride.how;
       quads[q + 8] = ax;
       quads[q + 9] = ay;
@@ -259,12 +218,13 @@ export function createLive({ gl, programs, source }) {
     drawn.shadow = 0;
     made.glow.rows.clear();
     if (!list.count) return 0;
-    const { width, height } = arrange(out);
+    const turning = !Number.isInteger(view.turned.quarters);
+    const { width, height } = arrange(out, turning ? Math.min(TURNING, made.side) : made.side);
     made.glow.send();
     if (!placed.length) return 0;
     cull.frame(out, fallX, fallY);
     const filled = fill(out.scale, out.level);
-    sized(width, height);
+    sizeBuffers(gl, made, width, height, turning);
     sendPoses(filled.pose);
     gl.bindBuffer(gl.ARRAY_BUFFER, made.triangles.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, blocks.subarray(0, filled.block * 3), gl.STREAM_DRAW);
@@ -276,10 +236,12 @@ export function createLive({ gl, programs, source }) {
     binder.forget();
 
     const { big, small } = made;
+    // With one sample a pixel the parts go straight into the small picture.
+    const first = big ?? small;
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, big.frame);
-    gl.viewport(0, 0, big.width, big.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, first.frame);
+    gl.viewport(0, 0, first.width, first.height);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.depthFunc(gl.LESS);
@@ -301,6 +263,7 @@ export function createLive({ gl, programs, source }) {
     gl.frontFace(gl.CCW);
 
     gl.disable(gl.DEPTH_TEST);
+    if (!big) return 1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, small.frame);
     // Only where the cells lie: the rest is never read.
     gl.viewport(0, 0, width, height);

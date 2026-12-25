@@ -59,6 +59,12 @@ The child can walk round the park in four steps, and a ride or stall can look to
 
 The park and the crowd pass the face on (TU): a turned ride or stall is drawn with its moving parts, riders, friend and theme on the side it looks to.
 
+**The painter turns the view** (`look`, `side`, `seen`, `back` in `render/gl/`); no finger or button reaches it yet. Everybody goes on giving places in the park:
+
+- `view.js` and the shaders turn places, shadows, floors and the direction of the sun. What is drawn live is turned in `live.js`, so it needs no edges of its own for what is off the screen.
+- `sides.js` says what stands for a picture of the front: another frame for who has pictures for every way, another side made on the device for what is built, the same for what is round.
+- Between two quarters, what is large and built is drawn from its shape at the true angle, with one sample a pixel; the rest takes the picture of the nearest quarter, visitors each at a slightly different moment.
+
 Three things a shape cannot do by itself, so that a turned side looks like the baked one. The parts it marks are in `shared/shape.js`:
 
 - **The fence.** Thin rods fall apart when the triangles are made fewer. The bake writes where each run of fence is into the shape, and the picture draws posts and rails there from one shared piece, `fence-piece`. Who rides along still sees the fence of the shape.

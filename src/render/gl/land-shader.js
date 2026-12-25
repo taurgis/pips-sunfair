@@ -6,7 +6,7 @@
 import { N } from '../../shared/iso.js';
 import { GROUNDS } from '../../shared/catalog/index.js';
 import { landRow, THEMES } from '../../shared/themes/index.js';
-import { FULL, TABLE } from './glsl.js';
+import { FULL, SEEN, TABLE } from './glsl.js';
 import { LAND_NAMES } from './land-colours.js';
 
 const G = Object.fromEntries(GROUNDS.map((name, i) => [name, i]));
@@ -16,7 +16,8 @@ const lies = (what) => Object.values(THEMES).map((theme, i) => (theme.ground ===
 
 const slots = LAND_NAMES.map((name, i) => `#define c_${name} texelFetch(uLand, ivec2(${i}, row), 0).rgb`).join('\n');
 
-const LAND = `${TABLE} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush; uniform sampler2D uMap, uShade, uLand; out vec4 o;
+const LAND = `${TABLE} ${SEEN} uniform vec4 uCam; uniform float uScale, uTime, uRain, uWet; uniform vec4 uBrush;
+uniform sampler2D uMap, uShade, uLand; out vec4 o;
 ${slots}
 float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
@@ -36,7 +37,9 @@ float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
 void main(){
   vec2 px = floor(vec2(gl_FragCoord.x, uCam.w - gl_FragCoord.y) + uCam.xy); vec2 s0 = floor(px / uScale + 0.01);
   float sh = 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r; vec2 w = vec2(s0.y / 32.0 + s0.x / 64.0, s0.y / 32.0 - s0.x / 64.0);
-  vec2 iso = vec2(s0.x, s0.y * 2.0);
+  /* That is the place on the island as it is turned; the park lies the other way round from it, and so does its pattern. */
+  vec2 d_ = w - ${N / 2}.0; w = ${N / 2}.0 + vec2(uView.x * d_.x - uView.y * d_.y, uView.y * d_.x + uView.x * d_.y);
+  vec2 iso = vec2(w.x - w.y, w.x + w.y) * 32.0;
   float n1 = noise(iso / 46.0), n2 = noise(iso / 15.0 + 40.0); vec2 j = vec2(n1 - 0.5, noise(iso / 40.0 + 90.0) - 0.5);
   vec2 e = w + j * 1.1 + (hash(s0) - 0.5) * 0.12; bool out_ = !inside(e); int g = out_ ? ${G.sea} : kindAt(e);
   int row = out_ ? 0 : int(map(e).a * 255.0 + 0.5); float h = hash(s0); vec3 c;

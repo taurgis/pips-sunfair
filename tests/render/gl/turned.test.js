@@ -24,7 +24,11 @@ test('a friend at a turned stall stands and walks the way the stall looks', () =
 test('what is built is made from its shape; what has no shape yet is left away', () => {
   assert.ok(['chips', 'toilet', 'carousel', 'sun-clock', 'moonflower-booth', 'moonflower-fence'].every(turnsByShape));
   assert.ok(!['coaster', 'elephant', 'bench', 'friend-rabbit'].some(turnsByShape));
-  const printed = (model, face, frame) => (frame && frame !== 'gate1' ? null : { id: (frame ? 300 : 100) + face, lit: { id: 200 + face } });
+  // `bare` asks for the picture without what moves, which from another side is the whole one.
+  const printed = (model, face, asked) => {
+    const frame = asked === 'bare' ? undefined : asked;
+    return frame && frame !== 'gate1' ? null : { id: (frame ? 300 : 100) + face, lit: { id: 200 + face } };
+  };
   const sheets = { id: (model, frame) => `${model} ${frame}`, printed };
   const { id } = createTurned({ sheets, live: {}, prints: {}, light: {} });
   assert.equal(id('chips', 'e'), 'chips e');
@@ -107,7 +111,7 @@ test('whatever is drawn of a ride or stall at the front is there on the other th
     id: (model, frame) => (MODELS.get(model).frames[frame] ? 1 : 0),
     printed: (model, face, frame) => {
       const about = MODELS.get(model);
-      return frame && !about.turned?.includes(frame) ? null : { id: 1, lit: about.frames.lit ? { id: 1 } : null };
+      return frame && frame !== 'bare' && !about.turned?.includes(frame) ? null : { id: 1, lit: about.frames.lit ? { id: 1 } : null };
     },
   };
   const { id } = createTurned({ sheets, live: {}, prints: {}, light: {} });

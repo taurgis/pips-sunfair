@@ -63,7 +63,7 @@ void main(){
   ivec4 a, b; vec3 w; vec4 X, Y, Z; ivec2 q; corner(a, b, w, X, Y, Z, q);
   if (partByte == ${FLOOR_PART}) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vec2 g = texelFetch(uPose, q + ivec2(4, 0), 0).yz + w.xz + w.y * uFall;
-  gl_Position = clip(vec2((g.x - g.y) * 32.0, (g.x + g.y) * 16.0) * uScale - uCam.xy, 0.0); }`;
+  gl_Position = clip(onScreen(vec3(g.x, 0.0, g.y)), 0.0); }`;
 
 const shadowColour = 'out vec4 o; void main(){ o = vec4(1.0); }';
 

@@ -23,23 +23,25 @@ const SUNS = 13;
  * @param {Record<string, { program: WebGLProgram, u: Record<string, WebGLUniformLocation> }>} parts.programs
  * @param {any} parts.sheets @param {any} parts.layers @param {any} parts.rows @param {any} parts.lines @param {any} parts.sparks
  * @param {any} parts.live @param {any} parts.turned the shadows and lamps of what is turned (turned-light.js)
+ * @param {ReturnType<typeof import('./view.js').createView>} parts.view
  * @param {{ none: WebGLTexture, map: WebGLTexture, light: WebGLTexture }} parts.textures
  */
-export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned, textures }) {
+export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks, live, turned, view, textures }) {
   let targets = null;
   const empty = gl.createVertexArray();
   const stats = { calls: 0, sprites: 0 };
   const binder = createBinder(gl);
   const { bind, bindTo } = binder;
   /** What all programs are told alike, and a number that rises when it changes: a program keeps what it was told. */
-  const shared = new Float32Array(15);
+  const shared = new Float32Array(17);
   const told = new WeakMap();
   /** Programs that already know the units of the pages. */
   const paged = new WeakSet();
   let version = 0;
 
-  function share(out, light, t) {
-    const { sky, sun, dir } = light;
+  /** `dir`: towards the sun on the island as it is turned. */
+  function share(out, light, dir, t) {
+    const { sky, sun } = light;
     let same = true;
     const keep = (i, value) => {
       const rounded = Math.fround(value);
@@ -57,6 +59,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       keep(9 + k, sun[k]);
       keep(12 + k, dir[k]);
     }
+    keep(15, view.turned.cos);
+    keep(16, view.turned.sin);
     if (!same) version++;
   }
 
@@ -89,16 +93,20 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
     stats.calls++;
   }
 
-  function render(out, camera, size, light, seconds, extra) {
+  /** @param {number[]} dir towards the sun on the turned island; `light.dir` is that in the park */
+  function render(out, camera, size, light, dir, seconds, extra) {
     const t = sized(out.width, out.height);
     const rain = extra?.rain ?? 0;
     const lamps = light.night > 0.02;
-    const sx = -light.dir[0] / light.dir[1];
-    const sz = -light.dir[2] / light.dir[1];
+    /* Where shadows fall, on the turned island and in the park: what is put there by a shader is turned there. */
+    const sx = -dir[0] / dir[1];
+    const sz = -dir[2] / dir[1];
+    const px = -light.dir[0] / light.dir[1];
+    const pz = -light.dir[2] / light.dir[1];
     stats.calls = 0;
     stats.sprites = 0;
 
-    share(out, light, t);
+    share(out, light, dir, t);
     binder.forget();
 
     const use = (name) => {
@@ -114,7 +122,8 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       if (u.uNight) gl.uniform1f(u.uNight, light.night);
       if (u.uSky) gl.uniform3fv(u.uSky, light.sky);
       if (u.uSun) gl.uniform3fv(u.uSun, light.sun);
-      if (u.uDir) gl.uniform3fv(u.uDir, light.dir);
+      if (u.uDir) gl.uniform3fv(u.uDir, dir);
+      if (u.uView) gl.uniform2f(u.uView, view.turned.cos, view.turned.sin);
       return u;
     };
 
@@ -140,7 +149,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
 
     const tracks = (u, thick, flat) => {
       gl.uniform1f(u.uThick, thick);
-      gl.uniform3f(u.uFlat, flat ? sx : 0, flat ? sz : 0, flat ? 1 : 0);
+      gl.uniform3f(u.uFlat, flat ? px : 0, flat ? pz : 0, flat ? 1 : 0);
       for (const [name, entry] of lines.kept) {
         gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
         gl.uniform3fv(u.uAbout, entry.about);
@@ -178,7 +187,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       gl.uniform1i(u.uStep, Math.round(light.along * (SUNS - 1)));
       pictures(u, sheets.shade, layers.of('cast'));
       if (turned.any) {
-        stats.calls += turned.draw(use('turnedShadow'), sx, sz);
+        stats.calls += turned.draw(use('turnedShadow'), px, pz);
         binder.forget();
       }
       if (lines.kept.size) tracks(use('lines'), THICK_SHADOW[out.level], true);
@@ -228,6 +237,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       bindTo(u.uShade, UNIT.shade, t.shade.texture);
       bindTo(u.uPalette, UNIT.palette, rows.palette);
       bindTo(u.uLight, UNIT.light, textures.light);
+      gl.uniform2f(u.uRest, layers.rest[0], layers.rest[1]);
       pictures(u, sheets.colour, layers.of('floor'));
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);

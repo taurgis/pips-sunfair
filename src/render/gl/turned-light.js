@@ -101,9 +101,12 @@ export function createTurnedLight({ gl, tools }) {
   }
 
   return {
-    /** A turned picture that is seen in this frame, and how (`HOW` in sprite-shaders.js). */
-    add(info, x, height, y, how) {
-      if (info.shines?.length) glowOf((glows ??= createList(gl)).rows, info.shines, x, height, y, how);
+    /** The soft lights of a turned picture that is seen in this frame: `lamps` as in the park. */
+    shine(lamps, x, height, y, how) {
+      if (lamps?.length) glowOf((glows ??= createList(gl)).rows, lamps, x, height, y, how);
+    },
+    /** What stands turned in the park and is in view, and how (`HOW` in sprite-shaders.js): `info` of the way it lies. */
+    cast(info, x, height, y, how) {
       if (info.cast !== -2 || how & (HOW.noShadow | HOW.sheer)) return;
       const item = (list[count++] ??= { info, x, height, y });
       item.info = info;
