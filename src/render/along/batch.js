@@ -8,7 +8,7 @@ import { BLOCK } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
 import { seen } from './camera.js';
 import { POSE, POSE_WIDTH } from './shaders.js';
-import { VISITORS } from './who.js';
+import { TALL, VISITORS } from './who.js';
 
 const FLOATS = POSE * 4;
 /** A thing is that large on the picture, in pixels across, before it gets the fine or the middle size. */
@@ -23,6 +23,10 @@ const BED = 34;
 const SPECK = 3;
 /** An animal nearer to the eyes than this many tiles is drawn at its finest, however many there are. */
 const PASSED = 2;
+/** A tree wider than this many pixels keeps its limbs. */
+const STEM = 60;
+/** So far a thing reaches from its middle, in tiles, that its finest size counts for thousands of triangles. */
+const LARGE = 1.2;
 /** Triangles of shapes and shadows in a frame of the ride. */
 const AIM = 43000;
 /** How much sooner the sizes are asked when a frame would be too much: the first that fits is taken. */
@@ -174,8 +178,11 @@ export function createBatch(shapes) {
   function lodOf(one, across, asked) {
     if (one.near) return 0;
     if (across < SPECK * asked) return -1;
-    if (across > FINE * fine * asked) return 0;
-    return across > MIDDLE * fine * asked || (across > BED && BEDS.test(one.model)) ? 1 : 2;
+    // What is large is near over thousands of triangles: on a full island the middle size has to do.
+    if (across > FINE * fine * asked) return asked > 1 && one.entry.radius > LARGE ? 1 : 0;
+    if (across > MIDDLE * fine * asked || (across > BED && BEDS.test(one.model))) return 1;
+    // A tree at its coarsest is a pointed stake under a crown that floats: not for one that is large on the screen.
+    return across > STEM && TALL.has(one.model) ? 1 : 2;
   }
 
   function cost(asked) {
