@@ -55,7 +55,7 @@ export function createPhotos(desk, { follow, past }) {
       taken += 1;
       const id = `${Date.now().toString(36)}-${taken}`;
       const snapshot = snapshotOf({
-        park: desk.park, plan: desk.plan, t: desk.t, camera: desk.camera.value,
+        park: desk.park, plan: desk.plan, t: desk.t, camera: desk.camera.value, side: desk.painter.side,
         guests: desk.plan?.input.guests ?? [], visitor: of ?? follow.who,
       }, id);
       const [width, height] = size();

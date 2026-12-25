@@ -33,10 +33,11 @@ export const newThingsOn = (day) => Object.keys(THINGS_FROM).filter((kind) => TH
 
 /**
  * @param {string[]} shown the buttons that the game would show
- * @param {{ day: number, island: string, t: number, stall: boolean }} now `stall`: the first stall stands
+ * @param {{ day: number, island: string, t: number, stall: boolean, turned?: boolean }} now `stall`: the first stall stands.
+ *   `turned`: the view is turned, so the way back has to be there
  */
-export function buttonsOn(shown, { day, island, t, stall }) {
+export function buttonsOn(shown, { day, island, t, stall, turned = false }) {
   const at = dayOf(day, island);
   const early = at === 1 && !stall && t < AFTERNOON;
-  return shown.filter((name) => (BUTTONS_FROM[name] ?? 1) <= at && !(early && LATER.has(name)));
+  return shown.filter((name) => (BUTTONS_FROM[name] ?? 1) <= at && !(early && LATER.has(name) && !(turned && name === 'round')));
 }

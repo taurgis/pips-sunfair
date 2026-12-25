@@ -326,7 +326,7 @@ export function createCoach(desk) {
         strip(next, desk.park ? itemsOn(items, desk.park.state.day, island()) : items, chosen, folded);
       };
       ui.buttons = (shown) => {
-        const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall') });
+        const today = () => ({ day: desk.park.state.day, island: island(), t: desk.t, stall: foodStands(desk) || learnt('stall'), turned: desk.turned });
         buttons(desk.park ? buttonsOn(shown, today()) : shown);
       };
       ui.say = (line, options) => {

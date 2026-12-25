@@ -47,7 +47,8 @@ test('from a photo in a park that has changed since, the picture is as it was, w
     const t = 100 + pick(1000) + pick(8) / 8;
     const visitor = plan.count && pick(2) ? pick(plan.count) : null;
     const camera = { x: 20 + pick(20), y: 30 + pick(20), zoom: 0.5 + pick(3) / 4 };
-    const photo = snapshotOf({ park, plan, t, camera, guests: [], visitor }, `photo-${seed}`);
+    const side = pick(4);
+    const photo = snapshotOf({ park, plan, t, camera, guests: [], visitor, side }, `photo-${seed}`);
     const then = seen(park, plan, t);
     if (park.state.theme && park.state.theme !== 'plain') themed++;
     weathers.add(park.state.kind);
@@ -62,6 +63,7 @@ test('from a photo in a park that has changed since, the picture is as it was, w
     assert.ok(Math.abs(moment.t - t) < 0.001, `seed ${seed}: the same tick`);
     assert.deepEqual(kept.camera, camera);
     assert.equal(kept.visitor, visitor ?? undefined);
+    assert.equal(kept.side, side || undefined, 'the side that it was taken from; from the front nothing is written');
     const again = dayOf(moment.input);
     assert.deepEqual(seen(moment.park, again, moment.t), then, `seed ${seed}`);
     assert.ok(photo.mark, `seed ${seed}: the photo has its mark`);

@@ -22,7 +22,7 @@ import { markOf, momentOf } from './moment.js';
  */
 export function createPast(desk, { dayMaker, follow, dressing }) {
   /** @type {{ park: import('../contracts.js').Park, plan: import('../contracts.js').DayPlan|null, t: number,
-   *   who: number|null, back: { camera: import('../contracts.js').Camera, who: number|null, from: number|null } } | null} */
+   *   who: number|null, back: { camera: import('../contracts.js').Camera, side: number, who: number|null, from: number|null } } | null} */
   let visit = null;
   const shower = /** @type {{ for: object|null, ticks: [number, number]|null }} */ ({ for: null, ticks: null });
   const weather = weatherAt(null, 0);
@@ -42,7 +42,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
     if (visit) return true;
     const moment = momentOf(photo);
     if (!moment) return false;
-    const back = { camera: { ...desk.camera.value }, who: follow.who, from: follow.from };
+    const back = { camera: { ...desk.camera.value }, side: desk.painter.side ?? 0, who: follow.who, from: follow.from };
     desk.sun.run(false);
     follow.follow(null);
     desk.building.close();
@@ -52,6 +52,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
     visit = mine;
     desk.ui.root.hidden = true;
     look(photo.camera);
+    desk.round?.to(photo.side);
     const card = { day: photo.day, t: photo.t, changed: false, picture };
     desk.album.past?.(card);
     // Asked before anything else: a day of today that is still being worked out gives way to this one.
@@ -83,6 +84,7 @@ export function createPast(desk, { dayMaker, follow, dressing }) {
     desk.ui.root.hidden = false;
     look(back.camera);
     if (leaving) return;
+    desk.round?.to(back.side);
     desk.view.setPark(desk.park).then(() => guard(() => {
       if (visit) return;
       if (desk.plan) desk.view.show(desk.plan);

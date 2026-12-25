@@ -99,7 +99,8 @@ function photo(input) {
   const out = { id: input.id, day: count(input.day, 99999), t: count(input.t, 1200), camera: camera(input.camera), park: input.park };
   if (Number.isInteger(input.visitor) && input.visitor >= 0) out.visitor = input.visitor;
   if (typeof input.guest === 'string' && NAME.test(input.guest)) out.guest = input.guest;
-  return withLater(input, out, ['visitor', 'guest']);
+  if (input.side === 1 || input.side === 2 || input.side === 3) out.side = input.side;
+  return withLater(input, out, ['visitor', 'guest', 'side']);
 }
 
 /** Where the sun stood over a park, to the tick; left out at eight in the morning, and when it is nonsense. */

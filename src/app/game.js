@@ -44,7 +44,7 @@ import { createVisit } from './visit.js';
  *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
  *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void,
  *   read(line: import('../contracts.js').Line): void,
- *   buttons(): void,
+ *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
  * }} Desk
  */
 
@@ -77,7 +77,7 @@ export function createGame({
   onSettings, playTime, onParkLeft = () => {}, pause = () => Promise.resolve(),
   screens = { createPlayUi, createAlbum, createFingers },
 }) {
-  const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null }));
+  const desk = /** @type {Desk} */ (/** @type {unknown} */ ({ painter, view, audio, state, t: 0, seen: 0, plan: null, turned: false }));
   let isOpen = false;
   let seconds = 0;
   /** What the arc showed last. A plan of `undefined` is none that there can be: draw it again. */
@@ -89,7 +89,15 @@ export function createGame({
   const islands = createIslands(state);
   const fade = () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400); // in calm motion, instead of a flight or a turn
   const camera = createFlight(createCamera(openLand(() => desk.park), painter), { calm: isCalm, fade });
-  const round = createLookRound(painter, camera, { calm: isCalm, fade, onSide: (side, quarters) => desk.ui.side?.(side, quarters) });
+  /** The button with the island follows the view, and is there on any day once the view is turned. */
+  const onSide = (side, quarters) => {
+    desk.ui.side?.(side, quarters);
+    if (Boolean(side) === desk.turned) return;
+    desk.turned = Boolean(side);
+    if (desk.park) desk.buttons();
+  };
+  const round = createLookRound(painter, camera, { calm: isCalm, fade, onSide });
+  desk.round = round;
   // MU takes what it needs of these: the rides near the middle of the picture are heard.
   const heard = { audio, seen: painter.seen, park: () => past.park ?? desk.park, plan: () => (past.active ? past.plan : desk.plan) };
   const around = createAround(heard);

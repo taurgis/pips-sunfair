@@ -45,10 +45,10 @@ const fits = (plan, input) => plan !== null && JSON.stringify(plan.input) === JS
 /**
  * What a photo keeps. `desk.t` is left as it is: the whole tick goes in `t`, the rest in `part`.
  * @param {{ park: import('../contracts.js').Park, plan: DayPlan|null, t: number, camera: import('../contracts.js').Camera,
- *   guests: string[], visitor: number|null }} seen @param {string} id
+ *   guests: string[], visitor: number|null, side?: number }} seen `side`: how far the view is turned @param {string} id
  * @returns {Snapshot}
  */
-export function snapshotOf({ park, plan, t, camera, guests, visitor }, id) {
+export function snapshotOf({ park, plan, t, camera, guests, visitor, side = 0 }, id) {
   const now = clampTick(t);
   const tick = Math.floor(now);
   const snapshot = /** @type {Snapshot} */ ({
@@ -57,6 +57,7 @@ export function snapshotOf({ park, plan, t, camera, guests, visitor }, id) {
   if (now > tick) snapshot.part = Math.round((now - tick) * 1000) / 1000;
   if (guests.length) snapshot.guests = [...guests];
   if (visitor !== null) snapshot.visitor = visitor;
+  if (side) snapshot.side = side;
   if (fits(plan, { ...park.dayInput(), guests })) snapshot.mark = markOf(/** @type {DayPlan} */ (plan), tickOfPhoto(snapshot));
   return snapshot;
 }

@@ -53,13 +53,17 @@ export function createLookRound(painter, camera, { calm, fade, onSide = () => {}
       pivot = [0, 0];
       go(Math.round(goal) + quarters);
     },
-    /** The side with the gate in front, at once: a park opens so. */
-    reset() {
+    /** This side, at once: that of a photo. @param {number} [side] 0 to 3; without it that with the gate in front */
+    to(side = 0) {
       glide = null;
       twisting = false;
       pivot = [0, 0];
-      goal = 0;
-      if (now) set(0);
+      goal = side;
+      if (now !== side) set(side);
+    },
+    /** A park opens with the gate in front. */
+    reset() {
+      this.to(0);
     },
     /** A key of input/keys.js; true when it was one of these. @param {string} name */
     key(name) {

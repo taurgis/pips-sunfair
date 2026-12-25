@@ -17,6 +17,7 @@ import { cell, sec, timed, watch } from './game-frames.js';
 import { layLines } from './game-lines.js';
 import { liveSteps, watchLive } from './game-live.js';
 import { dayOf, fullPark, layingPark, quietPark } from './game-parks.js';
+import { turns } from './game-view.js';
 
 const NOON = tickOf(12), EVENING = tickOf(19.5);
 /** Where the sun is dragged from and to. */
@@ -204,6 +205,8 @@ export async function fullSection(given) {
     await liveSteps({ ...given, name, gl: g.gl, spy: g.spy, draw: () => painted(g, seen, NOON) });
   }
   await pictures(g, CENTRE.full, given);
+  const around = cameraOn(CENTRE.full);
+  await turns(g, () => painted(g, around, NOON), given);
 }
 
 /** A new day of the full island: in the worker while the page draws on, and on the page itself. */

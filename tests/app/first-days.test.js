@@ -108,6 +108,8 @@ test('the strip and the buttons hold what belongs to the day, and the free islan
   const all = ['help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'along', 'feast'];
   const now = (day, more = {}) => buttonsOn(all, { day, island: 'home', t: 0, stall: false, ...more });
   assert.deepEqual(now(1), ['help']);
+  assert.ok(now(1, { turned: true }).includes('round'), 'two fingers turned it: the way back is there');
+  assert.ok(!now(1, { turned: true }).includes('photo'));
   assert.deepEqual(now(1, { stall: true }), ['help', 'photo', 'round', 'tab-green']);
   assert.deepEqual(now(1, { t: 700 }), ['help', 'photo', 'round', 'tab-green']);
   assert.deepEqual(now(2), ['help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'along']);
