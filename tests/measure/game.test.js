@@ -20,6 +20,7 @@ test('the full island is still read whole, with trains, many rides and things an
   assert.ok(park.state.things.length >= 200, `${park.state.things.length} things`);
   assert.ok((park.state.trains?.length ?? 0) >= 1);
   assert.ok(visitors(park) >= 400, `${visitors(park)} visitors`);
+  assert.ok(park.state.rides.some((ride) => ride.track), 'no coaster to get on');
 });
 
 test('a coaster and a train fit on the island on which they are laid', () => {

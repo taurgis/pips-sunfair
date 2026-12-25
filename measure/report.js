@@ -1,7 +1,7 @@
 /** The state of one measurement and the text that is made of it. No DOM. */
 export const SECTIONS = ['device', 'day', 'park', 'steps', 'turning', 'format', 'ride', 'music', 'memory'];
 /** The second round, the game itself (game.js): `?only=game`. */
-export const GAME = ['device', 'start', 'quiet', 'full', 'newday'];
+export const GAME = ['device', 'start', 'quiet', 'full', 'newday', 'aboard'];
 
 /** `?only=turning` in the address measures the device and that section alone, `?only=game` the game. */
 export function chosen(only) {

@@ -8,7 +8,7 @@ const messages = {
       + 'het duurt minder dan een minuut. Daarna kopieer je de tekst. '
       + 'Er wordt niets vanzelf verstuurd.',
     introGame: 'Zet de energiebesparingsmodus uit en het geluid aan, want je hoort de muziek van het spel. Tik dan op de knop en blijf op '
-      + 'deze pagina: het duurt ongeveer anderhalve minuut. Tik daarna op Kopieer de tekst en stuur die door. Er wordt niets vanzelf verstuurd.',
+      + 'deze pagina: het duurt ongeveer twee minuten. Tik daarna op Kopieer de tekst en stuur die door. Er wordt niets vanzelf verstuurd.',
     go: 'Meet dit toestel',
     resume: 'Ga verder',
     again: 'Opnieuw meten',
@@ -21,6 +21,7 @@ const messages = {
     device: 'het toestel', day: 'de dag', park: 'het park', steps: 'de stappen', turning: 'de draaiende attracties',
     format: 'de plaatjes', ride: 'de rit', music: 'de muziek',
     memory: 'het geheugen', start: 'het starten', quiet: 'het rustige park', full: 'het volle eiland', newday: 'een nieuwe dag',
+    aboard: 'de rit op de achtbaan',
   },
   en: {
     title: 'Pip’s Sunfair: measure this device',
@@ -29,7 +30,7 @@ const messages = {
     introOne: 'Turn Low Power Mode off first. Then tap the button and stay on this page: '
       + 'it takes less than a minute. After that, copy the text. Nothing is sent by itself.',
     introGame: 'Turn Low Power Mode off and the sound on: you will hear the music of the game. Then tap the button and stay on this page: '
-      + 'it takes about a minute and a half. After that, tap Copy the text and send it on. Nothing is sent by itself.',
+      + 'it takes about two minutes. After that, tap Copy the text and send it on. Nothing is sent by itself.',
     go: 'Measure this device',
     resume: 'Go on',
     again: 'Measure again',
@@ -41,7 +42,7 @@ const messages = {
     closed: 'The page was closed on the way. What was measured is below. Tap Go on, or send the text as it is.',
     device: 'the device', day: 'the day', park: 'the park', steps: 'the steps', turning: 'the turning rides',
     format: 'the pictures', ride: 'the ride', music: 'the music',
-    memory: 'the memory', start: 'the start', quiet: 'the quiet park', full: 'the full island', newday: 'a new day',
+    memory: 'the memory', start: 'the start', quiet: 'the quiet park', full: 'the full island', newday: 'a new day', aboard: 'the ride on the coaster',
   },
 };
 

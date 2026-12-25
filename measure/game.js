@@ -12,6 +12,7 @@ import { createThemes } from '../src/render/themes/index.js';
 import { TICKS_PER_SECOND, tickOf } from '../src/shared/clock.js';
 import { createDayMaker } from '../src/worker/index.js';
 import { ms, nextFrame, wait, withChip } from './frames.js';
+import { getOn } from './game-aboard.js';
 import { cell, sec, timed, watch } from './game-frames.js';
 import { layLines } from './game-lines.js';
 import { liveSteps, watchLive } from './game-live.js';
@@ -243,5 +244,15 @@ export async function newDaySection(given) {
     }
   }
   await note(`  on the page: ${sec(work)} of work, longest step ${ms(longest)}`);
-  await note('getting on the coaster: not in the game yet');
+}
+
+/** Last, and on its own: if the ride's memory closes the page on an old device, everything else is already kept. */
+export async function aboardSection(given) {
+  const g = await open(given);
+  g.parks.full ??= { park: fullPark() };
+  const { park } = g.parks.full;
+  const plan = await show(g, park);
+  const camera = cameraOn(CENTRE.full);
+  await timed(() => painted(g, camera, NOON), { ms: given.short ? 0 : 500, least: 5 });
+  await getOn({ ...given, painter: g.painter, gl: g.gl, park, plan, camera, paint: (t) => painted(g, camera, t), beside: besideTheGame, t: NOON });
 }

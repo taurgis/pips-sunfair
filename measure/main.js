@@ -14,11 +14,11 @@ import { formatSection } from './format.js';
 import { rideSection } from './ride.js';
 import { musicSection } from './music.js';
 import { memorySection } from './memory.js';
-import { fullSection, newDaySection, quietSection, startSection, tap } from './game.js';
+import { aboardSection, fullSection, newDaySection, quietSection, startSection, tap } from './game.js';
 
 const RUN = {
   device, day: daySection, park: parkSection, steps: stepsSection, turning: turningSection, format: formatSection, ride: rideSection,
-  music: musicSection, memory: memorySection, start: startSection, quiet: quietSection, full: fullSection, newday: newDaySection,
+  music: musicSection, memory: memorySection, start: startSection, quiet: quietSection, full: fullSection, newday: newDaySection, aboard: aboardSection,
 };
 /** `?kort` runs through everything in a few pictures: for the test, not for measuring. */
 const short = new URLSearchParams(location.search).has('kort');

@@ -106,7 +106,8 @@ for (const [name, [browserType, options]] of Object.entries(BROWSERS)) {
       assert.doesNotMatch(text, /ERROR|did not fit|none was drawn/);
       for (const part of [/after Play: park seen after \d/, /full: 420 visitors, \d+ rides, \d+ other things, \d trains, \d+ MB/,
         /coaster under a finger: \d/, /train under a finger: \d/, /live drawing, normal: [1-9]\d* things in view/, /live drawing, far: [1-9]/,
-        /far \(zoom 0\.2/, /sun dragged: \d/, /visitors: in the worker \d/, /on the page: \d/]) assert.match(text, part);
+        /far \(zoom 0\.2/, /sun dragged: \d/, /visitors: in the worker \d/, /on the page: \d/,
+        /getting on the coaster: ready after \d/, /flight to the seat: \d/, /on the ride: \d+ .*, [1-9]\d* drawings/]) assert.match(text, part);
       assert.deepEqual(problems, []);
     } finally {
       await browser.close();
