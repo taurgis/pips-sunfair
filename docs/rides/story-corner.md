@@ -45,9 +45,9 @@ pink snout and a curly tail. So a child sees at once who is playing whom.
 
 | Seconds | The town musicians |
 |---|---|
-| 2 to 11 | Dog, cat and cock climb up on the donkey's back, one after the other |
+| 2 to 11 | Dog, cat and cock jump up on the donkey's back, one after the other: a bow of 1.1 s and a small spring on landing |
 | 11 to 19 | They sing. From 14 all together: the donkey brays, the shutters fly open and the window glows |
-| 19 to 24 | They climb down, the last one first, and the shutters close |
+| 19 to 24 | They jump down, the last one first, and the shutters close |
 
 | Seconds | The three little pigs |
 |---|---|
@@ -60,13 +60,14 @@ pink snout and a curly tail. So a child sees at once who is playing whom.
 - Leaning follows a sine, slow at both ends. Nobody lets go in the middle of a pull.
 - What stands still is a picture. The turnip and each friend are live parts, with joints at hip and shoulder.
 - Calm version: one pull instead of four, and the turnip rises slowly.
-- Calm version of the others: the climbers rise without swaying, the straw house only leans, no puffs and no flying straws.
+- Calm version of the others: the jumpers go in a lower bow, without spring or swaying, the straw house only leans, no puffs and no flying straws.
 - **For the rules of the day it is a ride:** a yard, a line, 8 places to stand, a round of 60 ticks, `wild` 0.
 
 ## From the other sides
 The park turns, and a ride is put down facing any of four ways. The painted board is a flat wall that is drawn from its front
 only: seen from behind it is left out, as a theatre cut open, and the stage stays in sight. Its two posts and the low skirt
-stay. Its shadow stays too, so from behind a part of the boards lies in the shade.
+stay. Where the wall is left out its shadow is left out too. It takes the light as if it leaned back to the sky, so that its sky
+and hills are bright by day.
 
 ## Recognisable from far
 1. One large thing: a turnip as high as two visitors, a tower of four animals, three houses in a row, a long hedge.

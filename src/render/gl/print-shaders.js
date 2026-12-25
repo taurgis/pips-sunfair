@@ -5,7 +5,7 @@
  * and throws no shadow.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
-import { FLOOR_PART, LIT } from '../../shared/shape.js';
+import { CUT_PART, FLOOR_PART, LIT } from '../../shared/shape.js';
 import { CORNER, PLACE } from './glsl.js';
 import { CORNER_OF_PART, TRIANGLES_COLOUR } from './live-shaders.js';
 
@@ -57,11 +57,14 @@ void main(){
   if (c.a == 0.0) discard;
   o = vec4(c.rgb, 1.0); }`;
 
-/** As the shadow of the live drawing, but the floor throws none: it would shade itself. */
+/**
+ * As the shadow of the live drawing, but the floor throws none: it would shade itself. A cloth that is seen from behind is
+ * not drawn (only its front is made), so it throws none either.
+ */
 const SHADOW = `${PLACE} ${CORNER_OF_PART} uniform vec2 uFall;
 void main(){
   ivec4 a, b; vec3 w; vec4 X, Y, Z; ivec2 q; corner(a, b, w, X, Y, Z, q);
-  if (partByte == ${FLOOR_PART}) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  if (partByte == ${FLOOR_PART} || (partByte == ${CUT_PART} && X.z + Z.z < 0.0)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vec2 g = texelFetch(uPose, q + ivec2(4, 0), 0).yz + w.xz + w.y * uFall;
   gl_Position = clip(onScreen(vec3(g.x, 0.0, g.y)), 0.0); }`;
 

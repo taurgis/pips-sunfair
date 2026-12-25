@@ -11,6 +11,7 @@ import {
   ball, box, cone, cyl, floor, footPoint, frontPoint, glowing, group, mesh, postPoint, rim, rod, role, topPoint,
 } from '../../kit/index.js';
 import { paintFlat } from '../../kit/colour.js';
+import { CUT_PART } from '../../../src/shared/shape.js';
 import { RIDES } from '../../../src/shared/catalog/rides/index.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import { BOARD, RAIL, STAGE } from '../../../src/render/rides/story-corner-stage.js';
@@ -49,7 +50,7 @@ function board() {
   });
   return [
     faceOf(outline(0), BOARD.y, role('trim', 'dark')),
-    faceOf(outline(0.07), BOARD.y + 0.008, '#aee0ee'),
+    faceOf(outline(0.07), BOARD.y + 0.008, '#9fdcf5'),
     hill(-0.85, 0.62, '#8cc56b', BOARD.y + 0.016),
     hill(1.0, 0.5, '#9bd07a', BOARD.y + 0.022),
     hill(0.2, 0.78, '#79b85c', BOARD.y + 0.019),
@@ -120,10 +121,18 @@ function points() {
   );
 }
 
+/** The painted board as a part of its own, which throws no shadow where it is not seen. */
+function cloth() {
+  const made = mesh(board());
+  made.userData.part = CUT_PART;
+  return made;
+}
+
 function still() {
   return group(
     floor(mesh(boards())),
-    mesh([...board(), ...carry(), ...lamps(), rod([[-half, 0.02, deep], [0, 0.02, deep], [half, 0.02, deep]], 0.012, role('trim'), 4)]),
+    cloth(),
+    mesh([...carry(), ...lamps(), rod([[-half, 0.02, deep], [0, 0.02, deep], [half, 0.02, deep]], 0.012, role('trim'), 4)]),
     fences(),
     points(),
   );

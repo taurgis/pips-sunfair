@@ -1,9 +1,9 @@
 /**
- * @file The town musicians: dog, cat and rooster climb up on the donkey's back one after the other, sing before a
- * window, the shutters fly open, and they climb down again.
+ * @file The town musicians: dog, cat and rooster jump up on the donkey's back one after the other, sing before a
+ * window, the shutters fly open, and they jump down again.
  */
 import { BOARD } from './story-corner-stage.js';
-import { UP, along, mix, path, ramp, step, troupe } from './story-corner-tools.js';
+import { UP, along, mix, path, step, troupe } from './story-corner-tools.js';
 
 const stage = troupe();
 const DONKEY = Object.freeze({ x: 0.14, y: 0.02, turn: 0.22 });
@@ -16,31 +16,42 @@ const PLAYERS = [
 ];
 /** Where they jump from, behind the donkey. */
 const FOOT = Object.freeze({ x: -0.5, y: 0.05 });
+/** Seconds of a jump up or down, of the little spring after landing, and how high that spring goes. */
+const JUMP = 1.1;
+const SPRING = 0.35;
+const BOUNCE = 0.07;
 const at = [0, 0, 0, 0];
 
-/** Up in three: straight up beside the tower, then across, then down onto it. `u` 0 on the boards, 1 up there. */
-function climb(u, high, calm) {
-  const over = calm ? 0.03 : 0.1;
-  const x = mix(FOOT.x, DONKEY.x - 0.08, ramp(u, 0.5, 0.88));
-  const height = u < 0.55 ? mix(0, high + over, ramp(u, 0, 0.55)) : mix(high + over, high, ramp(u, 0.84, 1));
-  return [x, mix(FOOT.y, DONKEY.y, ramp(u, 0.5, 0.88)), height];
+/**
+ * A jump from the boards onto the tower, or back: `u` 0 on the boards, 1 up there. Up and over in one bow, and across
+ * late, so that the tower is passed above.
+ */
+function leap(u, high, calm) {
+  const lift = (calm ? 0.14 : 0.2) + high * 0.25;
+  const over = u * u;
+  return [mix(FOOT.x, DONKEY.x - 0.08, over), mix(FOOT.y, DONKEY.y, over), high * u + lift * 4 * u * (1 - u)];
 }
+
+/** How high the spring takes them off what they landed on, `sec` seconds after landing. */
+const spring = (sec, calm) => (calm || sec <= 0 || sec >= SPRING ? 0 : Math.sin((sec / SPRING) * Math.PI) * BOUNCE);
 
 function singer(one, i, sec, calm) {
   const { name, wait, up, down, high } = one;
-  const u = ramp(sec, up + 1, up + 2.8) - ramp(sec, down, down + 1.6);
+  const off = up + 1.3;
+  const u = sec < down ? Math.max(0, Math.min(1, (sec - off) / JUMP)) : Math.max(0, 1 - (sec - down) / JUMP);
   if (u > 0) {
-    const [x, y, height] = climb(u, high, calm);
+    const [x, y, height] = leap(u, high, calm);
     const open = sec >= 14 && sec < 19;
     let shape = `${name}.stand`;
     if (u >= 1 && sec > 11) shape = `${name}.${open ? 'loud' : Math.floor(sec * 2 + i) % 2 ? 'sing' : 'stand'}`;
     else if (u < 1) shape = `${name}.loud`;
     const sway = u >= 1 && open && !calm ? Math.sin(sec * 5.2) * (i + 1) * 0.014 : 0;
-    stage.put('tale-musicians', shape, x + sway, y, UP + height, 0.12, 0, -sway * 0.3);
+    stage.put('tale-musicians', shape, x + sway, y, UP + height + spring(sec - off - JUMP, calm), 0.12, 0, -sway * 0.3);
     return;
   }
   path(sec, [[up, wait[0], wait[1]], [up + 1, FOOT.x, FOOT.y], [down + 1.6, FOOT.x, FOOT.y], [down + 2.6, wait[0], wait[1]]], 0.17, at);
-  stage.put('tale-musicians', at[3] ? step(name, sec) : `${name}.stand`, at[0], at[1], UP, at[2]);
+  const landed = sec > down ? spring(sec - down - JUMP, calm) : 0;
+  stage.put('tale-musicians', at[3] ? step(name, sec) : `${name}.stand`, at[0], at[1], UP + landed, at[2]);
 }
 
 /** @param {number} sec 0 to 24, or below 0 when nobody watches */

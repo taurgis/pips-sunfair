@@ -14,6 +14,12 @@ export const LIT = 254;
 /** What the model calls floor (`floor` in art/kit) and belongs to no part: a picture of its own, under who stands on it. */
 export const FLOOR_PART = 253;
 
+/**
+ * A painted cloth of a stage, which has only a front (+z of its model): it is drawn as all of it, and throws the shadow of
+ * a turned view only while that front is seen (render/gl/print-shaders.js).
+ */
+export const CUT_PART = 252;
+
 /** So far apart stand the posts of a ride's fence, in tiles; and how high its two rails run. */
 export const FENCE_POSTS = 0.34;
 export const FENCE_RAILS = [0.13, 0.25];

@@ -13,7 +13,7 @@ corner plays is kept with the park (`Ride.tale`, ask `{ do: 'tale', id }`); a ta
 - **A row of pictures of a whole round of each story.** Thirteen moments of each, looked at, and a film in the real park.
 - **Nobody's hand leaves the turnip or goes through it.** Measured with the triangles of the models
   (`tests/render/rides/story-corner.test.js`): nobody is in anybody or anything in any story, calm or not, the first friend
-  keeps hold, everybody stays on the stage and nobody jumps. A climber may press 0.05 into the hood below.
+  keeps hold, everybody stays on the stage and nobody skips from one place to another. A climber may press 0.05 into the hood below.
 - **The watchers look at the stage.** Same test; and screenshots from all four sides in the real game.
 - **A child who knows the story says which one it is, without a name on it.** Not checked with a child. There is no text and no
   voice on the stage.
@@ -31,14 +31,17 @@ corner plays is kept with the park (`Ride.tale`, ask `{ do: 'tale', id }`); a ta
 
 ## The lessons
 
-- Nobody through anybody: the park measure and the new stage measure. Calm and slow: climbing takes 1.5 to 1.8 s.
+- Nobody through anybody: the park measure and the new stage measure. Calm and slow: a jump takes 1.1 s.
 - Shown before the movements: a sketch first, approved.
 - Colour is not the only signal: costumes are shapes (ears, snout, tail), the button has a picture for each story.
 
 ## Changed in files of others
 
 - `core/day/passers.js` (SE): the ducklings turn 0.05 sooner. With a new ride the thrown parks changed, and in one of them
-  the ducklings came 0.288 from a line in the lot next door.
+  the ducklings came 0.288 from a line in the lot next door. Also: they keep off the yard of a ride that was just taken
+  away, where its line is still walking out.
+- `render/gl/print-shaders.js` and `shared/shape.js`: a part of a shape that is a painted cloth (`CUT_PART`) throws the
+  shadow of a turned view only while its front is seen. So the painted board casts none where it is not there.
 - `core/park/newcomers.js` (R7's list), `render/crowd/index.js` (a posture to watch standing), `render/park/rides.js` and
   `render/park/index.js` (a tap can show a part of the round: `RideShow.lapK`), `app/building*.js`, `input/marks.js`.
 
