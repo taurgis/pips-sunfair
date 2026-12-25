@@ -41,8 +41,11 @@ export const PECK = 24;
 const PATIENCE = 40;
 /** Their numbers among those who decide: after everybody and Pip. */
 const NUMBER = 200000;
-/** How far the loop reaches behind the middle of home and past the middle of the far tile. */
-const BACK = 0.15;
+/**
+ * How far the loop reaches behind the middle of home and past the middle of the far tile. With the bend they stay 0.18
+ * inside those tiles: a line may wait 0.15 inside the lot next door (measured, `npm run clip`).
+ */
+const BACK = 0.1;
 /**
  * How far along from the middle of home the head of the row rests. The tail comes to rest as far along, on the other
  * line, so that the whole family stays well off the path.
