@@ -35,6 +35,9 @@ park brings it back.
   that the fair shows four marks over its first day, three times thirst and once waiting; before it was seven or
   eight. Two or three were not found: a day changes wholly with every stall that moves, and fewer rides did not help.
 - **Changing the recipe** changes the day. Count the marks again, and run `npm run beginnings`.
+- **A ride that comes later changes nothing.** The text of the fair names only the rides of a first day, and the free
+  island adds every other one when the park is opened. So nobody has to make the fair again for a new ride. With the
+  swing boat there it still has the same park and the same four marks.
 
 ## Lessons
 

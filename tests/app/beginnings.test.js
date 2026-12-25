@@ -57,6 +57,14 @@ test('a ready-made park keeps to its limits, and leaves room to build', () => {
   assert.ok(fair.rides.filter((ride) => !RIDES[ride.kind].giant).length <= 10 && fair.things.length <= 120);
 });
 
+test('a ride that comes later does not change the text of a ready-made park, and is there to put down', () => {
+  for (const name of BEGINNINGS) {
+    assert.deepEqual(readPark(START[name].park).known, newState().known, 'only the rides of a first day are written down');
+    const { known } = openTab([island(), null, null]).islands.load(0, true, name).state;
+    assert.deepEqual(known, newState('free').known, 'every ride, in the order of the empty island');
+  }
+});
+
 test('everything in a ready-made park can be moved, turned, taken away and put down again', () => {
   for (const name of BEGINNINGS) {
     const park = createPark(readPark(START[name].park));

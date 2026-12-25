@@ -4,7 +4,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { packPark } from '../../src/core/park/index.js';
+import { newState, packPark } from '../../src/core/park/index.js';
 import { build } from './build.mjs';
 import fair from './fair.mjs';
 
@@ -14,7 +14,9 @@ export const RECIPES = { fair };
 export function textOf(name) {
   const { park, faults } = build(RECIPES[name]());
   if (faults.length) throw new Error(`${name}: ${faults.join('; ')}`);
-  return packPark(park.state);
+  // Only the rides of a first day are written down: the free island adds every other one when the park is opened.
+  // So a ride that comes later leaves this text, and the park of a child who has not built in it yet, as it was.
+  return packPark({ ...park.state, known: newState().known });
 }
 
 /** The file that holds it, in lines that can be read. @param {keyof typeof RECIPES} name */
