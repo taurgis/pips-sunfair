@@ -98,6 +98,7 @@ export function siteOf({ state, world }) {
     open: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)),
     // Water is no path: rails run low over it and posts stand in it.
     walk: (tx, ty) => inIsland(tx, ty) && !grid.closed(tileOf(tx, ty)) && !grid.free(tileOf(tx, ty)) && !grid.openWater(tileOf(tx, ty)),
+    wet: (tx, ty) => inIsland(tx, ty) && Boolean(grid.water[tileOf(tx, ty)]),
     lot(tx, ty) {
       const key = ty * N + tx;
       if (!lots.has(key)) lots.set(key, at(tx, ty, []));

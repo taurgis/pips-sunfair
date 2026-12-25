@@ -34,7 +34,8 @@ export function groundOf(way, from, to) {
 
 /** How many of those places are not free grass: a path, a thing, a ride, the sea, a cloud. */
 export function busyUnder(way, from, to, field) {
-  return groundOf(way, from, to).filter(([x, y]) => !field.open(x, y) || field.walk(x, y) || field.top(x, y) > 0).length;
+  const taken = ([x, y]) => !field.open(x, y) || field.walk(x, y) || field.top(x, y) > 0 || field.site.wet?.(Math.floor(x), Math.floor(y));
+  return groundOf(way, from, to).filter(taken).length;
 }
 
 /** Whether other rails of the same track run through the hill over samples `from` to `to`. */

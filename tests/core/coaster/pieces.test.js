@@ -192,3 +192,12 @@ test('where the child has put things, no hill covers them: the tap says that the
   assert.ok(track.pieces?.some((one) => one.kind === 'tunnel') || missed.includes('tunnel'));
   assert.equal(park.state.things.length, bushes, 'nothing of the child is gone');
 });
+
+test('no hill of a tunnel comes on water that was drawn', () => {
+  const free = tapped(makePark(1, 0, 0));
+  const park = makePark(1, 0, 0);
+  assert.ok(park.ask({ do: 'water', tiles: hillTiles(free.track) }, 0).ok);
+  const wet = makeField(siteOf({ state: { ...park.state, rides: [] }, world: park.world })).site.wet;
+  const { track } = tapped(park);
+  assert.ok(hillTiles(track).every((tile) => !wet(tile % N, Math.floor(tile / N))));
+});
