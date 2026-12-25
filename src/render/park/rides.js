@@ -13,6 +13,7 @@ import { sketchShow } from './show.js';
 /** @typedef {import('../../contracts.js').Park} Park */
 
 const PICKED = 2;
+const SHEER = 16;
 /** Rides that may stand in the park at once, with room to spare. */
 const POOLS = 64;
 
@@ -42,6 +43,8 @@ export function createRideDrawing(painter, models) {
   const stands = new Map();
   /** The same in a list, which a frame goes through without making anything new. */
   let standing = [];
+  /** The id of the ride that is looked into: its roof and walls are half there, so that who is inside is seen. */
+  let glass = -1;
   /** Where a rider is, for the crowd: see `rider`. */
   const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   /** Soft light round the rides that the painter does not light and that name no lamps, 5 numbers each. */
@@ -201,6 +204,9 @@ export function createRideDrawing(painter, models) {
       if (held.count) painter.live?.(held.x, held.y, how, 0, held.list, held.count);
       return true;
     },
+    /** Ride `id` is drawn half there until told -1. @param {number} id */
+    seeThrough(id) { glass = id; },
+
     /**
      * Puts every ride that stands there at tick t.
      * @param {number} t @param {boolean} calm @param {number} [picked] id of the chosen one
@@ -234,7 +240,8 @@ export function createRideDrawing(painter, models) {
           if (round >= 0) k = round;
         }
         const frame = look.frame(k, i, calm, t);
-        if (frame) painter.put(painter.id(ride.kind, frame, stand.face), stand.x, 0, stand.y, 0, stand.how, stand.paint);
+        const how = ride.id === glass ? stand.how | SHEER : stand.how;
+        if (frame) painter.put(painter.id(ride.kind, frame, stand.face), stand.x, 0, stand.y, 0, how, stand.paint);
         look.middle?.(k, stand.middle);
         stand.unseen = Boolean(look.parts && inView && !inView.ride(stand.x, stand.y)
           // A train out on its track can be on the screen while its station is not.

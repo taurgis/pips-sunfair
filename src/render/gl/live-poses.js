@@ -3,8 +3,15 @@ import { DIRECTIONS } from '../../shared/palette.js';
 
 const TURN = Math.PI * 2;
 
+/** Worked out once: the ride along asks again, and working it out was its longest step. */
+let codes = /** @type {Uint8Array|null} */ (null);
+
 /** The light code for each normal, folded onto a square of 64 by 64 (as `codeOf` of the bake). */
 export function codePixels() {
+  return (codes ??= workedOut());
+}
+
+function workedOut() {
   const out = new Uint8Array(64 * 64);
   for (let j = 0; j < 64; j++) {
     for (let i = 0; i < 64; i++) {

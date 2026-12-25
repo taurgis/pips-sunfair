@@ -8,7 +8,7 @@ import { RAIL } from '../trains/way.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { moment } from './pip.js';
 import { createPipWear } from './feast-pip.js';
-import { isWorn, trainRoom } from './feast-room.js';
+import { isWorn, trainRoomSteps } from './feast-room.js';
 import { createTrainPip } from './train-pip.js';
 import { createTrainSeat } from './train-seat.js';
 import { sightsOf } from './world.js';
@@ -95,7 +95,7 @@ export function trainRide({ park, plan, world }, id) {
     get length() { return seat?.seconds ?? 0; },
     /** The train starts without a dive in calm motion: that is the veil of the calm ride. */
     enter(t, calm) {
-      room ??= trainRoom(line);
+      room ??= trainRoomSteps(line);
       world.feast?.keepOut(room);
       wear = createPipWear({ park, world }, { tile: rails.stops[0].platform[0] }, false);
       course = trip(day, rails.stops.length, rails.closed, t);

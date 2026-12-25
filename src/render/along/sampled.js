@@ -21,7 +21,18 @@ const TAU = Math.PI * 2;
  * @param {{ soft?: number, turn?: number }} [made] seconds over which a turn is spread, and radians a second at most
  * for a way on which the head only turns round and never tips
  */
-export function sampled(seconds, at, { soft = SOFT, turn = TURN * 0.85 } = {}) {
+export function sampled(seconds, at, made) {
+  const steps = sampledSteps(seconds, at, made);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The same in steps, for a way that is worked out while the screen goes on. The parameters are those of `sampled`.
+ * @yields between two stretches of the way
+ */
+export function* sampledSteps(seconds, at, { soft = SOFT, turn = TURN * 0.85 } = {}) {
   const count = Math.ceil(seconds * RATE) + 1;
   const [x, h, y, yaw, pitch] = Array.from({ length: 5 }, () => new Float64Array(count));
   const look = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
@@ -32,6 +43,7 @@ export function sampled(seconds, at, { soft = SOFT, turn = TURN * 0.85 } = {}) {
     y[i] = look.y;
     yaw[i] = i ? look.yaw + Math.round((yaw[i - 1] - look.yaw) / TAU) * TAU : look.yaw;
     pitch[i] = look.pitch;
+    if (i % 8 === 7) yield;
   }
   // The turn round and the tip up and down happen at once: together they stay under the limit.
   const turned = limit(smooth(yaw, soft, RATE), turn / RATE);

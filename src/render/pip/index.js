@@ -4,6 +4,7 @@
  */
 import { TICKS_PER_SECOND } from '../../shared/clock.js';
 import { TILE_H, TILE_W } from '../../shared/iso.js';
+import { createBoarding } from './boarding.js';
 import { createFlag } from './flag.js';
 import { COUNTS, FAR, PIVOT, SPOT, nameOf, pose } from './frames.js';
 import { createUnder } from './under.js';
@@ -75,7 +76,16 @@ export function createPip(painter) {
     return table;
   }
 
+  /** On his way into a car, or sitting in it; null when he is where the day has him. */
+  let boarding = /** @type {ReturnType<typeof createBoarding>|null} */ (null);
+
   return {
+    /**
+     * He walks to the car and hops in, and stays there until told null.
+     * @param {{ legs: import('./boarding.js').Leg[] }|null} way
+     */
+    go(way) { boarding = way && createBoarding(way.legs); },
+    get onWay() { return Boolean(boarding?.onWay); },
     /**
      * @param {import('../../contracts.js').DayPlan} plan @param {number} t
      * @param {{ calm: boolean, seconds?: number, ghost?: { x: number, y: number }|null }} manner `seconds`: of the
@@ -84,6 +94,11 @@ export function createPip(painter) {
     put(plan, t, manner) {
       const ids = look();
       if (!ids) return;
+      if (boarding) {
+        const spot = boarding.at(manner.seconds ?? t / TICKS_PER_SECOND);
+        painter.put(ids[spot.kind][spot.way * COUNTS[spot.kind] + spot.n], spot.x, spot.h, spot.y, 0, NO_SHADOW, 0);
+        return;
+      }
       const here = plan.pip?.(t, at) ?? still;
       const ahead = here === still ? null : plan.pip?.(t + AHEAD, soon);
       now.t = t;

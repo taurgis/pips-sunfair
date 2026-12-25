@@ -6,7 +6,7 @@
  */
 import { levelOf } from '../gl/view.js';
 import { between, flightSeconds, isoHalf, seatFov } from './camera.js';
-import { coasterRide } from './coaster-ride.js';
+import { boardingOf, coasterRide } from './coaster-ride.js';
 import { createRideFireworks } from './fireworks.js';
 import { createGather } from './gather.js';
 import { createScene } from './scene.js';
@@ -19,7 +19,7 @@ import { createWorld } from './world.js';
  * A way there is to ride: a coaster, a ride with seats, or a train. `length`: seconds that it moves, which `at` and
  * `eye` count in; `seconds`: that the child is under way. `course`: the ticks between which it is on its way, null when
  * it goes by itself (`go`). `frame`: before the park is taken, where its own seats are, for `hidden`; `add`: what it
- * draws besides the park.
+ * draws besides the park. `ahead`: the steps of what `enter` needs and takes long to work out.
  * @typedef {{
  *   course: { from: number, to: number }|null, seconds: number, length: number,
  *   enter(t: number, calm: boolean): void, at(t: number, now: number): number,
@@ -28,7 +28,7 @@ import { createWorld } from './world.js';
  *   still?(k: number, views: number): number,
  *   frame(sec: number): void, hidden(model: string, x: number, h: number, y: number): boolean,
  *   add(gather: ReturnType<typeof createGather>, sec: number, now: number): void,
- *   go?(now: number): void, motion(sec: number): any,
+ *   go?(now: number): void, motion(sec: number): any, ahead?(t: number, calm: boolean): Generator,
  *   own?: number, glance?(model: string, shape: string): number, sitsIn?(model: string, x: number, y: number): boolean
  * }} Vehicle
  */
@@ -43,6 +43,16 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const next = () => new Promise((done) => {
   window.requestAnimationFrame(() => done(undefined));
 });
+
+/** Does these steps a few milliseconds at a time, one share a turn beside a frame of the park. @param {Generator} steps */
+async function slowly(steps) {
+  let from = window.performance.now();
+  while (!steps.next().done) {
+    if (window.performance.now() - from < 20) continue;
+    await next();
+    from = window.performance.now();
+  }
+}
 
 /**
  * @param {import('../../contracts.js').Painter} painter
@@ -75,6 +85,9 @@ export function createAlong(painter) {
   const fireworks = createRideFireworks();
   let last = 0;
   let lastTick = 0;
+  /** What is made ready before the ride is known, once. */
+  let made = /** @type {Promise<boolean>|null} */ (null);
+  let gone = false;
 
   /** Seconds along the way at tick `t` and at second `now` of the screen. */
   const secondsAt = (t, now) => (still !== null ? stillSec : way.at(t, now));
@@ -163,44 +176,90 @@ export function createAlong(painter) {
   }
 
   /**
-   * The first picture from the seat, drawn out of sight with one program a frame: what a driver does at the first use of
-   * each is done before the ride, while the park is still on the screen.
+   * A small picture of which nothing is seen: what it needs is readied by the driver and brought to the chip.
+   * @param {number} t @param {import('./camera.js').View} view @param {string} only the one program that draws, '' none
    */
-  async function warm(t) {
+  function unseen(t, view, only) {
+    world.record(t, window.performance.now() / 1000, false);
+    const changed = gather.take();
+    way?.add(gather, 0, 0);
+    scene.draw({
+      recorder: world.recorder, gather, changed, view, light: /** @type {any} */ (world.recorder.frame.light), seconds: 0,
+      size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only, fire: new Float32Array(8),
+    });
+  }
+
+  /** How the screen is seen from the park's view (`e` 0) on the way to the seat (1). */
+  const onWay = (e, at) => {
     const { innerWidth: wide, innerHeight: high } = window;
-    way.enter(t, false);
-    way.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high, 0, 0);
-    const view = between(1, camera, 1, eye, seatFov(wide, high));
+    return between(e, at, isoHalf(high, at.zoom), eye, seatFov(wide, high));
+  };
+
+  /**
+   * All that does not hang on which ride it is, made in steps of which each is short: the park, the programs, the rails,
+   * and the first use of each program, one a frame.
+   * @returns {Promise<boolean>} false when it was given back meanwhile
+   */
+  async function makeReady(of) {
+    world = createWorld(painter);
+    await world.prepare(of.park, of.plan, of.t);
+    if (gone) return false;
+    scene = createScene(gl, world.shapes);
+    while (scene.build()) {
+      await next();
+      if (gone) return false;
+    }
+    await scene.rods(world.recorder, next);
+    if (gone) return false;
+    gather = createGather(world.recorder, world.shapes);
+    const at = { ...camera, ...of.at };
     for (const only of scene.programs) {
       await next();
-      if (!scene) return;
-      world.record(t, window.performance.now() / 1000, false);
-      const changed = gather.take();
-      scene.draw({
-        recorder: world.recorder, gather, changed, view, light: /** @type {any} */ (world.recorder.frame.light), seconds: 0,
-        size: { width: 64, height: 64 }, soft: 1, haze: 1, strict: true, only, fire: new Float32Array(8),
-      });
+      if (gone) return false;
+      unseen(of.t, onWay(0, at), only);
     }
+    return true;
   }
 
   return /** @type {any} */ ({
     /**
-     * Everything is prepared while the train is followed. @param {number} id of the ride, or of the train
-     * @param {{ park: any, plan: any, t: number, train?: boolean }} of the park that is shown
+     * Makes ready what it can before it is known which ride it will be, while somebody is followed.
+     * @param {{ park: any, plan: any, t: number, at?: { x: number, y: number, zoom: number, side?: number } }} of
+     */
+    prepare(of) {
+      made ??= makeReady(of);
+      return made;
+    },
+    /** Where Pip gets into the front car of this coaster, null for another ride. */
+    boarding: (id, { park, plan, t }) => boardingOf(park, plan, id, t),
+    /**
+     * Everything for this ride. @param {number} id of the ride, or of the train
+     * @param {{ park: any, plan: any, t: number, train?: boolean, at?: any }} of the park that is shown
      */
     async ready(id, of) {
-      if (!of?.park || !of.plan) return false;
-      world = createWorld(painter);
-      await world.prepare(of.park, of.plan, of.t);
+      if (!of?.park || !of.plan || !(await this.prepare(of)) || gone) return false;
       const on = { park: of.park, plan: of.plan, world };
       const coaster = !of.train && of.park.state.rides.some((one) => one.id === id && one.track);
       way = (of.train ? trainRide : coaster ? coasterRide : seatedRide)(on, id);
       if (!way) return false;
-      scene = createScene(gl, world.shapes);
-      while (scene.build()) await next();
       gather = createGather(world.recorder, world.shapes, (x, h, y, model) => way.hidden(model, x, h, y), finer,
         (model, x, y) => Boolean(way.sitsIn?.(model, x, y)), (model, shape) => way.glance?.(model, shape) ?? 0);
-      await warm(of.t);
+      // What each place on the way shows is brought to the chip before it is flown past, a view a frame.
+      const { innerWidth: wide, innerHeight: high } = window;
+      // A seat's way is long to work out: in slices.
+      if (way.ahead) await slowly(way.ahead(of.t, false));
+      if (gone) return false;
+      way.enter(of.t, false);
+      // A dressed park: the room that the way takes is worked out before anything of a feast is asked about.
+      await world.feast?.roomReady(next);
+      if (gone) return false;
+      way.eye(0, eye, 0, (Math.tan(seatFov(wide, high) / 2) * wide) / high, 0, 0);
+      for (const e of [0, 0.4, 0.75, 1]) {
+        await next();
+        if (gone) return false;
+        way.frame(0);
+        unseen(of.t, onWay(e, { ...camera, ...of.at }), '');
+      }
       return true;
     },
     /** @param {number} _id @param {number} t @param {{ x: number, y: number, zoom: number }} at @param {boolean} calm */
@@ -260,6 +319,7 @@ export function createAlong(painter) {
       });
     },
     dispose() {
+      gone = true;
       phase = 'gone';
       scene?.free();
       world?.dispose();

@@ -19,6 +19,18 @@ const next = () => new Promise((done) => {
   window.setTimeout(done, 0);
 });
 
+/** Does `one` for each, a few at a go: after some milliseconds the page has its turn. */
+async function inSlices(list, one) {
+  let from = window.performance.now();
+  for (const item of list) {
+    await one(item);
+    if (window.performance.now() - from > 4) {
+      await next();
+      from = window.performance.now();
+    }
+  }
+}
+
 /** The things worth a look from a car: giants first, then large rides (docs/rides/pip-in-the-car.md). */
 export function sightsOf(park, ride) {
   const sights = park.world.giants.map((giant) => {
@@ -61,7 +73,10 @@ export function createWorld(painter) {
     const fresh = [...new Set(wanted.map((model) => sets.get(model)))].filter((set) => !known.has(set));
     for (const set of fresh) known.add(set);
     for (const sheet of await Promise.all(fresh.map((set) => source.sheet(set)))) shapes.register(sheet.shapes);
-    await Promise.all(wanted.map((model) => shapes.request(model)));
+    // One of each set first, all at once, which brings the files; then the others are only read, each in its turn.
+    const files = new Map(wanted.map((model) => [sets.get(model), model]));
+    await Promise.all([...files.values()].map((model) => shapes.request(model)));
+    await inSlices(wanted, (model) => shapes.request(model));
   }
 
   /** The models that the last recorded frame names. */
@@ -77,6 +92,8 @@ export function createWorld(painter) {
   }
 
   const where = { x: 32, y: 32, zoom: ALL };
+  /** Given back: what is still being made ready is left as it is. */
+  let gone = false;
 
   /** Lets the park view tell the recorder about tick `t`. */
   function record(t, seconds, calm) {
@@ -92,13 +109,15 @@ export function createWorld(painter) {
     /** @param {any} park @param {any} plan @param {number} t */
     async prepare(park, plan, t) {
       await readIndex();
+      if (gone) return;
       await view.setPark(park);
       await next();
+      if (gone) return;
       view.show(plan);
       // The land and the lamps follow a change one frame later each, and a feast goes over one block a frame.
-      await feast.settle((i) => record(t, i / 30, false), next);
-      await bring(named());
-      feast.build(shapes);
+      await feast.settle((i) => { if (!gone) record(t, i / 30, false); }, next);
+      if (!gone) await bring(named());
+      if (!gone) feast.build(shapes);
     },
     /** The train of this ride does a round of its own, which the next records show. @param {number} id */
     lap: (id) => view.lap?.(id) ?? 0,
@@ -109,6 +128,7 @@ export function createWorld(painter) {
       feast.build(shapes);
     },
     dispose() {
+      gone = true;
       view.dispose();
       shapes.free();
     },

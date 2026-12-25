@@ -74,8 +74,11 @@ export function dressRide(recorder) {
   const rows = new Map();
   let changed = false;
   let sent = 0;
-  /** What the way that is ridden takes up, and the shapes of the pieces, once known. */
+  /** What the way that is ridden takes up, and the steps that work it out, while there are some left. */
   let room = /** @type {import('./feast-room.js').Room|null} */ (null);
+  let making = /** @type {import('./feast-room.js').Making|null} */ (null);
+  let given = /** @type {unknown} */ (null);
+  /** The shapes of the pieces, once known. */
   let known = /** @type {{ find(model: string, name: string): any }|null} */ (null);
   const reaches = new Map();
   let strings = createMesh();
@@ -145,12 +148,25 @@ export function dressRide(recorder) {
     return of;
   }
 
+  function step() {
+    const made = /** @type {import('./feast-room.js').Making} */ (making).next();
+    if (!made.done) return;
+    room = made.value;
+    making = null;
+  }
+
+  /** The room of the way that is ridden, worked out now if it is not yet; null before the child got on. */
+  function taken() {
+    while (making) step();
+    return room;
+  }
+
   /** Whether this piece, standing at [x, h, y], would come into the room of the way that is ridden. */
   function hides(model, x, h, y) {
     // A hat goes with who wears it (the vehicle), and Pip's own with him.
-    if (!room || !PIECE.test(model) || isWorn(model) || model.endsWith('-pip')) return false;
+    if (!given || !PIECE.test(model) || isWorn(model) || model.endsWith('-pip')) return false;
     const of = reach(model);
-    return of !== null && room.meets(x, h, y, of.half, of.lo, of.hi);
+    return of !== null && /** @type {import('./feast-room.js').Room} */ (taken()).meets(x, h, y, of.half, of.lo, of.hi);
   }
 
   let afloat = false;
@@ -159,7 +175,7 @@ export function dressRide(recorder) {
     const { light, seconds } = recorder.frame;
     const dark = haunted && /** @type {any} */ (light)?.night > DARK;
     if (dark) {
-      haunts ??= hauntsOf([...blocks.values()].flatMap((block) => block.pumpkins), room);
+      haunts ??= hauntsOf([...blocks.values()].flatMap((block) => block.pumpkins), taken());
       recorder.painter.lines?.(GHOSTS, ghostMesh(haunts, seconds));
     } else if (afloat) recorder.painter.lines?.(GHOSTS, null);
     afloat = dark;
@@ -179,6 +195,7 @@ export function dressRide(recorder) {
       return looks.get(name);
     };
     const mesh = createMesh();
+    const way = taken();
     for (const { cords, lights } of blocks.values()) {
       /** The pieces of cord of the strings that are left out: their lights go with them. */
       const gone = [];
@@ -186,7 +203,7 @@ export function dressRide(recorder) {
         const look = lookOf(name);
         if (!look) return; // a shape is on its way: the next frame
         for (const string of stringsOf(places)) {
-          if (room && string.some((p, i) => i > 0 && room.crosses(string[i - 1], p))) gone.push(string);
+          if (way && string.some((p, i) => i > 0 && way.crosses(string[i - 1], p))) gone.push(string);
           else mesh.rod(string, look.radius * 0.62, look.colour);
         }
       }
@@ -211,11 +228,31 @@ export function dressRide(recorder) {
     hides,
     /** How many triangles the strings take. */
     get triangles() { return strings.triangles; },
-    /** The way that is ridden takes this room: what of a feast comes into it is left out. @param {import('./feast-room.js').Room} taken */
-    keepOut(taken) {
-      room = taken;
+    /**
+     * The way that is ridden takes this room: what of a feast comes into it is left out. The steps of a room that is
+     * still to be made are done when it is first asked for, or in slices by `roomReady`.
+     * @param {import('./feast-room.js').Room|import('./feast-room.js').Making} what
+     */
+    keepOut(what) {
+      if (what === given) return;
+      given = what;
+      making = 'next' in what ? what : null;
+      room = 'next' in what ? null : what;
       haunts = null;
       changed = true;
+    },
+    /**
+     * Works out the room in slices, while there is still time, if a feast is up at all.
+     * @param {() => Promise<unknown>} next a turn of its own
+     */
+    async roomReady(next) {
+      let from = window.performance.now();
+      while (making && blocks.size) {
+        step();
+        if (window.performance.now() - from < 20) continue;
+        await next();
+        from = window.performance.now();
+      }
     },
     /**
      * Records frames until the park of the ride is whole: a dressed one sends one block of the island a frame.

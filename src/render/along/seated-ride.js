@@ -6,8 +6,8 @@ import { RIDES, specOf, turnDir } from '../../shared/catalog/index.js';
 import { SHOWS } from '../rides/index.js';
 import { EVENING, SHOW } from '../rides/moonflower-time.js';
 import { createLookBack } from './look-back.js';
-import { createCarried } from './carried.js';
-import { isWorn, seatRoom } from './feast-room.js';
+import { carriedSteps, createCarried } from './carried.js';
+import { isWorn, seatRoomSteps } from './feast-room.js';
 import { GAZES } from './gazes.js';
 import { mateOf, pickRound, pickSeat } from './places.js';
 import { VISITORS } from './who.js';
@@ -33,23 +33,52 @@ export function seatedRide({ park, plan, world }, id) {
   let round = null;
   let seat = 0;
   let calmNow = false;
+  /** The way that was worked out last, which one that is, and its room: entering it again keeps both. */
+  let made = null;
+  let madeFor = '';
+  let room = null;
   const own = { x: 0, h: 0, y: 0 };
 
   const veins = ride.kind === 'moonflower' ? createVeins({ middle, face }) : null;
   const animal = ride.kind === 'sun-clock' ? createLookBack({ middle, face }) : null;
 
+  /** Which round is ridden from tick `now` on, and on which seat of it. */
+  function pick(now) {
+    const n = pickRound(plan.rounds(ride.id), show, now).nth;
+    const of = plan.rounds(ride.id)[n];
+    return { nth: n, round: of, seat: pickSeat(ride.kind, of.seats) };
+  }
+
+  const wayOf = (of, calm) => ({
+    show, middle, face, ...of, mate: mateOf(ride.kind, of.round.seats, of.seat), calm, gaze: GAZES[ride.kind] ?? GAZES.any,
+  });
+
+  function keep(of, calm, worked) {
+    made = worked;
+    madeFor = `${of.nth} ${calm}`;
+    room = seatRoomSteps(worked);
+  }
+
   return {
     get course() { return course; },
     get seconds() { return way?.seconds ?? 0; },
     get length() { return way?.seconds ?? 0; },
+    /**
+     * The way of the eyes is long to work out: these steps do it before `enter`, while the screen goes on.
+     * @yields as `carriedSteps`
+     */
+    *ahead(now, calm) {
+      const of = pick(now);
+      keep(of, calm, yield* carriedSteps(wayOf(of, calm)));
+    },
     enter(now, calm) {
       calmNow = calm;
-      nth = pickRound(plan.rounds(ride.id), show, now).nth;
-      round = plan.rounds(ride.id)[nth];
-      seat = pickSeat(ride.kind, round.seats);
-      way = createCarried({ show, middle, face, round, nth, seat, mate: mateOf(ride.kind, round.seats, seat), calm, gaze: GAZES[ride.kind] ?? GAZES.any });
+      const of = pick(now);
+      ({ nth, round, seat } = of);
+      if (madeFor !== `${nth} ${calm}`) keep(of, calm, createCarried(wayOf(of, calm)));
+      way = made;
       course = { from: way.from, to: way.to };
-      world.feast?.keepOut(seatRoom(way));
+      world.feast?.keepOut(room);
     },
     at(now) {
       return clamp((now - course.from) / (course.to - course.from), 0, 1) * way.seconds;

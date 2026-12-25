@@ -3,7 +3,7 @@
  * track, specks), ink and sky, the halo round the lamps, and the park's own enlarging to the screen with its rain.
  */
 import { codePixels } from '../gl/live-poses.js';
-import { createBinder, createProgram, createTexture } from '../gl/device.js';
+import { createBinder, createTexture } from '../gl/device.js';
 import { CODES, fillLight } from '../gl/light-table.js';
 import { createColourRows } from '../gl/rows.js';
 import { BLOCK } from '../gl/shapes.js';
@@ -11,13 +11,13 @@ import { N, TILES } from '../../shared/iso.js';
 import { createBatch, rowsOf } from './batch.js';
 import { createBuffers } from './buffers.js';
 import { AHEAD, K, matrixOf } from './camera.js';
+import { CORNERS, createLines, LINE } from './lines.js';
 import { createOwn, dimmed } from './own.js';
-import { roundRods } from './rods.js';
-import { ALONG_PROGRAMS, POSE_WIDTH } from './shaders.js';
+import { createPrograms } from './programs.js';
+import { POSE_WIDTH } from './shaders.js';
 import { mapPixels, skyOf } from './sky.js';
 import { createTargets, showing } from './targets.js';
 
-const LINE = 12;
 const GLOW = 5;
 const SPARK = 8;
 const NONE = new Float32Array(0);
@@ -28,8 +28,7 @@ const HALO = [0.34, 0.24];
  * @param {ReturnType<typeof import('../gl/shapes.js').createShapes>} shapes
  */
 export function createScene(gl, shapes) {
-  /** @type {Record<string, ReturnType<typeof createProgram>>} */
-  const programs = {};
+  const programs = createPrograms(gl);
   const binder = createBinder(gl);
   const targets = createTargets(gl);
   const batch = createBatch(shapes);
@@ -57,23 +56,11 @@ export function createScene(gl, shapes) {
   const puffs = buffer(8, [[0, 4, 0], [1, 4, 4]], 1);
   const glows = buffer(GLOW, [[0, 4, 0], [1, 1, 4]], 1);
   const sparks = buffer(SPARK, [[0, 4, 0], [1, 4, 4]], 1);
-  /** name → the triangles of a track or of its lights */
-  const lines = new Map();
-  const extras = createOwn(gl, buffers, LINE, [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9]]);
+  const lines = createLines(gl, buffers);
+  const extras = createOwn(gl, buffers, LINE, CORNERS);
 
   function takeRecords(recorder) {
-    for (const name of recorder.newLines) {
-      const before = lines.get(name);
-      if (before) free(before);
-      lines.delete(name);
-      if (!recorder.lines.has(name)) continue;
-      const data = roundRods(recorder.lines.get(name));
-      const made = buffer(LINE, [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9]], 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, made.buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      lines.set(name, { ...made, corners: data.length / LINE, bytes: data.byteLength });
-    }
-    recorder.newLines.clear();
+    lines.take(recorder);
     for (const row of recorder.newColours) rows.set(row, recorder.colours.get(row));
     recorder.newColours.clear();
     if (recorder.map.version !== mapVersion && recorder.map.ground) {
@@ -109,13 +96,10 @@ export function createScene(gl, shapes) {
   return {
     stats,
     batch,
-    programs: Object.keys(ALONG_PROGRAMS),
-    /** Builds one program; true while more are left. */
-    build() {
-      const name = Object.keys(ALONG_PROGRAMS).find((key) => !programs[key]);
-      if (name) programs[name] = createProgram(gl, name, ALONG_PROGRAMS[name][0], ALONG_PROGRAMS[name][1]);
-      return Object.keys(programs).length < Object.keys(ALONG_PROGRAMS).length;
-    },
+    programs: programs.names,
+    /** The rods of the tracks, made round in slices. */
+    rods: lines.ready,
+    build: programs.build,
     /**
      * @param {Object} now
      * @param {import('./record.js').Recorder} now.recorder
@@ -164,7 +148,7 @@ export function createScene(gl, shapes) {
       binder.forget();
       const use = (name) => {
         quiet = only !== undefined && name !== only;
-        const { program, u } = programs[name];
+        const { program, u } = programs.made[name];
         gl.useProgram(program);
         if (u.uMatrix) gl.uniformMatrix4fv(u.uMatrix, false, matrix);
         if (u.uTime) gl.uniform1f(u.uTime, seconds);
@@ -218,11 +202,12 @@ export function createScene(gl, shapes) {
         blended(() => paint(gl.TRIANGLE_STRIP, 4, fire.length / SPARK));
       };
       const tracks = (flat) => {
-        if (!lines.size) return;
+        if (!lines.list.size) return;
         const u = use('lines');
         gl.uniform1f(u.uThick, 1);
         gl.uniform3f(u.uFlat, flat ? fallX : 0, flat ? fallY : 0, flat ? 1 : 0);
-        for (const [name, entry] of [...lines].filter(([key]) => !(flat && key.startsWith('feast')))) { // a feast throws no shadow
+        for (const [name, entry] of lines.list) {
+          if (flat && name.startsWith('feast')) continue; // a feast throws no shadow
           gl.uniform1f(u.uGhost, name.startsWith('ghost') ? 1 : 0);
           gl.bindVertexArray(entry.array);
           paint(gl.TRIANGLES, entry.corners);
@@ -383,17 +368,16 @@ export function createScene(gl, shapes) {
       stats.triangles = batch.stats.triangles + (own?.corners ?? 0) / 3;
       stats.bytes = shapes.bytes + targets.bytes + rows.bytes + poseRows * POSE_WIDTH * 16
         + (instances.room + casts.room + puffs.room + glows.room + sparks.room) * 4 + mapData.length + lightData.length + 4096;
-      for (const entry of lines.values()) stats.bytes += entry.bytes;
-      stats.bytes += extras.bytes;
+      stats.bytes += lines.bytes + extras.bytes;
     },
     /** Everything is given back. */
     free() {
       targets.free();
-      for (const { program } of Object.values(programs)) gl.deleteProgram(program);
+      programs.free();
       for (const texture of [code, map, light, pose, rows.palette, rows.land]) if (texture) gl.deleteTexture(texture);
-      for (const made of [instances, casts, puffs, glows, sparks, ...lines.values()]) free(made);
+      for (const made of [instances, casts, puffs, glows, sparks]) free(made);
+      lines.free();
       extras.free();
-      lines.clear();
       gl.deleteVertexArray(empty);
     },
   };

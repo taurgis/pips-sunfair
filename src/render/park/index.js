@@ -58,7 +58,8 @@ export function createParkView(painter, { sound } = {}) {
   const trains = createTrains(painter);
   const giants = createGiants(painter, { sound });
   const track = createTrack(painter);
-  const extras = [giants, createPip(painter), track];
+  const pip = createPip(painter);
+  const extras = /** @type {any[]} */ ([giants, pip, track]);
   const stalls = createStalls(painter, sound);
   /** How the extras are asked to draw; one object for every frame. `ghost`: the tile that a finger holds something over. */
   const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null) };
@@ -358,6 +359,8 @@ export function createParkView(painter, { sound } = {}) {
       return snapshot(canvas, width, height, friend && [friend[0] * ratio, friend[1] * ratio]);
     },
     pose: (n, width, height) => portraits.pose(n, width, height),
+    pipGo: (way) => { pip.go(way); rides.seeThrough(way?.ride ?? -1); },
+    pipOnWay: () => pip.onWay,
     stir() {},
     dispose() {
       crowd.dispose();

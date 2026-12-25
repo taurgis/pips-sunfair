@@ -6,7 +6,7 @@ import { readTrack } from '../../core/coaster/index.js';
 import { movingOf } from '../rides/form.js';
 import { LAYING } from '../track/index.js';
 import { createPipWear } from './feast-pip.js';
-import { coasterRoom, isWorn } from './feast-room.js';
+import { coasterRoomSteps, isWorn } from './feast-room.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createPipMoves, moment } from './pip.js';
 import { createSeat, inCar, SEATS } from './seat.js';
@@ -17,6 +17,25 @@ import { VISITORS } from './who.js';
 const SOON = 120;
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/** Pip's walk along the back platform: so far from the middle of the rails, clear of the cars, and of the booth. */
+const PLATFORM = 0.47;
+
+/**
+ * Where Pip gets into the front car: the way along the back platform, where nobody else walks, from `behind` to `beside`,
+ * and his `seat`, in tiles. He hops in from behind, past the booth that stands beside the front car. `home`: the train
+ * stands in the station at tick `t`; while it is out on a round he waits on the platform.
+ */
+export function boardingOf(park, plan, id, t) {
+  const ride = park.state.rides.find((one) => one.id === id && one.track);
+  if (!ride) return null;
+  const home = !plan.rounds(id).map((round) => movingOf(round)).some(([from, to]) => t >= from && t < to);
+  const car = createSeat(readTrack(ride.track.points)).car(0, [0, 0, 0, 0, 0, 0]);
+  const place = (aside, back) => inCar(car, aside, SEATS.up, SEATS.ahead - back, { x: 0, h: 0, y: 0 });
+  // The back platform lies towards smaller y (core/coaster/shape.js).
+  const side = place(PLATFORM, 0).y < place(-PLATFORM, 0).y ? PLATFORM : -PLATFORM;
+  return { home, seat: place(SEATS.pip, 0), beside: place(side, 0.8), behind: place(side, 2.2) };
+}
 
 /** @returns {import('./index.js').Vehicle|null} */
 export function coasterRide({ park, plan, world }, id) {
@@ -62,7 +81,7 @@ export function coasterRide({ park, plan, world }, id) {
     length: seat.seconds,
     enter(t, calm) {
       enteredAt = t;
-      room ??= coasterRoom(seat);
+      room ??= coasterRoomSteps(seat);
       world.feast?.keepOut(room);
       wear = createPipWear({ park, world }, ride, true);
       course = courseAt(t);

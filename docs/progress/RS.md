@@ -1,6 +1,6 @@
 # RS Riding along from a seat
 
-Status: built and in the game, but **two lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12; since the change now flows over 0.4 s, it is no longer a jump), and getting on has steps of up to 0.6 s on a processor slowed six times (limit 50 ms). What it takes is under "Still to do". Nothing was run on a real iPad.
+Status: built and in the game, but **two lines of "Done when" are not met**: the two pictures at the change differ by 13 to 19 of 255 (limit 12; since the change now flows over 0.4 s, it is no longer a jump), and on a processor slowed six times getting on still has frames of up to 0.6 s (limit 50 ms). What it takes is under "Still to do". Nothing was run on a real iPad.
 
 A child can sit in three places: on a leaf of the Moonflower while she opens, in a pine cone of the Sun Clock when the animal of the hour comes out, and on the back bench of the train with Pip ahead. The eyes follow where the ride carries the seat (`along/carried.js`), so any ride with `carry` can be sat in.
 
@@ -10,7 +10,7 @@ All numbers are from the build machine, which draws with its processor. They say
 
 | Line | How it was checked | Met |
 |---|---|---|
-| RA's budgets: no step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap | **no:** longest step while preparing 0.59 s (Moonflower), 0.40 s (Sun Clock), 0.38 s (train); after that 0.18, 0.28 and 0.12 s |
+| RA's budgets: no step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap; our own steps timed one by one | **no.** See "Getting on, later": our own steps are short now, but a frame of the park alone takes 100 to 150 ms there, and the first drawing with a program still costs more |
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game at moments of each ride, in a small park | yes: 7 to 14 drawings, up to 42,000 triangles; one calm view of the Moonflower has 49,500. The fullest island was not measured (RA found it over the limit there) |
 | Pip covers at most a quarter | `tests/render/along/seats.test.js`, train, two rides, phone upright, tablet, wide screen | yes: at most 22%. On an upright phone the eyes are a little higher for this |
 | The change differs by at most 12 of 255 | the game's canvas just before and after getting on, 1024x768 | **no:** by day 13.3 (train), 17.9 (Sun Clock), 12.6 (Moonflower), in the evening 12.9, 18.8, 12.9. At the Sun Clock the near clouds differ and the wish bubbles go. Rain and the way back were not measured. Since then one picture flows into the other (`app/along-flow.js`): on a coaster, from one frame to the next at 15 a second, at most 2.7 by day, 2.1 in the evening and 5.3 with the view turned, there and back |
@@ -35,6 +35,16 @@ All numbers are from the build machine, which draws with its processor. They say
 - **Moonflower petals:** where two stiff pieces meet, the ride closes cracks of a few pixels that the ink drew as dots (`shaders.js`).
 - Visitors beside the child have finer shapes (`art/baked/near/`, loaded when a child gets on). Downloaded shape files: about 9.9 MB before, 10.8 MB now; the limit went from 10 to 11.5 MB, the limit of what is sent (8.5 MB) stayed.
 
+## Getting on, later
+
+The same for all four rides.
+
+- **Ahead of the tap.** While somebody is followed and there is something to ride, the code, the park of the ride and the programs are made ready (`app/along-ahead.js`), and kept for 20 s after.
+- **In shares.** The rods of the rails, the way of the eyes on a seat, the room that a feast has to leave free and the shapes are done a little each frame. The bit patterns of the live shapes were the longest single step (0.38 s); they are worked out once now.
+- **Pip.** At a coaster he walks along the back platform, where nobody else walks, hops into the front car, and blinks and lifts a paw while he waits. The station is drawn half there, or the roof hid the whole walk from two sides. While the train is out he waits on the platform.
+- **Times,** at six times slower, from the tap until the flight starts: 10 to 13 s when nothing was followed (before: about 8 s, as each share now waits for a frame of the park), 3.4 to 6.3 s after following for 30 s.
+- **Steps of our own:** the longest takes in the park once more, up to 0.1 s; the others stay under 80 ms. **Frames** are still long: up to 0.5 s while preparing and 0.6 s for the first frame of the flight (the park's picture stands over it then), where the machine compiles shaders in software. How long that is on a real iPad is not known.
+
 ## Still to do
 
 The sizes are estimates for one Claude thread. Both touch files that the coaster ride shares (`along/index.js`, `scene.js`, `world.js`, `app/along.js`), so they would mend RA's two lines as well.
@@ -42,7 +52,7 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 | What | Needed | Size |
 |---|---|---|
 | The two pictures at the change | Getting on and off now flows (0.4 s, `app/along-flow.js`), so a child sees no jump. The pictures themselves still differ: to bring them within 12 the near clouds need the park's ragged edges, the wish bubbles have to stay during the flight, and the shadows need stepped edges | about half a day, with no certainty |
-| Steps while loading | Bring the code, the sheets and the programs ahead of the tap, a little each frame, while a ride is in view or followed; cut the gathering of the park and the upload of shapes into pieces under 50 ms. The longest steps were not traced to a line for these rides | about half a day, then a measurement on a real iPad |
+| Long frames while loading | A measurement on a real iPad first: what is left is the first drawing with each program and the first frame at full size, which the graphics driver does | not known before the measurement |
 
 ## Lessons
 
@@ -58,11 +68,13 @@ The sizes are estimates for one Claude thread. Both touch files that the coaster
 - No iPad or phone, and no WebKit. The sound of these rides was not heard by ear.
 - The films are at 15 pictures a second, not 60.
 - The finer near figures were not looked at from four sides.
-- Themes in these rides (TH3).
+- Pip's walk was looked at on a coaster from two moments of its round, not from all four sides.
 
 ## Changes in files of others
 
 Made, with the coordinator's leave where asked: finer shapes of the visitors (`art/models/animals/`, `near.js` new; V1, V2), of the train's riders and a shape for the lamp of a train stop (`art/models/train/`, TN2); `Along` in `contracts/picture.js` (affects TH3); `tools/ride-room.mjs` gives out `shareOf` (RA); the limit in `tests/tools/pack/pack.test.js` and the line in `docs/architecture.md`.
+
+Made for getting on, small changes each: `render/park/index.js` and `rides.js` draw one station half there, `render/pip/` walks him into a car, `render/gl/device.js` builds a program in two steps and `live-poses.js` keeps its codes, `app/game.js` one line, `contracts/picture.js` (in a commit of its own).
 
 Still needed:
 

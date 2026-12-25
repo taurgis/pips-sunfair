@@ -8,6 +8,15 @@ const HEAD = '#version 300 es\nprecision highp float; precision highp int; preci
  * @param {WebGL2RenderingContext} gl @param {string} name @param {string} vertex @param {string} fragment
  */
 export function createProgram(gl, name, vertex, fragment) {
+  return finishProgram(gl, name, beginProgram(gl, vertex, fragment));
+}
+
+/**
+ * The first half of `createProgram`: asks for the program. Where the browser compiles beside the page
+ * (KHR_parallel_shader_compile), this waits for nothing, and `finishProgram` waits for nothing once it is done.
+ * @param {WebGL2RenderingContext} gl @param {string} vertex @param {string} fragment
+ */
+export function beginProgram(gl, vertex, fragment) {
   const program = gl.createProgram();
   const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, text]) => {
     const shader = gl.createShader(Number(type));
@@ -17,6 +26,11 @@ export function createProgram(gl, name, vertex, fragment) {
     return shader;
   });
   gl.linkProgram(program);
+  return { program, shaders };
+}
+
+/** @param {WebGL2RenderingContext} gl @param {string} name @param {ReturnType<typeof beginProgram>} begun */
+export function finishProgram(gl, name, { program, shaders }) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
     const why = shaders.map((shader) => gl.getShaderInfoLog(shader)).join(' ') + gl.getProgramInfoLog(program);
     throw new Error(`shader ${name}: ${why}`);

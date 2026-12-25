@@ -360,6 +360,7 @@ export function createGame({
       desk.sun.step(dt);
       visit.step(dt);
       follow.step(dt);
+      along.ahead(follow.who !== null, dt);
       guests.step(dt);
       evening.step(dt);
       camera.step(dt);

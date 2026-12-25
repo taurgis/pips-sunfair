@@ -17,6 +17,8 @@ const CORNER = 12;
 const QUAD = CORNER * 6;
 /** Cells in which ribbons are looked for, in tiles. */
 const CELL = 0.05;
+/** So many pieces are done at a go. */
+const PART = 200;
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -42,8 +44,11 @@ function quadsOf(data) {
   return out;
 }
 
-/** Marks the ink behind a colour, and that colour, which lies `NEAR` before its true place, towards one of the eyes. */
-function findInk(quads) {
+/**
+ * Marks the ink behind a colour, and that colour, which lies `NEAR` before its true place, towards one of the eyes.
+ * @yields every `PART` pieces
+ */
+function* findInk(quads) {
   const cells = new Map();
   const key = (p, x = 0, y = 0, z = 0) => `${Math.floor(p[0] / CELL) + x},${Math.floor(p[1] / CELL) + y},${Math.floor(p[2] / CELL) + z}`;
   for (const quad of quads) {
@@ -52,7 +57,8 @@ function findInk(quads) {
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k).push(quad);
   }
-  for (const quad of quads) {
+  for (const [m, quad] of quads.entries()) {
+    if (m % PART === 0) yield;
     if (!quad.half) continue;
     for (const eye of EYES) {
       const [p, q] = [shifted(quad.p, eye, NEAR), shifted(quad.q, eye, NEAR)];
@@ -86,8 +92,42 @@ const ringOf = (p, [u, v]) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) 
  * @returns {Float32Array} the same, with every ribbon made a rod
  */
 export function roundRods(data) {
+  const steps = rounding(data);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** Milliseconds of rounding before the page has its turn: beside a frame of the park, which is left the longer. */
+const SHARE = 20;
+
+/**
+ * The same, in steps of a few milliseconds with `next` between them: a long coaster has thousands of pieces.
+ * @param {Float32Array} data @param {() => Promise<unknown>} next
+ */
+export async function roundRodsSlowly(data, next) {
+  const steps = rounding(data);
+  let step = steps.next();
+  let from = performance.now();
+  while (!step.done) {
+    if (performance.now() - from > SHARE) {
+      await next();
+      from = performance.now();
+    }
+    step = steps.next();
+  }
+  return step.value;
+}
+
+/**
+ * @param {Float32Array} data
+ * @returns {Generator<undefined, Float32Array>}
+ * @yields {undefined} after each `PART` pieces
+ */
+function* rounding(data) {
   const quads = quadsOf(data);
-  findInk(quads);
+  yield;
+  yield* findInk(quads);
   const out = [];
   const corner = ({ p, off }, radius, colour) =>
     out.push(p[0], p[1], p[2], off[0] * radius, off[1] * radius, off[2] * radius, colour[0], colour[1], colour[2], ...off);
@@ -109,7 +149,8 @@ export function roundRods(data) {
     if (open) lid(open.ring, open.radius, open.colour, open.along);
     open = null;
   };
-  for (const quad of quads) {
+  for (const [n, quad] of quads.entries()) {
+    if (n % PART === 0) yield;
     if (!quad.half) {
       close();
       for (let i = quad.from; i < quad.from + QUAD; i++) out.push(data[i]);
@@ -134,5 +175,6 @@ export function roundRods(data) {
     open = { end: q, ring: last, across, along, colour: quad.colour, half: quad.half, radius };
   }
   close();
+  yield;
   return new Float32Array(out);
 }

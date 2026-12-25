@@ -45,7 +45,7 @@ flowchart LR
 | `render/sky/index.js` | `lightAt(t, kind, weather?)` → `Light`; `createSky(painter)` → the clouds, umbrellas, splashes, fireworks and rainbow of a frame; `showerOf`, `weatherAt`, `lampPaint`, `lampGlow`, `lampStep`, `burstsBetween` |
 | `render/{land,crowd,rides,track,trains,giants,pip}/` | What each puts in the picture. Rides: one `RideShow` for each kind |
 | `render/park/index.js` | `createParkView(painter)` → `ParkView` |
-| `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody gets on |
+| `render/along/index.js` | `createAlong(painter)` → `Along`, loaded when somebody is followed with something to ride about, or gets on |
 | `ui/play/index.js`, `ui/{home,album,settings}/index.js` | `createPlayUi`, `createHome`, `createAlbum`, `createSettings` |
 | `ui/play/coach.js` | What Pip says and where he points |
 | `ui/play/free.js` | `freeOf(root)` → the boxes of the buttons and the free part of the park ([screen.md](screen.md) section 5) |
@@ -175,7 +175,7 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 
 ## 6. Riding along, and the save
 
-**Riding along** (`render/along/`, from [`reference/park/site/ride/`](reference/park/README.md)). The same WebGL2, other shaders: real perspective, drawn at the pixel size of the park. The coaster's own track, the visitors where the plan puts them, the light of that moment. One camera goes from the slanted picture to the seat without a cut, and back at any moment; the park's live shapes and its pictures are not quite alike, so at both ends the picture from before fades off the new one (`app/along-flow.js`). The picture never tilts. The pixel park is not drawn meanwhile. Code and shapes are loaded when a train is followed, and dropped afterwards. Small plants and stalls are joined for each block of land, or there are far too many drawings.
+**Riding along** (`render/along/`, from [`reference/park/site/ride/`](reference/park/README.md)). The same WebGL2, other shaders: real perspective, drawn at the pixel size of the park. The coaster's own track, the visitors where the plan puts them, the light of that moment. One camera goes from the slanted picture to the seat without a cut, and back at any moment; the park's live shapes and its pictures are not quite alike, so at both ends the picture from before fades off the new one (`app/along-flow.js`). The picture never tilts. The pixel park is not drawn meanwhile. Code, park and programs are made ready while somebody is followed and there is something to ride (`app/along-ahead.js`), in small shares, and dropped a while after. What is still to do after the tap goes on while Pip walks along the platform and hops into the front car (`render/pip/boarding.js`); the station is drawn half there meanwhile, so that its roof does not hide him. Small plants and stalls are joined for each block of land, or there are far too many drawings.
 
 **The save.** Key `pip-sunfair.v1`, with `pip-sunfair.v1.backup`. The types are in `contracts/screens.js`.
 - **A park is a short text** (`packPark`): numbers of kinds and tiles. Forty rides and 400 things stay under 6 KB. The land is never saved. What a version does not know is kept and written back. The trains get the letter `L` there. A park with trains that an older version changed may have something on the rails: then that train is left out, never the park.

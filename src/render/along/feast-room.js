@@ -70,12 +70,24 @@ export function reachOf(entry) {
 /** A hat or a lantern: it goes with whoever wears it, and nowhere without them. @param {string} model */
 export const isWorn = (model) => model.endsWith('-hat');
 
+/** A room that is being made: yields between two places of the way. @typedef {Generator<void, Room, void>} Making */
+
+/** The room of these steps, all at once. @param {Making} making */
+function made(making) {
+  let step = making.next();
+  while (!step.done) step = making.next();
+  return step.value;
+}
+
 /**
  * The room along the way of a coaster: that of the front car with who sits in it, and that of the eyes, which stay
  * behind and above it.
  * @param {ReturnType<typeof import('./seat.js').createSeat>} seat
  */
-export function coasterRoom(seat) {
+export const coasterRoom = (seat) => made(coasterRoomSteps(seat));
+
+/** The same in steps. @param {ReturnType<typeof import('./seat.js').createSeat>} seat @returns {Making} @yields between two places of the way */
+export function* coasterRoomSteps(seat) {
   const room = createRoom();
   const car = [0, 0, 0, 0, 0, 0];
   const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
@@ -96,6 +108,7 @@ export function coasterRoom(seat) {
       }
     }
     room.box(eye.x, eye.h, eye.y, 0.2, 0.2, 0.2);
+    yield;
   }
   return room;
 }
@@ -104,12 +117,16 @@ export function coasterRoom(seat) {
  * The room round the eyes of a seat that carries: the child's body under them and who sits beside them.
  * @param {{ seconds: number, eye(sec: number, out: any): unknown }} way
  */
-export function seatRoom(way) {
+export const seatRoom = (way) => made(seatRoomSteps(way));
+
+/** The same in steps. @param {{ seconds: number, eye(sec: number, out: any): unknown }} way @returns {Making} @yields between two places of the way */
+export function* seatRoomSteps(way) {
   const room = createRoom();
   const eye = { x: 0, h: 0, y: 0, yaw: 0, pitch: 0 };
   for (let sec = 0; sec <= way.seconds; sec += 0.1) {
     way.eye(sec, eye);
     room.box(eye.x, eye.h, eye.y, 0.34, 0.55, 0.15);
+    yield;
   }
   return room;
 }
@@ -118,8 +135,14 @@ export function seatRoom(way) {
  * The room that the baskets of a train take on their rails, from over the rails to under the edge of their cloth.
  * @param {{ n: number, x: ArrayLike<number>, y: ArrayLike<number> }} line
  */
-export function trainRoom(line) {
+export const trainRoom = (line) => made(trainRoomSteps(line));
+
+/** The same in steps. @param {{ n: number, x: ArrayLike<number>, y: ArrayLike<number> }} line @returns {Making} @yields between two places of the way */
+export function* trainRoomSteps(line) {
   const room = createRoom();
-  for (let i = 0; i <= line.n; i++) room.box(line.x[i], RAIL, line.y[i], 0.34, -0.15, 1.05);
+  for (let i = 0; i <= line.n; i++) {
+    room.box(line.x[i], RAIL, line.y[i], 0.34, -0.15, 1.05);
+    yield;
+  }
   return room;
 }

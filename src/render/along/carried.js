@@ -4,7 +4,7 @@
  * child would look at is a matter of each ride (gazes.js). Pure.
  */
 import { turnDir } from '../../shared/catalog/index.js';
-import { sampled } from './sampled.js';
+import { sampledSteps } from './sampled.js';
 
 const TAU = Math.PI * 2;
 export const SECONDS_A_TICK = 0.6;
@@ -42,13 +42,25 @@ export function movingIn(show, round) {
  *   gaze: import('./gazes.js').Gaze
  * }} on `middle`: of the ride in the park; `nth`: the place of the round in the day; `seat`: the child's; `mate`: one beside them
  */
-export function createCarried({ show, middle, face, round, nth, seat, mate = -1, calm, gaze }) {
+export function createCarried(on) {
+  const steps = carriedSteps(on);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The same in steps.
+ * @param {Parameters<typeof createCarried>[0]} on
+ * @yields between two stretches of the way
+ */
+export function* carriedSteps({ show, middle, face, round, nth, seat, mate = -1, calm, gaze }) {
   const eyes = EYES[show.kind] ?? EYES.any;
   const [from, to] = movingIn(show, round);
   const beside = { x: 0, h: 0, y: 0 };
   const moment = { t: 0, k: 0, heading: 0, x: 0, h: 0, y: 0, calm, middle, face, mate: mate < 0 ? null : beside };
 
-  const way = sampled((to - from) * SECONDS_A_TICK, (sec, look) => {
+  const way = yield* sampledSteps((to - from) * SECONDS_A_TICK, (sec, look) => {
     const t = from + sec / SECONDS_A_TICK;
     const k = show.time(round, t);
     // The one beside them first: `carry` may hand out the same list each time.

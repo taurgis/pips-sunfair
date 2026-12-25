@@ -1,6 +1,6 @@
 # RA Riding along
 
-Status: built and in the game, but **four lines of "Done when" are not met**: on the fullest island the ride takes too many triangles, the two pictures at the change differ by up to 18 of 255, and by up to 25 when the park is seen turned (limit 12; about 14 by day in a small park, 18 on the fullest island; RS has since let the one picture flow into the other over 0.4 s, so it is no jump), getting on still has steps far over 50 ms on a slowed processor, and on 5 of 100 tracks something touches the car or Pip. Not built: Pip's hop when getting on, and preparing while the train is followed. Nothing was run on a real iPad.
+Status: built and in the game, but **four lines of "Done when" are not met**: on the fullest island the ride takes too many triangles, the two pictures at the change differ by up to 18 of 255, and by up to 25 when the park is seen turned (limit 12; about 14 by day in a small park, 18 on the fullest island; RS has since let the one picture flow into the other over 0.4 s, so it is no jump), getting on still has frames far over 50 ms on a slowed processor, and on 5 of 100 tracks something touches the car or Pip. Pip's hop when getting on and preparing while the train is followed came with RS. Nothing was run on a real iPad.
 
 A tap on the button and the picture sinks from above, from the side that is being looked from, into the front car of the coaster, beside Pip, in the child's own park with everything that moves there. Dragging looks round, the cross gets off at any moment, calm motion shows seven still views with a veil.
 
@@ -11,7 +11,7 @@ All numbers are from the build machine, which draws with its processor. They say
 | Line | How it was checked | Met |
 |---|---|---|
 | Nothing touches the car or the eyes, on 100 tracks | `node tools/ride-room.mjs 100`: full parks, the whole ride, Pip's raised paw included | **no, on 5:** on four a bent first curve takes the car against the booth or another edge of the station in the first 0.1 s (on one of them Pip's raised arm later meets the rails above), on one a placed stone pine reaches the car. Nothing touches the eyes. The full parks are those of today: since rides look four ways, the tracks are not all the same as before |
-| No step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap to the seat | **no:** about 8 s until the flight starts, the longest step while preparing about 0.57 s, during the flight about 0.33 s. On the measuring page, fullest island, WebKit (M0): 0.97 s while preparing, one step of 1.5 s in the flight |
+| No step over 50 ms at six times slower on getting on | Chromium, processor six times slower, 1024x768, from the tap to the seat | **no:** as first built, about 8 s until the flight starts. Since RS ([RS.md](RS.md), "Getting on, later"): 10 to 13 s when nothing was followed, 3.4 to 6.3 s after following; the longest frame while preparing 0.5 s, the first of the flight 0.6 s. On the measuring page, fullest island, WebKit (M0), before RS: 0.97 s while preparing, one step of 1.5 s in the flight |
 | At most 60 drawings and 45,000 triangles in the middle | counted in the real game, over a whole ride | yes in a full park of 10 rides: 8 drawings by day, 12 in the evening, 9 in rain; 38,400 to 38,700 triangles in the middle, at most 51,500. **No on the fullest island** (30 rides, 254 things): 10 drawings, but 63,000 triangles in the middle and 113,000 at most, because big things close by are drawn at their finest |
 | Pip covers at most a quarter | the same 100 tracks, phone upright and lying, tablet | yes: at most 20.4% |
 | The giants at the change, beside the pixel park | the sleeping giraffe from close by, both pictures side by side | yes for her shape. The clouds around her differ most: ours are round where the park's are ragged |
@@ -27,7 +27,7 @@ What is left of the difference at the change: live shapes (about a tenth of the 
 
 | Point | |
 |---|---|
-| Getting on with a hop | **no:** he sits there when the eyes arrive |
+| Getting on with a hop | yes, in the park, before the eyes set out (RS): along the platform and in over the side of the car |
 | Looking aside, to the loveliest within 15 tiles | yes |
 | Leaning forward uphill | yes |
 | Paws up in a drop | no: a raised arm looked torn out of his shoulder. At the biggest drop he comes up into the wind, paws on the bar; the other drops and the calm stretches have things of their own (`acts.js`) |
@@ -49,7 +49,6 @@ Built: the ride in small files from the shapes of AR; the eyes as one function o
 Not built:
 
 - **Coarser shapes close by when the island is full.** Asking the smaller sizes sooner was tried and takes 63,000 only to 57,000: what is over the budget stands within a few tiles of the eyes (the giraffe slide, stalls, toilets). It needs smaller near shapes for big models, or their size by distance from the eyes and not by depth.
-- **Preparing while the train is followed.** Everything is made after the tap: code, park, shapes, programs. Meanwhile the park comes closer to the station. What could be done earlier, if the real iPad asks for it: bring the code and the sheets as soon as a coaster stands; build the ride's park and its programs while the child follows the train. At twelve times slower, of about 10.7 s the programs took 3.1, the park 2.4, the shapes 1.7 and the code 0.5.
 
 ## Lessons
 
@@ -57,7 +56,7 @@ Not built:
 - Too fast: the eyes turn at most 40 degrees a second on the ride. Getting on takes 3.4 s and getting off 2.4, up to 4.1 s where the picture has far to turn: a fixed time turned it by up to 114 degrees a second.
 - No graphics chip here: drawings, triangles, memory and long steps are counted, no pictures a second are claimed.
 - Six times slower is not slow enough: the steps on getting on are over the limit already, a real old iPad will be slower.
-- Long steps from loading: programs are built one a frame before the ride, still not enough.
+- Long steps from loading: shares of our own work are not enough, the graphics driver still takes long at the first drawing with each program.
 - A new value in a shader of the park breaks what borrows the shader: `tests/render/along/uniforms.test.js` checks that the ride gives every one.
 - A ride seen from the slanted side hides faults: from the seat showed a station that looked wrong one way and crowns in the cars.
 - Small things near by: joined for each block of land.

@@ -5,6 +5,7 @@
  * takes. Getting off leaves the sun where the ride was, unless that was a round that had already been.
  */
 import './along.css';
+import { createAhead, pipWay } from './along-ahead.js';
 import { FLOW, layOver } from './along-flow.js';
 import { aboard, nearest } from './along-where.js';
 import { createAround } from './around.js';
@@ -45,6 +46,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
   const around = createAround({ audio: desk.audio, park: () => desk.park, plan: () => desk.plan });
   /** From the tap on the button until the park is back. */
   let now = /** @type {any} */ (null);
+  /** The ride made ready before the tap, and Pip's way into the car. */
+  const ahead = createAhead(desk);
 
   /** The cross, and the fingers that look round. */
   function cover(press) {
@@ -91,6 +94,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     // Whoever waits for the park to be drawn is let go, and sees that the ride is over.
     session.drawn?.();
     session.flow?.drop();
+    desk.view.pipGo?.(null);
     desk.audio.along(null);
     // The park looks where the flight back ends: there, where the child got on. Off before that, where it looked.
     Object.assign(desk.camera.value, session.entered ?? session.home);
@@ -163,11 +167,18 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     desk.ui.root.parentElement.append(session.node);
     session.leaveLayer = onLayer('along', () => off());
     desk.fingers.setEnabled(false);
+    const early = ahead.take();
     try {
       const { createAlong } = await import('../render/along/index.js');
-      if (now !== session) return;
-      const along = /** @type {any} */ (createAlong(desk.painter));
-      const ready = await along.ready(found.id, { park: desk.park, plan: desk.plan, t: desk.t, train: found.kind === 'train' });
+      if (now !== session) {
+        early?.dispose();
+        return;
+      }
+      const along = early ?? /** @type {any} */ (createAlong(desk.painter));
+      // While the ride is made ready Pip sets out for the front car, so the child sees something happen.
+      const car = found.kind === 'coaster' && !session.calm ? along.boarding(found.id, ahead.of()) : null;
+      if (car) desk.view.pipGo?.({ ...pipWay(car), ride: found.id });
+      const ready = await along.ready(found.id, { ...ahead.of(), train: found.kind === 'train' });
       if (now !== session || !ready) {
         along.dispose();
         end(session);
@@ -229,7 +240,12 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     get riding() { return now !== null && now.phase !== 'coming'; },
     start,
     /** The park is left or another one comes. */
-    stop() { off({ atOnce: true }); },
+    stop() {
+      off({ atOnce: true });
+      ahead.drop();
+    },
+    /** On every frame of the park: while the child walks along with somebody, the ride is made ready. */
+    ahead: (following, dt) => ahead.step(following, dt),
     /**
      * A frame of the ride instead of one of the park; false when nobody rides.
      * @param {number} dt seconds since the last one
@@ -238,9 +254,11 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       const session = now;
       if (session?.phase === 'coming') {
         approach(session, dt);
-        // The park is drawn right after this, and then who waits for it goes on.
-        session.drawn?.();
-        session.drawn = null;
+        // The park is drawn right after this, and then who waits for it goes on: once Pip is in his seat.
+        if (session.drawn && !desk.view.pipOnWay?.()) {
+          session.drawn();
+          session.drawn = null;
+        }
       }
       if (!session?.along || session.phase === 'coming') return false;
       const { along } = session;
