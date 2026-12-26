@@ -1,0 +1,21 @@
+/** @file Made by `npm run beginnings` from tools/beginnings/wood.mjs: do not edit. */
+export default [
+  '{"v":1,"i":"free","d":1,"o":["meadow","garden"],"h":0,"c":0,"k":0,"n":["carousel","caterpillar-train","teacups"],"w":"pl',
+  'ain","s":{},"K":["elephant","moonflower","story-corner","sun-clock","carousel","pine","willow","shroom","icecream","drin',
+  'ks","chips","toilet","bin","bench","lantern","spruce","stonepine","tree2","foxglove","tulip","daisies","lavender","bush"',
+  '],"R":"0,1au;1,2c4,i7;2,1zv,j26z.270.271.272;2,2jm,a1;2,1go,a2;3,15u,id,j1gm;4,238,j2ac.2ad.2ae.2ab","T":"5,25i,i2;6,27a',
+  ';5,25j;7,293;5,25k;8,2lm,if;9,1jp,ik,g1n9;8,28i,g2c2;9,2ji,g2lb;a,21m,ip,j256.26y;b,2lr,iu,g2ni;c,2u0,g2s8;8,1at,j1ed.1g',
+  '5.1hx.1hw.1jo.1lg;c,1qu,iy,g1p2;d,2g2,g2g1;d,2i2;d,298,g299;d,25e,g25d;e,1ya;e,28y;e,1wk;e,1wp;e,25o;e,2cs;e,2i3;e,2hu;e',
+  ',28u;e,1zt;e,202;e,2hq;e,2ue;e,1lz;e,1ik;e,1t2;e,1sq;e,2cd;c,1wj,g1ur;c,1t5;c,2ek,g2el;c,2ci,g2ch;c,2nb;c,28n;c,1t4;5,2u',
+  '3;7,2vv;7,2xn;7,2zg;7,2xm;5,2zf;5,2u1;5,2vt;f,318;f,2hp;g,2ua;h,2vs;5,2w2;f,2xl;f,2w3;f,2ze;h,317;5,2vr;5,2hv;f,2zd;5,33',
+  '0;h,2w4;5,2xk;7,2w5;g,2xj;5,2zo;h,316;f,32z;7,2hw;f,315;7,34s;5,2vq;5,2zc;5,31g;7,34t;5,314;g,2hx;5,2zp;5,32y;5,34u;7,2w',
+  '6;f,34y;7,34z;7,34r;5,2vp;f,2uf;h,2xi;7,31h;g,34q;h,32x;7,2w7;7,2zb;5,338;7,34p;h,313;5,350;5,2tw;g,2za;7,339;5,32w;5,35',
+  '1;5,2zq;f,34o;f,2vo;7,2nc;7,32v;f,2tv;f,2w8;g,2xh;g,2fx;h,312;7,34n;6,1wl;5,1wn;6,1yh;5,27g;6,1yg;5,2b0;5,2gc;6,2av;6,2a',
+  'u;6,2ea;i,276;5,21u;5,23m;f,1ej;h,1el;6,1ep;f,1ly;6,1qw;h,1uu;5,1pa;5,1sp;f,1b5;5,1k1;j,1ek;j,1jy;k,1k0;l,1ni;i,1wi;i,1t',
+  '3;f,1uh;5,1ui;f,1zu;5,21l;6,1yb;m,1ug;7,23d;f,2fy;h,2aq;5,292;g,2e6;g,2nd;i,2aw;g,1d3;6,1d4;g,1d6;6,1gn;g,1gs;7,1d5;k,1k',
+  '6;6,2e5;k,28t;g,2ce;5,2al;5,2am","P":"0~=1ed 1g5 1gm 1hw+2 1jo 1lg 1ra+6 1t6 1y5+2 256 26y+5 2ab+6 2cv 2ju+3 2li+4 2na 2',
+  'ou 2p2+7","L":"2eo,ic,w021l.ddeedddddpddd9gmhdd,q0.1.2cv:w.1.2ql:1f.1.1y5","F":1,"FR":"","FT":"drinks,2ai,ig,d3,j2ag.2af',
+  ';chips,1wq,d2,j1t6;toilet,1qx,g1qz,d1;drinks,2ul,g2ss,d3;chips,2ln,in,g2lp,d1;drinks,1uz,d2;drinks,2vu,iq,g2sa,d2;chips,',
+  '2ub,g2sk,d1;chips,2tx,g2s6,d1;drinks,2ug,g2sp,d1;toilet,2u5,ix,g2u7,d1","W":"0~=203+8 21v+9 23n+9 25f+3 25l+3 277+3 27d+',
+  '3 28z+3 295+3 2ar+3 2ax+3 2cj+9 2eb+9 2g3+9","WR":"lily-boats,2hy,ib,j2li.2lj.2lk.2ll.2na","WD":1}',
+].join('');

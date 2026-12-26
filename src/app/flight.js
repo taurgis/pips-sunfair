@@ -40,9 +40,9 @@ export function createFlight(camera, { calm, fade }) {
     /** The game looks at a place: with open land round it. */
     show: (x, y) => go(...camera.framed(x, y), null),
     to: go,
-    home(width, height) {
+    home(width, height, at) {
       flying = false;
-      camera.home(width, height);
+      camera.home(width, height, at);
     },
     within(box) {
       camera.within(box);

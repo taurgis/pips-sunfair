@@ -4,9 +4,18 @@
  */
 import { createPark, everything, newState, readPark } from '../../core/park/index.js';
 import fair from './fair.js';
+import west from './west.js';
+import wood from './wood.js';
 
-/** The park of a beginning as its recipe made it, and the hour it opens at: late enough that visitors are in. */
-export const START = Object.freeze({ fair: Object.freeze({ park: fair, sun: 220 }) });
+/**
+ * The park of a beginning as its recipe made it, the hour it opens at, late enough that visitors are in, and where the
+ * child looks when it opens, when that is not where every park opens: at its lake.
+ */
+export const START = Object.freeze({
+  fair: Object.freeze({ park: fair, sun: 220 }),
+  wood: Object.freeze({ park: wood, sun: 220, at: Object.freeze({ x: 36, y: 46 }) }),
+  west: Object.freeze({ park: west, sun: 220, at: Object.freeze({ x: 36, y: 47 }) }),
+});
 
 /** A new park for a card; the empty island has no name. @param {import('../../contracts.js').Beginning|null} name */
 export const startState = (name) => (name ? readPark(START[name].park) : newState('free'));

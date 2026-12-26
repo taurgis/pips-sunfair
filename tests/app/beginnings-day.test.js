@@ -35,9 +35,9 @@ function change(park, roll) {
   const what = roll(10);
   const [x, y] = [15 + roll(34), 30 + roll(32)];
   if (what < 3) return park.ask({ do: 'move', id: live[roll(live.length)].id, x, y }, 0).ok;
-  if (what < 4) return park.ask({ do: 'move', id: movable[roll(movable.length)].id, x, y }, 0).ok;
+  if (what < 4) return movable.length > 0 && park.ask({ do: 'move', id: movable[roll(movable.length)].id, x, y }, 0).ok;
   if (what < 6) return park.ask({ do: 'remove', id: live[roll(live.length)].id }, 0).ok;
-  if (what < 7) return park.ask({ do: 'remove', id: movable[roll(movable.length)].id }, 0).ok;
+  if (what < 7) return movable.length > 0 && park.ask({ do: 'remove', id: movable[roll(movable.length)].id }, 0).ok;
   if (what < 9) {
     const kinds = /** @type {const} */ (['icecream', 'drinks', 'toilet', 'bench', 'bin', 'lamp', 'tree', 'bush', 'flag']);
     return park.ask({ do: 'thing', kind: kinds[roll(kinds.length)], x, y }, 0).ok;

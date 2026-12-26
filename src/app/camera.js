@@ -47,12 +47,15 @@ export function createCamera(land = null, round = {}) {
       const at = framed([u, v], { width: screen.width / value.zoom, height: screen.height / value.zoom }, (a, b) => land(...tile(...toPixel(a, b))));
       return tile(...toPixel(...at));
     },
-    /** A new visit starts at the same place, closer on a tablet. @param {number} width @param {number} [height] */
-    home(width, height = 0) {
+    /**
+     * A new visit starts at the same place, closer on a tablet; `at`: the place of a park that has one of its own.
+     * @param {number} width @param {number} [height] @param {{ x: number, y: number }} [at]
+     */
+    home(width, height = 0, at = START) {
       Object.assign(screen, { width, height });
       // A wide screen comes closer, so that it shows no more of the clouds round the meadow.
       value.zoom = width < 700 ? 0.7 : Math.min(1.5, Math.max(1.1, width / 930));
-      centre(START.x, START.y);
+      centre(at.x, at.y);
     },
     /**
      * What is in the middle of the screen is shown in the middle of this part of it instead: where no button is.

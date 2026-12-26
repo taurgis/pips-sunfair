@@ -27,6 +27,9 @@ function openTab(islands, browser = installBrowser()) {
   return { browser, state, islands: createIslands(() => state) };
 }
 
+/** Where one more ride fits without anything making way: beside the avenue of the fair, south of the train of a lake. */
+const ROOM = { fair: [37, 50], wood: [36, 58], west: [27, 58] };
+
 const stored = (n = 0) => loadStore().islands[n];
 const home = (more = {}) => packPark({ ...newState('home'), ...more });
 const island = (more) => ({ park: home(), yesterday: null, free: null, album: [], help: {}, guests: {}, face: 0, ...more });
@@ -49,9 +52,9 @@ test('a ready-made park keeps to its limits, and leaves room to build', () => {
     assert.ok(rides.length <= 12 && state.things.length <= 180 && (state.trains?.length ?? 0) <= 1, `${rides.length}, ${state.things.length}`);
     assert.ok(sun > 0 && sun < 600, 'it opens while there is a day to play');
     assert.equal(state.island, 'free');
-    // One more ride goes in beside the avenue, where the child lands.
     const park = createPark(state);
-    assert.equal(park.ask({ do: 'ride', kind: 'carousel', x: 37, y: 50 }, 0).ok, true);
+    const [x, y] = ROOM[name];
+    assert.equal(park.ask({ do: 'ride', kind: 'carousel', x, y }, 0).ok, true, name);
   }
   const fair = readPark(START.fair.park);
   assert.ok(fair.rides.filter((ride) => !RIDES[ride.kind].giant).length <= 10 && fair.things.length <= 120);

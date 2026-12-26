@@ -15,6 +15,8 @@ const PORT = 5197;
 const VIEWS = {
   empty: { x: 32, y: 52, zoom: 0.5, tick: 300 },
   fair: { x: 31, y: 50, zoom: 0.5, tick: 330 },
+  wood: { x: 36, y: 46, zoom: 0.5, tick: 330 },
+  west: { x: 36, y: 47, zoom: 0.5, tick: 330 },
 };
 /** The size on the screen; the file has this many pixels times the ratio. */
 const SIZE = { width: 360, height: 240 };
