@@ -120,6 +120,8 @@ async function play({ width, height, port }, run) {
           if (await page.isVisible(way)) await page.click(way);
         }
         await button.evaluate((node) => { /** @type {HTMLElement} */ (node).hidden = false; });
+        // The kind comes where the finger just was: a quick second tap there would be dropped (ui/base/ghost-taps.js).
+        await page.waitForTimeout(500);
         if (how === 'press') await button.press('Enter');
         else await button[how]();
       }

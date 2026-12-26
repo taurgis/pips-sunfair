@@ -13,6 +13,8 @@ import { createThemes } from './render/themes/index.js';
 import { createDayMaker } from './worker/index.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardGhostTaps } from './ui/base/ghost-taps.js';
+import { countSlidTaps } from './ui/base/slid-taps.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { LOOK_AT, lookPark } from './app/look.js';
@@ -30,6 +32,9 @@ import { warmUp } from './app/warm-up.js';
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
+  // Before anything else that hears taps.
+  guardGhostTaps();
+  countSlidTaps();
   // First: the browser offers to install early, and only once.
   const install = createInstall();
   let pwa = null;

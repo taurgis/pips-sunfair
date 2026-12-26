@@ -92,11 +92,28 @@ export async function drag(page, way) {
   await page.mouse.up();
 }
 
+/** Where the hand was tapped last on each page, and on what. */
+const tapped = new WeakMap();
+
+/**
+ * A child looks before tapping what has just come in the same place: the game drops a quick second tap there
+ * (ui/base/ghost-taps.js), and a program child taps far faster than any finger.
+ */
+async function look(page, { x, y }) {
+  const key = await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.closest('button')?.getAttribute('data-key') ?? '', [x, y]);
+  const last = tapped.get(page);
+  if (last && last.key !== key && Math.hypot(x - last.x, y - last.y) < 32) await page.waitForTimeout(500);
+  tapped.set(page, { x, y, key });
+}
+
 /** Does what the hand shows. */
 export async function follow(page, { leaveBalloons = false } = {}) {
   const shown = await hand(page);
   if (!shown || (leaveBalloons && shown.balloon)) return;
   if (shown.way) await drag(page, shown.way.slice(0, Math.ceil(shown.way.length / 2)));
-  else await page.touchscreen.tap(shown.x, shown.y);
+  else {
+    await look(page, shown);
+    await page.touchscreen.tap(shown.x, shown.y);
+  }
 }
 

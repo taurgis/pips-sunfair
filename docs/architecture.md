@@ -314,6 +314,8 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 | `src/app/{state,merge-saves,preferences,play-time,menus,loop,crash,guard,recovery,startup-error}.js` | The form |
 | `src/render/`, `src/core/`, `src/levels/`, `src/input/` | **Not.** Another way of drawing and another game. Its animals and the new Pip are worth looking at for shape and movement (`src/render/{figures,pip}/`, `docs/research/animals.md`) |
 
+**Later, from [Pip's Penguins](https://github.com/taurgis/pips-penguins) (`5a82359`):** `ui/base/slid-taps.js` and `ui/base/ghost-taps.js`, so that a tap that slid on a button counts and a second quick tap presses nothing new.
+
 | From the sketch in `docs/reference/` | Taken over or written new |
 | --- | --- |
 | `park/bake/` (models, elephant, kit) | **Taken over** as a start for every model, one file each. Then each ride package improves its own by its sheet |

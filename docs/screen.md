@@ -100,7 +100,7 @@ Words in the tray at least 16 px on a tablet and 14 on a phone; when a language 
 | lands on what is held with Move, and goes on | carries it at once, as it does with what is chosen |
 | draws a path, water, a coaster or a train | draws. Two fingers push the park meanwhile |
 
-Two fingers push and zoom always, also slow ones that lay still first. **When a finger that carries or draws comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. A finger still never has to aim: the place lights up as it lands. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
+With empty hands a tap may slide the same 24 px before the park is pushed. A mouse, and a finger that carries or draws, go at once. Two fingers push and zoom always, also slow ones that lay still first. **When a finger that carries or draws comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. A finger still never has to aim: the place lights up as it lands. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
 
 **What it reaches lights up on the paths (built, 26 December).** The owner could not see where a bin, a bench or a toilet has to go, as a city builder shows so clearly. So while a food, drink or toilet stall, a bin or a bench is in the hand, or is chosen in the park, the paths say it, without a word:
 

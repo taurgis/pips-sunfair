@@ -6,7 +6,7 @@
  */
 import './stepback.css';
 
-/** A finger that moved further than this pushes, draws or carries: the same as input/ calls a tap. */
+/** From this far on the buttons take a finger to be busy. input/ may still call it a tap: then they are soon back. */
 const SLOP = 10;
 /** So long after the last finger left the buttons are back, and so long without a touch they rest, in ms. */
 export const BACK = 500;

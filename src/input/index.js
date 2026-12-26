@@ -22,9 +22,9 @@ import { clamp, distance, groundAngle, onPark, onTheGrass, pageClock, turned } f
 
 registerMessages('input', messages);
 
-/** A finger that moved less than this tapped. */
+/** A finger that moved less than this has not moved yet: what it carries or draws stays where it is. */
 const SLOP = 10;
-/** With something in the hand a tap may slide this far: small fingers do. Only then the finger pushes the park. */
+/** A tap on the park may slide this far: small fingers do. Only then the finger pushes it, with full or empty hands. */
 const PUSH = 24;
 /** So long a finger has to stay for a long press, in ms. */
 const HOLD_MS = 550;
@@ -113,7 +113,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   }
 
   function begin(event, { x, y }) {
-    const own = { id: event.pointerId, at: event.timeStamp, width: page.innerWidth };
+    const own = { id: event.pointerId, mouse: event.pointerType === 'mouse', at: event.timeStamp, width: page.innerWidth };
     gesture = { type: 'one', ...own, x0: x, y0: y, x, y, moved: false, held: false, sx: x, sy: y, line: [[x, y]], trail: [] };
     if (mode === 'place') {
       // What the mouse lit already stays lit while the button goes down.
@@ -228,7 +228,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       callbacks.onCancel();
     }
     if (!g.moved) {
-      if (far < SLOP) return;
+      if (far < (mode === 'look' && !g.grabs && !g.mouse ? PUSH : SLOP)) return;
       g.moved = true;
       if (mode !== 'place') endOne();
       if (mode === 'look' && g.grabs) {
