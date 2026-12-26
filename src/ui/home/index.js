@@ -92,7 +92,8 @@ export function createHome(parent, callbacks) {
     }, [
       islandPicture(n, taken),
       el('span', { class: 'home-island-name', text: t('home.island', { n: n + 1 }) }),
-      ...(taken ? [] : [el('small', { class: 'home-new', text: t('home.empty') })]),
+      // With a space between, so that the words one sees are found in the name.
+      ...(taken ? [] : [el('small', { class: 'home-new', text: ` ${t('home.empty')}` })]),
     ]);
   }
 

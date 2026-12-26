@@ -107,7 +107,8 @@ export function createDock(callbacks, moved = () => {}) {
   });
 
   const list = el('div', { class: 'play-items' });
-  const tray = el('div', { class: 'play-tray', role: 'group', hidden: '' }, [tools, list]);
+  // A section with a name (set when it is drawn) is a landmark of its own.
+  const tray = el('section', { class: 'play-tray', hidden: '' }, [tools, list]);
   const close = button('tray-close', 'btn play-close-tray', () => shut(), [icon('close', 'play')]);
   const art = el('span', { class: 'play-art' });
   const held = button('hand', 'btn play-held', () => {

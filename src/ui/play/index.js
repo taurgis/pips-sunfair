@@ -40,7 +40,7 @@ registerMessages('play', messages);
  * @returns {PlayUi}
  */
 export function createPlayUi(parent, callbacks) {
-  const root = el('div', { class: 'play' });
+  const root = el('main', { class: 'play' });
   /** The buttons that carry only a picture, with the key of their label. */
   const named = [];
   const plain = (key, label, className, drawing, onClick) => {
