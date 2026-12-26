@@ -4,11 +4,9 @@
  * left beside the avenue for what the child wants to add.
  */
 import { withSigns } from '../coaster/signs.mjs';
+import { each } from './build.mjs';
 
 /** @typedef {import('./build.mjs').Placing} Placing */
-
-/** The same kind at each of these places. @param {string} kind @param {...[number, number]} at @returns {Placing[]} */
-const each = (kind, ...at) => at.map(([x, y]) => /** @type {Placing} */ (['thing', kind, x, y]));
 
 /** @returns {Placing[]} */
 export default function fair() {

@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { newState, packPark } from '../../src/core/park/index.js';
 import { build } from './build.mjs';
 import fair from './fair.mjs';
+import west from './west.mjs';
+import wood from './wood.mjs';
 
-export const RECIPES = { fair };
+export const RECIPES = { fair, wood, west };
 
 /** The park of a recipe as `packPark` writes it. @param {keyof typeof RECIPES} name */
 export function textOf(name) {

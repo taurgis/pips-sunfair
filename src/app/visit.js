@@ -5,11 +5,17 @@
  */
 import { fieldsOf } from '../shared/beginnings.js';
 import { PAUSE_DAYS, daysSince, localDay } from '../shared/play-time.js';
-import { startSun } from './beginnings/index.js';
+import { START, startSun } from './beginnings/index.js';
 
 /** While a park is open the sun is kept this often: a page that is closed tells nobody. */
 const EVERY_S = 10;
 const field = ({ free, beginning }) => (free ? fieldsOf(beginning).sun : 'sun');
+
+/**
+ * Where the child looks when this park opens, or nothing for where every park opens.
+ * @param {import('./game.js').Desk['island']} island
+ */
+export const opensAt = ({ free, beginning }) => (free && beginning ? START[beginning].at : undefined);
 
 /** A ready-made park that nobody touched is shown alive: its sun runs until a finger takes it. Hands `shown` on. */
 export function wake(desk, islands, shown) {

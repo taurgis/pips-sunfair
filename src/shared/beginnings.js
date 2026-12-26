@@ -5,7 +5,7 @@
  */
 
 /** @type {readonly import('../contracts.js').Beginning[]} */
-export const BEGINNINGS = Object.freeze(['fair']);
+export const BEGINNINGS = Object.freeze(['fair', 'wood', 'west']);
 
 /** @param {import('../contracts.js').Beginning|null} [name] none for a free island as it was */
 export const fieldsOf = (name) => (name

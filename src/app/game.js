@@ -32,7 +32,7 @@ import { createNoises } from './noises.js';
 import { createPast } from './past.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
-import { createVisit, left, wake } from './visit.js';
+import { createVisit, left, opensAt, wake } from './visit.js';
 
 /**
  * What the parts of the game share. Only `game.js` makes it.
@@ -287,7 +287,7 @@ export function createGame({
     desk.island = island;
     desk.ui.root.hidden = false;
     round.reset();
-    camera.home(window.innerWidth, window.innerHeight);
+    camera.home(window.innerWidth, window.innerHeight, opensAt(island));
     const shown = load(park(), looking ? 0 : visit.sun(island));
     desk.fingers.setEnabled(true);
     audio.scene('park');

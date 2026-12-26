@@ -1,7 +1,7 @@
 /**
  * The choice of a beginning in the built game (package TP1): from the start screen to the fair and back, a card
- * begun anew and brought back by finger and by key, the cards at four sizes, and the budgets of the fair on a phone
- * and a tablet at three zooms, by day and in the evening. Its day is the same in Node and in the browser engines.
+ * begun anew and brought back by finger and by key, the cards at four sizes, and the budgets of each park on a phone
+ * and a tablet, by day and in the evening. Each park's day is the same in Node and in the browser engines.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +11,7 @@ import { createServer, preview } from 'vite';
 import { newState, packPark } from '../../src/core/park/index.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
 import { START } from '../../src/app/beginnings/index.js';
+import { BEGINNINGS } from '../../src/shared/beginnings.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MB = 1048576;
@@ -98,19 +99,26 @@ async function withGame(run) {
 const ready = (page) => page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 300_000 });
 const stored = (page) => page.evaluate(() => window.localStorage.getItem('pip-sunfair.v1'));
 
-/** Every button of the cards is large enough, on the screen, and clear of the others. */
+/**
+ * Every button of the cards is large enough, on the screen, and clear of the others. Four cards do not all stand on a
+ * screen at once: the list scrolls, and each button is brought into sight before it is looked at.
+ */
 async function layout(page, size) {
+  const [width, height] = size.split('x').map(Number);
   const boxes = await page.$$eval('.beginnings .btn', (nodes) => nodes.map((node) => {
+    node.scrollIntoView({ block: 'nearest' });
     const { left, top, right, bottom } = node.getBoundingClientRect();
-    return { key: node.getAttribute('data-key'), left, top, right, bottom };
+    // How far the list has moved, so that buttons seen at different moments are compared where they stand in it.
+    const moved = node.closest('.beginnings-content').scrollTop;
+    return { key: node.getAttribute('data-key'), left, top, right, bottom, moved };
   }));
   for (const box of boxes) {
     assert.ok(box.right - box.left >= 44 && box.bottom - box.top >= 44, `${size}: ${box.key} is too small`);
-    const [width, height] = size.split('x').map(Number);
-    assert.ok(box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height, `${size}: ${box.key} leaves the screen`);
+    assert.ok(box.left >= 0 && box.right <= width && box.top >= -0.5 && box.bottom <= height + 0.5, `${size}: ${box.key} leaves the screen`);
     for (const other of boxes) {
       if (other === box) continue;
-      const apart = box.right + 8 <= other.left || other.right + 8 <= box.left || box.bottom + 8 <= other.top || other.bottom + 8 <= box.top;
+      const apart = box.right + 8 <= other.left || other.right + 8 <= box.left
+        || box.bottom + box.moved + 8 <= other.top + other.moved || other.bottom + other.moved + 8 <= box.top + box.moved;
       assert.ok(apart, `${size}: ${box.key} and ${other.key} are too close`);
     }
   }
@@ -121,7 +129,7 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     const page = await open({ width: 375, height: 667 }, { blind: true });
     await page.tap('[data-key="free"]');
     await page.waitForSelector('[data-key="card-fair"]');
-    assert.equal(await page.locator('.beginnings-card').count(), 2);
+    assert.equal(await page.locator('.beginnings-card').count(), 1 + BEGINNINGS.length);
     await page.waitForTimeout(500);
     await page.tap('[data-key="card-fair"]');
     await ready(page);
@@ -198,18 +206,20 @@ async function measured(page, wheel) {
   return { ...most, bytes: await page.evaluate(() => window['__peek']().stats.bytes) };
 }
 
-for (const { name, viewport, memory } of SCREENS) {
-  test(`the fair on a ${name} keeps to its budgets at three zooms, by day and in the evening`, { timeout: 900_000 }, (t) => withGame(
+for (const card of BEGINNINGS) for (const { name, viewport, memory } of SCREENS) {
+  test(`the park "${card}" on a ${name} keeps to its budgets by day and in the evening`, { timeout: 900_000 }, (t) => withGame(
     async (open) => {
       const page = await open(viewport);
       await page.tap('[data-key="free"]');
       await page.waitForTimeout(500);
-      await page.tap('[data-key="card-fair"]');
+      await page.tap(`[data-key="card-${card}"]`);
       await ready(page);
       await page.tap('[data-key="run"]');
+      // A runner has not the time for every park at every zoom: the fair at three, a lake as it opens (docs/progress/TP2.md).
+      const zooms = /** @type {[string, number][]} */ (card === 'fair' ? [['opening', 0], ['close', -8], ['far', 16]] : [['opening', 0]]);
       for (const time of ['day', 'evening']) {
         if (time === 'evening') await sunTo(page, 0.91);
-        for (const [zoom, wheel] of /** @type {[string, number][]} */ ([['opening', 0], ['close', -8], ['far', 16]])) {
+        for (const [zoom, wheel] of zooms) {
           const got = await measured(page, wheel);
           t.diagnostic(`${name}, ${time}, ${zoom}: ${got.calls} drawings, ${got.live} live triangles, ${(got.bytes / MB).toFixed(1)} MB`);
           assert.ok(got.calls <= 80, `${got.calls} drawings`);
@@ -217,7 +227,7 @@ for (const { name, viewport, memory } of SCREENS) {
           if (zoom === 'opening') assert.ok(got.live <= 65_000, `${got.live} triangles of live rides`);
         }
         // Back to about the zoom it opened at.
-        await measured(page, -8);
+        if (zooms.length > 1) await measured(page, -8);
       }
     },
   ));
@@ -238,8 +248,7 @@ for (const { name, launch } of [
   { name: 'WebKit', launch: () => webkit.launch() },
 ]) {
   const skip = name === 'WebKit' && !process.env.CI && 'WebKit is only installed on GitHub';
-  test(`the fair gives the same day in ${name} as in Node`, { timeout: 300_000, skip }, async () => {
-    const here = await whereAll([START.fair.park, new URL('../../', import.meta.url).href]);
+  test(`each ready-made park gives the same day in ${name} as in Node`, { timeout: 300_000, skip }, async () => {
     const server = await createServer({
       configFile: false, root, logLevel: 'error', server: { port: 4197, strictPort: false }, optimizeDeps: { noDiscovery: true, include: [] },
     });
@@ -248,7 +257,10 @@ for (const { name, launch } of [
     try {
       const page = await browser.newPage();
       await page.goto(`${server.resolvedUrls.local[0]}src/core/day/constants.js`);
-      assert.equal(await page.evaluate(whereAll, [START.fair.park, '/']), here);
+      for (const card of BEGINNINGS) {
+        const here = await whereAll([START[card].park, new URL('../../', import.meta.url).href]);
+        assert.equal(await page.evaluate(whereAll, [START[card].park, '/']), here, card);
+      }
     } finally {
       await browser.close();
       await server.close();
