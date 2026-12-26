@@ -4,6 +4,7 @@ import { N, xyOf } from '../../shared/iso.js';
 import { deepOf, tallOf } from '../coaster/tall.js';
 import { ARCH } from '../../shared/water.js';
 import { couldSail, meets, sail } from './boats.js';
+import { gateTiles } from './hung.js';
 import { bridgesOf } from './bridges.js';
 import { aheadOf, aroundOf, beside, block, frontOf, rideTiles, rowsOf } from './stays.js';
 import { wayTo } from './ways.js';
@@ -46,6 +47,7 @@ export const builtOn = (ride) => rowsOf(ride, 0, deepOf(ride.kind));
 function boatWater(grid) {
   const wet = grid.water.slice();
   for (let tile = 0; tile < wet.length; tile++) if (wet[tile] && !(grid.built(tile) === false && grid.clears(tile, ARCH))) wet[tile] = 0;
+  for (const tile of gateTiles(grid)) wet[tile] = 0;
   return grid.keepOff(wet);
 }
 

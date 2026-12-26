@@ -7,6 +7,7 @@ import { TILES } from '../../shared/iso.js';
 import { keepOff, meets, sail, sailable, sailedOn } from './boats.js';
 import { bridgesOf } from './bridges.js';
 import { gridOf } from './grid.js';
+import { gateTiles } from './hung.js';
 import { liveRides, nextId } from './stays.js';
 import { middleOf, waterNow } from './water.js';
 
@@ -19,6 +20,7 @@ function waysFor(draft, world) {
   const grid = gridOf(draft, world);
   const held = grid.held();
   const wet = keepOff(sailable(draft), draft);
+  for (const tile of gateTiles(grid)) wet[tile] = 0;
   const quays = liveRides(draft).filter((ride) => ride.boats).sort((a, b) => a.id - b.id);
   for (;;) {
     const taken = new Uint8Array(TILES);

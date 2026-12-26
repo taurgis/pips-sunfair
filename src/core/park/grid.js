@@ -157,6 +157,8 @@ export function gridOf(state, world, lifted) {
     sailed: () => (sailed ??= sailedOn(state, lifted)),
     /** Takes from `wet` what boats keep away from. @param {Uint8Array} wet */
     keepOff: (wet) => keepOff(wet, state, lifted),
+    /** The park that this is the grid of. */
+    park: { state, world },
     /** Nothing that was put down stands there. */
     empty: (tile) => !used[tile],
     /** Whether something stands on it, not counting the low rails of a coaster. */
