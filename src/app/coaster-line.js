@@ -8,6 +8,7 @@ import { plainWay, readTrack, standing } from '../core/coaster/index.js';
 import { thinned } from '../input/line.js';
 import { createHandles } from './coaster-handles.js';
 import { createPull } from './coaster-pull.js';
+import { showSmallPond } from './coaster-pond.js';
 import { createHonour } from './rails-honour.js';
 import { createOffer } from './rails-offer.js';
 
@@ -114,7 +115,12 @@ export function createCoasterLine(desk, {
     resume();
     const made = done && coasters().find((ride) => !before.includes(ride.id));
     // Showing it off closes the strip: in the next picture, so that laying it and that are two short steps, not one.
-    if (made) frame(() => honour.show(made, { rails: { line: readTrack(made.track) }, sound: null }));
+    if (!made) return;
+    frame(() => {
+      const line = readTrack(made.track);
+      honour.show(made, { rails: { line }, sound: null });
+      showSmallPond(desk, line, frame);
+    });
   }
 
   const offer = createOffer(desk, {

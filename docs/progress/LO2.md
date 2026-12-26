@@ -8,7 +8,10 @@ The splash, in short: the rails come down to just over the water, without posts 
 
 ## Missing
 
-- **The splash needs a large pond.** On 6 of 13 drawn ovals over large ponds it came by itself, and by a tap in 5 of 11; on small ponds rarely. A child who draws over a puddle gets a plain coaster. It never comes over the sea: rails cannot go there.
+- **The splash does not come on every pond.** It needs some 3 tiles of open water under the rails, after the lift. Rails that cross less make the pond ripple with a picture that says it may be bigger; after that the child draws again or taps a hill, the coaster does not change by itself. It never comes over the sea: rails cannot go there.
+  - Measured on lines that stay where they are drawn, over 16 ponds each: a small round pond 5 (0 before the short splash), a long one 6 (3), a large one 9 (6).
+  - On the 13 ovals of the first measure it stays 6. Of the other 7, 6 ran off the open grass, so the coaster was laid elsewhere and never crossed the pond, and 1 crossed only two corners of it.
+  - What is left fails near the lift or the brakes, or where the way down would come too low over a path or too steep.
 - **Visitors on the bank are not splashed,** and do not look or cheer at it.
 - **The double drop is left out.** With a level place halfway it fitted on 31 of 48 ovals, and from none of the four views it read as a stair.
 - **The overbanked turn reads less well from the first view** than after a quarter turn of the look: its lean is then seen along its own line.
@@ -59,7 +62,7 @@ A real iPad, a real phone, Safari itself apart from the checks on GitHub, the so
 
 - `src/app/building-lines.js`, `src/app/rails-offer.js`: the search for another place is paced like a line that was let go, asked for and allowed by the coordinator.
 - `tools/ride-room.mjs`: one line, so that it rides a track with its pieces.
-- For the splash: `art/models/animals/visitor.js` and `art/baked/visitors/` (one more shape a look, `sit-shut`: a sixth more shape data for riders); `src/render/park/rides.js` (which shape a rider with shut eyes gets); `src/render/along/coaster-ride.js` (Pip shuts his eyes and shakes); `src/render/land/index.js` (tells the spray where water is).
+- For the splash: `art/models/animals/visitor.js` and `art/baked/visitors/` (one more shape a look, `sit-shut`: a sixth more shape data for riders); `src/render/park/rides.js` (which shape a rider with shut eyes gets); `src/render/along/coaster-ride.js` (Pip's eyes shut, and Pip shakes); `src/render/land/index.js` (tells the spray where water is).
 
 ## For the other Pip games
 

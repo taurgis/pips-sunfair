@@ -6,7 +6,7 @@ import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
 import { fitsPark } from './fits.js';
 import { firstDrop, levelsOf, placed, topOf } from './marks.js';
-import { BESIDE, SPLASH, dipped, dipsOf, drySplash, pondNear, restored, spotsFor } from './splash.js';
+import { SHAPES, besideOf, dipped, dipsOf, drySplash, pondNear, restored, shapeOf, spotsFor } from './splash.js';
 import { length } from './maths.js';
 import { pieceFaults } from './pieced.js';
 import { curvature } from './ride.js';
@@ -46,7 +46,7 @@ function resized(piece, by) {
 const piecesOf = (data) => (data.pieces ?? []).map(readPiece).filter((one) => one !== null);
 
 /** Not a splash whose water has gone: its rails are laid as any others again when something else changes. */
-const stillWet = (one, way, field) => one.kind !== 'splash' || !drySplash(way, one.at, field);
+const stillWet = (one, way, field) => one.kind !== 'splash' || !drySplash(way, one.at, field, shapeOf(one));
 
 /**
  * The track with a splash near `near` tiles along it, or at the best place when `near` is null. `others`: its pieces,
@@ -56,15 +56,18 @@ const stillWet = (one, way, field) => one.kind !== 'splash' || !drySplash(way, o
 function* withSplash(data, track, others, near, field) {
   const way = track.base ?? track;
   const taken = others.map((one) => [one.at, one.at + (one.kind === 'plunge' ? firstDrop(track.top) : footOf(one))]);
-  const to = way.length - LEVEL_IN - SPLASH.long - BESIDE;
-  const from = track.lift.to + BESIDE;
-  const spots = spotsFor(way, field, { from, to, taken, near });
-  const by = spots.filter((spot) => near === null || Math.abs(spot + SPLASH.long / 2 - near) < 9);
-  for (const at of by.slice(0, TRIES)) {
-    const one = fitting({ kind: 'splash', at, size: 0, count: 1, side: 1 });
-    const made = yield* refitSteps(data, { pieces: [...others, one].sort((a, b) => a.at - b.at) }, field);
-    // never at the cost of a piece that the child drew
-    if (made && made.track.pieces?.length === others.length + 1) return made;
+  // the long one where it goes, else the short one
+  for (const [i, shape] of SHAPES.entries()) {
+    const to = way.length - LEVEL_IN - shape.long - besideOf(shape);
+    const from = track.lift.to + besideOf(shape);
+    const spots = spotsFor(way, field, { from, to, taken, near, shape });
+    const by = spots.filter((spot) => near === null || Math.abs(spot + shape.long / 2 - near) < 9);
+    for (const at of by.slice(0, TRIES)) {
+      const one = fitting({ kind: 'splash', at, size: 0, count: i + 1, side: 1 });
+      const made = yield* refitSteps(data, { pieces: [...others, one].sort((a, b) => a.at - b.at) }, field);
+      // never at the cost of a piece that the child drew
+      if (made && made.track.pieces?.length === others.length + 1) return made;
+    }
   }
   return null;
 }

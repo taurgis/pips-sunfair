@@ -7,7 +7,7 @@ import { crossings } from './heights.js';
 import { busyUnder } from './hill.js';
 import { gatesOf } from './piece-posts.js';
 import { liftLength } from './profile.js';
-import { BESIDE, drySplash } from './splash.js';
+import { besideOf, drySplash, shapeOf } from './splash.js';
 import { PIECES, curveOf, fitting, footOf, highOf } from './pieces.js';
 import { CEILING, DROP, LEVEL_IN, RAIL, STATION, STEP, WALK } from './rules.js';
 
@@ -96,7 +96,7 @@ function costAt(piece, at, line, field, bends, crossed) {
   // a hill needs free grass all round it
   if (piece.kind === 'tunnel') cost += busyUnder({ n, step: STEP, x: xs, y: ys }, at, at + curve[curve.length - 1].g, field) * 4;
   // a splash needs water under it, and before and after it
-  if (piece.kind === 'splash') cost += drySplash({ x: xs, y: ys, step: STEP }, at, field) * 6;
+  if (piece.kind === 'splash') cost += drySplash({ x: xs, y: ys, step: STEP }, at, field, shapeOf(piece)) * 6;
   if (HUNG.has(piece.kind)) {
     // where each of its tops is, a gate has to stand
     let top = 0;
@@ -184,7 +184,7 @@ export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge'
   .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5, ...(one.kind === 'tunnel' && { low: RAIL }) }));
 
 /** The tiles of the way that a piece has to itself before and after its own. */
-const padOf = ({ kind }) => (kind === 'splash' ? BESIDE - GAP / 2 : 0);
+const padOf = (piece) => (piece.kind === 'splash' ? besideOf(shapeOf(piece)) - GAP / 2 : 0);
 
 // How many tries each turn of the search gets: near the line, anywhere on it, with smaller or fewer pieces, and for hills
 const TRIES_NEAR = 6;

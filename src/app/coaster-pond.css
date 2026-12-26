@@ -1,0 +1,70 @@
+/* The pond that may be bigger (coaster-pond.js): two rings on its water, and the picture over it. */
+.coaster-pond {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.coaster-pond i {
+  position: absolute;
+  top: -24px;
+  left: -48px;
+  width: 96px;
+  height: 48px;
+  border: 3px solid #eaf8ff;
+  border-radius: 50%;
+  box-shadow: 0 0 2px #1d5a80;
+  animation: coaster-pond-ring 1.5s ease-out 3 both;
+}
+
+.coaster-pond i + i {
+  animation-delay: 0.5s;
+}
+
+.coaster-pond__sign {
+  position: absolute;
+  top: -104px;
+  left: -34px;
+  width: 68px;
+  height: 68px;
+  border: 3px solid #1d5a80;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(20, 60, 90, 0.35);
+  animation: coaster-pond-sign 1.5s ease-in-out 3 both;
+}
+
+.coaster-pond svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #1d5a80;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.coaster-pond .coaster-pond__water {
+  fill: #7cc4ec;
+}
+
+@keyframes coaster-pond-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes coaster-pond-sign {
+  50% {
+    transform: scale(1.12);
+  }
+}
