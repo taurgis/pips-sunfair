@@ -373,15 +373,14 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
 
   return {
     mode(next) {
-      mode = next;
-      lit = null;
-      if (gesture?.type !== 'one') return;
+      const stays = next === mode && next !== 'place';
+      [mode, lit] = [next, null];
+      // A push or a line goes on when the mode is set as it was, as when buttons let go. In `place` the hand may hold another thing.
+      if (stays || gesture?.type !== 'one') return;
       // A long press picked something up: the same finger goes on to carry it. Any other finger rests.
-      if (gesture.held) [gesture.sx, gesture.sy] = [gesture.x, gesture.y];
-      else {
-        endOne();
-        gesture = { type: 'rest' };
-      }
+      if (gesture.held) return void ([gesture.sx, gesture.sy] = [gesture.x, gesture.y]);
+      endOne();
+      gesture = { type: 'rest' };
     },
     setEnabled(on) {
       enabled = on;
