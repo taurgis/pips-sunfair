@@ -26,6 +26,25 @@ const BOBS = 2.5;
 /** How far the front riders lean back to look up at an arch, of a turn. */
 const LOOK_UP = 0.02;
 const STROKES = 2;
+/*
+ * While somebody rides along, the two in front turn to each other now and then, so that a child sees their faces. One at
+ * a time: both at once would bring their noses together. `TURN`: so far of a turn. `GLANCES`: from when to when, as
+ * shares of the moving time, the far one and the near one by turns. `ROUND`: so long it takes to turn, as such a share.
+ * `ROOM`: turned, they sit so much higher and nearer the middle, or a spine or an ear would go into the rim of the leaf.
+ */
+const TURN = 0.27;
+const ROUND = 0.06;
+const ROOM = Object.freeze({ up: 0.04, inward: 0.02 });
+const GLANCES = [[0.04, 0.24], [0.28, 0.48], [0.52, 0.72], [0.76, 0.96]];
+/** How far round the far or the near one is at `k`, 0 to 1, without a jolt. */
+function glance(k, far) {
+  let most = 0;
+  for (let i = far ? 1 : 0; i < GLANCES.length; i += 2) {
+    const [from, to] = GLANCES[i];
+    most = Math.max(most, Math.min(1, Math.min(k - from, to - k) / ROUND));
+  }
+  return most * most * (3 - 2 * most);
+}
 const FOAM = SURFACE + 0.012;
 const lot = lotOf(spec);
 
@@ -108,6 +127,20 @@ function showOf(ride, lift) {
     return Math.min(1, sum / 16);
   }
 
+  /** How far under an arch the place (x, y) of the park is, 0 to 1, rising evenly on the way there. */
+  function under(x, y) {
+    if (!lift) return 0;
+    let most = 0;
+    for (let j = Math.floor(y) - 1; j <= Math.floor(y) + 1; j++) {
+      for (let i = Math.floor(x) - 1; i <= Math.floor(x) + 1; i++) {
+        const off = Math.hypot(Math.max(0, i - x, x - i - 1), Math.max(0, j - y, y - j - 1));
+        const near = Math.max(0, Math.min(1, (0.8 - off) / 0.7));
+        most = Math.max(most, near * near * (3 - 2 * near) * Math.min(1, lift(i + 0.5, j + 0.5) / ARCH));
+      }
+    }
+    return most;
+  }
+
   const hull = [0, 0, 0, 0, 0];
   const sat = [0, 0, 0, 0, 0, 0];
   function seat(n, k, t, calm) {
@@ -178,7 +211,7 @@ function showOf(ride, lift) {
     return list;
   }
 
-  return {
+  const made = {
     kind: 'lily-boats',
     still: 'e',
     frame: () => 'e',
@@ -192,6 +225,7 @@ function showOf(ride, lift) {
       return into;
     },
     on: (n) => 1 + boatOf(n),
+    under,
     carry,
     rider(n, round, t, nth = 0, calm = false) {
       const start = startOf(round), end = endOf(round);
@@ -202,6 +236,24 @@ function showOf(ride, lift) {
     /** For the tests: the boats themselves. */
     boat: (j, k, t = 0, calm = true) => boatAt(j, k, t, calm, [0, 0, 0, 0, 0]),
   };
+  /** As `rider`, and while the boats sail the two in front look at each other now and then. */
+  function glancing(n, round, t, nth = 0, calm = false) {
+    const at = made.rider(n, round, t, nth, calm);
+    const front = (n & 2) === 0;
+    const much = front && t >= startOf(round) && t <= endOf(round) ? glance(time(round, t), isFar(n)) : 0;
+    if (!much) return at;
+    // Room comes before the turn does: a nose would meet the rim already a third of the way round.
+    const room = Math.min(1, much * 3);
+    // The far one sits to the right of the boat as it looks on, the near one to the left (`seat` above).
+    const inward = (isFar(n) ? room : -room) * ROOM.inward;
+    at[0] += Math.cos(at[3] * TAU) * inward;
+    at[1] -= Math.sin(at[3] * TAU) * inward;
+    at[2] += room * ROOM.up;
+    at[3] += (isFar(n) ? TURN : -TURN) * much;
+    return at;
+  }
+  made.ridden = { ...made, ridden: undefined, rider: glancing };
+  return made;
 }
 
 /** boats of a ride → its show */

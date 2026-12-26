@@ -55,7 +55,8 @@ export function createParkView(painter, { sound } = {}) {
   const land = createLand(painter);
   const sky = createSky(painter);
   const crowd = createCrowd(painter, sky);
-  const rides = createRideDrawing(painter, models, (x, y) => land.lift(x, y));
+  const lift = (x, y) => land.lift(x, y);
+  const rides = createRideDrawing(painter, models, lift);
   const trains = createTrains(painter);
   const giants = createGiants(painter, { sound });
   const track = createTrack(painter);
@@ -341,6 +342,7 @@ export function createParkView(painter, { sound } = {}) {
       return hit(sx, sy);
     },
     rideAlong: (id) => rides.rideAlong(id),
+    lift,
     nod: rides.nod,
     there: rides.there,
     lap(id) {

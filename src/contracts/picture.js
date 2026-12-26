@@ -213,6 +213,7 @@
  * `lap`: for a ride whose train does a round of honour when it was just laid, the seconds of that round. `lapK`: where
  * in a round a lap is at its share `u`; without it the lap is one whole round.
  * `ridden`: the same ride as it goes while somebody rides along, where that is not the same.
+ * `under`: how far under a bridge a place of the park is, 0 to 1, for a ride that goes under bridges.
  * `riders`, after it in `parts`: as in `RideStand`. `sits`: how its riders sit, when not upright: `slide`, lying back
  * with the legs ahead. `tune`: for a show with a tune of its own, how many seconds into it `t` is; below 0 outside it.
  * @typedef {{
@@ -224,7 +225,7 @@
  *   carry?(seat: number, k: number, t: Tick, round?: number, calm?: boolean): number[],
  *   rider?(seat: number, round: import('../contracts.js').Round, t: Tick, nth?: number, calm?: boolean, leaves?: Tick): number[],
  *   of?(ride: import('../contracts.js').Ride): RideShow, middle?(k: number, into: number[]): number[],
- *   on?(seat: number): number, lap?: number,
+ *   on?(seat: number): number, under?(x: number, y: number): number, lap?: number,
  *   sits?: SitName, ridden?: RideShow,
  * }} RideShow
  */
@@ -260,6 +261,7 @@
  * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
  * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
  * `reach`: what a stall, bin or bench reaches (`Reach`), as colour on the paths; null for nothing.
+ * `lift`: how high a bridge lies over a place, 0 where none does.
  * `nod`: these rides wiggle once. `there`: the picture of a ride blinks for a while at the lot with this corner.
  * @typedef {{
  *   setPark(park: import('../contracts.js').Park): Promise<void>, changed(ids?: number[]): void, show(plan: DayPlan): void,
@@ -269,7 +271,7 @@
  *     { line?: [number, number][], busy?: boolean, coaster: import('../contracts.js').Track | import('../contracts.js').Track[] }): void,
  *   hit(sx: number, sy: number): Hit, spotOf(n: number, t: number): [number, number, number?]|null, follow(n: number|null): void,
  *   mark?(drawn: (top: [number, number]|null) => void): void,
- *   lap?(id: number): number, rideAlong?(id: number): void,
+ *   lap?(id: number): number, rideAlong?(id: number): void, lift?(x: number, y: number): number,
  *   nod?(ids: number[]): void, there?(spot: { kind: string, x: number, y: number, face?: 0|1|2|3 }|null): void,
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
  *   pipOnWay?(): boolean, reach?(what: Reach|null): void,

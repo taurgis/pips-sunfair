@@ -87,8 +87,8 @@ export function createRideDrawing(painter, models, lift) {
   /** The show of this ride: most kinds have one for all, a coaster has one for each track and a quay one for its way. */
   const showFor = (ride) => {
     const made = showOf(ride.kind);
-    const look = (ride.id === ridden && made?.ridden) || made;
-    return look?.of ? look.of(ride, lift) : look;
+    const way = made?.of ? made.of(ride, lift) : made;
+    return (ride.id === ridden && way?.ridden) || way;
   };
 
   /** The share of its lap that this train has done at this second of the screen, or -1 when it does none. */

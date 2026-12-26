@@ -50,7 +50,7 @@ Lantern, lamp and their light on the water. Soft splashing, a few notes of a har
 Cable, turning disc, commentary.
 
 ## As built
-The boats have a wake, the calm version has none, and one rides along from the back row (from there the bud on the bow does not fill the view). Both boats load from the middle of the quay; the far one of a pair hops in first and out last. Still open: a tree before the quay can hide it; the park does not yet weigh a free front, as it does for a counter ([turning.md](../turning.md) section 3).
+The boats have a wake, the calm version has none, and one rides along from the back row (from there the bud on the bow does not fill the view), a little higher and farther back than one sits, to see the two in front and the leaf. While somebody rides along, those two turn to each other in turns, so that one sees who they are; turned, they sit a few centimetres higher and nearer the middle. Under a bridge the eye ducks. Both boats load from the middle of the quay; the far one of a pair hops in first and out last. Still open: a tree before the quay can hide it; the park does not yet weigh a free front, as it does for a counter ([turning.md](../turning.md) section 3).
 
 ## Done when
 A picture along the water in which you look into both boats. A row of pictures under an arch: no ear, lantern or leaf touches it. Nobody walks on water.

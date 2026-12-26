@@ -143,4 +143,12 @@ function any(seen, look) {
 }
 
 /** How one looks about on a seat, by the ride. */
-export const GAZES = Object.freeze({ 'chair-swing': chairSwing, moonflower, 'sun-clock': sunClock, 'swing-boat': swingBoat, any });
+/** A lily boat: ahead along the water, down far enough for the two in front. @type {Gaze} */
+function lilyBoats(seen, look) {
+  look.yaw = seen.heading;
+  look.pitch = -0.3;
+}
+
+export const GAZES = Object.freeze({
+  'chair-swing': chairSwing, 'lily-boats': lilyBoats, moonflower, 'sun-clock': sunClock, 'swing-boat': swingBoat, any,
+});

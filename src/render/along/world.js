@@ -130,6 +130,8 @@ export function createWorld(painter) {
     },
     /** Somebody rides along on this ride, as the next records show it. @param {number} id */
     rideAlong: (id) => view.rideAlong?.(id),
+    /** The very function that the view draws with: a show is made once for both. */
+    lift: view.lift,
     /** The train of this ride does a round of its own, which the next records show. @param {number} id */
     lap: (id) => view.lap?.(id) ?? 0,
     /** What appears later, such as a giant who gets up. */

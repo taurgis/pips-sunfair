@@ -22,7 +22,7 @@ export function seatedRide({ park, plan, world }, id) {
   const ride = park.state.rides.find((one) => one.id === id);
   const kinds = ride && SHOWS[ride.kind];
   // A quay has a show of its own, for the way that its boats sail.
-  const base = kinds?.of ? kinds.of(ride) : kinds;
+  const base = kinds?.of ? kinds.of(ride, world.lift) : kinds;
   // Some go gentler while somebody rides along.
   const show = base?.ridden ?? base;
   if (!show?.carry || !RIDES[ride.kind]) return null;

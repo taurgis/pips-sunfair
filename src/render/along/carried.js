@@ -25,8 +25,11 @@ export const EYES = Object.freeze({
    * on top of that is made soft.
    */
   'chair-swing': Object.freeze({ up: 0.52, back: 0.2, aside: 0, leans: true, turns: true }),
-  /** In a lily boat they sit up, to look over the lantern bud on the bow. */
-  'lily-boats': Object.freeze({ up: 0.6, back: 0.08, aside: 0.08 }),
+  /*
+   * In a lily boat they stand up a little, above and behind the two in front, to see who those are and more of the
+   * leaf. `ducks`: so much lower under an arch, for their head not to meet its deck.
+   */
+  'lily-boats': Object.freeze({ up: 0.8, back: 0.22, aside: 0, ducks: 0.32 }),
   /** Of any other ride that carries its riders, until it has its own. */
   any: Object.freeze({ up: 0.44, back: 0.1, aside: 0 }),
 });
@@ -110,7 +113,8 @@ export function* carriedSteps({ show, middle, face, round, nth, seat, mate = -1,
       const [ux, uy] = turnDir([-Math.sin(tipped) * eyes.up, 0], face);
       look.x = middle[0] + x + ux - Math.sin(heading) * eyes.back + Math.cos(heading) * aside;
       look.y = middle[1] + y + uy - Math.cos(heading) * eyes.back - Math.sin(heading) * aside;
-      look.h = at[2] + Math.cos(tipped) * eyes.up;
+      const down = eyes.ducks ? eyes.ducks * (show.under?.(look.x, look.y) ?? 0) : 0;
+      look.h = at[2] + Math.cos(tipped) * eyes.up - down;
     }
     Object.assign(moment, { t, k, heading, x: look.x, h: look.h, y: look.y });
     gaze(moment, look);
