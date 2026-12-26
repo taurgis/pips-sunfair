@@ -166,7 +166,7 @@
 /* ------------------------------------------------------- the choice of a beginning (TP1) */
 
 /** A ready-made park to begin with. The empty island has no name of its own: it is the free island as it was. */
-/** @typedef {'fair'} Beginning */
+/** @typedef {'fair'|'wood'|'west'} Beginning */
 /**
  * One card. `name`: null for the empty island. `picture`: the child's own last picture of this card, or with `undo` of
  * the park that can come back, or null for the one that comes with the game. `changed`: the child built here, so the card
@@ -261,6 +261,8 @@
  *   guests: Record<string, number>, face: number, sun?: Tick, freeSun?: Tick,
  *   unread?: string, spare?: string, freeUnread?: string, freeSpare?: string,
  *   fair?: string|null, fairSun?: Tick, fairUnread?: string|null, fairSpare?: string|null,
+ *   wood?: string|null, woodSun?: Tick, woodUnread?: string|null, woodSpare?: string|null,
+ *   west?: string|null, westSun?: Tick, westUnread?: string|null, westSpare?: string|null,
  * }} IslandSave
  */
 
