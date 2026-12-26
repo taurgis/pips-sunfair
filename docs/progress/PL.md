@@ -13,6 +13,7 @@ Status: done
 ## How it was checked
 - `tests/app/building.test.js`: 2000 random fingers. Within 24 px they put down what was lit; further they push, light nothing, put nothing down and keep the thing in the hand.
 - `tests/input/`: a flick glides on, a slow tap still puts down, a finger that wobbles before it lies still carries, a resting thumb holds up nothing.
+- `tests/input/slow.test.js`: a slow pinch puts nothing down. On GitHub it once did: when both fingers lay still for half a second before they spread, or when a busy page got to the second one late, that finger counted as one that carries. Now two fingers that move are always two, and the time of the fingers themselves counts.
 - `tests/e2e/fingers.e2e.mjs`, with real touches in Chromium at 375x667 and 1024x768.
 - `tests/core/day/reach.test.js`: for stalls and benches every tile of path is lit exactly when all four quarters of it are near enough by the field that the day itself uses, on the first day and later. In twelve parks no more than one paper in five hundred falls where a bin is lit; it was 1 of 2817 in thirty parks. A path that grows along is counted before it is laid.
 - `tests/app/building-reach.test.js`, `tests/render/park/reach.test.js`: what glows, what is mended, what the child may know, the order of the layers.

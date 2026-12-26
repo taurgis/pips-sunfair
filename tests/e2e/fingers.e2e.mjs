@@ -49,9 +49,12 @@ async function fingers(context, page) {
       await page.waitForTimeout(800);
       await send('touchEnd', []);
     },
-    async pinch([x, y]) {
+    /** Two fingers that spread; slow ones wait after each of the two landed. */
+    async pinch([x, y], slow = 0) {
       await send('touchStart', [[x - 30, y]]);
+      await page.waitForTimeout(slow);
       await send('touchStart', [[x - 30, y], [x + 30, y]]);
+      await page.waitForTimeout(slow);
       for (let i = 1; i <= 6; i++) await send('touchMove', [[x - 30 - i * 8, y], [x + 30 + i * 8, y]]);
       await send('touchEnd', []);
     },
@@ -271,6 +274,8 @@ for (const size of SIZES) {
       const planted = (await standing()).things;
       await touch.pinch(at(0.5, 0.5));
       assert.equal((await standing()).things, planted, 'a pinch puts nothing down');
+      await touch.pinch(at(0.5, 0.5), 700);
+      assert.equal((await standing()).things, planted, 'nor does a slow one');
 
       // One finger that slides pushes the park and keeps the tree in the hand; the tap after it puts it down.
       const avenue = () => page.evaluate(() => window['__peek']().screenOf(32, 44));

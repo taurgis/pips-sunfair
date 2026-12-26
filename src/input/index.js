@@ -105,7 +105,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   const pushes = (g) => mode === 'look' || (mode === 'place' && Boolean(g.slides));
 
   function hold() {
-    if (gesture?.type !== 'one' || gesture.carries || (mode === 'place' ? gesture.slides : gesture.moved)) return;
+    if (gesture?.type !== 'one' || gesture.carries || (mode === 'place' ? gesture.slides || gesture.aside : gesture.moved)) return;
     if (mode === 'place') gesture.carries = true;
     else gesture.held = true;
     callbacks.onHold?.(gesture.x, gesture.y);
@@ -158,15 +158,15 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     }
     const { x, y } = spot(event);
     const other = [...fingers.keys()][0];
-    fingers.set(event.pointerId, { x, y, rx: x, ry: y, since: clock.now() });
+    fingers.set(event.pointerId, { x, y, rx: x, ry: y, since: event.timeStamp });
     if (other === undefined) begin(event, { x, y });
-    else if (rests(other)) beside(event, { x, y }, other);
+    else if (rests(other, event.timeStamp)) beside(event, { x, y }, other);
     else beginTwo();
   }
 
-  /** Whether this finger only lies there: still for a while, and it neither draws a line nor carries anything. */
-  function rests(id) {
-    if (clock.now() - fingers.get(id).since < REST_MS) return false;
+  /** Whether this finger only lies there: still for a while (told by the fingers, not by a busy page), and draws nor carries. */
+  function rests(id, now) {
+    if (now - fingers.get(id).since < REST_MS) return false;
     if (gesture?.type === 'rest') return true;
     return gesture?.type === 'one' && (pushes(gesture) || !(gesture.moved || gesture.held));
   }
@@ -182,10 +182,10 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
     gesture.aside = { id: resting, x, y };
   }
 
-  /** Whether the two of them turn out to be two fingers after all, to zoom and turn with. */
+  /** Whether the two of them turn out to be two fingers after all, to zoom and turn with: also when one had begun to carry. */
   function together() {
-    const { aside, x0, y0, held, carries } = gesture;
-    if (!aside || held || carries) return false;
+    const { aside, x0, y0, held } = gesture;
+    if (!aside || held) return false;
     const resting = fingers.get(aside.id), own = fingers.get(gesture.id);
     return distance(resting.x, resting.y, aside.x, aside.y) >= SLOP || distance(own.x, own.y, x0, y0) >= SLOP;
   }
@@ -273,7 +273,7 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
       return;
     }
     Object.assign(finger, spot(event));
-    if (distance(finger.x, finger.y, finger.rx, finger.ry) >= SLOP) Object.assign(finger, { rx: finger.x, ry: finger.y, since: clock.now() });
+    if (distance(finger.x, finger.y, finger.rx, finger.ry) >= SLOP) Object.assign(finger, { rx: finger.x, ry: finger.y, since: event.timeStamp });
     if (gesture?.type === 'two') moveTwo();
     else if (gesture?.type !== 'one') return;
     else if (together()) beginTwo();
