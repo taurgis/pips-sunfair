@@ -330,6 +330,14 @@ The last column is the measuring page on an old iPad with iPadOS 15, 24 December
 
 The reference is code to read, not to import. Lint, types and dead code skip `docs/`.
 
+**From [pips-engine](https://github.com/taurgis/pips-engine), as a package and not as a copy.** A change to these is made there.
+
+| In `src/audio/` | From the engine | What is Sunfair's own |
+| --- | --- | --- |
+| `mixer`, `pip-voice`, `read-aloud`, `speech-bus`, `clock-watch`, `steps`, `music/{sequencer,theory,reverb,express}` | All of it: a file of one line | Nothing |
+
+The music engine, the instruments, the composer, the effects and the tunes are still Sunfair's own.
+
 ## 10. Traps already found
 
 - **Everybody needs a yard.** Without one, visitors stood inside things in 18 of 100 looks; with one never in the full park.

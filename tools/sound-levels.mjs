@@ -28,6 +28,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ENGINE = join(ROOT, 'node_modules', 'pips-engine', 'src');
+/** The page finds `pips-engine/` there, as the build does. */
+const PAGE = '<!doctype html><title>meter</title><script type="importmap">{"imports":{"pips-engine/":"/pips-engine/"}}</script>';
 const RATE = 48000;
 const MUSIC_SECONDS = 24;
 const SEEDS = [1, 2, 3, 4];
@@ -76,13 +79,14 @@ const PARK_SECONDS = 12;
 /** Serves the sources, so that the page can import the game's own modules. */
 async function serve() {
   const server = createServer(async (request, response) => {
-    const path = normalize(join(ROOT, request.url.split('?')[0]));
-    if (request.url === '/') {
+    const url = request.url.split('?')[0];
+    const path = url.startsWith('/pips-engine/') ? normalize(join(ENGINE, url.slice('/pips-engine/'.length))) : normalize(join(ROOT, url));
+    if (url === '/') {
       response.setHeader('content-type', 'text/html');
-      return response.end('<!doctype html><title>meter</title>');
+      return response.end(PAGE);
     }
     try {
-      if (!path.startsWith(join(ROOT, 'src') + sep)) throw new Error('outside src');
+      if (![join(ROOT, 'src'), ENGINE].some((dir) => path.startsWith(dir + sep))) throw new Error('outside src');
       const body = await readFile(path);
       response.setHeader('content-type', 'text/javascript');
       return response.end(body);
