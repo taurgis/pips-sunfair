@@ -1,11 +1,12 @@
 /**
  * @file What Pip does in the park, as numbers. A **sheet** is one moment of him: where his spine, head, paws and tail
- * are, in the units of his skin, from the floor under his middle (x to his left, y up, z ahead). solve.js turns a
- * sheet into joints and figure.js draws them. The standing and sitting fox are those of Pip's Burrow. He walks as
+ * are, in the units of his skin, from the floor under his middle (x to his left, y up, z ahead). The engine's fox turns
+ * a sheet into joints and draws them. The standing and sitting fox are those of Pip's Burrow. He walks as
  * a fox does at this pace: a walk of four beats, hind left, front left, hind right, front right, each paw down for
  * two thirds of the round and coming through folded at the wrist, the tail held up.
  */
-import { HIP, restJoints, SHOULDER, WRIST } from './fox/rig.js';
+import { HIP, restJoints, SHOULDER, WRIST } from 'pips-engine/fox/rig.js';
+import { pair, paw, spine, tail } from 'pips-engine/fox/sheet.js';
 
 /** @typedef {Record<string, number>} Sheet */
 
@@ -21,31 +22,9 @@ const BEATS = { hL: 0, fL: 0.25, hR: 0.5, fR: 0.75 };
 /** So far his body is turned aside as he greets, in radians: the paw shows before him, and his head stays with the child. */
 export const TURNED = 1.55;
 
-const SPINE = ['p', 'm', 'c', 'n', 'h'];
 const { PI, cos, max, min, sin, pow } = Math;
 const frac = (v) => v - Math.floor(v);
 const soft = (u) => u * u * (3 - 2 * u);
-
-/** Set the spine: [y, z] for pelvis, middle, chest, neck and head. */
-function spine(s, list) {
-  list.forEach(([y, z], i) => Object.assign(s, { [`${SPINE[i]}y`]: y, [`${SPINE[i]}z`]: z }));
-}
-
-/** One paw: its place, how far the wrist or hock is folded back, and how the paw is tipped. */
-function paw(s, name, x, y, z, fold = 0, tip = 0) {
-  Object.assign(s, { [`${name}x`]: x, [`${name}y`]: y, [`${name}z`]: z, [`${name}f`]: fold, [`${name}t`]: tip });
-}
-
-/** Both paws of a pair, mirrored. */
-function pair(s, end, x, y, z, fold = 0, tip = 0) {
-  paw(s, `${end}L`, x, y, z, fold, tip);
-  paw(s, `${end}R`, -x, y, z, fold, tip);
-}
-
-/** The tail: six points from its root, given from the pelvis joint. */
-function tail(s, points) {
-  points.forEach(([x, y, z], i) => Object.assign(s, { [`t${i}x`]: x, [`t${i}y`]: y, [`t${i}z`]: z }));
-}
 
 /** Held up behind him, as a fox at ease does among others: the plume is over their heads and takes no room on the path. */
 const TAIL_WALK = [[0, 0.03, -0.04], [0, 0.068, -0.082], [0, 0.122, -0.118], [0, 0.185, -0.14], [0, 0.254, -0.148], [0, 0.33, -0.132]];

@@ -4,8 +4,7 @@
  */
 import * as THREE from 'three';
 import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
-import { createFigure } from './pip/fox/figure.js';
-import { SIZE } from './pip/fox/shape.js';
+import { createFigure, SIZE } from './pip/figure.js';
 import {
   binning, crouching, pointing, sitting, STEPS, TURNED, UNIT, walking, waving,
 } from './pip/poses.js';
@@ -42,7 +41,8 @@ function forward(object, yaw, far) {
 }
 
 const FACE = {
-  pitch: 0, yaw: 0, roll: 0, twist: 0, breathe: 0, earLx: 0, earLz: 0, earRx: 0, earRz: 0, gazeX: 0, gazeY: 0, lids: 0, mouth: 0, scarfX: 0, scarfZ: 0,
+  pitch: 0, yaw: 0, roll: 0, twist: 0, breathe: 0, gazeX: 0, gazeY: 0, lids: 0, mouth: 0, scarfX: 0, scarfZ: 0,
+  earLx: 0, earLy: 0, earLz: 0, earRx: 0, earRy: 0, earRz: 0,
 };
 
 /** Each half of the pole of his flag, in tiles. It slides into itself, so that the flag can go under a rail. */
@@ -149,7 +149,7 @@ function tidy(fox, places, boneOf, color) {
 }
 
 /** So far under the fur of his legs the shoulders lie that are on his body, in tiles. */
-const UNDER = 0.005;
+const UNDER = 0.012;
 /**
  * The neck that stays on his body narrows upwards to this share of his own, so that it does not come through his cheek,
  * and the dome that closes his scarf has so many sides.

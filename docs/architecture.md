@@ -342,6 +342,8 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 `audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
 
+**Pip** comes from the engine too, for the bake only: `art/models/pip/figure.js` takes his skin, bones, joints and head (`fox/figure.js`, at its finest, without the engine's ink line), and `art/models/pip/poses.js` sets its sheets with `fox/sheet.js`. His postures in the park, his flag and the eight pieces for the ride are Sunfair's own (`art/models/pip.js`). Nothing of the fox is downloaded: only the baked pictures and shapes are.
+
 ## 10. Traps already found
 
 - **Everybody needs a yard.** Without one, visitors stood inside things in 18 of 100 looks; with one never in the full park.

@@ -75,7 +75,7 @@ A package that waits for yours looks for `Status: done` on `develop`, or for the
 - Update the document your change makes wrong, in the same push. Change only the lines that are wrong, because others edit the same documents. In `docs/research/`, keep what was found and add what changed.
 
 ## Code from the engine
-The building blocks of the sound come from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share (`package.json` pins the commit). `docs/architecture.md` section 9 says which files. **A change to them is made there,** not here; a file of one line (`export * from 'pips-engine/...'`) only keeps the old path working.
+The building blocks of the sound, and Pip's figure for the bake, come from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share (`package.json` pins the commit). `docs/architecture.md` section 9 says which files. **A change to them is made there,** not here; a file of one line (`export * from 'pips-engine/...'`) only keeps the old path working. When the pinned commit changes Pip, `npm run bake pip pip-low` and commit the pictures.
 
 ## Code taken from elsewhere
 The base comes from `https://github.com/taurgis/pips-burrow`, MIT, by the same author; `docs/architecture.md` section 9 says what. Write the commit in your report, and remove what this game does not use. Read that repository, never push to it. `docs/reference/` holds our own sketches: read them, do not import them, and do not copy their style.

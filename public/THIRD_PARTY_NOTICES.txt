@@ -18,7 +18,7 @@ author.
 
 ----------------------------------------------------------------------
 pips-engine (MIT) - https://github.com/taurgis/pips-engine
-What the Pip games share; here the sound.
+What the Pip games share; here the sound and Pip.
 ----------------------------------------------------------------------
 MIT License
 
