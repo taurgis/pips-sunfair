@@ -334,9 +334,13 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 | In `src/audio/` | From the engine | What is Sunfair's own |
 | --- | --- | --- |
-| `mixer`, `pip-voice`, `read-aloud`, `speech-bus`, `clock-watch`, `steps`, `music/{sequencer,theory,reverb,express}` | All of it: a file of one line | Nothing |
+| `mixer`, `pip-voice`, `read-aloud`, `speech-bus`, `clock-watch`, `steps`, `music/{sequencer,theory,reverb,express,partials,voices,composer,song}` | All of it: a file of one line | Nothing |
+| `music/engine.js` | `MusicEngine` | The feasts, the voices of the rides, the tune that goes on from place to place, the tune of a show |
+| `music/instruments.js`, `music/bank.js` | The instruments and the built notes | The five of the feasts (`music/feast-instruments.js`) |
+| `music/lines.js` | The phrases and their variations | Two tunes that take turns |
+| `music/bar.js`, `music/park.js` | `openBar` and the figures of a bar | How a park theme is arranged (`theme.arrange`, `theme.ranges`) |
 
-The music engine, the instruments, the composer, the effects and the tunes are still Sunfair's own.
+`audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
 
 ## 10. Traps already found
 

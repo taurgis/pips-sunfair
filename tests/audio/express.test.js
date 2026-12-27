@@ -8,6 +8,7 @@ import { express, tensionAt } from '../../src/audio/music/express.js';
 import { composeBar } from '../../src/audio/music/composer.js';
 import { padApart, renderNote } from '../../src/audio/music/instruments.js';
 import { bodyGain } from '../../src/audio/music/partials.js';
+import { BOX } from '../../src/audio/music/feast-instruments.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { createReverb } from '../../src/audio/music/reverb.js';
 import { midiToFrequency } from '../../src/audio/music/theory.js';
@@ -66,8 +67,8 @@ test('the same seed plays the same notes', () => {
 });
 
 test('the wood round a string sings along in some places and not in others', () => {
-  for (const name of ['violin', 'bass', 'box', 'board']) {
-    const all = Array.from({ length: 60 }, (_, i) => bodyGain(name, 80 * 2 ** (i / 10)));
+  for (const [name, body] of [['violin', 'violin'], ['bass', 'bass'], ['box', BOX], ['board', 'board']]) {
+    const all = Array.from({ length: 60 }, (_, i) => bodyGain(body, 80 * 2 ** (i / 10)));
     assert.ok(Math.max(...all) > 1.15 && Math.min(...all) < 0.9 && Math.max(...all) < 4, `${name}: ${Math.min(...all)} to ${Math.max(...all)}`);
   }
 });

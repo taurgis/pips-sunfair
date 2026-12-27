@@ -9,7 +9,7 @@
 // rides, and the game says how loud each one is (engine.setVoices).
 
 import { TUNES } from './tunes.js';
-import { VOICE_OF } from './park.js';
+import { VOICE_OF, arrangePark, parkRanges } from './park.js';
 
 const deepFreeze = (value) => {
   if (value && typeof value === 'object') {
@@ -35,7 +35,7 @@ const song = (id, { band, level = 1, reverb, parts, mix = {}, other = null }) =>
     const { beats, home, chords, tune } = TUNES[other];
     theme.other = { beats, home, chords, tune, band };
   }
-  return parts ? { ...theme, parts } : theme;
+  return parts ? { ...theme, parts, arrange: arrangePark, ranges: parkRanges } : theme;
 };
 
 // `mix` is how loud each voice is, so that the tune leads, the ground stays under
