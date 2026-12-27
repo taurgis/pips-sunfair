@@ -9,6 +9,7 @@ import { preview } from 'vite';
 import { createPark, newState, packPark } from '../../src/core/park/index.js';
 import { sanitize } from '../../src/platform/save-shape.js';
 import { exportSave } from '../../src/platform/store.js';
+import { onATablet } from '../helpers/tablet.mjs';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 667, height: 375 }, { width: 1024, height: 768 }];
 
@@ -56,6 +57,7 @@ async function game(size, port, run, { play = true, save = NEW, before = null } 
   const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
   try {
     const context = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, locale: 'en-GB' });
+    await onATablet(context);
     const page = await context.newPage();
     const problems = [];
     page.on('pageerror', (error) => problems.push(error.message));

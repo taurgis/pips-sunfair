@@ -11,6 +11,7 @@ import { createServer, preview } from 'vite';
 import { newState, packPark } from '../../src/core/park/index.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
 import { START } from '../../src/app/beginnings/index.js';
+import { onATablet } from '../helpers/tablet.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MB = 1048576;
@@ -79,6 +80,7 @@ async function withGame(run) {
     const problems = [];
     await run(async (viewport, { blind = false } = {}) => {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block' });
+      await onATablet(context);
       const page = await context.newPage();
       page.on('pageerror', (error) => problems.push(error.message));
       await page.addInitScript(prepare, save);

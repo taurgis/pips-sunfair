@@ -168,6 +168,8 @@ Buttons at least 52 px, nothing under 44; what is put down never asks for a prec
 
 A play-time limit never stops a day halfway. A break is only a nudge.
 
+**A phone on its side** is not played on. A picture over everything asks to hold it upright, with one line that is also read aloud where reading aloud is on. The park stands still meanwhile and goes on where it was when the phone is turned back (`src/ui/base/turn.js`). A phone is a touch screen with a short side under 600 px; a tablet and a computer keep both ways up.
+
 ## 11. Look, movement and sound
 
 ![The park in the evening, with lamps](pictures/evening.jpg)

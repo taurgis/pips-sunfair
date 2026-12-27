@@ -11,6 +11,7 @@ import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { nameKey } from '../../src/ui/names/index.js';
 import messages from '../../src/ui/play/messages.js';
 import '../../src/ui/play/themes.js';
+import { onATablet } from '../helpers/tablet.mjs';
 
 registerMessages('play', messages);
 
@@ -100,6 +101,7 @@ async function open(browser, url, locale, free) {
   state.day = 6;
   const save = exportSave(sanitize({ locale, localeChosen: true, quality: 'low', islands: [{ park: packPark(createPark(state).state) }] }));
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+  await onATablet(context);
   const page = await context.newPage();
   await page.addInitScript(([key, value]) => {
     for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {

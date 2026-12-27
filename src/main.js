@@ -20,6 +20,7 @@ import { createGame } from './app/game.js';
 import { LOOK_AT, lookPark } from './app/look.js';
 import { guard } from './app/guard.js';
 import { createLoop } from './app/loop.js';
+import { watchTurn } from './ui/base/turn.js';
 import { createMenus } from './app/menus.js';
 import { createParkPictures } from './app/park-picture.js';
 import { createPlayTime } from './app/play-time.js';
@@ -140,6 +141,8 @@ function boot() {
   if (import.meta.env.DEV && window.location.hash === '#look') showLook();
   else showHome();
   loop.start();
+  // On a phone on its side the game waits.
+  watchTurn({ hold: loop.hold, reader });
   // It fades away, except with calm motion (index.html, ui/base/base.css).
   document.getElementById('loading')?.classList.add('is-done');
   warmUp({ painter });
