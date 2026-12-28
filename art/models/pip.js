@@ -3,6 +3,10 @@
  * ride. The names of the frames are read by src/render/pip/frames.js. A way `d` is +x, +z, -x, -z.
  */
 import * as THREE from 'three';
+import { FUR } from 'pips-engine/fox/coat.js';
+import { HEAD_CENTRE, HEAD_SCALE, restJoints } from 'pips-engine/fox/rig.js';
+import { blob, surfaceZ } from 'pips-engine/look/geo.js';
+import { INK } from 'pips-engine/look/ink.js';
 import { ball, cone, cyl, group, head, mesh } from '../kit/index.js';
 import { createFigure, SIZE } from './pip/figure.js';
 import {
@@ -87,11 +91,11 @@ function paper() {
 /**
  * One moment of him, turned to `turn`.
  * @param {import('./pip/poses.js').Sheet} sheet
- * @param {{ face?: Partial<typeof FACE>, carries?: boolean }} [more]
+ * @param {{ face?: Partial<typeof FACE>, carries?: boolean, far?: number, paint?: 'picture'|'far' }} [more]
  */
-function posed(sheet, turn, { face = {}, carries = false, far = FORWARD } = {}) {
+function posed(sheet, turn, { face = {}, carries = false, far = FORWARD, paint = undefined } = {}) {
   const fox = createFigure();
-  fox.apply(sheet, { ...FACE, ...face });
+  fox.apply(sheet, { ...FACE, ...face }, paint);
   if (carries) fox.bones.head.add(paper());
   fox.bones.head.add(head(0, 0.26, 0));
   fox.group.scale.setScalar(SCALE * sheet.size);
@@ -100,48 +104,24 @@ function posed(sheet, turn, { face = {}, carries = false, far = FORWARD } = {}) 
   return group(fox.group);
 }
 
-/** Which bone moves which part of Pip in the car. His tail lies under him there, curled against his flank: it is of his body. */
+/**
+ * Which bone moves which part of Pip in the car. His tail lies under him there, curled against his flank: it is of his body.
+ * His eyes, which the bones `lids` and `gaze` move, stay open: the lids of the car (7) are shapes of their own.
+ */
 const PARTS = {
-  head: 1, gaze: 1, earL: 2, earR: 3, upperL: 4, foreL: 4, handL: 4, pawL: 4, upperR: 5, foreR: 5, handR: 5, pawR: 5, mouth: 6, lids: 7,
+  head: 1, gaze: 1, lids: 1, earL: 2, earR: 3, upperL: 4, foreL: 4, handL: 4, pawL: 4, upperR: 5, foreR: 5, handR: 5, pawR: 5, mouth: 6,
 };
 
-/** So much further out his blush and the insides of his ears lie in the car, in tiles. */
-const PROUD = 0.008;
-
 /**
- * Seen from as close as in the car, the flat things on him, his blush and the insides of his ears, showed in ragged pieces
- * where the fur under them came through. Here they lie a little further out: the blush away from the middle of his head,
- * the inside of an ear the way the ear looks. And where the white of his face runs softly into the fur, one colour for each
- * triangle made pale squares: here a point of his head is white or it is fur.
+ * Where the white of his face runs softly into the fur, one colour for each triangle made pale squares, seen from as close
+ * as in the car: here a point of his head is white or it is fur. What is painted on him (`feature`) stays as it is.
  */
-function tidy(fox, places, boneOf, color) {
-  const { bones, boneInverses } = fox.skin.skeleton;
-  const blush = new THREE.Color('#ffab9a');
+function tidy(boneOf, color, feature) {
   const cream = new THREE.Color('#fff6de');
-  const is = (i, c) => Math.abs(color.getX(i) - c.r) + Math.abs(color.getY(i) - c.g) + Math.abs(color.getZ(i) - c.b) < 0.02;
-  const head = new THREE.Vector3();
-  let many = 0;
   for (let i = 0; i < color.count; i++) {
-    if (boneOf(i) !== 'head') continue;
-    head.add(new THREE.Vector3().fromArray(places, i * 3));
-    many++;
-  }
-  head.divideScalar(many);
-  const ways = Object.fromEntries(['earL', 'earR'].map((name) => {
-    const j = bones.findIndex((bone) => bone.name === name);
-    const side = name === 'earL' ? 1 : -1;
-    const turned = new THREE.Matrix4().multiplyMatrices(bones[j].matrixWorld, boneInverses[j]);
-    return [name, new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(-0.12, 0.28 * side, -0.26 * side)).transformDirection(turned)];
-  }));
-  for (let i = 0; i < color.count; i++) {
-    const bone = boneOf(i);
-    let way = null;
-    if (bone === 'head' && is(i, blush)) way = new THREE.Vector3().fromArray(places, i * 3).sub(head).normalize();
-    else if (ways[bone] && is(i, cream)) way = ways[bone];
-    if (way) new THREE.Vector3().fromArray(places, i * 3).addScaledVector(way, PROUD).toArray(places, i * 3);
     // How much white is in an orange: its blue, between that of fur and that of white.
     const white = (color.getZ(i) - 0.025) / (cream.b - 0.025);
-    if (bone !== 'head' || is(i, blush) || color.getX(i) < 0.5 || white <= 0.03 || white >= 0.98) continue;
+    if (boneOf(i) !== 'head' || feature.getX(i) || color.getX(i) < 0.5 || white <= 0.03 || white >= 0.98) continue;
     const fur = (v, w) => (v - white * w) / (1 - white);
     if (white >= 0.25) color.setXYZ(i, cream.r, cream.g, cream.b);
     else color.setXYZ(i, fur(color.getX(i), cream.r), fur(color.getY(i), cream.g), fur(color.getZ(i), cream.b));
@@ -205,10 +185,39 @@ function collarOf(places, color, boneOf, scarf, axis) {
   };
 }
 
+/** The ball of his head, as the engine makes it (`fox/head.js`), in the numbers of his head. */
+const BALL = { c: [0, 0.6, 0.03], r: [0.175, 0.148, 0.155] };
+
+/**
+ * The lids of the car's Pip, shut: over each eye a patch of fur with the stroke that the engine paints for a shut eye. In
+ * the space of his shape, on his head.
+ */
+function lids() {
+  const home = new THREE.Vector3().fromArray(restJoints().head).multiplyScalar(SIZE);
+  const centre = new THREE.Vector3().fromArray(HEAD_CENTRE);
+  const parts = [-1, 1].flatMap((side) => {
+    const x = 0.07 * side;
+    const z = surfaceZ(BALL, x, 0.628, 0);
+    const rot = [0, side * 0.34, 0];
+    return [
+      blob({ c: [x, 0.63, z - 0.004], r: [0.058, 0.066, 0.034], seg: [14, 10], rot }, FUR),
+      blob({ c: [x, 0.605, z + 0.024], r: [0.035, 0.008, 0.01], seg: [8, 6], rot }, INK),
+    ];
+  });
+  return parts.map((part) => part.translate(-centre.x, -centre.y, -centre.z).scale(HEAD_SCALE * SIZE, HEAD_SCALE * SIZE, HEAD_SCALE * SIZE)
+    .translate(home.x, home.y, home.z));
+}
+
 /** Pip beside the child in the car: sitting, in eight stiff parts that the ride moves. His lids (7) show only when he blinks. */
 function friend() {
   const fox = createFigure();
-  fox.apply(sitting(), { ...FACE, lids: 1, mouth: 1 });
+  // His mouth stands open, as the ride only shows it when he calls out; the paint is of the shut one.
+  fox.apply(sitting(), { ...FACE, mouth: 1 });
+  const { mouth } = fox.bones;
+  const [open, forth] = [mouth.scale.clone(), mouth.position.clone()];
+  fox.apply(sitting(), FACE, 'car');
+  mouth.scale.copy(open);
+  mouth.position.copy(forth);
   fox.group.updateMatrixWorld(true);
   const { geometry } = fox.skin;
   const count = geometry.attributes.position.count;
@@ -223,7 +232,7 @@ function friend() {
     for (let j = 1; j < 4; j++) if (skinWeight.getComponent(i, j) > skinWeight.getComponent(i, most)) most = j;
     return bones[skinIndex.getComponent(i, most)].name;
   };
-  tidy(fox, places, boneOf, color);
+  tidy(boneOf, color, geometry.attributes.feature);
   const fur = new THREE.Color('#f07f2c');
   for (let i = 0; i < count; i++) {
     const bone = boneOf(i);
@@ -255,6 +264,16 @@ function friend() {
   }
   const at = (name) => new THREE.Vector3().setFromMatrixPosition(bones.find((bone) => bone.name === name).matrixWorld);
   const collar = collarOf(places, color, boneOf, scarf, at('head').sub(at('neck')).normalize());
+  const turned = fox.skin.skeleton.bones.findIndex((bone) => bone.name === 'head');
+  const onHead = new THREE.Matrix4().multiplyMatrices(bones[turned].matrixWorld, fox.skin.skeleton.boneInverses[turned]);
+  const shut = lids().flatMap((part) => {
+    const flat = part.toNonIndexed().applyMatrix4(onHead).scale(CAR, CAR, CAR);
+    return Array.from({ length: flat.attributes.position.count }, (_, i) => ({
+      position: [0, 1, 2].map((k) => flat.attributes.position.getComponent(i, k)),
+      normal: [0, 1, 2].map((k) => flat.attributes.normal.getComponent(i, k)),
+      colour: [0, 1, 2].map((k) => flat.attributes.color.getComponent(i, k)),
+    }));
+  });
   return group(
     ...corners.map((keep, part) => {
       const piece = new THREE.BufferGeometry();
@@ -274,6 +293,7 @@ function friend() {
         for (let i = 0; i < neck.length; i += 3) made3.push(...cut(neck.slice(i, i + 3).map(drawn)).flat());
         made3.push(...collar.dome());
       }
+      if (part === 7) made3.push(...shut);
       for (const [name, field] of [['position', 'position'], ['normal', 'normal'], ['color', 'colour']]) {
         piece.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(made3.flatMap((one) => one[field])), 3));
       }
@@ -321,7 +341,7 @@ export default [{
   frames,
   // For the ride: Pip in the park, and Pip in the car beside the child.
   shapes: {
-    idle: () => posed(sitting(), 0, { far: 0 }),
+    idle: () => posed(sitting(), 0, { far: 0, paint: 'far' }),
     friend,
     'pole-low': () => group(pole(POLE, 1, false)),
     'pole-high': () => group(pole(POLE)),

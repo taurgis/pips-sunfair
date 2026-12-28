@@ -11,12 +11,12 @@ import { WARM_BIT } from './who.js';
  * On his head, in the numbers of his shape: how high, how far ahead, how far tipped forward, how large, and how tall
  * against that. A small round hat on the crown, a little before and between his ears.
  */
-export const HAT = Object.freeze({ up: 0.505, ahead: 0.06, tip: 0.12, size: 0.62, tall: 1 });
+export const HAT = Object.freeze({ up: 0.52, ahead: 0.06, tip: 0.12, size: 0.62, tall: 1 });
 /**
  * Room for it between his ears: how far they lean out, in radians, and where they stand on his head. The second of his
  * pieces for them is the one on the side of +x.
  */
-export const EARS = Object.freeze({ lean: 0.4, aside: 0.069, up: 0.465, pieces: /** @type {const} */ ([[2, 1], [3, -1]]) });
+export const EARS = Object.freeze({ lean: 0.46, aside: 0.069, up: 0.465, pieces: /** @type {const} */ ([[2, 1], [3, -1]]) });
 /**
  * The ribbons down his back, in the numbers of his shape, from the knot: how high, how far behind his middle (just
  * clear of his fur, whichever way they move: they only lift away from it) and how far each lies from the middle. The

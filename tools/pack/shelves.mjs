@@ -65,6 +65,6 @@ export function shelves(boxes) {
   const area = boxes.reduce((sum, b) => sum + (b.w + GAP) * (b.h + GAP), 0);
   const least = Math.max(widest, Math.ceil(Math.sqrt(area) / 2));
   const widths = [PAGE];
-  for (let w = Math.ceil(least / 64) * 64; w < Math.min(PAGE, Math.max(least, Math.sqrt(area)) * 2); w += 64) widths.push(w);
+  for (let w = Math.ceil(least / 16) * 16; w < Math.min(PAGE, Math.max(least, Math.sqrt(area)) * 2); w += 16) widths.push(w);
   return widths.map((width) => lay(boxes, order, width)).reduce((best, next) => (room(next) < room(best) ? next : best));
 }

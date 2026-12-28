@@ -346,7 +346,7 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 The loop takes the judge of a slow device from the engine too (`look/steady.js`, section 5).
 
-**Pip** comes from the engine too, for the bake only: `art/models/pip/figure.js` takes his skin, bones, joints and head (`fox/figure.js`, at its finest, without the engine's ink line), and `art/models/pip/poses.js` sets its sheets with `fox/sheet.js`. His postures in the park, his flag and the eight pieces for the ride are Sunfair's own (`art/models/pip.js`). Nothing of the fox is downloaded: only the baked pictures and shapes are. The pinned commit is `v0.7.1`. A later engine version draws his face in a material: the bake reads only shapes and colours, so his brows, mouth and blush would be lost until the bake can draw them.
+**Pip** comes from the engine too, for the bake only: `art/models/pip/figure.js` takes his skin, bones, joints and head (`fox/figure.js`, at its finest, without the engine's ink line), and `art/models/pip/poses.js` sets its sheets with `fox/sheet.js`. His postures in the park, his flag and the eight pieces for the ride are Sunfair's own (`art/models/pip.js`). Nothing of the fox is downloaded: only the baked pictures and shapes are. The engine paints his brows, blush, mouth and shut eyes in a material, and the bake reads only shapes and colours: `art/models/pip/face.js` paints them into the shape, with the engine's same sums without a shader (`fox/face-flat.js`), finely for his pictures and more coarsely for the shapes that the ride draws. Pip in the park, as a ride sees him, is the engine's lighter shape (preset `balanced`). In the car his blinking lids are shapes of Sunfair's own.
 
 ## 10. Traps already found
 
