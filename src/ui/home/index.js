@@ -5,6 +5,8 @@
  * of the park when `app/` gives one.
  */
 import './home.css';
+import 'pips-engine/ui/update/update.css';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
 import { getLocale, registerMessages, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
 import '../base/register.js';
@@ -110,7 +112,7 @@ export function createHome(parent, callbacks) {
     const sun = el('button', {
       class: 'home-sun', 'data-key': 'pip', 'aria-label': t('home.pip'), onClick: () => callbacks.onSfx('heart'),
     }, [pipEmblem()]);
-    const room = el('div', { class: 'home-room' });
+    const room = el('div', { class: 'home-room' }, updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []);
     // The free island of the island that Play opens, beside it: there after the first evening.
     const offered = freeIslands?.[last];
     const free = offered ? el('button', {
@@ -123,9 +125,6 @@ export function createHome(parent, callbacks) {
     const actions = [
       el('div', { class: 'home-row' }, [play, ...(free ? [free] : [])]),
       el('div', { class: 'home-islands' }, Array.from({ length: ISLANDS }, (_, n) => islandButton(n, Boolean(islands[n]), n === last))),
-      ...(updateReady ? [el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
-        icon('restart', 'home'), el('span', { text: t('home.update') }),
-      ])] : []),
     ];
     content.replaceChildren(
       topRow(), sun,

@@ -12,7 +12,6 @@ export default {
     soundOn: 'Geluid aan',
     askSound: 'Geluid aan?',
     pip: 'Pip',
-    update: 'Nieuwe versie: tik om te vernieuwen',
   },
   en: {
     play: 'Play',
@@ -26,6 +25,5 @@ export default {
     soundOn: 'Sound on',
     askSound: 'Sound on?',
     pip: 'Pip',
-    update: 'New version: tap to refresh',
   },
 };

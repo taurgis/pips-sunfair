@@ -366,7 +366,7 @@ The loop takes the judge of a slow device from the engine too (`look/steady.js`,
 - **The page never zooms.** `touch-action: pan-x pan-y` on the page, and `gesturestart` and `gesturechange` stopped for Safari: without this, two fingers on two buttons zoom everything, and no pinch on the park brings it back.
 - **Shared origin.** Never `localStorage.clear()`, never delete a database that is not ours.
 - **Manifest.** `id: '/pips-sunfair/'`, `start_url` and `scope` relative.
-- **Updates** only while the app is hidden with no dialog open, or when someone taps Update on the start screen.
+- **Updates** only while the app is hidden with no dialog open, or when someone taps Update in the bar that floats in the room for the island on the start screen (`pips-engine/ui/update`).
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Buttons in Safari before 26** do not stretch what is in them. **iOS 15 has no lookbehind.** Speech must start inside the tap. The audio context can hang. All of that is repaired in Burrow: take it as it is.
 - **Crash reports** stay out of a build without `VITE_SENTRY_DSN`, and that address is not set before there is a privacy page.

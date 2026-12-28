@@ -76,6 +76,12 @@
 /* What is left is for the island. */
 .home-content > .home-room { flex: 1 1 0; min-height: 96px; width: 100%; max-width: 640px; }
 
+/* The message of a new version floats in that room, so that it covers no button and moves nothing: at its head
+ * upright, under the name, and at its foot on a wide screen, over the sea. */
+.home-content > .home-room { position: relative; }
+.home-room .update-banner { position: absolute; top: 0; bottom: auto; width: min(520px, 100%); }
+@media (orientation: landscape) { .home-room .update-banner { top: auto; bottom: 0; } }
+
 .home-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; max-width: 440px; }
 .home-row { display: flex; justify-content: center; align-items: stretch; gap: var(--space-2); max-width: 100%; }
 .home .btn--primary { gap: var(--space-3); min-width: 248px; min-height: 84px; font-size: 32px; }
@@ -109,8 +115,6 @@
   padding: 0 7px; border: 2px solid var(--ink); border-radius: 9px; background: var(--mint); font-size: 12px; font-weight: 800;
 }
 .home-island.is-last .home-new { left: 40%; }
-.home-update { padding: var(--space-1) var(--space-3); font-size: 16px; }
-.home-update .home-icon { width: 22px; height: 22px; }
 
 /* A small or a short screen. */
 @media (max-width: 359px) {
