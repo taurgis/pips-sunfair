@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setLocale } from '../../../src/i18n/index.js';
 import { createPrompts } from '../../../src/ui/prompts/index.js';
 import { createSettings } from '../../../src/ui/settings/index.js';
-import messages from '../../../src/ui/prompts/messages.js';
+import messages from 'pips-engine/ui/prompts/messages.js';
 import { installDom } from '../settings/fake-dom.js';
 import { solveSum, typeSum } from '../settings/harness.js';
 

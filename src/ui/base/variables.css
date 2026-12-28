@@ -8,6 +8,9 @@
   --room: #5da84e;
   /* Text straight on the grass; on paper it is --ink. */
   --on-room: #102e33;
+  /* The picture that says to hold the phone upright (pips-engine, ui/base/turn.css) draws in this. */
+  --turn-words: var(--on-room);
+  --turn-arrow: var(--on-room);
   --sun: #ffc53d;
   --mint: #8fd0c2;
   --coral: #ff6f61;

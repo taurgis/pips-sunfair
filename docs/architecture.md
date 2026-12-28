@@ -218,6 +218,7 @@ Checked by a test from A0:
 - `core/` imports only itself and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `shared/` and `worker/` use no DOM, no WebGL and no `Math.random()`; `core/` none of the functions of section 3.
 - `render/`, `audio/`, `platform/` and `input/` may use those and `contracts.js`, not each other. Inside `render/`: `park/` and `along/` may use the others, and all may use `gl/` and `sky/`.
 - A folder in `ui/` may use itself, `ui/base/`, `ui/names/`, `i18n/`, `shared/` and `contracts.js`.
+- `audio/`, `i18n/` and `ui/` may also use their own part of pips-engine (section 9).
 - Only `main.js` and `app/` import everything. Nothing in `src/` imports `art/models/` or Three.js.
 - Only `platform/store.js` touches `localStorage`, only `platform/pictures.js` IndexedDB. Nobody clears either.
 - No file in `src/`, `art/models/` or `tools/` is longer than 400 lines, and no line longer than 160 characters. The sketch has lines of a thousand; do not copy that.
@@ -345,6 +346,8 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 `audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
 
 The loop takes the judge of a slow device from the engine too (`look/steady.js`, section 5).
+
+**The languages and the screens every game shares** are the engine's: `i18n/`, `ui/base/` and `ui/prompts/`, with a file of one line where the old path is used. Sunfair's own there are its words (`ui/base/own-messages.js`, `draw-messages.js`), its look (`base.css`, `brand.css`, `variables.css`, `prompts.css`), its emblem (`brand.js`), the arrow of `redo` (`icons.js`) and the drawing over a notice (`notice.js`). The settings (`ui/settings/`) are still Sunfair's own: they have a switch for the balloons, a warning about a newer save and other picture qualities, for which the engine has no arguments yet.
 
 **Pip** comes from the engine too, for the bake only: `art/models/pip/figure.js` takes his skin, bones, joints and head (`fox/figure.js`, at its finest, without the engine's ink line), and `art/models/pip/poses.js` sets its sheets with `fox/sheet.js`. His postures in the park, his flag and the eight pieces for the ride are Sunfair's own (`art/models/pip.js`). Nothing of the fox is downloaded: only the baked pictures and shapes are. The engine paints his brows, blush, mouth and shut eyes in a material, and the bake reads only shapes and colours: `art/models/pip/face.js` paints them into the shape, with the engine's same sums without a shader (`fox/face-flat.js`), finely for his pictures and more coarsely for the shapes that the ride draws. Pip in the park, as a ride sees him, is the engine's lighter shape (preset `balanced`). In the car his blinking lids are shapes of Sunfair's own.
 

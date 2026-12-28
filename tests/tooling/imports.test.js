@@ -20,7 +20,9 @@ const RULES = {
 };
 /** These two put the park together from the other folders of render/. */
 const WHOLE = ['render/park/', 'render/along/'];
-const PACKAGES = { audio: ['pips-engine/audio/'], platform: ['@sentry/', 'virtual:pwa-register'] };
+const PACKAGES = {
+  i18n: ['pips-engine/i18n/'], ui: ['pips-engine/ui/'], audio: ['pips-engine/audio/'], platform: ['@sentry/', 'virtual:pwa-register'],
+};
 
 const source = (file) => readFileSync(join(root, file), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');

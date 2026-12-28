@@ -1,22 +1,12 @@
-/** A full-screen message with a Reload button, for when the game cannot go on. */
+/** @file A full-screen message with a Reload button (pips-engine), with this game's emblem above the words. */
 
-import { t } from '../../i18n/index.js';
 import './register.js';
+import { showNotice as notice } from 'pips-engine/ui/base/notice.js';
 import { pipEmblem } from './brand.js';
-import { el } from './dom.js';
 
 /**
  * @param {string} key message key
  * @param {string} [detail] a small line for a grown-up who is asked what was wrong; not a text to translate
  * @returns {HTMLElement} the notice; remove it to take it away
  */
-export function showNotice(key, detail) {
-  const node = el('div', { class: 'notice', role: 'alert' }, [
-    pipEmblem(),
-    el('p', { text: t(key) }),
-    ...(detail ? [el('p', { class: 'notice-detail', text: detail, dir: 'ltr' })] : []),
-    el('button', { class: 'btn', text: t('base.reload'), onClick: () => window.location.reload() }),
-  ]);
-  document.body.appendChild(node);
-  return node;
-}
+export const showNotice = (key, detail) => notice(key, { detail, emblem: pipEmblem });

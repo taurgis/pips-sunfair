@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const css = (name) => readFileSync(new URL(`../../../src/ui/base/${name}`, import.meta.url), 'utf8');
+/** A style sheet that `ui/base/index.css` takes from pips-engine. */
+const shared = (name) => readFileSync(new URL(import.meta.resolve(`pips-engine/ui/base/${name}`)), 'utf8');
 
 test('a button stretches what is in it, also before Safari 26', () => {
-  assert.match(css('buttons.css'), /^button \{ align-items: stretch; \}$/m);
+  assert.match(shared('buttons.css'), /^button \{ align-items: stretch; \}$/m);
 });
 
 test('Korean words stay whole where a component lets a word break', () => {
