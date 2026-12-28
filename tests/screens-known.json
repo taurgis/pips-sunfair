@@ -1,6 +1,9 @@
 [
   "play 1024: axe landmark-no-duplicate-main: .play",
   "play 1024: axe landmark-unique: .play",
+  "play 375: axe landmark-no-duplicate-main: .play",
+  "play 375: axe landmark-unique: .play",
+  "play 375: letter under 14 px: small.home-new",
   "settings 375: letter under 14 px: small.home-new",
   "start 375: letter under 14 px: small.home-new"
 ]
