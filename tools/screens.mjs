@@ -9,5 +9,6 @@ import playwright from 'playwright';
 import * as vite from 'vite';
 import { screensCli } from 'pips-engine/check/screens.mjs';
 
-const screens = { start: null, settings: 'settings', play: 'play' };
+// The start screen stays up while the park loads: `until` waits until it has gone.
+const screens = { start: null, settings: 'settings', play: { open: 'play', until: '.home[hidden]' } };
 await screensCli({ root: new URL('..', import.meta.url), playwright, vite, axe, screens });
