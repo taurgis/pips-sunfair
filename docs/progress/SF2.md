@@ -19,7 +19,7 @@ One thing is wider than before: the engine's list of licences lets the developme
 
 `tests/screens-known.json` holds what the screen check finds today: the small word on an empty island of the start screen is under 14 px on a phone. It is left as it is: mending it changes what a child sees.
 
-The first run on GitHub failed: the park takes a while to load, and a slow machine was still looking at the start screen. The check now waits until the start screen has gone (`until` in `tools/screens.mjs`, engine 0.27.0).
+The first run on GitHub failed: the park takes a while to load, and a slow machine was still looking at the start screen. The check now waits until the start screen has gone (`until` in `tools/screens.mjs`, engine 0.27.0). Its WebKit half then failed to load any page: the game was served on a port that browsers refuse (engine 0.28.0).
 
 ## 3. Lessons
 
