@@ -33,7 +33,7 @@
     "promise/no-return-wrap": "error",
     "promise/param-names": "off",
     "pip/no-modern-apis": "error",
-    "pip/storage-only-in-store": "error"
+    "pip/storage-only-in-store": ["error", { "indexedDB": "src/platform/pictures.js" }]
   },
   "overrides": [
     {

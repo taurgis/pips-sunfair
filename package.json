@@ -18,6 +18,7 @@
     "test": "node --import ./tests/helpers/register.mjs --test --test-concurrency=4 \"tests/**/*.test.js\"",
     "quick": "node tools/quick.mjs",
     "lint:compat": "node tools/compat-lint.mjs",
+    "screens": "npm run build && node tools/screens.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
     "clip": "node tools/clip/run.mjs",
     "days": "node tools/days/run.mjs",
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "acorn": "8.19.2",
+    "axe-core": "4.14.1",
     "fallow": "3.59.0",
     "oxlint": "1.98.0",
     "playwright": "1.63.0",

@@ -91,8 +91,26 @@ jobs:
       - run: npm ci
       - run: npm run clip
 
+  # The start screen, the settings and the park, on a phone and a tablet: no error and no other
+  # server, in Chromium and in WebKit, the engine of Safari. In Chromium axe looks too: nothing
+  # hard to use may be added to what tests/screens-known.json holds.
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: node tools/screens.mjs chromium
+      - run: node tools/screens.mjs webkit
+
   deploy:
-    needs: [checks, e2e, clip]
+    needs: [checks, e2e, clip, screens]
     if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
