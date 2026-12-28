@@ -71,3 +71,15 @@ test('a ticker of ten a second, for the shadows, keeps its beat on 30 pictures a
   const ticks = screen(30, 4, 1).filter((now) => ticker.due(now));
   assert.ok(Math.abs(ticks.length - 40) <= 1, `${ticks.length} in 4 s`);
 });
+
+test('a held beat gives 30 moving pictures a second, and the last one is not lost', () => {
+  const pace = paceAt(1000);
+  const moving = { lively: true, beat: 1000 / 30 };
+  assert.ok(Math.abs(drawn(pace, screen(60, 4), moving).length - 120) <= 2);
+  pace.reset(10_000);
+  assert.ok(pace.frame(10_000, moving) !== null);
+  assert.ok(pace.frame(10_017, moving) !== null, 'the first after a change');
+  assert.equal(pace.frame(10_034, moving), null);
+  assert.ok(pace.frame(10_050, { lively: false, calm: true }) !== null, 'what stopped between two beats is still drawn');
+  assert.equal(pace.frame(10_067, { lively: false, calm: true }), null);
+});

@@ -157,14 +157,14 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 - Nothing is worked out for what cannot be seen (`render/park/view.js`): far outside the screen a ride keeps only its still picture, and somebody on foot and a stall are left out. The margins are wide enough for height, shadows and evening light, so the picture is the same, pixel for pixel.
 - `common`, `land`, `pip` and `visitors` are always there. Any other set is loaded the first time something of it stands in the park, and stays: all of them together fit (section 8). `pip-low` comes with the first coaster.
 - When the graphics context is lost, everything is loaded again and the day goes on.
-- **No screen stays empty without a word** (`render/gl/health.js`). A program or set of pictures that fails is tried once more. Without a program that only adds something (shadows, lamp light, live rides) the park is drawn without that part. A second lost context within two minutes, or an error with a screen of one colour, is drawn with fewer pixels. Without the sprite, floor, land or show program, without the pictures of `common` or `land`, or when the lighter way fails too, `draw.failed` asks for a grown-up, with a small line that names the fault and the graphics chip. The park is saved as always. For a device that shows no park there is `measure/check.html` beside the measuring page: it makes every program, draws a small park and writes down what failed, to copy by hand.
+- **No screen stays empty without a word** (`render/gl/health.js`). A program that the chip refuses is linked once more with other text before it counts as failed (Safari now and then refuses a sound shader; `render/gl/device.js`). A program or set of pictures that fails is tried once more. Without a program that only adds something (shadows, lamp light, live rides) the park is drawn without that part. A second lost context within two minutes, or an error with a screen of one colour, is drawn with fewer pixels. Without the sprite, floor, land or show program, without the pictures of `common` or `land`, or when the lighter way fails too, `draw.failed` asks for a grown-up, with a small line that names the fault and the graphics chip. The park is saved as always. For a device that shows no park there is `measure/check.html` beside the measuring page: it makes every program, draws a small park and writes down what failed, to copy by hand.
 - **No shader builds an array with a constructor** (`vec4[4](…)`, `vec2[9](…)`): the compiler of the Mali chips in many Android tablets and phones refuses it, and then nothing is drawn. Declare the array and set each element (`tests/render/gl/shader-rules.test.js`).
 
 **What we do when the oldest iPad cannot follow.** M0 measures each step apart. Only `render/gl/` changes, the contract stays. In this order, and only as far as needed:
 
 | Too slow is | Then |
 | --- | --- |
-| Everything, a little | A steady 30 pictures a second; the 32-pixel size from a closer zoom on (1.4 to 0.8 million pixels) |
+| Everything, a little | A steady 30 pictures a second (built, see below); the 32-pixel size from a closer zoom on (1.4 to 0.8 million pixels) |
 | The land | Drawn once for each block into a picture, and again only when the light changes a step |
 | The shadows | At half size, and renewed ten times a second |
 | Depth for each pixel | Depth for each picture, with things cut in two where somebody walks behind them. The last resort: it touches the models |
@@ -173,6 +173,8 @@ The owner wants single rides and the whole park dressed up for a feast: Christma
 | Memory | The largest size only for the sets that are near (section 8, "In reserve"); then fewer frames for giants |
 
 **The first old iPad (24 December, [progress/M0.md](progress/M0.md))** asks for the first step under "Live rides": their four drawings took 11 ms with 96 riders, over 6 and under 12, of which the shadow 1.4 and bringing down 2.9. It drew 28 to 40 pictures a second, so **not** every other picture: that would leave 14 to 20 different ones. If more is needed there, the land comes first, the dearest step of all with 8.4 ms, and what that gains goes to the rides. It ran the sketch; nothing beyond the first step is built before the game itself has run on it (M0, second round).
+
+**The steady 30 is built** (`app/loop.js`, 28 December). The loop judges two seconds of moving pictures at a time, with the engine's `look/steady.js`, as the other Pip games do. A device that cannot keep the pace of its screen gets 30 even pictures a second, for the rest of the visit; one that can keeps every frame, up to 60. The engine's other step, a softer picture, does not apply: the park is made of pixels. Not tried on a real iPad.
 
 If all of that is not enough on an iPad Air 2, the owner decides whether that device stays the floor.
 
@@ -341,6 +343,8 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 | `music/bar.js`, `music/park.js` | `openBar` and the figures of a bar | How a park theme is arranged (`theme.arrange`, `theme.ranges`) |
 
 `audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
+
+The loop takes the judge of a slow device from the engine too (`look/steady.js`, section 5).
 
 **Pip** comes from the engine too, for the bake only: `art/models/pip/figure.js` takes his skin, bones, joints and head (`fox/figure.js`, at its finest, without the engine's ink line), and `art/models/pip/poses.js` sets its sheets with `fox/sheet.js`. His postures in the park, his flag and the eight pieces for the ride are Sunfair's own (`art/models/pip.js`). Nothing of the fox is downloaded: only the baked pictures and shapes are. The pinned commit is `v0.7.1`. A later engine version draws his face in a material: the bake reads only shapes and colours, so his brows, mouth and blush would be lost until the bake can draw them.
 

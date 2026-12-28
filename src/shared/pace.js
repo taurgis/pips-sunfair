@@ -1,8 +1,8 @@
 /**
  * @file How often a picture is drawn: every frame of the screen while something
- * moves, 30 times a second while only keys turn and sleepers breathe, and not at
- * all when calm motion leaves nothing that moves. No DOM: a frame loop feeds it
- * the time.
+ * moves (or at the beat that the loop holds for a slow device), 30 times a second
+ * while only keys turn and sleepers breathe, and not at all when calm motion
+ * leaves nothing that moves. No DOM: a frame loop feeds it the time.
  */
 
 /** Pictures a second while nothing happens. */
@@ -34,6 +34,8 @@ export function createTicker(fps) {
 
 export function createPace() {
   const rest = createTicker(REST_FPS);
+  let held = false; // a moving picture was left out and may still be owed
+  let due = 0; // when the next one of a held beat is (`app/loop.js`)
   let drawn = 0;
   let owed = true;
   return {
@@ -45,17 +47,29 @@ export function createPace() {
     reset(now) {
       drawn = now;
       owed = true;
+      held = false;
+      due = 0;
       rest.reset();
     },
     /**
      * Asked on every frame of the screen.
      * @param {number} now ms
-     * @param {{ lively?: boolean, calm?: boolean }} [motion]
+     * @param {{ lively?: boolean, calm?: boolean, beat?: number }} [motion] `beat`: ms between two moving
+     *   pictures, 0 or none for every frame
      * @returns {number | null} seconds since the last picture, at most 0.1, or
      *   null: draw nothing now
      */
-    frame(now, { lively = false, calm = false } = {}) {
-      if (!lively && !owed) {
+    frame(now, { lively = false, calm = false, beat = 0 } = {}) {
+      if (lively && !owed && beat) {
+        if (now < due - SLACK_MS) {
+          // What moved may stop before the next beat: its last state is still to be drawn.
+          held = true;
+          return null;
+        }
+        // Counted on from when it was due, so that a 50 Hz screen gets 30 and not 25.
+        // After a pause from now: the second picture of a movement does not come early.
+        due = now - due < beat / 2 ? due + beat : now + beat;
+      } else if (!lively && !owed && !held) {
         if (calm) {
           // Nothing happens in this time, so no movement may catch up on it later.
           drawn = now;
@@ -66,6 +80,7 @@ export function createPace() {
       const dt = Math.min(0.1, Math.max(0, (now - drawn) / 1000));
       drawn = now;
       owed = false;
+      held = false;
       return dt;
     },
   };

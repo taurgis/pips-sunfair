@@ -29,8 +29,26 @@ export function beginProgram(gl, vertex, fragment) {
   return { program, shaders };
 }
 
+/**
+ * Safari now and then refuses a sound shader when it links it (IM5, as the engine does for the other Pip games). So it
+ * gets one more try, with a comment at the end: other text and nothing else, so that nothing remembered of the first
+ * try is used again. The words of a refusal are those of the second try.
+ * @param {WebGL2RenderingContext} gl @param {WebGLProgram} program @param {WebGLShader[]} shaders
+ */
+function linkAgain(gl, program, shaders) {
+  for (const shader of shaders) {
+    gl.shaderSource(shader, `${gl.getShaderSource(shader)}\n// again\n`);
+    gl.compileShader(shader);
+  }
+  gl.linkProgram(program);
+  return Boolean(gl.getProgramParameter(program, gl.LINK_STATUS));
+}
+
 /** @param {WebGL2RenderingContext} gl @param {string} name @param {ReturnType<typeof beginProgram>} begun */
 export function finishProgram(gl, name, { program, shaders }) {
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
+    if (linkAgain(gl, program, shaders)) console.warn(`Shader ${name} was refused once and linked on the second try.`);
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
     const why = shaders.map((shader) => gl.getShaderInfoLog(shader)).join(' ') + gl.getProgramInfoLog(program);
     throw new Error(`shader ${name}: ${why}`);

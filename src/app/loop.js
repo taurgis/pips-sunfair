@@ -1,9 +1,12 @@
 /**
  * @file The frame loop. It stops while the page is hidden, stops drawing the
  * park while something covers it, and draws it only as often as what moves on it
- * needs (`shared/pace.js`).
+ * needs (`shared/pace.js`). A device that cannot keep the pace of its screen gets
+ * 30 even pictures a second instead of an uneven 40 (IM4, as the other Pip games:
+ * the judge is the engine's). The park is made of pixels, so it never gets softer.
  */
 
+import { createSteady } from 'pips-engine/look/steady.js';
 import { createPace } from '../shared/pace.js';
 
 /**
@@ -19,6 +22,7 @@ import { createPace } from '../shared/pace.js';
 export function createLoop({ board, motion = () => ({ lively: true }), always, onHidden, onVisible }) {
   const covers = new Set();
   const pace = createPace();
+  const steady = createSteady();
   let frame = 0;
   let last = 0;
   let held = false;
@@ -32,15 +36,20 @@ export function createLoop({ board, motion = () => ({ lively: true }), always, o
   }
 
   function draw(now) {
-    const { lively, calm } = motion();
-    const since = pace.frame(now, { lively, calm });
-    if (since !== null) board(since, lively);
+    const { lively = false, calm } = motion();
+    const since = pace.frame(now, { lively, calm, beat: steady.beat });
+    if (since === null) return;
+    board(since, lively);
+    steady.frame(now, lively);
+    // Good again after a slow spell: what was counted against the device is taken back.
+    if (steady.earned) steady.sharper();
   }
 
   function run() {
     if (frame || held || document.hidden) return;
     last = window.performance.now();
     pace.reset(last);
+    steady.pause();
     frame = window.requestAnimationFrame(tick);
   }
 
@@ -76,7 +85,10 @@ export function createLoop({ board, motion = () => ({ lively: true }), always, o
     /** @param {string} name @param {boolean} covered */
     cover(name, covered) {
       if (covered) covers.add(name);
-      else if (covers.delete(name) && !covers.size) pace.reset(window.performance.now());
+      else if (covers.delete(name) && !covers.size) {
+        pace.reset(window.performance.now());
+        steady.pause();
+      }
     },
   };
 }

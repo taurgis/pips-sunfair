@@ -84,3 +84,27 @@ test('the board is drawn as often as what moves on it needs', () => {
   browser.hide(false);
   assert.equal(second(), 1, 'and so is a page that comes back');
 });
+
+test('a slow device gets 30 even pictures a second, a fast one every frame', () => {
+  const run = (frameMs) => {
+    const browser = installBrowser();
+    const drawn = [];
+    const loop = createLoop({
+      motion: () => ({ lively: true }),
+      board: () => drawn.push(browser.window.performance.now()),
+      always: () => {},
+      onHidden: () => {},
+      onVisible: () => {},
+    });
+    loop.start();
+    // Twelve seconds: enough for the judge to have seen its fill.
+    for (let t = 0; t < 12_000; t += frameMs) browser.frame(frameMs);
+    drawn.length = 0;
+    for (let t = 0; t < 1000; t += frameMs) browser.frame(frameMs);
+    loop.hold(true);
+    return drawn.length;
+  };
+  assert.ok(run(1000 / 60) >= 59, 'every frame of a fast screen');
+  const slow = run(25); // 40 frames a second
+  assert.ok(slow <= 31 && slow >= 19, `${slow} pictures in a second`);
+});
