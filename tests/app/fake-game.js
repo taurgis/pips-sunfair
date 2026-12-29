@@ -82,7 +82,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
     onReadAloud: (words) => spoken.push(words),
     onHome: () => { home += 1; },
     onSettings() {},
-    playTime: { add: () => false, dayDone: () => rest },
+    playTime: { add: () => false, done: () => rest },
     onParkLeft,
     screens,
   });

@@ -1,6 +1,6 @@
 /** @file The screens around a park: the start screen, the settings and the cards over them. */
 
-import { grantExtraTime } from '../platform/play-limits.js';
+import { dayLimits } from '../platform/play-limits.js';
 import { BEGINNINGS } from '../shared/beginnings.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, newerSave, resetProgress, storageWorks } from '../platform/store.js';
@@ -20,7 +20,7 @@ const SCREENS = { createHome, createPrompts, createSettings, createBeginnings };
  * @param {HTMLElement} deps.root
  * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back
  * @param {import('../contracts.js').Reader} deps.reader
- * @param {ReturnType<typeof import('../platform/install.js').createInstall>} deps.install
+ * @param {ReturnType<typeof import('pips-engine/platform/shell.js').createInstall>} deps.install
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {(island: number, free: boolean, beginning?: import('../contracts.js').Beginning|null) => void|Promise<void>} deps.onPlay
  *   a promise when the park goes up a moment later: the screen stays until then
@@ -57,7 +57,7 @@ export function createMenus({
 
   /** More play time today, stored at once. */
   function giveExtraTime() {
-    state().keep({ playToday: grantExtraTime(state().save) });
+    state().keep({ playToday: dayLimits.more(state().save) });
     state().store();
   }
 

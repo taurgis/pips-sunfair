@@ -5,7 +5,7 @@
 import { loadPicture, removePicture, savePicture } from '../platform/pictures.js';
 import { ISLANDS } from '../platform/save-shape.js';
 import { BEGINNINGS } from '../shared/beginnings.js';
-import { guard, report } from './guard.js';
+import { guard, report } from 'pips-engine/app/guard.js';
 
 /** The name under which one is kept. No photo has such a name: theirs begin with a time. */
 const nameOf = (n, card) => `park-of-island-${n}${card ? `-${card}` : ''}`;

@@ -2,7 +2,7 @@
 import { readPark } from '../core/park/index.js';
 import { loadPicture, removePicture, savePicture } from '../platform/pictures.js';
 import { MOST_PHOTOS } from '../platform/store.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 import { snapshotOf } from './moment.js';
 
 /** @typedef {import('./game.js').Desk} Desk */

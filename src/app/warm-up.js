@@ -5,7 +5,7 @@
  */
 import { worldOf } from '../core/world/index.js';
 import { GIANTS } from '../shared/catalog/index.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 
 /** The land first: it is the largest part of the first picture. Then the giants that sleep under the clouds round it. */
 const SETS = [

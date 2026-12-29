@@ -3,8 +3,8 @@ import './polyfills.js';
 import './ui/base/index.css';
 import { createAudio } from './audio/index.js';
 import { createReader } from './audio/read-aloud.js';
-import { createBackNavigation } from './platform/back-navigation.js';
-import { createInstall } from './platform/install.js';
+import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
+import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
 import { getLocale } from './i18n/index.js';
 import { createPainter } from './render/gl/index.js';
@@ -18,16 +18,17 @@ import { countSlidTaps } from './ui/base/slid-taps.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { LOOK_AT, lookPark } from './app/look.js';
-import { guard } from './app/guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 import { createLoop } from './app/loop.js';
 import { watchTurn } from './ui/base/turn.js';
 import { createMenus } from './app/menus.js';
 import { createParkPictures } from './app/park-picture.js';
-import { createPlayTime } from './app/play-time.js';
+import { createPlayTime } from 'pips-engine/app/play-time.js';
+import { dayLimits } from './platform/play-limits.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
-import { attachTestHook } from './app/test-hook.js';
+import { attachTestHook } from 'pips-engine/app/test-hook.js';
 import { warmUp } from './app/warm-up.js';
 
 function boot() {
@@ -54,7 +55,7 @@ function boot() {
   const painter = themes.painter;
   const view = themes.view(createParkView(painter, { sound: (name) => audio.sfx(name) }));
   const back = createBackNavigation();
-  const playTime = createPlayTime(() => state);
+  const playTime = createPlayTime(() => state, dayLimits);
   const pictures = createParkPictures();
   let leavePark = () => {};
 

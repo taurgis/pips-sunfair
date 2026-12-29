@@ -22,7 +22,9 @@ const RULES = {
 /** These two put the park together from the other folders of render/. */
 const WHOLE = ['render/park/', 'render/along/'];
 const PACKAGES = {
-  i18n: ['pips-engine/i18n/'], ui: ['pips-engine/ui/'], audio: ['pips-engine/audio/'], platform: ['@sentry/', 'virtual:pwa-register'],
+  i18n: ['pips-engine/i18n/'], ui: ['pips-engine/ui/'], audio: ['pips-engine/audio/'],
+  shared: ['pips-engine/look/pace.js', 'pips-engine/platform/play-time.js'],
+  platform: ['pips-engine/platform/', '@sentry/', 'virtual:pwa-register'],
 };
 
 importRules({

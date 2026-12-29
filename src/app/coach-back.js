@@ -5,7 +5,7 @@
  */
 import { loadPicture } from '../platform/pictures.js';
 import { createBackCard } from '../ui/play/back.js';
-import { waited } from './guard.js';
+import { waited } from 'pips-engine/app/guard.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 

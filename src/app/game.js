@@ -24,7 +24,7 @@ import { openLand } from './framing.js';
 import { createFollow } from './follow.js';
 import { createGuests } from './guests.js';
 import { createHanging } from './hanging.js';
-import { guard, report } from './guard.js';
+import { guard, report } from 'pips-engine/app/guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
 import { createLookRound } from './look-round.js';
@@ -72,7 +72,7 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * at midday, made only when asked for; `card` for a free island or the park of a beginning
  * @param {() => void} deps.onSettings
  * @param {() => Promise<unknown>} [deps.pause] a turn of its own, so that putting up a park is not one long step
- * @param {{ add(dt: number): boolean, dayDone(): 'limit'|'break'|null }} deps.playTime
+ * @param {{ add(dt: number): boolean, done(): 'limit'|'break'|null }} deps.playTime
  * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
  */
 export function createGame({
@@ -111,7 +111,7 @@ export function createGame({
   const coach = createCoach(desk);
   const help = createHelp(desk, () => balloons.shown);
   const evening = createEvening(desk, {
-    dayDone: () => playTime.dayDone(), onLimit: () => onHome(),
+    dayDone: () => playTime.done(), onLimit: () => onHome(),
     // When the day ends, who walks along lets go and what was chosen is let go: nothing may lie over the letters.
     onCard: () => { follow.leave(); desk.building.close(); dressing.close(); },
   });

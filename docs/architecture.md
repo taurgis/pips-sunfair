@@ -51,7 +51,7 @@ flowchart LR
 | `ui/play/free.js` | `freeOf(root)` → the boxes of the buttons and the free part of the park ([screen.md](screen.md) section 5) |
 | `input/index.js` | `createFingers(canvas, callbacks, { calm })` → `Fingers` |
 | `audio/index.js` | `createAudio()` → `Audio` |
-| `platform/`, `app/state.js`, `i18n/index.js` | As in Pip's Burrow |
+| `platform/`, `app/state.js`, `i18n/index.js` | As in Pip's Burrow; what the games share of them is the engine's (section 9) |
 
 **A ride is a set of files with its name** and one line in each index: `shared/catalog/rides/<kind>.js` (facts), `art/models/rides/<kind>.js` (shape), `art/baked/<set>/<kind>*` (pictures), `render/rides/<kind>.js` (movement), `audio/noises/<kind>.js` (its noise), `audio/voices/<kind>.js` (its voice in the tune) and `ui/names/<kind>.js` (its name in words). The same for a thing, an animal and a giant. Nothing else knows it. So two packages that add something never edit the same line but one in an index.
 
@@ -345,7 +345,17 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 `audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
 
-The loop takes the judge of a slow device from the engine too (`look/steady.js`, section 5).
+**The parts round the game** that no save touches are the engine's (D1): the back button, installing, the parts of the service worker's update, the crash reports, the play limit and play time, the frame loop with its pace, the lost picture, the start that fails, the sounds of the buttons, the guard for what may fail and the hook for the browser tests. Most are imported from `pips-engine/platform/` and `pips-engine/app/` where they are used. What Sunfair says of itself stands in a small file at the old path:
+
+| File | What it hands over |
+| --- | --- |
+| `platform/crash-reports.js`, `platform/pwa.js` | What only the game's own build knows: the DSN, the release, the mode, the Sentry package and the worker's registration. Both go through `pips-engine/platform/shell.js`, the seam for a later app: a build with the condition `app` gets a shell that reports nothing and offers no install or update (engine `docs/how-to.md`) |
+| `platform/play-limits.js`, `shared/play-time.js` | That Sunfair counts park days, not levels, its own choices for a break, and `daysSince` |
+| `app/loop.js` | Its judge of a slow device (`look/steady.js`, section 5) |
+| `app/{crash,recovery,startup-error}.js` | The game's crash reports, the notice with Pip, the name of the game. Only Sunfair's notice for a refused shader takes the fault with it |
+| `app/button-sound.js` | The buttons that make a sound of their own |
+
+`app/preferences.js`, `app/warm-up.js`, `platform/pictures.js` and the way the page keeps from zooming stay Sunfair's own.
 
 **The languages and the screens every game shares** are the engine's: `i18n/`, `ui/base/`, `ui/prompts/` and `ui/settings/`, with a file of a few lines where the old path is used. Sunfair's own there are its words (`ui/base/own-messages.js`, `draw-messages.js`), its look (`base.css`, `brand.css`, `variables.css`, `prompts.css`), its emblem (`brand.js`), the arrow of `redo` and the balloon (`icons.js`) and the drawing over a notice (`notice.js`). Of the settings it keeps the look (`settings.css`, `corner.css`), its words (`ui/settings/own-messages.js`) and, in `ui/settings/index.js`, what only this park has: the switch for the balloons, its picture qualities and breaks counted in park days. The warning about a newer save comes through `callbacks.newerSave()`.
 

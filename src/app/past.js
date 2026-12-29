@@ -6,7 +6,7 @@
 import { showerOf, weatherAt } from '../render/sky/index.js';
 import { DAY_TICKS, TICKS_PER_SECOND } from '../shared/clock.js';
 import { aim } from './follow.js';
-import { guard, report } from './guard.js';
+import { guard, report } from 'pips-engine/app/guard.js';
 import { markOf, momentOf } from './moment.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
