@@ -129,7 +129,7 @@
 
 /* ------------------------------------------------------- the screens around the park */
 
-/** The device's own way to install the game (`platform/install.js`). */
+/** The device's own way to install the game (`pips-engine/platform/install.js`). */
 /** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
 /**
  * What `ui/settings/` asks of `app/`. `getSave` is read on every redraw, `onChange` applies and
