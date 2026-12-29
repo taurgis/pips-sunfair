@@ -2,6 +2,7 @@
  * The start screen: sky and island behind, and on them the top row, Pip as the sun, the name, the island in the
  * room that is left, and the buttons. The picture's pixels are made by paint.js; here they stay square.
  */
+@import 'pips-engine/ui/home/top.css';
 .home { position: fixed; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; color: var(--paper); background: #2b86ae; }
 .home.is-live { background: transparent; }
 
@@ -44,16 +45,15 @@
 }
 .home-content > * { flex: none; }
 .home span { min-width: 0; }
-.home-icon { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.home-icon--play { width: 36px; height: 36px; fill: currentColor; }
+.home-icon { flex: none; }
+.home-icon--play { width: 36px; height: 36px; }
 
 /* The language at the start of the top row, sound and settings at its end. */
-.home-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); width: 100%; }
-.home-tools { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); min-width: 0; }
+.home-top { display: flex; gap: var(--space-2); }
+.home-tools { gap: var(--space-2); }
 .home-top .btn { flex: none; min-width: 56px; min-height: 56px; padding: 0 var(--space-2); font-size: 16px; }
 /* The question takes the room that is left, on two lines if it has to. */
-.home-top .home-sound.is-asking { flex: 0 1 auto; min-width: 0; padding-top: 2px; padding-bottom: 2px; line-height: 1.15; background: var(--sun); }
-.home-sound.is-asking .home-icon { animation: home-wiggle 1.8s ease-in-out infinite; }
+.home-top .home-sound.is-asking { background: var(--sun); }
 .home-lang-name { display: none; }
 @keyframes home-wiggle {
   0%, 55%, 100% { transform: rotate(0); }

@@ -6,9 +6,9 @@
  */
 import './home.css';
 import 'pips-engine/ui/update/update.css';
+import { languageButton, playButton, settingsButton, soundButton, titleOf, topRow } from 'pips-engine/ui/home/parts.js';
 import { updateBanner } from 'pips-engine/ui/update/index.js';
-import { getLocale, registerMessages, t } from '../../i18n/index.js';
-import { LOCALES } from '../../i18n/locale-list.js';
+import { registerMessages, t } from '../../i18n/index.js';
 import '../base/register.js';
 import { pipEmblem, wordmark } from '../base/brand.js';
 import { isDialogOpen } from '../base/dialog.js';
@@ -41,49 +41,6 @@ export function createHome(parent, callbacks) {
   let frame = 0;
   let timer = 0;
 
-  function soundButton() {
-    const button = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
-    const sync = () => {
-      const { muted, soundChosen } = callbacks.getState();
-      button.className = `btn home-sound${soundChosen ? '' : ' is-asking'}`;
-      if (!soundChosen) {
-        button.replaceChildren(icon('soundOn', 'home'), el('span', { text: t('home.askSound') }));
-        return;
-      }
-      // A switch keeps its name; the drawing and `aria-pressed` show how it stands.
-      button.setAttribute('aria-pressed', String(!muted));
-      button.setAttribute('aria-label', t('home.soundOn'));
-      button.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'home'));
-    };
-    button.addEventListener('click', () => {
-      const { muted, soundChosen } = callbacks.getState();
-      // A tap on the question is a yes. The click is heard as a hello.
-      const silent = soundChosen ? !muted : false;
-      callbacks.onSound(silent);
-      if (!silent) callbacks.onSfx('button');
-      sync();
-    });
-    sync();
-    return button;
-  }
-
-  function topRow() {
-    // The language in its own name, so that it is found by someone who reads no other.
-    const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
-    return el('div', { class: 'home-top' }, [
-      el('button', {
-        class: 'btn home-lang', 'data-key': 'language', 'aria-label': `${t('home.language')}: ${language}`,
-        onClick: () => callbacks.onLanguage(),
-      }, [icon('globe', 'home'), el('span', { class: 'home-lang-name', text: language })]),
-      el('div', { class: 'home-tools' }, [
-        soundButton(),
-        el('button', {
-          class: 'btn home-settings', 'data-key': 'settings', 'aria-label': t('home.settings'), onClick: () => callbacks.onSettings(),
-        }, [icon('settings', 'home')]),
-      ]),
-    ]);
-  }
-
   /** @param {number} n @param {boolean} taken @param {boolean} last it is the one that Play opens */
   function islandButton(n, taken, last) {
     return el('button', {
@@ -101,14 +58,11 @@ export function createHome(parent, callbacks) {
 
   function draw() {
     const { islands, free: freeIslands, last, updateReady } = callbacks.getState();
-    const play = el('button', { class: 'btn btn--primary home-play', 'data-key': 'play', onClick: () => callbacks.onPlay(last, false) }, [
-      icon('play', 'home'),
-      el('span', { class: 'home-play-text' }, [
-        el('span', { text: t('home.play') }),
-        el('span', { class: 'home-play-island', text: t('home.island', { n: last + 1 }) }),
-      ]),
-      islandPicture(last, Boolean(islands[last])),
-    ]);
+    const play = playButton({
+      onClick: () => callbacks.onPlay(last, false),
+      words: el('span', { class: 'home-play-island', text: t('home.island', { n: last + 1 }) }),
+      aside: islandPicture(last, Boolean(islands[last])),
+    });
     const sun = el('button', {
       class: 'home-sun', 'data-key': 'pip', 'aria-label': t('home.pip'), onClick: () => callbacks.onSfx('heart'),
     }, [pipEmblem()]);
@@ -127,8 +81,8 @@ export function createHome(parent, callbacks) {
       el('div', { class: 'home-islands' }, Array.from({ length: ISLANDS }, (_, n) => islandButton(n, Boolean(islands[n]), n === last))),
     ];
     content.replaceChildren(
-      topRow(), sun,
-      el('h1', { class: 'home-title', dir: 'ltr' }, [wordmark()]),
+      topRow(languageButton(callbacks.onLanguage), soundButton(callbacks).node, settingsButton(callbacks.onSettings)), sun,
+      titleOf({ mark: wordmark() }),
       room,
       el('div', { class: 'home-actions' }, actions),
     );

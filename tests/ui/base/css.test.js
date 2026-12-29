@@ -12,5 +12,6 @@ test('a button stretches what is in it, also before Safari 26', () => {
 });
 
 test('Korean words stay whole where a component lets a word break', () => {
-  assert.match(css('variables.css'), /:root:lang\(ko\) \* \{ word-break: keep-all !important;/);
+  assert.match(css('variables.css'), /^@import 'pips-engine\/ui\/base\/variables\.css';$/m);
+  assert.match(shared('variables.css'), /:root:lang\(ko\) \* \{ word-break: keep-all !important;/);
 });
