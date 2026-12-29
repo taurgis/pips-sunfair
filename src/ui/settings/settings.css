@@ -2,14 +2,6 @@
  * is the only thing that scrolls. */
 
 @import 'pips-engine/ui/settings/settings.css';
-/* The title stands on the line of the close button, between it and Back. */
-.settings-head {
-  position: relative;
-  min-height: var(--button-small);
-  margin-top: -14px;
-  padding: 0 46px;
-}
-.settings-back { top: 0; inset-inline-start: -6px; }
 .settings-group { gap: var(--space-1); }
 .settings-switch .settings-pill { word-break: normal; }
 

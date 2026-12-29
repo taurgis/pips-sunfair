@@ -162,7 +162,7 @@ Twelve in version 2, 24 in version 3.
 | Visitor | A small card with who it is, its book, the camera and "ride along" when it sits in a coaster |
 | Album | Photos, the newest first. Tapping one shows it large, with a button back to that moment |
 | Riding along | Only "get off" |
-| Settings, grown-ups corner | The same names, order and texts as in the other Pip games. Also: calm balloons off |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games. Also: calm balloons off. The title, Back and the close button stay at the top while a page scrolls, and an arrow at the foot says that there is more |
 
 Buttons at least 52 px, nothing under 44; what is put down never asks for a precise finger. A finger may slide a little while it taps: up to 24 px on the park, 30 px on a button. A second quick tap in the same place does not press a button that has only just come there. A thumb that lies still on the park does not hold up a tap of another finger. A line that is let go on a button or past the edge is drawn up to where it left the park; a line under which the device is turned is let go. Everything also works with the keyboard: a marker walks over the tiles with the arrows, Enter puts down, Escape lets go.
 

@@ -31,3 +31,8 @@ None.
 ## 6. What would also suit the other games
 
 Nothing new: the parts already come from the games.
+
+## After it: H1b (engine 0.38.1)
+
+A change of look, chosen by the owner for every game: the title, Back and the close button of the settings stay in sight while a page scrolls, and an arrow says that there is more below. Both are the engine's; the rules of its own for the head of the settings are gone from `ui/settings/settings.css` and `corner.css`.
+Checked: `npm run verify` green; `compare:screens` shows differences on settings screens only. In `npm run e2e` on the build machine two tests of `fingers.e2e.mjs` at 1024x768 failed, and failed the same way without this change; the run on GitHub decides.
