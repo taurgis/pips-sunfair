@@ -1,11 +1,11 @@
 /** @file The screens around a park: the start screen, the settings and the cards over them. */
 
+import { createAround } from 'pips-engine/app/around.js';
 import { dayLimits } from '../platform/play-limits.js';
 import { BEGINNINGS } from '../shared/beginnings.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, newerSave, resetProgress, storageWorks } from '../platform/store.js';
 import { limitReached } from '../shared/play-time.js';
-import { openLayer } from '../ui/base/layer.js';
 import { createBeginnings } from '../ui/beginnings/index.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
@@ -34,66 +34,35 @@ const SCREENS = { createHome, createPrompts, createSettings, createBeginnings };
 export function createMenus({
   root, back, reader, install, state, onPlay, playing, onUpdate, onForget, sfx, pictures, screens = SCREENS,
 }) {
-  let updateReady = false;
-  /** A crash that no grown-up has been asked about yet. */
-  let crashed = false;
-  let leaveSettings = () => {};
   /** The island that is played, or was until the start screen came back. */
   let played = null;
   const islands = createIslands(state);
 
-  const prompts = screens.createPrompts({
-    onLayer: back.push,
-    onReadAloud: (text) => reader.speak(text),
-    canReadAloud: () => reader.canSpeak(),
+  /** The cards, more time behind the sum, the settings and what is asked after a crash: the engine's. */
+  const around = createAround({
+    back, reader, install, state, playing, sfx, limits: dayLimits, crashAvailable: crashReportsAvailable,
+    store: { exportSave, importSave, resetProgress, storageWorks },
+    createPrompts: (callbacks) => screens.createPrompts(callbacks),
+    createSettings: (callbacks) => screens.createSettings(root, callbacks),
+    onSoundOn: () => sfx('button'),
+    onForgotten() {
+      pictures?.forget();
+      onForget();
+    },
+    onSettingsClosed() {
+      if (!playing()) home.refresh();
+    },
+    more: {
+      getSave: () => (onFree() ? { ...state().save, balloons: state().save.freeBalloons === true } : state().save),
+      onChange(patch) {
+        if (!onFree() || !('balloons' in patch)) return around.choose(patch);
+        const { balloons, ...rest } = patch;
+        return around.choose({ ...rest, freeBalloons: balloons });
+      },
+      newerSave,
+    },
   });
-
-  /** A choice in the settings. Switching the sound on is answered at once. */
-  function choose(patch) {
-    const wasMuted = state().save.muted;
-    state().change(patch);
-    if (wasMuted && patch.muted === false) sfx('button');
-  }
-
-  /** More play time today, stored at once. */
-  function giveExtraTime() {
-    state().keep({ playToday: dayLimits.more(state().save) });
-    state().store();
-  }
-
-  /** The sum, and then more time. @param {() => void} granted runs after the right answer only */
-  function moreTime(granted) {
-    prompts.askGrownUp(() => {
-      giveExtraTime();
-      granted();
-    });
-  }
-
-  /** @param {'settings'|'grownups'|'language'} name @param {{ part?: string }} [options] which part of the corner */
-  function openSettings(name, options) {
-    openLayer(back.push, 'settings', (leave) => {
-      leaveSettings = leave;
-      settings.open(name, options);
-      return settings;
-    });
-  }
-
-  function askAboutCrash() {
-    const { crashReports, crashPromptDismissed } = state().save;
-    // Never over an open park: the question waits for the start screen.
-    if (!crashed || playing() || crashReports || crashPromptDismissed) return;
-    crashed = false;
-    prompts.crash({
-      // The switch is in the corner, beside what is sent; it stays off until a grown-up turns it on.
-      onGrownups: () => openSettings('grownups', { part: 'about' }),
-      onNo: () => state().change({ crashPromptDismissed: true }),
-    });
-  }
-
-  /** A card that says so, with the way to more time behind the sum. @param {() => void} then what was tapped */
-  function tired(then) {
-    prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: then })) });
-  }
+  const { tired, openSettings } = around;
 
   /** A park is on its way: a second tap on Play does nothing. */
   let going = false;
@@ -176,12 +145,12 @@ export function createMenus({
   const home = screens.createHome(root, {
     getState() {
       const { islands: all, last, muted, soundChosen } = state().save;
-      return { islands: all.map(Boolean), free: all.map(freeOpen), last, muted, soundChosen, updateReady };
+      return { islands: all.map(Boolean), free: all.map(freeOpen), last, muted, soundChosen, updateReady: around.updateReady };
     },
     ...(pictures ? { picture: pictures.of } : {}),
     onPlay(island, free) {
       // Playing without answering is a no, as in the other games: the question comes once.
-      if (!state().save.soundChosen) state().change({ muted: true, soundChosen: true });
+      around.noIfUnasked();
       if (free) choosePlace(island);
       else play(island, free);
     },
@@ -196,48 +165,10 @@ export function createMenus({
   /** The free island has a balloon switch of its own, off until it is turned on: it is the switch on that island. */
   const onFree = () => playing() && Boolean(played?.free);
 
-  const settings = screens.createSettings(root, {
-    getSave: () => (onFree() ? { ...state().save, balloons: state().save.freeBalloons === true } : state().save),
-    onChange(patch) {
-      if (!onFree() || !('balloons' in patch)) return choose(patch);
-      const { balloons, ...rest } = patch;
-      return choose({ ...rest, freeBalloons: balloons });
-    },
-    onReset() {
-      state().replace(resetProgress(state().save));
-      pictures?.forget();
-      onForget();
-    },
-    onExport: exportSave,
-    onImport(text) {
-      const restored = importSave(text);
-      if (restored.status === 'ok') {
-        state().replace(restored.save);
-        pictures?.forget();
-        onForget();
-      }
-      return restored.status;
-    },
-    storageWorks,
-    newerSave,
-    hasVoice: () => reader.hasVoice(),
-    onVoices: (listener) => reader.onVoices(listener),
-    onSfx: sfx,
-    installWay: () => install.way(),
-    offlineReady: () => install.offlineReady(),
-    onInstall: () => install.ask(),
-    onInstallChange: (listener) => install.onChange(listener),
-    onExtraTime: giveExtraTime,
-    onLayer: back.push,
-    crashAvailable: crashReportsAvailable,
-    onClose() {
-      leaveSettings();
-      if (!playing()) home.refresh();
-    },
-  });
+  around.mountSettings();
 
   return {
-    moreTime,
+    moreTime: around.moreTime,
     openSettings,
     showHome() {
       turn += 1;
@@ -248,7 +179,7 @@ export function createMenus({
       const left = played;
       played = null;
       if (left && limitReached(state().save)) tired(left.free ? () => choosePlace(left.island) : () => play(left.island, false));
-      else askAboutCrash();
+      else around.askAboutCrash();
     },
     /** A choice was applied, maybe one that the start screen shows. */
     applied() {
@@ -256,12 +187,9 @@ export function createMenus({
       if (cardsOf === null) home.refresh();
       else cards.refresh();
     },
-    crashed() {
-      crashed = true;
-      askAboutCrash();
-    },
+    crashed: around.crashed,
     updateReady() {
-      updateReady = true;
+      around.newVersion();
       if (!playing()) home.refresh();
     },
   };
