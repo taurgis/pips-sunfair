@@ -7,7 +7,7 @@ import { loadStore, saveStore } from '../../src/platform/store.js';
 import { showerOf } from '../../src/render/sky/index.js';
 import { THEMES } from '../../src/shared/themes/index.js';
 import { chance, randomAsk, sketchPark } from '../core/park/parks.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { openGame, settle } from './fake-game.js';
 
 const KINDS = ['plain', 'warm', 'rain'];

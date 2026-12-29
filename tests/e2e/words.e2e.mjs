@@ -11,7 +11,7 @@ import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { nameKey } from '../../src/ui/names/index.js';
 import messages from '../../src/ui/play/messages.js';
 import '../../src/ui/play/themes.js';
-import { onATablet } from '../helpers/tablet.mjs';
+import { onATablet } from 'pips-engine/testing/browser/game.mjs';
 
 registerMessages('play', messages);
 

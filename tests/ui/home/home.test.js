@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setLocale } from '../../../src/i18n/index.js';
 import { createHome } from '../../../src/ui/home/index.js';
-import { installDom } from '../settings/fake-dom.js';
+import { installDom } from 'pips-engine/testing/fake-dom.js';
 
 function setUp(state = {}) {
   const document = installDom();

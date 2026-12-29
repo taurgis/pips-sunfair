@@ -4,10 +4,8 @@
  * it is, in a park that is put together here. The method is that of Pip's Penguins. They lie with the icons, which
  * are not kept for offline play.
  */
-import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
-import { build, preview } from 'vite';
+import { picture, strip, withGame, writePicture } from 'pips-engine/brand/pictures.mjs';
 import { createPark, newState, packPark } from '../../src/core/park/index.js';
 import { exportSave } from '../../src/platform/store.js';
 import { sanitize } from '../../src/platform/save-shape.js';
@@ -64,51 +62,21 @@ const SHOTS = [
 const STRIP = [{}, { go: park(0.2) }, { go: park(0.45) }, { go: park(0.88) }];
 
 /** @returns {Promise<Buffer>} a picture of the game with the park of `lived` */
-async function take(browser, url, save, { screen, go }) {
-  const context = await browser.newContext({ ...screen, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block' });
-  await context.addInitScript((text) => {
-    window.__PIP_TEST__ = { attach: (peek) => { window.__pip = peek; } };
-    window.localStorage.setItem('pip-sunfair.v1', text);
-  }, save);
-  const page = await context.newPage();
-  await page.goto(url);
-  await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 90_000 });
-  await go?.(page);
+const take = (browser, url, save, { screen, go }) => picture(browser, url, {
+  screen, go, save, saveKey: 'pip-sunfair.v1', quality: 82, device: { serviceWorkers: 'block' },
+  ready: (page) => page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 90_000 }),
   // The pictures arrive, the visitors are on their way and Pip has said what he had to say.
-  await page.waitForTimeout(9000);
-  const picture = await page.screenshot({ type: 'jpeg', quality: 82 });
-  await context.close();
-  return picture;
-}
-
-/** Phone screens side by side in one picture. */
-async function strip(browser, pictures, file) {
-  const width = 300;
-  const page = await browser.newPage({ viewport: { width: pictures.length * (width + 16) + 16, height: 100 } });
-  const images = pictures.map((picture) => `<img style="width:100%;border-radius:14px" src="data:image/jpeg;base64,${picture.toString('base64')}">`);
-  await page.setContent(`<body style="margin:16px;background:#2f6ea5;display:grid;grid-template-columns:repeat(${pictures.length},${width}px);`
-    + `gap:16px">${images.join('')}</body>`);
-  await page.screenshot({ path: file, type: 'jpeg', quality: 82, fullPage: true });
-  await page.close();
-}
+  settle: 9000,
+});
 
 /** @param {string} root the folder of the game @returns {Promise<number>} how many pictures were taken */
 export async function takeScreenshots(root) {
-  await build({ root, logLevel: 'warn' });
-  const server = await preview({ root, preview: { port: 4197, strictPort: false }, logLevel: 'warn' });
-  const browser = await chromium.launch({
-    executablePath: process.env.PIP_CHROMIUM || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
-  });
   const save = lived();
-  try {
-    const url = server.resolvedUrls.local[0];
-    for (const shot of SHOTS) writeFileSync(join(root, 'public', shot.file), await take(browser, url, save, shot));
+  await withGame(root, async (browser, url) => {
+    for (const shot of SHOTS) writePicture(join(root, 'public', shot.file), await take(browser, url, save, shot));
     const small = [];
     for (const shot of STRIP) small.push(await take(browser, url, save, { screen: SMALL, ...shot }));
-    await strip(browser, small, join(root, 'docs/pictures/screens.jpg'));
-  } finally {
-    await browser.close();
-    await server.close();
-  }
+    await strip(browser, small, join(root, 'docs/pictures/screens.jpg'), '#2f6ea5');
+  }, { port: 4197, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   return SHOTS.length + 1;
 }

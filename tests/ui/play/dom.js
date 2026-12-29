@@ -1,5 +1,5 @@
 /** The fake page of the other tests, plus what the play screen reads and writes: `hidden` and the size of the window. */
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { registerMessages } from '../../../src/i18n/index.js';
 import messages from '../../../src/ui/play/messages.js';
 import '../../../src/ui/base/register.js';

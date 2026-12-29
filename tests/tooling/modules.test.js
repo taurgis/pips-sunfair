@@ -1,9 +1,6 @@
 /** Every module of docs/architecture.md section 2 is there and offers what its interface names. */
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { root } from '../helpers/files.mjs';
+import { moduleRules } from 'pips-engine/testing/code-rules.js';
+import { repo } from '../helpers/files.mjs';
 
 const MODULES = {
   'shared/catalog/index.js': ['RIDES', 'THINGS'],
@@ -57,9 +54,4 @@ const MODULES = {
   'i18n/index.js': ['t', 'setLocale', 'registerMessages'],
 };
 
-for (const [path, names] of Object.entries(MODULES)) {
-  test(`${path} offers ${names.join(', ')}`, async () => {
-    const module = await import(pathToFileURL(join(root, 'src', path)));
-    assert.deepEqual(names.filter((name) => module[name] === undefined), []);
-  });
-}
+moduleRules({ repo, modules: MODULES, functions: false });

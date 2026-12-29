@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { register } from 'node:module';
 
-register('../../tests/helpers/vite-stubs.mjs', import.meta.url);
+register('pips-engine/testing/vite-stubs.mjs', import.meta.url);
 const { createPark, newState, packPark, readPark } = await import('../../src/core/park/index.js');
 const { planDay } = await import('../../src/core/day/index.js');
 const { changedBefore, measure } = await import('../clip/measure.mjs');

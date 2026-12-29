@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
 import { createBeginnings, SETTLE_MS } from '../../../src/ui/beginnings/index.js';
 import messages from '../../../src/ui/beginnings/messages.js';
-import { installDom } from '../settings/fake-dom.js';
+import { installDom } from 'pips-engine/testing/fake-dom.js';
 
 function setUp(mine = {}) {
   const document = installDom();

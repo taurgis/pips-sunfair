@@ -5,7 +5,7 @@
 import { createGame } from '../../src/app/game.js';
 import { createState } from '../../src/app/state.js';
 import { planDay } from '../../src/core/day/index.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** An object that writes down every call and answers with what `answers` says. */
 function recorder(calls, answers = {}) {

@@ -6,7 +6,7 @@ import { createPark } from '../../src/core/park/index.js';
 import { COLOURS, colourOf, roleOf } from '../../src/ui/play/pictures/follow.js';
 import { toPixel } from '../../src/shared/iso.js';
 import { chance, randomAsk, sketchPark } from '../core/park/parks.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const dayOf = (input) => planDay(input).result();
 

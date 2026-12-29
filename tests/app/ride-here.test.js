@@ -1,7 +1,7 @@
 /** The button on a ride to ride along in it: there until the child has ridden once, then above the train that is open. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { createRideHere } from '../../src/app/ride-here.js';
 
 function setup() {

@@ -9,7 +9,7 @@ import { preview } from 'vite';
 import { createPark, newState, packPark } from '../../src/core/park/index.js';
 import { sanitize } from '../../src/platform/save-shape.js';
 import { exportSave } from '../../src/platform/store.js';
-import { onATablet } from '../helpers/tablet.mjs';
+import { onATablet } from 'pips-engine/testing/browser/game.mjs';
 
 const SIZES = [{ width: 375, height: 667 }, { width: 667, height: 375 }, { width: 1024, height: 768 }];
 

@@ -10,7 +10,7 @@ import { createPark, hillWays } from '../../src/core/park/index.js';
 import { toPixel } from '../../src/shared/iso.js';
 import { FILLS, makePark, openTiles } from '../../tools/coaster/parks.mjs';
 import { KINDS, stroke } from '../../tools/coaster/strokes.mjs';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** A park with a drawn coaster, in which it was laid by asking. */
 function parkWithCoaster() {

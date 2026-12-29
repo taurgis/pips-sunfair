@@ -11,7 +11,7 @@ import { MusicEngine } from '../../src/audio/music/engine.js';
 import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
 import { createParkDoor } from '../../src/audio/music/park-door.js';
 import { THEMES as FEASTS } from '../../src/shared/themes/index.js';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const park = Object.values(THEMES).filter((theme) => theme.parts);
 const NAMES = Object.keys(FEASTS);

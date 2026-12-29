@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
-register('../../tests/helpers/vite-stubs.mjs', import.meta.url);
+register('pips-engine/testing/vite-stubs.mjs', import.meta.url);
 const { packPark } = await import('../../src/core/park/index.js');
 const { version1 } = await import('../../tests/app/full-island.js');
 const { parkWith, strokeOf } = await import('../../tests/core/train/strokes.js');

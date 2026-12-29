@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { openSite } from './fake-site.js';
 import { createSteps } from '../../src/app/building-lines.js';
 import { createPark, newState } from '../../src/core/park/index.js';

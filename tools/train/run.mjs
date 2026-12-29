@@ -4,7 +4,7 @@
  */
 import { register } from 'node:module';
 
-register('../../tests/helpers/vite-stubs.mjs', import.meta.url);
+register('pips-engine/testing/vite-stubs.mjs', import.meta.url);
 const { RIDES, one } = await import('./strokes.mjs');
 
 const count = Number(process.argv[2] ?? 2000);

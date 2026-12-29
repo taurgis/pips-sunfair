@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMenus } from '../../src/app/menus.js';
 import { today } from '../../src/shared/play-time.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 function setUp(save = {}, onPlay = null) {
   installBrowser();

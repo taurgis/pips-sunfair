@@ -13,7 +13,7 @@ import { createPark, newState, packPark, readPark } from '../../src/core/park/in
 import { sanitize } from '../../src/platform/save-shape.js';
 import { importSave, loadStore, saveStore } from '../../src/platform/store.js';
 import { root } from '../helpers/files.mjs';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { openGame } from './fake-game.js';
 
 /** A tab with this stored before it opened. */

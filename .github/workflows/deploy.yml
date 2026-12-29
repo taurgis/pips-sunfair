@@ -75,7 +75,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       # `npm run e2e`, with a share of the files. The option goes before the files.
       - run: npm run build
-      - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
+      - run: node --import pips-engine/testing/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
 
   # Does anybody walk through anybody or anything, in hundreds of parks? Its limits are never
   # loosened (docs/architecture.md section 3).

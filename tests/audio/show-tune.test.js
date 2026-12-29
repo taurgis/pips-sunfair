@@ -9,7 +9,7 @@ import { SHOW, EVENING } from '../../src/render/rides/moonflower-time.js';
 import { SHOWS } from '../../src/render/rides/index.js';
 import { RIDES } from '../../src/shared/catalog/index.js';
 import { TICKS_PER_SECOND } from '../../src/shared/clock.js';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const flower = (show, near = 1) => ({ kind: 'moonflower', show, near, side: 0, playing: true });
 

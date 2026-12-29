@@ -9,7 +9,7 @@ import { VOICE_OF, VOICES } from '../../src/audio/music/park.js';
 import { MusicEngine } from '../../src/audio/music/engine.js';
 import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
 import { triad } from '../../src/audio/music/theory.js';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const PLACES = ['meadow', 'garden', 'beach', 'wood', 'rocks', 'mountain'];
 /** Places that touch on the island. */

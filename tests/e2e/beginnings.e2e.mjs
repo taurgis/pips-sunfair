@@ -11,7 +11,7 @@ import { createServer, preview } from 'vite';
 import { newState, packPark } from '../../src/core/park/index.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
 import { START } from '../../src/app/beginnings/index.js';
-import { onATablet } from '../helpers/tablet.mjs';
+import { onATablet } from 'pips-engine/testing/browser/game.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MB = 1048576;

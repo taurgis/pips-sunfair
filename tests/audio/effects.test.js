@@ -11,7 +11,7 @@ import { harmonyTonic } from '../../src/audio/music/composer.js';
 import { SFX_BUS_GAIN, MASTER_GAIN, busGains, volumeGain } from '../../src/audio/mixer.js';
 import { createBudget } from '../../src/audio/budget.js';
 import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const themes = Object.values(THEMES);
 /** The ways a sound can be asked for that change what it plays. */

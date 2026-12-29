@@ -9,7 +9,7 @@ import { VOICES } from '../../src/audio/music/park.js';
 import { NOISES } from '../../src/audio/noises/index.js';
 import { RIDES, THINGS } from '../../src/shared/catalog/index.js';
 import { createAudio } from '../../src/audio/index.js';
-import { fakeWindow } from './fake-audio.js';
+import { fakeWindow } from 'pips-engine/testing/fake-audio.js';
 
 const voice = (kind, near, playing = true) => ({ kind, near, side: 0, playing });
 

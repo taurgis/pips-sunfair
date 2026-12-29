@@ -17,7 +17,7 @@ import { BEGINNINGS, fieldsOf } from '../../src/shared/beginnings.js';
 import { RIDES } from '../../src/shared/catalog/index.js';
 import { fileOf, RECIPES } from '../../tools/beginnings/run.mjs';
 import { root } from '../helpers/files.mjs';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { openGame, settle } from './fake-game.js';
 
 function openTab(islands, browser = installBrowser()) {

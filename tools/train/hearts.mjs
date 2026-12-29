@@ -5,7 +5,7 @@
  */
 import { register } from 'node:module';
 
-register('../../tests/helpers/vite-stubs.mjs', import.meta.url);
+register('pips-engine/testing/vite-stubs.mjs', import.meta.url);
 const { planDay } = await import('../../src/core/day/index.js');
 const { trainPark } = await import('./parks.mjs');
 

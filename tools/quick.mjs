@@ -4,8 +4,8 @@
  * (`LONG`). GitHub runs everything.
  */
 import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { filesIn, root } from '../tests/helpers/files.mjs';
 
 /** A change in one of these can break any test. */
@@ -106,7 +106,7 @@ function main() {
   const chosen = pick(changed, all);
   const part = partsOf(changed).filter((test) => chosen.includes(test));
   if (part.length) console.log(`quick: long files that run a part: ${part.length} (npm run verify runs all of them)`);
-  const register = pathToFileURL(join(root, 'tests/helpers/register.mjs')).href;
+  const register = import.meta.resolve('pips-engine/testing/register.mjs');
   run(`${chosen.length} of ${all.length} test files`, process.execPath,
     ['--import', register, '--test', '--test-concurrency=4', '--test-reporter=dot', ...chosen], { PIP_PART: part.join(',') });
   console.log(`quick: OK in ${Math.round((Date.now() - started) / 1000)} s`);

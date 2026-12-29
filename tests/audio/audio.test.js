@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createAudio } from '../../src/audio/index.js';
 import { createReader } from '../../src/audio/read-aloud.js';
 import { speechBus } from '../../src/audio/speech-bus.js';
-import { fakeWindow } from './fake-audio.js';
+import { fakeWindow } from 'pips-engine/testing/fake-audio.js';
 
 function setup(options) {
   const win = fakeWindow(options);

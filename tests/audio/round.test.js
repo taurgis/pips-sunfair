@@ -11,7 +11,7 @@ import { stretch } from '../../src/audio/noises/pace.js';
 import { effectPlan, playEffect, stepLength, planLength } from '../../src/audio/effects.js';
 import { THEMES } from '../../src/audio/music/themes.js';
 import { mulberry32 } from '../../src/audio/music/theory.js';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const KINDS = Object.keys(NOISES);
 const ride = (kind, near = 1, side = 0, playing = true) => ({ kind, near, side, playing });
