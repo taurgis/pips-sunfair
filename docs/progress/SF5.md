@@ -27,7 +27,7 @@ No line of `docs/lessons.md` is for SF5.
 ## 4. Not checked
 
 - No build with the condition `app` was made of Sunfair. The seam is the engine's and tested there.
-- Nothing was tried on a real phone or iPad. Sunfair is not live, so install, offline, update and the back button were only tried as far as the browser tests go.
+- Nothing was tried on a real phone or iPad. Install, offline, update and the back button were only tried as far as the browser tests go, not on the version that GitHub publishes from `develop`.
 
 ## 5. Changes needed in files of others
 
