@@ -1,6 +1,6 @@
 # Build plan
 
-Each package below is one thread and can be built from this repository alone. Nobody opens a pull request while the game is being made: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
+Each package below is one thread and can be built from this repository alone. Nobody opens a pull request while the game is being made: every thread pushes to `develop`, as described in [`AGENTS.md`](../AGENTS.md).
 
 **The aim.** The first day of the park comes online early, so that the owner can try it with a child while everybody builds on. Version 1 is complete here. Versions 2 and 3 stand in outline and get their packages when version 1 has been played.
 
@@ -140,7 +140,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 **Text to start a package with:**
 
-> Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
+> Build package **XX** of Pip's Sunfair in the repository `taurgis/pips-sunfair`. Check out the branch `develop`; `main` does not hold the plan. Read `AGENTS.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `AGENTS.md`, and never skip the hook. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
 **Every package that touches an animal** (V1, V2, PP, T1, EL, R1 to R9, SC, MF, TN2, CR, PK, RA, RS, LO, LO2, GU, SN, TY, LC, ST, WA4 to WA11) also gets the owner's demand in so many words: animals that move like the real ones, and nobody through anybody or anything. Look up first, measure, and look at rows of pictures of the movement.
 
@@ -153,7 +153,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### A0 Foundation
 **Goal.** Burrow's app without Burrow in it: it builds, tests, deploys and starts, and every module exists, real or as a stub.
 **Files.** Everything at the top of the repository, `.github/`, `.githooks/`, `tools/{lint-rules,license}/` and the checking tools, `public/`, `src/main.js`, `src/contracts.js`, `src/contracts/`, `src/app/`, `src/i18n/`, `src/platform/`, `src/shared/{iso,clock,pace,play-time,settings}.js`, `src/ui/base/`, `tests/{tooling,helpers}/`, and a stub in every other folder.
-**Read.** [architecture.md](architecture.md), all of it, and "Pushing" in `CLAUDE.md`.
+**Read.** [architecture.md](architecture.md), all of it, and "Pushing" in `AGENTS.md`.
 **Build.**
 1. **First push, as soon as possible:** settings, scripts, lint, hook, workflow and tests of Burrow with the names changed, the folders of architecture.md section 7 and `src/` nearly empty, so that the others can push. Say in the commit message `A0: first push, everybody can push`. **Look at the deploy:** the owner set Pages and the environment for `develop`, and this push proves it.
 2. **`npm run quick`:** lint, types, dead code, and the tests that belong to the folders that changed since `origin/develop`; of a test file that takes over ten seconds only a part, unless what it measures changed. Under 60 seconds on a machine of four cores that is busy with something else. The hook runs it. `npm run verify` is everything but the browser and the full `clip`, under two minutes. **On GitHub:** `verify`, the browser tests in three parts, `clip`, `bake --check`, and only when all are green the deploy. One run goes at a time and of those that wait only the newest stays, so a thread looks at the first run that contains its commit. An older version never publishes over a newer one. Documents, `docs/rides/` and `docs/pictures/` start no run.
@@ -586,7 +586,7 @@ The owner asked, on 25 December 2026, to build the rides that children know from
 ### HB The happy balloon
 **Goal.** A child of 7 sees within two seconds that what it put down helps, and sees who is happy. The owner chose this on 25 December 2026, after an ice cream stayed on the sun bar beside a new ice cream stall.
 **Needs.** D2, BH, U1 and the calmer play screen. **Files.** `src/core/day/{balloons,answer}.js`; in `src/core/day/` in turn the lines about a stall in `stalls.js`, `serve.js`, `calls.js`, `rules.js`; `src/app/{gladness,hanging,help,evening,coach-story}.js` and its lines in `game.js`; `src/ui/play/{hearts,balloons,arc,shower,evening}.js` with their CSS and messages; `contracts.js` and `contracts/screens.js`; their tests.
-**Read.** [research/happy.md](research/happy.md), which leads; [behaviour.md](behaviour.md) sections 3, 5 and 6; [screen.md](screen.md) section 3; rules 5 and 6 of `CLAUDE.md`.
+**Read.** [research/happy.md](research/happy.md), which leads; [behaviour.md](behaviour.md) sections 3, 5 and 6; [screen.md](screen.md) section 3; rules 5 and 6 of `AGENTS.md`.
 **Build.**
 1. **First how many a stall can serve,** or a new balloon comes every minute. Two may walk in front of a counter at once when they stay clear of each other all the way, and a turn at the counter is 10 ticks.
 2. The friend stands in a new stall from the first tick after it, and who walks near it and wants just that turns round.
@@ -774,7 +774,7 @@ The packages are written when version 1 has been played, with what it taught. **
 | Riding along in wheel, boat and giants when children ask for it | **TR:** the other fourteen languages, all screens at four sizes |
 | V2 go live, with a check of memory: every ride of every area on one island fits at once (architecture.md section 8) | **FC:** final check. The privacy page and moving to `main` need the owner |
 
-**Moving to `main`,** once everything is finished: the workflow, the `github-pages` environment and `CLAUDE.md` then say `main` and pull requests, as in the other finished games.
+**Moving to `main`,** once everything is finished: the workflow, the `github-pages` environment and `AGENTS.md` then say `main` and pull requests, as in the other finished games.
 
 ## 6. What only the owner can do
 
