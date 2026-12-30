@@ -29,8 +29,10 @@ The splash, in short: the rails come down to just over the water, without posts 
 | The splash, over drawn water, a tile from every path, wetting no visitor | `tests/core/coaster/splash.test.js`, `tests/render/sky/spray.test.js`; films from the built game | yes; over the sea it cannot come |
 | A tap shows every piece that fits and ends where it began | the row in `refit.js`; after the last one comes the plain hill, then the first again | yes, tests cover a part of the row |
 | Three coasters with every piece keep to the budgets | a free island with three coasters that hold a looping, corkscrew, sea serpent, overbanked turn, steep first drop and leaning looping, at both sizes and three zooms: at most 28 drawings of 80, 39,168 triangles of live rides of 45,000, 44.5 MB of 100 (36 of 70 on a phone). The rails themselves add about 85,000 triangles that stand still | yes, but without a tunnel in that park, and no time per picture measured |
+| A looping keeps its gate when boats come later | `tests/core/park/gates.test.js` (it fails without `core/park/hung.js`), also after reading the park back | yes, for gates; masts go the same way but have no test of their own |
+| A short splash, and the pond that may be bigger | `tests/core/coaster/splash.test.js`; stills from the built game at 1024x768 | yes, but the picture was not seen on a phone or in calm motion |
 | A film of each | each of the five in the park and riding along, shown to the coordinator | yes |
-| `verify`, `clip`, `e2e` green | `verify`: 1370 tests. `clip`: every zero a zero. `e2e`: 65, 56 passed, 9 skipped by themselves, none failed | yes |
+| `verify`, `clip`, `e2e` green | `verify`: 1445 tests. `clip`: every zero a zero. `e2e`: 65, 56 passed, 9 skipped by themselves, none failed | yes |
 | Pictures at both sizes, from four sides and in grey | sketches from four sides, stills at 375 wide and in grey. The corkscrew, tunnel, looping and serpent read in grey by their shape | yes, but the built pieces were not all seen from four sides |
 
 ## How long a child waits
