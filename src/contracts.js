@@ -193,7 +193,8 @@
 
 /**
  * What a finger can ask for. `at` is the tick the sun shows. `x`, `y` is the point that the finger means: the park finds the
- * nearest place where it fits. `from`: the stall whose friend moves over to the new one, when nobody is on the bench.
+ * nearest place where it fits, with `exact`, as fingers ask, that very place only, so that nothing jumps away from a finger.
+ * `from`: the stall whose friend moves over to the new one, when nobody is on the bench.
  * `theme`: for one thing (`id`), one area, or without both for the whole park; null takes it off. The largest wins last: for an
  * area or the park it also takes away every choice of a theme under it, and one undo brings all of them back.
  * `train`: rails along this line. A line that begins and ends on the rails of a train changes that piece of them, and one from an end
@@ -206,14 +207,14 @@
  * is not looked at. The line on the ground stays; the answer has `coaster`, and 'no-room' says that the hill cannot move that way.
  */
 /** @typedef {(
- *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face } |
- *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number } |
+ *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face, exact?: true } |
+ *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number, exact?: true } |
  *   { do: 'path', tiles: Tile[] } |
  *   { do: 'track', line: [number, number][], high?: number[], sort?: 'ferry' } |
  *   { do: 'hill', id: number, hill: number, by: number, next?: true } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |
- *   { do: 'move', id: number, x: number, y: number, face?: Face } |
+ *   { do: 'move', id: number, x: number, y: number, face?: Face, exact?: true } |
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
  *   { do: 'water', tiles: Tile[] } |
@@ -224,27 +225,25 @@
  *   { do: 'open', area: AreaName }
  * )} Ask
  */
-/** Why something cannot be done. Each has words of Pip; none is a buzzer. */
-/** `no-water`: a quay needs water that comes round. `boats`: the boats would have no way. `bridge`: a bridge over them has no ramps. */
-/**
- * @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'
- *   |'no-water'|'boats'|'bridge'} Refusal
- */
+/** Why not, in words of Pip, never a buzzer. `no-water`: no water for a quay comes round. `boats`: no way left. `bridge`: no ramps. */
+/** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'
+ *   |'no-water'|'boats'|'bridge'} Refusal */
 /**
  * `made`: ids that are new. `ways`: path tiles that grew by themselves. `wet`: the tiles that `water` fills, or `dry` empties.
  * `lot`: the tiles that a ride or thing takes, and the way it looks. `train`: the railway as it will lie, for the ghost
  * under the finger, and `coaster` the same for the track of a coaster. `where`: what is in the way, x, y and, for rails that go
- * over it, their height. `instead`: for a train that has no room, a line in tiles that does give one, to offer in its place
- * (asked as `{ do: 'train', line: instead }`). `missed`: a tap on a coaster's hill passed the tunnel by, because no free
- * grass was there for its hill. `stands`: the stall or thing itself where it comes, as if from the first tick, for what it reaches.
+ * over it, their height. `spot` and `blocked`: for an `exact` ask that does not fit, the tiles that were meant, and those that
+ * are in the way (x, y), if it is tiles that are. `instead`: for a train without room, a line that does give one (asked as
+ * `{ do: 'train', line: instead }`). `missed`: a tap on a coaster's hill passed the tunnel by, for lack of free grass for its
+ * hill. `stands`: the stall or thing itself where it comes, as if from the first tick, for what it reaches.
  */
-/**
- * @typedef {{ ok: true, made: number[], ways: Tile[], lot?: { x: number, y: number, w: number, h: number, face?: Face },
+/** @typedef {{ x: number, y: number, w: number, h: number, face?: Face }} Lot */
+/** @typedef {{ ok: true, made: number[], ways: Tile[], lot?: Lot,
  *   wet?: Tile[], train?: Train, coaster?: Track, missed?: 'tunnel', stands?: Thing } |
- *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][] }} Answer
+ *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][],
+ *     spot?: Lot, blocked?: [number, number][] }} Answer
  */
-/** The rails of a train before its stops are made, for a ghost that is there at once. */
-/** @typedef {{ rough: { way: number[], closed: boolean } }} Rough */
+/** @typedef {{ rough: { way: number[], closed: boolean } }} Rough the rails of a train before its stops, for a ghost that is there at once */
 
 /**
  * The park as an object with rules (core/park/). Only `ask` changes it, and each change can be undone and redone.
