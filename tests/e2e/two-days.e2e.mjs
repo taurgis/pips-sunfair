@@ -83,9 +83,15 @@ async function again(page) {
   await play(page);
 }
 
+/** The evening card is there and its buttons have had their moment (ui/play/evening.js). */
+async function evening(page) {
+  await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
+  await page.waitForFunction(() => !document.querySelector('.play-evening [data-settling]'));
+}
+
 async function toNextMorning(page) {
   await sunTo(page, 1.1);
-  await page.waitForSelector('.play-evening[data-ready]:not([hidden])', { timeout: 30_000 });
+  await evening(page);
   await page.tap('[data-key="letter-plain"]');
   await page.waitForFunction(() => window['__peek']().t < 100, undefined, { timeout: 30_000 });
 }
@@ -166,7 +172,7 @@ for (const { name, port, launch, missing } of BROWSERS) {
       await sunTo(page, 1.1);
       await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
       await again(page);
-      await page.waitForSelector('.play-evening[data-ready]:not([hidden])', { timeout: 30_000 });
+      await evening(page);
       assert.equal((await peek(page)).t, DAY);
       await page.tap('[data-key="letter-plain"]');
       await page.waitForFunction(() => window['__peek']().t < 100, undefined, { timeout: 30_000 });

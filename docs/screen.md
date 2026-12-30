@@ -51,6 +51,8 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. The picture, the words and the speaker stand in one row, however short the words are. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it, and over Undo and Redo while one of them is there (below 375 px wide: at the top). Nothing important is said only in words, so nothing is lost.
 
+**The speaker is never dead.** With sound on it reads the line, or Pip chirps it where the device has no voice for the language. With sound off it is struck through: a tap then puts a yellow "Sound on" under the line, and the next one puts the sound on and reads. With sound off and no voice there is no speaker. The speaker on the evening card and the picture of where a visitor is going do the same (`ui/play/speaker.js`).
+
 **Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen. What was only just put down keeps its plate for five seconds, or until the child pushes the park or takes the sun.
 
 **The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera. When who is followed has gone home, the card says goodbye for a moment and closes by itself, and the view goes back to where the child was looking.
@@ -59,7 +61,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Hearts** (`src/ui/play/hearts.js`) are only to look at: over who will get something at the new stall, over who got something, and when a balloon bursts. At most eight visitors at once have one, and nothing answers a finger there.
 
-**The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. It says how many visitors were happy, under some of their faces, and a bar of hearts fills up to the cloud that is next: no fraction and no sum. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
+**The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. It says how many visitors were happy, under some of their faces, and a bar of hearts fills up to the cloud that is next: no fraction and no sum. Home is gone, because Stop does the same. A finger counts on its buttons after 0.6 seconds and a pause of half a second in the taps, at the latest after 2 seconds; a key counts at once. The cards of the choice of a beginning wait 0.6 seconds (`pips-engine/ui/play/settle.js`). Where the list of beginnings or the album goes on below, its last row fades out under an arrow.
 
 **Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through. Once the finger is lifted it answers again, and half a second later it is back in full. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
 

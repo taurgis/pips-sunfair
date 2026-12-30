@@ -1,12 +1,13 @@
 /**
  * @file Pip's words, with a picture that says the same, and his hand that points at a button. A child who does
- * not read sees the picture; read-aloud says the words again on a tap. The words go away by themselves and are kept
+ * not read sees the picture; read-aloud says the words again on a tap (speaker.js). The words go away by themselves and are kept
  * for a tap on Pip; what must be answered stays (docs/screen.md).
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { picture } from './pictures/index.js';
+import { createSpeaker } from './speaker.js';
 import { large, wayTo } from './tray-way.js';
 
 /** @typedef {import('../../contracts.js').Line} Line */
@@ -41,16 +42,22 @@ const balloonArt = () => el('span', { class: 'play-mini-balloon' }, [picture('ne
 /**
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @param {HTMLElement} root where a button that Pip points at is found
- * @param {() => void} [moved] the words went by themselves, or are no longer kept
+ * @param {() => void} [moved] the words went by themselves, or are no longer kept, or their box changed its size
  */
 export function createSay(callbacks, root, moved = () => {}) {
   const art = el('span', { class: 'play-say-art', 'aria-hidden': 'true' });
   const words = el('p', { role: 'status', 'aria-live': 'polite' });
-  const again = el('button', { class: 'btn btn--small play-read', 'data-key': 'read', hidden: '' }, [icon('soundOn', 'play')]);
+  const again = el('button', { class: 'btn btn--small play-read', 'data-key': 'read', hidden: '' });
   const offerArt = el('span', { class: 'play-offer-art' });
   const offerWords = el('span', { class: 'play-label' });
   const offer = el('button', { class: 'btn play-offer', 'data-key': 'offer', hidden: '' }, [offerArt, offerWords]);
-  const bubble = el('div', { class: 'card play-say', hidden: '' }, [art, words, offer, again]);
+  const speaker = createSpeaker(callbacks, () => {
+    draw();
+    // Whoever tapped is still reading: the words stay their whole time again.
+    linger();
+    moved();
+  });
+  const bubble = el('div', { class: 'card play-say', hidden: '' }, [art, words, ...speaker.nodes, offer, again]);
   const hand = el('span', { class: 'play-hand', 'aria-hidden': 'true', hidden: '' }, [icon('hand', 'play')]);
 
   /** @type {Line|null} */
@@ -61,7 +68,7 @@ export function createSay(callbacks, root, moved = () => {}) {
   let going = null;
 
   again.addEventListener('click', () => {
-    if (line) callbacks.onRead?.(line);
+    if (line) speaker.tap(line);
   });
   offer.addEventListener('click', () => options.offer?.onYes());
 
@@ -89,8 +96,10 @@ export function createSay(callbacks, root, moved = () => {}) {
       art.replaceChildren(name === 'thirsty-balloon' ? balloonArt() : picture(name));
       words.textContent = t(line.key, line.vars);
     } else words.textContent = '';
-    again.hidden = !callbacks.onRead;
+    again.hidden = !callbacks.onRead || !speaker.shown;
     again.setAttribute('aria-label', t('play.read'));
+    again.replaceChildren(icon(speaker.icon, 'play'));
+    speaker.show(bubble, line);
     offer.hidden = !options.offer;
     if (options.offer) {
       // Who goes where, for who cannot read: a friend, an arrow, the stall.
@@ -109,16 +118,21 @@ export function createSay(callbacks, root, moved = () => {}) {
     moved();
   }
 
+  /** The words go by themselves after their time, unless they ask for an answer. */
+  function linger() {
+    clearTimeout(going);
+    if (!line || options.stay || options.offer) return;
+    going = setTimeout(go, lasting(words.textContent) * 1000);
+    /** @type {any} */ (going)?.unref?.();
+  }
+
   /** @param {Line|null} next @param {{ point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }} how */
   function show(next, how) {
-    clearTimeout(going);
     line = next;
     options = next ? how : {};
     kept = null;
     draw();
-    if (!line || how.stay || how.offer) return;
-    going = setTimeout(go, lasting(words.textContent) * 1000);
-    /** @type {any} */ (going)?.unref?.();
+    linger();
   }
 
   return {

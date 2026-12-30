@@ -14,6 +14,9 @@ import { START } from '../../src/app/beginnings/index.js';
 import { onATablet } from 'pips-engine/testing/browser/game.mjs';
 import { BEGINNINGS } from '../../src/shared/beginnings.js';
 
+/** The buttons of the choice that have just appeared have had their moment. */
+const settled = (page) => page.waitForFunction(() => !document.querySelector('.beginnings [data-settling]'));
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MB = 1048576;
 
@@ -132,7 +135,7 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     await page.tap('[data-key="free"]');
     await page.waitForSelector('[data-key="card-fair"]');
     assert.equal(await page.locator('.beginnings-card').count(), 1 + BEGINNINGS.length);
-    await page.waitForTimeout(500);
+    await settled(page);
     await page.tap('[data-key="card-fair"]');
     await ready(page);
     assert.equal(await page.evaluate(() => window['__peek']().rides), 11);
@@ -144,7 +147,7 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     assert.equal(await page.locator('[data-key="anew-fair"]').count(), 0);
     assert.equal((await stored(page)).includes('\\"fair\\"') || (await stored(page)).includes('"fair":'), false);
 
-    await page.waitForTimeout(500);
+    await settled(page);
     await page.tap('[data-key="card-fair"]');
     await ready(page);
     // The tray opens at the row of the kinds, or where it was used last.
@@ -166,7 +169,7 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     await page.focus('[data-key="anew-fair"]');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-key="back-fair"]');
-    await page.waitForTimeout(500);
+    await settled(page);
     await page.tap('[data-key="back-fair"]');
     await page.waitForSelector('[data-key="anew-fair"]');
     await page.focus('[data-key="card-fair"]');
@@ -213,7 +216,7 @@ for (const card of BEGINNINGS) for (const { name, viewport, memory } of SCREENS)
     async (open) => {
       const page = await open(viewport);
       await page.tap('[data-key="free"]');
-      await page.waitForTimeout(500);
+      await settled(page);
       await page.tap(`[data-key="card-${card}"]`);
       await ready(page);
       await page.tap('[data-key="run"]');

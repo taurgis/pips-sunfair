@@ -2,19 +2,20 @@
  * @file The choice of a beginning (TP1): a card for the empty island and one for each ready-made park, each with its
  * picture and name. A card that was built on says so and shows the child's own picture; a small button under it
  * begins it anew. After that a button with a picture of the old park brings it back. Both lie clear of the card, so
- * that a tap that slides never takes a park away.
+ * that a tap that slides never takes a park away. Buttons that have just appeared wait a moment (ui/base/settle.js),
+ * and a list that goes on below says so.
  */
 import './beginnings.css';
 import '../base/register.js';
 import { getLocale, registerMessages, t } from '../../i18n/index.js';
+import { watchMore } from 'pips-engine/ui/base/more-below.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { pageSettle, settling } from '../base/settle.js';
 import messages from './messages.js';
 
 registerMessages('beginnings', messages);
 
-/** A second tap of the finger that opened this screen, or that began a card anew, does nothing for this long. */
-export const SETTLE_MS = 400;
 /** Further than this between landing and lifting is a slide, not a tap, on the small button. */
 const SLID = 12;
 
@@ -24,10 +25,10 @@ const shipped = (key) => `${import.meta.env?.BASE_URL ?? '/'}beginnings/${key}.w
 /**
  * @param {HTMLElement} parent
  * @param {import('../../contracts.js').BeginningCallbacks} callbacks
- * @param {() => number} [now]
+ * @param {ReturnType<typeof pageSettle>} [settle]
  * @returns {import('../../contracts.js').BeginningsUi}
  */
-export function createBeginnings(parent, callbacks, now = () => Date.now()) {
+export function createBeginnings(parent, callbacks, settle = pageSettle()) {
   const blur = el('img', { class: 'beginnings-blur', alt: '', 'aria-hidden': 'true' });
   const content = el('div', { class: 'beginnings-content' });
   const root = el('main', { class: 'beginnings' }, [blur, content]);
@@ -35,7 +36,8 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
   parent.append(root);
   /** Addresses of the child's own pictures, given back when they are no longer shown. */
   let addresses = [];
-  let settledAt = 0;
+  /** Stops watching how far the cards go on. */
+  let unmore = () => {};
   /** What was drawn: a picture that comes later is for the card it was asked for. */
   let drawn = 0;
 
@@ -44,8 +46,7 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
     addresses = [];
   };
 
-  /** A tap, and not the tail of the one before it. A key has no `detail` and is never too soon. */
-  const early = (event) => Boolean(event.detail) && now() - settledAt < SETTLE_MS;
+  settle.guard(content);
 
   /** @param {HTMLElement} button @param {() => void} action only for a tap that stayed where it landed */
   function steady(button, action) {
@@ -54,7 +55,7 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
     button.addEventListener('click', (event) => {
       const slid = event.detail && from && Math.hypot(event.clientX - from[0], event.clientY - from[1]) > SLID;
       from = null;
-      if (!slid && !early(event)) action();
+      if (!slid) action();
     });
     return button;
   }
@@ -79,7 +80,7 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
     const image = drawing('beginnings-picture', key, undo ? null : picture);
     const open = el('button', {
       class: `btn beginnings-card${changed ? ' is-mine' : ''}`, 'data-key': `card-${key}`,
-      onClick: (event) => { if (!early(event)) callbacks.onPick(name); },
+      onClick: () => callbacks.onPick(name),
     }, [
       image,
       el('span', { class: 'beginnings-name', text: title }),
@@ -90,8 +91,7 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
       class: `btn beginnings-small beginnings-${kind}`, 'data-key': `${kind}-${key}`, 'aria-label': t(`beginnings.${label}`, { name: title }),
     }, shown), () => {
       act(name);
-      draw(kind === 'anew' ? `back-${key}` : `card-${key}`);
-      settledAt = now();
+      draw(kind === 'anew' ? `back-${key}` : `card-${key}`, true);
     });
     let under = null;
     if (changed) {
@@ -103,7 +103,10 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
     return el('div', { class: 'beginnings-slot' }, buttons ? [open, el('div', { class: 'beginnings-under' }, under ? [under] : [])] : [open]);
   }
 
-  function draw(focus = null) {
+  /** @param {string|null} [focus] @param {boolean} [came] the cards are new to the child */
+  function draw(focus = null, came = false) {
+    // Made anew while the old buttons waited: the new ones wait too.
+    const waits = came || settling(content);
     drawn += 1;
     forget();
     const cards = callbacks.cards();
@@ -117,7 +120,12 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
       el('h1', { class: 'beginnings-title', text: t('beginnings.title') }),
     ]);
     const room = `beginnings-cards${buttons ? ' has-buttons' : ''}${slots.length > 2 ? ' is-many' : ''}`;
-    content.replaceChildren(head, el('div', { class: room }, slots));
+    const list = el('div', { class: room }, slots);
+    content.replaceChildren(head, list);
+    // The way back to the start screen answers at once.
+    if (waits) settle.wait([...list.querySelectorAll('button')]);
+    unmore();
+    unmore = watchMore(content, list);
     const target = (focus && content.querySelector(`[data-key="${focus}"]`)) || content.querySelector('.beginnings-card');
     /** @type {HTMLElement|null} */ (target)?.focus({ preventScroll: true });
   }
@@ -133,14 +141,14 @@ export function createBeginnings(parent, callbacks, now = () => Date.now()) {
       root.hidden = false;
       root.setAttribute('lang', getLocale());
       blur.setAttribute('src', shipped('fair'));
-      settledAt = now();
-      draw();
+      draw(null, true);
       window.addEventListener?.('keydown', onKey);
     },
     close() {
       root.hidden = true;
       drawn += 1;
       forget();
+      unmore();
       content.replaceChildren();
       window.removeEventListener?.('keydown', onKey);
     },

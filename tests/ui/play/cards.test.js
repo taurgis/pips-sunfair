@@ -6,7 +6,7 @@ import { createEveningCard } from '../../../src/ui/play/evening.js';
 import { createGuestCard } from '../../../src/ui/play/guest.js';
 import { createSay } from '../../../src/ui/play/say.js';
 import '../../../src/ui/names/index.js';
-import { classed, drawings, installPlayDom, keyed, recorder, under } from './dom.js';
+import { classed, drawings, installPlayDom, keyed, recorder, tap, under } from './dom.js';
 
 const card = (letters, opens = null) => ({
   happy: 37, visitors: 52, hearts: 120, next: { area: 'garden', left: 63, from: 0.1, to: 0.7 }, opens, letters,
@@ -16,7 +16,7 @@ const keys = (node) => under(node).filter((one) => one.tagName === 'BUTTON').map
 
 function evening() {
   const page = installPlayDom();
-  const { asked, callbacks } = recorder();
+  const { asked, callbacks } = recorder({ onRead() {} });
   const made = createEveningCard(callbacks);
   /** The card comes and has begun to listen. */
   const comes = (next) => {
@@ -26,25 +26,35 @@ function evening() {
   return { ...made, show: comes, comes: made.show, asked, page };
 }
 
-test('a card that has just come hears no tap, nor one of a finger that was down before it came', () => {
-  const { node, comes, asked, page } = evening();
+test('a card that has just come waits before a finger counts, also when its buttons are made anew; a key counts at once', (context) => {
+  let clock = 1000;
+  context.mock.method(performance, 'now', () => clock);
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const later = (ms) => {
+    clock += ms;
+    context.mock.timers.tick(ms);
+  };
+  const { node, comes, ask, asked } = evening();
   comes(card(['plain'], 'garden'));
-  for (const key of ['evening-home', 'letter-plain', 'evening-back', 'open']) keyed(node, key).click();
-  page.advance(500);
-  node.dispatch('pointerdown');
-  page.advance(100);
-  // The finger landed while it did not listen: lifted later, it still does not count.
-  keyed(node, 'evening-home').dispatch('click', { detail: 1 });
-  // And one that never landed on the card was on the glass before it came.
-  keyed(node, 'letter-plain').dispatch('click', { detail: 1 });
+  const settling = () => under(node).filter((one) => one.getAttribute('data-settling') !== null).length;
+  for (const key of ['evening-home', 'letter-plain', 'evening-back', 'open']) tap(keyed(node, key));
   assert.deepEqual(asked, []);
-  node.dispatch('pointerdown');
+  // Pip's words come on the card a moment later: the new buttons wait as the old ones did.
+  ask({ key: 'play.say.nice' });
+  assert.equal(settling(), 5, 'two ways on, look more, the cloud and the speaker');
+  tap(keyed(node, 'letter-plain'));
+  assert.deepEqual(asked, []);
+  keyed(node, 'evening-back').click();
+  assert.deepEqual(asked, [['onSun', 1100, 'end']]);
+  // The wait, and no pause yet after the last tap.
+  later(300);
+  tap(keyed(node, 'letter-plain'));
+  later(400);
+  assert.equal(settling(), 5, 'still tapping');
+  later(200);
+  assert.equal(settling(), 0);
   keyed(node, 'evening-home').dispatch('click', { detail: 1 });
-  assert.deepEqual(asked, [['onHome']]);
-  // With new numbers it is the same card, which still listens.
-  comes(card(['plain'], 'garden'));
-  keyed(node, 'letter-plain').click();
-  assert.deepEqual(asked.at(-1), ['onLetter', 'plain']);
+  assert.deepEqual(asked.at(-1), ['onHome']);
 });
 
 test('one letter: tomorrow and stop stand beside each other, as large', () => {

@@ -347,6 +347,8 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 `audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
 
+**Small parts of the screens** are the engine's too: the wait of a button that has just appeared (`ui/play/settle.js`, one for the whole page in `ui/base/settle.js`), the offer of the sound under the speaker (`ui/play/sound-offer.js`), the sign that a list goes on below (`ui/base/more-below.js`) and the words of the play screen that all games share, with Sunfair's own over them (`ui/play/texts.js`).
+
 **The parts round the game** that no save touches are the engine's (D1): the back button, installing, the parts of the service worker's update, the crash reports, the play limit and play time, the frame loop with its pace, the lost picture, the start that fails, the sounds of the buttons, the guard for what may fail and the hook for the browser tests. Most are imported from `pips-engine/platform/` and `pips-engine/app/` where they are used. What Sunfair says of itself stands in a small file at the old path:
 
 | File | What it hands over |

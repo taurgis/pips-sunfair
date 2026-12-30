@@ -9,6 +9,7 @@ import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { face, picture, PICTURES } from './pictures/index.js';
 import { COLOURS, WORN, colourOf, roleOf } from './pictures/follow.js';
+import { createSpeaker } from './speaker.js';
 
 
 /** The picture of one line of a book: a need, or a ride or thing. */
@@ -51,18 +52,19 @@ export function createGuestCard(callbacks) {
   /** Said on the card, where the book was, to who goes home. */
   const bye = el('p', { class: 'follow-bye', hidden: '' });
   const book = el('ul', { class: 'play-book' });
-  const to = button('guest-to', 'follow-to', () => card && callbacks.onRead?.(doing(card)));
+  const speaker = createSpeaker(callbacks, () => card && speaker.show(node, doing(card)));
+  const to = button('guest-to', 'follow-to', () => card && speaker.tap(doing(card)));
   const ride = button('guest-along', 'follow-along', () => callbacks.onAlong());
   ride.append(picture('along'));
   const photo = button('guest-photo', 'follow-photo', () => callbacks.onPhoto());
   photo.append(picture('photo'));
   const stop = button('follow', 'btn--small play-close', () => callbacks.onFollow(null));
   stop.append(icon('close', 'play'));
-  const node = el('section', { class: 'card play-guest', hidden: '' }, [who, name, book, bye, says, to, photo, stop]);
+  const node = el('section', { class: 'card play-guest', hidden: '' }, [who, name, book, bye, says, to, photo, stop, ...speaker.nodes]);
 
   let riding = false;
   /** What is on the card, in order. */
-  const parts = () => [who, name, book, bye, says, to, ...(riding ? [ride] : []), photo, stop];
+  const parts = () => [who, name, book, bye, says, to, ...(riding ? [ride] : []), photo, stop, ...speaker.nodes];
 
   function drawBook() {
     const pages = card.book.map((entry, i) => el('li', {
@@ -96,6 +98,8 @@ export function createGuestCard(callbacks) {
     const said = t(words.key, words.vars);
     says.textContent = said;
     to.hidden = !card.to;
+    /** @type {HTMLButtonElement} */ (to).disabled = !speaker.shown;
+    speaker.show(node, words);
     if (card.to) {
       to.setAttribute('aria-label', said);
       to.replaceChildren(picture(card.to));
@@ -122,6 +126,8 @@ export function createGuestCard(callbacks) {
     get shown() { return Boolean(card); },
     label: draw,
     show(next) {
+      // An offer of sound goes with its card, and with whoever it was about.
+      if (!next || (card && called(next) !== called(card))) speaker.show(node, null);
       card = next;
       draw();
     },

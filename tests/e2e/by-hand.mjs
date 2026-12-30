@@ -13,6 +13,9 @@ export function byHand() {
   const raf = window.requestAnimationFrame.bind(window);
   const cancel = window.cancelAnimationFrame.bind(window);
   performance.now = () => (manual ? now : real());
+  // A finger lands by the same clock: what waits under a finger compares the two (the engine's ui/play/settle.js).
+  const stamp = /** @type {PropertyDescriptor} */ (Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp'));
+  Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get() { return manual ? now : stamp.get?.call(this); } });
   window.requestAnimationFrame = (call) => {
     if (!manual) return raf(call);
     queue.set(next, call);

@@ -2,7 +2,9 @@
  * @file Pip's album: the photos, the newest first. A tap shows one large, with the way back to its moment. No empty
  * places and no list to complete. The card over the park while the child is back there is past.js.
  */
+import 'pips-engine/ui/base/more-below.css';
 import './album.css';
+import { watchMore } from 'pips-engine/ui/base/more-below.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { isCalm } from '../base/calm.js';
 import { openDialog } from '../base/dialog.js';
@@ -24,6 +26,8 @@ const FLASH_MS = 400;
  * @returns {import('../../contracts.js').AlbumUi}
  */
 export function createAlbum(root, callbacks) {
+  /** Stops watching how far the dialog goes on. */
+  let unmore = () => {};
   /** @type {ReturnType<typeof openDialog>|null} */
   let dialog = null;
   /** What is in the dialog. */
@@ -78,6 +82,7 @@ export function createAlbum(root, callbacks) {
           closeLabel: t('base.close'),
           cardClass: 'album-card',
           onClose: () => {
+            unmore();
             leave();
             dialog = null;
             body = null;
@@ -86,6 +91,8 @@ export function createAlbum(root, callbacks) {
         }));
         body = el('div', { class: 'album' });
         dialog.card.append(body);
+        // With many photos the last row in sight says that there is more (more-below.css).
+        unmore = watchMore(dialog.card, body);
       }
       list(photos);
     },

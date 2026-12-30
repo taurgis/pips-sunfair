@@ -213,8 +213,10 @@ for (const size of SIZES) {
         await sunTo(page, 1);
         await seconds(page, 4);
         assert.ok((await peek(page)).t >= END, `day ${day} reaches the evening, not ${JSON.stringify(await peek(page))}`);
-        // The card hears nothing for a moment after it comes (ui/play/evening.js).
-        await page.waitForSelector('.play-evening[data-ready]:not([hidden])', { timeout: 30_000 });
+        // The buttons of the card wait a moment after it comes (ui/play/evening.js).
+        await page.waitForSelector('.play-evening:not([hidden])', { timeout: 30_000 });
+        // Not waitForFunction: it looks on a frame, and here frames come only when asked for (by-hand.mjs).
+        await page.waitForSelector('.play-evening [data-settling]', { state: 'detached' });
         const opens = await visible(page, 'open');
         if (opens) await tap(page, 'open');
         await seconds(page, 2);

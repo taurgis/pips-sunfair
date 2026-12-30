@@ -67,6 +67,7 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {(kind: string, onBack: () => void) => () => void} deps.onLayer
  * @param {(line: string) => void} deps.onReadAloud
  * @param {(line: string) => void} [deps.onReadAsked] the speaker button: said also when reading aloud is off
+ * @param {import('../contracts.js').Speaker} [deps.speaker] the sound as that button needs it
  * @param {() => void} deps.onHome
  * @param {(n: number, picture: () => Promise<Blob>, card?: string) => void} [deps.onParkLeft] a park is left: its picture
  * at midday, made only when asked for; `card` for a free island or the park of a beginning
@@ -76,7 +77,7 @@ const guarded = (calls) => Object.fromEntries(Object.entries(calls)
  * @param {{ createPlayUi: typeof createPlayUi, createAlbum: typeof createAlbum, createFingers: typeof createFingers }} [deps.screens]
  */
 export function createGame({
-  root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onReadAsked = onReadAloud, onHome,
+  root, canvas, painter, view, audio, dayMaker, state, onLayer, onReadAloud, onReadAsked = onReadAloud, speaker, onHome,
   onSettings, playTime, onParkLeft = () => {}, pause = () => Promise.resolve(),
   screens = { createPlayUi, createAlbum, createFingers },
 }) {
@@ -195,7 +196,7 @@ export function createGame({
     onSide: () => round.by(1),
     onAlong: () => desk.ride(),
     onAlbum: () => photos.open(),
-    onRead: (line) => onReadAsked(t(line.key, line.vars)),
+    onRead: (line) => onReadAsked(t(line.key, line.vars)), speaker,
     onHome,
     onSettings,
   })));

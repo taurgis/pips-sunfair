@@ -24,7 +24,7 @@ import { createDock } from './dock.js';
 import { createEveningCard } from './evening.js';
 import { freeOf } from './free.js';
 import { createGuestCard } from './guest.js';
-import messages from './messages.js';
+import messages from './texts.js';
 import { createPack } from './pack.js';
 import { picture } from './pictures/index.js';
 import { createSay } from './say.js';
@@ -156,6 +156,18 @@ export function createPlayUi(parent, callbacks) {
 
   words();
   buttons(['help']);
+
+  // The sound was put on or off, or the device found its voices: the buttons that read aloud are drawn anew.
+  let heard = '';
+  const soundNow = () => (callbacks.speaker ? [callbacks.speaker.muted(), callbacks.speaker.readingSilenced(), callbacks.speaker.canReadAloud()].join() : '');
+  heard = soundNow();
+  callbacks.speaker?.onChange?.(() => {
+    const now = soundNow();
+    if (now === heard) return;
+    heard = now;
+    for (const part of [say, evening, guest]) part.label();
+    settle();
+  });
 
   /** @type {PlayUi} */
   return {

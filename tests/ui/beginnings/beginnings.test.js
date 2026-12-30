@@ -2,11 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
-import { createBeginnings, SETTLE_MS } from '../../../src/ui/beginnings/index.js';
+import { createBeginnings } from '../../../src/ui/beginnings/index.js';
+import { createSettle, SETTLE_MS } from 'pips-engine/ui/play/settle.js';
 import messages from '../../../src/ui/beginnings/messages.js';
 import { installDom } from 'pips-engine/testing/fake-dom.js';
 
-function setUp(mine = {}) {
+function setUp(context, mine = {}) {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
   const document = installDom();
   setLocale('en');
   const cards = [{ name: null, picture: null, changed: false, undo: false }, { name: 'fair', picture: null, changed: false, undo: false, ...mine }];
@@ -25,16 +27,25 @@ function setUp(mine = {}) {
       Object.assign(cards[1], { changed: true, undo: false });
     },
     onClose: note('close'),
-  }, () => time);
+  }, createSettle(document, () => time));
   const find = (key) => document.body.querySelector(`[data-key="${key}"]`);
   const texts = (node) => [node, ...node.walk()].map((part) => part.textContent).filter(Boolean).join(' ');
-  return { screen, document, calls, cards, find, texts, wait: (ms) => { time += ms; } };
+  const wait = (ms) => {
+    time += ms;
+    context.mock.timers.tick(ms);
+  };
+  return { screen, document, calls, cards, find, texts, wait };
 }
 
-/** A tap of a finger at a place, landing where it says. */
+/** A tap of a finger at a place, landing where it says. What stands round the button hears it first, and may stop it. */
 function tap(node, from = [50, 50], to = from) {
+  globalThis.document.dispatch('pointerdown');
   node.dispatch('pointerdown', { clientX: from[0], clientY: from[1] });
-  node.dispatch('click', { detail: 1, clientX: to[0], clientY: to[1] });
+  let stopped = false;
+  const click = { detail: 1, clientX: to[0], clientY: to[1] };
+  const event = { ...click, target: node, preventDefault() {}, stopPropagation() { stopped = true; } };
+  for (let round = node.parent; round; round = round.parent) for (const hear of round.listeners.get('click') ?? []) hear(event);
+  if (!stopped) node.dispatch('click', click);
 }
 
 test('every language has every word', () => {
@@ -46,8 +57,8 @@ test('every language has every word', () => {
   }
 });
 
-test('a card for the empty island and one for the fair, each with its picture and name, and nothing locked', () => {
-  const ui = setUp();
+test('a card for the empty island and one for the fair, each with its picture and name, and nothing locked', (context) => {
+  const ui = setUp(context);
   ui.screen.open();
   assert.equal(ui.texts(ui.find('card-empty')), 'Empty island');
   assert.equal(ui.texts(ui.find('card-fair')), 'Village fair');
@@ -59,8 +70,8 @@ test('a card for the empty island and one for the fair, each with its picture an
   assert.equal(ui.find('back-fair'), null);
 });
 
-test('a card that was built on says so, and its button begins it anew and then brings it back', () => {
-  const ui = setUp({ changed: true });
+test('a card that was built on says so, and its button begins it anew and then brings it back', (context) => {
+  const ui = setUp(context, { changed: true });
   ui.screen.open();
   ui.wait(SETTLE_MS);
   assert.equal(ui.texts(ui.find('card-fair')), `Village fair ${t('beginnings.goOn')}`);
@@ -82,8 +93,8 @@ test('a card that was built on says so, and its button begins it anew and then b
   assert.deepEqual(ui.calls.at(-1), ['back', 'fair']);
 });
 
-test('a tap that slides onto the small button does nothing; a key always works', () => {
-  const ui = setUp({ changed: true });
+test('a tap that slides onto the small button does nothing; a key always works', (context) => {
+  const ui = setUp(context, { changed: true });
   ui.screen.open();
   ui.wait(SETTLE_MS);
   tap(ui.find('anew-fair'), [50, 50], [50, 80]);
@@ -92,8 +103,8 @@ test('a tap that slides onto the small button does nothing; a key always works',
   assert.deepEqual(ui.calls, [['anew', 'fair']]);
 });
 
-test('the tap that opened the screen does not pick a card, and Escape or back leaves', () => {
-  const ui = setUp();
+test('the tap that opened the screen does not pick a card, and Escape or back leaves', (context) => {
+  const ui = setUp(context);
   ui.screen.open();
   tap(ui.find('card-fair'));
   assert.deepEqual(ui.calls, []);

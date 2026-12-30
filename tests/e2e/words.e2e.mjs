@@ -116,7 +116,7 @@ async function open(browser, url, locale, free) {
   if (free) {
     // The free island asks first where to begin. A card answers once it has been there for a moment.
     await page.waitForSelector('[data-key="card-empty"]');
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => !document.querySelector('.beginnings [data-settling]'));
     await page.tap('[data-key="card-empty"]');
   }
   await page.waitForFunction(() => window['__peek']().ready);

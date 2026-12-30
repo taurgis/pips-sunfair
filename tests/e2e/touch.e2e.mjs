@@ -158,15 +158,17 @@ test('the evening card that comes under a finger hears neither it nor the next t
     await page.waitForSelector('.play-evening:not([hidden])', { timeout: 60_000 });
     const [stop, letter] = [await middle('evening-home'), await middle('letter-plain')];
     await touch('touchEnd', []);
-    // And a tap a moment after it came, on each of its two ways out.
-    await page.touchscreen.tap(...stop);
+    // And six quick taps as it comes, on its two ways out.
+    for (let tap = 0; tap < 6; tap++) await page.touchscreen.tap(...(tap % 2 ? letter : stop));
+    // Its moment is over, but the finger has not rested yet: the next tap does nothing either.
+    await page.evaluate(() => window['__wake']());
     await page.touchscreen.tap(...letter);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(100);
     assert.equal(await card.isVisible(), true, 'still the same evening');
     assert.ok(await page.evaluate(() => window['__peek']().t >= 1200), 'no new morning');
+    assert.equal(await page.isVisible('[data-key="play"]'), false, 'not on the start screen');
 
-    await page.evaluate(() => window['__wake']());
-    await page.waitForSelector('.play-evening[data-ready]');
+    await page.waitForFunction(() => !document.querySelector('.play-evening [data-settling]'));
     await page.touchscreen.tap(...stop);
     await page.waitForSelector('[data-key="play"]');
   }, {

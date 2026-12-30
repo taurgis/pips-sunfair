@@ -6,7 +6,9 @@ import { t } from '../../i18n/index.js';
 import './evening.css';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { pageSettle, settling } from '../base/settle.js';
 import { face, picture } from './pictures/index.js';
+import { createSpeaker } from './speaker.js';
 
 /** @typedef {import('../../contracts.js').EveningCard} EveningCard */
 
@@ -14,8 +16,6 @@ import { face, picture } from './pictures/index.js';
 const LETTERS = { plain: 'plain', warm: 'need-hot', rain: 'need-wet' };
 /** Where "look a bit more" turns the sun: late in the afternoon. */
 const BACK_TO = 1100;
-/** The card comes by itself, maybe under a finger on its way to a tab: so long it hears nothing, in ms. */
-const DEAF_MS = 600;
 
 /** Who had a good day: faces with a heart, and how many there were. Nobody at all: who came to visit. @param {EveningCard} card */
 function guests({ happy, visitors, faces = [] }) {
@@ -60,24 +60,12 @@ export function createEveningCard(callbacks) {
   /** Pip's words of the evening. @type {import('../../contracts.js').Line|null} */
   let asked = null;
 
-  /** `data-ready` is there once the card listens. */
-  let waking = 0;
-  /** A finger came down on the card since it listens: one that was on the glass before does not count. */
-  let landed = false;
-  const listens = () => node.getAttribute('data-ready') !== null;
-  node.addEventListener('pointerdown', () => { landed = listens(); });
-
-  /** A press that counts. A key, or a screen reader, comes without a finger: `detail` is 0 then. */
-  const heard = (run) => (event) => {
-    if (listens() && (landed || !event?.detail)) run();
-  };
-
-  function deafen() {
-    window.clearTimeout(waking);
-    node.removeAttribute('data-ready');
-    landed = false;
-    waking = window.setTimeout(() => node.setAttribute('data-ready', ''), DEAF_MS);
-  }
+  // The card comes by itself, maybe under a finger on its way to a tab: its buttons wait, and for a pause in the taps.
+  const settle = pageSettle();
+  settle.guard(node);
+  /** Where Pip's words stand on the card. @type {HTMLElement|null} */
+  let speech = null;
+  const speaker = createSpeaker(callbacks, () => speech && speaker.show(speech, asked));
 
   function open(button, area) {
     if (opened === area) return;
@@ -89,29 +77,37 @@ export function createEveningCard(callbacks) {
 
   /** What Pip says, with the button that reads it aloud. */
   function question() {
+    speech = null;
     if (!asked) return null;
-    const read = callbacks.onRead ? el('button', {
-      class: 'btn btn--small play-read', 'data-key': 'evening-read', 'aria-label': t('play.read'), onClick: () => callbacks.onRead?.(asked),
-    }, [icon('soundOn', 'play')]) : null;
-    return el('div', { class: 'play-ask' }, [el('p', { text: t(asked.key, asked.vars) }), ...(read ? [read] : [])]);
+    const read = callbacks.onRead && speaker.shown ? el('button', {
+      class: 'btn btn--small play-read', 'data-key': 'evening-read', 'aria-label': t('play.read'), onClick: () => speaker.tap(asked),
+    }, [icon(speaker.icon, 'play')]) : null;
+    speech = el('div', { class: 'play-ask' }, [el('p', { text: t(asked.key, asked.vars) }), ...speaker.nodes, ...(read ? [read] : [])]);
+    speaker.show(speech, asked);
+    return speech;
   }
 
-  function draw() {
+  /** @param {boolean} [came] the card is new */
+  function draw(came = false) {
     node.hidden = !card;
-    if (!card) return;
+    // An offer of sound goes with its card: the next evening starts without it.
+    if (!card) return void speaker.show(node, null);
+    // The buttons are made anew: while the old ones waited, so do the new ones.
+    const waits = came || settling(node);
     const ask = question();
     node.setAttribute('aria-label', t('play.evening.title'));
     const one = card.letters.length === 1;
     const letters = card.letters.map((kind) => choice(
       `letter-${kind}`, one ? 'sunrise' : LETTERS[kind], one ? t('play.evening.morning') : t(`play.letter.${kind}`),
-      heard(() => callbacks.onLetter(kind)), one ? 'play-choice--go' : '',
+      () => callbacks.onLetter(kind), one ? 'play-choice--go' : '',
     ));
-    const stop = choice('evening-home', 'stop', t('play.evening.stop'), heard(() => callbacks.onHome()));
-    const back = choice('evening-back', 'back', t('play.evening.back'), heard(() => callbacks.onSun(BACK_TO, 'end')));
-    const cloud = card.opens ? el('button', { class: 'btn play-open', 'data-key': 'open' }, [
+    const stop = choice('evening-home', 'stop', t('play.evening.stop'), () => callbacks.onHome());
+    const back = choice('evening-back', 'back', t('play.evening.back'), () => callbacks.onSun(BACK_TO, 'end'));
+    // `aria-disabled` is the card's own to write here: the wait leaves it alone.
+    const cloud = card.opens ? el('button', { class: 'btn play-open', 'data-key': 'open', 'aria-disabled': 'false' }, [
       picture('blow'), el('span', { class: 'play-label', text: t('play.evening.opens') }),
     ]) : null;
-    cloud?.addEventListener('click', heard(() => open(cloud, card.opens)));
+    cloud?.addEventListener('click', () => open(cloud, card.opens));
     node.replaceChildren(
       ...(ask ? [ask] : []),
       el('div', { class: 'evening-day' }, [guests(card), ...(card.next ? [way(card)] : [])]),
@@ -120,11 +116,12 @@ export function createEveningCard(callbacks) {
       el('div', { class: 'play-row' }, one ? [stop, ...letters] : letters),
       el('div', { class: 'play-row play-row--last' }, one ? [back] : [back, stop]),
     );
+    if (waits) settle.wait(node.querySelectorAll('button'), { card: true });
   }
 
   return {
     node,
-    label: draw,
+    label: () => draw(),
     /** Pip's words while the card is there. @param {import('../../contracts.js').Line} line */
     ask(line) {
       if (!card) return;
@@ -139,8 +136,7 @@ export function createEveningCard(callbacks) {
         opened = null;
         asked = null;
       }
-      if (came) deafen();
-      draw();
+      draw(Boolean(came));
       if (came) /** @type {HTMLElement|null} */ (node.querySelector('.play-choice--go'))?.focus?.({ preventScroll: true });
     },
   };

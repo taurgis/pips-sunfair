@@ -29,6 +29,7 @@ import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
 import { attachTestHook } from 'pips-engine/app/test-hook.js';
+import { createVoice } from './app/voice.js';
 import { warmUp } from './app/warm-up.js';
 
 function boot() {
@@ -50,6 +51,8 @@ function boot() {
   });
   // For the speaker button beside Pip's words, which also works when reading aloud is off.
   const asked = createReader({ getLocale, isEnabled: () => true, isMuted: () => state.save.muted });
+  // That button is never dead: with sound off it offers to put it on (ui/play/speaker.js).
+  const speaker = createVoice({ reader: asked, state: () => state, audio });
   // Themes stand between the park and the painter: they dress what it draws (docs/themes.md).
   const themes = createThemes(createPainter(canvas));
   const painter = themes.painter;
@@ -66,6 +69,7 @@ function boot() {
     onLayer: back.push,
     onReadAloud: (line) => reader.speak(line),
     onReadAsked: (line) => asked.speak(line),
+    speaker,
     onHome: () => goHome(),
     onParkLeft: pictures.left,
     pause: () => new Promise((done) => setTimeout(done)),
@@ -127,7 +131,11 @@ function boot() {
     showHome();
   }
 
-  state = createState({ audio, painter }, { onApplied: menus.applied, onCrash: menus.crashed, onTakenOver: game.reload });
+  const applied = () => {
+    menus.applied();
+    speaker.changed();
+  };
+  state = createState({ audio, painter }, { onApplied: applied, onCrash: menus.crashed, onTakenOver: game.reload });
   // Safari on iOS zooms by these events too, also from a pinch that starts on a button (ui/base/base.css).
   for (const name of ['gesturestart', 'gesturechange']) document.addEventListener(name, (event) => event.preventDefault(), { passive: false });
   watchContext(canvas, {

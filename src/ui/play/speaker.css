@@ -1,0 +1,11 @@
+/* Sound off: the yes to it has a row of its own under the line, as large as a finger asks. */
+.play .play-sound-offer {
+  order: 2; flex: 1 0 100%; justify-content: center; box-sizing: border-box; min-height: 48px; margin-bottom: 4px; white-space: normal;
+  font-size: 16px; font-weight: 800; cursor: pointer;
+}
+/* Pip's words are a grid (cards.css): the yes takes a row of its own there too. */
+.play .play-say .play-sound-offer { grid-column: 1 / -1; grid-row: 3; }
+.play .play-ask { flex-wrap: wrap; }
+.play .play-guest .play-sound-offer { grid-column: 1 / -1; margin-top: 4px; }
+/* No voice and no sound: where somebody is going is a picture then, not a button. */
+.play .follow-to:disabled { border-color: transparent; background: none; box-shadow: none; opacity: 1; }

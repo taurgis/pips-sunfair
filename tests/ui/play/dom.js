@@ -1,7 +1,7 @@
 /** The fake page of the other tests, plus what the play screen reads and writes: `hidden` and the size of the window. */
 import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { registerMessages } from '../../../src/i18n/index.js';
-import messages from '../../../src/ui/play/messages.js';
+import messages from '../../../src/ui/play/texts.js';
 import '../../../src/ui/base/register.js';
 
 export function installPlayDom({ width = 375, height = 667 } = {}) {
@@ -40,4 +40,16 @@ export function recorder(extra = {}) {
       : undefined),
   });
   return { asked, callbacks };
+}
+
+/**
+ * A tap of a finger on a button. What stands round it hears it first, and may stop it: the fake page has no way down
+ * of its own.
+ */
+export function tap(button) {
+  globalThis.document.dispatch('pointerdown');
+  let stopped = false;
+  const event = { detail: 1, target: button, preventDefault() {}, stopPropagation() { stopped = true; } };
+  for (let round = button.parent; round; round = round.parent) for (const hear of round.listeners.get('click') ?? []) hear(event);
+  if (!stopped) button.dispatch('click', { detail: 1 });
 }

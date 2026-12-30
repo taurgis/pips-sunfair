@@ -4,7 +4,7 @@
  */
 .play .play-guest {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 2px 4px; padding: 6px;
-  grid-template-areas: "face name name ride photo close" "face book to ride photo close"; overflow: visible; max-width: 430px;
+  grid-template-areas: "face name to ride photo close" "face book to ride photo close"; overflow: visible; max-width: 430px;
 }
 .play .play-guest[hidden] { display: none; }
 

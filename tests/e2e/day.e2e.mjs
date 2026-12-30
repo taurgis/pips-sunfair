@@ -44,7 +44,9 @@ test('a ride is put down, the sun dragged, the evening reached and the next morn
     await page.mouse.move(arc.x + arc.width + 20, middle, { steps: 6 });
     await page.mouse.up();
 
-    await page.waitForSelector('.play-evening[data-ready]:not([hidden])');
+    await page.waitForSelector('.play-evening:not([hidden])');
+    // Its buttons wait a moment before a finger counts.
+    await page.waitForFunction(() => !document.querySelector('.play-evening [data-settling]'));
     assert.equal((await peek()).t, 1200);
     await page.tap('[data-key="letter-plain"]');
     // The new morning, and the sun runs by itself from there.
