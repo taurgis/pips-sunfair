@@ -242,6 +242,9 @@ export function createLand(painter) {
     return done;
   }
 
+  /** The park goes on without a sleeping giant whose pictures did not come. */
+  const bringAsleep = ({ kind }) => painter.load(`${kind}-asleep`).catch((error) => console.warn(`No sleeping ${kind}`, error));
+
   const land = {
     /** Loads what the land needs and takes over a park. @param {any} next a `Park` */
     async setPark(next) {
@@ -256,7 +259,7 @@ export function createLand(painter) {
       // The sleeping elephant is drawn live, by render/giants/.
       const pictured = asleep.filter((giant) => giant.kind !== 'elephant'
         && (!areaOpen(giant.area) || VERSION_AREAS.includes(AREAS[giant.area].name)));
-      await Promise.all([painter.load('common'), painter.load('land'), ...pictured.map((giant) => painter.load(`${giant.kind}-asleep`))]);
+      await Promise.all([painter.load('common'), painter.load('land'), ...pictured.map(bringAsleep)]);
       sendMist(painter);
       dusk = -1;
       dusked = -1;

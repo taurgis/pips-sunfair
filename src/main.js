@@ -6,6 +6,7 @@ import { createReader } from './audio/read-aloud.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
+import { watchReplaced } from './platform/replaced.js';
 import { getLocale } from './i18n/index.js';
 import { createPainter } from './render/gl/index.js';
 import { createParkView } from './render/park/index.js';
@@ -88,6 +89,11 @@ function boot() {
     onVisible: () => audio.resume?.(),
   });
 
+  // A reload would lose the hour of the day, or what a grown-up is typing in a dialog. A park of which something did not
+  // come is better off with a new version, and the sun is kept when it is hidden.
+  const canApply = () => (!game.isOpen || Boolean(view.missing?.())) && !isDialogOpen();
+  const replaced = watchReplaced({ canReload: () => !game.isOpen && !isDialogOpen() });
+
   const menus = createMenus({
     root, back, reader, install, pictures,
     state: () => state,
@@ -95,6 +101,8 @@ function boot() {
     onForget: () => game.reload(),
     // The tap is seen first. The start screen stays in front until the land of the park is there.
     onPlay: (island, free, beginning) => new Promise((done) => {
+      // A park of this version would get the files of the new one. The page goes, so nothing waits for the answer.
+      if (replaced.reload()) return;
       window.requestAnimationFrame(() => setTimeout(() => {
         let shown;
         guard(() => {
@@ -158,8 +166,7 @@ function boot() {
   warmUp({ painter });
   attachTestHook(game.peek);
 
-  // A reload would lose the hour of the day, or what a grown-up is typing in a dialog.
-  registerPwa({ canApply: () => !game.isOpen && !isDialogOpen(), onUpdateReady: menus.updateReady })
+  registerPwa({ canApply, onUpdateReady: menus.updateReady })
     .then((registered) => {
       pwa = registered;
     })

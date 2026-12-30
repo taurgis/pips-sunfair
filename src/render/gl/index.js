@@ -78,6 +78,7 @@ export function createPainter(canvas, options = {}) {
   const lamp = /** @type {any} */ ({ sky: null, sun: null, dir: toSun });
   let quality = /** @type {import('../../contracts/picture.js').Quality} */ ('high');
   let lost = false;
+  let gone = false;
   let ratio = 1;
   /** @type {Record<string, ReturnType<typeof createProgram>>} */
   const programs = {};
@@ -162,7 +163,7 @@ export function createPainter(canvas, options = {}) {
     turnedLight.lost();
     glowList = createList(gl);
     passes = makePasses();
-    sheets.restore().catch((error) => console.warn('The pictures did not come back', error));
+    for (const set of sheets.restore()) bringBack(set);
   };
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
@@ -186,12 +187,34 @@ export function createPainter(canvas, options = {}) {
   }
 
   /** The pictures of a set, with a second try. @param {string} set */
-  const bring = (set) => sheets.load(set)
-    .catch(() => new Promise((done) => window.setTimeout(done, 1500)).then(() => sheets.load(set)))
-    .catch((error) => {
-      if (FIRST_SETS.includes(set) && !lost) health.tell(`pictures ${set}: ${error?.message ?? error}`);
-      throw error;
+  const twice = (set) => sheets.load(set)
+    .catch(() => new Promise((done) => window.setTimeout(done, 1500)).then(() => sheets.load(set, true)));
+  const bring = (set) => twice(set).catch((error) => {
+    if (FIRST_SETS.includes(set) && !lost) health.tell(`pictures ${set}: ${error?.message ?? error}`);
+    throw error;
+  });
+
+  /** Pictures that went with a lost context: nobody else asks for them again, so that goes on until they are there. */
+  function bringBack(set, wait = 2000) {
+    twice(set).catch((error) => {
+      console.warn('The pictures did not come back', error);
+      window.setTimeout(() => {
+        if (!lost && !gone && !sheets.has(set)) bringBack(set, Math.min(wait * 2, 60_000));
+      }, wait);
     });
+  }
+
+  /**
+   * The shapes of a loaded set, with a second try where its sheet is asked for anew as well: one that the browser kept
+   * may name a file that is gone. Without its shapes a set does not count as loaded: of a ride only the frame would
+   * stand there, and nothing at all of one that is turned.
+   */
+  async function bringShapes(set) {
+    const models = sheets.moving(set, isBuilt);
+    if (await live.load(models, sheets.shapes(set))) return;
+    const { shapes } = await source.sheet(set, true);
+    if (!await live.load(models, shapes, true)) throw new Error(`no shapes of ${set}`);
+  }
 
   /** The table that a pixel looks its light up in, made and sent only when the light changed. */
   function relight(light) {
@@ -228,8 +251,7 @@ export function createPainter(canvas, options = {}) {
 
   return {
     gl,
-    load: (set) => compiled.then(() => bring(set))
-      .then(() => live.load(sheets.moving(set, isBuilt), sheets.shapes(set))).then(() => {}),
+    load: (set) => compiled.then(() => bring(set)).then(() => bringShapes(set)),
     drop(set) {
       // The pictures made from its shapes go as well: what is still seen is made again.
       prints.clear();
@@ -310,6 +332,7 @@ export function createPainter(canvas, options = {}) {
       window.setTimeout(() => extension?.restoreContext(), 200);
     },
     dispose() {
+      gone = true;
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       prints.clear();

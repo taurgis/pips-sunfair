@@ -322,14 +322,17 @@ export function createLive({ gl, programs, source, view }) {
     clear() {
       list.clear();
     },
+    headOf: (model, name) => shapes.head(model, name),
     /**
      * A set was loaded: notes where its shapes lie and brings those of its live models before they are drawn.
      * @param {string[]} models @param {Parameters<ReturnType<typeof createShapes>['register']>[0]} where
+     * @param {boolean} [fresh] past what the browser kept
+     * @returns {Promise<boolean>} whether all of them came
      */
-    headOf: (model, name) => shapes.head(model, name),
-    load(models, where) {
+    async load(models, where, fresh) {
       shapes.register(where);
-      return Promise.all(models.map((model) => shapes.request(model)));
+      await Promise.all(models.map((model) => shapes.request(model, fresh)));
+      return models.every(shapes.has);
     },
     get bytes() {
       if (!made) return 0;

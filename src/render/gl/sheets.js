@@ -51,34 +51,42 @@ async function cutUp(image, width, height, rows) {
   return pieces;
 }
 
-/** The sheets as they are served, from `base`. */
+/**
+ * The sheets as they are served, from `base`. Each of these can be asked for `fresh`: past what the service worker and the
+ * browser kept, which may be of another version of the game than the one that runs.
+ */
 export function webSource(base) {
+  // The worker keeps files under their plain names, so with something behind the name it goes to the server.
+  const ask = (name, fresh) => (fresh ? fetch(`${base}${name}?fresh`, { cache: 'reload' }) : fetch(`${base}${name}`));
   return {
-    /** @param {string} set @returns {Promise<SetSheet>} */
-    async sheet(set) {
-      const answer = await fetch(`${base}${set}.json`);
+    /** @param {string} set @param {boolean} [fresh] @returns {Promise<SetSheet>} */
+    async sheet(set, fresh) {
+      const answer = await ask(`${set}.json`, fresh);
       if (!answer.ok) throw new Error(`no sheet for ${set}: ${answer.status}`);
       const sheet = await answer.json();
       // Without `packed` it is a copy that a version from before kept for offline, with shapes in the old form.
-      return sheet.packed ? { ...sheet, shapes: sheet.packed } : sheet;
+      const shapes = sheet.packed ?? sheet.shapes;
+      // A later version may write them in a way that this one does not know. Without them its rides would be half there.
+      if (!shapes && Object.values(sheet.models).some((model) => model.live)) throw new Error(`the sheet of ${set} is of another version`);
+      return { ...sheet, shapes };
     },
     /**
      * The picture of a page, decoded away from the screen where the browser can. Bringing a piece of an `ImageBitmap` to
      * the graphics chip costs a fraction of bringing a piece of an image, which is turned into pixels whole each time.
-     * @param {string} file @returns {Promise<ImageBitmap|HTMLImageElement>}
+     * @param {string} file @param {boolean} [fresh] @returns {Promise<ImageBitmap|HTMLImageElement>}
      */
-    async image(file) {
+    async image(file, fresh) {
       if (window.createImageBitmap) {
-        const answer = await fetch(`${base}${file}`);
+        const answer = await ask(file, fresh);
         if (!answer.ok) throw new Error(`no picture ${file}: ${answer.status}`);
         const bitmap = await createImageBitmap(await answer.blob(), EXACT).catch(() => null);
         if (bitmap) return bitmap;
       }
-      return element(`${base}${file}`);
+      return element(`${base}${file}${fresh ? '?fresh' : ''}`);
     },
-    /** Any file beside the sheets, as bytes. @param {string} name @returns {Promise<ArrayBuffer|null>} */
-    async file(name) {
-      const answer = await fetch(`${base}${name}`);
+    /** Any file beside the sheets, as bytes. @param {string} name @param {boolean} [fresh] @returns {Promise<ArrayBuffer|null>} */
+    async file(name, fresh) {
+      const answer = await ask(name, fresh);
       return answer.ok ? answer.arrayBuffer() : null;
     },
   };
@@ -241,7 +249,7 @@ export function createSheets(gl, jobs, source) {
 
   /** Brings the pictures of one page over, a piece a step. */
   async function upload(entry, page, slots, format, layout) {
-    const image = await source.image(page.file);
+    const image = await source.image(page.file, entry.fresh);
     if (entry.gone) return null;
     const texture = createTexture(gl, page.w, page.h, format);
     const placed = { slot: takeSlot(slots, texture), texture, w: page.w, h: page.h };
@@ -264,7 +272,7 @@ export function createSheets(gl, jobs, source) {
   }
 
   async function bring(set, entry) {
-    entry.sheet = await source.sheet(set);
+    entry.sheet = await source.sheet(set, entry.fresh);
     const { sheet } = entry;
     // Pages are placed in the order of the sheet, whichever picture arrives first.
     const colours = [];
@@ -282,10 +290,11 @@ export function createSheets(gl, jobs, source) {
     });
   }
 
-  function load(set) {
+  /** @param {string} set @param {boolean} [fresh] past what the browser kept */
+  function load(set, fresh = false) {
     const known = sets.get(set);
     if (known) return known.promise;
-    const entry = { pages: [], shades: [], sheet: null, ready: false, gone: false, promise: null };
+    const entry = { pages: [], shades: [], sheet: null, ready: false, gone: false, promise: null, fresh };
     sets.set(set, entry);
     entry.promise = bring(set, entry).catch((error) => {
       // It may be tried again.
@@ -309,7 +318,7 @@ export function createSheets(gl, jobs, source) {
     }
   }
 
-  /** After the graphics context came back: everything that was there is brought again. Numbers stay. */
+  /** After the graphics context came back. Returns the sets that were there, to be brought again. Numbers stay. */
   function restore() {
     const names = [...sets.keys()];
     for (const entry of sets.values()) entry.gone = true;
@@ -319,7 +328,7 @@ export function createSheets(gl, jobs, source) {
     rects.fill(0);
     casts.fill(0);
     makeTables();
-    return Promise.all(names.map(load));
+    return names;
   }
 
   makeTables();

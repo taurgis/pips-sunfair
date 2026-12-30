@@ -3,7 +3,8 @@
  * pictures; the facts come from the same sheets.
  */
 
-import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
+/** Without these there is no park at all: whoever asks for them hears that they did not come. */
+const FIRST_SETS = ['common', 'land'];
 
 /** @typedef {import('../../contracts/picture.js').BakedModel} BakedModel */
 
@@ -16,6 +17,8 @@ export function createModels(painter, base = new URL('sheets/', document.baseURI
   let index = null;
   /** set → the promise of its models */
   const loaded = new Map();
+  /** The sets that did not come the last time they were asked for. */
+  const missed = new Set();
 
   const json = async (name) => {
     const answer = await fetch(`${base}${name}.json`);
@@ -39,17 +42,21 @@ export function createModels(painter, base = new URL('sheets/', document.baseURI
     if (waiting) return waiting;
     waiting = Promise.all([painter.load(set), json(set)]).then(([, sheet]) => {
       for (const [name, model] of Object.entries(sheet.models)) facts.set(name, model);
+      missed.delete(set);
     });
     loaded.set(set, waiting);
     // It may be tried again.
-    waiting.catch(() => loaded.delete(set));
+    waiting.catch(() => {
+      loaded.delete(set);
+      missed.add(set);
+    });
     return waiting;
   }
 
   return {
     /**
-     * Brings the sets of these models. A model that no set holds yet is left out. A set that is fetched later
-     * (`shared/later-sets.js`) may fail, without internet: then the answer is false, and it can be asked again.
+     * Brings the sets of these models. A model that no set holds yet is left out. A set may fail, without internet or
+     * when another version of the game is on the server: then the answer is false, and it can be asked again.
      * @param {Iterable<string>} names
      */
     async need(names) {
@@ -58,12 +65,15 @@ export function createModels(painter, base = new URL('sheets/', document.baseURI
       for (const name of names) if (sets.has(name)) wanted.add(sets.get(name));
       let all = true;
       await Promise.all([...wanted].map((set) => bring(set).catch((error) => {
-        if (!LATER_RIDE_SETS.includes(set)) throw error;
+        if (FIRST_SETS.includes(set)) throw error;
+        console.warn(`The set ${set} did not come`, error);
         all = false;
       })));
       return all;
     },
     /** @param {string} name @returns {BakedModel|undefined} */
     of: (name) => facts.get(name),
+    /** Whether the set of a model was asked for and did not come. @param {string} name */
+    missed: (name) => missed.has(sets.get(name)),
   };
 }

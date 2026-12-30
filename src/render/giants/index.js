@@ -10,6 +10,8 @@ import { allShown, deedAt, setDeeds } from '../../shared/elephant/park.js';
 import { rig } from '../../shared/elephant/rig.js';
 import { WAKING, sleeping, waking } from '../../shared/elephant/wake.js';
 
+/** Pictures that did not come are asked for again after this long. */
+const AGAIN_MS = 30_000;
 /** When in her waking each sound of hers is heard, in seconds. */
 const SOUNDS = /** @type {[number, string][]} */ ([[4.6, 'yawn'], [14.6, 'trumpet']]);
 const lair = GIANTS.find((giant) => giant.kind === 'elephant');
@@ -53,7 +55,8 @@ export function createGiants(painter, { sound = () => {}, clock = () => performa
     /* Her shapes are in the set of the sleeping giant: asleep she needs nothing else, and her ride draws with them too. */
     if (!loaded) {
       loaded = true;
-      painter.load('elephant-asleep');
+      // Asked for again after a while.
+      painter.load('elephant-asleep').catch(() => window.setTimeout(() => { loaded = false; }, AGAIN_MS));
     }
     if (closed) {
       draw(sleeping(now, calm), how);

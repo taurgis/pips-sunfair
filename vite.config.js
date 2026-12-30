@@ -53,7 +53,8 @@ export default defineConfig({
         // A ride's set that is fetched later is kept once it came, so that the ride is there offline from then on. The
         // network goes first: a new version of the game brings new pictures under the same names.
         runtimeCaching: [{
-          urlPattern: new RegExp(`/sheets/(${ON_DEMAND.join('|')})[.-]`),
+          // Not with `?fresh` behind it (render/gl/sheets.js): that is asked of the server.
+          urlPattern: new RegExp(`/sheets/(${ON_DEMAND.join('|')})[.-][^?]*$`),
           handler: 'NetworkFirst',
           options: { cacheName: 'pip-later' },
         }],

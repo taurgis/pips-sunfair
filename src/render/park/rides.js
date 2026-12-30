@@ -70,8 +70,8 @@ export function createRideDrawing(painter, models, lift) {
     pools[i + 4] = 1;
   }
 
-  /** A ride whose own set is not here yet: nothing of it is drawn but a bandstand on its lot. */
-  const waiting = (kind) => LATER_RIDE_SETS.includes(kind) && !models.of(kind);
+  /** A ride whose set is not here yet or did not come: nothing of it is drawn but a bandstand on its lot. */
+  const waiting = (kind) => !models.of(kind) && (LATER_RIDE_SETS.includes(kind) || models.missed?.(kind));
 
   function showOf(kind) {
     const known = shows.get(kind);

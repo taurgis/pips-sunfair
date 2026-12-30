@@ -191,7 +191,7 @@ test('in the morning, while the day stands still, her eyes are open', () => {
 function watched() {
   let now = 0;
   let drawn = 0;
-  const painter = /** @type {any} */ ({ live: () => { drawn++; }, load: () => {} });
+  const painter = /** @type {any} */ ({ live: () => { drawn++; }, load: async () => {} });
   const giants = createGiants(painter, { clock: () => now });
   return {
     look(input, at) {

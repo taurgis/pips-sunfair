@@ -2,8 +2,6 @@
  * @file The park on the screen (`ParkView` in contracts/picture.js): loads the pictures, and on every frame puts the
  * rides, everybody, and what the other parts of the picture add, at the exact time of that frame.
  */
-import { nearly } from '../../core/park/newcomers.js';
-import { WATER_DAY } from '../../shared/first-days.js';
 import { RIDES, THINGS, turnPoint, turnSize } from '../../shared/catalog/index.js';
 import { xyOf } from '../../shared/iso.js';
 import { benchFrame } from '../crowd/friends.js';
@@ -15,14 +13,14 @@ import { createPip } from '../pip/index.js';
 import { createSecrets } from '../secrets/index.js';
 import { createSky, lightAt } from '../sky/index.js';
 import { LAYING, createTrack } from '../track/index.js';
-import { TRAIN_MODELS, createTrains } from '../trains/index.js';
+import { createTrains } from '../trains/index.js';
 import { createBlocks } from './blocks.js';
 import { createDust } from './dust.js';
 import { createReachView } from './reach.js';
 import { createHit } from './hit.js';
 import { createPortraits, snapshot } from './photo.js';
 import { createModels } from './models.js';
-import { LATER_RIDE_SETS } from '../../shared/later-sets.js';
+import { createPictures } from './pictures.js';
 import { createRideDrawing } from './rides.js';
 import { roomAt, standsIn } from './room.js';
 import { createStalls } from './stalls.js';
@@ -31,7 +29,6 @@ import { createInView } from './view.js';
 /** @typedef {import('../../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../../contracts.js').Park} Park */
 
-const ALWAYS = ['booth-friend', 'balloons', 'carried', 'stall-light', 'icecream-cone', 'pip', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck'];
 /** Bits of `how`: a ghost. */
 const GHOST = 16;
 const PICKED = 2;
@@ -138,27 +135,16 @@ export function createParkView(painter, { sound } = {}) {
     blocks.set(items);
   }
 
-  /** Brings the sets of these models, then everything that hangs on their numbers. */
-  async function bring(names) {
-    if (!await models.need(names)) window.addEventListener('online', () => pictures(), { once: true });
-    rides.forget();
-    rides.show(/** @type {Park} */ (seen.park), seen.plan);
-    blocks.touch(0xffff);
-    land.changed();
-  }
-
-  /**
-   * The pictures that this park needs. A later set of which no ride stands yet, one that is known or will soon be given,
-   * comes after the park is shown, so that no child waits for it.
-   */
-  async function pictures() {
-    const { rides: stood, things, known, trains, hearts, day } = /** @type {Park} */ (seen.park).state;
-    await bring([...ALWAYS, ...stood.map((ride) => ride.kind), ...things.map((thing) => thing.kind),
-      ...known.filter((kind) => !LATER_RIDE_SETS.includes(kind)), ...(trains?.length ? TRAIN_MODELS : [])]);
-    const ahead = [...known.filter((kind) => LATER_RIDE_SETS.includes(kind)), ...nearly(hearts), ...(day >= WATER_DAY - 1 ? ['lily-boats'] : [])];
-    const missing = ahead.filter((kind) => !models.of(kind));
-    if (missing.length) bring(missing).catch((error) => console.warn('Some pictures did not come', error));
-  }
+  /** What did not come is asked for again; then everything that hangs on the numbers of pictures is made anew. */
+  const pictures = createPictures(models, {
+    park: () => /** @type {Park} */ (seen.park),
+    brought() {
+      rides.forget();
+      rides.show(/** @type {Park} */ (seen.park), seen.plan);
+      blocks.touch(0xffff);
+      land.changed();
+    },
+  });
 
   const rider = (at, t, who) => {
     const seated = trains.rider(at, who);
@@ -260,7 +246,7 @@ export function createParkView(painter, { sound } = {}) {
       standing();
       trains.setPark(park);
       track.setPark(park);
-      await pictures();
+      await pictures.need();
     },
     changed() {
       dust.changed(/** @type {Park} */ (seen.park), seconds);
@@ -270,7 +256,7 @@ export function createParkView(painter, { sound } = {}) {
       track.changed(seen.park);
       land.changed();
       // Something new may be of a set that was not needed yet.
-      pictures().catch((error) => console.warn('Some pictures did not come', error));
+      pictures.ask();
     },
     show(plan) {
       seen.plan = plan;
@@ -382,7 +368,9 @@ export function createParkView(painter, { sound } = {}) {
     pipGo: (way) => { pip.go(way); rides.seeThrough(way?.ride ?? -1); },
     pipOnWay: () => pip.onWay,
     stir() {},
+    missing: pictures.missing,
     dispose() {
+      pictures.stop();
       crowd.dispose();
       trains.dispose();
       rides.forget();

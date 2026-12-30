@@ -65,7 +65,7 @@ export function readShape(file) {
 
 /**
  * @param {WebGL2RenderingContext} gl
- * @param {{ file(name: string): Promise<ArrayBuffer|null> }} source
+ * @param {{ file(name: string, fresh?: boolean): Promise<ArrayBuffer|null> }} source
  */
 export function createShapes(gl, source) {
   /** model → { promise, head, data } */
@@ -101,12 +101,20 @@ export function createShapes(gl, source) {
     return done;
   }
 
-  async function bytesOf(model) {
+  /** Reads the shapes of a model. A file that did not come, or cannot be read, is not kept: the next one to ask gets it anew. */
+  async function read(model, file, fresh) {
     const found = within.get(model);
-    if (!found) return null;
-    if (!whole.has(found.file)) whole.set(found.file, source.file(found.file));
-    const bytes = await whole.get(found.file);
-    return bytes && new Uint8Array(bytes, found.at, found.length);
+    if (!found) return;
+    const coming = whole.get(found.file) ?? source.file(found.file, fresh);
+    whole.set(found.file, coming);
+    try {
+      const bytes = await coming;
+      if (!bytes) throw new Error(`no ${found.file}`);
+      await inTurn(() => Object.assign(file, readShape(unpackShape(new Uint8Array(bytes, found.at, found.length)))));
+    } catch (error) {
+      if (whole.get(found.file) === coming) whole.delete(found.file);
+      throw error;
+    }
   }
 
   /**
@@ -130,30 +138,36 @@ export function createShapes(gl, source) {
    */
   function register(shapes) {
     for (const [model, [at, length]] of Object.entries(shapes?.at ?? {})) {
-      within.set(model, { file: shapes.file, at, length });
       const known = files.get(model);
-      if (known && !known.head) files.delete(model);
+      // One that is on its way stays: whoever waits for it asks afterwards whether it is here.
+      if (known && !known.head && (known.failed || !within.has(model))) files.delete(model);
+      within.set(model, { file: shapes.file, at, length });
     }
   }
 
-  /** Brings the shapes of a model; a model without any is not asked again. */
-  function request(model) {
+  /**
+   * Brings the shapes of a model. Those that did not come are tried again by who asks once more, not by a frame that
+   * would draw them. `fresh`: past what the browser kept.
+   */
+  function request(model, fresh = false) {
     let file = files.get(model);
-    if (file) return file.promise;
+    if (file && !file.failed) return file.promise;
     // `found`: each shape under its name, once asked. A frame asks by names that shows have just put together, and
     // a `Map` answers those much faster than the object of the file.
-    file = { promise: null, head: null, data: null, found: new Map() };
+    file = { promise: null, head: null, data: null, failed: false, found: new Map() };
     files.set(model, file);
-    file.promise = bytesOf(model)
-      .then((bytes) => bytes && inTurn(() => Object.assign(file, readShape(unpackShape(bytes)))))
-      .catch((error) => console.warn(`no shape of ${model}`, error))
-      .then(() => {});
+    file.promise = read(model, file, fresh).catch((error) => {
+      file.failed = true;
+      console.warn(`no shape of ${model}`, error);
+    });
     return file.promise;
   }
 
   return {
     register,
     request,
+    /** Whether the shapes of a model are here. @param {string} model */
+    has: (model) => Boolean(files.get(model)?.head),
     /**
      * A shape that is here, or null while its file is on its way. `centre`, `radius` and its three `sizes`.
      * @param {string} model @param {string} name

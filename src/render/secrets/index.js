@@ -10,6 +10,9 @@ import { createPeacock } from './peacock.js';
 import { createSquirrel } from './squirrel.js';
 import { FROM } from './when.js';
 
+/** Pictures that did not come are asked for again after this long. */
+const AGAIN_MS = 30_000;
+
 /**
  * @param {import('../../contracts.js').Painter} painter
  * @param {{ park: any }} seen the park as it is kept, which knows since when everything stands
@@ -26,7 +29,10 @@ export function createSecrets(painter, seen) {
   function load() {
     if (loaded) return;
     loaded = true;
-    painter.load('secrets').catch((error) => console.warn('Some pictures did not come', error));
+    painter.load('secrets').catch((error) => {
+      console.warn('Some pictures did not come', error);
+      window.setTimeout(() => { loaded = false; }, AGAIN_MS);
+    });
   }
   return {
     /**

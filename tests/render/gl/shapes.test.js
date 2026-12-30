@@ -90,6 +90,46 @@ test('many models are read with few pauses: each pause waits for a picture of th
   assert.ok(count >= 1 && count <= 3, `${count} pauses for 60 ms of reading`);
 });
 
+test('shapes that did not come are asked for again by who asks once more, and no frame does that', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const good = shapeFile();
+  // No answer, a file that is gone, one that broke off, and then the file.
+  const answers = [() => { throw new TypeError('Failed to fetch'); }, () => null, () => good.slice(0, 20), () => good];
+  const asked = [];
+  const shapes = createShapes(gl, { file: async (name, fresh) => (asked.push([name, fresh]), answers[asked.length - 1]()) });
+  shapes.register({ file: 'sky.shapes2.bin', at: { kite: [0, good.byteLength] } });
+  for (let i = 1; i <= 3; i++) {
+    await shapes.request('kite', i > 1);
+    assert.equal(shapes.has('kite'), false);
+    assert.equal(shapes.find('kite', 'e'), null);
+    await new Promise((done) => { setTimeout(done); });
+    assert.equal(asked.length, i, 'drawing asks for nothing');
+  }
+  await shapes.request('kite');
+  assert.equal(shapes.has('kite'), true);
+  assert.equal(shapes.find('kite', 'e').radius, 0.5);
+  await shapes.request('kite', true);
+  assert.deepEqual(asked.map(([, fresh]) => fresh), [false, true, true, false], 'what is here is not asked for again');
+});
+
+test('who waits for a set finds its shapes there, also when somebody else asks for the same set meanwhile', async () => {
+  const good = shapeFile();
+  let asked = 0;
+  let come = (_bytes) => {};
+  const shapes = createShapes(gl, { file: () => (asked++, new Promise((done) => { come = done; })) });
+  const where = { file: 'sky.shapes2.bin', at: { kite: [0, good.byteLength] } };
+  const load = async () => {
+    shapes.register(where);
+    await shapes.request('kite');
+    return shapes.has('kite');
+  };
+  const first = load();
+  const second = load();
+  come(good);
+  assert.deepEqual(await Promise.all([first, second]), [true, true]);
+  assert.equal(asked, 1);
+});
+
 test('a point is its 12 bytes in one texel, and corners fill whole blocks with triangles that are nothing', () => {
   const bytes = new Uint8Array(3 + 12 + 6);
   const view = new DataView(bytes.buffer, 3);
