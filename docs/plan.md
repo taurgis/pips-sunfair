@@ -751,6 +751,11 @@ The owner asked, on 25 December 2026, for water that is laid as a path is, and f
 ### Q1 to Q9 What the second audit found
 [audit-2.md](audit-2.md): the findings in order, nine packages with their files and their "Done when", and which can go at the same time. They come before PC; Q9 brings TR forward.
 
+### RI What is chosen, and how it goes there
+**Needs.** HB, SR. **Files.** `src/app/about*.js`, `src/ui/play/about*`, the edge in `src/input/marks.js`, `pick` in `src/render/park/`.
+**Build.** [research/ride-info.md](research/ride-info.md) section 4. The owner said yes to the pictures of a trial.
+**Done when.** The chosen ride is told apart by day, in the evening, in grey and in calm motion. Every number on the card is counted in the day up to the sun. The card covers neither the ride nor its buttons at 320, 375, 768 and 1024 wide. All sixteen languages. [The report](progress/RI.md).
+
 ### PC Version 1 checked
 **Needs.** D2, BR, TH3, LO2, WA12. **Files.** Everything, with small repairs.
 **Build.** All budgets again on the real game (the points below), the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.

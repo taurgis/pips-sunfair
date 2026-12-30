@@ -38,6 +38,10 @@ export default {
   plain: sun(24, 24, 11) + '<path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/>',
   back: sun(27, 30, 10) + '<path d="M27 12v4M45 30h-4M40 17l-3 3M14 17l3 3"/><path d="M6 8c10-7 22-6 30 0" /><path d="M6 8l1 9M6 8l9 1"/>',
   stop: '<path d="M5 23 24 7l19 16M10 20v24h28V20" fill="#fff3d6"/><path d="M20 44V30h8v14" fill="#7fd0f0"/>',
+  // The card of a ride or stall: open it further, and who stands in line.
+  more: '<path d="M10 30 24 16l14 14" stroke-width="7"/>',
+  queue: '<circle cx="9" cy="17" r="5.500" fill="#ffd23e"/><circle cx="24" cy="17" r="5.500" fill="#8bd3a0"/><circle cx="39" cy="17" r="5.500" fill="#7fd0f0"/>'
+    + '<path d="M3 39c0-18 12-18 12 0zM18 39c0-18 12-18 12 0zM33 39c0-18 12-18 12 0z" fill="#fff"/>',
   // Pip's words.
   eye: '<path d="M3 24c10-18 32-18 42 0-10 18-32 18-42 0z" fill="#fff"/><circle cx="24" cy="24" r="8" fill="#173f45"/>'
     + '<circle cx="27" cy="21" r="2.500" fill="#fff" stroke="none"/>',

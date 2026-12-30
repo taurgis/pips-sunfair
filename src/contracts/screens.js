@@ -27,7 +27,7 @@
  *   evening(card: EveningCard|null): void,
  *   guest(card: {
  *     n: number, name?: string, animal?: import('../contracts.js').Animal, wears?: Line, book: string[], done: number, now: Line,
- *   } & GuestMore|null): void, dispose(): void,
+ *   } & GuestMore|null): void, about?(card: AboutCard|null, moved?: () => void): void, dispose(): void,
  *   side?(side: number, quarters?: number): void,
  * }} PlayUi
  */
@@ -39,6 +39,17 @@
  * A visitor's card may also say (FO): `look` and `paint`, for its face and what it wears; `to`, the picture of what it is
  * on its way to (a kind, or 'gate'); `mood`, what it misses now; `sits`, whether it sits in a ride that can be ridden along.
  * @typedef {{ look?: number, paint?: number, to?: string|null, mood?: string|null, sits?: boolean }} GuestMore
+ */
+/**
+ * The card of a chosen ride or stall (docs/research/ride-info.md), of the day so far. `guests`: how many different ones came;
+ * `glad` and `needs`: how they left the last time; `faces`: the last ones, the newest first, with what they missed then or null;
+ * `line`: who stands in line now; `most`: the animal that comes most, when there is one. `onAbout`: the card is closed;
+ * `moved`: it was opened further, or folded.
+ * @typedef {{
+ *   id: number, kind: string, guests: number, glad: number, needs: { need: string, count: number }[], line: number,
+ *   faces: { n: number, animal: import('../contracts.js').Animal, look: number, paint: number, mood: string|null }[],
+ *   most: import('../contracts.js').Animal|null,
+ * }} AboutCard
  */
 /**
  * `point`: the `data-key` of the button that Pip's hand points at. `offer`: a yes beside the words, with the picture of
@@ -76,7 +87,7 @@
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
- *   onOpen(area: string): void, onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
+ *   onOpen(area: string): void, onFollow(n: number|null): void, onAbout?(): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
  *   onHome(): void, onSettings(): void,
  *   onRead?(line: Line): void, speaker?: Speaker,
  * }} PlayCallbacks

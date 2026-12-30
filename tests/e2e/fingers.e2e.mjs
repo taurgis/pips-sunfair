@@ -127,6 +127,8 @@ async function play({ width, height, port }, run) {
       }
       // The click of a tap comes a moment after the finger; a tab that the game does not show yet hides again.
       await page.waitForSelector(`${key}[aria-pressed="true"]`, { state: 'attached' });
+      // What the tab opens lies where the finger just was as well: on a quick machine that tap would be dropped too.
+      await page.waitForTimeout(500);
     };
     await run({
       page, saved, standing, until, tab,

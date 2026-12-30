@@ -193,6 +193,7 @@ export function createGame({
     onOpen: (area) => evening.open(area),
     onFollow: (n) => follow.follow(n),
     onPhoto: () => photos.photo(),
+    onAbout: () => desk.building.close(),
     onSide: () => round.by(1),
     onAlong: () => desk.ride(),
     onAlbum: () => photos.open(),

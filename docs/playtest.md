@@ -56,6 +56,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, één dag in het park (tien tot
 | Wat gebeurde er toen je op de ballon tikte? | De dag ging terug |
 | Je zette deze kraam neer. Heeft dat geholpen? Hoe zie je dat? | De hartjes, de roze ballon, het dier met het ijsje |
 | Wat is er nu anders? | Het konijn heeft een ijsje |
+| Tik eens op je draaimolen. Wat zie je daar? | Wijst de juiste aan, zegt uit zichzelf wat een gezicht met een druppel betekent |
 | Wat wil je de volgende keer doen? | Alles telt: schrijf het op zoals gezegd |
 
 **Helemaal op het einde:** draai het park zelf twee keer (de knop met de pijl rond het eiland), geef het toestel terug en vraag: "Waar staat jouw ijskraam?" en daarna "Hoe kom je terug?". Noteer of het de kraam vindt, en of het uit zichzelf terugdraait.

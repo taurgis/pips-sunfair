@@ -95,6 +95,25 @@ for (const { width, height, port, rest, green } of SIZES) {
       assert.deepEqual(await page.evaluate(small, [OVER.filter((name) => name !== '.play-drop'), 52]), []);
       assert.equal(await page.evaluate(hidden, OVER), 0, 'no balloon lies under a button');
 
+      // The carousel, chosen: its card is there, every button of it is large enough and none lies over the carousel.
+      const carousel = () => page.evaluate(() => window['__peek']().screenOf(28.5, 46.5));
+      const ABOUT = ['.play-about .about-more', '.play-about .play-close'];
+      await page.touchscreen.tap(...await carousel());
+      await page.waitForSelector('.play-about', { timeout: 5_000 });
+      await page.waitForFunction(() => document.querySelector('.mark-tools')?.getBoundingClientRect().width);
+      assert.deepEqual(await page.evaluate(small, [ABOUT, 52]), []);
+      const over = await carousel();
+      assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, over), 'CANVAS', 'the carousel is in sight');
+      assert.equal(await page.evaluate(hidden, ['.play-about']), 0, 'no balloon lies under the card');
+      await page.tap('.play-about .about-more');
+      await page.waitForSelector('.play-about--open .about-tile');
+      assert.deepEqual(await page.evaluate(small, [ABOUT, 52]), []);
+      await page.tap('.play-about .play-close');
+      await page.waitForSelector('.play-about', { state: 'hidden' });
+      await page.waitForSelector('.mark-tools', { state: 'hidden' });
+      // Build comes back near the cross that the finger was just on: a quick second tap there would be dropped.
+      await page.waitForTimeout(500);
+
       // A tulip the first time: Build, Green, Tulips and the grass.
       const grass = () => page.evaluate(() => window['__peek']().screenOf(33.5, 50.5));
       const tulips = () => page.evaluate(() => window['__peek']().things);

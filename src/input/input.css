@@ -22,6 +22,7 @@
 
 /* A light edge on a dark one, so that it shows on grass and on paving, by day and by lamp light. */
 .mark-lot polygon,
+.mark-lot polyline,
 .mark-lot path {
   fill: none;
   stroke-linejoin: round;
@@ -47,9 +48,18 @@
   stroke-dasharray: 12 14;
 }
 
-.mark-lot--full polygon.mark-lot-edge,
-.mark-lot--bare polygon.mark-lot-edge {
+.mark-lot--full polygon.mark-lot-edge {
   fill: none;
+}
+
+/* Round what is chosen: thicker and in the yellow of everything that is chosen, with the ink round it. */
+.mark-lot--bare .mark-lot-under {
+  stroke-width: 13;
+}
+
+.mark-lot--bare .mark-lot-edge {
+  stroke: var(--sun);
+  stroke-width: 7;
 }
 
 .mark-lot--sway {

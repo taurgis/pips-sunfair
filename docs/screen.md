@@ -17,6 +17,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 | Choosing a thing | same | same | same | same | Tray with the things, and a cross |
 | Something in the hand | same | same | same | Pip | What is held, with a cross; Undo beside it |
 | Following | Home | Run, sun | | | The visitor's card, in the middle |
+| A ride or stall chosen with a tap (RI) | Home | Run, sun | | | Its card, in the middle |
 | Riding along, from the tap on | The cross | | | | |
 | Evening | | Sun | | | The evening card, in the middle |
 
@@ -55,6 +56,8 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 **The speaker is never dead.** With sound on it reads the line, or Pip chirps it where the device has no voice for the language. With sound off it is struck through: a tap then puts a yellow "Sound on" under the line, and the next one puts the sound on and reads. With sound off and no voice there is no speaker. The speaker on the evening card and the picture of where a visitor is going do the same (`ui/play/speaker.js`).
 
 **Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen. What was only just put down keeps its plate for five seconds, or until the child pushes the park or takes the sun.
+
+**The card of a ride or stall (RI)** comes when a child taps one: its picture and name, how many guests it had today, and the faces of the last five with a heart or what they miss. A tap anywhere on it opens the rest as tiles ([research/ride-info.md](research/ride-info.md)). Build, Pip and Undo are away meanwhile, as with a visitor's card.
 
 **The visitor's card** is one row, at most 430 wide on a tablet. The cross is at least 52 x 52 with 8 px beside the camera. When who is followed has gone home, the card says goodbye for a moment and closes by itself, and the view goes back to where the child was looking.
 

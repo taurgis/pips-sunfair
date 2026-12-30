@@ -18,6 +18,8 @@ Read on 24 December 2026, most pages through a summary and not word for word. **
 
 **The gap (ours):** children's games let you build and ask nothing. Large games ask much, with money, lists and menus. Nowhere can a child find out for itself *why* somebody was not happy.
 
+What a game tells about one ride, and what of it we take: [ride-info.md](ride-info.md).
+
 ## Children of about 7
 - Young children test more to the point when something is unclear: about half against 5% ([60 and 40 children](https://web.stanford.edu/~ngoodman/papers/CookGoodmanSchulz2011.pdf)).
 - From 4 or 5 on they reason about the order of events, and about what was more easily than about what will be ([source](https://philarchive.org/archive/MCCTDO-30)). That suits turning back.
