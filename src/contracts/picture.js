@@ -48,6 +48,12 @@
  *   own) and `0` to `2`. pip: `idle` and `friend` (parts 1 head, 2 and 3 ears, 4 and 5 arms, 6 mouth, 7 lids). carried:
  *   as its frames. Flat drawings have none.
  *   `head` of a body's shape: where a hat goes, as in `BakedModel`.
+ *
+ * As it is sent (`SetSheet.packed`) it begins with 'PSH2' and holds the same numbers in another order, which packs far
+ * shorter; two sizes with the same points, or the same indices, share them. For `n` points: x of all, each as what it
+ * differs from the one before, zigzag, first the low bytes of all and then the high ones; the same for height and y;
+ * then the six other bytes of a point, each for all points. For `u` indices: how far each lies under one more than the
+ * highest before it, low bytes, then high ones. src/shared/shapes-packed.js puts such a file back into 'PSH1' where it lies.
  * @typedef {{
  *   name: string,
  *   shapes: Record<string, {
@@ -71,13 +77,16 @@
  * pixel x of a row is bit `x & 7` of byte `x >> 3` (red, green and blue are the same), so the file of a page of
  * `shades` is `w / 8` wide while `w` and the cuts count pixels. Pictures touch each other, so read them pixel by pixel
  * (`texelFetch`). public/sheets/index.json lists the sets, their models and their bytes.
- *   `shapes`: every `.shape.bin` of the set in one file, one after the other; `at` says for each model where its own begins
- * and how long it is, both whole fours of bytes. A `live` model is in `models` and `shapes` only.
+ *   `packed`: every shape of the set, as it is sent, in one file, one after the other; `at` says for each model where its
+ * own begins and how long it is, both whole fours of bytes. A `live` model is in `models` and the shapes only.
+ *   `shapes`: the same as the painter reads it: `webSource` puts `packed` there. The server also sends it, with the files
+ * in 'PSH1', for the sets that a version from before 'PSH2' may still ask for (`OLD_FORM` in tools/pack/later.mjs).
  * @typedef {{
  *   set: string, pages: SheetPage[], shades: SheetPage[], models: Record<string, BakedModel>,
- *   shapes?: { file: string, at: Record<string, [number, number]> },
+ *   shapes?: ShapeFiles, packed?: ShapeFiles,
  * }} SetSheet
  */
+/** @typedef {{ file: string, at: Record<string, [number, number]> }} ShapeFiles */
 /** @typedef {{ file: string, w: number, h: number }} SheetPage */
 /**
  * What may change colour uses a number of the palette with a role, the same in every model (shared/palette.js). Another row
