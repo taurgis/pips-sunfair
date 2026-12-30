@@ -12,7 +12,7 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { root } from '../helpers/files.mjs';
-import { LATER_SETS, ON_DEMAND } from '../../tools/pack/later.mjs';
+import { LATER_SETS, OLD_FORM, ON_DEMAND } from '../../tools/pack/later.mjs';
 
 const MB = 1048576;
 const SCREENS = [
@@ -107,6 +107,9 @@ for (const { name, viewport, memory } of SCREENS) {
 /** The sheets of these sets, by the start of their names. */
 const sheetsOf = (sets) => new RegExp(`^sheets[\\/](${sets.join('|')})[.-]`);
 
+/** Shapes in the old form lie on the server for a version from before only: this one never asks for them. */
+const forOld = new RegExp(`^sheets[\\/](${OLD_FORM.join('|')})\\.shapes\\.bin$`);
+
 /** What the game keeps for offline, as GitHub Pages sends it (code and data compressed, pictures as they are), but `skip`. */
 function sent(folder, skip) {
   let all = 0;
@@ -114,7 +117,7 @@ function sent(folder, skip) {
   for (const name of readdirSync(folder, { recursive: true })) {
     const file = join(folder, String(name));
     if (!/\.(js|css|html|png|webp|svg|woff2|txt|bin|json|webmanifest)$/.test(file) || /^(icons|splash|measure)\b/.test(String(name))) continue;
-    if (!statSync(file).isFile() || skip.test(String(name))) continue;
+    if (!statSync(file).isFile() || skip.test(String(name)) || forOld.test(String(name))) continue;
     const bytes = readFileSync(file);
     const size = /\.(png|webp|woff2)$/.test(file) ? bytes.length : gzipSync(bytes).length;
     all += size;
@@ -124,14 +127,14 @@ function sent(folder, skip) {
   return { all, screen };
 }
 
-test('the first visit sends at most 10 MB, the first screen 1.5 MB of it, and all that is ever kept 10 MB', (t) => {
+test('the first visit sends at most 7.3 MB, the first screen 1.5 MB of it, and all that is ever kept 8 MB', (t) => {
   // The first visit: without the sets that this version never draws, and without the rides fetched later.
   const first = sent(join(root, 'dist'), sheetsOf([...LATER_SETS, ...ON_DEMAND]));
   // All that is kept offline once every ride has come.
   const kept = sent(join(root, 'dist'), sheetsOf(LATER_SETS));
   t.diagnostic(`sent on the first visit: ${(first.all / MB).toFixed(2)} MB, the first screen ${(first.screen / MB).toFixed(2)} MB`);
   t.diagnostic(`kept when everything has come: ${(kept.all / MB).toFixed(2)} MB`);
-  assert.ok(first.all <= 10 * MB, `${(first.all / MB).toFixed(2)} MB on the first visit`);
+  assert.ok(first.all <= 7.3 * MB, `${(first.all / MB).toFixed(2)} MB on the first visit`);
   assert.ok(first.screen <= 1.5 * MB, `${(first.screen / MB).toFixed(2)} MB`);
-  assert.ok(kept.all <= 10 * MB, `${(kept.all / MB).toFixed(2)} MB kept`);
+  assert.ok(kept.all <= 8 * MB, `${(kept.all / MB).toFixed(2)} MB kept`);
 });

@@ -45,8 +45,8 @@ test('a live model is shapes and no pictures', () => {
   assert.deepEqual(endsOf(live(horse)), ['json', 'shape.bin']);
   const { sheet, files } = sheetsOf('common', [{ json, shape }]);
   assert.deepEqual(sheet.pages, []);
-  assert.deepEqual(files.map(([file]) => file), ['common.shapes.bin']);
-  assert.deepEqual(sheet.shapes.at['test-horse'], [0, shape.length]);
+  assert.deepEqual(files.map(([file]) => file), ['common.shapes2.bin']);
+  assert.deepEqual(sheet.packed.at['test-horse'], [0, files[0][1].length]);
 });
 
 test('a live model with pictures, or without a shape, is refused', () => {

@@ -37,6 +37,42 @@ test('the shapes of a set that keeps them in one file are cut out of it, and the
   assert.deepEqual(asked, ['sky.shapes.bin']);
 });
 
+/** The same triangle as it is sent ('PSH2'): three points at x, height and y, and the corners 0, 1, 2. */
+function sentFile() {
+  const size = [0, 3, 36, 3];
+  const head = JSON.stringify({ name: 'kite', shapes: { e: { centre: [0, 0.5, 0], radius: 0.5, lods: [size, size, size] } } });
+  const text = new TextEncoder().encode(head.padEnd(Math.ceil(head.length / 4) * 4));
+  const out = new Uint8Array(8 + text.length + 44);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, 0x50534832, false);
+  view.setUint32(4, text.length, true);
+  out.set(text, 8);
+  const data = 8 + text.length;
+  // x: 5, -2, -2, so steps of 5, -7, 0: zigzag 10, 13, 0. Height and y stay 0. Then the part of each point.
+  out.set([10, 13, 0], data);
+  out.set([1, 2, 3], data + 6 * 3);
+  // Each corner is the next new point, so none lies under it.
+  return out.buffer;
+}
+
+test('a file as it is sent is put back where it lies before it is read, one model after the other', async () => {
+  const one = sentFile();
+  const all = new Uint8Array(one.byteLength * 2);
+  all.set(new Uint8Array(one), 0);
+  all.set(new Uint8Array(one), one.byteLength);
+  const shapes = createShapes(gl, { file: async () => all.buffer });
+  shapes.register({ file: 'sky.shapes2.bin', at: { kite: [0, one.byteLength], lark: [one.byteLength, one.byteLength] } });
+  await Promise.all([shapes.request('kite'), shapes.request('lark')]);
+  for (const model of ['kite', 'lark']) {
+    const found = shapes.find(model, 'e');
+    const list = pointsOf(found.data, 0, 3);
+    assert.deepEqual([0, 4, 8].map((i) => (list[i] << 16) >> 16), [5, -2, -2], model);
+    assert.deepEqual([1, 5, 9].map((i) => list[i] & 255), [0, 0, 0]);
+    assert.deepEqual([1, 5, 9].map((i) => (list[i] >>> 16) & 255), [1, 2, 3], model);
+    assert.deepEqual([...cornersOf(found.data, 36, 3).subarray(0, 3)], [0, 1, 2]);
+  }
+});
+
 test('a point is its 12 bytes in one texel, and corners fill whole blocks with triangles that are nothing', () => {
   const bytes = new Uint8Array(3 + 12 + 6);
   const view = new DataView(bytes.buffer, 3);

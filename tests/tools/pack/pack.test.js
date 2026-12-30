@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { decode } from '../../../tools/bake/png.mjs';
 import { readShape } from '../../../tools/bake/shapes.mjs';
+import { unpackShape } from '../../../src/shared/shapes-packed.js';
 import { shelves } from '../../../tools/pack/shelves.mjs';
 import { bakedSets, bytesOf, sheetsOf } from '../../../tools/pack/sheets.mjs';
-import { LATER_SETS, ON_DEMAND } from '../../../tools/pack/later.mjs';
+import { LATER_SETS, OLD_FORM, ON_DEMAND } from '../../../tools/pack/later.mjs';
 import { root } from '../../helpers/files.mjs';
 import { partOnly } from '../../helpers/part.mjs';
 
@@ -79,21 +80,55 @@ test('a shadow is one bit a pixel, where its cut says', () => {
   assert.ok(shadows > 1000, `${shadows}`);
 });
 
-test('the shapes of a set lie in one file, each where the sheet says', () => {
+/** The bytes of one size of a shape: its points and its indices. */
+const sizesOf = ({ head, data }) => Object.values(head.shapes).flatMap(({ lods }) => lods.flatMap(([pointsAt, count, cornersAt, used]) =>
+  [data.subarray(pointsAt, pointsAt + count * 12), data.subarray(cornersAt, cornersAt + used * 2)]));
+/** A shape without the places of its sizes, which differ once a size is written only once. */
+const about = ({ head }) => ({
+  ...head,
+  shapes: Object.fromEntries(Object.entries(head.shapes).map(([name, { lods, ...rest }]) =>
+    [name, { ...rest, counts: lods.map((l) => [l[1], l[3]]) }])),
+});
+
+test('the shapes of a set lie in one file, each where the sheet says, and unpack to the baked numbers', () => {
   for (const [set, baked] of sets) {
     const { sheet, files } = sheets.get(set);
     const shaped = baked.filter((b) => b.shape);
     if (!shaped.length) {
+      assert.equal(sheet.packed, undefined, set);
+      continue;
+    }
+    const bytes = files.find(([file]) => file === sheet.packed.file)[1];
+    assert.equal(sheet.packed.file, `${set}.shapes2.bin`);
+    assert.equal(Object.keys(sheet.packed.at).length, shaped.length, set);
+    for (const { json, shape } of shaped) {
+      const [from, length] = sheet.packed.at[json.name];
+      assert.equal((from % 4) + (length % 4), 0, json.name);
+      const sent = Buffer.from(bytes.subarray(from, from + length));
+      assert.equal(sent.toString('latin1', 0, 4), 'PSH2', json.name);
+      const read = readShape(Buffer.from(unpackShape(sent).buffer, sent.byteOffset, sent.length));
+      const was = readShape(shape);
+      assert.deepEqual(about(read), about(was), json.name);
+      const [now, then] = [sizesOf(read), sizesOf(was)];
+      assert.ok(now.length === then.length && now.every((part, i) => part.equals(then[i])), json.name);
+    }
+  }
+});
+
+test('the sets that a version from before may ask for are also sent as they were, under the old name', () => {
+  for (const [set, baked] of sets) {
+    const { sheet, files } = sheets.get(set);
+    if (!OLD_FORM.includes(set)) {
       assert.equal(sheet.shapes, undefined, set);
       continue;
     }
+    assert.equal(sheet.shapes.file, `${set}.shapes.bin`);
     const bytes = files.find(([file]) => file === sheet.shapes.file)[1];
-    assert.equal(Object.keys(sheet.shapes.at).length, shaped.length, set);
-    for (const { json, shape } of shaped) {
+    for (const { json, shape } of baked.filter((b) => b.shape)) {
       const [from, length] = sheet.shapes.at[json.name];
-      assert.equal((from % 4) + (length % 4), 0, json.name);
       assert.ok(bytes.subarray(from, from + length).equals(shape), json.name);
-      assert.equal(readShape(bytes.subarray(from, from + length)).head.name, json.name);
+      // The reader of today leaves such a file as it is.
+      assert.ok(Buffer.from(unpackShape(Uint8Array.from(shape))).equals(shape), json.name);
     }
   }
 });
@@ -162,17 +197,19 @@ test('what stays out of the download is what no park of this version draws', () 
   assert.deepEqual([...LATER_SETS].sort(), ['beach', 'forest', 'giraffe-awake', 'goat-awake', 'octopus-awake', 'rocks', 'snow', 'turtle-awake']);
 });
 
-// 11.5 and not 10 since riding along from a seat: who sits beside the child is looked at from close by and has finer
-// shapes of its own (art/models/animals/near.js, the set `near`). What is sent keeps its limit of 8.5 (the next test).
+/** The files of a set that this version asks for: not the old form of its shapes, which is for a version from before. */
+const asked = (set) => sheets.get(set).files.filter(([file]) => !file.endsWith('.shapes.bin'));
+
+// The sets `near` (the finer figures beside the child on a ride) among them. What is sent has its limit in the next test.
 test('the files of the shapes keep to their limit', () => {
-  const shapes = (set) => sets.get(set).reduce((sum, b) => sum + (b.shape?.length ?? 0), 0);
-  assert.ok(total(shapes) <= 11.5, `shapes ${total(shapes).toFixed(2)} MB of 11.5, the largest: ${largest(shapes)}`);
+  const shapes = (set) => asked(set).filter(([file]) => file.endsWith('.shapes2.bin')).reduce((sum, [, bytes]) => sum + bytes.length, 0);
+  assert.ok(total(shapes) <= 10.5, `shapes ${total(shapes).toFixed(2)} MB of 10.5, the largest: ${largest(shapes)}`);
 });
 
 test('pictures and shapes together keep to their limit as they are sent', () => {
-  const sent = new Map([...sheets].map(([set, { files }]) => [set, files.reduce((sum, [, bytes]) => sum + gzipSync(bytes).length, 0)]));
+  const sent = new Map([...sheets.keys()].map((set) => [set, asked(set).reduce((sum, [, bytes]) => sum + gzipSync(bytes).length, 0)]));
   const of = (set) => sent.get(set);
-  assert.ok(total(of) <= 8.5, `sent ${total(of).toFixed(2)} MB of 8.5, the largest: ${largest(of)}`);
+  assert.ok(total(of) <= 6.3, `sent ${total(of).toFixed(2)} MB of 6.3, the largest: ${largest(of)}`);
   // What is fetched later and kept has a limit of its own, so that it does not grow unseen.
-  assert.ok(total(of) + later(of) <= 9, `kept ${(total(of) + later(of)).toFixed(2)} MB of 9`);
+  assert.ok(total(of) + later(of) <= 7, `kept ${(total(of) + later(of)).toFixed(2)} MB of 7`);
 });

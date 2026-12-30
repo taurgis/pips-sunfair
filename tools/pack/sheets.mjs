@@ -1,6 +1,8 @@
 /** @file The sheets of one set: the pictures of all its models on as few pages as possible, and their shapes in one file. */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { decode, encode } from '../bake/png.mjs';
+import { OLD_FORM } from './later.mjs';
+import { packShape } from './shapes-packed.mjs';
 import { shelves } from './shelves.mjs';
 
 /** Every picture of a model: its cuts, where each is listed. `shade` pictures have one channel. */
@@ -101,24 +103,27 @@ export function sheetsOf(set, baked) {
     });
     wanted[kind].forEach(({ cut }, i) => Object.assign(cut, places[i]));
   }
-  const shapes = shapesOf(set, baked);
-  if (shapes) {
-    const { bytes, ...list } = shapes;
-    sheet.shapes = list;
-    files.push([list.file, bytes]);
+  const shapes = baked.filter((b) => b.shape);
+  const add = (key, file, form) => {
+    const { list, bytes } = inOneFile(file, shapes.map(({ json, shape }) => [json.name, form(shape)]));
+    sheet[key] = list;
+    files.push([file, bytes]);
+  };
+  if (shapes.length) {
+    add('packed', `${set}.shapes2.bin`, packShape);
+    // A name of its own for the new form, so that an old version never takes one for the other.
+    if (OLD_FORM.includes(set)) add('shapes', `${set}.shapes.bin`, (shape) => shape);
   }
   return { sheet, files };
 }
 
-/** The `.shape.bin` files of a set, one after the other in one file, and where each begins. Each is whole fours of bytes. */
-function shapesOf(set, baked) {
-  const list = baked.filter((b) => b.shape);
-  if (!list.length) return null;
+/** The shapes of a set one after the other in one file, and where each begins. Each is whole fours of bytes. */
+function inOneFile(file, models) {
   const at = {};
   let from = 0;
-  for (const { json, shape } of list) {
-    at[json.name] = [from, shape.length];
-    from += shape.length;
+  for (const [name, bytes] of models) {
+    at[name] = [from, bytes.length];
+    from += bytes.length;
   }
-  return { file: `${set}.shapes.bin`, at, bytes: Buffer.concat(list.map((b) => b.shape)) };
+  return { list: { file, at }, bytes: Buffer.concat(models.map(([, bytes]) => bytes)) };
 }

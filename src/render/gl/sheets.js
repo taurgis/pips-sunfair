@@ -58,7 +58,9 @@ export function webSource(base) {
     async sheet(set) {
       const answer = await fetch(`${base}${set}.json`);
       if (!answer.ok) throw new Error(`no sheet for ${set}: ${answer.status}`);
-      return answer.json();
+      const sheet = await answer.json();
+      // Without `packed` it is a copy that a version from before kept for offline, with shapes in the old form.
+      return sheet.packed ? { ...sheet, shapes: sheet.packed } : sheet;
     },
     /**
      * The picture of a page, decoded away from the screen where the browser can. Bringing a piece of an `ImageBitmap` to

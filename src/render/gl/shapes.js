@@ -5,8 +5,11 @@
  * instanced drawing holds every part of every ride. Nothing is kept twice: what is sent comes from the file again.
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
+import { unpackShape } from '../../shared/shapes-packed.js';
 import { createStrip } from './strip.js';
 
+/** So many milliseconds of reading shapes at most before the page may do something else. */
+const AT_ONCE = 6;
 /** Triangles in a block. */
 export const BLOCK = 32;
 /** Texels in a row of the picture of points, and of that of corners: sixteen blocks. */
@@ -74,6 +77,27 @@ export function createShapes(gl, source) {
     width: CORNERS_WIDE, rows: 64, format: gl.R16UI, layout: gl.RED_INTEGER, type: gl.UNSIGNED_SHORT, numbers: 1, bytes: 2,
   });
 
+  let turn = Promise.resolve();
+  let worked = 0;
+
+  /**
+   * One after the other, with a pause now and then: a whole set is asked for at once, and putting all its shapes back
+   * into the form that is read (shared/shapes-packed.js) in one step would be a long one on a slow tablet.
+   */
+  function inTurn(run) {
+    const done = turn.then(async () => {
+      if (worked > AT_ONCE) {
+        await new Promise((resolve) => { setTimeout(resolve); });
+        worked = 0;
+      }
+      const from = performance.now();
+      run();
+      worked += performance.now() - from;
+    });
+    turn = done.catch(() => {});
+    return done;
+  }
+
   async function bytesOf(model) {
     const found = within.get(model);
     if (!found) return null;
@@ -118,7 +142,7 @@ export function createShapes(gl, source) {
     file = { promise: null, head: null, data: null, found: new Map() };
     files.set(model, file);
     file.promise = bytesOf(model)
-      .then((bytes) => bytes && Object.assign(file, readShape(bytes)))
+      .then((bytes) => bytes && inTurn(() => Object.assign(file, readShape(unpackShape(bytes)))))
       .catch((error) => console.warn(`no shape of ${model}`, error))
       .then(() => {});
     return file.promise;

@@ -21,7 +21,7 @@ for (const [set, baked] of bakedSets(FROM)) {
   const { sheet, files } = sheetsOf(set, baked);
   for (const [file, bytes] of files) writeFileSync(`${TO}/${file}`, bytes);
   writeFileSync(`${TO}/${set}.json`, JSON.stringify(sheet));
-  const inShapes = sheet.shapes ? files.find(([file]) => file === sheet.shapes.file)[1].length : 0;
+  const inShapes = sheet.packed ? files.find(([file]) => file === sheet.packed.file)[1].length : 0;
   index[set] = { models: Object.keys(sheet.models), bytes: bytesOf(sheet), shapes: inShapes };
   total += index[set].bytes;
   shapes += inShapes;

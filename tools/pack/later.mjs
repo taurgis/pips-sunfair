@@ -15,3 +15,11 @@ export const LATER_SETS = Object.freeze([
 
 /** The sets that are not in the first download but are fetched and kept for offline when their ride comes near. */
 export const ON_DEMAND = LATER_RIDE_SETS;
+
+/**
+ * Sets whose shapes are also sent the way they were before 'PSH2' (tools/pack/shapes-packed.mjs). A version from before
+ * may still run when a new one is on the server, and it asks the server for these, which were never part of its
+ * download: it must find files that it can read. A later set that is new after that needs no line here, and the list can
+ * go once nobody has that version any more.
+ */
+export const OLD_FORM = Object.freeze(['chair-swing', 'lily-boats', 'moon-ferry', 'story-corner', 'swing-boat']);
