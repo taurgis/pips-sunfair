@@ -148,10 +148,19 @@ function crowded() {
   return found;
 }
 
+/**
+ * Pip's balloon on the screen, with words in it. They leave by themselves: on a slow machine they may be gone by the time
+ * the screen is measured, and what is asked is how they lie. Runs in the page.
+ */
+function speaking() {
+  const say = /** @type {HTMLElement} */ (document.querySelector('.play-say'));
+  const words = /** @type {HTMLElement} */ (say.querySelector('p'));
+  say.hidden = false;
+  if (!words.textContent) words.textContent = 'Put it down where there is room for it.';
+}
+
 /** Puts words in Pip's balloon and says whether picture, words and speaker stand in one row. Runs in the page. */
 function oneRow(text) {
-  // The words leave by themselves: on a slow machine they may be gone by now, and what is asked is how they lie.
-  /** @type {HTMLElement} */ (document.querySelector('.play-say')).hidden = false;
   const words = /** @type {HTMLElement} */ (document.querySelector('.play-say p'));
   words.textContent = text;
   const [p, speaker] = [words, document.querySelector('.play-read')].map((node) => node.getBoundingClientRect());
@@ -191,6 +200,7 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
         // What was just put down stays in sight: neither its plate nor the words lie where the finger put it.
         await page.waitForSelector('.mark-tools');
         await page.waitForTimeout(500);
+        await page.evaluate(speaking);
         const covered = await page.evaluate(([x, y]) => ['.mark-tools', '.play-say'].filter((name) => {
           const box = document.querySelector(name)?.getBoundingClientRect();
           return box && x > box.left && x < box.right && y > box.top && y < box.bottom;
@@ -201,21 +211,21 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
             document.documentElement.classList.toggle('left-handed', on);
             window.dispatchEvent(new Event('resize'));
           }, left);
-          await page.waitForFunction(() => document.querySelector('.play-say')?.getBoundingClientRect().width);
+          await page.evaluate(speaking);
           assert.deepEqual(await page.evaluate(crowded), [], `${where}${left ? ', left hand' : ''}: with Undo`);
         }
+        await page.evaluate(speaking);
         // With the card of a visitor open the words stand at the top and keep their own height, with the tray and Undo behind it.
         const tall = await page.evaluate(() => {
           const play = /** @type {HTMLElement} */ (document.querySelector('.play'));
-          const say = /** @type {HTMLElement} */ (document.querySelector('.play-say'));
-          say.hidden = false;
           play.classList.add('play--card');
-          const { height } = say.getBoundingClientRect();
+          const { height } = /** @type {HTMLElement} */ (document.querySelector('.play-say')).getBoundingClientRect();
           play.classList.remove('play--card');
           return height;
         });
         assert.ok(tall < 160, `${where}: the words are ${tall} px high over a visitor's card`);
         // A line of up to sixteen letters is one row.
+        await page.evaluate(speaking);
         assert.equal(await page.evaluate(oneRow, 'Rijd je mee? Ja!'), null, `${where}: a short line keeps its speaker beside it`);
         await context.close();
       }
