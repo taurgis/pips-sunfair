@@ -13,6 +13,7 @@ const GROWN = 3; // a small line is made at most this much bigger
 const RADIUS = BEND_HIGH + 0.3;
 const BESIDE_LEAST = 1.9; // two stretches that run along each other are kept this far apart
 const ALONG = 0.7; // the cosine under which two pieces cross each other and do not run along
+const SOFT = 6; // places to each side whose middle a softened line takes
 
 /** The closed line `ring` as places `each` apart. */
 export function spaced(ring, each = 1) {
@@ -244,4 +245,22 @@ function swell(p, long) {
   for (let i = 0; i < p.length; i++) {
     p[i] = [cx + (p[i][0] - cx) * times, cy + (p[i][1] - cy) * times];
   }
+}
+
+/** Every place in the middle of its neighbours, `SOFT` to each side, at about the size that the curve had. */
+export function softened(ring) {
+  const n = ring.length;
+  const out = ring.map((_, i) => {
+    let x = 0;
+    let y = 0;
+    for (let j = -SOFT; j <= SOFT; j++) {
+      const p = ring[((i + j) % n + n) % n];
+      x += p[0];
+      y += p[1];
+    }
+    return [x / (2 * SOFT + 1), y / (2 * SOFT + 1)];
+  });
+  const grow = Math.min(1.5, lengthOf(ring, true) / lengthOf(out, true));
+  const [mx, my] = middleOf(out);
+  return out.map(([x, y]) => [mx + (x - mx) * grow, my + (y - my) * grow]);
 }

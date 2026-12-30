@@ -23,8 +23,8 @@ export const firstDrop = (top) => (top - RAIL) / DROP * 1.45 + 0.5;
 /** The lowest lift with which a train gets through all of them. */
 export const topOf = (pieces) => Math.min(CEILING, pieces.reduce((top, one) => Math.max(top, LOW + highOf(one) + PIECES[one.kind].give), 0));
 
-/** How long a round has to be for them. */
-export const roundFor = (pieces) => STATION + liftLength(topOf(pieces)) + firstDrop(topOf(pieces)) + LEVEL_IN + 1.5
+/** How long a round has to be for them, with `shed` tiles under the hill of a boat before the lift. */
+export const roundFor = (pieces, shed = 0) => STATION + shed + liftLength(topOf(pieces)) + firstDrop(topOf(pieces)) + LEVEL_IN + 1.5
   + pieces.reduce((sum, one) => sum + (one.kind === 'plunge' ? 0 : footOf(one) + GAP), 0);
 
 /**
@@ -38,8 +38,8 @@ export function wantedFor(signs, long, part) {
 }
 
 /** How many tiles the pieces have to move for a station that lies `turned` round the line: its lift and its brakes have none. */
-export function movedBy(wanted, turned, long, top) {
-  const liftEnd = STATION + liftLength(top);
+export function movedBy(wanted, turned, long, top, shed = 0) {
+  const liftEnd = STATION + shed + liftLength(top);
   const first = liftEnd + firstDrop(top);
   return wanted.reduce((sum, one) => {
     const share = one.share - turned;
@@ -136,7 +136,7 @@ function costAt(piece, at, line, field, bends, crossed) {
 export function placed(wanted, line, turned, top, field, keep = KEEP) {
   const n = line.xs.length;
   const long = n * STEP;
-  const liftEnd = STATION + liftLength(top);
+  const liftEnd = STATION + (field.shed ?? 0) + liftLength(top);
   const first = liftEnd + firstDrop(top);
   const last = long - LEVEL_IN - 1.2;
   const there = wanted.map((one) => {
@@ -178,10 +178,16 @@ export function placed(wanted, line, turned, top, field, keep = KEEP) {
   return { pieces, cost };
 }
 
-/** The level stretches that the pieces lie over: from a little before each to a little after it. */
-/** A splash is none of them: its way is drawn down after the heights are laid (splash.js). */
-export const levelsOf = (pieces) => pieces.filter((one) => one.kind !== 'plunge' && one.kind !== 'splash')
-  .map((one) => ({ from: one.at - 0.5, to: one.at + footOf(one) + 0.5, ...(one.kind === 'tunnel' && { low: RAIL }) }));
+/**
+ * The level stretches that the pieces lie over: from a little before each to a little after it. The way of a splash is
+ * drawn down after the heights are laid (splash.js); a boat has a valley all the way there first, so that its long
+ * glide comes down gently wherever the water is.
+ */
+export const levelsOf = (pieces, sort = null) => pieces.filter((one) => one.kind !== 'plunge' && (sort?.dark || one.kind !== 'splash'))
+  .map((one) => {
+    const beside = one.kind === 'splash' ? besideOf(shapeOf(one)) : 0.5;
+    return { from: one.at - beside, to: one.at + footOf(one) + beside, ...(one.kind === 'tunnel' && { low: RAIL }) };
+  });
 
 /** The tiles of the way that a piece has to itself before and after its own. */
 const padOf = (piece) => (piece.kind === 'splash' ? besideOf(shapeOf(piece)) - GAP / 2 : 0);

@@ -4,9 +4,10 @@
  */
 import { atan, clamp, cos, length, radians, sin } from './maths.js';
 import {
-  BANK_MAX, BANK_PART, BRAKE, CAR_GAP, CARS, DRAG, FAST, GRAVITY, HEAD, HOME, LIFT_SPEED, MIDDLE, ROLL_GRAVITY,
+  BANK_MAX, BANK_PART, BRAKE, DRAG, FAST, GRAVITY, HEAD, HOME, LIFT_SPEED, MIDDLE, ROLL_GRAVITY,
   ROLL_MAX, STATION, TICK, WAIT,
 } from './rules.js';
+import { sortOf } from './sorts.js';
 
 const START = HEAD - MIDDLE; // where the middle of the train stands
 const WALKING = 1; // how fast the train rolls into the station
@@ -28,9 +29,26 @@ export function curvature(x, y, reach = 3) {
   return out;
 }
 
+/** A splash takes this much of the speed of a ferry, and it gets going again in this many tiles. */
+const BRAKED = 0.33;
+const AGAIN = 3;
+
+/** How much of its speed a ferry keeps with its middle at `m`: a splash holds it back, softly. */
+function splashedAt(track, m) {
+  let kept = 1;
+  for (const { from, to, kind } of track.pieces ?? []) {
+    if (kind !== 'splash' || !track.sort) continue;
+    const [a, b] = [from * track.step, to * track.step];
+    const part = Math.min(clamp((m - a + 1) / 1, 0, 1), clamp((b + AGAIN - m) / AGAIN, 0, 1));
+    kept = Math.min(kept, 1 - BRAKED * part);
+  }
+  return kept;
+}
+
 /** Speed (tiles a second) when the middle of the train is at each sample, and whether it ever nearly stops. */
 export function speeds(track) {
-  const { n, step, h, lift } = track;
+  const { n, step, h, lift, shed = 0 } = track;
+  const { dark } = sortOf(track);
   const long = n * step;
   const speed = new Float64Array(n);
   const end = START + long;
@@ -42,8 +60,10 @@ export function speeds(track) {
     if (m > lift.to) {
       const free = LIFT_SPEED * LIFT_SPEED + 2 * ROLL_GRAVITY * (track.top - h[k]) - DRAG * (m - lift.to);
       if (free < 0.64 && m < long - 2) stalls = true;
-      v = Math.min(FAST, Math.sqrt(Math.max(0.64, free)));
+      v = Math.min(FAST, Math.sqrt(Math.max(0.64, free))) * splashedAt(track, m);
     }
+    // under the hill it goes slowly, so that there is time to see
+    if (shed && m < STATION + shed) v = Math.min(v, dark);
     // getting going at walking pace, the brakes, and rolling softly to a stop
     v = Math.min(v, Math.sqrt(0.06 + 0.9 * (m - START)), Math.sqrt(WALKING + 2.8 * Math.max(0, long + 1 - m)), Math.sqrt(0.06 + (end - m)));
     speed[k] = v;
@@ -75,11 +95,12 @@ export const roundOf = (seconds) => Math.floor(seconds / TICK) + 1 + WAIT + HOME
  */
 export function banks(track, held = (_s) => false) {
   const { n, step, speed } = track;
+  const begin = STATION + (track.shed ?? 0);
   const bend = curvature(track.x, track.y);
   const long = n * step;
   let angle = Float64Array.from(bend, (k, i) => {
     const s = i * step;
-    if (s < STATION || s > long - BRAKE || held(s)) return 0;
+    if (s < begin || s > long - BRAKE || held(s)) return 0;
     return atan(clamp(BANK_PART * speed[i] * speed[i] * k / GRAVITY, -BANK_MAX, BANK_MAX));
   });
   for (let r = 0; r < 2; r++) {
@@ -89,7 +110,7 @@ export function banks(track, held = (_s) => false) {
       return sum / 9;
     });
   }
-  const level = (i) => i * step < STATION || i * step > long - BRAKE || held(i * step);
+  const level = (i) => i * step < begin || i * step > long - BRAKE || held(i * step);
   const most = radians(ROLL_MAX - 1.5) * step;
   for (let i = 0; i < n; i++) if (level(i)) angle[i] = 0;
   for (let r = 0; r < 2; r++) {
@@ -134,7 +155,8 @@ export function pointAt(track, s) {
  */
 export function trainAt(track, k) {
   const front = frontAt(track, k);
-  return Array.from({ length: CARS }, (_, i) => pointAt(track, front - i * CAR_GAP));
+  const { cars, gap } = sortOf(track);
+  return Array.from({ length: cars }, (_, i) => pointAt(track, front - i * gap));
 }
 
 /** How far along the track the first car is at `k` of a round (as in `trainAt`). */
@@ -145,4 +167,7 @@ export function frontAt(track, k) {
 }
 
 /** How far along the track the first car is after the share `u`, 0 to 1, of the time that the train is under way. */
-export const frontAfter = (track, u) => middleAt(track, clamp(u, 0, 1) * track.seconds) + MIDDLE;
+export function frontAfter(track, u) {
+  const { cars, gap } = sortOf(track);
+  return middleAt(track, clamp(u, 0, 1) * track.seconds) + (cars - 1) * gap / 2;
+}

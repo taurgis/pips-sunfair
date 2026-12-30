@@ -6,7 +6,9 @@ import { costsOf, placesFor, pushed, stationsOn, unlike } from './fit.js';
 import { clamp, nearest } from './maths.js';
 import { movedBy, reversed, topOf } from './marks.js';
 import { moved } from './ring.js';
-import { LIFT_ROUND, RAIL, TAN28, TOP_MIN } from './rules.js';
+import { liftLength } from './profile.js';
+import { wetRound } from './splash.js';
+import { LIFT_ROUND, RAIL, STATION, TAN28, TOP_MIN } from './rules.js';
 import { lengthOf } from './stroke.js';
 
 // How many places and sizes of the curve are looked at for a station, and how many stations on each, `at` a time: for a
@@ -14,6 +16,7 @@ import { lengthOf } from './stroke.js';
 const LOOKS = { plain: { places: 10, each: 3, at: 10 }, near: { places: 6, each: 3, at: 6 }, wide: { places: 30, each: 8, at: 5 } };
 export const LIKE = 2; // tiles: a curve that has gone further than this from the line, on average, is not that line
 const PLACED = 0.9; // what a tile between a sign and its piece counts for in the choice of a station
+const DRY = 6; // and what it counts for that a boat finds no water from there
 
 /** The lift that a curve of this length is given first: worth riding, but never most of the round. */
 const liftFor = (long) => clamp(nearest((2.6 + long / 20) * 4) / 4, TOP_MIN, Math.max(TOP_MIN, RAIL + (0.4 * long - LIFT_ROUND) * TAN28));
@@ -74,8 +77,10 @@ function* rankedFor(base, field, notes, pieces, look, handful) {
   for (let k = handful * at; k < Math.min(places.length, (handful + 1) * at); k++) {
     stations[k] ??= yield* stationsAt(base, field, notes, places[k], costs, each);
     for (const one of stations[k]) {
-      const off = pieces.length ? movedBy(pieces, (one.station.i - 2) / one.ring.length, one.long, top) : 0;
-      out.push({ ...one, pieces, rank: one.rank + off * PLACED });
+      const off = pieces.length ? movedBy(pieces, (one.station.i - 2) / one.ring.length, one.long, top, field.shed) : 0;
+      // a boat likes a station from which its glide finds water
+      const dry = field.sort.dark && !wetRound(one.ring, one.station.i, STATION + field.shed + liftLength(TOP_MIN), field) ? DRY : 0;
+      out.push({ ...one, pieces, rank: one.rank + off * PLACED + dry });
     }
     yield;
   }

@@ -218,7 +218,8 @@ export function peaks(h, from, to) {
 export function* heightsFor(xs, ys, top, field, pulls = [], levels = []) {
   const n = xs.length;
   const long = n * STEP;
-  const from = STATION + liftLength(top);
+  const shed = field.shed ?? 0;
+  const from = STATION + shed + liftLength(top);
   const to = long - LEVEL_IN;
   if (from + 4 > to || top > CEILING) return 'short';
   const h = new Float64Array(n);
@@ -242,7 +243,7 @@ export function* heightsFor(xs, ys, top, field, pulls = [], levels = []) {
     lo[i] = under > 0 ? under + 0.1 : RAIL;
     // the hills stay below the lift, and lower the further the train has rolled
     hi[i] = Math.max(lo[i], top - (s < from + 3 ? 0 : 0.25 + top * 0.3 * (s - from) / (long - from)));
-    if (s <= from) fixed[i] = liftAt(s, top);
+    if (s <= from) fixed[i] = liftAt(s - shed, top);
     else if (s >= to) fixed[i] = RAIL;
     if (fixed[i] !== null && under > fixed[i] + 0.001) return s <= from ? 'lift-blocked' : 'brakes-blocked';
     h[i] = fixed[i] ?? clamp(shape(wanted, s), lo[i], hi[i]);

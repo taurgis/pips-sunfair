@@ -126,7 +126,7 @@ export function move({ draft, world }, { id, x, y, face }, at) {
 const around = (state, world, ride) => makeField(siteOf({ state: { ...state, rides: state.rides.filter((other) => other !== ride) }, world }));
 
 /** A track with pieces is laid anew as a whole; a plain one is pulled as it always was. */
-const pulled = (data, hill, by, field) => (data.pieces?.length ? pullPieces(data, hill, by, field) : pullSteps(data.points, hill, by, field));
+const pulled = (data, hill, by, field) => (data.pieces?.length ? pullPieces(data, hill, by, field) : pullSteps(data, hill, by, field));
 
 /**
  * What each hill of the coaster `id` can do: the track as a pull of a tile up or down would leave it, or null when the

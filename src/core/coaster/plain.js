@@ -4,6 +4,7 @@
  * a coaster comes wherever one can stand at all.
  */
 import { length, nearest, sin, cos, PI } from './maths.js';
+import { shedBusy } from './hill.js';
 import { liftAt, liftLength } from './profile.js';
 import { stationStart } from './station.js';
 import { BEND_HIGH, BEND_LOW, BRIDGE, DROP, HIGH, LEVEL_IN, RAIL, SIZE, STATION, STEP, TOP_MIN } from './rules.js';
@@ -52,8 +53,8 @@ function local(ahead, to, wide, r) {
 
 /** The same way is looked at from thousands of stations: it is laid out once for each size of round. */
 const shapes = new Map();
-function laidOut(top, { more, extra }) {
-  const ahead = STATION + liftLength(top) + 0.75;
+function laidOut(top, { more, extra }, shed = 0) {
+  const ahead = STATION + shed + liftLength(top) + 0.75;
   const r = radiusFor(top);
   const key = `${ahead} ${more} ${extra} ${r}`;
   let out = shapes.get(key);
@@ -94,11 +95,11 @@ function railFloor(field) {
 }
 
 /** True when the level run-in, the station and the lift have room. */
-function straightFits(station, floor, top) {
+function straightFits(station, floor, top, shed) {
   const from = stationStart(station);
   for (let s = -1; s <= STATION; s += 0.5) if (floor(from.x + station.dir * s, from.y) > RAIL) return false;
-  const end = STATION + liftLength(top) + 0.75;
-  for (let s = STATION; s <= end; s += 0.5) if (floor(from.x + station.dir * s, from.y) > liftAt(s, top) - 0.1) return false;
+  const end = STATION + shed + liftLength(top) + 0.75;
+  for (let s = STATION; s <= end; s += 0.5) if (floor(from.x + station.dir * s, from.y) > liftAt(s - shed, top) - 0.1) return false;
   return true;
 }
 
@@ -111,7 +112,7 @@ const radiusFor = (top) => (top > HIGH - 0.05 ? BEND_HIGH : BEND_LOW);
  * @param {{ side: number, more: number, extra: number }} shape to which side, how much wider and how much longer
  */
 export function roundFor(station, top, shape) {
-  return laidOut(top, shape).map(placed(stationStart(station), station.dir, shape.side));
+  return laidOut(top, shape, station.shed).map(placed(stationStart(station), station.dir, shape.side));
 }
 
 /**
@@ -120,9 +121,9 @@ export function roundFor(station, top, shape) {
  * @yields {void}
  */
 function* around(station, field, box, out, look) {
-  const { dir, top } = station;
+  const { dir, top, shed = 0 } = station;
   const from = stationStart(station);
-  const ahead = STATION + liftLength(top) + 0.75;
+  const ahead = STATION + shed + liftLength(top) + 0.75;
   const r = radiusFor(top);
   let looked = 0;
   for (const side of [1, -1]) {
@@ -135,7 +136,7 @@ function* around(station, field, box, out, look) {
         if (far > look.away) continue;
         const unlike = Math.abs(to + 2 * r + 1 - box.w) + Math.abs(wide - box.h);
         const shape = { side, more, extra };
-        const flat = laidOut(top, shape);
+        const flat = laidOut(top, shape, shed);
         if (mayFit(flat, place, field, top)) out.push({ station, shape, way: flat.map(place), score: far + unlike * 0.35 });
         if (++looked % PER_STEP === 0) yield;
       }
@@ -166,6 +167,7 @@ function boxOf(line) {
  */
 export function* plainRounds(line, field, wanted, look = COARSE) {
   const box = boxOf(line);
+  const shed = field.shed ?? 0;
   const found = [];
   const floor = railFloor(field);
   field.setHome(null);
@@ -176,11 +178,15 @@ export function* plainRounds(line, field, wanted, look = COARSE) {
     field.setHome(null);
     for (let x = x0; x < SIZE; x += look.stride) {
       for (const dir of [1, -1]) {
-        const lot = { x, y, dir };
+        const lot = { x, y, dir, shed };
         if (!field.open(x, y + 1) || !field.open(x + STATION - 1, y + 1)) continue;
-        const top = straightFits(lot, floor, wanted) ? wanted : TOP_MIN;
-        if (top === TOP_MIN && !straightFits(lot, floor, top)) continue;
+        const top = straightFits(lot, floor, wanted, shed) ? wanted : TOP_MIN;
+        if (top === TOP_MIN && !straightFits(lot, floor, top, shed)) continue;
         field.setHome(lot);
+        if (shed && shedBusy(lot, shed, field)) {
+          field.setHome(null);
+          continue;
+        }
         yield* around({ ...lot, top }, field, box, found, look);
         yield;
         field.setHome(null);

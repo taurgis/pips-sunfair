@@ -6,7 +6,7 @@ import { curvature, pointAt } from './ride.js';
 import { longSpans, supportsOf } from './supports.js';
 import { length } from './maths.js';
 import { liftAt } from './profile.js';
-import { HIGH, LEVEL_IN, RADIUS_HIGH, RADIUS_LOW, RAIL, STATION } from './rules.js';
+import { DROP, HIGH, LEVEL_IN, RADIUS_HIGH, RADIUS_LOW, RAIL, STATION, STEP } from './rules.js';
 
 const SHIFT = 0.8; // tiles by which a bare stretch moves at a time
 const REACH = 4; // and how far beyond it the track moves along
@@ -38,13 +38,14 @@ function along(way) {
  */
 export function endsAt(way, field, top) {
   const { sums, long } = along(way);
+  const shed = field.shed ?? 0;
   const out = [];
   for (let i = 0; i < way.length; i++) {
     const s = sums[i];
     const before = s >= long - LEVEL_IN - 0.5;
-    if (!before && (s <= STATION || s > STATION + 5)) continue;
+    if (!before && (s <= STATION + shed || s > STATION + shed + 5)) continue;
     const [x, y] = way[i];
-    const h = before ? RAIL : liftAt(s, top);
+    const h = before ? RAIL : liftAt(s - shed, top);
     if (field.clear(x, y, h)) continue;
     const next = way[(i + 1) % way.length];
     const push = aside(field, s, x, y, next[0] - x, next[1] - y, h);
@@ -99,17 +100,17 @@ export function bareAt(track, ground) {
 }
 
 /**
- * The way with the places at fault moved aside, their neighbours with them; the straight of the station stays.
+ * The way with the places at fault moved aside, their neighbours with them; the straight up to `begin` stays.
  * @param {number[][]} way the places of a round from the start of the station
  * @param {{ at: number, half: number, x: number, y: number }[]} pushes
  */
-export function shifted(way, pushes) {
+export function shifted(way, pushes, begin = STATION) {
   if (!pushes.length) return way;
   const { sums, long } = along(way);
   return way.map((p, i) => {
     let dx = 0;
     let dy = 0;
-    if (sums[i] <= STATION || sums[i] >= long - 1) return p;
+    if (sums[i] <= begin || sums[i] >= long - 1) return p;
     for (const span of pushes) {
       const near = 1 - Math.abs(sums[i] - span.at) / (span.half + REACH);
       if (near <= 0) continue;
@@ -133,9 +134,9 @@ export function tightAt(track) {
 }
 
 /** The way with the few places that bend too tight rounded off. */
-export function opened(way, tight) {
+export function opened(way, tight, begin = STATION) {
   const { sums, long } = along(way);
-  const share = way.map((_, i) => sums[i] > STATION && sums[i] < long - 1 && tight.some((at) => Math.abs(at - sums[i]) <= AROUND));
+  const share = way.map((_, i) => sums[i] > begin && sums[i] < long - 1 && tight.some((at) => Math.abs(at - sums[i]) <= AROUND));
   let out = way;
   for (let pass = 0; pass < 3; pass++) {
     const was = out;
@@ -147,4 +148,15 @@ export function opened(way, tight) {
     });
   }
   return out;
+}
+
+/** Whether the way of a try stays on land and clear of what stands there, as high as it can come down by its end. */
+export function dryAt(way, field, top) {
+  for (let i = 0; i < way.length; i += 3) {
+    const [x, y] = way[i];
+    const left = (way.length - 1 - i) * STEP;
+    const high = Math.max(RAIL, Math.min(top - 0.55, RAIL + DROP * Math.max(0, left)));
+    if (!field.open(x, y) || field.floor(x, y) > high) return false;
+  }
+  return true;
 }

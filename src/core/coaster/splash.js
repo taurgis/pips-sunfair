@@ -6,19 +6,23 @@
  * where one comes, and drawn down from there to the water: the rest of the ride stays as it was. What it throws up is
  * drawn in render/sky/spray.js.
  */
-import { clamp } from './maths.js';
+import { clamp, length } from './maths.js';
 import { RAIL_WIDE, SIZE, STATION } from './rules.js';
 
 /** `low`: the rails of a splash, over the grass; the water lies 0.15 under it. `skim`: rails lower than this have water under them. */
 export const SPLASH = { low: 0.125, skim: 0.4 };
 
 /**
- * The two shapes of a splash, by the `count` of the piece: a long one, and where the water is too small or the room too
- * short for it, a short one that goes down and up more steeply. `long`: tiles of the level stretch. `flat`: it is as low
+ * The shapes of a splash, by the `count` of the piece: a long one, where the water is too small or the room too short for
+ * it a short one that goes down and up more steeply, and the glide of a boat (sorts.js). `long`: tiles of the level stretch. `flat`: it is as low
  * as it gets this much before and after that. `run`: tiles in which the way comes down to it, and up again. `wet`: there
  * has to be water this far before and after the stretch.
  */
-export const SHAPES = [{ long: 1.5, flat: 0.5, run: 3.2, wet: 1.4 }, { long: 1, flat: 0.25, run: 2.4, wet: 1 }];
+export const SHAPES = [
+  { long: 1.5, flat: 0.5, run: 3.2, wet: 1.4 }, { long: 1, flat: 0.25, run: 2.4, wet: 1 },
+  // a flat boat glides over the water for a while
+  { long: 2.5, flat: 0.25, run: 3.2, wet: 1.2 },
+];
 export const shapeOf = ({ count }) => SHAPES[count - 1] ?? SHAPES[0];
 /** How far before and after its stretch a splash has the way to itself. */
 export const besideOf = ({ flat, run }) => flat + run;
@@ -166,4 +170,54 @@ export function pondsFit(track, field) {
   if (!pieces?.some((one) => one.kind === 'splash')) return true;
   for (let i = 0; i < n; i++) if (i * step > STATION && h[i] < SPLASH.skim && !pondAt(field, x[i], y[i])) return false;
   return pieces.every((one) => one.kind !== 'splash' || h[Math.floor((one.from + one.to) / 2)] < SPLASH.skim);
+}
+
+/** A boat wants water where it can reach it: after its first drop and before it slows down for home. */
+const WET_AFTER = 10; // tiles after the lift
+const WET_BEFORE = 9; // and before the end of the way
+const WET_LONG = 4; // tiles of water in a row that its glide needs
+
+/**
+ * Whether a station at place `i` of a ring with places a tile apart leaves water where the glide of a boat can come.
+ * @param {number[][]} ring @param {number} lifted tiles from the start of the station to the end of the lift
+ */
+export function wetRound(ring, i, lifted, field) {
+  const n = ring.length;
+  let run = 0;
+  for (let s = Math.ceil(lifted + WET_AFTER); s < n - WET_BEFORE; s++) {
+    const [x, y] = ring[(i - 2 + s + n) % n];
+    run = pondAt(field, x, y) ? run + 1 : 0;
+    if (run >= WET_LONG) return true;
+  }
+  return false;
+}
+
+/** As far as a lake may lie from a line for the line to be taken to it, in tiles. */
+const THIRSTY = 6;
+const INTO = 2; // and so much further, into the water
+
+/**
+ * The line of a finger taken to the water beside it: moved as a whole towards the nearest pond within reach, or the
+ * same line when it crosses water already, or has none near.
+ * @param {[number, number][]} stroke @returns {[number, number][]}
+ */
+export function thirsty(stroke, field) {
+  let best = null;
+  let least = THIRSTY;
+  for (let ty = 0; ty < SIZE; ty++) {
+    for (let tx = 0; tx < SIZE; tx++) {
+      if (!field.site.pond?.(tx, ty)) continue;
+      for (const [x, y] of stroke) {
+        const [dx, dy] = [tx + 0.5 - x, ty + 0.5 - y];
+        const far = length(dx, dy);
+        if (far < least) {
+          least = far;
+          best = [dx, dy];
+        }
+      }
+    }
+  }
+  if (!best || least < 1) return stroke;
+  const by = (least + INTO) / least;
+  return stroke.map(([x, y]) => [x + best[0] * by, y + best[1] * by]);
 }

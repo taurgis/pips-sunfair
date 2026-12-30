@@ -8,6 +8,7 @@ import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
 import { fitsPark } from './fits.js';
 import { CEILING, TOP_MIN } from './rules.js';
+import { keptOf, sortOf } from './sorts.js';
 import { readSteps } from './track.js';
 
 /** A pull that does not fit is tried smaller. */
@@ -41,15 +42,19 @@ function peakAt(hs, step, s) {
 /**
  * The track with hill `hill` higher (or lower) by `by` tiles, or as far towards that as the rules let it; null when it
  * cannot move at all.
- * @param {number[]} points as saved
+ * @param {number[]|{ points: number[], sort?: 'ferry', shed?: number }} saved as saved
  * @param {number} hill which of `Track.hills`
  * @param {number} by in tiles of height
  * @param {ReturnType<import('./field.js').makeField>} field of the park without this coaster
  * @returns {Generator<void, { points: number[], track: import('../../contracts.js').Track }|null>}
  * @yields {void}
  */
-export function* pullSteps(points, hill, by, field) {
-  const track = yield* readSteps(points);
+export function* pullSteps(saved, hill, by, field) {
+  const points = Array.isArray(saved) ? saved : saved.points;
+  const kept = Array.isArray(saved) ? {} : keptOf(saved);
+  const read = (now) => readSteps(kept.sort ? { points: now, ...kept } : now);
+  field.lay(sortOf(kept), kept.shed ?? 0);
+  const track = yield* read(points);
   if (!track.hills[hill]) return null;
   field.setHome(track.station);
   const { x, y } = track;
@@ -66,7 +71,7 @@ export function* pullSteps(points, hill, by, field) {
     const after = yield* heightsFor(x, y, wanted, field, pulls);
     if (typeof after === 'string') continue;
     const next = raised(points, before, after, track);
-    const made = yield* readSteps(next);
+    const made = yield* read(next);
     const moved = hill ? peakAt(made.h, made.step, track.hills[hill].s) - track.hills[hill].height : made.top - track.top;
     if (moved * by <= 0 || Math.abs(moved) < SEEN) continue;
     if ((yield* faultsSteps(made, field)).length) continue;

@@ -5,18 +5,19 @@ import { pack, unpack } from './curve.js';
 import { peaks } from './heights.js';
 import { nearest, whole } from './maths.js';
 import { pieced } from './pieced.js';
+import { keptOf } from './sorts.js';
 import { readPiece } from './pieces.js';
 import { banks, roundOf, speeds, timetable } from './ride.js';
 import { BRAKE, RAIL_WIDE, SIDE, SIZE, STATION, WALK } from './rules.js';
 
-/** The end of the lift: the first highest place after the station. */
-function liftOf(h, step) {
-  const from = Math.ceil(STATION / step);
+/** The end of the lift: the first highest place after the station, and after the hill where there is one. */
+function liftOf(h, step, begin) {
+  const from = Math.ceil(begin / step);
   let high = h[from];
   for (let i = from; i < h.length && h[i] > high - 0.1; i++) high = Math.max(high, h[i]);
   let i = from;
   while (h[i] < high - 0.02) i++;
-  return { from: STATION, to: i * step, top: h[i] };
+  return { from: begin, to: i * step, top: h[i] };
 }
 
 /** For each tile within `half` of the middle of the track, the lowest the rail comes there. */
@@ -38,28 +39,31 @@ function tilesUnder(track, half) {
 
 /**
  * The track of saved points. `data.round` and `data.low` are filled in here when the track is new.
- * @param {number[]|Saved} saved x, y and height in sixteenths of a tile, station first, and the pieces
+ * @param {number[]|Saved} saved x, y and height in sixteenths of a tile, station first, the pieces and the sort
  * @returns {import('../../contracts.js').Track}
  */
 export const fromPoints = (saved) => whole(readSteps(saved));
 
-/** @typedef {{ points: number[], pieces?: string[] }} Saved */
+/** @typedef {{ points: number[], pieces?: string[], sort?: 'ferry', shed?: number }} Saved */
 
 /**
  * The same in small steps, for a track that is planned while a finger waits, all but the tiles that it covers:
  * most tries of a line are given up before anybody asks for those.
  * @param {number[]} points
+ * @param {{ sort?: 'ferry', shed?: number }} [kept] what tells its sort
  * @returns {Generator<void, import('../../contracts.js').Track>}
  * @yields {void}
  */
-function* pointSteps(points) {
+function* pointSteps(points, kept = {}) {
   const { n, step, x, y, h } = unpack(points);
   const long = n * step;
-  const { from, to, top } = liftOf(h, step);
+  const shed = kept.shed ?? 0;
+  const { from, to, top } = liftOf(h, step, STATION + shed);
   const dir = x[Math.ceil(2 / step)] > x[0] ? 1 : -1;
   const start = nearest(x[0]);
   const track = {
-    data: { points, round: 0, low: [] },
+    data: { points, round: 0, low: [], ...kept },
+    sort: kept.sort, shed,
     station: { x: dir > 0 ? start : start - STATION, y: nearest(y[0]) - 1, dir: /** @type {1|-1} */ (dir) },
     n, step, length: long, x, y, h, top,
     lift: { from, to },
@@ -89,7 +93,10 @@ const known = new Map();
 const KEPT = 8;
 
 /** What tells one saved track from another. @param {number[]|Saved} saved */
-export const keyOf = (saved) => (Array.isArray(saved) ? saved.join() : [saved.points.join(), ...(saved.pieces ?? [])].join('|'));
+export const keyOf = (saved) => {
+  if (Array.isArray(saved)) return saved.join();
+  return [saved.points.join(), ...(saved.pieces ?? []), ...(saved.sort ? [saved.sort, saved.shed] : [])].join('|');
+};
 
 /** Keeps a track that was worked out, so that reading its points costs nothing. Nobody changes a track that is read. */
 export function remember(saved, track) {
@@ -109,8 +116,9 @@ export function remember(saved, track) {
 export function* readSteps(saved) {
   const kept = known.get(keyOf(saved));
   if (kept) return kept;
-  const { points, pieces = [] } = Array.isArray(saved) ? { points: saved } : saved;
-  return remember(saved, yield* pieceSteps(yield* pointSteps(points), pieces.map(readPiece).filter((one) => one !== null)));
+  const { points, pieces = [], ...sorted } = Array.isArray(saved) ? { points: saved } : saved;
+  const plain = yield* pointSteps(points, keptOf(sorted));
+  return remember(saved, yield* pieceSteps(plain, pieces.map(readPiece).filter((one) => one !== null)));
 }
 
 /**
@@ -131,8 +139,8 @@ export function* pieceSteps(plain, pieces) {
  * A track from a line in the flat and a height for each of its places, without the tiles that it covers.
  * @yields {void}
  */
-export function* lineSteps(xs, ys, hs) {
+export function* lineSteps(xs, ys, hs, kept) {
   const points = pack(Array.from(xs, (x, i) => [x, ys[i], hs[i]]));
   yield;
-  return yield* pointSteps(points);
+  return yield* pointSteps(points, kept);
 }

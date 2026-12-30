@@ -13,23 +13,28 @@ import { faultsSteps } from './check.js';
 import { stationed, unlike } from './fit.js';
 import { heightsFor } from './heights.js';
 import { clamp, nearest, whole } from './maths.js';
-import { bareAt, endsAt, opened, roomAt, shifted, tightAt } from './mend.js';
+import { bareAt, dryAt, endsAt, opened, roomAt, shifted, tightAt } from './mend.js';
 import { clearing, fitsPark } from './fits.js';
 import { LIKE, optionsFor } from './options.js';
 import { liftLength } from './profile.js';
-import { drawnPart, middleOf, moved, ringOf, spaced } from './ring.js';
+import { drawnPart, moved, ringOf, softened, spaced } from './ring.js';
 import { cleanStroke, lengthOf } from './stroke.js';
 import { stationStart } from './station.js';
 import { COARSE, FINE, WIDE, plainRounds, roundFor } from './plain.js';
 import { siteOf } from './site.js';
+import { SORTS } from './sorts.js';
 import { fromPoints, lineSteps, lowOf, pieceSteps, remember } from './track.js';
 import { levelsOf, placed, roundFor as longFor, topOf, turnsFor, wantedFor, within } from './marks.js';
 import { pieceFaults } from './pieced.js';
 import { splashed } from './refit.js';
+import { thirsty } from './splash.js';
 import { readSigns } from './signs.js';
-import { CEILING, DROP, RAIL, SHORTEST_STROKE, STATION, STEP, TOP_MAX, TOP_MIN } from './rules.js';
+import { CEILING, SHORTEST_STROKE, STATION, STEP, TOP_MAX, TOP_MIN } from './rules.js';
+
+/** @typedef {import('./sorts.js').Sort} Sort */
 
 export { fromPoints as readTrack };
+export { SORTS, sortFor, sortOf } from './sorts.js';
 export { keyOf } from './track.js';
 export { frontAfter, frontAt, pointAt, trainAt } from './ride.js';
 export { nextPiece } from './refit.js';
@@ -41,7 +46,6 @@ export { makeField } from './field.js';
 const MENDS = 4; // how often a curve is mended before it is given up
 const ATTEMPTS = 24; // how many stations and hills are tried before a plain round is taken
 const PIECE_MENDS = 2; // with pieces more hardly ever helps, and each costs a try
-const SOFT = 6; // places to each side whose middle a softened line takes
 const SOFT_ATTEMPTS = 10; // tries for the softened line: it costs the same again, and most lines that fit fit early
 const NEAR = 3; // tiles from the middle of the line to the middle of a plain round
 const TRIES = 40; // how many plain rounds are built before there is no room
@@ -52,7 +56,7 @@ const topFor = (line) => clamp(2.6 + lengthOf(line, true) / 20, 4, TOP_MAX);
 /** The straights that every round from a station has: station and lift, and the brakes at the end. */
 function ends(station, top, straightIn) {
   const from = stationStart(station);
-  const straight = STATION + liftLength(top) + 0.75;
+  const straight = STATION + (station.shed ?? 0) + liftLength(top) + 0.75;
   const own = [];
   for (let s = 0; s < straight; s += STEP) own.push([from.x + station.dir * s, from.y]);
   const brake = [];
@@ -89,7 +93,7 @@ function* judged(way, station, top, field, pulls = [], asked = null) {
   const { xs, ys, hs, pieces } = yield* sampled(way, top, field, pulls, asked);
   if (typeof hs === 'string') return { why: hs, track: null };
   yield;
-  const base = yield* lineSteps(xs, ys, hs);
+  const base = yield* lineSteps(xs, ys, hs, field.shed ? { sort: /** @type {'ferry'} */ (field.sort.name), shed: field.shed } : undefined);
   yield;
   // what holds it up is looked at with its pieces in it
   const faults = yield* faultsSteps(base, field, { first: true, posts: !pieces.length });
@@ -111,17 +115,20 @@ function* judged(way, station, top, field, pulls = [], asked = null) {
  * @yields {void}
  */
 function* mended(way, station, top, field, notes, asked) {
+  const begin = STATION + field.shed;
+  const open = (from, tight) => opened(from, tight, begin);
+  const laid = (from, aside) => shifted(from, aside, begin);
   let now = way;
   let aside = [];
   const rounds = [];
   let last = '';
   for (let k = 0; k <= (asked ? PIECE_MENDS : MENDS); k++) {
-    const { why, track } = yield* judged(shifted(now, aside), station, top, field, [], asked);
+    const { why, track } = yield* judged(laid(now, aside), station, top, field, [], asked);
     last = why;
     if (!why) {
       // a pulled hill is mended the same way
       const again = function* (other, pulls) {
-        const seen = yield* judged(shifted(rounds.reduce(opened, way), aside), station, other, field, pulls, asked);
+        const seen = yield* judged(laid(rounds.reduce(open, way), aside), station, other, field, pulls, asked);
         return seen.why ? null : seen.track;
       };
       return { track, again };
@@ -129,11 +136,11 @@ function* mended(way, station, top, field, notes, asked) {
     if (why === 'park') break;
     // without heights, only the low ends can say where they are in the way
     const tight = track ? tightAt(track) : [];
-    const room = track ? roomAt(track, field) : why.endsWith('-blocked') ? endsAt(shifted(now, aside), field, top) : [];
+    const room = track ? roomAt(track, field) : why.endsWith('-blocked') ? endsAt(laid(now, aside), field, top) : [];
     const off = !track || tight.length || room.length ? [] : bareAt(track, field);
     if (!tight.length && !room.length && !off.length) break;
     if (tight.length) {
-      now = opened(now, tight);
+      now = open(now, tight);
       rounds.push(tight);
     }
     aside = [...aside, ...room, ...off];
@@ -180,7 +187,7 @@ function* followed(base, field, high, notes, attempts = ATTEMPTS, asWanted = [],
         notes.push('station-bends-it');
         continue;
       }
-      if (pieces.length && lengthOf(way, true) < longFor(pieces)) {
+      if (pieces.length && lengthOf(way, true) < longFor(pieces, field.shed)) {
         notes.push('pieces-short');
         continue;
       }
@@ -215,7 +222,7 @@ function* withPieces(way, own, signs, field, high, notes) {
   // made larger where it is too short for them, in a few sizes only: what is looked up for a ring is kept with it
   const sizes = new Map();
   const ringFor = (pieces) => {
-    const need = longFor(pieces) + 1;
+    const need = longFor(pieces, field.shed) + 1;
     const now = lengthOf(ring, true);
     if (now >= need) return ring;
     const times = Math.min(1.7, Math.ceil(need / now * 8) / 8);
@@ -232,24 +239,16 @@ function* withPieces(way, own, signs, field, high, notes) {
   return null;
 }
 
-/** Whether the way of a try stays on land and clear of what stands there, as high as it can come down by its end. */
-function dryAt(way, field, top) {
-  for (let i = 0; i < way.length; i += 3) {
-    const [x, y] = way[i];
-    const left = (way.length - 1 - i) * STEP;
-    const high = Math.max(RAIL, Math.min(top - 0.55, RAIL + DROP * Math.max(0, left)));
-    if (!field.open(x, y) || field.floor(x, y) > high) return false;
-  }
-  return true;
-}
-
 /**
  * The shape of the line, or else the same with its small wiggles taken out.
  *
  * @yields {void}
  */
 function* shaped(stroke, field, high, notes) {
-  const { way, signs } = readSigns(stroke);
+  const read = readSigns(stroke);
+  const { way } = read;
+  // a sign for a piece that this sort does not take stands for another
+  const signs = read.signs.map((sign) => ({ ...sign, kind: field.sort.not[sign.kind] ?? sign.kind }));
   const own = signs.length && lengthOf(way) > SHORTEST_STROKE ? ringOf(way) : null;
   if (signs.length) {
     const found = yield* withPieces(way, own, signs, field, high, notes);
@@ -315,27 +314,53 @@ function answer(track, site) {
  * @param {[number, number][]} stroke
  * @param {import('../../contracts.js').TrackSite} site
  * @param {number[]} [high]
+ * @param {Sort} [sort] a coaster, or what rides as one (sorts.js)
  * @returns {Generator<void, import('../../contracts.js').Tracked>}
  * @yields {void}
  */
-export function* trackSteps(stroke, site, high = []) {
+export function* trackSteps(stroke, site, high = [], sort = SORTS.coaster) {
   const field = makeField(site);
   yield;
   const line = cleanStroke(stroke, site, SHORTEST_STROKE);
   if (!line) return { ok: false, why: 'too-short' };
   yield;
-  // the line's own shape first; a plain round only when that cannot be built
-  const last = (yield* shaped(stroke, field, high, [])) ?? (yield* plain(line, field, high));
-  if (!last) return { ok: false, why: 'no-room' };
-  return answer(yield* splashed(last, field), site);
+  // a boat looks for water beside its line first
+  const to = sort.dark ? thirsty(stroke, field) : stroke;
+  if (to !== stroke) {
+    const wet = yield* built(to, line, field, high, sort);
+    if (wet?.pieces?.some((piece) => piece.kind === 'splash')) return answer(wet, site);
+  }
+  const last = yield* built(stroke, line, field, high, sort);
+  return last ? answer(last, site) : { ok: false, why: 'no-room' };
+}
+
+/**
+ * The track of a line: its own shape first, with the longest hill after the station that it has room for; a plain
+ * round only when that cannot be built. With its splash, where there is water for one.
+ *
+ * @yields {void}
+ */
+function* built(stroke, line, field, high, sort) {
+  let last = null;
+  for (const shed of sort.sheds) {
+    field.lay(sort, shed);
+    field.setHome(null);
+    last ??= yield* shaped(stroke, field, high, []);
+  }
+  last ??= yield* plain(line, field, high);
+  return last ? yield* splashed(last, field) : null;
 }
 
 /**
  * True when a track with the shape of the line can be built, not only a plain round: for measuring. `notes` gets
  * what stood in the way of each try.
  */
-export function followsLine(stroke, site, notes = []) {
-  return !!cleanStroke(stroke, site, SHORTEST_STROKE) && !!whole(shaped(stroke, makeField(site), [], notes));
+export function followsLine(stroke, site, notes = [], sort = SORTS.coaster) {
+  return !!cleanStroke(stroke, site, SHORTEST_STROKE) && sort.sheds.some((shed) => {
+    const field = makeField(site);
+    field.lay(sort, shed);
+    return !!whole(shaped(stroke, field, [], notes));
+  });
 }
 
 /** The last question of a park and its answer. */
@@ -345,46 +370,30 @@ let asked = { key: '', answer: /** @type {any} */ (null) };
  * @param {[number, number][]} stroke where the finger went, in tiles
  * @param {import('../../contracts.js').Park|import('../../contracts.js').TrackSite} park the park, or what it looks like to a track
  * @param {number[]} [high] how far each hill is pulled up (or down), in tiles; the first is the top of the lift
+ * @param {Sort} [sort]
  * @returns {import('../../contracts.js').Tracked}
  */
-export function trackOf(stroke, park, high = []) {
-  if (!('state' in park)) return whole(trackSteps(stroke, park, high));
-  return whole(trackWork(stroke, park, high));
+export function trackOf(stroke, park, high = [], sort = SORTS.coaster) {
+  if (!('state' in park)) return whole(trackSteps(stroke, park, high, sort));
+  return whole(trackWork(stroke, park, high, sort));
 }
 
 /**
  * The same as `trackOf` for a park, in small steps. The answer is kept: the park asks first whether a line can be
  * built and then builds it, the same question twice in a row.
  * @param {[number, number][]} stroke @param {import('../../contracts.js').Park} park @param {number[]} [high]
+ * @param {Sort} [sort]
  * @returns {Generator<void, import('../../contracts.js').Tracked>}
  * @yields {void}
  */
-export function* trackWork(stroke, park, high = []) {
+export function* trackWork(stroke, park, high = [], sort = SORTS.coaster) {
   const { island, open, rides, things, paths, water, trains } = park.state;
-  const key = JSON.stringify([stroke, high, island, open, rides, things, [...paths], [...(water ?? [])], trains ?? []]);
+  const key = JSON.stringify([stroke, high, sort.name, island, open, rides, things, [...paths], [...(water ?? [])], trains ?? []]);
   if (key !== asked.key) {
     const site = siteOf(park);
     yield;
-    const answer = yield* trackSteps(stroke, site, high);
+    const answer = yield* trackSteps(stroke, site, high, sort);
     asked = { key, answer };
   }
   return asked.answer;
-}
-
-/** Every place in the middle of its neighbours, `SOFT` to each side, at about the size that the curve had. */
-function softened(ring) {
-  const n = ring.length;
-  const out = ring.map((_, i) => {
-    let x = 0;
-    let y = 0;
-    for (let j = -SOFT; j <= SOFT; j++) {
-      const p = ring[((i + j) % n + n) % n];
-      x += p[0];
-      y += p[1];
-    }
-    return [x / (2 * SOFT + 1), y / (2 * SOFT + 1)];
-  });
-  const grow = Math.min(1.5, lengthOf(ring, true) / lengthOf(out, true));
-  const [mx, my] = middleOf(out);
-  return out.map(([x, y]) => [mx + (x - mx) * grow, my + (y - my) * grow]);
 }

@@ -18,8 +18,8 @@ function shape(track, faults) {
     const flat = Math.hypot(x[j] - x[i], y[j] - y[i]) || 1e-9;
     const slope = degrees((h[j] - h[i]) / flat);
     if (Math.abs(slope) > 41) faults.add('a slope steeper than 40 degrees');
-    if (s > 4 + 1.5 && s < lift.to - 2 && Math.abs(slope - 28) > 3) faults.add('the lift is not even');
-    if (s <= 3.4 && Math.abs(h[i] - h[0]) > 0.03) faults.add('the station is not level');
+    if (s > lift.from + 1.5 && s < lift.to - 2 && Math.abs(slope - 28) > 3) faults.add('the lift is not even');
+    if (s <= lift.from - 0.6 && Math.abs(h[i] - h[0]) > 0.03) faults.add('the station is not level');
     if (s >= brakes.from && Math.abs(h[i] - h[0]) > 0.03) faults.add('the brakes are not level');
     const a = (i - 4 + n) % n;
     const b = (i + 4) % n;

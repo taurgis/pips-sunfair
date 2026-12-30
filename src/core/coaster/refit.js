@@ -12,6 +12,7 @@ import { pieceFaults } from './pieced.js';
 import { curvature } from './ride.js';
 import { PIECES, fitting, footOf, packPiece, readPiece } from './pieces.js';
 import { CEILING, LEVEL_IN, STEP, TOP_MIN } from './rules.js';
+import { keptOf, sortOf } from './sorts.js';
 import { readSteps } from './track.js';
 
 /**
@@ -57,13 +58,15 @@ function* withSplash(data, track, others, near, field) {
   const way = track.base ?? track;
   const taken = others.map((one) => [one.at, one.at + (one.kind === 'plunge' ? firstDrop(track.top) : footOf(one))]);
   // the long one where it goes, else the short one
-  for (const [i, shape] of SHAPES.entries()) {
+  for (const count of sortOf(data).splashes) {
+    const shape = shapeOf({ count });
     const to = way.length - LEVEL_IN - shape.long - besideOf(shape);
-    const from = track.lift.to + besideOf(shape);
+    // the glide of a boat begins where the first drop has come down, or later
+    const from = track.lift.to + besideOf(shape) + (data.sort ? firstDrop(track.top) - 0.5 : 0);
     const spots = spotsFor(way, field, { from, to, taken, near, shape });
     const by = spots.filter((spot) => near === null || Math.abs(spot + shape.long / 2 - near) < 9);
     for (const at of by.slice(0, TRIES)) {
-      const one = fitting({ kind: 'splash', at, size: 0, count: i + 1, side: 1 });
+      const one = fitting({ kind: 'splash', at, size: 0, count, side: 1 });
       const made = yield* refitSteps(data, { pieces: [...others, one].sort((a, b) => a.at - b.at) }, field);
       // never at the cost of a piece that the child drew
       if (made && made.track.pieces?.length === others.length + 1) return made;
@@ -92,7 +95,9 @@ export function* splashed(track, field) {
  * @yields {void}
  */
 export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
-  const plain = yield* readSteps(data.points);
+  const kept = keptOf(data);
+  field.lay(sortOf(data), kept.shed ?? 0);
+  const plain = yield* readSteps(data.sort ? { points: data.points, ...kept } : data.points);
   field.setHome(plain.station);
   const { x, y } = plain;
   const before = topIn(data.points);
@@ -101,10 +106,10 @@ export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
   const asked = pieces.map((one) => ({ ...one, share: (one.at + (one.kind === 'plunge' ? 1 : footOf(one) / 2)) / (x.length * STEP) }));
   const laid = placed(asked, { xs: [...x], ys: [...y] }, 0, wanted, field, STAY);
   if (!laid) return null;
-  const levels = levelsOf(laid.pieces);
+  const levels = levelsOf(laid.pieces, field.sort);
   const after = yield* heightsFor(x, y, wanted, field, pulls, levels);
   if (typeof after === 'string') return null;
-  const old = yield* heightsFor(x, y, before, field, [], levelsOf(piecesOf(data)));
+  const old = yield* heightsFor(x, y, before, field, [], levelsOf(piecesOf(data), field.sort));
   const apart = plain.length / (data.points.length / 3);
   const at = (row, s) => row[Math.round(s / plain.step) % row.length];
   const inLevel = (s) => levels.some(({ from, to }) => s > from - 1 && s < to + 1);
@@ -120,8 +125,8 @@ export function* refitSteps(data, { pieces, top = 0, pulls = [] }, field) {
     });
     const back = restored(level, gone, apart, (s) => at(after, s));
     const points = dipped(back, laid.pieces, apart, { from: plain.lift.to, to: plain.length - LEVEL_IN });
-    const next = { points, pieces: laid.pieces.map(packPiece) };
-    const made = yield* readSteps(next.pieces.length ? next : points);
+    const next = { points, pieces: laid.pieces.map(packPiece), ...kept };
+    const made = yield* readSteps(next.pieces.length || next.sort ? next : points);
     const base = made.base ?? made;
     const faults = (yield* faultsSteps(base, field, { dips: dipsOf(laid.pieces) })).filter((fault) => !next.pieces.length || fault !== 'supports');
     if (faults.length || (made.pieces && (yield* pieceFaults(made, field)).length)) continue;
@@ -218,12 +223,13 @@ export function* nextPiece(data, hill, field) {
   // where it is on the plain way
   const middle = now ? now.at + footOf(now) / 2 : placeOn(track, held);
   let missed = false;
-  for (let k = now ? NEXT.indexOf(now.kind) + 1 : 0; k <= NEXT.length; k++) {
-    if (k === NEXT.length) {
+  const row = NEXT.filter((kind) => !sortOf(data).not[kind]);
+  for (let k = now ? row.indexOf(now.kind) + 1 : 0; k <= row.length; k++) {
+    if (k === row.length) {
       const plain = now ? yield* refitSteps(data, { pieces: others }, field) : null;
       return plain && missed ? { ...plain, missed: /** @type {const} */ ('tunnel') } : plain;
     }
-    const kind = /** @type {import('./pieces.js').PieceKind} */ (NEXT[k]);
+    const kind = /** @type {import('./pieces.js').PieceKind} */ (row[k]);
     if (kind === 'splash') {
       const by = !others.some((one) => one.kind === 'splash') && pondNear(field, held.x, held.y);
       const made = by ? yield* withSplash(data, track, others, middle, field) : null;

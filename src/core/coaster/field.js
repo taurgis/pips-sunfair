@@ -1,6 +1,7 @@
 /**
  * @file The island as a track sees it: where it may be in the flat, and how high it has to be there.
  */
+import { SORTS } from './sorts.js';
 import { BELOW, FOOT, LOT_H, LOT_W, RAIL_WIDE, SIDE, SIZE, STATION_HIGH, WALK } from './rules.js';
 
 const ROUNDING = 0.1; // the saved points round a bend off by this much
@@ -62,6 +63,14 @@ export function makeField(site) {
   const bare = (x, y, hx, hy) => !ground(x, y) && !ground(x - hy * 0.45, y + hx * 0.45) && !ground(x + hy * 0.45, y - hx * 0.45)
     && !(ground(x - hy * 0.85, y + hx * 0.85) && ground(x + hy * 0.85, y - hx * 0.85));
   return {
+    /** The sort of the track that is being planned (sorts.js), and the tiles under a hill after its station. */
+    sort: /** @type {import('./sorts.js').Sort} */ (SORTS.coaster),
+    shed: 0,
+    /** @param {import('./sorts.js').Sort} sort @param {number} shed */
+    lay(sort, shed) {
+      this.sort = sort;
+      this.shed = shed;
+    },
     /** @param {{ x: number, y: number }|null} lot */
     setHome(lot) {
       home = lot;

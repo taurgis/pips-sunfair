@@ -5,6 +5,7 @@
 import { hillsFree } from './hill.js';
 import { atan, cos, length, sin } from './maths.js';
 import { crossings } from './heights.js';
+import { keptOf } from './sorts.js';
 import { PIECES, footOf, packPiece } from './pieces.js';
 import { banks, roundOf, speeds, timetable } from './ride.js';
 import { pondsFit } from './splash.js';
@@ -61,7 +62,7 @@ export function pieced(base, pieces) {
     return { s: at * base.step, x: track.x[at], y: track.y[at], height: track.h[at] + over, piece: index, kind };
   });
   track.hills = [lift, ...[...later, ...own].sort((a, b) => a.s - b.s)];
-  track.data = { points: base.data.points, pieces: pieces.map(packPiece), round: roundOf(track.seconds), low: [] };
+  track.data = { points: base.data.points, pieces: pieces.map(packPiece), round: roundOf(track.seconds), low: [], ...keptOf(base.data) };
   return track;
 }
 

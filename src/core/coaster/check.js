@@ -4,6 +4,7 @@
  */
 import { atan, length, radians, whole } from './maths.js';
 import { crossings, peaks } from './heights.js';
+import { shedFree } from './hill.js';
 import { curvature } from './ride.js';
 import { longSpans, supportsOf } from './supports.js';
 import {
@@ -20,7 +21,7 @@ function slopeFaults(track, faults) {
     const s = i * step;
     const slope = (h[j] - h[i]) / (length(x[j] - x[i], y[j] - y[i]) || 1);
     if (Math.abs(slope) > TAN40) faults.add('steep');
-    const even = s > STATION + LIFT_ROUND + 0.8 && s < lift.to - LIFT_ROUND - 0.8;
+    const even = s > lift.from + LIFT_ROUND + 0.8 && s < lift.to - LIFT_ROUND - 0.8;
     if (even && (slope < LIFT_MOST && slope > LIFT_LEAST) === false) faults.add('lift');
     if (s > STATION && s < lift.to - 0.5 && slope < -0.01) faults.add('lift');
   }
@@ -32,7 +33,8 @@ function endFaults(track, faults, dips) {
   const long = n * step;
   for (let i = 0; i < n; i++) {
     const s = i * step;
-    if (s <= STATION - 0.5 && (Math.abs(h[i] - RAIL) > 0.02 || Math.abs(y[i] - y[0]) > 0.02)) faults.add('station');
+    // the hill of a boat is part of the station: as straight and as level
+    if (s <= STATION + (track.shed ?? 0) - 0.5 && (Math.abs(h[i] - RAIL) > 0.02 || Math.abs(y[i] - y[0]) > 0.02)) faults.add('station');
     if (s >= long - BRAKE && Math.abs(h[i] - RAIL) > 0.02) faults.add('brakes');
     if (h[i] < RAIL - 0.02 && !dips.some(([from, to]) => s > from && s < to)) faults.add('ground');
   }
@@ -60,6 +62,7 @@ export function* faultsSteps(track, field, { first: one = false, posts = true, d
   const { n, step, x, y, h, bank } = track;
   slopeFaults(track, faults);
   endFaults(track, faults, dips);
+  if (!shedFree(track, field)) faults.add('shed');
   if (enough()) return [...faults];
   yield;
   const bend = curvature(x, y);

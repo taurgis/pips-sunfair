@@ -4,6 +4,7 @@
  */
 import { clamp, length, nearest } from './maths.js';
 import { lengthOf, resample } from './stroke.js';
+import { shedBusy } from './hill.js';
 import { liftAt } from './profile.js';
 import { middleOf, moved, rounded, spaced, tightOf } from './ring.js';
 import { RAIL, SIZE, STATION } from './rules.js';
@@ -148,10 +149,10 @@ export function* pushed(ring, costs) {
 }
 
 /** True when the station and the first of the lift have room along this row; `low` is the lowest a rail may be. */
-function straightFits(low, start, y, dir, top) {
+function straightFits(low, start, y, dir, top, shed) {
   const at = (s) => low(start + dir * s, y);
   for (let s = -1; s <= STATION; s += 0.5) if (at(s) > RAIL) return false;
-  for (let s = STATION + 0.5; s <= STATION + 5; s += 0.5) if (at(s) > liftAt(s, top) - 0.1) return false;
+  for (let s = STATION + 0.5; s <= STATION + shed + 5; s += 0.5) if (at(s) > liftAt(s - shed, top) - 0.1) return false;
   return true;
 }
 
@@ -174,7 +175,7 @@ function joined(a, u, b, v) {
  * The curve with a straight station in it, from where the rail starts. The curve is left where it was but for a
  * few places on each side, which are replaced by a smooth join. Also which of the places are the straight.
  */
-function bent(ring, station) {
+function bent(ring, station, shed) {
   const n = ring.length;
   const { i, dir } = station;
   const start = dir > 0 ? station.x : station.x + STATION;
@@ -187,23 +188,24 @@ function bent(ring, station) {
     const far = length(b[0] - a[0], b[1] - a[1]) || 1;
     return [(b[0] - a[0]) / far, (b[1] - a[1]) / far];
   };
-  const gap = Math.max(1, Math.min(JOIN, Math.floor((n - 12) / 2)));
-  const from = 2 + ON + gap;
+  const gap = Math.max(1, Math.min(JOIN, Math.floor((n - 12 - shed) / 2)));
+  const on = ON + shed; // under the hill of a boat the way stays straight
+  const from = 2 + on + gap;
   const to = n + 2 - BACK - gap;
   const rest = [];
   for (let s = from; s <= to; s++) rest.push(at(s));
   // evenly spaced, or a corner could hide between a long step and short ones
   const way = [
-    target(2 + ON), ...joined(target(2 + ON), [dir, 0], at(from), along(from)), ...rest,
+    target(2 + on), ...joined(target(2 + on), [dir, 0], at(from), along(from)), ...rest,
     ...joined(at(to), along(to), target(2 - BACK), [dir, 0]), target(2 - BACK),
   ];
   const back = resample(way, lengthOf(way) / Math.max(4, nearest(lengthOf(way))));
   const out = [];
-  for (let s = 0; s <= 2 + ON; s++) out.push(target(s));
+  for (let s = 0; s <= 2 + on; s++) out.push(target(s));
   out.push(...back.slice(1, -1));
   for (let s = 2 - BACK; s < 0; s++) out.push(target(s));
   const pinned = new Uint8Array(out.length);
-  for (let s = 2 - BACK; s <= 2 + ON; s++) pinned[(s + out.length) % out.length] = 1;
+  for (let s = 2 - BACK; s <= 2 + on; s++) pinned[(s + out.length) % out.length] = 1;
   return { out, pinned };
 }
 
@@ -213,13 +215,13 @@ const marks = new Uint8Array(512);
 const tightIn = (curve) => tightOf(curve, 1.8, marks);
 
 /** How many places of a curve with its station are too low over something: the brakes before, the lift after. */
-function blocked(curve, field, top) {
+function blocked(curve, field, top, shed) {
   const n = curve.length;
   let count = 0;
-  for (let s = -5; s <= STATION + 4; s++) {
+  for (let s = -5; s <= STATION + shed + 4; s++) {
     if (s >= -1 && s <= STATION) continue;
     const [x, y] = curve[(s + n) % n];
-    if (!field.clear(x, y, s < 0 ? RAIL : liftAt(s, top) - 0.1)) count++;
+    if (!field.clear(x, y, s < 0 ? RAIL : liftAt(s - shed, top) - 0.1)) count++;
     const [u, v] = curve[(s + 1 + n) % n];
     const far = length(u - x, v - y) || 1;
     // brakes that no post can hold are as bad as brakes that are in the way
@@ -235,6 +237,7 @@ function blocked(curve, field, top) {
  */
 export function* stationsOn(ring, field, top, most = 4) {
   const n = ring.length;
+  const shed = field.shed ?? 0;
   const found = [];
   field.setHome(null);
   // places next to each other on the curve ask for the same straights
@@ -249,7 +252,7 @@ export function* stationsOn(ring, field, top, most = 4) {
   const fits = (start, y, dir) => {
     const key = ((start + 256) * 1024 + y + 256) * dir;
     let yes = seen.get(key);
-    if (yes === undefined) seen.set(key, yes = straightFits(low, start, y, dir, top));
+    if (yes === undefined) seen.set(key, yes = straightFits(low, start, y, dir, top, shed));
     return yes;
   };
   for (let i = 0; i < n; i++) {
@@ -272,12 +275,12 @@ export function* stationsOn(ring, field, top, most = 4) {
         const score = Math.abs(y + 1 - cy) + Math.abs(slid) * 0.5 + (1 - Math.abs(tx)) * 10 + bulge;
         if ((best && score >= best.score) || !fits(start, y + 1, dir)) continue;
         // a lot that is asked for the first time is a search through the park: a step of its own
-        const free = field.site.lot(x, y);
+        const free = field.site.lot(x, y) && !(shed && shedBusy({ x, y, dir }, shed, field));
         yield;
         if (!free) continue;
-        const station = { i, x, y, dir, score };
-        const { out } = bent(ring, station);
-        station.score += blocked(out, field, top) * 4 + tightIn(out) * 4;
+        const station = { i, x, y, dir, score, shed };
+        const { out } = bent(ring, station, shed);
+        station.score += blocked(out, field, top, shed) * 4 + tightIn(out) * 4;
         if (!best || station.score < best.score) best = station;
       }
     }
@@ -299,7 +302,7 @@ export function* stationsOn(ring, field, top, most = 4) {
  * @yields {void}
  */
 export function* stationed(ring, station) {
-  const { out, pinned } = bent(ring, station);
+  const { out, pinned } = bent(ring, station, station.shed ?? 0);
   return yield* rounded(out, pinned);
 }
 
