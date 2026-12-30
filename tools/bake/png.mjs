@@ -28,13 +28,18 @@ const paeth = (a, b, c) => {
 };
 const FILTERS = [() => 0, (a) => a, (a, b) => b, (a, b) => (a + b) >> 1, paeth];
 
-function filtered(data, width, height, channels) {
+/**
+ * The rows of a page, each with the number of its filter in front.
+ * @param {number} [every] one filter for every row; without it the one that looks best for each row
+ */
+function filtered(data, width, height, channels, every) {
   const stride = width * channels;
   const out = Buffer.alloc((stride + 1) * height);
   const rows = FILTERS.map(() => Buffer.alloc(stride));
   for (let y = 0; y < height; y++) {
     let best = 0, lowest = Infinity;
     FILTERS.forEach((guess, f) => {
+      if (every !== undefined && f !== every) return;
       let cost = 0;
       for (let x = 0; x < stride; x++) {
         const i = y * stride + x;
@@ -53,12 +58,28 @@ function filtered(data, width, height, channels) {
   return out;
 }
 
-export function encode(data, width, height, channels = 3) {
+/**
+ * The rows with the filter that packs shortest. Pictures in pixels have flat fields and hard edges, so one filter for
+ * the whole page often beats the best guess row by row: none, left or above. A quick pass tells which.
+ */
+function shortest(data, width, height, channels) {
+  let rows = null, length = Infinity;
+  for (const every of [0, 1, 2]) {
+    const tried = filtered(data, width, height, channels, every);
+    const quick = deflateSync(tried, { level: 4 }).length;
+    if (quick < length) [rows, length] = [tried, quick];
+  }
+  return rows;
+}
+
+/** @param {boolean} [small] choose one filter for the page, for pages that are downloaded: not a pixel is other */
+export function encode(data, width, height, channels = 3, small = false) {
   const head = Buffer.alloc(13);
   head.writeUInt32BE(width, 0);
   head.writeUInt32BE(height, 4);
   head.set([8, channels === 1 ? 0 : 2, 0, 0, 0], 8);
-  const body = deflateSync(filtered(data, width, height, channels), { level: 9 });
+  const rows = small ? shortest(data, width, height, channels) : filtered(data, width, height, channels);
+  const body = deflateSync(rows, { level: 9, memLevel: 9 });
   const magic = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   return Buffer.concat([magic, chunk('IHDR', head), chunk('IDAT', body), chunk('IEND', Buffer.alloc(0))]);
 }

@@ -45,7 +45,7 @@ function lay(wanted, channels) {
     }
   });
   const at = new Map(list.map((e, i) => [e.key, places[i]]));
-  return { pages: pages.map((p, i) => ({ ...p, png: encode(data[i], wide(p), p.h, 3) })), placeOf: (entry) => at.get(entry.key) };
+  return { pages: pages.map((p, i) => ({ ...p, png: encode(data[i], wide(p), p.h, 3, true) })), placeOf: (entry) => at.get(entry.key) };
 }
 
 /** What the pictures of a sheet take on the graphics chip: four bytes a pixel of colours, one bit of shadows. */
