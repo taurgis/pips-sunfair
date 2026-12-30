@@ -18,16 +18,16 @@
 
 /* A phone held upright with the tray open: where Undo or Redo stand over it, the words go over them. */
 @media (max-width: 599px) and (orientation: portrait) {
-  .play.play--strip.play--turns .play-say:not(.play-say--up) { bottom: calc(var(--above) + var(--turn) + 10px); }
+  .play.play--strip.play--turns:not(.play--card) .play-say:not(.play-say--up) { bottom: calc(var(--above) + var(--turn) + 10px); }
 }
 /* On a narrow phone the cross stands over the end of the tray (dock.css): the words end before it. */
 @media (max-width: 374px) and (orientation: portrait) {
   .play.play--strip .play-say:not(.play-say--up) { max-width: calc(100% - var(--left) - var(--right) - var(--cross) - 8px); }
   /* With Undo over the tray too, what was just put down would disappear under its buttons: the words go to the top. */
-  .play.play--strip.play--turns .play-say:not(.play-say--up) {
+  .play.play--strip.play--turns:not(.play--card) .play-say:not(.play-say--up) {
     bottom: auto; top: calc(var(--top) + var(--arc) + 12px); max-width: calc(100% - var(--left) - var(--right) - var(--b) - 8px);
   }
-  .play.play--strip.play--turns .play-say:not(.play-say--up)::before { display: none; }
+  .play.play--strip.play--turns:not(.play--card) .play-say:not(.play-say--up)::before { display: none; }
 }
 
 /* A narrow phone: less room between the buttons. */

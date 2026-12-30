@@ -201,6 +201,15 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
           await page.waitForFunction(() => document.querySelector('.play-say')?.getBoundingClientRect().width);
           assert.deepEqual(await page.evaluate(crowded), [], `${where}${left ? ', left hand' : ''}: with Undo`);
         }
+        // With the card of a visitor open the words stand at the top and keep their own height, with the tray and Undo behind it.
+        const tall = await page.evaluate(() => {
+          const play = /** @type {HTMLElement} */ (document.querySelector('.play'));
+          play.classList.add('play--card');
+          const { height } = /** @type {HTMLElement} */ (document.querySelector('.play-say')).getBoundingClientRect();
+          play.classList.remove('play--card');
+          return height;
+        });
+        assert.ok(tall < 160, `${where}: the words are ${tall} px high over a visitor's card`);
         // A line of up to sixteen letters is one row.
         assert.ok(await page.evaluate(oneRow, 'Rijd je mee? Ja!'), `${where}: a short line keeps its speaker beside it`);
         await context.close();
