@@ -121,3 +121,93 @@ for (const { width, height, port, rest, green } of SIZES) {
     }
   });
 }
+
+/** The widths of the phones of docs/plan.md, and one between. */
+const PHONES = [[320, 568], [375, 667], [390, 844], [430, 932]];
+
+/** What of day one on a phone is not as it should be, with the row of rides open. Runs in the page. */
+function crowded() {
+  const found = [];
+  const box = (name) => {
+    const node = document.querySelector(name);
+    const one = node && !node.closest('[hidden]') && !node.classList.contains('play-undo--rest') ? node.getBoundingClientRect() : null;
+    return one?.width ? one : null;
+  };
+  const row = box('.play-items');
+  // The card that wiggles is drawn larger for a moment: where it stands is asked of the layout.
+  const list = /** @type {HTMLElement} */ (document.querySelector('.play-items'));
+  if (row && list.scrollWidth > list.clientWidth + 1) found.push('not every card is whole');
+  if (row && Math.abs(box('.play-tray').right - row.right) > 8) found.push('a strip of the tray is empty');
+  const meet = (a, b) => a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const turn of ['.play-undo', '.play-redo']) {
+    for (const other of ['.play-say', '.play-read', '.play-close-tray', '.play-tray']) {
+      if (meet(box(turn), box(other))) found.push(`${turn} lies on ${other}`);
+    }
+  }
+  if (meet(box('.play-close-tray'), box('.play-say'))) found.push('the words lie on the cross');
+  return found;
+}
+
+/** Puts words in Pip's balloon and says whether picture, words and speaker stand in one row. Runs in the page. */
+function oneRow(text) {
+  const words = /** @type {HTMLElement} */ (document.querySelector('.play-say p'));
+  words.textContent = text;
+  const [p, speaker] = [words, document.querySelector('.play-read')].map((node) => node.getBoundingClientRect());
+  return speaker.left >= p.right && speaker.top < p.bottom && speaker.bottom > p.top;
+}
+
+for (const [i, locale] of ['en', 'nl'].entries()) {
+  test(`day one on a phone has everything in sight: ${locale}`, { timeout: 600_000 }, async () => {
+    const server = await preview({ preview: { port: 4199 - 10 - i, strictPort: false } });
+    const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+    try {
+      for (const [width, height] of PHONES) {
+        const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+        const page = await context.newPage();
+        await page.addInitScript(([key, value]) => {
+          window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
+          if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
+        }, [KEY, exportSave(sanitize({ locale, localeChosen: true, quality: 'low' }))]);
+        await page.goto(server.resolvedUrls.local[0]);
+        await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 120_000 });
+        await page.tap('[data-key="play"]');
+        await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
+        await page.waitForSelector('[data-key="item-teacups"]');
+        const where = `${width}x${height} ${locale}`;
+        // The gate and Pip, on the screen and under no button.
+        const unseen = await page.evaluate(() => [[32.5, 63], [30.75, 58.6]].filter(([x, y]) => {
+          const [sx, sy] = window['__peek']().screenOf(x, y);
+          return !(sx > 0 && sx < innerWidth && sy > 0 && sy < innerHeight && document.elementFromPoint(sx, sy)?.tagName === 'CANVAS');
+        }));
+        assert.deepEqual(unseen, [], `${where}: the gate and Pip`);
+        assert.deepEqual(await page.evaluate(crowded), [], where);
+        // A carousel on the grass: Undo comes, and the words keep clear of it, for a left hand too.
+        await page.tap('[data-key="item-carousel"]');
+        await page.touchscreen.tap(width / 2, height * 0.42);
+        await page.waitForSelector('[data-key="undo"]:not(.play-undo--rest)');
+        // What was just put down stays in sight: neither its plate nor the words lie where the finger put it.
+        await page.waitForSelector('.mark-tools');
+        await page.waitForTimeout(500);
+        const covered = await page.evaluate(([x, y]) => ['.mark-tools', '.play-say'].filter((name) => {
+          const box = document.querySelector(name)?.getBoundingClientRect();
+          return box && x > box.left && x < box.right && y > box.top && y < box.bottom;
+        }), [width / 2, height * 0.42]);
+        assert.deepEqual(covered, [], `${where}: the carousel is in sight`);
+        for (const left of [false, true]) {
+          await page.evaluate((on) => {
+            document.documentElement.classList.toggle('left-handed', on);
+            window.dispatchEvent(new Event('resize'));
+          }, left);
+          await page.waitForFunction(() => document.querySelector('.play-say')?.getBoundingClientRect().width);
+          assert.deepEqual(await page.evaluate(crowded), [], `${where}${left ? ', left hand' : ''}: with Undo`);
+        }
+        // A line of up to sixteen letters is one row.
+        assert.ok(await page.evaluate(oneRow, 'Rijd je mee? Ja!'), `${where}: a short line keeps its speaker beside it`);
+        await context.close();
+      }
+    } finally {
+      await browser.close();
+      await new Promise((done) => server.httpServer.close(() => done(undefined)));
+    }
+  });
+}

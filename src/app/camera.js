@@ -4,6 +4,15 @@ import { framed } from './framing.js';
 
 /** Seen at the start: the avenue inside the gate, with open land all round. */
 const START = { x: 32, y: 50 };
+/** An upright phone is too narrow to see the gate and Pip from there: the first morning opens nearer to them (docs/onboarding.md). */
+const BY_THE_GATE = { x: 27.75, y: 54.75 };
+/** Where the first morning of a park opens on such a screen, or nothing: where every park opens. */
+/** A tall phone sees so far up that the head of a giant above the clouds would stick in as a loose piece: it opens closer. */
+const BY_THE_GATE_TALL = { x: 29.4, y: 55.3, zoom: 0.85 };
+export const firstView = (width, height) => {
+  if (width >= 600 || height <= width) return undefined;
+  return height < 860 ? BY_THE_GATE : BY_THE_GATE_TALL;
+};
 const CLOSEST = 1.6;
 const FARTHEST = 0.2;
 
@@ -49,12 +58,12 @@ export function createCamera(land = null, round = {}) {
     },
     /**
      * A new visit starts at the same place, closer on a tablet; `at`: the place of a park that has one of its own.
-     * @param {number} width @param {number} [height] @param {{ x: number, y: number }} [at]
+     * @param {number} width @param {number} [height] @param {{ x: number, y: number, zoom?: number }} [at]
      */
     home(width, height = 0, at = START) {
       Object.assign(screen, { width, height });
       // A wide screen comes closer, so that it shows no more of the clouds round the meadow.
-      value.zoom = width < 700 ? 0.7 : Math.min(1.5, Math.max(1.1, width / 930));
+      value.zoom = at.zoom ?? (width < 700 ? 0.7 : Math.min(1.5, Math.max(1.1, width / 930)));
       centre(at.x, at.y);
     },
     /**

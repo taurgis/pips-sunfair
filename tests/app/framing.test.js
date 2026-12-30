@@ -1,7 +1,7 @@
 /** The game's own views fill the screen with open land, and the place looked at stays well inside them. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCamera } from '../../src/app/camera.js';
+import { createCamera, firstView } from '../../src/app/camera.js';
 import { framed, openLand, REACH } from '../../src/app/framing.js';
 import { createPark, newState } from '../../src/core/park/index.js';
 import { toPixel } from '../../src/shared/iso.js';
@@ -56,4 +56,20 @@ test('without land to go by, a place is looked at where it is', () => {
   const camera = createCamera();
   camera.home(1024, 768);
   assert.deepEqual(camera.framed(20, 30), [20, 30]);
+});
+
+test('the first morning of an upright phone opens nearer to the gate and Pip, a tablet as every park does', () => {
+  assert.equal(firstView(1024, 768), undefined);
+  assert.equal(firstView(768, 1024), undefined);
+  for (const [width, height] of [[320, 568], [430, 932]]) {
+    const [gate, start] = [toPixel(32, 63), toPixel(32, 50)];
+    const [x] = toPixel(firstView(width, height).x, firstView(width, height).y);
+    assert.ok(Math.abs(gate[0] - x) < Math.abs(gate[0] - start[0]), `${width}: the gate is nearer`);
+  }
+  // A tall phone would see the head of the sleeping giraffe at its edge: it opens closer.
+  const camera = createCamera();
+  camera.home(430, 932, firstView(430, 932));
+  assert.equal(camera.value.zoom, 0.85);
+  camera.home(375, 667, firstView(375, 667));
+  assert.equal(camera.value.zoom, 0.7);
 });

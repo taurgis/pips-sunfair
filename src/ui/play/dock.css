@@ -57,7 +57,7 @@
 .play .play-tab--back .play-label { display: none; }
 .play .play-tab--back .play-icon { display: block; width: 22px; height: 22px; stroke-width: 4; }
 
-/* A row that goes on is cut through a card, so that it is seen to go on (dock.js). */
+/* A row that goes on is cut through a card, so that it is seen to go on (halve.js). */
 .play-items {
   flex: 0 1 auto; min-width: 0; height: 100%; display: flex; align-items: stretch; gap: 2px;
   overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none;
@@ -68,6 +68,10 @@
 .play .play-item .play-label { font-size: 14px; max-width: none; }
 .play-art { display: flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; }
 .play-art .play-picture, .play-art img { width: 46px; height: 46px; object-fit: contain; }
+/* Closer together, so that all are seen (dock.js): a long word goes over two lines, and its picture makes room. */
+.play .play-items--close .play-item { flex: 0 1 auto; min-width: -webkit-min-content; min-width: min-content; padding: 0 9px; }
+.play .play-items--close .play-label { max-width: 100%; white-space: normal; text-align: center; font-size: 13px; line-height: 1.05; }
+.play-items--close .play-art, .play-items--close .play-art .play-picture, .play-items--close .play-art img { width: 34px; height: 34px; }
 /* A thin line between two groups. */
 .play .play-item--first { margin-left: 9px; }
 .play-item--first::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 2px; background: var(--ink); opacity: 0.25; }
@@ -112,6 +116,10 @@
 /* A phone held upright: the six kinds stand in two rows, large enough to hit and to read, and Pip makes way. */
 @media (max-width: 599px) and (orientation: portrait) {
   .play.play--strip .play-pip { display: none; }
+  /* The tray is as wide as the phone: the cards that fit share it. */
+  .play-tray .play-items { flex: 1 1 auto; }
+  .play .play-items .play-item { flex: 1 0 auto; }
+  .play .play-items--close .play-item { flex: 1 1 auto; }
   .play.play--kinds { --tray: 142px; }
   .play-tray--kinds .play-tools { flex-wrap: wrap; gap: 0; }
   .play .play-tray--kinds .play-tab { flex: 0 0 33.3%; width: 33.3%; height: 50%; }
@@ -163,6 +171,13 @@
 @media (max-width: 340px) {
   .play .play-tab .play-label { font-size: 13px; }
 }
+/* On a narrow phone the cross stands over the end of the tray, so that three cards have room in it. */
+@media (max-width: 374px) and (orientation: portrait) {
+  .play-tray { right: var(--right); }
+  .play .play-close-tray { bottom: var(--above); height: var(--turn); }
+  .play.play--strip .play-undo { right: calc(var(--right) + var(--cross) + var(--turn) + 18px); }
+  .play.play--strip .play-redo { right: calc(var(--right) + var(--cross) + 8px); }
+}
 
 /* For a left hand, what is under the right thumb moves to the other side. */
 :root.left-handed .play .play-build, :root.left-handed .play .play-held { right: auto; left: var(--left); }
@@ -174,6 +189,11 @@
 :root.left-handed .play .play-redo { right: auto; left: calc(var(--left) + var(--main-wide) + var(--turn) + 20px); }
 :root.left-handed .play.play--strip .play-undo { left: var(--left); }
 :root.left-handed .play.play--strip .play-redo { left: calc(var(--left) + var(--turn) + 10px); }
+@media (max-width: 374px) and (orientation: portrait) {
+  :root.left-handed .play-tray { left: var(--left); }
+  :root.left-handed .play.play--strip .play-undo { right: auto; left: calc(var(--left) + var(--cross) + 8px); }
+  :root.left-handed .play.play--strip .play-redo { left: calc(var(--left) + var(--cross) + var(--turn) + 18px); }
+}
 @media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
   :root.left-handed .play-tray { right: auto; }
 }

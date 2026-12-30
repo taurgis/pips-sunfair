@@ -92,6 +92,8 @@ export function createPlayUi(parent, callbacks) {
   /** Without them it rests: unseen and deaf to a finger, and still a stop of the Tab key. */
   function rest() {
     undo.classList.toggle('play-undo--rest', !(fresh || lit || dock.holds || !redo.hidden));
+    // One of the two is to be seen: Pip's words keep clear of them (layout.css).
+    root.classList.toggle('play--turns', !redo.hidden || (!undo.hidden && !undo.classList.contains('play-undo--rest')));
   }
   function cool() {
     fresh = false;
@@ -198,6 +200,7 @@ export function createPlayUi(parent, callbacks) {
       undo.classList.toggle('play-undo--lit', on);
       lit = on;
       rest();
+      free.changed();
     },
     stepped() {
       fresh = true;

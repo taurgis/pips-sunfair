@@ -8,6 +8,7 @@ import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { fitWord, keepFitted } from './fit.js';
+import { halve, pinned } from './halve.js';
 import { picture } from './pictures/index.js';
 
 /** @typedef {import('../../contracts.js').Tab} Tab */
@@ -18,6 +19,10 @@ const TABS = /** @type {const} */ (['rides', 'stalls', 'green', 'path', 'track',
 const ALWAYS = ['rides', 'stalls'];
 /** A word of a kind is not read any more when it is smaller: it goes over two lines instead. */
 const SMALLEST = 13;
+
+/** A card that stands close has its word on two lines at most, of 13 px each: a third would fall out of it. */
+const TWO_LINES = 31;
+const twoLines = (/** @type {HTMLElement} */ card) => (card.querySelector('.play-label')?.clientHeight ?? 0) <= TWO_LINES;
 
 const button = (key, className, onClick, children) => el('button', { class: className, 'data-key': key, onClick }, children);
 
@@ -192,14 +197,23 @@ export function createDock(callbacks, moved = () => {}) {
     for (const { node, words } of tabs) fitWord(words, node, SMALLEST);
   }
 
-  /** A row that goes on shows half a card at its end. */
+  /**
+   * On an upright phone, cards that all fit when they stand a little closer are all shown (dock.css). Else the row goes on: it is cut
+   * half way through a card, so that it is seen to go on, and nothing beside it is left empty.
+   */
   function cut() {
+    const cards = /** @type {HTMLElement[]} */ ([...list.children]);
     list.style.maxWidth = '';
-    const room = list.clientWidth;
-    if (!room || list.scrollWidth <= room + 1) return;
-    const half = [...list.children].map((node) => /** @type {HTMLElement} */ (node))
-      .map((node) => node.offsetLeft - list.offsetLeft + node.offsetWidth / 2).filter((x) => x <= room).pop();
-    if (half) list.style.maxWidth = `${Math.floor(half)}px`;
+    list.classList.remove('play-items--close');
+    for (const card of cards) card.style.minWidth = '';
+    const goesOn = () => list.clientWidth && list.scrollWidth > list.clientWidth + 1;
+    if (!goesOn()) return;
+    if (pinned()) {
+      list.classList.add('play-items--close');
+      if (!goesOn() && cards.every(twoLines)) return;
+      list.classList.remove('play-items--close');
+    }
+    halve(list, cards);
   }
 
   /** What the Build button and the hand show. */

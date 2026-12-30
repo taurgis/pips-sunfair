@@ -29,7 +29,8 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 - The tray closes with the cross, with a tap on empty grass, or when something is chosen. It stays open while the park is pushed. While the first cart of day one is being emptied, a tap on the grass does not close it: a first tap is often just a look.
 - No cart or bench chip any more. The cart is the number on Build and on Rides; free friends are a number on Stalls.
 - Path has nothing to choose before water comes (day 9): a tap goes straight to the hand. From then on its row is Path, Water, Grass, like the rails with coaster and train.
-- A row that goes on shows half a card at its end.
+- A row that goes on shows half a card at its end. **On an upright phone** (30 December) the tray is as wide as the screen. Cards that all fit when they stand a little closer are all shown, in letters of 13 px, a long name over two lines. Else the row fills the tray and is cut at its edge; where that would fall between two cards, they grow until it goes through one. Cards with room to spare share it.
+- **Below 375 px wide** the cross stands over the end of the tray, so that the three rides of day one fit. Undo and Redo stand to its left, and while one of them is there Pip's words go to the top, so that what was just put down stays in sight.
 - Green: the last four that were planted first, then trees, flowers, and other things, with a thin line between the groups.
 
 **In the hand.** The tray goes away, and the thing is shown in the place of Build, in yellow, with a small cross. A tap on it opens the tray at that kind; a tap on the cross lets go. The cross answers over at least 44 x 44. After a ride or stall has been put down: back to watching. While the first cart is being emptied (day one), the tray comes back by itself as long as rides are left on it.
@@ -47,7 +48,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **Riding along** is a button on the ride itself (`src/app/ride-here.js`): a round one above the station until the child has ridden once, and above the little train that was tapped. A chosen coaster, Moonflower or Sun Clock has it beside Turn, Move and Take away. It stays on the card of a visitor.
 
-**Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it. Nothing important is said only in words, so nothing is lost.
+**Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. The picture, the words and the speaker stand in one row, however short the words are. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it, and over Undo and Redo while one of them is there (below 375 px wide: at the top). Nothing important is said only in words, so nothing is lost.
 
 **Turn, Move, Take away** become one plate, with a line before Take away. They keep clear of Pip's words, of balloons, of a guest's thought and of the thing itself. A guest's thought steps back while something is chosen. What was only just put down keeps its plate for five seconds, or until the child pushes the park or takes the sun.
 
@@ -60,6 +61,8 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 **The evening card** has the question in it instead of in a second box, with the speaker beside it. On a wide screen it is one row. It says how many visitors were happy, under some of their faces, and a bar of hearts fills up to the cloud that is next: no fraction and no sum. Home is gone, because Stop does the same. The card does not listen for the first 0.6 seconds.
 
 **Stepping back.** While a finger pushes the park, draws or drags something, everything but the tray fades to a quarter in 0.2 s and lets the finger through. Once the finger is lifted it answers again, and half a second later it is back in full. After 10 seconds without a touch, Home, camera and backpack fade to half. **Nothing disappears by itself, and a faded button at rest still answers.** With the keyboard nothing fades. In calm motion it changes without a transition.
+
+**The first view** of day one on an upright phone is nearer to the gate than on a tablet, so that the gate and Pip are in sight ([onboarding.md](onboarding.md)). A tall phone (860 px and up) opens closer too: it would see the head of a sleeping giant sticking in at the edge. Once a ride stands, and on a tablet, a park opens where it did.
 
 ## 4. Sizes
 

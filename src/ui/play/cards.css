@@ -2,8 +2,8 @@
 /* The words come out of Pip: a balloon over or beside them, as wide as what is in it. */
 .play-say {
   position: absolute; bottom: var(--above); left: var(--left); right: auto; width: -webkit-max-content; width: max-content;
-  max-width: calc(100% - var(--left) - var(--right)); display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0; padding: 4px 8px;
-  overflow: visible;
+  max-width: calc(100% - var(--left) - var(--right)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  min-height: 56px; margin: 0; padding: 4px 8px; overflow: visible;
 }
 .play-say::before {
   content: ""; position: absolute; left: 22px; bottom: -9px; width: 12px; height: 12px; background: var(--paper);
@@ -13,21 +13,21 @@
   bottom: auto; top: calc(var(--top) + var(--arc) + 12px); max-width: calc(100% - var(--left) - var(--right) - var(--b) - 8px);
 }
 .play-say.play-say--up::before, .play.play--card .play-say::before { display: none; }
-.play-say p { flex: 1 1 8em; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
-.play-say-art { display: flex; flex: none; }
+/* The picture, the words and the speaker in one row, however short the words are; an offer under them. */
+.play-say p { grid-column: 2; grid-row: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.play-say-art { grid-column: 1; grid-row: 1; display: flex; margin-right: 8px; }
 .play-mini-balloon {
   display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%;
 }
 .play-mini-balloon .play-picture { width: 26px; height: 26px; }
-.play-say { flex-wrap: wrap; }
 /* The words went by themselves: a dot on Pip says that a tap brings them back. */
 .play-pip--words::before {
   content: ""; position: absolute; top: 5px; right: 5px; width: 14px; height: 14px; box-sizing: border-box; z-index: 1;
   background: var(--sun); border: 2px solid var(--ink); border-radius: 50%;
 }
-.play .play-read { flex: none; box-shadow: none; }
+.play .play-read { grid-column: 3; grid-row: 1; margin-left: 8px; box-shadow: none; }
 /* The yes has a row of its own, as wide as the words. */
-.play .play-offer { order: 1; flex: 1 0 100%; flex-wrap: wrap; background: var(--sun); gap: 4px 10px; margin-bottom: 6px; }
+.play .play-offer { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; background: var(--sun); gap: 4px 10px; margin-bottom: 6px; }
 .play-offer-art { display: flex; align-items: center; gap: 4px; }
 .play-offer-art .play-picture { width: 34px; height: 34px; }
 .play .play-offer .play-label { white-space: normal; font-size: 15px; }
