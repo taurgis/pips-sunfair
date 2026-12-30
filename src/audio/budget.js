@@ -20,6 +20,8 @@ export function createBudget(now = () => 0, cap = VOICE_CAP, roundCap = ROUND_CA
   }
 
   return {
+    /** Every step of an effect takes a voice, not only its notes (the engine's `playEffect`). */
+    everyStep: true,
     peak,
     /**
      * Reserve one voice from `start` to `end`; false when there is no room. `important` is for effects.

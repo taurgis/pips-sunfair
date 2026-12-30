@@ -339,13 +339,15 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 
 | In `src/audio/` | From the engine | What is Sunfair's own |
 | --- | --- | --- |
-| `mixer`, `pip-voice`, `read-aloud`, `speech-bus`, `clock-watch`, `steps`, `music/{sequencer,theory,reverb,express,partials,voices,composer,song}` | All of it: a file of one line | Nothing |
+| `mixer`, `read-aloud`, `speech-bus`, `steps`, `music/{sequencer,theory,reverb,express,partials,composer}` | All of it: a file of one line | Nothing |
+| `audio/index.js` | `createSound` (`audio/sound.js`): the context, muting and waking, how effects and Pip take turns, the timer of the music | What it hands in: the music of the place, no notes while a finger is down, its budget of voices, the park round you, `around`, `day` and `along` |
+| `audio/effects.js` | Reading the book of sounds and making a plan sound (`audio/effects.js`) | The sounds themselves (`sounds/`) |
 | `music/engine.js` | `MusicEngine` | The feasts, the voices of the rides, the tune that goes on from place to place, the tune of a show |
 | `music/instruments.js`, `music/bank.js` | The instruments and the built notes | The five of the feasts (`music/feast-instruments.js`) |
 | `music/lines.js` | The phrases and their variations | Two tunes that take turns |
 | `music/bar.js`, `music/park.js` | `openBar` and the figures of a bar | How a park theme is arranged (`theme.arrange`, `theme.ranges`) |
 
-`audio/index.js`, the effects, the budget of voices, the park round you, the noises and the tunes are Sunfair's own.
+The budget of voices, the park round you, the noises, the sounds and the tunes are Sunfair's own.
 
 **Small parts of the screens** are the engine's too: the wait of a button that has just appeared (`ui/play/settle.js`, one for the whole page in `ui/base/settle.js`), the offer of the sound under the speaker (`ui/play/sound-offer.js`), the sign that a list goes on below (`ui/base/more-below.js`) and the words of the play screen that all games share, with Sunfair's own over them (`ui/play/texts.js`).
 

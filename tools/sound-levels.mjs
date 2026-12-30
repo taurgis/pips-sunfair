@@ -91,7 +91,6 @@ const missed = await soundLevels({
     engine: '/src/audio/music/engine.js',
     sequencer: '/src/audio/music/sequencer.js',
     theory: '/src/audio/music/theory.js',
-    voice: '/src/audio/pip-voice.js',
   },
   extra: '/tools/sound-park.js',
   themes: only.length ? [] : Object.keys(THEMES),

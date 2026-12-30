@@ -227,13 +227,13 @@ test('the park round you is heard, and not with the effects turned to nothing', 
   assert.equal(beats(3), 0);
 });
 
-test('after dispose it is silent, and a new tap starts again', () => {
+test('after dispose it is silent for good: the game is left, and a tap starts nothing', () => {
   const { win, audio, sounding } = setup();
   audio.unlock();
   audio.dispose();
   assert.equal(win.intervals.size, 0);
   audio.sfx('build');
   audio.unlock();
-  assert.equal(win.contexts.length, 2);
-  assert.ok(win.intervals.size === 1 && !sounding() && win.contexts[1].state === 'running', 'the second context plays');
+  assert.equal(win.contexts.length, 1);
+  assert.ok(win.intervals.size === 0 && !sounding(), 'nothing plays');
 });
