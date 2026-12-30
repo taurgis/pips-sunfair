@@ -293,7 +293,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
     /** On a frame: what it reaches lights up. And lets go of what was only just put down, once nothing was done for a while, or at once. */
     tidy(dt) {
-      if (!pick.own && pick.id !== null && pick.rested(dt)) drop();
+      if (pick.step(dt)) drop();
       const id = held?.id ?? pick.id;
       if (dt !== undefined) reach.step({ kind: chosen ?? held?.kind ?? find.stayOf(id)?.stay.kind, id, hand: Boolean(chosen || held), ...lit });
     },

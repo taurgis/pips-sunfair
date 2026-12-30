@@ -10,7 +10,7 @@ What a child can do with a ride or stall that stands there, and how something ne
 
 **Putting something down.** Nothing new to learn. While the finger moves, the thing that is lit turns by itself: to the path that is there. What is lit is what comes. Pip says nothing about it.
 
-**A tap on something that stands there chooses it.** An edge comes round its tiles and three buttons right under it, each with a picture and a word:
+**A tap on something that stands there chooses it.** It becomes lighter, a yellow arrow hangs over it, a yellow edge comes round the front of its tiles, and three buttons right under it, each with a picture and a word. A ride or stall also has a card that says how it goes there today ([research/ride-info.md](research/ride-info.md), a trial):
 
 | Button | What it does |
 | --- | --- |

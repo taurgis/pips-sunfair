@@ -17,6 +17,7 @@ import { pipEmblem } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import '../names/index.js';
+import { createAboutCard } from './about.js';
 import { createArc } from './arc.js';
 import { createBalloons } from './balloons.js';
 import { createHearts } from './hearts.js';
@@ -77,10 +78,11 @@ export function createPlayUi(parent, callbacks) {
   const say = createSay(callbacks, root, () => settle());
   const evening = createEveningCard(callbacks);
   const guest = createGuestCard(callbacks);
+  const about = createAboutCard(callbacks, () => settle());
 
   // The hearts first: every button lies over them.
   root.append(
-    hearts.node, home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, ...say.nodes, help, ...dock.nodes, undo, redo,
+    hearts.node, home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, about.node, ...say.nodes, help, ...dock.nodes, undo, redo,
   );
   parent.append(root);
 
@@ -107,7 +109,8 @@ export function createPlayUi(parent, callbacks) {
     root.classList.toggle('play--kinds', dock.view === 'kinds');
     root.classList.toggle('play--pack', pack.open);
     rest();
-    root.classList.toggle('play--card', !evening.node.hidden || guest.shown);
+    root.classList.toggle('play--card', !evening.node.hidden || guest.shown || about.shown);
+    root.classList.toggle('play--about', about.open);
     root.classList.toggle('play--evening', !evening.node.hidden);
     help.classList.toggle('play-pip--words', say.kept);
     help.setAttribute('aria-label', t(say.kept ? 'play.said' : 'play.help'));
@@ -122,7 +125,7 @@ export function createPlayUi(parent, callbacks) {
       node.setAttribute('aria-label', text);
       node.setAttribute('title', text);
     }
-    for (const part of [arc, balloons, pack, dock, say, evening, guest]) part.label();
+    for (const part of [arc, balloons, pack, dock, say, evening, guest, about]) part.label();
     free.changed();
   }
 
@@ -165,7 +168,7 @@ export function createPlayUi(parent, callbacks) {
     const now = soundNow();
     if (now === heard) return;
     heard = now;
-    for (const part of [say, evening, guest]) part.label();
+    for (const part of [say, evening, guest, about]) part.label();
     settle();
   });
 
@@ -238,6 +241,10 @@ export function createPlayUi(parent, callbacks) {
     },
     guest(card) {
       guest.show(card);
+      settle();
+    },
+    about(card, moved) {
+      about.show(card, moved);
       settle();
     },
     dispose() {

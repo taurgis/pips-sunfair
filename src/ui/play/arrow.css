@@ -10,3 +10,6 @@
 @media (min-width: 600px) and (min-height: 600px) {
   .follow-arrow svg { width: 36px; height: 34px; margin: -36px 0 0 -18px; }
 }
+
+/* Over what is chosen: larger and in the yellow of everything that is chosen, with the ink round it. */
+.follow-arrow--picked svg { width: 44px; height: 42px; margin: -44px 0 0 -22px; fill: var(--sun); stroke: var(--ink); stroke-width: 3; }

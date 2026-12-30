@@ -86,6 +86,8 @@ export function createParkView(painter, { sound } = {}) {
   let calmNow = false;
   /** Who is walked along with. */
   let followed = /** @type {number|null} */ (null);
+  /** The ride or thing that the child chose. */
+  let picked = /** @type {number|null} */ (null);
   /** Is told after each picture where the head of the followed one is on the screen. */
   let marked = /** @type {((top: [number, number]|null) => void)|null} */ (null);
   /** The child's stalls and the things that give shade or keep dry: they are high enough to hide somebody. */
@@ -128,7 +130,7 @@ export function createParkView(painter, { sound } = {}) {
         // Neighbours differ: a kind that has other versions takes one by its tile. A bench turns to its path.
         model: thing.kind,
         frame: thing.kind === 'bench' ? benchFrame(thing) : VERSIONS[(thing.tile * 7 + (thing.tile >> 6)) % VERSIONS.length],
-        x: x + 0.5, y: y + 0.5, height: 0, how: spec.sways ? SWAYS : 0, paint: thing.paint ?? 0, from, to,
+        x: x + 0.5, y: y + 0.5, height: 0, how: (spec.sways ? SWAYS : 0) | (thing.id === picked ? PICKED : 0), paint: thing.paint ?? 0, from, to,
         // Only a stall looks another way.
         face: spec.friend ? thing.face ?? 0 : 0,
       };
@@ -296,7 +298,7 @@ export function createParkView(painter, { sound } = {}) {
       manner.calm = calm;
       manner.seconds = seconds;
       // A giant who is getting up is not also in her ride.
-      rides.put(t, calm, undefined, giants.waking(), inView, seconds);
+      rides.put(t, calm, picked ?? undefined, giants.waking(), inView, seconds);
       if (plan) trains.put(plan, t, seconds, calm);
       seenNow.x = camera.x;
       seenNow.y = camera.y;
@@ -343,6 +345,10 @@ export function createParkView(painter, { sound } = {}) {
     },
     rideAlong: (id) => rides.rideAlong(id),
     lift,
+    pick(id) {
+      picked = id;
+      standing();
+    },
     nod: rides.nod,
     there: rides.there,
     lap(id) {

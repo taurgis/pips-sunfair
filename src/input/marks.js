@@ -34,13 +34,25 @@ const joined = (points) => points.map((point) => point.join(',')).join(' ');
 /** A point on the way from one to the other. */
 const between = ([x1, y1], [x2, y2], k) => [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k];
 
+/** So far along the two sides at the back the edge round what is chosen goes: the rest lies behind it. */
+const BACK = 0.22;
+
+/** The edge round what is chosen, in front of it: a line right over a ride would seem to be a part of it. */
+function front(points) {
+  // The view may be turned: the corner lowest on the screen is the one in front.
+  const low = points.reduce((best, point, i) => (point[1] > points[best][1] ? i : best), 0);
+  const [left, near, right, far] = [3, 0, 1, 2].map((i) => points[(low + i) % 4]);
+  return joined([between(left, far, BACK), left, near, right, between(right, far, BACK)]);
+}
+
 /** The edge twice, dark under light, and the cross of a place where it does not fit. */
 function outline(node, [a, b, c, d]) {
   // A slanting cross along the tiles: from corner to corner it would be an upright plus, like arrows to push with.
   const [ab, bc, cd, da] = [between(a, b, 0.5), between(b, c, 0.5), between(c, d, 0.5), between(d, a, 0.5)];
   const cross = [[ab, cd], [bc, da]].map(([from, to]) => `M${between(from, to, 0.22)}L${between(from, to, 0.78)}`).join('');
   for (const part of node.children) {
-    if (part.tagName === 'path') part.setAttribute('d', cross);
+    if (part.tagName === 'polyline') part.setAttribute('points', front([a, b, c, d]));
+    else if (part.tagName === 'path') part.setAttribute('d', cross);
     else part.setAttribute('points', joined([a, b, c, d]));
   }
 }
@@ -118,7 +130,7 @@ export function createMarks(parent, free = () => null) {
     const node = shape('svg', fits ? `mark-lot${bare ? ' mark-lot--bare' : ''}` : 'mark-lot mark-lot--full');
     node.setAttribute('aria-hidden', 'true');
     for (const name of ['mark-lot-under', 'mark-lot-edge']) {
-      node.append(shape('polygon', name));
+      node.append(shape(bare ? 'polyline' : 'polygon', name));
       if (!fits) node.append(shape('path', name));
     }
     parent().prepend(node);

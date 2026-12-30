@@ -160,6 +160,7 @@ Twelve in version 2, 24 in version 3.
 | Park | Top: Home, run and pause, the arc with the sun, the camera and Pip's backpack (album, turning the view, settings). Balloons in the park. Bottom: the Build button, which opens one tray with rides, stalls, green, path, coaster and party, Undo after a step, with Redo beside it after an Undo, and Pip as the help button ([screen.md](screen.md)). Above it Pip's words, with read-aloud. Zoomed far out, a small sign with Pip's face stands over him. On a device on its side the buttons stand at the sides |
 | Evening card | Low, at the edge. The park stays in view |
 | Visitor | A small card with who it is, its book, the camera and "ride along" when it sits in a coaster |
+| Ride or stall (RI, a trial) | A small card with how many guests came today and the last five faces, each with a heart or what they miss; a tap opens a few more numbers ([research/ride-info.md](research/ride-info.md)) |
 | Album | Photos, the newest first. Tapping one shows it large, with a button back to that moment |
 | Riding along | Only "get off" |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games. Also: calm balloons off. The title, Back and the close button stay at the top while a page scrolls, and an arrow at the foot says that there is more |

@@ -92,7 +92,7 @@ void main(){
   vec4 wears = texelFetch(uPalette, ivec2(number, vRow), 0); int code = int(t.g * 255.0 + 0.5);
   vec3 c = snowed(wears.rgb, wears.a, code, grain());
   o = vec4(lit(c, max(code, 1), 1.0 - texelFetch(uShade, ivec2(gl_FragCoord.xy), 0).r), 0.0);
-  if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+  if ((vHow & ${HOW.picked}) != 0) o.rgb = min(o.rgb * vec3(1.35, 1.32, 1.2) + 0.04, vec3(1.0)); }`;
 
 /** A small thing throws its own picture over, away from the sun. `uLean`: how far a pixel of height goes. */
 const LEAN = `${PLACE} ${CORNER} ${CUT} ${INPUT} uniform sampler2D uRect; uniform int uLv, uGroup; uniform vec2 uLean;

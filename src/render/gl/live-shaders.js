@@ -119,7 +119,7 @@ void main(){
   if (code == 0 && !inked) {
     o = vec4(mix(lit(colour, 1, vShade), colour * vec3(1.05, 1.0, 0.86), uNight), uNight < 0.3 ? 0.0 : 0.5); return; }
   o = vec4(lit(colour, max(code, 1), vShade), 0.0);
-  if ((vHow & ${HOW.picked}) != 0) o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.8), 0.35); }`;
+  if ((vHow & ${HOW.picked}) != 0) o.rgb = min(o.rgb * vec3(1.35, 1.32, 1.2) + 0.04, vec3(1.0)); }`;
 
 /** Laid flat: a point throws its shadow `uFall` tiles along x and y for each tile of its height. */
 const SHADOW = `${PLACE} ${CORNER_OF_PART} uniform vec2 uFall;

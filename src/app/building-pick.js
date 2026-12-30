@@ -4,7 +4,9 @@
  */
 import { lotOf, turnOnSpot } from '../core/park/stays.js';
 import { t } from '../i18n/index.js';
-import { RIDES, facesOf } from '../shared/catalog/index.js';
+import { RIDES, THINGS, facesOf } from '../shared/catalog/index.js';
+import { N } from '../shared/iso.js';
+import { createAbout } from './about.js';
 import { aboard } from './along-where.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
@@ -23,6 +25,8 @@ const STORIES = [
 const GRAB = 16;
 /** How high something is to a finger, in tiles, when no list says so. */
 const HIGH = 1.6;
+/** How high a stall is with the sign on its roof. */
+const STALL = 2.3;
 /** So long, in seconds, the buttons stay by what was only just put down, when nothing else is done. */
 export const LINGER = 5;
 
@@ -63,6 +67,7 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
   let own = false;
   /** What was only just put down, and how long it has had its buttons. @type {{ id: number, for: number }} */
   let idle = { id: -1, for: 0 };
+  const about = createAbout(desk);
 
   /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
   function shape(what = picked) {
@@ -80,6 +85,17 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     const points = [...at.ground, ...at.roof];
     const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
     return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  }
+
+  /** Its box, and the point over the middle of its roof. */
+  function place() {
+    const at = shape();
+    if (!at) return null;
+    const { tile } = find.stayOf(picked.id).stay;
+    // A stall is its own tile and the one in front of it: the arrow hangs over the stall.
+    const top = tile === undefined ? /** @type {[number, number]} */ ([0, 1].map((i) => (at.roof[0][i] + at.roof[2][i]) / 2))
+      : desk.painter.toScreen((tile % N) + 0.5, Math.floor(tile / N) + 0.5, THINGS[picked.kind]?.friend ? STALL : HIGH);
+    return { box: box(at), top };
   }
 
   /** @param {Standing} what */
@@ -163,6 +179,18 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
     chosen();
   }
 
+  /**
+   * Whether what was only just put down had its buttons long enough, or `dt` seconds more make it so. A key that stands on
+   * one of them starts the wait again. @param {number} [dt]
+   */
+  function rested(dt) {
+    if (dt === undefined) return true;
+    const held = document.activeElement?.closest?.('.mark-tools');
+    if (held || idle.id !== picked?.id) idle = { id: picked?.id ?? -1, for: 0 };
+    idle.for += dt;
+    return idle.for > LINGER;
+  }
+
   return {
     get id() { return picked?.id ?? null; },
     get own() { return own && picked !== null; },
@@ -170,16 +198,12 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       own = true;
     },
     /**
-     * Whether what was only just put down may let go of its buttons: at once, or once `dt` seconds more make it long
-     * enough. A key that stands on one of them starts the wait again.
-     * @param {number} [dt]
+     * On every frame, and at once without `dt`. @param {number} [dt] seconds
+     * @returns {boolean} whether what was only just put down may let go of its buttons
      */
-    rested(dt) {
-      if (dt === undefined) return true;
-      const held = document.activeElement?.closest?.('.mark-tools');
-      if (held || idle.id !== picked?.id) idle = { id: picked?.id ?? -1, for: 0 };
-      idle.for += dt;
-      return idle.for > LINGER;
+    step(dt) {
+      if (dt !== undefined) about.step(picked, own, place);
+      return !own && picked !== null && rested(dt);
     },
     select, show, carry, turn, remove,
     /** The edge and the buttons again, after something else was lit. */
@@ -187,6 +211,7 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       if (picked) select(picked);
     },
     forget() {
+      about.forget();
       picked = null;
       own = false;
       marks.tools();
