@@ -1,22 +1,6 @@
-/* The bells at the stops of a train: as round and as large as the bin. */
+/* The bells at the stops of a train: a round button as the bin is (ui/base/round.css), on a ground of sun. */
 .rail-bell {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--button);
-  height: var(--button);
-  padding: 0;
-  border: var(--edge);
-  border-radius: 50%;
   background: var(--sun);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  /* The play screen lets the park through; a bell is for the finger. */
-  pointer-events: auto;
   touch-action: none;
 }
 
@@ -29,11 +13,7 @@
 .rail-bell svg {
   width: 34px;
   height: 34px;
-  fill: none;
-  stroke: currentcolor;
   stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* A line that would fit, offered over its ghost: the words and a tick. */
@@ -62,9 +42,5 @@
 .rail-offer svg {
   width: 28px;
   height: 28px;
-  fill: none;
-  stroke: currentcolor;
   stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }

@@ -35,10 +35,7 @@
 .along-off .along-icon {
   width: 36px;
   height: 36px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 3;
-  stroke-linecap: round;
 }
 
 /* While the ride is being made, the cross breathes: something is coming. */

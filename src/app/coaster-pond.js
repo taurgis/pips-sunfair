@@ -21,6 +21,7 @@ const DRAWN = [
 function picture() {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('class', 'line-art');
   for (const [name, d] of DRAWN) {
     const path = document.createElementNS(SVG, 'path');
     path.setAttribute('class', name);

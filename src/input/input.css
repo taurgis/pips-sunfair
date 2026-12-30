@@ -69,33 +69,15 @@
   stroke-linejoin: round;
 }
 
+/* The bin is a round button as the bells are (ui/base/round.css). */
 .mark-bin {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--button);
-  height: var(--button);
-  padding: 0;
-  border: var(--edge);
-  border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 4px 0 var(--ink);
-  color: var(--ink);
-  pointer-events: auto;
 }
 
 .mark-bin svg {
   width: 36px;
   height: 36px;
-  fill: none;
-  stroke: currentcolor;
   stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* What can be done with what is chosen, on one plate. Each button says it with a picture and a word. */
@@ -153,9 +135,5 @@
 .mark-tool svg {
   width: 28px;
   height: 28px;
-  fill: none;
-  stroke: currentcolor;
   stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }

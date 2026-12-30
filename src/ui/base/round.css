@@ -1,0 +1,12 @@
+/* A round button over the park where a thing is: the bell of a stop (app/rails.css) and the bin (input/input.css). What
+ * is its own, such as its ground, stands with it. */
+.round-tool {
+  position: fixed; left: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+  width: var(--button); height: var(--button); padding: 0; border: var(--edge); border-radius: 50%; box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  /* The play screen lets the park through; this is for the finger. */
+  pointer-events: auto;
+}
+
+/* A drawing of lines, as on the buttons over the park. Its size and the width of its lines stand with it. */
+.line-art { fill: none; stroke: currentcolor; stroke-linecap: round; stroke-linejoin: round; }

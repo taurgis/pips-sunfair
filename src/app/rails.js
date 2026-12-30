@@ -46,7 +46,7 @@ const middleOf = (spots) => [
 
 function bellButton(n) {
   const node = document.createElement('button');
-  node.setAttribute('class', 'rail-bell');
+  node.setAttribute('class', 'rail-bell round-tool');
   node.setAttribute('type', 'button');
   node.setAttribute('data-key', `bell-${n}`);
   node.setAttribute('aria-label', t('rails.bell', { n: n + 1 }));
@@ -54,6 +54,7 @@ function bellButton(n) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'line-art');
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   line.setAttribute('d', BELL);
   svg.append(line);

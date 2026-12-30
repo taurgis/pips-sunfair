@@ -25,6 +25,7 @@ function button() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'line-art');
   const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   tick.setAttribute('d', CHECK);
   svg.append(tick);

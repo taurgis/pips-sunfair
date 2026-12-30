@@ -52,7 +52,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
   /** The cross, and the fingers that look round. */
   function cover(press) {
     const cross = el('button', { class: 'btn along-off', 'data-key': 'along-off', 'aria-label': words('along.off'), onClick: press }, [
-      icon('close', 'along'),
+      icon('close', 'along', 'line-art'),
     ]);
     const node = el('div', { class: 'along along--coming' }, [el('div', { class: 'along-veil' }), cross]);
     let last = null;

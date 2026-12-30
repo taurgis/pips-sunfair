@@ -22,6 +22,7 @@ function drawing(path) {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'line-art');
   const line = document.createElementNS(SVG, 'path');
   line.setAttribute('d', path);
   svg.append(line);
@@ -181,7 +182,7 @@ export function createMarks(parent, free = () => null) {
       bin = null;
       if (!what || !parent()?.append) return;
       const node = document.createElement('button');
-      node.setAttribute('class', 'mark-bin');
+      node.setAttribute('class', 'mark-bin round-tool');
       node.setAttribute('type', 'button');
       node.setAttribute('data-key', 'bin-it');
       node.setAttribute('aria-label', what.label);
