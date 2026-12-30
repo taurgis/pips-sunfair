@@ -18,7 +18,7 @@ The list is gone through at each decision. A decision falls when somebody comes 
 | | Rule | `why` | Picture |
 | --- | --- | --- | --- |
 | 0 | Only a regular guest: its wish of today, when the moment is there and the place exists | `wish` | A thought with a picture of the wish |
-| 1 | Toilet, then food, then drink: what is wanted and is within 80 steps. It tries the four nearest stalls | `toilet`, `food`, `drink` | Toilet, ice cream, drop |
+| 1 | Toilet, then food, then drink: what is wanted and is within 110 steps. It tries the five nearest stalls | `toilet`, `food`, `drink` | Toilet, ice cream, drop |
 | 2 | A ride that came after this visitor, in sight (60 steps), not too wild. 6 of 10 are curious enough | `new` | A star |
 | 2b | From tick 1000: the Moonflower, also once more, for the last round of the evening | `book`, `room`, `again` | That ride |
 | 3 | The next page of its book: the nearest one with a line that is not too long | `book` | That ride |
@@ -38,21 +38,43 @@ All in `rules.js`. 100 ticks is an hour in the park, 1.7 ticks a second on the s
 
 | Name | Value | | Name | Value |
 | --- | --- | --- | --- | --- |
-| Pages in a book | 5 | | At a stall | 10 ticks |
+| Pages in a book | 5 | | At a stall | 6 ticks |
 | Dares above its own nerve | 0.9 | | On a bench | 30 ticks |
 | Short, too long | 65, 110 ticks | | Waiting becomes `waiting` | 130 ticks |
 | Sees something new | 60 steps | | Decides before the end of a stroll | 12 ticks |
 | Is curious | 0.6 | | Tries again when no way is free | 6 ticks |
-| Walks for a stall | 80 steps | | Thinks of it before it is missed | 100 ticks |
-| Stalls tried for one need | 4 | | Ticks tried for a way to a stall | 30, elsewhere 12 |
+| Walks for a stall | 110 steps | | Thinks of it before it is missed | 130 ticks |
+| Stalls tried for one need | 5 | | Ticks tried for a way to a stall | 35, elsewhere 12 |
 
-**The first day keeps the older, shorter numbers,** because its story rests on them: 40 steps, 40 ticks, 2 stalls, 12 ticks.
+**The first day keeps the older numbers,** because its story rests on them: 40 steps, 40 ticks, 2 stalls, 12 ticks, and 10 ticks at a stall.
 
-Why 100 and 80: with 40 and 40 a park that a child had solved was still happy in only 46 to 76 of 100. Most who were counted as missing something were in a line or on a ride when the 40 ticks ran out, and then found no free way to the stall at once.
+Why so long: with 40 steps and 40 ticks a park that a child had solved was still happy in only 46 to 76 of 100. Most who were counted as missing something were in a line or on a ride when the 40 ticks ran out, and then found no free way to the stall at once.
+
+### Helping shows
+With 80 steps, 100 ticks, 10 ticks at a stall and 17 new visitors for every ride, what a child put down hardly showed from day 6 on: 28 to 53 of 100 were happy in the evening of its second week, and the help of a day added 5 of 100. The first day kept every one of its numbers. What changed after it:
+
+| | Before | Now |
+| --- | --- | --- |
+| New visitors for each ride | 17 | 17 for the first twelve, 9 for every one after them. On the free island 17 |
+| At a stall | 10 ticks | 6 ticks |
+| Walks for a stall, thinks of it, stalls tried, ticks tried | 80, 100, 4, 30 | 110, 130, 5, 35 |
+| Shelter, parasol, bandstand reach (tiles) | 3, 2, 2 | 5, 3, 4 |
+| A balloon in a park of more than 40 | 4, or one in 60 | 4 |
+
+`npm run days -- weeks`, the child that helps, happy of 100 in the evening:
+
+| Day | 3 | 4 | 5 | 6, warm | 7 | 8, rain | 9 | 10, warm | 11 | 12, rain | 13 | 14, warm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 58 | 44 | 49 | 28 | 34 | 28 | 43 | 34 | 49 | 39 | 53 | 38 |
+| Now | 70 | 67 | 81 | 56 | 73 | 55 | 70 | 54 | 76 | 63 | 73 | 53 |
+
+The help of a day now adds 8 of 100 on average from day 6 to day 14, and a balloon hangs on 57 of 59 mornings.
+
+A patient program chose these, not a child. What it does not tell: whether a child of seven sees the difference.
 
 ## 3. Needs: three steps
 1. **Thinks of it.** From the tick that it is hungry. Posture `want` (or `wiggle`), no balloon. It goes to a stall as soon as rule 1 can.
-2. **Misses it.** After 100 ticks (the first day: 40) without setting off for a stall. The balloon of this place counts it. Once a day for each need.
+2. **Misses it.** After 130 ticks (the first day: 40) without setting off for a stall. The balloon of this place counts it. Once a day for each need.
 3. **Lets it go.** After 260 ticks. Then the day goes on as usual. Nobody goes home for it and nobody is angry.
 
 | Need | When | Takes it away |
@@ -65,7 +87,7 @@ Why 100 and 80: with 40 and 40 a park that a child had solved was still happy in
 | Wet | In a line when the rain comes, no umbrella. Ducks and penguins like it | A roof |
 | Waiting | 130 ticks in one line, or twice nothing to choose | Another ride. A bench helps with nothing to choose |
 
-**Balloons** (`balloons.js`, `answer.js`): a group counts from 4 visitors, or from one in 60 of all visitors in a park of more than 240. In a park of up to 40 visitors one is enough, and on the first day three. Below that, small shifts after a move make balloons elsewhere that nobody understands (section 8).
+**Balloons** (`balloons.js`, `answer.js`): a group counts from 4 visitors: fewer than that are often only moved there by what was done elsewhere (section 8). In a park of up to 40 visitors one is enough, and on the first day three.
 
 **A balloon that was helped.** The finished day is asked who of this group has something at a thing put down since, within 100 ticks. Is there somebody, then the balloon belongs to that thing until the first has it. Shade, a roof, a bin or a bench help who is within reach, after 5 ticks. Who misses the same more than 100 ticks after the thing was put down makes a new group, and its balloon comes up when there are enough of them.
 
@@ -109,9 +131,9 @@ Each visitor lies at most 0.45 from the middle of its kind. So a park of only ca
 Before this rule, 0 to 34 visitors in six parks had to stand where somebody else came by. With it: none, in 144 days.
 
 **Changes during the day**
-- **Put down at u:** it exists for decisions from u on. A new ride brings 17 visitors of its own, 8 ticks apart, from u + 10. They must not change the numbers or the times of those who were there.
+- **Put down at u:** it exists for decisions from u on. A new ride brings visitors of its own (17, or 9 when twelve rides stood before it), 8 ticks apart, from u + 10. They must not change the numbers or the times of those who were there.
 - **A new ride is answered at once.** The nearest ones who walk to another ride in sight of it, and would like it, turn round at u: at most one round of them. Without this the first one came after 26 ticks, 15 seconds. With it, up to 8 at once.
-- **A new stall is answered at once too.** The friend comes up from behind the counter in the first tick after u. Who walks within 80 steps of it, wants just that by now and is not on the way to another stall turns round, the nearest first, up to the places at the counter. Nobody leaves a line for it. In 24 small parks the first has it after 19 seconds in the middle, where it was 58, and four are served in the first minute instead of one ([research/happy.md](research/happy.md), section 7).
+- **A new stall is answered at once too.** The friend comes up from behind the counter in the first tick after u. Who walks within 110 steps of it, wants just that by now and is not on the way to another stall turns round, the nearest first, up to the places at the counter. Nobody leaves a line for it. In 24 small parks the first has it after 19 seconds in the middle, where it was 58, and four are served in the first minute instead of one ([research/happy.md](research/happy.md), section 7).
 - **A ride goes at u.** Who is on the way chooses again from where it is. A round that runs ends. Who stands in the line walks out by the other door. The yard was empty after 10 to 60 ticks, most often 40. The picture takes the ride away then, not before, and nothing new opens on that spot until then.
 - **A path goes at u.** Who still had to cross it chooses again. The tile was empty at the latest 4 ticks after u. Again: only then something new may open on it.
 - A stall or bench that goes works like a ride.

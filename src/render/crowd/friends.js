@@ -7,11 +7,12 @@
  */
 import { THINGS, turnDir } from '../../shared/catalog/index.js';
 import { N, xyOf } from '../../shared/iso.js';
+import { firstDay } from '../../core/day/needs.js';
+import { FIRST_DAY_SERVE, SERVE } from '../../core/day/rules.js';
 import { WALK } from './looks.js';
 
-/** A day, and the ticks at the end of a stall's leg in which somebody is served (core/day/constants.js). */
+/** A day, in ticks (core/day/constants.js). */
 const T = 1200;
-const SERVE = 10;
 /** What a friend hands over, by the kind of stall: a frame of `carried`. */
 export const HANDED = Object.freeze({ icecream: 'cone', chips: 'chips', drinks: 'cup' });
 /** The places at a counter in the order of `Leg.place` (core/day/stalls.js): which side, and where from the middle. */
@@ -77,6 +78,8 @@ export const shelterDrips = (seconds, calm) => `drip${calm ? 0 : Math.floor(seco
  * ends with the visitor's leg, so that they walk off with it.
  */
 function serving(plan, things) {
+  /* So many ticks at the end of a stall's leg is somebody served. */
+  const ticks = firstDay(plan.input) ? FIRST_DAY_SERVE : SERVE;
   const at = new Map(things.map((thing) => [thing.id, []]));
   for (let n = 0; n < plan.count; n++) {
     for (const leg of plan.visitor(n).legs) {
@@ -87,7 +90,7 @@ function serving(plan, things) {
     list.sort((a, b) => a.to - b.to);
     let free = 0;
     for (const serve of list) {
-      serve.start = Math.min(serve.to - 4, Math.max(serve.from, serve.to - SERVE, free));
+      serve.start = Math.min(serve.to - 4, Math.max(serve.from, serve.to - ticks, free));
       free = serve.to;
     }
   }

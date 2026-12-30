@@ -17,8 +17,9 @@ export const CURIOUS = 0.6;
 /** So much somebody has to like a ride to go on it once more while there is another one (see `liking`). */
 export const AGAIN = 20;
 export const AGAIN_COSTS = 25;
-/** Ticks at a stall, and on a bench, and how far somebody walks to one. */
-export const SERVE = 10;
+/** Ticks at a stall, and on a bench, and how far somebody walks to one. The first day serves slower: its story is made for it. */
+export const SERVE = 6;
+export const FIRST_DAY_SERVE = 10;
 export const SIT = 30;
 export const BENCH_REACH = 50;
 /** Ticks before somebody who found nothing tries again, and between two looks of somebody who strolls. */
@@ -36,7 +37,7 @@ export const IDLE = 2;
  * they only think of it before it is missed. `stalls`: so many of the nearest they try. `tries`: ticks they watch
  * for a free way there. The first day keeps the shorter ones, which its story is made for.
  */
-export const PATIENCE = { reach: 80, grace: 100, stalls: 4, tries: 30 };
+export const PATIENCE = { reach: 110, grace: 130, stalls: 5, tries: 35 };
 export const FIRST_DAY_PATIENCE = { reach: 40, grace: 40, stalls: 2, tries: 12 };
 /** For any other way somebody watches so long before they give up. */
 export const TRIES = 12;
@@ -49,8 +50,8 @@ export const EVENING_RIDES = { moonflower: 1000 };
 /** A ride that calls on the hour: who walks so near (tiles) stops and looks, from so many ticks before it, so long. */
 export const CALLING_RIDES = { 'sun-clock': { near: 7, before: 24, ticks: 20 } };
 
-/** A balloon counts from so many visitors, or one in `share` of all; in a park of at most `small` from one. */
-export const BALLOON = { least: 4, share: 60, small: 40, firstDay: 3 };
+/** A balloon counts from so many visitors; in a park of at most `small` from one. */
+export const BALLOON = { least: 4, small: 40, firstDay: 3 };
 
 /**
  * The friends on the bench who walk in the park with a broom: at most `most`, and on the free island, where there

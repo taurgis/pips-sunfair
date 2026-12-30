@@ -8,9 +8,14 @@ export const GAP = 0.34;
 /** The largest step of one tick, in tiles. */
 export const STEP = 0.5;
 
-/** Who comes: so many stand at the gate before it opens, each ride brings so many, and never more than this. */
+/**
+ * Who comes: so many stand at the gate before it opens, each ride brings so many, and never more than this.
+ * A large park grows more slowly, ride for ride, so that what is put down keeps up with who comes.
+ */
 export const EARLY = 10;
 export const PER_RIDE = 17;
+export const FIRST_RIDES = 12;
+export const PER_LATER_RIDE = 9;
 export const MOST = 420;
 
 /** The walking numbers of friends start here: after every visitor, and the same however many visitors there are. */

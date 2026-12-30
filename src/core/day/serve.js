@@ -1,7 +1,8 @@
 /** @file What happens at a stall and on a bench: the way there, being served or sitting, and leaving. */
 import { N } from '../../shared/iso.js';
 import { ARRIVALS, DECIDES, FRIEND, FRIENDS, T } from './constants.js';
-import { SERVE, SIT } from './rules.js';
+import { FIRST_DAY_SERVE, SERVE, SIT } from './rules.js';
+import { firstDay } from './needs.js';
 import { begin, key, newBody, stepsAlong } from './trail.js';
 import { createStall, moveAlong } from './stalls.js';
 import { createBench } from './benches.js';
@@ -141,7 +142,8 @@ export function stallGoal(sim, run, why, need) {
       const leg = begin(v.body, 'stall', t, { at: run.id, place: i });
       way.forEach(([x, y], s) => key(leg, t + s + 1, x, y));
       v.place = null;
-      const done = run.gone ? t + way.length : Math.max(t + way.length, run.friendIn) + SERVE;
+      const served = firstDay(sim.input) ? FIRST_DAY_SERVE : SERVE;
+      const done = run.gone ? t + way.length : Math.max(t + way.length, run.friendIn) + served;
       leg.to = done;
       sim.push(done, DECIDES, v.n, (now) => {
         if (!run.shut) sim.served(v, run, now);

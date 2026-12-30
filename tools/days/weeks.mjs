@@ -87,7 +87,7 @@ function fill(park) {
 /**
  * @param {keyof typeof CHILDREN} who @param {number} days
  * @returns {{ day: number, kind: string, rides: number, visitors: number, happy: number, before: number,
- *   balloons: number, hearts: number, total: number, opened: string|null }[]}
+ *   brought: number, balloons: number, hearts: number, total: number, opened: string|null }[]}
  */
 export function weeks(who, days, onRow = () => {}) {
   const child = CHILDREN[who];
@@ -100,24 +100,28 @@ export function weeks(who, days, onRow = () => {}) {
     const left = dayOf(park, kind, day);
     const balloons = day === 1 ? 1 : left.plan.balloons(3).length;
     const before = Math.round(left.glad * 100);
+    let alone = null;
     if (day === 1) {
       for (const ride of ['carousel', 'caterpillar-train', 'teacups']) put(park, { do: 'ride', kind: ride });
       put(park, { do: 'thing', kind: 'icecream' });
     } else {
       if (child.build) fill(park);
+      /* The same park without today's help, to tell what the help brings. */
+      if (child.help) alone = dayOf(park, kind, day);
       if (child.help && NEW[day]) put(park, { do: 'thing', kind: NEW[day] });
     }
     let end = dayOf(park, kind, day);
     if (child.help) end = answer(park, kind, day, end);
+    const brought = alone ? Math.round(end.glad * 100) - Math.round(alone.glad * 100) : 0;
     const score = end.plan.score();
     const said = park.evening(score);
     const opened = said.opens && park.ask({ do: 'open', area: said.opens }, 1199).ok ? said.opens : null;
     const row = {
       day, kind, rides: park.state.rides.filter((ride) => ride.until === undefined).length, visitors: end.plan.count,
-      happy: Math.round(end.glad * 100), before, balloons, hearts: said.hearts, total: park.state.hearts, opened,
+      happy: Math.round(end.glad * 100), before, brought, balloons, hearts: said.hearts, total: park.state.hearts, opened,
     };
     rows.push(row);
-    onRow(row);
+    onRow(row, end.plan);
     kind = /** @type {any} */ (day + 1 > 5 ? KINDS_OF_DAY[day % KINDS_OF_DAY.length] : 'plain');
     park.morning(kind);
   }
@@ -139,7 +143,8 @@ export function report(days = 60) {
       if (row.day > 14 && row.day % 5 && !row.opened) return;
       const size = `${String(row.rides).padStart(2)} rides ${String(row.visitors).padStart(3)} visitors`;
       const head = `day ${String(row.day).padStart(2)} ${row.kind.padEnd(5)} ${size}`;
-      const figures = `morning ${row.before} happy, ${row.balloons} balloons; evening ${row.happy} happy, +${row.hearts} hearts = ${row.total}`;
+      const morning = `morning ${row.before} happy, ${row.balloons} balloons`;
+      const figures = `${morning}; evening ${row.happy} happy, help +${row.brought}, +${row.hearts} hearts = ${row.total}`;
       console.log(`${head}: ${figures}${row.opened ? `, opens the ${row.opened}` : ''}`);
     });
     const opens = rows.find((row) => row.opened === 'garden');

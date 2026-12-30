@@ -1,9 +1,10 @@
 /** @file Who comes, and when, and what each of them is like. Nothing here looks at what happens in the day. */
 import { ANIMALS } from '../../shared/animals.js';
 import { GUESTS } from '../wishes/index.js';
-import { EARLY, MOST, PER_RIDE, T } from './constants.js';
+import { EARLY, FIRST_RIDES, MOST, PER_LATER_RIDE, PER_RIDE, T } from './constants.js';
 import { PAGES } from './rules.js';
 import { rnd } from './rnd.js';
+import { firstDay } from './needs.js';
 
 /** How wild somebody likes a ride, by animal. */
 const NERVE = { rabbit: 1.2, hedgehog: 0.9, penguin: 1.7, mouse: 0.3, mole: 0.7, duck: 2.2 };
@@ -11,7 +12,13 @@ const NERVE = { rabbit: 1.2, hedgehog: 0.9, penguin: 1.7, mouse: 0.3, mole: 0.7,
 /** @param {import('../../contracts.js').DayInput} input */
 export function createCrowd(input) {
   const morning = new Set(input.rides.filter((r) => r.opens === 0 && (r.until ?? T) > 0).map((r) => r.id));
-  const base = morning.size ? Math.min(MOST, Math.max(EARLY, 8 + PER_RIDE * morning.size)) : EARLY;
+  /* The own park grows more slowly after its first rides. The first day and the free island have one number for all. */
+  const even = firstDay(input) || input.island === 'free';
+  /** How many a ride brings that is the `k`th in the park, from 0. */
+  const brought = (k) => (even || k < FIRST_RIDES ? PER_RIDE : PER_LATER_RIDE);
+  let base = 8;
+  for (let k = 0; k < morning.size; k++) base += brought(k);
+  base = morning.size ? Math.min(MOST, Math.max(EARLY, base)) : EARLY;
   const people = [];
   const one = (n, from) => {
     const day = input.day;
@@ -39,7 +46,8 @@ export function createCrowd(input) {
   for (const ride of later) {
     if (seen.has(ride.id)) continue;
     seen.add(ride.id);
-    for (let i = 0; i < PER_RIDE && n < MOST; i++, n++) {
+    const more = brought(seen.size - 1);
+    for (let i = 0; i < more && n < MOST; i++, n++) {
       const from = ride.opens + 10 + i * 8;
       if (from < T * 0.8) people.push({ ...one(n, from), ride: ride.id });
       else people.push(null);

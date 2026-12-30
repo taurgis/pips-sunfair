@@ -34,14 +34,14 @@ function balloonOf({ need, x, y, list }) {
  * from a minute later on is another balloon: it comes up when a whole group misses the same again.
  *
  * @param {Pick<import('../../contracts.js').DayPlan, 'input'|'count'|'visitor'|'where'|'troubles'>} plan
- * @param {number} visitors how many there are: in a small park one is enough for a balloon, in a large one a
- * group counts from one in sixty, so that no balloon hangs for what only moved elsewhere
+ * @param {number} visitors how many there are: in a small park one is enough for a balloon, in a larger one
+ * it takes a few, so that hardly any hangs for what only moved elsewhere
  * @param {number} most of those that nothing helps
  * @param {boolean} first the first day, whose story hangs a balloon for three
  * @returns {Balloon[]} the largest first, and after them those that were helped
  */
 export function balloonsOf(plan, visitors, most, first) {
-  const many = first ? BALLOON.firstDay : Math.max(BALLOON.least, Math.ceil(visitors / BALLOON.share));
+  const many = first ? BALLOON.firstDay : BALLOON.least;
   const least = visitors <= BALLOON.small ? 1 : many;
   const answer = createAnswers(plan);
   /** @type {Balloon[]} */

@@ -117,7 +117,7 @@ With empty hands a tap may slide the same 24 px before the park is pushed. A mou
 | a white bubble with the cup, the toilet bowl, the ice cream or the drop | here somebody missed it today. It becomes a tick when the one in the hand reaches there |
 
 - After letting go the new part glows yellow for half a second and turns green. The colour is a veil: the stones shine through, and everybody walks over it.
-- It tells the rules of the day and changes none (`src/core/day/reach.js`, tested tile by tile against the day): a bin 4 tiles as the crow flies, a stall 80 steps over the paths (20 tiles, half of that on the first day), a bench 50 steps.
+- It tells the rules of the day and changes none (`src/core/day/reach.js`, tested tile by tile against the day): a bin 4 tiles as the crow flies, a stall 110 steps over the paths (27 tiles; on the first day 40 steps, 10 tiles), a bench 50 steps.
 - Only what the child has seen of the day is told. A bubble in the green means that one is near and still too busy: another one helps.
 - A tick says "reached", and never "happy": pink and hearts are for who was really helped. While it is lit, no other wishes hang over the heads.
 - A bench shows no bubbles: it helps who finds nothing to choose, not who waits long. What only decorates shows nothing. A parasol and a shelter do not show their shade yet.
