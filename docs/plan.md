@@ -748,6 +748,9 @@ The owner asked, on 25 December 2026, for water that is laid as a path is, and f
 **Build.** Days 2 to 8 of onboarding.md connected: the chest of rails, the garden that opens, drinks, bins, letters, toilet, the first guest, the button for themes, the two gifts, and on day 8 the train. **Coming back softly** after a pause of a week or more ([lasting.md](lasting.md) section 2); the save keeps the last day that was played. Sets of areas and giants of later versions leave the download (architecture.md section 8). Everything of the child test of D1 that is agreed.
 **Done when.** Program children play fourteen days on a phone and a tablet size. By `npm run days` the garden opens on the evening of day 2 for who helps, and at the latest on day 4. No day brings two new things to learn, and no morning two gifts. A clock put ten days ahead, in the middle of a day and with an album that is empty or full: Pip's line is right, asks nothing and says nothing of time. `npm run days` also plays sixty days and prints when nothing is left to help; that is the number that version 2 has to better. A park saved before day 8 and one saved before there were trains both get the train. All budgets hold in a full island in version 1, with three trains on it. The moment the elephant wakes is on film.
 
+### Q1 to Q9 What the second audit found
+[audit-2.md](audit-2.md): the findings in order, nine packages with their files and their "Done when", and which can go at the same time. They come before PC; Q9 brings TR forward.
+
 ### PC Version 1 checked
 **Needs.** D2, BR, TH3, LO2, WA12. **Files.** Everything, with small repairs.
 **Build.** All budgets again on the real game (the points below), the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
