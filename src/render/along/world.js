@@ -25,18 +25,6 @@ const next = () => new Promise((done) => {
   window.setTimeout(done, 0);
 });
 
-/** Does `one` for each, a few at a go: after some milliseconds the page has its turn. */
-async function inSlices(list, one) {
-  let from = window.performance.now();
-  for (const item of list) {
-    await one(item);
-    if (window.performance.now() - from > 4) {
-      await next();
-      from = window.performance.now();
-    }
-  }
-}
-
 /** The things worth a look from a car: giants first, then large rides (docs/rides/pip-in-the-car.md). */
 export function sightsOf(park, ride) {
   const sights = park.world.giants.map((giant) => {
@@ -70,8 +58,8 @@ export function createWorld(painter) {
   }
 
   /**
-   * Brings the shapes of these models, all at once: one after another, each would wait until the park has drawn a
-   * picture in between.
+   * Brings the shapes of these models, all asked at once. They are read one after the other with pauses of their own
+   * (gl/shapes.js); a pause more here would be a picture of the park more to wait for.
    * @param {Iterable<string>} models
    */
   async function bring(models) {
@@ -80,10 +68,7 @@ export function createWorld(painter) {
       if (!known.has(set)) known.set(set, source.sheet(set).then((sheet) => shapes.register(sheet.shapes)));
       return known.get(set);
     }));
-    // One of each set first, all at once, which brings the files; then the others are only read, each in its turn.
-    const files = new Map(wanted.map((model) => [sets.get(model), model]));
-    await Promise.all([...files.values()].map((model) => shapes.request(model)));
-    await inSlices(wanted, (model) => shapes.request(model));
+    await Promise.all(wanted.map((model) => shapes.request(model)));
   }
 
   /** The models that the last recorded frame names. */

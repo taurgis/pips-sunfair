@@ -8,8 +8,11 @@ import { HEIGHT_PX } from '../../shared/iso.js';
 import { unpackShape } from '../../shared/shapes-packed.js';
 import { createStrip } from './strip.js';
 
-/** So many milliseconds of reading shapes at most before the page may do something else. */
-const AT_ONCE = 6;
+/**
+ * So many milliseconds of reading shapes before the page may do something else. A pause lasts until the park has drawn
+ * its picture, so short turns cost a slow device a picture for every few models.
+ */
+const AT_ONCE = 20;
 /** Triangles in a block. */
 export const BLOCK = 32;
 /** Texels in a row of the picture of points, and of that of corners: sixteen blocks. */

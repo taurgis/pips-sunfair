@@ -73,6 +73,23 @@ test('a file as it is sent is put back where it lies before it is read, one mode
   }
 });
 
+test('many models are read with few pauses: each pause waits for a picture of the park', async (t) => {
+  const one = sentFile();
+  const names = Array.from({ length: 60 }, (_, i) => `kite${i}`);
+  const all = new Uint8Array(one.byteLength * names.length);
+  names.forEach((_, i) => all.set(new Uint8Array(sentFile()), i * one.byteLength));
+  // Each model takes a millisecond to read.
+  let now = 0;
+  t.mock.method(performance, 'now', () => now++);
+  const pauses = t.mock.method(globalThis, 'setTimeout');
+  const shapes = createShapes(gl, { file: async () => all.buffer });
+  shapes.register({ file: 'sky.shapes2.bin', at: Object.fromEntries(names.map((name, i) => [name, [i * one.byteLength, one.byteLength]])) });
+  await Promise.all(names.map((name) => shapes.request(name)));
+  assert.ok(names.every((name) => shapes.find(name, 'e')), 'all are there');
+  const count = pauses.mock.callCount();
+  assert.ok(count >= 1 && count <= 3, `${count} pauses for 60 ms of reading`);
+});
+
 test('a point is its 12 bytes in one texel, and corners fill whole blocks with triangles that are nothing', () => {
   const bytes = new Uint8Array(3 + 12 + 6);
   const view = new DataView(bytes.buffer, 3);
