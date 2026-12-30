@@ -389,7 +389,7 @@ export function createGame({
     /** For the browser tests. */
     peek: () => ({
       island: isOpen ? desk.island : null, day: desk.park?.state.day, t: desk.t, rides: desk.park?.state.rides.length ?? 0,
-      things: desk.park?.state.things.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
+      things: desk.park?.state.things.length ?? 0, open: desk.park?.state.open.length ?? 0, ready: Boolean(desk.plan), stats: painter.stats,
       missing: Boolean(view.missing?.()), screenOf: (x, y) => painter.toScreen(x, y), spotOf: (n) => view.spotOf(n, desk.t),
       // For the films of the park that is only looked at.
       look: looking ? {

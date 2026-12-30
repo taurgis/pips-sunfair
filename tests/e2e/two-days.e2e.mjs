@@ -32,8 +32,8 @@ function hooked() {
 }
 
 const peek = (page) => page.evaluate(() => {
-  const { island, t, rides, ready } = window['__peek']();
-  return { island, t, rides, ready };
+  const { island, t, rides, open, ready } = window['__peek']();
+  return { island, t, rides, open, ready };
 });
 
 /** Asked again and again: `waitForFunction` does not wait for a promise (docs/lessons.md). */
@@ -176,7 +176,11 @@ for (const { name, port, launch, missing } of BROWSERS) {
       assert.equal((await peek(page)).t, DAY);
       await page.tap('[data-key="letter-plain"]');
       await page.waitForFunction(() => window['__peek']().t < 100, undefined, { timeout: 30_000 });
-      assert.equal((await peek(page)).rides, 3, 'and day three begins with all of it');
+      // With many hearts a cloud has gone, and the giant that slept there is a ride too. How many depends on the moment
+      // at which the sun was let go.
+      now = await peek(page);
+      assert.ok(now.open === 1 || now.open === 2, `the meadow, and the garden at most: ${now.open}`);
+      assert.equal(now.rides, 3 + (now.open - 1), 'and day three begins with all of it');
       assert.deepEqual(problems, []);
     } finally {
       await browser.close();
