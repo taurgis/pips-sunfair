@@ -70,7 +70,8 @@ const visitors = () => {
   return Array.from({ length: 60 }, (_, n) => peek.spotOf(n)).filter(Boolean).map((spot) => {
     const [x, y] = peek.screenOf(...spot);
     return [x, y - 8];
-  }).filter(([x, y]) => x > 90 && x < innerWidth - 90 && y > 150 && y < innerHeight - 200);
+  }).filter(([x, y]) => x > 90 && x < innerWidth - 90 && y > 150 && y < innerHeight - 200
+    && document.elementFromPoint(x, y)?.tagName === 'CANVAS');
 };
 
 /** What drew, and what of it to the screen, since the park was quiet. */
@@ -118,9 +119,10 @@ test('nothing that readies a ride is drawn to the screen', { timeout: 600_000 },
     for (let i = 0; i < 3; i++) await page.keyboard.press('PageUp');
     await page.waitForFunction(visitors, undefined, { timeout: 60_000 });
     await page.waitForFunction(() => window['__peek']().spotOf(0) !== undefined);
-    for (let n = 0; n < 8 && !await page.isVisible('.play-guest'); n++) {
-      const [spot] = await page.evaluate(visitors);
-      if (spot) await page.touchscreen.tap(...spot);
+    // One after the other: who stands at the ride is behind it, and a tap there picks the ride.
+    for (let n = 0; n < 30 && !await page.isVisible('.play-guest'); n++) {
+      const spots = await page.evaluate(visitors);
+      if (spots.length) await page.touchscreen.tap(...spots[n % spots.length]);
       await page.waitForTimeout(500);
     }
     await page.tap('[data-key="follow"]');
