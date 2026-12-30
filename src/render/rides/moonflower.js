@@ -123,11 +123,20 @@ function fireflies(o, calm, add) {
 const seat = [0, 0, 0, 0, 0, 0];
 
 const ways = new Map();
+/** Each round's ways, by seat and by before or after: the flower is worked out only once for each. @type {WeakMap<object, any[]>} */
+const roundWays = new WeakMap();
+
 /**
  * The way of seat `n` to or from where it is before the show (`done` false) or after it. In calm motion too the
  * turntable ends half a turn on, so the ways are the same.
  */
 function wayOf(n, done, round) {
+  let mine = roundWays.get(round);
+  if (!mine) roundWays.set(round, (mine = []));
+  return (mine[2 * n + (done ? 1 : 0)] ??= reckonWay(n, done, round));
+}
+
+function reckonWay(n, done, round) {
   const o = flowerAt(done ? SHOW : 0, round.from, round.from >= EVENING, false);
   const got = seatAt(n, o, turntable(o), seat);
   const key = `${n},${done},${Math.round(got[0] * 100)},${Math.round(got[1] * 100)}`;
@@ -136,9 +145,19 @@ function wayOf(n, done, round) {
   return way;
 }
 
+/** @type {WeakMap<object, number[]>} */
+const moves = new WeakMap();
+
 /** The ticks between which the show plays, in one round of the day plan: nobody is on their way then. */
 function movesOf(round) {
   began = round.from;
+  let found = moves.get(round);
+  if (!found) moves.set(round, (found = reckonMoves(round)));
+  return found;
+}
+
+/** A round of the plan never changes, so this is asked once for each: every rider asks in every frame. */
+function reckonMoves(round) {
   let start = round.from + GET_ON;
   let end = round.to - GET_OFF;
   let riders = 0;

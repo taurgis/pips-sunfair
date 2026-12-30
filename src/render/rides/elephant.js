@@ -117,8 +117,18 @@ const WAYS = { in: SEATS.map((_, n) => wayIn(n)), out: SEATS.map((_, n) => wayOu
 /** Ticks that the ride stands still at its end: nobody may have to leave their seat before it stands. */
 const OFF = Math.ceil(Math.max(...WAYS.out.map((w, n) => w.length / WALK - n))) + 1;
 
+/** @type {WeakMap<object, number[]>} */
+const moves = new WeakMap();
+
 /** The ticks between which she moves her weight and her trunk, in one round of the day plan. */
 export function movesOf(round) {
+  let found = moves.get(round);
+  if (!found) moves.set(round, (found = reckonMoves(round)));
+  return found;
+}
+
+/** A round of the plan never changes, so this is asked once for each: every rider asks in every frame. */
+function reckonMoves(round) {
   let start = round.from + GET_ON;
   for (let n = 0; n < round.seats.length; n++) {
     if (round.seats[n] >= 0) start = Math.max(start, round.from + 2 * n + 1 + WAYS.in[n].length / WALK + 1);
