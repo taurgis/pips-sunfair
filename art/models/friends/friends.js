@@ -48,9 +48,9 @@ function cut(corners, axis, at) {
 }
 
 /**
- * The body with the apron and its straps painted on its front, between the legs and the chin: it fits every animal. It is cut out of the
- * body itself. A cloth of its own just before it is torn by the belly as soon as either has fewer triangles, which who
- * rides along sees from close by.
+ * The body with the apron and its straps painted on its front, between the legs and the chin: it fits every animal. It
+ * is cut out of the body itself. A cloth of its own just before it is torn by the belly as soon as either has fewer
+ * triangles, which who rides along sees from close by.
  */
 function clothed(animal) {
   const high = animal.neck[1] * 0.72;
@@ -93,10 +93,7 @@ function clothed(animal) {
 
 function apron(animal) {
   const { front, high } = clothed(animal);
-  return [
-    box(0.07, 0.034, 0.012, 0.005, EDGE, [0, high * 0.3, front + 0.004]),
-    nub([0.018, high * 0.3 + 0.016, front + 0.008], [0.008, 0.018, 0.006], PAPER),
-  ];
+  return [box(0.07, 0.034, 0.012, 0.005, EDGE, [0, high * 0.3, front + 0.004])];
 }
 
 /** A cook's hat with a dark band, on top of the head: a shape that no visitor wears. */

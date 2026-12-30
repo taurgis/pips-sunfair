@@ -100,6 +100,24 @@ function gatePosts(dir, posts) {
   });
 }
 
+/**
+ * A bar from `a` to `b` with `sides` faces, open at its ends, of faces that do not touch. The smaller sizes of a shape take
+ * away what bends least, and a thin round post ran to a point there; a loose face keeps its corners.
+ */
+function looseBar(a, b, half, colour, sides = 4) {
+  const [from, to] = [new THREE.Vector3(...a), new THREE.Vector3(...b)];
+  const way = to.clone().sub(from);
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize());
+  const wide = 2 * half * Math.tan(Math.PI / sides) - 0.002;
+  return Array.from({ length: sides }, (_, k) => paintFlat(
+    new THREE.PlaneGeometry(wide, way.length()).translate(0, 0, half).rotateY((k * 2 * Math.PI) / sides)
+      .applyQuaternion(turn).translate(...from.clone().add(to).multiplyScalar(0.5).toArray()),
+    colour,
+  ));
+}
+
+const railPost = (x, z) => looseBar([x, platform, z], [x, platform + 0.3, z], 0.009, role('post'), 3);
+
 /** The runs of the rail along the back platform, round the bay where the friend of the booth stands. */
 function alongBack(dir) {
   const [z, out, x] = [-back + 0.01, -bay.back + 0.01, END - 0.04];
@@ -116,15 +134,14 @@ function railing(dir) {
   const z = -back + 0.01;
   for (const [[x0, z0], [x1, z1]] of alongBack(dir)) {
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.32));
-    for (let i = 0; i <= n; i++) {
-      parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x0 + ((x1 - x0) * i) / n, platform + 0.15, z0 + ((z1 - z0) * i) / n], 6));
-    }
-    parts.push(rod([[x0, platform + 0.3, z0], [x1, platform + 0.3, z1]], 0.016, role('trim')));
+    // Where the next run begins stands its first post.
+    for (let i = 0; i < n + (x1 === END - 0.04 ? 1 : 0); i++) parts.push(...railPost(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n));
+    parts.push(...looseBar([x0, platform + 0.3, z0], [x1, platform + 0.3, z1], 0.014, role('trim')));
   }
   const inner = END_IN;
   for (const x of [-END + 0.04, END - 0.04]) {
-    parts.push(rod([[x, platform + 0.3, z], [x, platform + 0.3, inner]], 0.014, role('trim')));
-    parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, inner], 6));
+    parts.push(...looseBar([x, platform + 0.3, z], [x, platform + 0.3, inner], 0.013, role('trim')));
+    parts.push(...railPost(x, inner));
   }
   return parts;
 }
@@ -221,7 +238,7 @@ export const bar = (long = gate.long) => mesh([
 export default [
   {
     name: 'coaster',
-    ride: { big: 4 },
+    ride: { big: 4, cap: [5300] },
     set: 'coaster',
     casts: true,
     frames: { e: () => station(1), w: () => station(-1) },

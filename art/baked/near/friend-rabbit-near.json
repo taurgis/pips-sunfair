@@ -1,12 +1,12 @@
 {
   "name": "friend-rabbit-near",
   "set": "near",
-  "source": "6974fd24a701e879",
+  "source": "a3280e83e4d146bf",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.71,
   "live": true,
-  "triangles": 5772
+  "triangles": 5682
 }

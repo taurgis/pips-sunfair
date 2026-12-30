@@ -1,12 +1,12 @@
 {
   "name": "booth-friend-near",
   "set": "near",
-  "source": "69a0080d3a02c138",
+  "source": "f87a6ead35480235",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.59,
   "live": true,
-  "triangles": 6260
+  "triangles": 6170
 }

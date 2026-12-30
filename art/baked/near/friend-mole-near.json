@@ -1,12 +1,12 @@
 {
   "name": "friend-mole-near",
   "set": "near",
-  "source": "13c6032e5e0abf0c",
+  "source": "0dc7d1aa503bc357",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.53,
   "live": true,
-  "triangles": 5602
+  "triangles": 5512
 }

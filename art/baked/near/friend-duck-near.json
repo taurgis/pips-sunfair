@@ -1,12 +1,12 @@
 {
   "name": "friend-duck-near",
   "set": "near",
-  "source": "a1c13818c35cb7c4",
+  "source": "1ed1b85498c9550a",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.62,
   "live": true,
-  "triangles": 5618
+  "triangles": 5528
 }

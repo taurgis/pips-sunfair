@@ -30,6 +30,8 @@ export const PAWS = Object.freeze({
  * otherwise reach through the counter. It grows as they come up to their place, so that nothing jumps.
  */
 export const STAND_BACK = 0.07;
+/** The short ones step up behind the counter, or their nose lies on its edge: with this all six look over it alike. */
+export const STEP_UP = Object.freeze({ rabbit: 0, hedgehog: 0.03, penguin: 0, mouse: 0.035, mole: 0.06, duck: 0 });
 /** Below the paws stands the bottom of what they hold. */
 const GRIP = 0.085;
 /** Where who buys holds what they got: how high, to the right of them as the viewer sees it, and a little ahead. */
@@ -242,7 +244,8 @@ export function createStallShow(plan, paintOf = () => 0) {
     const back = counter ? STAND_BACK * inside : 0;
     const [px, py] = stall.face ? turnedTo(stall, dx, dy - back) : [where.x, where.y - back];
     // The frames at the counter are those of a stall that looks south; a step on the way already looks where it goes.
-    const put = (frame, face = stall.face) => painter.put(painter.id(model, frame, face), px, 0, py, 0, 0, 0);
+    const up = counter ? STEP_UP[animal] * inside : 0;
+    const put = (frame, face = stall.face) => painter.put(painter.id(model, frame, face), px, up, py, 0, 0, 0);
     if (!home) {
       // On the way the friend may cross a bridge.
       painter.put(painter.id(model, gait(stall.friend, where, t), 0), px, lift?.(px, py) ?? 0, py, 0, 0, 0);
@@ -262,7 +265,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     let step = stepOf(k, serve.to - serve.start);
     if (step === 'h' && side === 'm') step = 'r';
     put(`serve.${side}.${step}`);
-    handOver(painter, stall, { k, step, side, aside, x: dx, y: dy - back });
+    handOver(painter, stall, { k, step, side, aside, x: dx, y: dy - back, up });
   }
 
   /** A step or a stand, on the way somewhere. */
@@ -286,7 +289,7 @@ export function createStallShow(plan, paintOf = () => 0) {
    * What is sold: it comes up in the friend's paws and goes over the counter into those of who buys. `x`, `y`: where the
    * friend is, from the middle of a stall that looks south.
    */
-  function handOver(painter, stall, { k, step, side, aside, x, y }) {
+  function handOver(painter, stall, { k, step, side, aside, x, y, up }) {
     const what = HANDED[stall.thing.kind];
     if (!what || k < 0.48) return;
     const paws = PAWS[step] ?? PAWS.r;
@@ -297,7 +300,7 @@ export function createStallShow(plan, paintOf = () => 0) {
     const px = x + Math.sin(turn) * from[1];
     const py = y + Math.cos(turn) * from[1];
     const [wx, wy] = turnedTo(stall, px + (aside + BUYER.aside - px) * taken, py + (0.75 - BUYER.ahead - py) * taken);
-    painter.put(painter.id('carried', what), wx, from[0] - GRIP + (BUYER.up - from[0]) * taken, wy, 0, 0, 0);
+    painter.put(painter.id('carried', what), wx, from[0] + up - GRIP + (BUYER.up - from[0] - up) * taken, wy, 0, 0, 0);
   }
 
   return {

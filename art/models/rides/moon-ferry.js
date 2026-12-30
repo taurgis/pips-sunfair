@@ -91,7 +91,7 @@ const set = SORTS.ferry.ride;
 export default [
   {
     name: set,
-    ride: { big: 4 },
+    ride: { big: 4, cap: [5300] },
     set,
     casts: true,
     frames: { e: () => house(1, false), w: () => house(-1, false) },

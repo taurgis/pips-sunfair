@@ -6,6 +6,7 @@ import { planDay } from '../../../src/core/day/index.js';
 import { createPark, newState } from '../../../src/core/park/index.js';
 import { ARM, createKeepers, HEAD, KEEPERS } from '../../../src/render/along/keeper.js';
 import { roundRods } from '../../../src/render/along/rods.js';
+import { STEP_UP } from '../../../src/render/crowd/friends.js';
 import { AREAS, RIDES, THINGS } from '../../../src/shared/catalog/index.js';
 import { SIDES } from '../../../art/models/friends/friends.js';
 import { openTiles } from '../../../tools/coaster/parks.mjs';
@@ -154,14 +155,17 @@ test('every friend fits behind the counter of every stall, to whichever side the
   const scene = await seenIn(filled(['carousel', 'teacups', 'swing-boat', 'chair-swing'], STALLS));
   for (const kind of STALLS) {
     const stall = scene.all.find((one) => one.model === kind);
-    const who = scene.all.filter((one) => one.model.startsWith('friend-'))
-      .find((one) => Math.hypot(one.x - stall.x, one.y - stall.y) < 1.2);
-    assert.ok(who, `somebody is at the ${kind}`);
+    const far = (one) => Math.hypot(one.x - stall.x, one.y - stall.y);
+    const who = scene.all.filter((one) => one.model.startsWith('friend-')).sort((a, b) => far(a) - far(b))[0];
+    assert.ok(far(who) < 1.2, `somebody is at the ${kind}`);
     const near = round(who, scene);
+    const up = (animal) => (kind === 'toilet' ? 0 : STEP_UP[animal]);
+    const floor = who.h - up(who.model.replace('friend-', ''));
+    assert.ok(Math.abs(floor) < 1e-6, `${who.model} stands at the counter of the ${kind}`);
     for (const animal of ANIMALS) {
       const entry = shapes.find(`friend-${animal}-near`, 'stand');
       for (const side of Object.values(SIDES)) {
-        assert.deepEqual(through({ ...who, entry, turn: who.turn + side, matrices: null }, near), [], `${animal} at the ${kind}`);
+        assert.deepEqual(through({ ...who, h: floor + up(animal), entry, turn: who.turn + side, matrices: null }, near), [], `${animal} at the ${kind}`);
       }
     }
   }

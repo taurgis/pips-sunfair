@@ -1,12 +1,12 @@
 {
   "name": "friend-penguin-near",
   "set": "near",
-  "source": "c78ce2d1a0f53fbc",
+  "source": "a566b7ddec47af40",
   "frames": {
 
   },
   "outline": [],
   "tall": 0.62,
   "live": true,
-  "triangles": 6018
+  "triangles": 5928
 }
