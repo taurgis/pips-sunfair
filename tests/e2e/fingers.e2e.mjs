@@ -44,6 +44,13 @@ async function fingers(context, page) {
   };
   return {
     stroke,
+    /** A finger that slides at once: on a busy machine a move that waits for the landing comes so late that it is a long press. */
+    async slide([x, y], to) {
+      const on = (i) => send('touchMove', [[x + ((to[0] - x) * i) / 8, y + ((to[1] - y) * i) / 8]]);
+      await Promise.all([send('touchStart', [[x, y]]), on(3)]);
+      for (let i = 4; i <= 8; i++) await on(i);
+      await send('touchEnd', []);
+    },
     async long(at) {
       await send('touchStart', [at]);
       await page.waitForTimeout(800);
@@ -290,7 +297,7 @@ for (const size of SIZES) {
       // One finger that slides pushes the park and keeps the tree in the hand; the tap after it puts it down.
       const avenue = () => page.evaluate(() => window['__peek']().screenOf(32, 44));
       const was = await avenue();
-      await touch.stroke(at(0.6, 0.5), at(0.3, 0.56));
+      await touch.slide(at(0.6, 0.5), at(0.3, 0.56));
       const now = await avenue();
       assert.ok(now[0] < was[0] - size.width * 0.2, `the park went along: from ${was} to ${now}`);
       assert.equal((await standing()).things, planted, 'and nothing was put down');
