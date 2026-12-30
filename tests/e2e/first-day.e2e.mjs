@@ -132,6 +132,8 @@ for (const size of SIZES) {
           if (kind === 'follows' || kind === 'drags' || kind === 'keys') {
             const story = lines.filter((name) => ['welcome', 'balloon', 'hungry', 'stall', 'evening'].includes(name));
             assert.deepEqual(story, ['welcome', 'balloon', 'hungry', 'stall', 'evening']);
+            // Who only does what the hand shows has put all three rides down by the evening.
+            assert.equal(seen.rides, 3, `${lines}`);
           }
           if (kind === 'leaves') {
             assert.equal(seen.most, 1);

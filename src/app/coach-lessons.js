@@ -6,6 +6,7 @@ import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { AFTERNOON, waterOn } from '../shared/first-days.js';
 import { isEvening } from '../shared/clock.js';
 import { trainsCome } from '../core/park/index.js';
+import { createNext } from './coach-next.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** `phase`: which step of the lesson, so that the hand shows each step once. */
@@ -35,11 +36,13 @@ export const foodStands = (desk) => desk.park.state.things.some((thing) => thing
  *   learnt(name: string): boolean, gestures: ReturnType<typeof import('./coach-gestures.js').createGestures>,
  *   first: ReturnType<typeof import('./coach-balloon.js').createFirstBalloon>, root: () => (HTMLElement|null),
  *   tab: () => (string|null), rail: () => string, ground: () => string, idle: () => number,
- *   tapped: () => boolean, busy: () => boolean, started: (id: string) => boolean,
- * }} know `tapped`: the first balloon was tapped. `busy`: its story runs. `started`: a lesson that was offered today
+ *   tapped: () => boolean, busy: () => boolean, walking: () => boolean, started: (id: string) => boolean, mark(name: string): void,
+ * }} know `tapped`: the first balloon was tapped. `busy`: its story runs. `walking`: the card of somebody who is followed
+ *   is open. `started`: a lesson that was offered today
  */
 export function createLessons(desk, know) {
   const { learnt, gestures, first } = know;
+  const next = createNext(desk, know);
 
   /** To a tab and a thing in it: the hand points at what is still to be tapped. */
   function choose(tab, kind, after) {
@@ -159,9 +162,12 @@ export function createLessons(desk, know) {
   }
 
   return {
+    /** On every frame: how long nothing was built. @param {number} dt seconds */
+    step: (dt) => next.step(dt),
+    forget: () => next.forget(),
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
-      const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? follow(day);
+      const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? next.now(day) ?? follow(day);
       return early ?? pull() ?? curl() ?? train() ?? coaster(day) ?? water() ?? weather();
     },
   };

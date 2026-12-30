@@ -22,6 +22,7 @@ Written on 24 December 2026. The rules: [design.md](design.md). This document le
 | 3 | **One balloon** with an ice cream, above a rabbit with hanging ears | Taps it. The sun turns back to when the rabbit got hungry | Hunger is the only need on day one, and one rabbit at the gate misses its food at about 8:25, others at about 10:30 at the earliest. The first balloon comes a moment after all three rides stand, or when a minute has gone by. The view comes close to the rabbit, with a ring round it |
 | 4 | Pip points at the ice cream stall, and at the place | Puts it down. The balloon over the rabbit turns pink at once, with a heart. **The same rabbit** eats an ice cream and springs on, and the balloon goes up in hearts | The ring stays on that rabbit, and the view comes close again as it gets its ice cream. After that the view goes to see a ride in use: with the rabbit when its walk there is short, else to the nearest ride with somebody on it. A finger ends it at once |
 | 6 | Nothing that must be done. The park runs | Taps an animal and walks along, takes a photo, plants flowers | Pip suggests one of these, once |
+| 6 to 9 | A ride still on the cart, and nothing built for half a minute | Taps Build and puts it down, or lets it be | Pip points at Build and offers it once, and once more in the afternoon. With a visitor's card open he waits for 20 seconds without a touch, and the hand shows the cross first. A child that put a second ride down by itself does not hear it |
 | 9 | The sun sinks, the lamps go on, fireworks | Drags the sun to noon and back | A hand shows it once, when the child has not touched the sun yet |
 | 10 | Hearts drift to a cloud. It gets thinner, and a large grey ear sticks out | Waves the animals goodbye. **Stops, or begins day two.** Both buttons are equally friendly | |
 
@@ -60,6 +61,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | It is on the finger | Tik waar hij mag staan. · *Tap where it may stand.* |
 | It stands | Kijk, daar komen ze al! · *Look, here they come!* |
 | All three stand | Wat een mooi park! · *What a lovely park!* |
+| A ride still on the cart, after the ice cream, and once more in the afternoon | Er past nog een attractie bij. · Op de kar ligt er nog een. · *There's room for another ride. · One is still on the cart.* |
 | First balloon | Tik op de ballon. · *Tap the balloon.* |
 | The sun turned back | Hier kreeg hij honger. Wat helpt? · *This is where it got hungry. What would help?* |
 | The stall stands | Dezelfde dag, maar nu met een ijsje! · *The same day, but now with an ice cream!* |

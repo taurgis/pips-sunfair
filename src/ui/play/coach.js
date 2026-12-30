@@ -26,7 +26,8 @@ export function coachLine(event, why) {
 
 /** The picture of each line: a name of pictures/, or one of the two drawn here. */
 export const ART = Object.freeze({
-  welcome: 'rides', place: 'rides', coming: 'friend', all: 'smile', balloon: 'balloon', hungry: 'need-hungry', stall: 'icecream',
+  welcome: 'rides', place: 'rides', another: 'rides', onemore: 'cart', coming: 'friend', all: 'smile', balloon: 'balloon',
+  hungry: 'need-hungry', stall: 'icecream',
   follow: 'eye', sun: 'sunrise', evening: 'moon', track: 'chest', along: 'along', wake: 'cloud', thirsty: 'need-thirsty', gift: 'bow',
   paper: 'bin', letters: 'sunrise', warm: 'need-hot', rain: 'need-wet', toilet: 'need-toilet', guest: 'friend', theme: 'gift',
   pause: 'rides', rails: 'track', dream: 'heart', train: 'track', toot: 'smile', water: 'sea',

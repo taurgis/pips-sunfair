@@ -1,6 +1,7 @@
 /**
- * @file When Pip speaks and when his hand shows something (docs/onboarding.md). The words are ui/play/coach.js, what
- * there is to learn is coach-lessons.js, the first balloon coach-balloon.js. One line and one hand at a time.
+ * @file When Pip speaks and when his hand shows something (docs/onboarding.md). The words are ui/play/coach.js, his
+ * bubble coach-voice.js, what there is to learn coach-lessons.js, the first balloon coach-balloon.js. One line and one
+ * hand at a time.
  *
  * What a child has learnt is kept for each island in `help`: 9 means done, and it is never shown again.
  */
@@ -9,7 +10,6 @@ import { buttonsOn, newThingsOn } from '../shared/first-days.js';
 import { isCalm } from '../ui/base/calm.js';
 import { createGlad, createRing } from '../ui/play/coach-glad.js';
 import { createHand } from '../ui/play/coach-hand.js';
-import { coachLine } from '../ui/play/coach.js';
 import { askAgain, createAgain } from './coach-again.js';
 import { createBack } from './coach-back.js';
 import { createDresser } from './coach-dress.js';
@@ -18,17 +18,16 @@ import { createLessons, rides } from './coach-lessons.js';
 import { createNotes, NEW_NEEDS } from './coach-notice.js';
 import { createQuiet } from './coach-quiet.js';
 import { createStory } from './coach-story.js';
+import { createVoice } from './coach-voice.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
-/** @typedef {Parameters<typeof coachLine>[0]} Event */
-/** @typedef {import('../ui/play/coach-hand.js').Gesture} Gesture */
+/** @typedef {import('./coach-voice.js').Event} Event */
 
-/** A line stays this long, and at least so long before the next one of Pip's own takes its place. */
-const SECONDS = 6;
-const AT_LEAST = 3;
 /** Without a touch for this long, the hand comes once more; after that no more today. */
 const IDLE = 20;
 const DONE = 9;
+/** So long after the sun was dragged on day one it goes on by itself, in seconds. */
+const GOES_ON = 3;
 /** Said at most once a day, whoever asks. */
 const ONCE = new Set(['evening', 'letters', 'wake', 'rest']);
 
@@ -40,11 +39,11 @@ export function createCoach(desk) {
   const ring = createRing(root);
   const gestures = createGestures(desk);
   const quiet = createQuiet(desk);
+  const voice = createVoice(desk, hand);
+  const { speak, tell } = voice;
 
   /** An own park of the game is open, so there is something to teach. */
   let active = false;
-  let left = 0;
-  let age = 0;
   let idle = 0;
   /** A finger lies on the park. */
   let down = false;
@@ -53,13 +52,9 @@ export function createCoach(desk) {
   /** What the next line draws among the rails, and on the path tab. */
   let [rail, ground] = ['coaster', 'path'];
   /** @type {Set<string>} */
-  let said = new Set();
-  /** @type {Set<string>} */
   const offered = new Set();
   /** How often each step of a lesson was shown today. @type {Map<string, number>} */
   const shows = new Map();
-  /** @type {{ event: Event, hand?: Gesture, still?: () => boolean }[]} */
-  const queue = [];
   let lesson = null;
   let lessonKey = '';
   /** How long the hand has shown the lesson that is over after that, in seconds. */
@@ -69,8 +64,6 @@ export function createCoach(desk) {
   /** The sun was dragged and has not gone on since. */
   let dragged = false;
   let early = false;
-  /** What was said on each day of each island: going home and coming back does not say it again. @type {Map<string, Set<string>>} */
-  const heard = new Map();
 
   const saved = () => desk.state().save.islands[desk.island?.n]?.help ?? {};
   const learnt = (name) => saved()[name] === DONE;
@@ -78,52 +71,25 @@ export function createCoach(desk) {
     if (active && !learnt(name)) desk.keep({ help: { ...saved(), [name]: DONE } });
   }
 
-  /** Put a line in the bubble now. @param {Event} event @param {string} [why] */
-  function speak(event, why) {
-    const line = coachLine(event, why);
-    left = SECONDS;
-    age = 0;
-    said.add(event);
-    desk.ui.say(line);
-    desk.read(line);
-  }
-
   function hush() {
     back.clear();
-    left = 0;
-    desk.ui.say(null);
+    voice.hush();
     hand.hide();
   }
 
-  /** A line of Pip's own, when the bubble is free. It is said once a day. @param {Event} event */
-  function tell(event, how = {}) {
-    if (said.has(event)) return;
-    const n = queue.findIndex((other) => other.event === event);
-    queue.splice(n < 0 ? queue.length : n, 1, { event, ...how });
-  }
-
-  function flush() {
-    if (!queue.length || (left > 0 && age < AT_LEAST)) return;
-    const next = queue.shift();
-    if (next.still && !next.still()) return;
-    speak(next.event);
-    if (next.hand) hand.show(next.hand);
-  }
-
-  const story = createStory(desk, {
-    learnt, mark, tell, speak, hand, glad, ring, free: quiet.free,
-    walking: () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width),
-  });
+  /** The card of somebody who is followed is open: the view is with them, and the tray is behind the card. */
+  const walking = () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width);
+  const story = createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, free: quiet.free, walking });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle, tapped: () => story.tapped,
-    busy: () => story.running || story.touring, started: (id) => offered.has(id),
+    busy: () => story.running || story.touring, walking, started: (id) => offered.has(id), mark,
   });
   const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
   const back = createBack(desk, { say: (event) => {
-    queue.length = 0;
+    voice.drop();
     speak(event);
     // Until a tap.
-    left = Infinity;
+    voice.hold();
   }, hush, root });
   const again = createAgain(desk, {
     wanted: (name) => saved()[name] === 1, done: mark, gestures, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle,
@@ -141,19 +107,13 @@ export function createCoach(desk) {
     },
   });
 
-  /** What was said in the park that is on the screen. */
-  function recall() {
-    const key = `${desk.island.n} ${desk.island.free} ${desk.park.state.day}`;
-    said = heard.get(key) ?? new Set();
-    heard.set(key, said);
-  }
-
   /** What was going on is forgotten. */
   function forget() {
     back.clear();
     for (const set of [offered, shows]) set.clear();
     dresser.forget();
-    queue.length = 0;
+    voice.drop();
+    lessons.forget();
     lesson = null;
     lessonKey = '';
     ran = false;
@@ -167,7 +127,7 @@ export function createCoach(desk) {
   /** A new day, or another park. */
   function newDay() {
     forget();
-    recall();
+    voice.recall();
     day = desk.park.state.day;
     notes.morning();
   }
@@ -178,7 +138,7 @@ export function createCoach(desk) {
     if (desk.sun.dragging) {
       dragged = true;
       idle = 0;
-    } else if (dragged && day === 1 && idle >= AT_LEAST) {
+    } else if (dragged && day === 1 && idle >= GOES_ON) {
       dragged = false;
       ran = false;
     }
@@ -212,7 +172,7 @@ export function createCoach(desk) {
       const show = !shows.get(key);
       if (show) shows.set(key, 1);
       // Some lessons are only shown, without words.
-      if (now.say && !said.has(now.say)) tell(/** @type {Event} */ (now.say), show && now.hand ? { hand: now.hand, still: () => lessonKey === key } : {});
+      if (now.say && !voice.said(now.say)) tell(/** @type {Event} */ (now.say), show && now.hand ? { hand: now.hand, still: () => lessonKey === key } : {});
       else if (show && now.hand) hand.show(now.hand);
       return;
     }
@@ -275,9 +235,9 @@ export function createCoach(desk) {
     hush, learnt,
     /** Words that the game asks for now: help, a refusal, the evening. @param {Event} event @param {string} [why] */
     say(event, why) {
-      if (ONCE.has(event) && said.has(event)) return;
+      if (ONCE.has(event) && voice.said(event)) return;
       back.clear();
-      queue.length = 0;
+      voice.drop();
       if (event !== 'refused') hand.hide();
       // Too short for rails: words alone do not say how long, the hand draws one that is long enough.
       else if (why === 'too-short' && active && tab === 'track') hand.show(rail === 'train' ? gestures.round() : gestures.track());
@@ -288,11 +248,7 @@ export function createCoach(desk) {
     step(dt) {
       quiet.step(dt);
       dresser.paint();
-      // The words go by themselves (ui/play/say.js); this is how long Pip does not start on something else.
-      if (left > 0) {
-        left -= dt;
-        age += dt;
-      }
+      voice.step(dt);
       if (!active) return;
       again.step();
       // Pip says one thing while the child is welcomed back; the park waits for the tap.
@@ -319,9 +275,10 @@ export function createCoach(desk) {
       } else story.view(dt);
       run();
       // The hand waits until the park is there to point in.
+      lessons.step(dt);
       if (desk.plan) teach();
       if (lesson?.once && hand.shown && (shownFor += dt) >= lesson.once) mark(lesson.id);
-      flush();
+      voice.flush();
       // While a line is being drawn no hand comes; it waits until nothing happens for a while.
       if (down && (tab === 'track' || tab === 'path')) {
         hand.hide();
@@ -359,12 +316,12 @@ export function createCoach(desk) {
       if (!active) hush();
       else if (day === 1 && !count) {
         desk.building.tab('rides');
-        if (!said.has('welcome')) speak('welcome');
+        if (!voice.said('welcome')) speak('welcome');
       } else hush();
     },
     /** Another park is put on the screen. */
     reset() {
-      recall();
+      voice.recall();
       active = false;
       tab = null;
       day = 0;

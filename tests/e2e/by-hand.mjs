@@ -27,7 +27,7 @@ export function byHand() {
       if (gl.prototype[name]) gl.prototype[name] = () => {};
     }
   }
-  const seen = { latest: 0, most: 0, said: [], twice: [], last: '' };
+  const seen = { latest: 0, most: 0, rides: 0, said: [], twice: [], last: '' };
   let steps = 0;
   let visible = 0;
   const heard = new Set();
@@ -40,6 +40,7 @@ export function byHand() {
     const peek = window['__peek']?.();
     if (!peek?.island) return;
     seen.latest = Math.max(seen.latest, peek.t);
+    seen.rides = Math.max(seen.rides, peek.rides);
     seen.most = Math.max(seen.most, document.querySelectorAll('[data-key^="balloon-"]').length);
     const bubble = document.querySelector('.play-say');
     const text = bubble && !bubble.closest('[hidden]') ? bubble.querySelector('p')?.textContent ?? '' : '';

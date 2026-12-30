@@ -36,15 +36,26 @@
 
 .play-book { grid-area: book; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; list-style: none; }
 .play-page {
-  position: relative; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
   border: 2px dashed var(--ink); border-radius: 8px;
 }
 .play-page--done { border-style: solid; background: #cdebd2; }
-.play-page .play-picture { width: 20px; height: 20px; }
-.play-page .play-icon { position: absolute; right: -4px; top: -5px; width: 15px; height: 15px; stroke-width: 5; }
+.play-page .play-picture { width: 28px; height: 28px; }
+.play-page .play-icon { position: absolute; right: -4px; top: -5px; width: 17px; height: 17px; stroke-width: 5; }
+
+/* On an upright phone the book has a row to itself, beside the face, and the name moves down to the buttons. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .play .play-guest {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "face book book book book book" "name name to ride photo close";
+    padding: 4px 6px;
+  }
+  /* The card stays low: two rows of little more than a button. */
+  .follow-face, .follow-face > .play-picture { width: 50px; height: 50px; }
+  .play .follow-bye { font-size: 16px; }
+}
 
 @media (min-width: 600px) and (min-height: 600px) {
-  .play .play-guest { gap: 4px 8px; padding: 8px 10px; }
+  .play .play-guest { gap: 4px 8px; padding: 8px 10px; max-width: 600px; }
   .follow-face, .follow-face > .play-picture { width: 58px; height: 58px; }
   .play-guest h2 { align-self: end; font-size: 18px; }
   .play-book { align-self: start; }
@@ -52,18 +63,16 @@
   .play .follow-to .play-picture, .play .follow-along .play-picture { width: 42px; height: 42px; }
   .play .follow-photo { width: 60px; height: 60px; }
   .play .follow-photo .play-picture { width: 44px; height: 44px; }
-  .play-page { width: 28px; height: 28px; }
-  .play-page .play-picture { width: 22px; height: 22px; }
+  .play-page { width: 42px; height: 42px; }
+  .play-page .play-picture { width: 36px; height: 36px; }
+  .play-page .play-icon { width: 20px; height: 20px; }
 }
 
-/* A narrow phone: smaller, never under 44, and the name over the whole width of the buttons beside it. */
+/* A narrow phone: smaller, never under 44. The book keeps its pictures. */
 @media (max-width: 340px) {
-  .play .play-guest { gap: 2px; padding: 4px; grid-template-areas: "face name name name name name" "face book to ride photo close"; }
+  .play .play-guest { gap: 2px; padding: 4px; }
   .follow-face, .follow-face > .play-picture { width: 46px; height: 46px; }
   .play-book { gap: 2px; }
-  .play-page { width: 24px; height: 24px; }
-  .play-page .play-picture { width: 17px; height: 17px; }
-  .play-page .play-icon { width: 12px; height: 12px; }
   .play .follow-to, .play .follow-along { min-width: 44px; width: 44px; height: 44px; }
   .play .follow-photo { min-width: 48px; width: 48px; height: 48px; margin-right: 6px; }
   .play-guest h2 { font-size: 14px; }

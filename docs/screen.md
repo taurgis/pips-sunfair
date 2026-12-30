@@ -31,6 +31,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 - No cart or bench chip any more. The cart is the number on Build and on Rides; free friends are a number on Stalls.
 - Path has nothing to choose before water comes (day 9): a tap goes straight to the hand. From then on its row is Path, Water, Grass, like the rails with coaster and train.
 - A row that goes on shows half a card at its end. **On an upright phone** (30 December) the tray is as wide as the screen. Cards that all fit when they stand a little closer are all shown, in letters of 14 px, a long name over two lines. Else the row fills the tray and is cut at its edge; where that would fall between two cards, they grow until it goes through one. Cards with room to spare share it.
+- Pip's hand on an upright phone comes from the side to a button low on the screen, so that its picture and word stay in sight.
 - **Below 375 px wide** the cross stands over the end of the tray, so that the three rides of day one fit. Undo and Redo stand to its left, and while one of them is there Pip's words go to the top, so that what was just put down stays in sight.
 - Green: first what answers a balloon of today (bin, bench, parasol, shelter and the like; not the trees), with what is asked for now in front. Then the last four that were planted, trees, flowers, and other things, with a thin line between the groups. The order is made as the row opens and stays while it is open, so that no card moves under a finger.
 

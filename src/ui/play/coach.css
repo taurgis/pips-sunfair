@@ -10,6 +10,8 @@
   filter: drop-shadow(0 3px 0 rgb(23 63 69 / 35%));
 }
 .coach-hand--down .coach-finger { transform: rotate(180deg); }
+.coach-hand--left .coach-finger { transform: rotate(90deg); }
+.coach-hand--right .coach-finger { transform: rotate(-90deg); }
 .coach-hand--press .coach-finger .play-icon { transform-origin: 34% 5%; animation: coach-press 1.2s ease-in-out infinite; }
 .coach-ring {
   position: absolute; top: -22px; left: -22px; width: 44px; height: 44px; border: 4px solid var(--sun); border-radius: 50%;

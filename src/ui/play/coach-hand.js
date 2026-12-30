@@ -10,6 +10,8 @@ import { large, wayTo } from './tray-way.js';
 /** A gesture is shown this long, and one turn of a drag or a line takes so long, in seconds. */
 const SHOW = 9;
 const TURN = 2.8;
+/** From the tip of the hand to its wrist, in px. */
+const LONG = 56;
 const SVG = 'http://www.w3.org/2000/svg';
 
 /**
@@ -62,9 +64,25 @@ export function createHand(root, { calm }) {
     return box ? /** @type {[number, number]} */ ([box.left + box.width / 2, box.top + box.height / 2]) : null;
   }
 
-  function put(point, down, pressing) {
+  /**
+   * On an upright phone a hand from above covers half of a low button. It comes from the side instead, so that the
+   * picture and the word stay free. @param {string} key
+   */
+  function beside(key) {
+    if (window.innerWidth >= 600 || window.innerHeight <= window.innerWidth) return null;
+    const box = wayTo(root(), key)?.getBoundingClientRect();
+    if (!box || box.top + box.height / 2 <= window.innerHeight * 0.62) return null;
+    const left = box.left + box.width * 0.22 >= LONG;
+    const x = left ? box.left + box.width * 0.22 : box.right - box.width * 0.22;
+    return { point: /** @type {[number, number]} */ ([x, box.top + box.height * 0.35]), from: left ? 'left' : 'right' };
+  }
+
+  /** @param {string} [from] the side the hand comes from, when not from above or below */
+  function put(point, down, pressing, from) {
     node.hidden = !point;
     if (!point) return;
+    node.classList.toggle('coach-hand--left', from === 'left');
+    node.classList.toggle('coach-hand--right', from === 'right');
     node.classList.toggle('coach-hand--down', down);
     node.classList.toggle('coach-hand--press', pressing);
     node.style.transform = `translate(${Math.round(point[0])}px, ${Math.round(point[1])}px)`;
@@ -84,8 +102,10 @@ export function createHand(root, { calm }) {
     }
     trail.style.display = 'none';
     const point = 'key' in spec ? button(spec.key) : spec.at();
-    // Under what it points at; over it when that is low on the screen.
-    put(point, Boolean(point) && point[1] > window.innerHeight * 0.62, true);
+    const side = point && 'key' in spec ? beside(spec.key) : null;
+    // Under what it points at; over it, or beside it on a phone, when that is low on the screen.
+    if (side) put(side.point, false, true, side.from);
+    else put(point, Boolean(point) && point[1] > window.innerHeight * 0.62, true);
     return undefined;
   }
 

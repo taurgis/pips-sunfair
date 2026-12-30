@@ -20,3 +20,16 @@
 @media (min-width: 600px) and (min-height: 600px) {
   .evening-day { grid-column: 1 / -1; }
 }
+/*
+ * From day five the three kinds of tomorrow are the way on: together, larger and in colour. Looking on and stopping are
+ * flat and on paper beside them, as large to hit as before.
+ */
+.play .play-choice[data-key^="letter-"]:not(.play-choice--go) { height: 104px; background: var(--sun); }
+.play .play-choice[data-key^="letter-"]:not(.play-choice--go) .play-picture { width: 60px; height: 60px; }
+.play .play-choice[data-key^="letter-"]:not(.play-choice--go) .play-label { font-size: 17px; }
+.play .play-row--last .play-choice { box-shadow: none; }
+.play .play-row--last .play-choice .play-label { font-weight: 700; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .play .play-choice[data-key^="letter-"]:not(.play-choice--go) { height: 74px; }
+  .play .play-choice[data-key^="letter-"]:not(.play-choice--go) .play-picture { width: 40px; height: 40px; }
+}
