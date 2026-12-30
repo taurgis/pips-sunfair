@@ -64,14 +64,25 @@
 /** `gift`: one of a kind that costs nothing on the cart (`RideSpec.once`); it stands in front, with a bow. */
 /** @typedef {{ kind: string, name: string, picture: string, left?: number, gift?: true, group?: string, ready: boolean }} StripItem */
 /**
+ * The sound as the read-aloud buttons need it. `canReadAloud`: sound on and a voice for this language. `readingSilenced`:
+ * there is a voice, and only the sound is off. `muted`: the sound is off. `onSoundOn`: put it on, inside the tap.
+ * `onChange`: whoever listens is told when one of these may be different.
+ * @typedef {{
+ *   canReadAloud(): boolean, readingSilenced(): boolean, muted(): boolean, onSoundOn(): void, onPipSay(text: string): void,
+ *   onChange?(listener: () => void): void,
+ * }} Speaker
+ */
+/**
  * @typedef {{
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
  *   onOpen(area: string): void, onFollow(n: number|null): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
  *   onHome(): void, onSettings(): void,
- *   onRead?(line: Line): void,
+ *   onRead?(line: Line): void, speaker?: Speaker,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
+ * `speaker`: what that button does where reading cannot: with sound off it offers to put it on, without a voice Pip
+ * chirps. Without it the button only calls `onRead`.
  */
 
 /**

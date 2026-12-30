@@ -374,6 +374,7 @@
 /** @typedef {import('./contracts/screens.js').Fingers} Fingers */
 /** @typedef {import('./contracts/screens.js').Audio} Audio */
 /** @typedef {import('./contracts/screens.js').Reader} Reader */
+/** @typedef {import('./contracts/screens.js').Speaker} Speaker */
 /** @typedef {import('./contracts/screens.js').Save} Save */
 /** @typedef {import('./contracts/screens.js').Snapshot} Snapshot */
 /** @typedef {import('./contracts/screens.js').InstallWay} InstallWay */
@@ -396,5 +397,4 @@
 /** @typedef {import('./contracts/screens.js').Tab} Tab */
 /** @typedef {import('./contracts/screens.js').Line} Line */
 /** @typedef {import('./contracts/screens.js').IslandSave} IslandSave */
-
 export {};
