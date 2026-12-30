@@ -32,8 +32,12 @@ test('every height that a track goes by covers its model', () => {
   }
   for (const kind of Object.keys(RIDES)) {
     const facts = models.get(kind);
-    // The station of a coaster goes by its roof: only its flags are higher.
+    // The station of a coaster goes by its roof: only its flags are higher. A ride on a track stands in that house.
     if (!facts || kind === 'coaster') continue;
+    if (RIDES[kind].track) {
+      assert.ok(facts.tall <= models.get('coaster').tall + 0.005, `${kind} is ${facts.tall} high, more than the coaster's house`);
+      continue;
+    }
     const star = Math.max(0, ...(facts.hang?.top ?? []).map((point) => point[2] + STAR));
     const high = Math.max(facts.tall, star);
     assert.ok(tallOf(kind) + SPARE >= high - 0.005, `${kind} is ${high} high, counted as ${tallOf(kind)}`);

@@ -92,7 +92,7 @@ export function booth(spec) {
  * A friend of Pip who works a ride: a small mole with an apron, so that nobody takes them for a visitor. `wave`:
  * 0 both paws down, 1 and 2 a paw up, one way and the other.
  */
-function friend(wave) {
+export function friend(wave) {
   const down = [[0.13, 0.3, 0.02], [0.17, 0.22, 0.06], [0.14, 0.16, 0.1]];
   const up = wave ? [[0.14, 0.33, 0.02], [0.2, 0.44, 0.02], [wave === 2 ? 0.25 : 0.16, 0.56, 0.03]] : down;
   return mesh([

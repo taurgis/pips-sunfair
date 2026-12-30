@@ -10,22 +10,24 @@ import { CAR_GAP, CARS, HEAD } from './rules.js';
  * first; 0 for none. `cars`, `gap`, `head`: how many cars, how far apart, and where the first one stands: the middle of
  * the train is the same for every sort. `ahead`: where the rows of seats are in a car, from its middle. `dark`: how fast
  * the train goes under the hill, tiles a second. `splashes`: the shapes of a splash (splash.js) that are tried, the best
- * first. `not`: pieces that this sort does not take, with what a drawn sign for one becomes.
+ * first. `spray`: how high its water flies, of a coaster's. `not`: pieces that this sort does not take, with what a drawn
+ * sign for one becomes.
  *
  * @typedef {{ name: 'coaster'|'ferry', ride: 'coaster'|'moon-ferry', sheds: readonly number[], cars: number, gap: number,
  *   head: number, axle: number, ahead: readonly number[], dark: number, splashes: readonly number[],
- *   not: Readonly<Record<string, string>> }} Sort
+ *   spray: number, not: Readonly<Record<string, string>> }} Sort
  */
 /** @type {Readonly<{ coaster: Readonly<Sort>, ferry: Readonly<Sort> }>} */
 export const SORTS = Object.freeze({
   coaster: Object.freeze({
     name: 'coaster', ride: 'coaster', sheds: Object.freeze([0]), cars: CARS, gap: CAR_GAP, head: HEAD, axle: 0.18,
-    ahead: Object.freeze([-0.03]), dark: 0, splashes: Object.freeze([1, 2]), not: Object.freeze({}),
+    ahead: Object.freeze([-0.03]), dark: 0, splashes: Object.freeze([1, 2]), spray: 1,
+    not: Object.freeze({}),
   }),
   // Two halves of one boat with a hinge between them, two rows in each. Nothing turns over: a curl becomes a round.
   ferry: Object.freeze({
     name: 'ferry', ride: 'moon-ferry', sheds: Object.freeze([5, 3]), cars: 2, gap: 1, head: 2.525, axle: 0.3,
-    ahead: Object.freeze([0.22, -0.26]), dark: 1, splashes: Object.freeze([3, 1, 2]),
+    ahead: Object.freeze([0.22, -0.26]), dark: 1, splashes: Object.freeze([3, 1, 2]), spray: 0.55,
     not: Object.freeze({
       loop: 'helix', lean: 'helix', serpent: 'helix', curls: 'helix', corkscrew: 'helix', roll: 'helix', overbank: 'hill',
     }),

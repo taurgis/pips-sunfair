@@ -19,19 +19,21 @@ export const tickFrom = (text) => (/^[0-9a-z]+(\.[0-9a-z]+)?$/.test(text) ? pars
 /** The number fields: their letter and their name on a ride or thing. */
 const NUMBERS = [['o', 'opens'], ['u', 'until'], ['p', 'paint'], ['g', 'gate'], ['e', 'out'], ['f', 'front'], ['d', 'face'], ['a', 'tale']];
 
-/** `round:low:points:pieces`. Each point is written as its difference from the one before. */
+/** `round:low:points:pieces`, and for what is no coaster `sort.shed` after those. Each point is written as its difference from the one before. */
 function packTrack(track) {
   const points = track.points.map((value, i) => to(value - (track.points[i - 3] ?? 0)));
   const pieces = track.pieces?.map(encodeURIComponent).join('.') ?? '';
-  return [to(track.round), track.low.map(to).join('.'), points.join('.'), pieces].join(':');
+  const sort = track.sort ? [`${track.sort}.${to(track.shed ?? 0)}`] : [];
+  return [to(track.round), track.low.map(to).join('.'), points.join('.'), pieces, ...sort].join(':');
 }
 
 function readTrack(text) {
-  const [round, low, points, pieces] = text.split(':');
+  const [round, low, points, pieces, sort] = text.split(':');
   const list = (part) => (part ? part.split('.').map(from) : []);
   const track = { points: /** @type {number[]} */ ([]), round: from(round), low: list(low) };
   list(points).forEach((step, i) => track.points.push(step + (track.points[i - 3] ?? 0)));
   if (pieces) Object.assign(track, { pieces: pieces.split('.').map(decodeURIComponent) });
+  if (sort) Object.assign(track, { sort: sort.split('.')[0], shed: from(sort.split('.')[1] ?? '0') });
   return track;
 }
 

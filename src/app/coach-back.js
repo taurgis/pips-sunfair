@@ -6,6 +6,7 @@
 import { loadPicture } from '../platform/pictures.js';
 import { createBackCard } from '../ui/play/back.js';
 import { waited } from 'pips-engine/app/guard.js';
+import { RIDES } from '../shared/catalog/index.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 
@@ -19,7 +20,7 @@ export function doing(state) {
     if (stay.until !== undefined || stay.since === undefined) continue;
     if (!last || stay.since > last.since || (stay.since === last.since && stay.id > last.id)) last = stay;
   }
-  return last && (last.kind === 'coaster' || last.way) ? 'rails' : 'pause';
+  return last && (RIDES[last.kind]?.track || last.way) ? 'rails' : 'pause';
 }
 
 /**

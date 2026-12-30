@@ -25,7 +25,7 @@ const box = (x0, y0, x1, y1, top) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (
 
 /** The structure of a ride: its lot without the yard in front. */
 function rideSolid(ride) {
-  const top = ride.kind === 'coaster' ? STATION_HIGH : tallOf(ride.kind);
+  const top = RIDES[ride.kind].track ? STATION_HIGH : tallOf(ride.kind);
   const { w, h } = RIDES[ride.kind];
   const [ax, ay] = turnPoint([0, 0], w, h, ride.face);
   const [bx, by] = turnPoint([w, deepOf(ride.kind)], w, h, ride.face);

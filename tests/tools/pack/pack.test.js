@@ -113,6 +113,7 @@ const SHARES = {
   'story-corner': { share: 1 },
   'swing-boat': { share: 1 },
   'lily-boats': { share: 1 },
+  'moon-ferry': { share: 1 },
   coaster: { share: 1 },
   'elephant-asleep': { share: 1 },
   'elephant-awake': { share: 2 },

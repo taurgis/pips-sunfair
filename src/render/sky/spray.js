@@ -10,8 +10,8 @@
  * The coaster tells where its train is (rides/coaster.js), the ground where the water is (land/index.js), and the sky
  * draws the drops with its own (sky.js): so they are in the park and beside who rides along.
  */
-import { CARS, CAR_GAP, MIDDLE } from '../../core/coaster/rules.js';
 import { placeAt } from '../../core/coaster/shape.js';
+import { sortOf } from '../../core/coaster/sorts.js';
 import { N, TILES, inIsland, tileOf } from '../../shared/iso.js';
 
 /** Rails lower than this throw water. */
@@ -107,7 +107,8 @@ function roomBeside(x, y, sx, sy) {
 
 /** How many seconds ago car `i` was at `s` tiles along the track, when the train is at `k`. */
 function since(track, k, i, s) {
-  const index = Math.round((s + i * CAR_GAP - MIDDLE) / track.step);
+  const { cars, gap } = sortOf(track);
+  const index = Math.round((s + i * gap - (cars - 1) * gap / 2) / track.step);
   return index < 0 || index >= track.n ? -1 : k * track.seconds - track.time[index];
 }
 
@@ -171,10 +172,10 @@ function crown(add, from, age, seed, room) {
 }
 
 /** The two sheets beside one car as it passes one place, and the drops that they break into. */
-function sheets(add, from, age, seed, front) {
+function sheets(add, from, age, seed, front, soft) {
   for (const side of [-1, 1]) {
     const room = roomBeside(from.x, from.y, -from.dy * side, from.dx * side);
-    const big = Math.min(1, room / 1.8) * (front ? 1 : 0.65);
+    const big = Math.min(1, room / 1.8) * (front ? 1 : 0.65) * soft;
     if (big <= 0) continue;
     const n = seed + (side > 0 ? 31 : 0);
     const h = from.h - 0.1 + big * (1.6 + rand(n)) * age - FALL * age * age;
@@ -218,7 +219,7 @@ function walls(add, track, k, front, first) {
   const long = Math.hypot(near[0] - at[0], near[1] - at[1]) || 1;
   const [dx, dy] = [(near[0] - at[0]) / long, (near[1] - at[1]) / long];
   const age = first ? since(track, k, 0, first.s) : -1;
-  const high = deep * (age >= 0 && age < 0.9 ? 1.7 - 0.7 * (age / 0.9) : 1);
+  const high = deep * sortOf(track).spray * (age >= 0 && age < 0.9 ? 1.7 - 0.7 * (age / 0.9) : 1);
   const clock = k * track.seconds * 1.5;
   /** `soft` water or a long drop, `aside` of the track and `on` ahead of the car, over the water. */
   const put = (aside, on, h, size, colour, much) => {
@@ -255,12 +256,13 @@ function walls(add, track, k, front, first) {
   return true;
 }
 
-/** @param {(add: any, from: any, age: number, seed: number) => void} draw over every car at every place, `long` seconds */
+/** @param {(add: any, from: any, age: number, seed: number, front: boolean, soft: number) => void} draw over every car at every place */
 function passing(add, track, k, places, long, draw) {
   places.forEach((from, p) => {
-    for (let i = 0; i < CARS; i++) {
+    const { cars, spray: soft } = sortOf(track);
+    for (let i = 0; i < cars; i++) {
       const age = since(track, k, i, from.s);
-      if (age >= 0 && age < long) draw(add, from, age, p * 61 + i * 1009, i === 0);
+      if (age >= 0 && age < long) draw(add, from, age, p * 61 + i * 1009, i === 0, soft);
     }
   });
 }
@@ -282,7 +284,7 @@ export function spray(add, calm) {
       if (seat && walls(add, track, k, front, first)) now = true;
       const age = first ? since(track, k, 0, first.s) : -1;
       if (age >= 0 && age < 1.5) {
-        const room = [-1, 1].map((side) => roomBeside(first.x, first.y, -first.dy * side, first.dx * side));
+        const room = [-1, 1].map((side) => roomBeside(first.x, first.y, -first.dy * side, first.dx * side) * sortOf(track).spray);
         crown(add, first, age, 7, room);
       }
     }

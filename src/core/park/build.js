@@ -1,6 +1,7 @@
 /** @file Putting down: a ride, a stall or small thing, and a coaster from a drawn line. */
 import { RIDES, THINGS } from '../../shared/catalog/index.js';
 import { inIsland, tileOf } from '../../shared/iso.js';
+import { keptOf, SORTS } from '../coaster/sorts.js';
 import { trackOf, trackWork } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
@@ -81,16 +82,17 @@ function stationOf(drawn) {
  * @yields {void}
  */
 export function* drawTrack(park, what, at) {
-  const drawn = /** @type {any} */ (yield* trackWork(what.line, park.park, what.high));
+  const drawn = /** @type {any} */ (yield* trackWork(what.line, park.park, what.high, what.sort === 'ferry' ? SORTS.ferry : SORTS.coaster));
   const answer = track(park, what, at);
   return answer.ok ? { ...answer, coaster: drawn.track } : answer;
 }
 
 /** A coaster from a line that a finger drew. */
-export function track({ draft, world, park }, { line, high }, at) {
-  const refused = cartSays(draft, 'coaster');
+export function track({ draft, world, park }, { line, high, sort: name }, at) {
+  const sort = name === 'ferry' ? SORTS.ferry : SORTS.coaster;
+  const refused = cartSays(draft, sort.ride);
   if (refused) return refused;
-  const drawn = /** @type {any} */ (trackOf)(line, park, high);
+  const drawn = /** @type {any} */ (trackOf)(line, park, high, sort);
   if (!drawn.ok) {
     // A line over the boats that cannot go over them: say that it is the boats.
     const sailed = gridOf(draft, world).sailed();
@@ -99,11 +101,14 @@ export function track({ draft, world, park }, { line, high }, at) {
   }
   const [x, y] = stationOf(drawn);
   const grid = gridOf(draft, world);
-  const found = inIsland(x, y) ? rideAt(grid, grid.network(), 'coaster', x, y, drawn.low) : null;
+  const found = inIsland(x, y) ? rideAt(grid, grid.network(), sort.ride, x, y, drawn.low) : null;
   if (!found) {
     const [px, py] = line[0];
     return no(grid.closed(inIsland(px, py) ? tileOf(px, py) : -1) ?? 'no-room');
   }
-  const saved = { points: [...drawn.points], round: drawn.round, low: [...drawn.low], ...(drawn.pieces ? { pieces: drawn.pieces } : {}) };
-  return addRide(draft, at, 'coaster', found, { track: saved });
+  const saved = {
+    points: [...drawn.points], round: drawn.round, low: [...drawn.low], ...(drawn.pieces ? { pieces: drawn.pieces } : {}),
+    ...keptOf(drawn),
+  };
+  return addRide(draft, at, sort.ride, found, { track: saved });
 }

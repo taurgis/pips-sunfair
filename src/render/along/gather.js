@@ -12,6 +12,8 @@ const TAU = Math.PI * 2;
 /** What `Thing.own` says. */
 export const OWN_CAR = 2;
 export const OWN_BASKET = 3;
+/** The car that the child sits in: the first of a coaster, the front half of the ferry. */
+const ownCar = ({ model, frame }) => (model === 'coaster-car' && frame === '0') || (model === 'moon-boat' && frame === 'front');
 
 /**
  * One thing in 3D. `poses` moving pieces of its shape by their part number, or 1.
@@ -99,7 +101,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
     made.turn = stance.turn + face / 4;
     made.low = stance.low;
     made.how = data[at + 5] | (fine ? CLOSE_BIT | WARM_BIT : 0) | (TALL.has(model) ? AWAY_BIT : 0)
-      | (model === 'coaster' ? ROOF_BIT : 0);
+      | (model === 'coaster' || model === 'moon-ferry' ? ROOF_BIT : 0);
     made.paint = data[at + 6];
     if (stance.walk >= 0) {
       made.gait = walkOf(model, stance.walk, (gaits[walkers] ??= gait()));
@@ -156,7 +158,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
         made.entry = entry;
         made.close = Boolean(fine);
         made.model = part.model;
-        made.own = part.model === 'coaster-car' && part.frame === '0' ? OWN_CAR : basket(part.model, x, y) ? OWN_BASKET : 0;
+        made.own = ownCar(part) ? OWN_CAR : basket(part.model, x, y) ? OWN_BASKET : 0;
         made.whole = part.model === body.model ? body.reach / 2 : 0;
         made.x = x;
         made.h = part.height;

@@ -64,12 +64,12 @@
  * `once`: only one of these on an island, and a gift: it is in `known` from its own morning on, takes no place on the cart, and is
  * ready as long as it does not stand there (docs/onboarding.md section 3). A lot is at most 8 by 9 tiles.
  * `boats`: a quay, which stands with its back to water that the child drew; its boats find their own way (docs/water.md).
- * `sides`: 4 when there are pictures of it from all four sides; without it, it is put down looking south (shared/catalog/facing.js).
+ * `sides`: 4 when there are pictures of it from all four sides; without it, it is put down looking south (shared/catalog/facing.js). `track`: drawn as a line.
  * @typedef {{
  *   kind: RideKind, area: AreaName, w: number, h: number, cx: number, cy: number, front: number,
  *   seats: number, round: Tick, wild: 0|1|2, line: [number, number][], door: [number, number], exit: [number, number],
  *   giant?: true, once?: true, tall?: number, sides?: 4, tales?: number,
- *   boats?: true,
+ *   boats?: true, track?: true,
  * }} RideSpec
  */
 /**
@@ -128,8 +128,8 @@
  * A coaster as it is saved: whole numbers only, so that it is the same on every device. `points`: the
  * line in sixteenths of a tile, x, y and height one after the other, station first. `pieces`: what of real coasters stands
  * in it (docs/loops.md), each `kind at size count side` in whole numbers; without them the track is as it always was. What comes out of it for the
- * rules (`round`, and `low`: tiles where the track is too low to walk under) is worked out once and saved.
- * @typedef {{ points: number[], round: Tick, low: Tile[], pieces?: string[] }} TrackData
+ * rules (`round`, and `low`: tiles where the track is too low to walk under) is saved. `sort`, `shed`: core/coaster/sorts.js.
+ * @typedef {{ points: number[], round: Tick, low: Tile[], pieces?: string[], sort?: 'ferry', shed?: number }} TrackData
  */
 
 /** The corner of a coaster's lot of 4 by 3, and the way its station drives, along x. */
@@ -149,7 +149,7 @@
  *   hills: { s: number, x: number, y: number, height: number, piece?: number, kind?: string }[], room: Map<Tile, number>,
  *   pieces?: { kind: import('./core/coaster/pieces.js').PieceKind, at: number, size: number, count: number, side: 1|-1,
  *     index: number, from: number, to: number, peak: number }[],
- *   frames?: { turn: Float64Array, pitch: Float64Array, roll: Float64Array }, base?: Track,
+ *   frames?: { turn: Float64Array, pitch: Float64Array, roll: Float64Array }, base?: Track, sort?: 'ferry', shed?: number,
  * }} Track
  */
 /**
@@ -209,7 +209,7 @@
  *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number } |
  *   { do: 'path', tiles: Tile[] } |
- *   { do: 'track', line: [number, number][], high?: number[] } |
+ *   { do: 'track', line: [number, number][], high?: number[], sort?: 'ferry' } |
  *   { do: 'hill', id: number, hill: number, by: number, next?: true } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |

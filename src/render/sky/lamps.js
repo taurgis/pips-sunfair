@@ -8,7 +8,7 @@ import { PALETTE } from '../../shared/palette.js';
 /** The row of colours of a lamp that is not on yet. Rows 240 to 247 are the sky's. */
 export const LAMP_OFF = 240;
 /** From this tick the lamps that wait are dark. */
-const DUSK = 1038;
+export const DUSK = 1038;
 /** When the first turn comes on, ticks between turns, and ticks in which a lamp's light swells. */
 const FIRST = 1056;
 const APART = 8;

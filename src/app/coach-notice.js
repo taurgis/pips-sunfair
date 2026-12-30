@@ -65,7 +65,7 @@ export function createNotes(desk, { learnt, mark, tell, tab }) {
       if (desk.park === counted && wetted() > wet && !learnt('water')) mark('water');
       wet = wetted();
       counted = desk.park;
-      if (now.some((ride) => ride.kind === 'coaster')) mark('track');
+      if (now.some((ride) => RIDES[ride.kind]?.track)) mark('track');
       if (now.some((ride) => RIDES[ride.kind]?.once)) mark('gift');
       // Who put down what helps before anybody missed it has understood it: that line is skipped (onboarding.md 5).
       for (const thing of state.things) {

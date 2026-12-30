@@ -164,6 +164,18 @@ export function smallPond(track, pond) {
   return [way.x[middle], way.y[middle]];
 }
 
+/**
+ * Where a lake would give a ferry without a splash one: the lowest place of its rails between its first drop and home.
+ * Null when it has a splash. @returns {number[]|null} [x, y]
+ */
+export function lakePlace(track) {
+  if (track.pieces?.some((one) => one.kind === 'splash')) return null;
+  const way = track.base ?? track;
+  let low = -1;
+  for (const i of samples(way, way.lift.to + 4, way.length - STATION - 4)) if (low < 0 || way.h[i] < way.h[low]) low = i;
+  return low < 0 ? null : [way.x[low], way.y[low]];
+}
+
 /** Whether a track has water under all of its splashes: wherever its rails are lower than a ramp on grass. */
 export function pondsFit(track, field) {
   const { n, step, x, y, h, pieces } = track;

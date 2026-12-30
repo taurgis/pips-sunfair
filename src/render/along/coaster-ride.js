@@ -1,8 +1,9 @@
 /**
- * @file Riding along in the front car of a coaster, beside Pip: what the ride along (index.js) asks of a way there is
+ * @file Riding along in the front car of a coaster or the front half of the ferry, beside Pip: what the ride along (index.js) asks of a way there is
  * to ride. The train sets off with the next round of the day, or by itself when none comes soon.
  */
 import { readTrack } from '../../core/coaster/index.js';
+import { sortOf } from '../../core/coaster/sorts.js';
 import { wetPose } from '../rides/coaster-wet.js';
 import { movingOf } from '../rides/form.js';
 import { drenched } from '../sky/spray.js';
@@ -12,7 +13,7 @@ import { coasterRoomSteps, isWorn } from './feast-room.js';
 import { treeRoom } from './coaster-trees.js';
 import { boxesOf, createFigure, PIECES } from './figure.js';
 import { createPipMoves, moment } from './pip.js';
-import { createSeat, inCar, SEATS } from './seat.js';
+import { createSeat, inCar, seatsOf } from './seat.js';
 import { sightsOf } from './world.js';
 import { VISITORS, WARM_BIT } from './who.js';
 
@@ -33,11 +34,13 @@ export function boardingOf(park, plan, id, t) {
   const ride = park.state.rides.find((one) => one.id === id && one.track);
   if (!ride) return null;
   const home = !plan.rounds(id).map((round) => movingOf(round)).some(([from, to]) => t >= from && t < to);
-  const car = createSeat(readTrack(ride.track.points)).car(0, [0, 0, 0, 0, 0, 0]);
-  const place = (aside, back) => inCar(car, aside, SEATS.up, SEATS.ahead - back, { x: 0, h: 0, y: 0 });
+  const track = readTrack(ride.track);
+  const own = seatsOf(track);
+  const car = createSeat(track).car(0, [0, 0, 0, 0, 0, 0]);
+  const place = (aside, back) => inCar(car, aside, own.up, own.ahead - back, { x: 0, h: 0, y: 0 });
   // The back platform lies towards smaller y (core/coaster/shape.js).
   const side = place(PLATFORM, 0).y < place(-PLATFORM, 0).y ? PLATFORM : -PLATFORM;
-  return { home, seat: place(SEATS.pip, 0), beside: place(side, 0.8), behind: place(side, 2.2) };
+  return { home, seat: place(own.pip, 0), beside: place(side, 0.8), behind: place(side, 2.2) };
 }
 
 /** @returns {import('./index.js').Vehicle|null} */
@@ -46,6 +49,8 @@ export function coasterRide({ park, plan, world }, id) {
   if (!ride) return null;
   const track = readTrack(ride.track);
   const seat = createSeat(track);
+  const own = seatsOf(track);
+  const { cars, ahead } = sortOf(track);
   const inTheWay = treeRoom(world.shapes, seat);
   let pip = null;
   let figure = null;
@@ -64,7 +69,16 @@ export function coasterRide({ park, plan, world }, id) {
   const pipPoses = new Float32Array(PIECES * 12);
   const pipMoment = moment();
   const spot = { x: 0, h: 0, y: 0 };
-  const seats = Array.from({ length: 6 }, () => ({ x: 0, h: 0, y: 0 }));
+  /* The seats of the front car and of the two behind it: who sits there is not drawn. */
+  const seats = Array.from({ length: 3 * ahead.length * 2 }, () => ({ x: 0, h: 0, y: 0 }));
+  /** Puts the seats of car `place` of those three, which stands as `at` says. */
+  function seatsIn(place, at) {
+    for (let row = 0; row < ahead.length; row++) {
+      const n = (place * ahead.length + row) * 2;
+      inCar(at, own.pip, own.up, ahead[row], seats[n]);
+      inCar(at, own.child, own.up, ahead[row], seats[n + 1]);
+    }
+  }
   /** What the ride takes up, worked out when the child first gets on: what of a feast would be in it is left out. */
   let room = null;
   let wear = null;
@@ -113,16 +127,13 @@ export function coasterRide({ park, plan, world }, id) {
     },
     frame(sec) {
       seat.car(sec, car);
-      inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, seats[0]);
-      inCar(car, SEATS.child, SEATS.up, SEATS.ahead, seats[1]);
+      seatsIn(0, car);
       // The car behind is under the eyes: who sits there is not drawn either.
       seat.car(sec, behind, 1);
-      inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[2]);
-      inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[3]);
+      seatsIn(1, behind);
       // On top of a looping the heads come together: there those of the third car would be in the way as well.
-      if (tilted) seat.car(sec, behind, 2);
-      inCar(behind, SEATS.pip, SEATS.up, SEATS.ahead, seats[4]);
-      inCar(behind, SEATS.child, SEATS.up, SEATS.ahead, seats[5]);
+      if (tilted && cars > 2) seat.car(sec, behind, 2);
+      seatsIn(2, behind);
     },
     /** Who sits in the front car is not drawn there: Pip and the child have those seats. */
     hidden(model, x, h, y) {
@@ -137,7 +148,7 @@ export function coasterRide({ park, plan, world }, id) {
       if (!entry) return;
       figure ??= createFigure(boxesOf(entry));
       seat.car(sec, car);
-      inCar(car, SEATS.pip, SEATS.up, SEATS.ahead, spot);
+      inCar(car, own.pip, own.up, own.ahead, spot);
       const turn = car[3] * TAU, pitch = car[4] * TAU, roll = car[5] * TAU;
       const ct = Math.cos(turn), st = Math.sin(turn), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
       pipCar.set([ct * cr + st * sp * sr, -ct * sr + st * sp * cr, st * cp, spot.x, cp * sr, cp * cr, -sp, spot.h,

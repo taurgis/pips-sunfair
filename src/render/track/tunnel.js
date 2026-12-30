@@ -1,16 +1,17 @@
 /**
  * @file The hill of a tunnel over its stretch of the track: a round grassy mound in the colours of the park's ground,
  * an arch of boulders round each mouth and dark inside. It is drawn with the rails, so that the train is hidden while
- * it is in the hill. The bushes, flowers and rocks on it are the park's own pictures (`dressing`).
+ * it is in the hill. The bushes, flowers and rocks on it are the park's own pictures (`dressing`). The hill after the
+ * station of a boat is one of these, smaller, with a house in it (boathouse.js).
  */
+import { shedSpan } from '../../core/coaster/hill.js';
 import { LAND_COLOURS } from '../gl/land-colours.js';
+import { BOATHOUSE, boathouseDressing, house, windowLights } from './boathouse.js';
 import { frameAt } from './frame.js';
 import { add, cross, sub, unit } from './ribbon.js';
 
-const WIDE = 1.7; // half as wide as the hill at its foot
-const HIGH = 3.15; // above the ground
-const INNER = 0.86; // half as wide as the mouth
-const ROOM = 1.2; // above the rails inside
+/** Of a hill: half as wide at its foot, high above the ground, half as wide as its mouth and its stones beside it, and room above the rails. */
+const HILL = Object.freeze({ wide: 1.7, high: 3.15, inner: 0.86, foot: 0.42, room: 1.2 });
 const ARC = 22; // steps across
 const BOW = 0.6; // how high the top of a mouth bows over its walls
 const STEP = 0.22; // tiles from one ring to the next
@@ -34,15 +35,15 @@ const lump = (k, i) => {
 };
 
 /** The hill of one tunnel as a shape: where its ground is at `s` tiles along and `u` from -1 to 1 across. */
-function shapeOf(line, a, b) {
+function shapeOf(line, a, b, size = HILL) {
   const [from, to] = [a - BEYOND, b + BEYOND];
   const long = to - from;
   const rails = frameAt(line, (a + b) / 2).p[1];
   /** 0 at a mouth, 1 a tile and more from both. */
   const deep = (s) => Math.sqrt(1 - (1 - clamp01(Math.min(s - from, to - s) / 1.3)) ** 2);
   const bulge = (s) => Math.sin(Math.PI * clamp01((s - from) / long));
-  const high = (s) => HIGH * (0.95 + 0.05 * deep(s)) + 0.3 * bulge(s) ** 2;
-  const wide = (s) => WIDE * (0.9 + 0.1 * deep(s)) + 0.15 * bulge(s);
+  const high = (s) => size.high * (0.95 + 0.05 * deep(s)) + 0.3 * bulge(s) ** 2;
+  const wide = (s) => size.wide * (0.9 + 0.1 * deep(s)) + 0.15 * bulge(s);
   /** The height of the round profile, 0 at both feet. */
   const round = (u) => Math.max(0, Math.cos(u * Math.PI / 2)) ** 0.7;
   /** A place of the hill. Near a mouth the top leans back and the feet come forward, round the way in. */
@@ -54,7 +55,7 @@ function shapeOf(line, a, b) {
     const f = frameAt(line, s + shift);
     return add([f.p[0], k * high(s) + lift, f.p[2]], f.flat, u * wide(s));
   };
-  return { line, from, to, roof: rails + ROOM, at, high, wide };
+  return { line, from, to, roof: rails + size.room, at, high, wide, inner: size.inner, foot: size.foot };
 }
 
 /** How far back from a mouth the hill has leaned at the height `h`, tiles. */
@@ -93,7 +94,7 @@ function boulder(brush, middle, r, hex, seed) {
  * top, so that the eyes of who rides in the front car pass well inside it.
  */
 function arch(shape, s, k, grow = 0) {
-  const wide = INNER + grow;
+  const wide = shape.inner + grow;
   const [spring, rise] = [shape.roof - BOW, BOW + grow];
   // the way up, over the bow and down, in shares of their lengths (a quarter ellipse is near to this)
   const half = Math.PI / 2 * Math.hypot(wide, rise) * Math.SQRT2;
@@ -131,14 +132,17 @@ function mouth(brush, shape, s, out, grass) {
   }
   // two larger ones at the foot of the arch
   for (const side of [-1, 1]) {
-    const big = add(add([f.p[0], 0.14, f.p[2]], f.flat, side * (INNER + 0.42)), along, 0.22);
-    boulder(brush, big, 0.33, STONES[side > 0 ? 1 : 2], s * 3 + side);
-    boulder(brush, add(add(big, f.flat, side * 0.34), along, 0.12), 0.19, STONES[0], s + side * 2);
+    const big = add(add([f.p[0], 0.14, f.p[2]], f.flat, side * (shape.inner + shape.foot)), along, 0.22);
+    boulder(brush, big, shape.foot * 0.8, STONES[side > 0 ? 1 : 2], s * 3 + side);
+    // the boathouse has its boots and its mole there, and no second stone
+    if (shape.foot === HILL.foot) boulder(brush, add(add(big, f.flat, side * 0.34), along, 0.12), 0.19, STONES[0], s + side * 2);
   }
 }
 
-function mound(brush, line, a, b, from, to, land) {
-  const shape = shapeOf(line, a, b);
+function mound(brush, line, [a, b, size], from, to, land) {
+  const shape = shapeOf(line, a, b, size);
+  const middle = (shape.from + shape.to) / 2;
+  if (size === BOATHOUSE && middle >= from && middle < to) house(brush, shape);
   const grass = { main: land.meadow, patch: land.meadowMid, face: land.meadowMid, edge: land.meadowTuft };
   const n = Math.max(4, Math.round((shape.to - shape.from) / STEP));
   const at = (k) => shape.from + (shape.to - shape.from) * k / n;
@@ -169,7 +173,7 @@ function mound(brush, line, a, b, from, to, land) {
     if (s < from || s >= to) continue;
     const f = frameAt(shape.line, s);
     for (const side of [-1, 1]) {
-      const p = add([f.p[0], shape.roof - BOW, f.p[2]], f.flat, side * (INNER - 0.06));
+      const p = add([f.p[0], shape.roof - BOW, f.p[2]], f.flat, side * (shape.inner - 0.06));
       brush.rod([add(p, [0, 0.06, 0]), add(p, [0, -0.06, 0])], 0.05, LAMP, LAMP_EDGE, [0, 1, 0], true);
     }
   }
@@ -182,18 +186,27 @@ function mound(brush, line, a, b, from, to, land) {
   }
 }
 
-const tunnels = (line) => (line.pieces ?? []).filter((one) => one.kind === 'tunnel').map((one) => [one.from * line.step, one.to * line.step]);
+/** Every hill of a track: [from, to, its size], the boathouse first. */
+const tunnels = (line) => [
+  ...(line.shed ? [[...shedSpan(line.shed), BOATHOUSE]] : []),
+  ...(line.pieces ?? []).filter((one) => one.kind === 'tunnel').map((one) => [one.from * line.step, one.to * line.step, HILL]),
+];
 
 /** Whether the rails at `s` are under a hill: no post is seen there. */
 export const buried = (line, s) => tunnels(line).some(([a, b]) => s > a - BEYOND && s < b + BEYOND);
 
 /** Lays the hills of every tunnel between `from` and `to`, tiles. */
 export function mounds(brush, line, from, to, land = LAND_COLOURS) {
-  for (const [a, b] of tunnels(line)) {
+  for (const hill of tunnels(line)) {
+    const [a, b] = hill;
     // the hill reaches past its piece, into the chunk before or after
-    if (b + BEYOND > from && a - BEYOND < to) mound(brush, line, a, b, from, to, land);
+    if (b + BEYOND > from && a - BEYOND < to) mound(brush, line, hill, from, to, land);
   }
 }
+
+/** The lights in the windows of the boathouse. */
+export const lightsOf = (line) => tunnels(line).filter(([, , size]) => size === BOATHOUSE)
+  .flatMap(([a, b, size]) => windowLights(shapeOf(line, a, b, size)));
 
 /* What grows and lies on a hill: [along 0 to 1, across -1 to 1, model, frame]. */
 const GROWS = [
@@ -205,8 +218,9 @@ const GROWS = [
 
 /** Where the pictures on the hills stand: { model, frame, x, height, y }. */
 export function dressing(line) {
-  return tunnels(line).flatMap(([a, b]) => {
-    const shape = shapeOf(line, a, b);
+  return tunnels(line).flatMap(([a, b, size]) => {
+    const shape = shapeOf(line, a, b, size);
+    if (size === BOATHOUSE) return boathouseDressing(line, shape);
     return GROWS.map(([along, u, model, frame]) => {
       const [x, height, y] = shape.at(shape.from + (shape.to - shape.from) * along, u, -0.08);
       return { model, frame, x, height, y };

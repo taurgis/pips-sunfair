@@ -131,9 +131,16 @@ Measured in the trial at 1024x768 on a build machine without a graphics chip; **
 - **Bridges are the dear part,** against 64 triangles a tile for rails. At most 60 for a tile of low deck, 216 only for an arch, and at most 2 MB for all bridges. As built (WA2) they stay under it: 80 tiles of arch are 1.7 MB, so no flat board is needed.
 - The estimate of the build machine says nothing about the graphics chip of an iPad. The land is the dearest step there (8.4 ms). The measuring page has a lake that fills the screen, with lamps and two bridges; one run on the old iPad decides whether strokes and rim stay as they are.
 - **The download is the narrowest.** All files of the build came to 9.77 of 10 MB on 25 December 2026, of which 1.45 MB are sets that no visitor gets yet. Water itself adds code only. The lily boats add 50 kB. The caves and every later ride go in sets that are fetched when they can stand in the park.
-- Memory of all rides together: 0.2 for the lily boats, and an estimated 0.3 for each other one with a hall or a quay, 1 for the caves: about 3 MB. Of the 100 MB about 10 are not given out yet (architecture.md section 8).
+- Memory of all rides together: 0.2 for the lily boats, and an estimated 0.3 for each other one with a hall or a quay, 1 for the caves: about 3 MB. Of the 100 MB about 6 are not given out yet (architecture.md section 8).
 
 ## 9. What the lily boats cost as built (WA4)
 
 - The set `lily-boats`: about 50 kB as sent, 0.2 MB of picture memory, fetched from the day before water comes. A boat is 3,372 triangles.
 - Not tried: rain, snow, feasts and ghosts over water, a real iPad, a child. The heaving surface close by, the splash and drops of section 7 are for the rides that need them; the lily boats have their wake.
+
+## 10. What the Moon ferry costs as built (WA5)
+
+- The set `moon-ferry`: about 250 kB as sent, not the 60 that was thought, and 0.6 MB of picture memory. Fetched when its ride comes near. Most of it is the station, which is the coaster's house once more with more gates and a moon.
+- The track is a line like a coaster's (core/coaster/sorts.js): a short hill after the station, under the boathouse, and level over water. The hill and the boathouse are triangles of the track, the moon, mole and fireflies pictures on them.
+- Without water the boats ride all the same, and the sign of a pond shows where a lake would give a splash.
+- Not tried: a real iPad, a child, ears on the sounds.

@@ -1,13 +1,15 @@
 /**
- * `node tools/ride-room.mjs [count] [theme|mixed]`: draws that many tracks of the coaster's own test strokes on full parks, rides each
+ * `node tools/ride-room.mjs [count] [theme|mixed] [--ferry]`: draws that many tracks of the coaster's own test strokes on full parks, rides each
  * as the ride along does, and looks for what comes into the eyes of the child, into their car or into Pip beside them,
  * and for how much of the picture Pip takes. What stands and moves is what the ride draws (ride-room/park.mjs), and the
  * eyes, the car and Pip are placed by the ride's own numbers. With a theme the parks wear it (`mixed`: one after the
  * other), and the hats, strings and pieces of the feast are looked for too, as the ride leaves them.
+ * `--ferry`: the tracks are those of the Moon ferry, ridden in its boat.
  * Exit 1 when something touches or Pip takes too much.
  */
 import { pathToFileURL } from 'node:url';
 import { readTrack } from '../src/core/coaster/index.js';
+import { sortOf } from '../src/core/coaster/sorts.js';
 import { planDay } from '../src/core/day/index.js';
 import { createPark } from '../src/core/park/index.js';
 import { between, matrixOf, seatFov } from '../src/render/along/camera.js';
@@ -15,7 +17,7 @@ import { coasterRoom, isWorn } from '../src/render/along/feast-room.js';
 import { treeRoom } from '../src/render/along/coaster-trees.js';
 import { boxesOf, createFigure, PIECES } from '../src/render/along/figure.js';
 import { createPipMoves, moment } from '../src/render/along/pip.js';
-import { createSeat, inCar, SEATS } from '../src/render/along/seat.js';
+import { createSeat, inCar, seatsOf } from '../src/render/along/seat.js';
 import { sightsOf } from '../src/render/along/world.js';
 import { movingOf } from '../src/render/rides/form.js';
 import { THEMES } from '../src/shared/themes/index.js';
@@ -38,14 +40,17 @@ export const SHARE = 0.25;
 const SCREENS = [[375, 667], [667, 375], [1024, 768]];
 const TAU = Math.PI * 2;
 /** Not in the way: the train itself, who sits in it, and the soft clouds far off. */
-const PASSED = /^(coaster-car|pip|pip-low|cloud)/;
+const PASSED = /^(coaster-car|moon-boat|pip|pip-low|cloud)/;
 /** Who may sit in the front car of the park: their seats are Pip's and the child's now. */
 const SITTING = new Set(['rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck']);
+
+/** The sort of the tracks that are drawn, none for a coaster. */
+const SORT = process.argv.includes('--ferry') ? { sort: /** @type {const} */ ('ferry') } : {};
 
 /** A full park with the coaster of stroke `n`, or null where it is refused. */
 function ridden(base, n) {
   const park = createPark(structuredClone(base.state));
-  const answer = park.ask({ do: 'track', line: stroke(n, openTiles(park), KINDS[n % KINDS.length]) }, 0);
+  const answer = park.ask({ do: 'track', line: stroke(n, openTiles(park), KINDS[n % KINDS.length]), ...SORT }, 0);
   return answer.ok ? park : null;
 }
 
@@ -103,7 +108,8 @@ function pipShape() {
 function carBox() {
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
-  trianglesOf({ entry: shapes.find('coaster-car', '0'), x: 0, h: 0, y: 0, turn: 0, pitch: 0, roll: 0, low: 1 }, 0, (t) => {
+  const own = SORT.sort ? shapes.find('moon-boat', 'front') : shapes.find('coaster-car', '0');
+  trianglesOf({ entry: own, x: 0, h: 0, y: 0, turn: 0, pitch: 0, roll: 0, low: 1 }, 0, (t) => {
     for (let i = 0; i < 9; i++) {
       low[i % 3] = Math.min(low[i % 3], t[i]);
       high[i % 3] = Math.max(high[i % 3], t[i]);
@@ -206,6 +212,8 @@ export async function rideRoom(park, pip, box, dressed = false) {
   const plan = maker.result();
   const ride = park.state.rides.find((one) => one.track);
   const { seat, moves, tick } = rideOf(park, plan, ride);
+  const track = readTrack(ride.track);
+  const SEATS = seatsOf(track);
   const scenery = await createScenery(park, plan, dressed);
   scenery.feast?.keepOut(coasterRoom(seat));
   const way = wayOf(seat);
@@ -241,7 +249,8 @@ export async function rideRoom(park, pip, box, dressed = false) {
     const look = sec - snapped >= SNAP - 1e-9;
     if (look) {
       snapped = sec;
-      const seats = [car, behind].flatMap((c) => [SEATS.pip, SEATS.child].map((aside) => inCar(c, aside, SEATS.up, SEATS.ahead, {})));
+      const rows = sortOf(track).ahead;
+      const seats = [car, behind].flatMap((c) => rows.flatMap((ahead) => [SEATS.pip, SEATS.child].map((aside) => inCar(c, aside, SEATS.up, ahead, {}))));
       seats.near = way.near;
       moving = createSpace(near);
       fill(moving, (await scenery.at(tick(sec), sec)).moving, seats, scenery.feast, trees);
@@ -310,4 +319,7 @@ async function main(count, theme) {
   process.exitCode = touched || largest > SHARE || ridden_ < count ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main(Number(process.argv[2] ?? 100), process.argv[3]);
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [count, theme] = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+  await main(Number(count ?? 100), theme);
+}

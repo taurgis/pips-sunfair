@@ -66,7 +66,7 @@ export function createAgain(desk, know) {
   function draw() {
     if (know.tab() === 'path') return know.ground() === 'water' && ask('water') ? lesson('water', gestures.pond()) : null;
     if (know.tab() !== 'track') return null;
-    if (know.rail() === 'coaster' && ask('track')) return lesson('track', gestures.track());
+    if (know.rail() !== 'train' && ask('track')) return lesson('track', gestures.track());
     if (know.rail() === 'train' && trainsCome(desk.park.state) && ask('train')) return lesson('train', gestures.round());
     return null;
   }
@@ -87,7 +87,7 @@ export function createAgain(desk, know) {
     const live = (list) => list.filter((stay) => stay.until === undefined);
     return {
       park: desk.park, stays: live(state.rides).length + live(state.things).length, wet: state.water?.size ?? 0,
-      rails: live(state.rides).filter((ride) => ride.kind === 'coaster').length + live(state.trains ?? []).length,
+      rails: live(state.rides).filter((ride) => RIDES[ride.kind]?.track).length + live(state.trains ?? []).length,
     };
   }
 

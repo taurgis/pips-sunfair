@@ -3,7 +3,8 @@
  * the heads, on a deck that is open underneath. A platform on each side at the floor of the cars, stairs up from
  * the entrance and down to the exit, a gate in front of every row, a gabled roof over all of it and the booth at
  * the front end of the back platform. `e`: trains leave to +x, `w`: to -x. The rails are no part of it: the track
- * draws them.
+ * draws them. The station of the Moon ferry is the same house with its own gates and a moon under its eaves
+ * (moon-ferry.js).
  */
 import * as THREE from 'three';
 import {
@@ -85,15 +86,18 @@ function handRail({ from, to }) {
   return parts;
 }
 
-/** The post of each gate, between two cars. The bar is a part of its own, so that it can open. */
-function gatePosts(dir) {
-  return Array.from({ length: 7 }, (_, i) => {
-    const x = rowAt(i, dir) + (CAR_GAP / 2) * dir;
+/** Where the posts of the gates stand, between two cars, in a station whose trains go to +x. */
+const POSTS = Array.from({ length: 7 }, (_, i) => rowAt(i, 1) + CAR_GAP / 2);
+
+/** The post of each gate. The bar is a part of its own, so that it can open. */
+function gatePosts(dir, posts) {
+  return posts.flatMap((post) => {
+    const x = post * dir;
     return [
       cyl(0.012, 0.015, gate.height + 0.03, role('post'), [x, platform + (gate.height + 0.03) / 2, gate.at], 6),
       nub([x, platform + gate.height + 0.04, gate.at], [0.022, 0.022, 0.022], role('car1')),
     ];
-  }).flat();
+  });
 }
 
 /**
@@ -165,16 +169,21 @@ function booth(dir) {
   ];
 }
 
-function station(dir, shape = false) {
+/**
+ * The house of a station. `posts`: where the gates hang (`POSTS`); `more`: what else is built on it.
+ * @param {1|-1} dir @param {boolean} [shape] as who rides along sees it @param {{ posts?: number[], more?: any[] }} [own]
+ */
+export function station(dir, shape = false, { posts = POSTS, more = [] } = {}) {
   const decking = floor(mesh([...boards(), ...flight({ from: up.ground, to: up.top }), ...flight({ from: down.ground, to: down.top })]));
   const built = mesh([
     ...frame(),
     ...handRail({ from: up.ground, to: up.top }),
     ...handRail({ from: down.ground, to: down.top }),
-    ...gatePosts(dir),
+    ...gatePosts(dir, posts),
     ...(shape ? [] : railing()),
     ...roof(),
     ...booth(dir),
+    ...more,
   ]);
   const edges = (z) => [-END, -END / 2, 0, END / 2, END].map((x) => [x, eaves - 0.06, z]);
   return group(
@@ -194,10 +203,10 @@ function station(dir, shape = false) {
 }
 
 /** The bar of a gate, from the post where it turns towards +x. It lifts while the train stands. */
-const bar = () => mesh([
-  box(gate.long, 0.022, 0.016, 0.007, role('car1'), [gate.long / 2, 0, 0]),
-  box(gate.long - 0.05, 0.016, 0.012, 0.005, role('roof2'), [gate.long / 2, -0.065, 0]),
-  ...[0.18, 0.36, gate.long - 0.03].map((x) => box(0.016, 0.07, 0.012, 0.005, role('roof2'), [x, -0.033, 0])),
+export const bar = (long = gate.long) => mesh([
+  box(long, 0.022, 0.016, 0.007, role('car1'), [long / 2, 0, 0]),
+  box(long - 0.05, 0.016, 0.012, 0.005, role('roof2'), [long / 2, -0.065, 0]),
+  ...[long / 3, long * 2 / 3, long - 0.03].map((x) => box(0.016, 0.07, 0.012, 0.005, role('roof2'), [x, -0.033, 0])),
 ]);
 
 export default [
@@ -210,5 +219,5 @@ export default [
     // Both ways round in 3D too: the booth, the gates and the posts stand by the way the trains go.
     shapes: { e: () => station(1, true), w: () => station(-1, true) },
   },
-  { name: 'coaster-gate', set: 'coaster', outline: false, live: true, ride: { keep: 60 }, frames: {}, shapes: { e: bar } },
+  { name: 'coaster-gate', set: 'coaster', outline: false, live: true, ride: { keep: 60 }, frames: {}, shapes: { e: () => bar() } },
 ];

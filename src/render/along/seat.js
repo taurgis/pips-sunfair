@@ -5,8 +5,9 @@
  * train leaves, so it can be smoothed over the time to come too. Pure.
  */
 import { pointAt } from '../../core/coaster/index.js';
-import { CAR_GAP, FAST, MIDDLE, STATION } from '../../core/coaster/rules.js';
+import { FAST, STATION } from '../../core/coaster/rules.js';
 import { CAR } from '../../core/coaster/shape.js';
+import { sortOf } from '../../core/coaster/sorts.js';
 import { carAt, frontOf } from '../rides/coaster-cars.js';
 import { beside, goAlong, roundsOf, shareAt } from './turned.js';
 
@@ -69,12 +70,18 @@ export function inCar(car, aside, up, ahead, out) {
   return out;
 }
 
-/** The seats of the front car: Pip sits left, the child right. */
-export const SEATS = Object.freeze({ child: -CAR.seat.aside, pip: CAR.seat.aside, up: CAR.seat.up, ahead: CAR.seat.ahead });
+/** The seats in the front row of the front car: Pip sits left, the child right. @param {{ sort?: string }} track */
+export const seatsOf = (track) => Object.freeze({ child: -CAR.seat.aside, pip: CAR.seat.aside, up: CAR.seat.up, ahead: sortOf(track).ahead[0] });
+/** Those of a coaster. */
+export const SEATS = seatsOf({});
 
 /** @param {import('../../contracts.js').Track} track */
 export function createSeat(track) {
   const seconds = track.seconds;
+  const { gap, cars } = sortOf(track);
+  const own = seatsOf(track);
+  /** How far the child's row lies ahead of where a coaster's does: the eyes go with it. */
+  const further = own.ahead - CAR.seat.ahead;
   const count = Math.ceil(seconds * RATE) + 1;
   const car = [0, 0, 0, 0, 0, 0];
   const yaws = new Float64Array(count);
@@ -144,9 +151,9 @@ export function createSeat(track) {
     // On an upright screen they sit higher, most of all going down: else the side of the car is the lower half of it.
     const raise = tall * (0.1 - 0.2 * Math.max(0, sp) + 0.45 * Math.max(0, -sp));
     const up = (t > 0 ? 0.86 : -0.4 * sp + 0.86 * Math.cos(t)) + raise;
-    const aside = SEATS.child + Math.max(0, sp) * 0.22 + tall * ((SEATS.pip - SEATS.child) * 0.34 + 0.1);
+    const aside = own.child + Math.max(0, sp) * 0.22 + tall * ((own.pip - own.child) * 0.34 + 0.1);
     // Behind as one looks, not as the car points: in a sharp bend the eyes swing out, and Pip stays before them.
-    inCar([car[0], car[1], car[2], read(look, sec) / TAU, 0, car[5]], aside, up, back, place);
+    inCar([car[0], car[1], car[2], read(look, sec) / TAU, 0, car[5]], aside, up, back + further, place);
     const g = read(wide, sec);
     out.x = place.x;
     out.h = place.h;
@@ -159,7 +166,7 @@ export function createSeat(track) {
 
   /** How far the eyes have to turn on, to the left above 0, so that the whole of Pip's head is in a picture `open` wide. */
   function short(sec, at, open) {
-    inCar(car, SEATS.pip, SEATS.up + HEAD.up, SEATS.ahead, spot);
+    inCar(car, own.pip, own.up + HEAD.up, own.ahead, spot);
     const dx = spot.x - at.x;
     const dy = spot.y - at.y;
     const far = Math.hypot(dx, dy);
@@ -199,7 +206,7 @@ export function createSeat(track) {
     /** How the train goes at `sec`, for the ear: `speed` of the fastest, `lift` on the chain, `brake` at the end. */
     motion(sec) {
       const long = track.n * track.step;
-      const gone = frontOf(track, share(sec)) - MIDDLE;
+      const gone = frontOf(track, share(sec)) - (cars - 1) * gap / 2;
       const speed = track.speed[Math.floor((((gone % long) + long) % long) / track.step) % track.n];
       return { speed: clamp(speed / FAST, 0, 1), lift: gone < track.lift.to, brake: gone > long - 1.5, drop: read(slope, sec) < DROP };
     },
@@ -217,13 +224,13 @@ export function createSeat(track) {
       out.yaw = read(lookFor(tall, open), sec);
       out.axes = null;
       const much = read(alongs, sec);
-      return much > 0 ? goAlong(out, car, much, SEATS.child, inCar, across, lift, tall) : out;
+      return much > 0 ? goAlong(out, car, much, own.child, inCar, across, lift, tall) : out;
     },
     /** The seconds of `views` still views, spread over the ride: where a piece goes round, one is at its top. */
     stills(views) {
       const list = Array.from({ length: views }, (_, k) => ({ sec: ((k + 0.5) / views) * seconds, round: /** @type {any} */ (null) }));
       for (const round of rounds) {
-        const middle = secondOf(round.top + CAR_GAP * 1.5);
+        const middle = secondOf(round.top + gap * 1.5);
         const free = list.filter((one) => !one.round).sort((a, b) => Math.abs(a.sec - middle) - Math.abs(b.sec - middle))[0];
         if (free) Object.assign(free, { sec: middle, round });
       }

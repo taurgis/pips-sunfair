@@ -6,7 +6,7 @@ import { RIDES, THINGS } from '../../shared/catalog/index.js';
 
 /** The kind of the tray that a thing is found under, as the key of its button. @param {string} kind */
 function tabOf(kind) {
-  if (kind === 'coaster' || kind === 'train') return 'tab-track';
+  if (kind === 'coaster' || kind === 'moon-ferry' || kind === 'train') return 'tab-track';
   if (RIDES[kind]) return 'tab-rides';
   const spec = THINGS[kind];
   if (!spec) return null;

@@ -10,6 +10,7 @@ export const NEWCOMERS = Object.freeze([
   { kind: 'swing-boat', hearts: 350 },
   { kind: 'chair-swing', hearts: 500 },
   { kind: 'story-corner', hearts: 650 },
+  { kind: 'moon-ferry', hearts: 800 },
 ]);
 
 /** @param {string} kind */

@@ -6,7 +6,7 @@ import { faultsSteps } from './check.js';
 import { heightsFor } from './heights.js';
 import { fitsPark } from './fits.js';
 import { firstDrop, levelsOf, placed, topOf } from './marks.js';
-import { SHAPES, besideOf, dipped, dipsOf, drySplash, pondNear, restored, shapeOf, spotsFor } from './splash.js';
+import { besideOf, dipped, dipsOf, drySplash, pondNear, restored, shapeOf, spotsFor } from './splash.js';
 import { length } from './maths.js';
 import { pieceFaults } from './pieced.js';
 import { curvature } from './ride.js';

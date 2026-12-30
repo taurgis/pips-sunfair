@@ -19,7 +19,7 @@ const disc = (r, wide, [x, y, z], colour, flat = false) => {
 };
 
 /** The wheels at one end of one side: on top of the rail, outside it and under it, in an open yoke. */
-function bogie(side, z) {
+export function bogie(side, z) {
   const x = GAUGE * side;
   const top = RAIL_HALF + CAR.wheel;
   return [

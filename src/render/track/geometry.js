@@ -9,7 +9,8 @@ import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../core/coaster/sh
 import { createTris } from '../gl/tris.js';
 import { cornersOf, frameAt } from './frame.js';
 import { add, createBrush } from './ribbon.js';
-import { buried, mounds } from './tunnel.js';
+import { moonArm } from './boathouse.js';
+import { buried, lightsOf, mounds } from './tunnel.js';
 
 /** Tiles of track in one piece. */
 export const PIECE = 2;
@@ -263,7 +264,7 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
   const brush = createBrush(tris);
   const side = outerSide(track);
   const ends = [];
-  const lamps = [];
+  const lamps = /** @type {{ x: number, h: number, y: number, s: number, size?: number }[]} */ (bare ? [] : lightsOf(track));
   const pieces = Math.ceil(track.length / PIECE);
   for (let i = 0; i < pieces; i++) {
     const [from, to] = [i * PIECE, Math.min(track.length, (i + 1) * PIECE)];
@@ -282,6 +283,7 @@ export function* laying(track, posts, c, { bare = false, clear = () => true } = 
     ties(brush, track, from, to, c);
     board(brush, track, from, to, c);
     mounds(brush, track, from, to, c.land);
+    moonArm(brush, track, from, to);
     const corners = cornersOf(track, from, to);
     const round = turnsOver(track, from, to);
     brush.rod(corners.map((f) => add(f.p, f.up, -SPINE_UNDER)), SPINE_HALF, c.spine, c.spineInk, undefined, round);

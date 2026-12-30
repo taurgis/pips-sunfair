@@ -3,6 +3,7 @@
  * little book. All of it follows from the plan; how visitors choose is known only in core/day/.
  */
 import { paintOf } from '../render/crowd/looks.js';
+import { RIDES } from '../shared/catalog/index.js';
 
 /** @typedef {import('../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../contracts.js').Visitor} Visitor */
@@ -80,6 +81,6 @@ export function cardOf(plan, visitor, t, mood) {
   return {
     n, animal, look, paint: paintOf(animal, look, n), to: now.to, now: { key: now.key }, mood,
     ...book(did, /** @type {string[]} */ (wants)),
-    sits: now.key === 'play.follow.on' && now.to === 'coaster',
+    sits: now.key === 'play.follow.on' && !!RIDES[now.to ?? '']?.track,
   };
 }

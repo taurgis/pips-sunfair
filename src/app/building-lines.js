@@ -127,12 +127,15 @@ export function createSteps(desk, {
 export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close }) {
   const steps = createSteps(desk);
   const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
-  /** What a line draws among the rails: a coaster, or a train once that has come. */
+  /** What a line draws among the rails: a coaster, a ferry once it is known, or a train once that has come. */
   let rail = 'coaster';
   /** What a line draws on the ground: a path, water, or grass where there was water. @type {'path'|'water'|'dry'} */
   let ground = 'path';
   const water = createWaterLine(desk, { steps, marks, ask, pause, resume, dark });
-  const coaster = createCoasterLine(desk, { steps, ask, pause, resume, dark, close, on: () => tab() === 'track' && rail === 'coaster' });
+  const coaster = createCoasterLine(desk, {
+    steps, ask, pause, resume, dark, close, on: () => tab() === 'track' && rail !== 'train',
+    sort: () => (rail === 'moon-ferry' ? 'ferry' : undefined),
+  });
   // One tap goes to whichever offer is there, then to the trains.
   const { tap, drop } = trains;
   Object.assign(trains, { tap: (sx, sy) => coaster.tap(sx, sy) || tap(sx, sy), drop: () => { coaster.drop(); drop(); } });

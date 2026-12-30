@@ -48,11 +48,11 @@ function off(px, py, ax, ay, bx, by) {
   return (px - ax - k * dx) ** 2 + (py - ay - k * dy) ** 2;
 }
 
-/** The points of the coasters of a plan by their tile: x, y, the underside, and from when to when it stands. */
+/** The points of the tracks of a plan (a coaster, the Moon ferry) by their tile: x, y, the underside, and from when to when it stands. */
 function lay(rides) {
   const grid = new Map();
   for (const ride of rides) {
-    if (ride.kind !== 'coaster' || !ride.track) continue;
+    if (!ride.track) continue;
     const track = readTrack(ride.track);
     for (let i = 0; i < track.n; i++) {
       const key = Math.floor(track.y[i]) * SIZE + Math.floor(track.x[i]);

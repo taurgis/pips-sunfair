@@ -123,11 +123,15 @@ export function createFind(desk) {
   function items(tab) {
     const { state } = desk.park;
     const home = state.island === 'home';
-    // Among the rails there is something to choose once the train has come.
-    if (tab === 'track' && trainsCome(state)) {
+    // Among the rails there is something to choose once there is more than the coaster: a ferry, or the train.
+    if (tab === 'track') {
+      const ferry = state.known.includes('moon-ferry');
+      const trains = trainsCome(state);
+      if (!ferry && !trains) return [];
       return [
         { kind: 'coaster', name: t(nameKey('coaster')), picture: '', ready: true },
-        { kind: 'train', name: t(nameKey('train')), picture: TRAIN_CARD, ready: true },
+        ...(ferry ? [{ kind: 'moon-ferry', name: t(nameKey('moon-ferry')), picture: '', ready: true }] : []),
+        ...(trains ? [{ kind: 'train', name: t(nameKey('train')), picture: TRAIN_CARD, ready: true }] : []),
       ];
     }
     // On the path tab there is something to choose once water has come.
@@ -140,7 +144,7 @@ export function createFind(desk) {
     }
     if (tab === 'rides') {
       const stands = new Set(rides().map((ride) => ride.kind));
-      const known = state.known.filter((kind) => kind !== 'coaster' && RIDES[kind]);
+      const known = state.known.filter((kind) => RIDES[kind] && !RIDES[kind].track);
       // A gift stands in front, costs nothing on the cart, and is gone while it stands in the park.
       const gifts = known.filter((kind) => RIDES[kind].once && !stands.has(kind))
         .map((kind) => ({ kind, name: t(nameKey(kind)), picture: '', gift: /** @type {const} */ (true), ready: true }));

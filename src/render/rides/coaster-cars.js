@@ -1,10 +1,12 @@
 /**
- * @file Where the six cars of a coaster are: each on its two axles, so that its wheels stay on the rails over a
- * top and through a dip, turned, sloped and leaning as the track under it. Pure numbers.
+ * @file Where the cars of a train on a drawn track are, a coaster's six or a ferry's two halves: each on its two axles,
+ * so that its wheels stay on the rails over a top and through a dip, turned, sloped and leaning as the track under it.
+ * Pure numbers.
  */
 import { frontAfter } from '../../core/coaster/index.js';
-import { CARS, CAR_GAP, HEAD } from '../../core/coaster/rules.js';
-import { CAR, placeAt, poseAt } from '../../core/coaster/shape.js';
+import { CARS } from '../../core/coaster/rules.js';
+import { placeAt, poseAt } from '../../core/coaster/shape.js';
+import { sortOf } from '../../core/coaster/sorts.js';
 
 export { CARS };
 
@@ -29,9 +31,10 @@ const pose = [0, 0, 0, 0, 0, 0];
  * @param {number} [front] how far along the first car is, when it is known already
  */
 export function carAt(track, i, k, out, front = frontOf(track, k)) {
-  const s = front - i * CAR_GAP;
-  placeAt(track, s + CAR.axle, ahead);
-  placeAt(track, s - CAR.axle, behind);
+  const { gap, axle } = sortOf(track);
+  const s = front - i * gap;
+  placeAt(track, s + axle, ahead);
+  placeAt(track, s - axle, behind);
   const [dx, dy, dh] = [ahead[0] - behind[0], ahead[1] - behind[1], ahead[2] - behind[2]];
   out[0] = (ahead[0] + behind[0]) / 2;
   out[1] = (ahead[1] + behind[1]) / 2;
@@ -52,5 +55,5 @@ export function carAt(track, i, k, out, front = frontOf(track, k)) {
 
 /** How far along the first car is at `k`: ask once for a whole train. */
 export function frontOf(track, k) {
-  return k < 0 ? HEAD : frontAfter(track, k);
+  return k < 0 ? sortOf(track).head : frontAfter(track, k);
 }

@@ -1,9 +1,11 @@
 /**
  * @file Rails that were drawn over water that is too small for a splash (docs/loops.md): the pond ripples for a moment,
- * with a picture that says it may be bigger. A picture and no words; in calm it lies still. It stays with its place
- * while the view moves.
+ * with a picture that says it may be bigger. A ferry that found no water shows the same where a lake would give it a
+ * splash (docs/rides/moon-ferry.md). A picture and no words; in calm it lies still. It stays with its place while the
+ * view moves.
  */
-import { smallPond } from '../core/coaster/index.js';
+import { lakePlace, smallPond } from '../core/coaster/index.js';
+import { waterOn } from '../shared/first-days.js';
 import { inIsland, tileOf } from '../shared/iso.js';
 import { el } from '../ui/base/dom.js';
 import './coaster-pond.css';
@@ -34,8 +36,9 @@ function picture() {
  * @param {(call: () => void) => void} frame
  */
 export function showSmallPond(desk, track, frame, now = () => performance.now()) {
-  const water = desk.park.state.water;
-  const spot = water && smallPond(track, (tx, ty) => inIsland(tx, ty) && water.has(tileOf(tx, ty)));
+  const { water, day, island } = desk.park.state;
+  const spot = water && (smallPond(track, (tx, ty) => inIsland(tx, ty) && water.has(tileOf(tx, ty)))
+    ?? (track.sort === 'ferry' && waterOn(day, island) ? lakePlace(track) : null));
   const root = globalThis.document?.body;
   if (!spot || !root?.append) return;
   const node = el('div', { class: 'coaster-pond', 'aria-hidden': 'true' });

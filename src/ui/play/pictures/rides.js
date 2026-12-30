@@ -43,6 +43,10 @@ export default {
     + '<path d="M7 16v13M41 16v13"/><path d="M3 30c0-4 8-4 8 0l-1 7H4zM37 30c0-4 8-4 8 0l-1 7h-6z" fill="#c78d5c"/><path d="M12 45h24"/>',
   coaster: '<path d="M3 40C9 8 19 6 24 22s12 18 21-9"/><path d="M11 40V22M24 41V23M36 41V32"/><path d="M3 45h42"/>'
     + '<path d="M9 9l13-5 4 8-13 6z" fill="#ff6a55"/><circle cx="13" cy="17" r="2.5" fill="#fff"/><circle cx="23" cy="13" r="2.5" fill="#fff"/>',
+  'moon-ferry': '<path d="M3 40c6-4 12-4 21 0s15 4 21 0v5H3z" fill="#5fc4ee"/>'
+    + '<path d="M7 29h15v3c0 4-3 6-7 6h-3c-3 0-5-3-5-6zM25 29h16c0 5-3 9-8 9h-3c-3 0-5-2-5-6z" fill="#c98a4e"/><path d="M5 29h18M24 29h19"/>'
+    + '<circle cx="42" cy="23" r="3" fill="#ffe98a"/><path d="M29 4c-7 1-11 7-10 13 2 7 11 9 16 4-7 1-12-8-6-17z" fill="#ffd23e"/>'
+    + '<path d="M13 25v-4M33 25v-4"/>',
   elephant: '<path d="M9 14c-8 2-8 21 4 21M39 14c8 2 8 21-4 21" fill="#f7b6c2"/>'
     + '<path d="M12 18c0-19 24-19 24 0v11c0 4-3 6-6 6l1 6c2 5 6 4 7 1 2 1 1 7-5 7s-9-5-9-13c-6 0-12-2-12-7z" fill="#b9c4cf"/>'
     + '<circle cx="18" cy="21" r="2" fill="#173f45"/><circle cx="30" cy="21" r="2" fill="#173f45"/><path d="M17 33l-3 6M31 33l3 5"/>',

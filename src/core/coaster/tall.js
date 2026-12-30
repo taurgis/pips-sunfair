@@ -29,5 +29,5 @@ export function tallOf(kind) {
 /** How many rows of a ride's lot are built on: the rows in front are its yard. */
 export const deepOf = (kind) => {
   const spec = RIDES[kind];
-  return Math.min(spec.h, Math.floor(spec.front + 0.1) + (kind === 'coaster' ? 1 : 0));
+  return Math.min(spec.h, Math.floor(spec.front + 0.1) + (spec.track ? 1 : 0));
 };

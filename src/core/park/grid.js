@@ -195,5 +195,5 @@ export function gridOf(state, world, lifted) {
 
 /** The kinds of ride that open with an area, its giant not among them. The coaster, boats, gifts and newcomers come later. */
 export const ridesOf = (area) => Object.values(RIDES)
-  .filter((spec) => spec.area === area && !spec.giant && !spec.once && !spec.boats && spec.kind !== 'coaster' && !isNewcomer(spec.kind))
+  .filter((spec) => spec.area === area && !spec.giant && !spec.once && !spec.boats && !spec.track && !isNewcomer(spec.kind))
   .map((spec) => spec.kind);

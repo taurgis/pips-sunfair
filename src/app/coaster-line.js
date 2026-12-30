@@ -76,11 +76,11 @@ export function others(line) {
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   ask: (what: Ask) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   close: () => void, on: () => boolean, frame?: (call: () => void) => void }} hands `close`: puts the strip away; `on`: the
- *   coaster tool is chosen
+ *   close: () => void, on: () => boolean, sort?: () => 'ferry'|undefined, frame?: (call: () => void) => void }} hands
+ *   `close`: puts the strip away; `on`: the coaster tool is chosen; `sort`: of the track that a new line becomes
  */
 export function createCoasterLine(desk, {
-  steps, ask, pause, resume, dark, close, on, frame = (call) => window.requestAnimationFrame(call),
+  steps, ask, pause, resume, dark, close, on, sort = () => undefined, frame = (call) => window.requestAnimationFrame(call),
 }) {
   /** The rails under the finger, and the line that it has drawn so far. */
   let ghost = null;
@@ -123,10 +123,13 @@ export function createCoasterLine(desk, {
     });
   }
 
+  /** What a line asks for: the coaster, or the ferry that runs on the same rails. @returns {Ask} */
+  const asked = (line) => ({ do: 'track', line, ...(sort() ? { sort: sort() } : {}) });
+
   const offer = createOffer(desk, {
     steps,
     see: honour.see,
-    what: (line) => ({ do: 'track', line }),
+    what: asked,
     found: (answer) => answer.ok && answer.coaster,
     read: (track) => ({ line: track }),
     light(track) {
@@ -135,7 +138,7 @@ export function createCoasterLine(desk, {
       show();
     },
     lay(line) {
-      put({ do: 'track', line });
+      put(asked(line));
     },
   });
 
@@ -153,8 +156,7 @@ export function createCoasterLine(desk, {
       offer.drop();
       if (pull.stroke(spots, done)) return;
       const line = thinned(spots);
-      /** @type {Ask} */
-      const what = { do: 'track', line };
+      const what = asked(line);
       drawn = line;
       busy = done;
       if (ghost && !alike(line, ghost)) ghost = null;

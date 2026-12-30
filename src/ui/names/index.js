@@ -33,6 +33,7 @@ import lavender from './lavender.js';
 import lights from './lights.js';
 import lilyBoats from './lily-boats.js';
 import mole from './mole.js';
+import moonFerry from './moon-ferry.js';
 import moonflower from './moonflower.js';
 import mouse from './mouse.js';
 import palm from './palm.js';
@@ -101,6 +102,7 @@ const NAMES = {
   lavender,
   lights,
   mole,
+  'moon-ferry': moonFerry,
   moonflower,
   mouse,
   palm,

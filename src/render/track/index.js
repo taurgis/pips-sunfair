@@ -1,13 +1,16 @@
 /**
  * @file What `track` puts in the picture: the rails and supports of every coaster of the park (geometry.js), laid
  * piece by piece when the coaster is new, and its lamps in the evening. The station and the train are a ride
- * (render/rides/coaster.js). A track is one set of triangles under its own name, sent again only when it changes.
+ * (render/rides/coaster.js).
+ * The Moon ferry's track is one of these, with its moon and mole (boathouse.js). A track is one set of triangles
+ * under its own name, sent again only when it changes.
  */
 import { makeField, supportsOf } from '../../core/coaster/index.js';
 import { readSteps } from '../../core/coaster/track.js';
 import { siteOf } from '../../core/coaster/site.js';
 import { lasting } from '../../shared/clock.js';
 import { lampGlow } from '../sky/index.js';
+import { stirring } from '../../shared/stirring.js';
 import { coloursOf } from './colours.js';
 import { PIECE, laying } from './geometry.js';
 import { dressing } from './tunnel.js';
@@ -111,7 +114,7 @@ export function createTrack(painter) {
   /** @param {import('../../contracts.js').Park|null} next @param {boolean} fresh whether what is new is laid slowly */
   function look(next, fresh) {
     park = next;
-    const coasters = (park?.state.rides ?? []).filter((ride) => ride.kind === 'coaster' && ride.track);
+    const coasters = (park?.state.rides ?? []).filter((ride) => ride.track);
     // A coaster that was pulled or moved on its spot was there already: it is not laid again from nothing.
     const stood = new Set([...all.values()].map(({ ride }) => `${ride.x},${ride.y}`));
     for (const id of [...all.keys()]) if (!coasters.some((ride) => ride.id === id)) drop(id);
@@ -164,7 +167,10 @@ export function createTrack(painter) {
         }
         if (drawn && drawn === entry.data.length) {
           lit += entry.lamps.length;
-          for (const d of entry.dressing ?? []) painter.put(painter.id(d.model, d.frame), d.x, d.height, d.y, 0, 0, 0);
+          const stirs = stirring.get(entry.ride.track);
+          for (const d of entry.dressing ?? []) {
+            painter.put(painter.id(d.model, d.wakes && stirs?.[d.wakes] ? d.awake : d.frame), d.x, d.height, d.y, 0, 0, 0);
+          }
         }
       }
     },
@@ -179,8 +185,8 @@ export function createTrack(painter) {
       let at = others.length;
       for (const entry of all.values()) {
         if (!entry.drawn || entry.drawn !== entry.data.length) continue;
-        for (const { x, h, y } of entry.lamps) {
-          shine.set([x, h, y, LAMP[0], LAMP[1] * lampGlow(x, y, t)], at);
+        for (const { x, h, y, size = LAMP[0] } of entry.lamps) {
+          shine.set([x, h, y, size, LAMP[1] * lampGlow(x, y, t)], at);
           at += 5;
         }
       }

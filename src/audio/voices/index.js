@@ -21,6 +21,7 @@ import { giraffeSlide } from './giraffe-slide.js';
 import { icecream } from './icecream.js';
 import { lilyBoats } from './lily-boats.js';
 import { mineTrain } from './mine-train.js';
+import { moonFerry } from './moon-ferry.js';
 import { moonflower } from './moonflower.js';
 import { octopusMill } from './octopus-mill.js';
 import { sledgeRun } from './sledge-run.js';
@@ -53,6 +54,7 @@ export const MUSIC_VOICES = Object.freeze({
   icecream,
   'lily-boats': lilyBoats,
   'mine-train': mineTrain,
+  'moon-ferry': moonFerry,
   moonflower,
   'octopus-mill': octopusMill,
   'sledge-run': sledgeRun,

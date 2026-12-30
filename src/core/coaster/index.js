@@ -38,7 +38,7 @@ export { SORTS, sortFor, sortOf } from './sorts.js';
 export { keyOf } from './track.js';
 export { frontAfter, frontAt, pointAt, trainAt } from './ride.js';
 export { nextPiece } from './refit.js';
-export { smallPond } from './splash.js';
+export { lakePlace, smallPond } from './splash.js';
 export { plainWay, standing } from './standing.js';
 export { longSpans, supportsOf } from './supports.js';
 export { makeField } from './field.js';

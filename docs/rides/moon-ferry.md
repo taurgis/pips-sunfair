@@ -12,11 +12,11 @@ Every evening the moles sail out to wake the moon. Out of a boathouse under a gr
 ## Size
 | | Real | Ours |
 |---|---|---|
-| Station | | 4 x 3 with the yard, as the [coaster](coaster.md) |
-| Hill with the boathouse | a building | 5 x 3 over the first straight stretch, 3.6 high, grass with a round mouth at both ends. No room: 3 x 3 |
+| Station | | 4 x 3 with the yard: the house of the [coaster](coaster.md), with gates for four rows and a moon under its eaves |
+| Hill with the boathouse | a building | 5 x 3 over the first straight stretch, 3.45 high and 2.6 wide, grass with a round mouth at both ends. No room: 3 x 3 |
 | Way | 420 m | the child's line, 30 to 75 tiles |
 | Lift | 22.5 m | up to 7.2 tiles |
-| Boat | 14 seats | 1.95 long, 0.8 wide, in two halves with a hinge; `cap` 8, four rows of two |
+| Boat | 14 seats | 1.95 long, 0.74 wide, in two halves with a hinge; `cap` 8, four rows of two |
 | Splash | | 3 level tiles, rail 0.16 above the grass, over at least 2 x 4 tiles of water |
 
 ## Our drawing
@@ -26,16 +26,17 @@ Every evening the moles sail out to wake the moon. Out of a boathouse under a gr
 | Part | What |
 |---|---|
 | Station | Bars down, a bell, leaves in 2 s |
-| Under the hill, at most 6 s | 1 tile a second. Fireflies light up one after the other, roots and mushrooms along the wall, a mole in a nightcap who waves with a lamp. The round mouth at the end grows lighter |
+| Under the hill, at most 6 s | 1 tile a second. Small lamps along both walls, fireflies about the house, and at the way out a mole in a nightcap who waves with a lantern |
 | Lift | 1.1 tiles a second, straight towards a lamp as a moon at the top |
 | Down | Free, at most 5 tiles a second; bends and hills from the child's line |
-| Splash | At the lowest level stretch over water. It takes a third of the speed. Two fans of water to the sides, 1.5 high, gone in 0.8 s |
+| Splash | At a low level stretch over water. It takes a third of the speed. Water to both sides, about half as high as a coaster's |
 | Home | Slowly, drops fall off the boat, riders shake themselves |
 
 - Signs in the line: a point is a steep drop, a curl becomes a round. Nothing turns over.
-- **It looks for water** up to 6 tiles from the line to splash in. Without water it rides, and the hand shows where a lake would do it.
+- **It looks for water** up to 6 tiles from the line to splash in. Without water it rides, and the picture of a pond shows where a lake would do it.
 - Calm: no spray, the fireflies are lit already.
-- Repeat: hill and station are pictures; boat, mole and fireflies are live.
+- Repeat: station, moon, mole and fireflies are pictures, the hill is triangles of the track, boat and gates are live.
+- In the evening the moon at the top of the lift opens an eye when the boat comes up to it.
 
 ## Seats
 Two side by side, bar on the lap, waist deep. On and off as on the coaster. **Suggested numbers:** `wild` 2, one less than a coaster with a looping. Loved in the evening.
@@ -47,10 +48,10 @@ Two side by side, bar on the lap, waist deep. On and off as on the coaster. **Su
 4. White water at the lake.
 
 ## Only from close by
-Roots round the mouth, a row of small boots at the door, planks of the boat.
+A row of small boots at the way out, round windows, the face on the boat's bow.
 
 ## Evening and sound
-Its best hour: windows, moon lamp, bow lamp and fireflies glow. A small bell, crickets, dripping water; clack-clack on the lift; a deep splash. A tune of our own.
+Its best hour: windows, moon, bow lamp and fireflies glow. Water that slaps at the hull, clacks over the joints, drips and now and then a bell. It plays the calm voice of the park's tune.
 
 ## Left out
 Smoke, lightning, sudden sounds, people who play a part.

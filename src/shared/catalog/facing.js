@@ -47,7 +47,7 @@ export const turnHeading = (heading, face = 0) => (heading + 1 - face / 4) % 1;
 /** May this kind look another way at all? A giant lies where she lies, a station follows its track, the rest has no front. */
 export function turns(kind) {
   const ride = RIDES[kind];
-  return ride ? !ride.giant && kind !== 'coaster' : Boolean(THINGS[kind]?.friend);
+  return ride ? !ride.giant && !ride.track : Boolean(THINGS[kind]?.friend);
 }
 
 /**
