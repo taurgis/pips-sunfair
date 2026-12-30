@@ -70,7 +70,7 @@
 .play-art .play-picture, .play-art img { width: 46px; height: 46px; object-fit: contain; }
 /* Closer together, so that all are seen (dock.js): a long word goes over two lines, and its picture makes room. */
 .play .play-items--close .play-item { flex: 0 1 auto; min-width: -webkit-min-content; min-width: min-content; padding: 0 9px; }
-.play .play-items--close .play-label { max-width: 100%; white-space: normal; text-align: center; font-size: 13px; line-height: 1.05; }
+.play .play-items--close .play-label { max-width: 100%; white-space: normal; text-align: center; font-size: 14px; line-height: 1.05; }
 .play-items--close .play-art, .play-items--close .play-art .play-picture, .play-items--close .play-art img { width: 34px; height: 34px; }
 /* A thin line between two groups. */
 .play .play-item--first { margin-left: 9px; }
@@ -120,6 +120,10 @@
   .play-tray .play-items { flex: 1 1 auto; }
   .play .play-items .play-item { flex: 1 0 auto; }
   .play .play-items--close .play-item { flex: 1 1 auto; }
+  /* The way back, the gaps and the rim give their room to the cards, so that three rides stand whole. */
+  .play .play-tab--back { width: 52px; min-width: 52px; }
+  .play .play-items--close { gap: 0; }
+  .play-tray { gap: 0; padding-left: 2px; padding-right: 2px; }
   .play.play--kinds { --tray: 142px; }
   .play-tray--kinds .play-tools { flex-wrap: wrap; gap: 0; }
   .play .play-tray--kinds .play-tab { flex: 0 0 33.3%; width: 33.3%; height: 50%; }

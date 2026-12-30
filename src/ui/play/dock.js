@@ -20,7 +20,7 @@ const ALWAYS = ['rides', 'stalls'];
 /** A word of a kind is not read any more when it is smaller: it goes over two lines instead. */
 const SMALLEST = 13;
 
-/** A card that stands close has its word on two lines at most, of 13 px each: a third would fall out of it. */
+/** A card that stands close has its word on two lines at most, of 14 px each: a third would fall out of it. */
 const TWO_LINES = 31;
 const twoLines = (/** @type {HTMLElement} */ card) => (card.querySelector('.play-label')?.clientHeight ?? 0) <= TWO_LINES;
 
