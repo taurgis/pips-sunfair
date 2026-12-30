@@ -167,6 +167,9 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     desk.ui.root.parentElement.append(session.node);
     session.leaveLayer = onLayer('along', () => off());
     desk.fingers.setEnabled(false);
+    // From the tap on nothing of the play screen is left but the cross: not the button, Pip's hand or his words.
+    desk.hush();
+    desk.ui.root.hidden = true;
     const early = ahead.take();
     try {
       const { createAlong } = await import('../render/along/index.js');
@@ -199,7 +202,6 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       session.along = along;
       session.phase = 'in';
       desk.audio.sfx('aboard');
-      desk.ui.root.hidden = true;
       session.entered = { ...desk.camera.value };
       along.enter(found.id, desk.t, desk.camera.value, session.calm, session.calm ? 0 : FLOW).then(() => {
         if (now !== session || session.phase !== 'in') return;
@@ -237,7 +239,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
 
   return {
     get possible() { return aboard(desk).length > 0; },
-    get riding() { return now !== null && now.phase !== 'coming'; },
+    /** From the tap on: the park's buttons, words and hand wait until the child is back. */
+    get riding() { return now !== null; },
     start,
     /** The park is left or another one comes. */
     stop() {

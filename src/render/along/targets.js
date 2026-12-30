@@ -23,8 +23,11 @@ function createWorld(gl, width, height) {
 /** @param {WebGL2RenderingContext} gl */
 export function createTargets(gl) {
   let made = null;
+  /** Stands in for the screen while a program is readied: of the same kind (no alpha), and seen by nobody. */
+  let blind = null;
 
-  function free() {
+  /** The pictures of one size, when another size is asked for. */
+  function drop() {
     if (!made) return;
     for (const target of [made.world, made.inked, made.shade, made.glow, ...made.halo]) target.free();
     made = null;
@@ -34,7 +37,7 @@ export function createTargets(gl) {
     /** @param {number} width @param {number} height */
     sized(width, height) {
       if (made && made.world.width === width && made.world.height === height) return made;
-      free();
+      drop();
       const quarter = () => createTarget(gl, Math.max(1, width >> 2), Math.max(1, height >> 2), { smooth: true });
       made = {
         world: createWorld(gl, width, height),
@@ -45,10 +48,25 @@ export function createTargets(gl) {
       };
       return made;
     },
+    /**
+     * Where the finished picture is enlarged into: the screen, or for what only readies a program a small picture of its
+     * own. A frame that draws to the screen and nothing else would be shown, black, where the park is not drawn too.
+     * @param {boolean} seen
+     */
+    onto(seen) {
+      if (!seen) blind ||= createTarget(gl, 4, 4, { format: gl.RGB8 });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, seen ? null : blind.frame);
+      gl.viewport(0, 0, seen ? gl.drawingBufferWidth : blind.width, seen ? gl.drawingBufferHeight : blind.height);
+    },
     get bytes() {
       return made ? [made.world, made.inked, made.shade, made.glow, ...made.halo].reduce((sum, t) => sum + t.bytes, 0) : 0;
     },
-    free,
+    /** Everything is given back. */
+    free() {
+      drop();
+      blind?.free();
+      blind = null;
+    },
   };
 }
 

@@ -44,3 +44,17 @@ test('once the child has ridden it is gone, and it has nothing to offer for a tr
   here.draw();
   assert.ok(button().hidden);
 });
+
+test('it stays under a finger until the tap is through, although the touch already counts as ridden', () => {
+  const { own, here, button, said } = setup();
+  here.draw();
+  button().dispatch('pointerdown');
+  own.ridden = true;
+  here.draw();
+  assert.ok(!button().hidden);
+  button().dispatch('pointerup');
+  button().click();
+  assert.deepEqual(said, ['coaster']);
+  here.draw();
+  assert.ok(button().hidden);
+});

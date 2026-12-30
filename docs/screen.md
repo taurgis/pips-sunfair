@@ -17,6 +17,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 | Choosing a thing | same | same | same | same | Tray with the things, and a cross |
 | Something in the hand | same | same | same | Pip | What is held, with a cross; Undo beside it |
 | Following | Home | Run, sun | | | The visitor's card, in the middle |
+| Riding along, from the tap on | The cross | | | | |
 | Evening | | Sun | | | The evening card, in the middle |
 
 ## 3. The parts
@@ -46,7 +47,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 **The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
 
-**Riding along** is a button on the ride itself (`src/app/ride-here.js`): a round one above the station until the child has ridden once, and above the little train that was tapped. A chosen coaster, Moonflower or Sun Clock has it beside Turn, Move and Take away. It stays on the card of a visitor.
+**Riding along** is a button on the ride itself (`src/app/ride-here.js`): a round one above the station until the child has ridden once, and above the little train that was tapped. A chosen coaster, Moonflower or Sun Clock has it beside Turn, Move and Take away. It stays on the card of a visitor. From the tap on, all of the play screen goes, the button, Pip's hand and his words too: only the round cross is left, top left, where Home was. It breathes while the ride is made ready.
 
 **Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. The picture, the words and the speaker stand in one row, however short the words are. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it, and over Undo and Redo while one of them is there (below 375 px wide: at the top). Nothing important is said only in words, so nothing is lost.
 

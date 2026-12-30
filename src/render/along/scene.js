@@ -357,8 +357,7 @@ export function createScene(gl, shapes) {
         }
       }
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      targets.onto(only === undefined);
       binder.forget();
       u = use('show');
       binder.bindTo(u.uWorld, 0, t.inked.texture);

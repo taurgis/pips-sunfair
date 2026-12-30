@@ -25,9 +25,27 @@ export function createRideHere(desk, { quiet, ridden }) {
   let at = /** @type {import('./along-where.js').Aboard|null} */ (null);
   let node = /** @type {any} */ (null);
   let shown = '';
+  /** A finger lies on it: it stays until its tap is through. The touch alone counts as ridden (coach.js). */
+  let held = false;
+  let release = 0;
 
   function make() {
-    node = el('button', { class: 'btn ride-here', 'data-key': 'along', onClick: () => at && desk.ride?.(at) }, [picture('along')]);
+    const onClick = () => {
+      held = false;
+      if (at) desk.ride?.(at);
+    };
+    node = el('button', { class: 'btn ride-here', 'data-key': 'along', onClick }, [picture('along')]);
+    node.addEventListener('pointerdown', () => {
+      window.clearTimeout(release);
+      held = true;
+    });
+    // The click follows the lifted finger, a turn later in some browsers; a finger that slid off gives none.
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
+      node.addEventListener(name, () => {
+        window.clearTimeout(release);
+        release = window.setTimeout(() => { held = false; }, 300);
+      });
+    }
     node.hidden = true;
     desk.ui.root.append(node);
   }
@@ -44,7 +62,7 @@ export function createRideHere(desk, { quiet, ridden }) {
   return {
     /** On every frame. */
     draw() {
-      if (!desk.ui.root?.append) return;
+      if (held || !desk.ui.root?.append) return;
       if (!node) make();
       at = choose();
       if (!at) {
