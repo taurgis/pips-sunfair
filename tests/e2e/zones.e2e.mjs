@@ -150,10 +150,13 @@ function crowded() {
 
 /** Puts words in Pip's balloon and says whether picture, words and speaker stand in one row. Runs in the page. */
 function oneRow(text) {
+  // The words leave by themselves: on a slow machine they may be gone by now, and what is asked is how they lie.
+  /** @type {HTMLElement} */ (document.querySelector('.play-say')).hidden = false;
   const words = /** @type {HTMLElement} */ (document.querySelector('.play-say p'));
   words.textContent = text;
   const [p, speaker] = [words, document.querySelector('.play-read')].map((node) => node.getBoundingClientRect());
-  return speaker.left >= p.right && speaker.top < p.bottom && speaker.bottom > p.top;
+  const row = speaker.width && speaker.left >= p.right && speaker.top < p.bottom && speaker.bottom > p.top;
+  return row ? null : { words: p.toJSON(), speaker: speaker.toJSON() };
 }
 
 for (const [i, locale] of ['en', 'nl'].entries()) {
@@ -204,14 +207,16 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
         // With the card of a visitor open the words stand at the top and keep their own height, with the tray and Undo behind it.
         const tall = await page.evaluate(() => {
           const play = /** @type {HTMLElement} */ (document.querySelector('.play'));
+          const say = /** @type {HTMLElement} */ (document.querySelector('.play-say'));
+          say.hidden = false;
           play.classList.add('play--card');
-          const { height } = /** @type {HTMLElement} */ (document.querySelector('.play-say')).getBoundingClientRect();
+          const { height } = say.getBoundingClientRect();
           play.classList.remove('play--card');
           return height;
         });
         assert.ok(tall < 160, `${where}: the words are ${tall} px high over a visitor's card`);
         // A line of up to sixteen letters is one row.
-        assert.ok(await page.evaluate(oneRow, 'Rijd je mee? Ja!'), `${where}: a short line keeps its speaker beside it`);
+        assert.equal(await page.evaluate(oneRow, 'Rijd je mee? Ja!'), null, `${where}: a short line keeps its speaker beside it`);
         await context.close();
       }
     } finally {
