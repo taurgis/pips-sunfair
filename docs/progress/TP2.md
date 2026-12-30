@@ -1,6 +1,6 @@
 # TP2 Story wood and western lake
 
-Status: built, not on `develop`. It waits for the owner's look at both parks and their names.
+Status: done. The owner looked at both parks and their names and said yes on 26 December 2026.
 
 Two more cards on the free island. **Story wood:** a lake with an island and lily boats, the little train all round,
 the Moonflower, the Sun Clock, a carousel, three story corners, dark trees and toadstools. **Western lake:** a lake
@@ -23,9 +23,9 @@ cactuses and the little train along the shore. Each opens with the lake in view.
 7. **Cards apart, keyboard, screen reader, sizes:** the screen is TP1's. Four cards are two by two on a tablet and
    under one another on a phone, where the list scrolls. On a tablet all four show at once until a card was built on:
    its button then pushes the second row partly below the edge, and the list scrolls there too.
-   **Download:** 8.82 of 10 MB for the first visit, 9.66 of 10 MB kept when everything has come.
+   **Download:** 9.03 of 10 MB for the first visit, 9.87 of 10 MB kept when everything has come: 0.13 MB is left.
 8. **Somebody who was told nothing names the kind of park:** not checked with a person.
-9. **The owner has seen both:** open.
+9. **The owner has seen both:** yes.
 
 ## What was decided on the way
 
