@@ -12,43 +12,27 @@ import { nameKey } from '../../src/ui/names/index.js';
 import messages from '../../src/ui/play/messages.js';
 import '../../src/ui/play/themes.js';
 import { onATablet } from 'pips-engine/testing/browser/game.mjs';
+import { differingLanguages, SMALL_SCREENS, tightWords } from 'pips-engine/testing/browser/words.mjs';
 
 registerMessages('play', messages);
 
 const TABS = ['rides', 'stalls', 'green', 'path', 'track'];
-const SIZES = [[320, 568], [360, 640], [375, 667], [568, 320]];
 /** From the edge of a button to its word, in px: the edge itself is 3, and on a chosen card a ring of 3 lies inside it. */
 const ROOM = { tab: 5.9, item: 9 };
 /** As long as a tab's word gets in the languages that are still to be written; the last shows where it may break. */
 const LONG = ['Attraktionen', 'Аттракционы', 'Montaña rusa', 'Achterbahnen', 'Attrak\u00adtionen'];
 
 /** The languages whose words on the two rows differ: one that has none of its own shows the English ones. */
-function languages() {
-  const seen = new Map();
-  for (const locale of LOCALE_IDS) {
-    setLocale(locale);
-    const words = [...TABS.map((name) => t(`play.tab.${name}`)), t('feast.tab'), ...Object.keys({ ...RIDES, ...THINGS }).map((kind) => t(nameKey(kind)))];
-    if (!seen.has(words.join('|'))) seen.set(words.join('|'), locale);
-  }
-  return [...seen.values()];
-}
+const languages = () => differingLanguages(LOCALE_IDS, (locale) => {
+  setLocale(locale);
+  return [...TABS.map((name) => t(`play.tab.${name}`)), t('feast.tab'), ...Object.keys({ ...RIDES, ...THINGS }).map((kind) => t(nameKey(kind)))];
+});
 
-/** A word is fitted to its button in the frame after the button gets its size (ui/play/fit.js): two frames on, it is. */
-const fitted = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
-
-/** The words that are on the screen, with less than their room or cut off (a word wider than its place ends in dots). */
-const tight = async (page) => await fitted(page) && page.evaluate((room) => [...document.querySelectorAll('.play-tab, .play-item')].flatMap((button) => {
-  const label = /** @type {HTMLElement} */ (button.querySelector('.play-label'));
-  if (!button.getClientRects().length || !label.getClientRects().length) return [];
-  const range = document.createRange();
-  range.selectNodeContents(label);
-  const word = range.getBoundingClientRect();
-  const box = button.getBoundingClientRect();
-  const side = Math.min(word.left - box.left, box.right - word.right);
-  const ok = side >= (button.classList.contains('play-tab') ? room.tab : room.item)
-    && label.scrollWidth <= label.clientWidth && word.top >= box.top + 3 && word.bottom <= box.bottom - 3;
-  return ok ? [] : [`${button.getAttribute('data-key')} "${label.textContent}": ${side.toFixed(1)} px at the side`];
-}), ROOM);
+/** The words on the two rows that are on the screen with less than their room, cut off or broken (engine: testing/browser/words.mjs). */
+const tight = async (page) => [
+  ...await tightWords(page, { places: '.play-tab', room: ROOM.tab, headroom: 3 }),
+  ...await tightWords(page, { places: '.play-item', room: ROOM.item, headroom: 3 }),
+];
 
 /** Puts a word under every tab, and lets each button come anew, as it does when its row or another language comes. */
 const say = async (word) => {
@@ -74,7 +58,7 @@ async function kinds(page) {
 async function rows(page) {
   const found = [];
   let seen = 0;
-  for (const [width, height] of SIZES) {
+  for (const [width, height] of SMALL_SCREENS) {
     await page.setViewportSize({ width, height });
     await kinds(page);
     const tabs = await page.$$eval('.play-tab', (nodes) => nodes.filter((node) => !node.hidden).map((node) => node.getAttribute('data-key')));
@@ -138,7 +122,7 @@ for (const [i, locale] of languages().entries()) {
         const { page } = await open(browser, server.resolvedUrls.local[0], locale, free);
         const { found, seen } = await rows(page);
         assert.deepEqual(found, [], where);
-        assert.ok(seen >= SIZES.length * 2, `only ${seen} cards were chosen`);
+        assert.ok(seen >= SMALL_SCREENS.length * 2, `only ${seen} cards were chosen`);
         if (free) return;
         // Words as long as other languages have them, in the tabs as they are.
         for (const [width, height] of [[320, 568], [568, 320]]) {
@@ -146,7 +130,9 @@ for (const [i, locale] of languages().entries()) {
           await kinds(page);
           for (const long of LONG) {
             await page.evaluate(say, long);
-            assert.deepEqual(await tight(page), [], `${width}x${height}: every tab says ${long}`);
+            // A word without a soft hyphen may break anywhere once its letters are at their smallest (ui/play/fit.js).
+            const cut = (await tight(page)).filter((line) => !line.endsWith('is broken across two lines'));
+            assert.deepEqual(cut, [], `${width}x${height}: every tab says ${long}`);
           }
         }
       } finally {
