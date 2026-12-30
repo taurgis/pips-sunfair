@@ -351,11 +351,12 @@ export function createFingers(canvas, callbacks, { calm = () => false, clock = p
   }
 
   const still = (event) => event.preventDefault();
+  const held = (event) => { if (!page.document?.documentElement.hasAttribute('data-zoomed')) event.preventDefault(); };
   const listeners = {
     pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, lostpointercapture: cancel, pointerleave: leave, wheel,
-    // No menu and no zoom of the page under a long press or a pinch. And no fling after a quick drag: Chromium keeps
-    // the next tap, on a button too, to stop it.
-    contextmenu: still, gesturestart: still, touchmove: still,
+    // No menu under a long press, no zoom under a pinch (but back from one, ui/base/zoom.css). And no fling after a
+    // quick drag: Chromium keeps the next tap, on a button too, to stop it.
+    contextmenu: still, gesturestart: held, touchmove: held,
   };
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener, { passive: false });
   const away = () => reset(true);

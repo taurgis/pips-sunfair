@@ -359,7 +359,7 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 | `app/{crash,recovery,startup-error}.js` | The game's crash reports, the notice with Pip, the name of the game. Only Sunfair's notice for a refused shader takes the fault with it |
 | `app/button-sound.js` | The buttons that make a sound of their own |
 
-`app/preferences.js`, `app/warm-up.js`, `platform/pictures.js` and the way the page keeps from zooming stay Sunfair's own.
+`app/preferences.js`, `app/warm-up.js`, `platform/pictures.js` and the park's own style sheet against zooming (`ui/base/zoom.css`) stay Sunfair's own.
 
 **What is around the save** is the engine's too (D3): the save as it is now and two tabs (`app/state.js`), how their changes are laid together (`app/merge.js`), and the cards, the settings and what lies over any screen (`app/around.js` of the engine, which `app/menus.js` lays the start screen on). Sunfair's own are the islands (`state.island()`, `mergeIsland`), the start screen and the choice of a beginning. It has no levels, so it takes neither the engine's `app/levels.js` nor its journey. Sunfair's own `app/around.js` is something else: the park's sounds round the camera.
 
@@ -383,7 +383,7 @@ The reference is code to read, not to import. Lint, types and dead code skip `do
 - **A module worker and Vite:** `worker.format: 'iife'`. The service worker has to keep it for offline use.
 - **A photo with an old park** plays the day of that park. A photo also keeps a short mark of where everybody was (`app/moment.js`). When its day comes out with another mark, under other rules, the picture is shown beside it with the kind words that the day looked a little different then. While a child is there, the park of today stays as it is and nothing is saved.
 - **Pan and zoom on iOS:** `touch-action: none` on the canvas, no long-press menu, and a swipe from the edge of an iPhone is the browser's "back".
-- **The page never zooms.** `touch-action: pan-x pan-y` on the page, and `gesturestart` and `gesturechange` stopped for Safari: without this, two fingers on two buttons zoom everything, and no pinch on the park brings it back.
+- **The page never zooms under a child's fingers.** `touch-action: pan-x pan-y` on everything on the page but the grown-ups corner (`ui/base/zoom.css`), and the engine's `guardZoom` stops the pinch events of Safari: without this, two fingers on two buttons zoom everything, and no pinch on the park brings it back. A page that is zoomed all the same (in the corner, or before a reload) carries `data-zoomed`: then it may be pinched back and moved about, over the park too.
 - **Shared origin.** Never `localStorage.clear()`, never delete a database that is not ours.
 - **Manifest.** `id: '/pips-sunfair/'`, `start_url` and `scope` relative.
 - **Updates** only while the app is hidden with no dialog open, or when someone taps Update in the bar that floats in the room for the island on the start screen (`pips-engine/ui/update`).

@@ -1,0 +1,9 @@
+/* A child's fingers zoom nothing (main.js, `guardZoom`). What a place allows is what it and everything around it allow
+ * together, so this holds for each button inside, whatever that says itself. What scrolls still scrolls. It does not
+ * stand on `html`: the grown-ups corner, a dialog with `data-grownup`, may be zoomed. The park has its own rule. */
+body > :not([data-grownup="true"]) { touch-action: pan-x pan-y; }
+/* A page that is zoomed all the same can be pinched back, and moved about, over the park too. */
+:root[data-zoomed] body > *,
+:root[data-zoomed] #scene,
+:root[data-zoomed] #ui-root *,
+:root[data-zoomed] .modal * { touch-action: manipulation; }

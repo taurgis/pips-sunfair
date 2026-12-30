@@ -1,7 +1,7 @@
-/* No zoom of the page, wherever two fingers land: on two buttons it took the park off the screen, and a pinch on the park
- * zooms the park, so there was no way back. One finger still scrolls what scrolls. Safari is also told in main.js. */
+/* No zoom of the page under two fingers: on two buttons it took the park off the screen, and a pinch on the park zooms
+ * the park, so there was no way back (zoom.css). */
 @import 'pips-engine/ui/base/base.css';
-html { touch-action: pan-x pan-y; }
+@import './zoom.css';
 
 /* Messages that stop the game: start-up error, lost graphics. */
 .notice {

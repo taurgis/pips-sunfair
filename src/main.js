@@ -15,6 +15,7 @@ import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
+import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { LOOK_AT, lookPark } from './app/look.js';
@@ -136,8 +137,8 @@ function boot() {
     speaker.changed();
   };
   state = createState({ audio, painter }, { onApplied: applied, onCrash: menus.crashed, onTakenOver: game.reload });
-  // Safari on iOS zooms by these events too, also from a pinch that starts on a button (ui/base/base.css).
-  for (const name of ['gesturestart', 'gesturechange']) document.addEventListener(name, (event) => event.preventDefault(), { passive: false });
+  // Safari on iOS zooms some pinches all the same; a page that is zoomed already may be pinched back (ui/base/zoom.css).
+  guardZoom();
   watchContext(canvas, {
     onLost: () => loop.cover('lost', true),
     onRestored: () => loop.cover('lost', false),
