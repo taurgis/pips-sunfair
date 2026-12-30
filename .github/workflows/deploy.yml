@@ -17,6 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # `npm run verify`, spread over three jobs so that none comes near its limit: this one, `unit` and `bake`.
+  # tests/tooling/workflow.test.js sees to it that every step of `verify` stays in one of them.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -32,13 +34,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # `verify` ends with `bake --check`, which finds a picture that is out of date.
-      - name: All checks and the production build
-        run: npm run verify
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run deadcode
+      - name: The production build
+        run: npm run build
         env:
           # Public client key; crash reports stay off until a grown-up opts in.
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           VITE_RELEASE: ${{ github.sha }}
+      - run: npm run lint:compat
+      - run: npm run lint:licenses
       # Without Pages (Settings, Pages, Source: GitHub Actions) there is nothing
       # to deploy to: the deploy job is skipped and the run stays green.
       - name: Is GitHub Pages on?
@@ -55,6 +61,36 @@ jobs:
         if: steps.pages.outputs.enabled == 'true'
         with:
           path: dist
+
+  # `npm run test`, with a share of the files on each of three runners. The option goes before the files.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --import pips-engine/testing/register.mjs --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/3 "tests/**/*.test.js"
+
+  # A baked picture that is out of date, missing or left over. It draws nothing and needs no build, so it says so early.
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run bake -- --check
 
   # The game played in a real browser, on the production build. The files of tests/e2e are shared
   # out over three runners: on one runner the browsers slow each other.
@@ -110,7 +146,7 @@ jobs:
       - run: node tools/screens.mjs webkit
 
   deploy:
-    needs: [checks, e2e, clip, screens]
+    needs: [checks, unit, bake, e2e, clip, screens]
     if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
