@@ -115,7 +115,7 @@ for (const { width, height, port, rest, green } of SIZES) {
       await page.waitForTimeout(500);
 
       // A tulip the first time: Build, Green, Tulips and the grass.
-      const grass = () => page.evaluate(() => window['__peek']().screenOf(33.5, 50.5));
+      const grass = () => page.evaluate(() => window['__peek']().screenOf(34.5, 50.5));
       const tulips = () => page.evaluate(() => window['__peek']().things);
       await page.tap('[data-key="build"]');
       await page.tap('[data-key="tab-green"]');
@@ -217,7 +217,9 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
         assert.deepEqual(await page.evaluate(crowded), [], where);
         // A carousel on the grass: Undo comes, and the words keep clear of it, for a left hand too.
         await page.tap('[data-key="item-carousel"]');
-        await page.touchscreen.tap(width / 2, height * 0.42);
+        // A tile where it fits: elsewhere it would stay red, and nothing would be put down.
+        const spot = await page.evaluate(() => window['__peek']().screenOf(29, 53.5));
+        await page.touchscreen.tap(spot[0], spot[1]);
         await page.waitForSelector('[data-key="undo"]:not(.play-undo--rest)');
         // What was just put down stays in sight: neither its plate nor the words lie where the finger put it.
         await page.waitForSelector('.mark-tools');
@@ -226,7 +228,7 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
         const covered = await page.evaluate(([x, y]) => ['.mark-tools', '.play-say'].filter((name) => {
           const box = document.querySelector(name)?.getBoundingClientRect();
           return box && x > box.left && x < box.right && y > box.top && y < box.bottom;
-        }), [width / 2, height * 0.42]);
+        }), spot);
         assert.deepEqual(covered, [], `${where}: the carousel is in sight`);
         for (const left of [false, true]) {
           await page.evaluate((on) => {

@@ -16,6 +16,9 @@ const SIZES = [{ width: 375, height: 667 }, { width: 1024, height: 768 }];
 const LINE = Object.fromEntries(Object.entries(words.en).filter(([, text]) => typeof text === 'string'));
 const REFUSALS = new Set(Object.values(words.en.refuse));
 
+/** Round the first place, a tile at a time and wider as it goes: for a marker that stands where nothing fits. */
+const ON = ['Left', 'Down', 'Right', 'Right', 'Up', 'Up', 'Left', 'Left', 'Left', 'Down', 'Down', 'Down', 'Right', 'Right', 'Right', 'Right'];
+
 /** The same with a keyboard only: Enter on the button under the hand, the marker and Enter on a place in the park. */
 async function followByKeys(page) {
   const shown = await hand(page);
@@ -27,6 +30,8 @@ async function followByKeys(page) {
     return;
   }
   await page.keyboard.press('ArrowLeft');
+  // What does not fit stays red under the marker: it walks on until the place shows green.
+  for (let i = 0; i < 80 && await page.locator('.mark-lot--full').count(); i++) await page.keyboard.press(`Arrow${ON[i % ON.length]}`);
   await page.keyboard.press('Enter');
   // The marker may have stood on a ride, which Enter takes up: it is let go, or the day would wait for it.
   await page.keyboard.press('Escape');

@@ -155,7 +155,7 @@ test('from the start screen to the fair and back, begun anew and brought back, b
     await page.waitForSelector('[data-key="tab-rides"], [data-key="item-carousel"]');
     if (!(await page.locator('[data-key="item-carousel"]:visible').count())) await page.tap('[data-key="tab-rides"]');
     await page.tap('[data-key="item-carousel"]');
-    const [sx, sy] = await page.evaluate(() => window['__peek']().screenOf(38, 51));
+    const [sx, sy] = await page.evaluate(() => window['__peek']().screenOf(39.5, 50));
     await page.touchscreen.tap(sx, sy);
     await page.waitForFunction(() => window['__peek']().rides === 12, undefined, { timeout: 60_000 });
     await page.tap('[data-key="home"]');

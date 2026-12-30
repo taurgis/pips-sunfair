@@ -30,6 +30,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   const find = createFind(desk);
   const friend = createFriend(desk, find);
   const lamp = createLight(desk, marks, friend);
+  const { dark } = lamp;
   const reach = createReachLight(desk);
   /** @type {import('../contracts.js').Tab|null} */
   let tab = null;
@@ -47,7 +48,6 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   let lit = null;
   const drawing = () => tab === 'path' || tab === 'track';
   /* ---------------------------------------------------------------- the strip */
-
   function draw() {
     showTray(desk, { tab, items: tab ? find.items(tab) : [], picked: drawing() ? lines.show() : chosen, folded });
   }
@@ -63,11 +63,6 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
 
   function setMode() {
     desk.fingers.mode(chosen || held || scrap.open ? 'place' : drawing() ? 'draw' : 'look');
-  }
-
-  function dark() {
-    desk.view.ghost(null);
-    marks.lot();
   }
 
   /** What is picked up, lit where it stands. */
@@ -93,6 +88,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     last = null;
     face = undefined;
     lit = null;
+    lamp.left = null;
     pick.forget();
     keyboard.forget();
     lines.trains.close();
@@ -123,16 +119,18 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     const what = lit.ask;
     const answer = ask(what);
     if (!answer) {
-      // It stays in the hand, so that another place can be tried.
-      dark();
+      // It stays in the hand, so that another place can be tried: what is moved goes back, what is new stays red.
+      if (moving) dark();
+      else lamp.left = { at: last, kind: lit.kind, lot: lit.lot };
       lit = null;
-      lightHeld();
+      if (moving) lightHeld();
       friend.offer(what, (moved) => {
         folded = true;
         if (chosen === moved.kind && ask(moved)) choose(null);
       });
       return;
     }
+    lamp.left = null;
     dark();
     lit = null;
     // Flowers, trees and the like are without end: they stay in the hand for the next one.
@@ -283,7 +281,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   /** A step back or forward: what is in the hand is let go first. @param {'undo'|'redo'} way */
   const turnBack = (way) => {
     lines.stop(true);
-    if (held || scrap.open || pick.id !== null || lines.trains.isOpen) drop();
+    if (held || scrap.open || pick.id !== null || lines.trains.isOpen || lamp.left) drop();
     park.step(way);
   };
 
@@ -348,7 +346,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     },
     hold,
     /** Whether a finger that lands here takes along what is chosen, or what is in the hand. */
-    grab: (sx, sy) => pick.grab(sx, sy, held ?? undefined),
+    grab: (sx, sy) => pick.grab(sx, sy, held ?? lamp.left ?? undefined),
     get train() { return lines.trains.openId; },
     carry: pick.carry,
     hover(sx, sy, dragged = false) {
@@ -383,6 +381,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       keyboard.forget();
       if (scrap.open) drop();
       else if (held) lightHeld();
+      else if (lamp.left) light(...lamp.left.at);
       else if (pick.id !== null) pick.again();
       else if (!chosen) resume();
     },

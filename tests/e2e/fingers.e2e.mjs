@@ -76,6 +76,9 @@ function noAnimal([x, y]) {
   return spots.find(([a, b]) => walking.every(([u, v]) => Math.hypot(u - a, v - b) > 32)) ?? [x, y];
 }
 
+/** Where this tile is on the screen. @returns {Promise<[number, number]>} */
+const onScreen = (page, x, y) => page.evaluate(([a, b]) => window['__peek']().screenOf(a, b), [x, y]);
+
 /** The game in a browser of this size, on the park that is played, with what the test asks of it. */
 async function play({ width, height, port }, run) {
   const server = await preview({ preview: { port, strictPort: false } });
@@ -149,14 +152,16 @@ for (const size of SIZES) {
   // Two to three and a half minutes on a runner without a graphics chip, and over five on a slow one: the limit is wide.
   test(`every tab builds by touch, by mouse and by keyboard at ${name}`, { timeout: 600_000 }, async () => {
     await play(size, async ({ page, standing, until, tab, at, touch }) => {
-      const spot = at(0.24, 0.52);
+      // Grass where the teacups, a stall and a tulip fit: what does not fit stays red and is not put down. Where it is
+      // on the screen is asked each time, for a line drawn near the edge slides the park along.
+      const grass = () => onScreen(page, 26.5, 43.5);
       const line = [at(0.2, 0.44), at(0.42, 0.6)];
       const round = [at(0.1, 0.5), at(0.25, 0.4), at(0.45, 0.5), at(0.3, 0.64), at(0.12, 0.54)];
       const keys = async (...names) => {
         for (const key of names) await page.keyboard.press(key);
       };
       // The marker comes up on the tile in the middle of the view, which follows it: from there to the same grass.
-      const toGrass = async () => {
+      const toGrass = async (row) => {
         const [x, y] = await page.evaluate(() => {
           const { screenOf } = window['__peek']();
           const [o, a, b] = [screenOf(0, 0), screenOf(1, 0), screenOf(0, 1)];
@@ -166,12 +171,13 @@ for (const size of SIZES) {
           return [Math.floor((dx * vy - vx * dy) / det), Math.floor((ux * dy - dx * uy) / det)];
         });
         const walk = (by, less, more) => Array(Math.abs(by)).fill(by < 0 ? less : more);
-        await keys('ArrowDown', ...walk(26 - x, 'ArrowLeft', 'ArrowRight'), ...walk(41 - y, 'ArrowUp', 'ArrowDown'));
+        // A line starts two tiles up from there, where it has room to run.
+        await keys('ArrowDown', ...walk(26 - x, 'ArrowLeft', 'ArrowRight'), ...walk((row.item ? 43 : 41) - y, 'ArrowUp', 'ArrowDown'));
       };
       const tabs = [
-        { tab: 'rides', item: 'teacups', counts: 'rides', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
-        { tab: 'stalls', item: 'icecream', counts: 'things', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
-        { tab: 'green', item: 'tulip', counts: 'things', finger: () => touch.stroke(spot), mouse: spot, keys: ['Enter'] },
+        { tab: 'rides', item: 'teacups', counts: 'rides', finger: async () => touch.stroke(await grass()), keys: ['Enter'] },
+        { tab: 'stalls', item: 'icecream', counts: 'things', finger: async () => touch.stroke(await grass()), keys: ['Enter'] },
+        { tab: 'green', item: 'tulip', counts: 'things', finger: async () => touch.stroke(await grass()), keys: ['Enter'] },
         { tab: 'path', counts: 'paths', finger: () => touch.stroke(...line), mouse: line, keys: ['Enter', ...Array(5).fill('ArrowDown'), 'Enter'] },
         {
           tab: 'track', counts: 'rides', finger: () => touch.stroke(...round), mouse: round,
@@ -187,7 +193,7 @@ for (const size of SIZES) {
         async mouse(row) {
           await tab(row.tab, 'click');
           if (row.item) await page.click(`[data-key="item-${row.item}"]`);
-          if (row.item) return page.mouse.click(...row.mouse);
+          if (row.item) return page.mouse.click(...await grass());
           await page.mouse.move(...row.mouse[0]);
           await page.mouse.down();
           for (const point of row.mouse.slice(1)) await page.mouse.move(...point, { steps: 8 });
@@ -198,7 +204,7 @@ for (const size of SIZES) {
           await keys('Escape');
           await tab(row.tab, 'press');
           if (row.item) await page.locator(`[data-key="item-${row.item}"]`).press('Enter');
-          await toGrass();
+          await toGrass(row);
           await keys(...row.keys);
         },
       };
@@ -220,8 +226,8 @@ for (const size of SIZES) {
     await play(size, async ({ page, saved, standing, count, tab, at, touch }) => {
       await tab('rides');
       await page.tap('[data-key="item-carousel"]');
-      // Left of the avenue, so that the ride comes under the finger.
-      const middle = at(0.22, 0.5);
+      // Left of the avenue, on grass where it fits.
+      const middle = await onScreen(page, 24.5, 45.5);
       await page.touchscreen.tap(...middle);
       await count('rides', 2);
       // Pip lets the day run now. It is stopped, so that nobody walks under the finger and the view stays.
@@ -255,7 +261,7 @@ for (const size of SIZES) {
       const ride = /** @type {[number, number]} */ ([middle[0], middle[1] - 30]);
       await page.touchscreen.tap(...await page.evaluate(noAnimal, ride));
       await page.waitForSelector('[data-key="move-it"]');
-      await touch.stroke(ride, at(0.78, 0.56));
+      await touch.stroke(ride, await onScreen(page, 38, 50));
       await tab('stalls');
       await page.waitForFunction(([key, old]) => JSON.parse(window.localStorage.getItem(key)).data.islands[0].park !== old, [KEY, before]);
       await count('rides', 2);

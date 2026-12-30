@@ -45,15 +45,23 @@ function front(points) {
   return joined([between(left, far, BACK), left, near, right, between(right, far, BACK)]);
 }
 
-/** The edge twice, dark under light, and the cross of a place where it does not fit. */
-function outline(node, [a, b, c, d]) {
-  // A slanting cross along the tiles: from corner to corner it would be an upright plus, like arrows to push with.
+/** A slanting cross along the tiles: from corner to corner it would be an upright plus, like arrows to push with. */
+function crossOf([a, b, c, d]) {
   const [ab, bc, cd, da] = [between(a, b, 0.5), between(b, c, 0.5), between(c, d, 0.5), between(d, a, 0.5)];
-  const cross = [[ab, cd], [bc, da]].map(([from, to]) => `M${between(from, to, 0.22)}L${between(from, to, 0.78)}`).join('');
+  return [[ab, cd], [bc, da]].map(([from, to]) => `M${between(from, to, 0.22)}L${between(from, to, 0.78)}`).join('');
+}
+
+/**
+ * The edge twice, dark under light, and where it does not fit a cross on every tile that is in the way, or one over all
+ * of it when it is not a tile that is.
+ */
+function outline(node, corners, blocked = []) {
+  const cross = (blocked.length ? blocked : [corners]).map(crossOf).join('');
+  const tiles = blocked.map((tile) => `M${tile.join('L')}Z`).join('');
   for (const part of node.children) {
-    if (part.tagName === 'polyline') part.setAttribute('points', front([a, b, c, d]));
-    else if (part.tagName === 'path') part.setAttribute('d', cross);
-    else part.setAttribute('points', joined([a, b, c, d]));
+    if (part.tagName === 'polyline') part.setAttribute('points', front(corners));
+    else if (part.tagName === 'path') part.setAttribute('d', part.getAttribute('class') === 'mark-lot-blocked' ? tiles : cross);
+    else part.setAttribute('points', joined(corners));
   }
 }
 
@@ -81,7 +89,7 @@ const boxesOf = (root) => ALSO.flatMap((name) => [...(root?.querySelectorAll?.(n
 export function createMarks(parent, free = () => null) {
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
   let cursor = null;
-  /** @type {{ node: Element, at: () => [number, number][] }|null} */
+  /** @type {{ node: Element, at: () => [number, number][], blocked?: () => [number, number][][] }|null} */
   let lot = null;
   /** @type {{ node: Element, at: () => [number, number][] }|null} */
   let over = null;
@@ -95,7 +103,7 @@ export function createMarks(parent, free = () => null) {
   function follow() {
     frame = 0;
     if (cursor) cursor.node.firstElementChild?.setAttribute('points', joined(cursor.at()));
-    if (lot) outline(lot.node, lot.at());
+    if (lot) outline(lot.node, lot.at(), lot.blocked?.());
     if (over) outline(over.node, over.at());
     if (bin) {
       const [wide, high] = [bin.node.offsetWidth || 64, bin.node.offsetHeight || 64];
@@ -122,34 +130,33 @@ export function createMarks(parent, free = () => null) {
   }
 
   /**
-   * An edge round four corners on the screen: whole where it fits, broken and crossed where not. `bare`: round what is
+   * Four corners on the screen: whole and green where it fits, broken, red and crossed where not. `bare`: round what is
    * chosen, so nothing is filled.
    */
-  function edge(at, fits, bare = false) {
+  function edge(at, fits, bare = false, blocked = undefined) {
     if (!at || !parent()?.prepend) return null;
     const node = shape('svg', fits ? `mark-lot${bare ? ' mark-lot--bare' : ''}` : 'mark-lot mark-lot--full');
     node.setAttribute('aria-hidden', 'true');
-    for (const name of ['mark-lot-under', 'mark-lot-edge']) {
-      node.append(shape(bare ? 'polyline' : 'polygon', name));
-      if (!fits) node.append(shape('path', name));
-    }
+    for (const name of ['mark-lot-under', 'mark-lot-edge']) node.append(shape(bare ? 'polyline' : 'polygon', name));
+    if (!fits) node.append(shape('path', 'mark-lot-blocked'), shape('path', 'mark-lot-under'), shape('path', 'mark-lot-edge'));
     parent().prepend(node);
-    return { node, at };
+    return { node, at, blocked };
   }
 
   return {
     /**
-     * The edge of the tiles that a ride or thing would take: whole where it fits, broken and crossed where not.
+     * The tiles that a ride or thing would take: green where it fits, red, broken and crossed where not.
      * Behind the buttons of the screen.
      * @param {() => [number, number][]} [at] the four corners on the screen
      * @param {boolean} [fits]
      * @param {boolean} [bare] round what is chosen
+     * @param {() => [number, number][][]} [blocked] the corners of each tile that is in the way
      */
-    lot(at, fits = true, bare = false) {
+    lot(at, fits = true, bare = false, blocked = undefined) {
       lot?.node.remove();
       over?.node.remove();
       over = null;
-      lot = edge(at, fits, bare);
+      lot = edge(at, fits, bare, blocked);
       if (lot) start();
     },
     /** What was asked for cannot be done: the edge shakes once, and not in calm motion. */

@@ -101,13 +101,20 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
       game.open(n, free);
       await settle();
     },
-    /** Choose the first ride of the strip and let go at this tile. */
-    async putRide(x = 28, y = 40) {
+    /** Choose the first ride of the strip and let go where it shows green, as near to this tile as that is. */
+    async putRide(x = 29, y = 44.5) {
       hooks.ui.onTab('rides');
       const [, items] = calls.ui.findLast((call) => call[0] === 'strip').slice(1);
       hooks.ui.onItem(items[0].kind);
-      hooks.fingers.onPlace(x, y);
+      hooks.fingers.onPlace(...this.green(items[0].kind, x, y));
       await settle();
+    },
+    /** Where a child lets go of a ride after sliding until it shows green, as near to this tile as that is. */
+    green(kind, x, y) {
+      const [{ can }] = this.last('view', 'setPark');
+      const { lot } = can({ do: 'ride', kind, x, y });
+      // Nowhere near: it lets go where it is, and it stays red.
+      return lot ? [lot.x + lot.w / 2, lot.y + lot.h / 2] : [x, y];
     },
     /** Frames of a tenth of a second. */
     run(seconds) {

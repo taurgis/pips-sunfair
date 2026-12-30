@@ -112,6 +112,15 @@ Words in the tray at least 16 px on a tablet and 14 on a phone; when a language 
 
 With empty hands a tap may slide the same 24 px before the park is pushed. A mouse, and a finger that carries or draws, go at once. Two fingers push and zoom always, also slow ones that lay still first. **When a finger that carries or draws comes within 48 px of the edge, the park slides along,** after a moment and slowly at first. A finger still never has to aim: the place lights up as it lands. Undo and the cross stand right beside it for the bush too many. The child test looks at this.
 
+**Green or red, on the tiles under the finger (built, 30 December).** Until then what did not fit went to the nearest place that did, up to five tiles away, and the owner could not follow it. Now nothing jumps: what is put down or carried follows the finger tile by tile, as in other building games. This holds for rides, stalls, benches, bins and all that is planted, also with the keys.
+
+| It | looks | letting go |
+|---|---|---|
+| fits | its tiles filled green, a whole edge | puts it down |
+| does not fit | its tiles filled bright red, a broken edge and a cross; where certain tiles are in the way, a cross on each of them, in fuller red, also just outside, as on the grass in front of a ride. Pip says why at once, in his bubble | does nothing but that Pip's words are read out, with read-aloud on. Something new stays there, red, and the finger that lands on it takes it on; something moved goes back to where it stood |
+
+Red and green differ in shape too (broken edge, crosses). Where no tile is to blame, such as grass without a path beside it for a bin, one cross lies over all of it. The park still turns a stall or ride to the path by itself, at that place. Pip's own offers and hands still look for the nearest place.
+
 **What it reaches lights up on the paths (built, 26 December).** The owner could not see where a bin, a bench or a toilet has to go, as a city builder shows so clearly. So while a food, drink or toilet stall, a bin or a bench is in the hand, or is chosen in the park, the paths say it, without a word:
 
 | On the path | means |

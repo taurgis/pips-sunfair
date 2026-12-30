@@ -58,10 +58,12 @@ export function openSite() {
     hit: null,
     sounds: /** @type {string[]} */ ([]),
     said: /** @type {{ line: any, options: any }[]} */ ([]),
+    /** What Pip was asked to show over a red place, and '' where that was taken back. */
+    warned: /** @type {string[]} */ ([]),
     sun: { running: false, run(on) { this.running = on; }, hasten() {} },
     marks: {
       shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null), lot: /** @type {any} */ (null), tools: /** @type {any} */ (null) },
-      lot(at, fits) { this.shown.lot = at ? { at, fits } : null; },
+      lot(at, fits, bare, blocked) { this.shown.lot = at ? { at, fits, blocked } : null; },
       cursor(at) { this.shown.cursor = at ?? null; },
       tools(what) { this.shown.tools = what ?? null; },
       sway() { this.shown.swayed = true; },
@@ -79,6 +81,27 @@ export function openSite() {
     },
     tap(sx, sy) {
       glass.finger(1).down(sx, sy).up();
+    },
+    /** Whether what is lit is on the tile under this point of the screen, or beside it. */
+    under(lit, sx, sy) {
+      const [tx, ty] = painter.toTile(sx, sy);
+      const [w, h] = sizeOf(lit.kind, lit.face);
+      return Math.max(lit.x - tx, tx - lit.x - w, lit.y - ty, ty - lit.y - h) <= 1;
+    },
+    /** Where a child lets go after sliding until it shows green: the middle of the nearest place to x, y, on the screen. */
+    green(kind, x, y) {
+      const { lot } = /** @type {any} */ (this.park.can({ do: RIDES[kind] ? 'ride' : 'thing', kind, x, y }));
+      return painter.toScreen(lot.x + lot.w / 2, lot.y + lot.h / 2);
+    },
+    /** The marker walks round and round, ever wider, until what is in the hand shows green. */
+    walk() {
+      const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
+      for (let side = 0; side < 40; side++) {
+        for (let n = 0; n <= side >> 1; n++) {
+          if (this.ghost?.fits) return;
+          glass.key(keys[side % 4]);
+        }
+      }
     },
     /** A tap on one of the buttons of what is selected. */
     button(name) {
@@ -107,6 +130,7 @@ export function openSite() {
     audio: { sfx: (name) => site.sounds.push(name) },
     say: (event, why) => site.said.push({ line: why ?? event, options: undefined }),
     hush() {},
+    warn: (why) => site.warned.push(why ?? ''),
     keep() {},
     replan() {},
     get park() { return site.park; },

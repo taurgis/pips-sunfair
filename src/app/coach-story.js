@@ -258,7 +258,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       desk.building.tab('stalls');
       show(first.pick);
       if (helped === 2) {
-        desk.view.ghost({ kind: 'icecream', x: lot.x, y: lot.y, fits: true });
+        desk.view.ghost({ kind: 'icecream', x: lot.x, y: lot.y, fits: true, face: lot.face });
         speak('hungry');
         hand.show({ key: 'item-icecream' });
       } else if (desk.building.ask({ do: 'thing', kind: 'icecream', x: lot.x, y: lot.y })) {

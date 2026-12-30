@@ -31,14 +31,15 @@ export const sizeOf = (kind, face) => turnSize(RIDES[kind]?.w ?? 1, RIDES[kind]?
 
 /**
  * The question that a finger asks at this point of the ground: to move what is held, or to put down what is chosen.
+ * It means that very place (`exact`): what does not fit there shows red there, and jumps nowhere else.
  * @param {{ held: { id: number }|null, chosen: string|null, face: import('../contracts.js').Face|undefined }} hand
  * @returns {import('../contracts.js').Ask}
  */
 export function questionFor({ held, chosen, face }, x, y) {
-  const way = face === undefined ? {} : { face };
-  if (held) return { do: 'move', id: held.id, x, y, ...way };
-  if (RIDES[chosen]) return { do: 'ride', kind: chosen, x, y, ...way };
-  return { do: 'thing', kind: chosen, x, y, ...way };
+  const how = { x, y, exact: /** @type {const} */ (true), ...(face === undefined ? {} : { face }) };
+  if (held) return { do: 'move', id: held.id, ...how };
+  if (RIDES[chosen]) return { do: 'ride', kind: chosen, ...how };
+  return { do: 'thing', kind: chosen, ...how };
 }
 
 /** @param {Desk} desk */

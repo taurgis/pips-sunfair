@@ -8,7 +8,7 @@ import { createPark } from '../core/park/index.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** `tick`: when it was missed; `lead`: where the sun goes back to; `lot`: where the stall comes. */
-/** @typedef {{ n: number, tick: number, lead: number, x: number, y: number, lot: { x: number, y: number, w: number, h: number } }} Pick */
+/** @typedef {{ n: number, tick: number, lead: number, x: number, y: number, lot: import('../contracts.js').Lot }} Pick */
 
 /** So long it works on one frame, in milliseconds. */
 const SLICE = 4;

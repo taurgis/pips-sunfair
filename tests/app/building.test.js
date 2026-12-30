@@ -23,7 +23,7 @@ const where = (park) => JSON.stringify([
 
 const TURNED = ['carousel', 'teacups', 'caterpillar-train'];
 
-test('2000 tries: a finger up to 24 px off its aim puts down what was lit, nothing when it did not fit or slid further', () => fourSides(TURNED, () => {
+test('5000 tries: a finger up to 24 px off its aim puts down what was lit, nothing when it did not fit or slid further', () => fourSides(TURNED, () => {
   const site = openSite();
   const roll = dice(20260);
   const kinds = [['rides', 'carousel'], ['rides', 'teacups'], ['rides', 'caterpillar-train'], ['green', 'tulip'], ['green', 'tree'], ['green', 'bin']];
@@ -31,7 +31,7 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, nothi
   let refused = 0;
   let pushed = 0;
   const ways = new Set();
-  for (let n = 0; n < 2000; n++) {
+  for (let n = 0; n < 5000; n++) {
     const [tab, kind] = kinds[Math.floor(roll(0, kinds.length))];
     site.building.tab(tab);
     site.building.item(kind);
@@ -62,7 +62,7 @@ test('2000 tries: a finger up to 24 px off its aim puts down what was lit, nothi
       site.building.close();
       continue;
     }
-    assert.ok(lit, 'something is lit under the finger');
+    assert.ok(lit && (moves || site.under(lit, ...landed)), `try ${n}: something is lit, where the finger is and not further on`);
     const before = where(site.park);
     finger.up(...off());
     if (lit.fits) {
@@ -165,6 +165,7 @@ test('the key R turns what is in the hand too, and then the park keeps that way'
   assert.equal(site.ghost.face ?? 0, (way + 1) % 4);
   site.glass.key('ArrowLeft');
   assert.equal(site.ghost.face ?? 0, (way + 1) % 4);
+  site.walk();
   site.glass.key('Enter');
   assert.equal(site.park.state.things[0].face ?? 0, (way + 1) % 4);
 }));
@@ -252,7 +253,7 @@ test('with a bin in the hand the park is pushed, a tap puts it down there, and t
   for (let n = 0; n < 3; n++) {
     slide(n % 2 ? 90 : -90, 0);
     assert.equal(things(), n);
-    site.tap(190, 330 + n * 40);
+    site.tap(...site.green('bin', ...site.desk.painter.toTile(190, 330 + n * 40)));
     assert.equal(things(), n + 1);
     assert.equal(site.building.chosen, 'bin');
   }
@@ -306,7 +307,7 @@ test('the sun stands still while a finger builds, and goes on when it is done', 
   site.building.tab('rides');
   site.building.item('carousel');
   assert.equal(site.sun.running, false);
-  site.tap(...site.screen(30, 46));
+  site.tap(...site.green('carousel', 30, 46));
   assert.equal(site.sun.running, true);
 });
 
@@ -332,7 +333,7 @@ test('by keyboard: walk, choose, put down, pick up, throw away, let go', () => {
   const site = openSite();
   site.building.tab('rides');
   site.building.item('carousel');
-  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) site.glass.key(key);
+  site.walk();
   assert.ok(site.ghost, 'the place lights up under the marker');
   assert.ok(site.marks.shown.cursor);
   const lit = [site.ghost.x, site.ghost.y];

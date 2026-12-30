@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { needsOn } from '../../src/core/day/needs.js';
 import { buttonsOn, itemsOn, NEEDS_FROM } from '../../src/shared/first-days.js';
 import { DAY_TICKS } from '../../src/shared/clock.js';
+import { sizeOf } from '../../src/app/building-find.js';
 import { openGame, settle } from './fake-game.js';
 import { newState, packPark } from '../../src/core/park/index.js';
 
@@ -58,7 +59,7 @@ async function child() {
     park.hooks.ui.onTab('rides');
     const [, items] = park.calls.ui.findLast((call) => call[0] === 'strip').slice(1);
     park.hooks.ui.onItem(items[n % items.length].kind);
-    park.hooks.fingers.onPlace(x, y);
+    park.hooks.fingers.onPlace(...park.green(items[n % items.length].kind, x, y));
     await settle();
     look();
   }
@@ -86,7 +87,9 @@ async function putStall(kid) {
   await kid.play(1);
   const lit = kid.park.calls.view.findLast((call) => call[0] === 'ghost' && call[1]?.kind === 'icecream')?.[1];
   assert.ok(lit, 'the place is lit');
-  kid.park.hooks.fingers.onPlace(lit.x + 0.5, lit.y + 0.5);
+  // On the middle of what is lit, where the hand points.
+  const [w, h] = sizeOf('icecream', lit.face);
+  kid.park.hooks.fingers.onPlace(lit.x + w / 2, lit.y + h / 2);
   await settle();
 }
 

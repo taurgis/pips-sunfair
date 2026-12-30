@@ -244,6 +244,7 @@ export function createCoach(desk) {
       // Water or a wall of rides in the way of the little train: what helps is a round.
       speak(event, why === 'no-room' && tab === 'track' && rail === 'train' ? 'train-room' : why);
     },
+    warn: voice.warn,
     /** @param {number} dt seconds */
     step(dt) {
       quiet.step(dt);

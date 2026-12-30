@@ -19,6 +19,8 @@ export function createVoice(desk, hand) {
   const queue = [];
   /** What was said on each day of each island: going home and coming back does not say it again. @type {Map<string, Set<string>>} */
   const heard = new Map();
+  /** The refusal that the bubble shows while something is held over red. */
+  let warned = '';
 
   /** Put a line in the bubble now. @param {Event} event @param {string} [why] */
   function speak(event, why) {
@@ -26,8 +28,15 @@ export function createVoice(desk, hand) {
     left = SECONDS;
     age = 0;
     said.add(event);
+    warned = '';
     desk.ui.say(line);
     desk.read(line);
+  }
+
+  function hush() {
+    left = 0;
+    warned = '';
+    desk.ui.say(null);
   }
 
   return {
@@ -51,9 +60,19 @@ export function createVoice(desk, hand) {
     drop() {
       queue.length = 0;
     },
-    hush() {
-      left = 0;
-      desk.ui.say(null);
+    hush,
+    /**
+     * Why what is held cannot stand there: in the bubble at once, read out only on letting go. Nothing takes it back.
+     * @param {string} [why]
+     */
+    warn(why = '') {
+      if (why === warned) return;
+      if (!why) return hush();
+      queue.length = 0;
+      left = SECONDS;
+      age = 0;
+      warned = why;
+      desk.ui.say(coachLine('refused', why));
     },
     /** The line in the bubble stays until a tap. */
     hold() {

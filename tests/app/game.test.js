@@ -33,20 +33,27 @@ test('a ride goes where the finger lets go, is kept, and the day is worked out a
   assert.equal(readPark(park.state.save.islands[0].park).rides.length, 1);
 });
 
-test('a finger never has to aim: on a taken place the ride goes beside it', async () => {
+test('on a taken place it stays red, nothing jumps away, and beside it where it shows green the ride goes', async () => {
   const park = openGame();
   await park.open();
-  await park.putRide(28, 40);
+  await park.putRide();
+  const [taken] = park.last('view', 'setPark')[0].state.rides;
+  const [x, y] = [taken.x + 1.5, taken.y + 1.5];
   park.hooks.ui.onTab('rides');
   const items = park.last('ui', 'strip')[1];
   park.hooks.ui.onItem(items[0].kind);
-  park.hooks.fingers.onHover(28, 40);
+  park.hooks.fingers.onHover(x, y);
   const ghost = park.last('view', 'ghost')[0];
-  park.hooks.fingers.onPlace(28, 40);
+  park.hooks.fingers.onPlace(x, y);
   await settle();
 
-  assert.equal(ghost.fits, true);
-  assert.notDeepEqual([ghost.x, ghost.y], [27, 39]);
+  assert.equal(ghost.fits, false);
+  assert.ok(Math.abs(ghost.x + 2 - x) <= 1 && Math.abs(ghost.y + 2 - y) <= 1, `lit under the finger: ${ghost.x}, ${ghost.y}`);
+  assert.equal(park.game.peek().rides, 1);
+  assert.equal(park.last('view', 'ghost')[0].fits, false, 'it stays red where it is');
+
+  park.hooks.fingers.onPlace(...park.green(items[0].kind, x, y));
+  await settle();
   assert.equal(park.game.peek().rides, 2);
 });
 

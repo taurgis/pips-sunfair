@@ -10,8 +10,12 @@ Status: done
 - The bubbles over the heads show the same bowl and cup as the balloons (`ui/play/pictures/needs.js`). There was a heart on the toilet, and a heart is for who is happy.
 - `Answer.stands`: a question to the park also gives the stall or thing as it would stand, for all who want to know what it would do.
 
+- Putting down and moving stay where the finger is, green or red on the tiles, and Pip says why at once over red ([../screen.md](../screen.md), section 7). Asks carry `exact`; `src/core/park/blocked.js` names the tiles that are in the way. No nudge to a neighbour tile: the owner asked that nothing jumps, so a bin must lie right beside a path.
+
 ## How it was checked
-- `tests/app/building.test.js`: 2000 random fingers. Within 24 px they put down what was lit; further they push, light nothing, put nothing down and keep the thing in the hand.
+- `tests/core/park/exact.test.js`, `tests/app/red-green.test.js`, `tests/app/coach-warn.test.js`: nothing jumps, what is red, and what Pip says.
+- Green or red filmed with real touches at 375x667 and 1024x768, and looked at in grey.
+- `tests/app/building.test.js`: 5000 random fingers. Within 24 px they put down what was lit; further they push, light nothing, put nothing down and keep the thing in the hand.
 - `tests/input/`: a flick glides on, a slow tap still puts down, a finger that wobbles before it lies still carries, a resting thumb holds up nothing.
 - `tests/input/slow.test.js`: a slow pinch puts nothing down. On GitHub it once did: when both fingers lay still for half a second before they spread, or when a busy page got to the second one late, that finger counted as one that carries. Now two fingers that move are always two, and the time of the fingers themselves counts.
 - `tests/e2e/fingers.e2e.mjs`, with real touches in Chromium at 375x667 and 1024x768.

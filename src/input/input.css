@@ -40,16 +40,32 @@
 }
 
 .mark-lot polygon.mark-lot-edge {
-  fill: rgb(255 251 241 / 30%);
+  fill: rgb(52 168 83 / 45%);
 }
 
-/* Where it does not fit the shape says so too: broken, crossed and not filled. */
+/* The crosses are finer than the edge: on a ride there is one on every tile. */
+.mark-lot path.mark-lot-under {
+  stroke-width: 6;
+}
+
+.mark-lot path.mark-lot-edge {
+  stroke-width: 3;
+}
+
+/* Where it does not fit it is red, and the shape says so too: broken and crossed. */
 .mark-lot--full polygon {
   stroke-dasharray: 12 14;
 }
 
 .mark-lot--full polygon.mark-lot-edge {
-  fill: none;
+  fill: rgb(255 48 40 / 58%);
+}
+
+/* The tiles that are in the way, full red under their crosses; beside the lot too, as in front of a ride. */
+.mark-lot path.mark-lot-blocked {
+  fill: rgb(240 24 24 / 82%);
+  stroke: rgb(143 0 0);
+  stroke-width: 1.5;
 }
 
 /* Round what is chosen: thicker and in the yellow of everything that is chosen, with the ink round it. */

@@ -69,11 +69,16 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
   let idle = { id: -1, for: 0 };
   const about = createAbout(desk);
 
-  /** The corners of its tiles on the ground, clockwise from the top, and the same as high as it is. */
+  /**
+   * The corners of its tiles on the ground, clockwise from the top, and the same as high as it is.
+   * @param {Standing|import('./building-light.js').Left} what
+   */
   function shape(what = picked) {
-    const there = what && find.stayOf(what.id);
+    // What is not in the park yet brings its own tiles: it stays red where it did not fit.
+    const brought = what && 'lot' in what ? what.lot : null;
+    const there = what && (brought ? { stay: { kind: what.kind } } : find.stayOf(/** @type {Standing} */ (what).id));
     if (!there) return null;
-    const { x, y, w, h } = lotOf(there.stay);
+    const { x, y, w, h } = brought ?? lotOf(there.stay);
     const tall = RIDES[there.stay.kind]?.tall ?? HIGH;
     const corners = /** @type {[number, number][]} */ ([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
     const on = (high) => corners.map(([u, v]) => desk.painter.toScreen(u, v, high));
@@ -216,7 +221,10 @@ export function createPick(desk, { find, marks, ask, drop, lift, chosen }) {
       own = false;
       marks.tools();
     },
-    /** Whether a finger that lands here takes it along: on its tiles or what stands on them, and a little beside. */
+    /**
+     * Whether a finger that lands here takes it along: on its tiles or what stands on them, and a little beside.
+     * @param {number} sx @param {number} sy @param {Standing|import('./building-light.js').Left} [what]
+     */
     grab(sx, sy, what = picked) {
       const at = what && !giant(what.kind) && shape(what);
       if (!at) return false;

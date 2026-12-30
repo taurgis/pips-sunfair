@@ -5,6 +5,7 @@ import { keptOf, SORTS } from '../coaster/sorts.js';
 import { trackOf, trackWork } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
+import { inTheWay } from './blocked.js';
 import { layPath } from './paths.js';
 import { hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { liveRides, lotOf, nextId } from './stays.js';
@@ -37,29 +38,37 @@ function addRide(draft, at, kind, found, extra = {}) {
   return { ok: /** @type {const} */ (true), made: [made.id], ways, lot: lotOf(made) };
 }
 
-export function ride({ draft, world }, { kind, x, y, face }, at) {
+/** How far a place is looked for, when a finger means this one and no other. */
+export const here = (exact) => (exact ? { reach: 0 } : undefined);
+
+/** Why nothing comes here, and for an `exact` ask where that was. */
+function cannot(grid, kind, x, y, face, exact) {
+  return { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y), ...(exact ? inTheWay(grid, kind, x, y, face ?? 0) : {}) };
+}
+
+export function ride({ draft, world }, { kind, x, y, face, exact }, at) {
   const spec = RIDES[kind];
   // A giant comes with her area, and a coaster from a line.
   if (!spec || spec.giant) return no('no-room');
   const refused = cartSays(draft, kind);
   if (refused) return refused;
   const grid = gridOf(draft, world);
-  const found = rideNear(grid, grid.network(), kind, x, y, face);
-  return found ? addRide(draft, at, kind, found) : { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
+  const found = rideNear(grid, grid.network(), kind, x, y, face, here(exact));
+  return found ? addRide(draft, at, kind, found) : cannot(grid, kind, x, y, face, exact);
 }
 
 /** The stall whose friend moves to the new one, when the bench is empty. */
 const lender = (draft, id) => draft.things.find((other) => other.id === id && other.until === undefined && !other.shut
   && THINGS[other.kind]?.friend);
 
-export function thing({ draft, world }, { kind, x, y, face, from }, at) {
+export function thing({ draft, world }, { kind, x, y, face, from, exact }, at) {
   const spec = THINGS[kind];
   if (!spec) return no('no-room');
   const borrowed = spec.friend && draft.island === 'home' && benchOf(draft).free === 0;
   if (borrowed && !lender(draft, from)) return no('no-friend');
   const grid = gridOf(draft, world);
-  const found = thingNear(grid, grid.network(), kind, x, y, face);
-  if (!found) return { ...no(whyNot(grid, kind, x, y)), ...hindering(grid, kind, x, y) };
+  const found = thingNear(grid, grid.network(), kind, x, y, face, here(exact));
+  if (!found) return cannot(grid, kind, x, y, face, exact);
   if (borrowed) setShut(draft, lender(draft, from), true, at);
   const { ways, ...where } = found;
   const made = { id: nextId(draft), kind, ...where, opens: at, since: draft.day, ...(ways.length ? { grew: ways } : {}) };

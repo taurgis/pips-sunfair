@@ -69,7 +69,7 @@ export function createLessons(desk, know) {
     if (learnt('stall') || foodStands(desk) || !first.pick) return null;
     const { lot } = first.pick;
     const at = gestures.lot(lot);
-    const step = choose('stalls', 'icecream', () => ({ hand: { at }, ghost: { kind: 'icecream', x: lot.x, y: lot.y, fits: true } }));
+    const step = choose('stalls', 'icecream', () => ({ hand: { at }, ghost: { kind: 'icecream', x: lot.x, y: lot.y, fits: true, face: lot.face } }));
     return { id: 'stall', say: 'hungry', ...step };
   }
 

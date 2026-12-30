@@ -63,7 +63,7 @@ async function sunTo(page, share) {
   await page.mouse.up();
 }
 
-/** A ride of the strip, put down near this tile; where it fits is the game's matter. */
+/** A ride of the strip, put down on this tile, where it fits: nothing is moved to another place. */
 async function ride(page, kind, x, y) {
   const before = (await peek(page)).rides;
   // The tray opens where it was used last; else at the row of the kinds.
@@ -148,7 +148,7 @@ for (const { name, port, launch, missing } of BROWSERS) {
       await sunTo(page, 0.4);
       const noon = (await peek(page)).t;
       assert.ok(noon > 200 && noon < 900, `the sun is dragged, not at ${noon}`);
-      await ride(page, 'teacups', 28, 52);
+      await ride(page, 'teacups', 28.5, 53);
 
       // Closed at once after putting something down, in the middle of the day.
       await again(page);
@@ -158,7 +158,7 @@ for (const { name, port, launch, missing } of BROWSERS) {
 
       await toNextMorning(page);
       // Day two.
-      await ride(page, 'caterpillar-train', 30, 50);
+      await ride(page, 'caterpillar-train', 29, 48.5);
       await sunTo(page, 0.6);
       // Home: the start screen shows the park as it was left.
       await page.tap('[data-key="home"]');

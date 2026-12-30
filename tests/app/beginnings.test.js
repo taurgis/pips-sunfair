@@ -211,7 +211,8 @@ test('in the game: the fair opens alive with its sun running, and only a change 
   await settle();
   park.hooks.ui.onTab('rides');
   park.hooks.ui.onItem('carousel');
-  park.hooks.fingers.onPlace(37, 50);
+  // Where it shows green.
+  park.hooks.fingers.onPlace(38, 47.5);
   await settle();
   park.game.close();
   assert.equal(readPark(stored().fair).rides.length, startState('fair').rides.length + 1);

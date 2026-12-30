@@ -12,7 +12,7 @@ import words from './help-words.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Balloon} Balloon */
-/** @typedef {{ balloon: Balloon, ask: any, lot: { x: number, y: number }, moves: boolean }} Remedy */
+/** @typedef {{ balloon: Balloon, ask: any, lot: import('../contracts.js').Lot, moves: boolean }} Remedy */
 
 registerMessages('pip', words);
 
@@ -87,7 +87,7 @@ export function createHelp(desk, hanging) {
     const stall = Boolean(THINGS[ask.kind].friend);
     desk.camera.show(lot.x + 0.5, lot.y + 0.5);
     desk.building.tab(stall ? 'stalls' : 'green');
-    desk.view.ghost({ kind: ask.kind, x: lot.x, y: lot.y, fits: true });
+    desk.view.ghost({ kind: ask.kind, x: lot.x, y: lot.y, fits: true, face: lot.face });
     const how = { point: `item-${ask.kind}` };
     if (stall) {
       desk.say('point');

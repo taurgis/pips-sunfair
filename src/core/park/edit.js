@@ -8,8 +8,9 @@ import { readSteps } from '../coaster/track.js';
 import { tallOf } from '../coaster/tall.js';
 import { N, TILES, inIsland } from '../../shared/iso.js';
 import { openArea } from './areas.js';
+import { inTheWay } from './blocked.js';
 import { bridgesOf } from './bridges.js';
-import { no } from './build.js';
+import { here, no } from './build.js';
 import { balance } from './friends.js';
 import { gridOf } from './grid.js';
 import { layPath, liftPath } from './paths.js';
@@ -58,10 +59,10 @@ function laidAt(state, world, ride, track) {
 }
 
 /** The nearest place for a coaster as a whole: its track moves along with its station. */
-function coasterNear(state, world, grid, net, ride, px, py) {
+function coasterNear(state, world, grid, net, ride, px, py, reach = 5) {
   const { w, h } = RIDES[ride.kind];
   const offsets = [];
-  for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) offsets.push([a, b]);
+  for (let b = -reach; b <= reach; b++) for (let a = -reach; a <= reach; a++) offsets.push([a, b]);
   offsets.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]));
   for (const [a, b] of offsets) {
     const [x, y] = [Math.round(px - w / 2) + a, Math.round(py - h / 2) + b];
@@ -85,7 +86,7 @@ function onTheSpot(stay, x, y, face) {
   return px === x && py === y;
 }
 
-export function move({ draft, world }, { id, x, y, face }, at) {
+export function move({ draft, world }, { id, x, y, face, exact }, at) {
   const found = find(draft, id);
   // A train is not picked up: its rails are drawn anew.
   if (!found || found.list === draft.trains || RIDES[found.stay.kind]?.giant) return no('no-room');
@@ -99,11 +100,14 @@ export function move({ draft, world }, { id, x, y, face }, at) {
   const now = stay.face ?? 0;
   const near = isRide ? rideNear : thingNear;
   // A turn stays where it is when it can, whatever path that takes, and else gives way by a tile or two.
-  const places = onTheSpot(stay, x, y, face) ? [0, NEAR_BY] : [undefined];
+  const places = onTheSpot(stay, x, y, face) && !exact ? [0, NEAR_BY] : [here(exact)?.reach];
   let place;
-  if (stay.track) place = coasterNear(lifted, world, grid, net, stay, x, y);
+  if (stay.track) place = coasterNear(lifted, world, grid, net, stay, x, y, here(exact)?.reach);
   else for (const reach of places) place ??= near(grid, net, stay.kind, x, y, face, { now, reach });
-  if (!place) return { ...no(whyNot(grid, stay.kind, x, y)), ...hindering(grid, stay.kind, x, y) };
+  if (!place) {
+    const meant = exact ? inTheWay(grid, stay.kind, x, y, face ?? now, stay) : {};
+    return { ...no(whyNot(grid, stay.kind, x, y)), ...hindering(grid, stay.kind, x, y), ...meant };
+  }
   const { ways, ...where } = place;
   const { face: _face, grew: _grew, ...rest } = stay;
   const moved = { ...rest, ...where, ...(ways.length ? { grew: ways } : {}) };

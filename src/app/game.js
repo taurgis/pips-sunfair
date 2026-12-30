@@ -44,7 +44,8 @@ import { createVisit, left, opensAt, wake } from './visit.js';
  *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
  *   state(): ReturnType<typeof import('./state.js').createState>,
  *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
- *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
+ *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, warn?(why?: string): void,
+ *   hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
  *   rideSoon?(): void,
  *   read(line: import('../contracts.js').Line): void,
  *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
@@ -133,6 +134,7 @@ export function createGame({
   });
 
   desk.say = (event, why) => coach.say(event, why);
+  desk.warn = (why) => coach.warn(why);
   desk.hush = () => coach.hush();
   desk.read = (line) => {
     const words = t(line.key, line.vars);

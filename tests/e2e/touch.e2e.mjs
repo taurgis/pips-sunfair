@@ -184,11 +184,12 @@ test('the evening card that comes under a finger hears neither it nor the next t
 });
 
 test('after the first ride, Turn, Move and Take away lie free of Pip’s words', { timeout: 180_000 }, async () => {
-  for (const size of [{ width: 375, height: 667 }, { width: 1024, height: 768 }]) {
+  // Tiles where the carousel fits, near the middle and a little low, where a child taps first.
+  for (const [size, x, y] of [[{ width: 375, height: 667 }, 27.5, 59], [{ width: 1024, height: 768 }, 35.5, 53]]) {
     await game(size, 4200, async ({ page }) => {
       await page.tap('[data-key="item-carousel"]');
-      // In the middle and a little low, where a child taps first: there his words come over the buttons.
-      await page.touchscreen.tap(size.width * 0.42, size.height * 0.5);
+      // There his words come over the buttons.
+      await page.touchscreen.tap(...await page.evaluate(([a, b]) => window['__peek']().screenOf(a, b), [x, y]));
       await page.waitForSelector('.mark-tool');
       await page.waitForSelector('.play-say:not([hidden])');
       await page.waitForTimeout(1000);
