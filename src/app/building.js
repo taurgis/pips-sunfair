@@ -301,8 +301,8 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     ask,
     /** @param {import('../contracts.js').Tab|null} next */
     tab(next) {
-      tab = next;
-      folded = false;
+      [tab, folded] = [next, false];
+      find.reorder();
       // The row also closes by itself, when the cart is empty: what was just put down keeps its buttons.
       const [kept, mine] = next === null ? [pick.id, pick.own] : [null, false];
       choose(null);

@@ -6,6 +6,7 @@ import { RIDES, THINGS, turnSize } from '../shared/catalog/index.js';
 import { inIsland, tileOf, xyOf } from '../shared/iso.js';
 import { waterOn } from '../shared/first-days.js';
 import { nameKey } from '../ui/names/index.js';
+import { hangs } from './hanging.js';
 import { TRAIN_CARD } from './rails-card.js';
 import { GRASS_CARD, WATER_CARD } from './water-card.js';
 
@@ -42,6 +43,8 @@ export function questionFor({ held, chosen, face }, x, y) {
 
 /** @param {Desk} desk */
 export function createFind(desk) {
+  /** The green cards in their order, each with its group, kept while the row stays. @type {[string, string][]|null} */
+  let green = null;
   const rides = () => desk.park.state.rides.filter((ride) => ride.until === undefined);
   const things = () => desk.park.state.things.filter((thing) => thing.until === undefined);
   const found = (stay, ride) => ({ id: stay.id, kind: stay.kind, ride });
@@ -161,22 +164,50 @@ export function createFind(desk) {
     return tab === 'green' ? grouped(cards) : cards;
   }
 
-  /** The green ones: what was planted last in front, then trees, flowers and the other things. */
-  function grouped(cards) {
+  /**
+   * What answers a balloon of today, but for trees and flowers: first one for each thing that is asked for now, so that
+   * two balloons both find their answer at the front, then the rest of those. The catalogue says what answers what.
+   */
+  function helping(kinds) {
+    const today = desk.plan?.balloons(Infinity) ?? [];
+    const answers = (kind, need) => Boolean(THINGS[kind].helps?.includes(need));
+    const helpers = kinds.filter((kind) => !TREES.has(kind) && !FLOWERS.has(kind) && today.some((one) => answers(kind, one.need)));
+    // Asked for now: from just before the balloon comes, where the sun is after a tap on it, until something helps.
+    const asked = today.filter((one) => !one.help && hangs({ ...one, first: one.lead - 1 }, desk.t));
+    return [...new Set([
+      ...asked.map((one) => helpers.find((kind) => answers(kind, one.need))),
+      ...helpers.filter((kind) => asked.some((one) => answers(kind, one.need))),
+      ...helpers,
+    ].filter(Boolean))];
+  }
+
+  /** The green ones: what helps in front, then what was planted last, trees, flowers and the other things. */
+  function order(kinds) {
+    const front = helping(kinds);
     const newest = [...things()].sort((a, b) => b.id - a.id).map((thing) => thing.kind);
-    const recent = [...new Set(newest)].filter((kind) => cards.some((card) => card.kind === kind)).slice(0, RECENT);
-    const rest = cards.filter((card) => !recent.includes(card.kind));
+    const recent = [...new Set(newest)].filter((kind) => kinds.includes(kind) && !front.includes(kind)).slice(0, RECENT);
+    const rest = kinds.filter((kind) => !front.includes(kind) && !recent.includes(kind));
     const groups = [
-      ['last', recent.map((kind) => cards.find((card) => card.kind === kind))],
-      ['trees', rest.filter((card) => TREES.has(card.kind))],
-      ['flowers', rest.filter((card) => FLOWERS.has(card.kind))],
-      ['other', rest.filter((card) => !TREES.has(card.kind) && !FLOWERS.has(card.kind))],
+      ['helps', front],
+      ['last', recent],
+      ['trees', rest.filter((kind) => TREES.has(kind))],
+      ['flowers', rest.filter((kind) => FLOWERS.has(kind))],
+      ['other', rest.filter((kind) => !TREES.has(kind) && !FLOWERS.has(kind))],
     ];
-    return groups.flatMap(([group, list]) => /** @type {any[]} */ (list).map((card) => ({ ...card, group })));
+    return groups.flatMap(([group, list]) => /** @type {string[]} */ (list).map((kind) => /** @type {[string, string]} */ ([kind, group])));
+  }
+
+  function grouped(cards) {
+    green ??= order(cards.map((card) => card.kind));
+    return green.map(([kind, group]) => ({ ...cards.find((card) => card.kind === kind), group }));
   }
 
   return {
     items,
+    /** The row is opened: the green cards are put in order again, and then no card moves under the finger. */
+    reorder() {
+      green = null;
+    },
     stayOf,
     /** What stands there with this number, as `under` gives it. */
     found(id) {
