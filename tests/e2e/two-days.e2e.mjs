@@ -138,11 +138,11 @@ for (const { name, port, launch, missing } of BROWSERS) {
 
       // Day one, on the page that is still open: all of it out of what the visit kept.
       await play(page);
-      await ride(page, 'carousel', 30, 44);
+      await ride(page, 'carousel', 24, 47);
       await sunTo(page, 0.4);
       const noon = (await peek(page)).t;
       assert.ok(noon > 200 && noon < 900, `the sun is dragged, not at ${noon}`);
-      await ride(page, 'teacups', 36, 46);
+      await ride(page, 'teacups', 28, 52);
 
       // Closed at once after putting something down, in the middle of the day.
       await again(page);

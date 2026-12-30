@@ -57,7 +57,7 @@ async function firstDay(page) {
   await page.tap('[data-key="play"]');
   await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 60_000 });
   let rides = 0;
-  for (const [kind, x, y] of [['carousel', 30, 44], ['teacups', 36, 46], ['caterpillar-train', 30, 50]]) {
+  for (const [kind, x, y] of [['carousel', 24, 47], ['teacups', 28, 52], ['caterpillar-train', 20, 50]]) {
     // The tray opens where it was used last; else at the row of the kinds.
     for (const way of ['[data-key="build"]', '[data-key="tab-rides"]']) {
       if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count()) && await page.isVisible(way)) await page.tap(way);
