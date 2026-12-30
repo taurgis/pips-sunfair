@@ -8,6 +8,8 @@ import { SEATED } from '../crowd/looks.js';
 const WAYS = [0.25, 0, 0.75, 0.5];
 /** Turned to the child, who looks from between +x and +y. */
 const FRONT = 0.125;
+/** How far a friend turns at the counter: to the left, the middle and the right (art/models/friends/friends.js). */
+const SIDES = { l: -0.097, m: 0, r: 0.097 };
 /** Pip's pictures in the park are drawn so far ahead of where the day has him (art/models/pip.js). */
 const PIP_AHEAD = 0.18;
 
@@ -24,6 +26,13 @@ function visitor(parts) {
   // A posture: with a way when it faces one, else to the child.
   const turn = b === undefined ? FRONT : WAYS[+a];
   return stance(`${look}.${kind === 'cheer' ? 'up' : 'stand'}`, turn, { up: kind === 'cheer' });
+}
+
+/** A friend of Pip at a stall or on the paths: `<kind>.<way>[.<n>]` with a way when they walk, else at the counter. */
+function friend(parts) {
+  const [kind, way] = parts;
+  if (kind === 'walk') return stance('stand', WAYS[+way], { walk: +parts[2] });
+  return stance('stand', kind === 'stand' ? WAYS[+way] : SIDES[way] ?? 0);
 }
 
 /** Pip in the park (`pip` and, under a coaster, `pip-low`). */
@@ -43,7 +52,9 @@ export function stanceOf(model, frame, has) {
   if (model === 'pip' || model === 'pip-low') return pip(frame.split('.'));
   if (has(frame)) return stance(frame);
   if (/^\d\./.test(frame)) return visitor(frame.split('.'));
-  if (model === 'booth-friend') return stance('d0', +frame.slice(1) / 8);
+  if (model === 'booth-friend') return stance('stand', +frame.slice(1) / 8, { up: frame[0] !== 'd' });
+  if (model === 'ferry-mole') return stance('stand', 0, { up: frame === 'w' });
+  if (model.startsWith('friend-')) return friend(frame.split('.'));
   if (has('stand')) return stance('stand');
   if (has('e')) return stance('e');
   return null;

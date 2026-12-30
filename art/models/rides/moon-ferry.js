@@ -1,15 +1,14 @@
 /**
  * @file The Moon ferry (docs/rides/moon-ferry.md) beside its boat: the station, which is the coaster's house with
  * gates for four rows and a moon that hangs from its eaves, the moon that sleeps at the top of the track and opens an eye when the
- * boat comes in the evening, the mole with a nightcap who lives in the hill, and a firefly.
+ * boat comes in the evening, and a firefly. The mole who lives in the hill is ../friends/ferry-mole.js.
  */
 import * as THREE from 'three';
 import {
-  at, both, box, cone, cyl, glowing, group, lamp, mesh, nub, paintFlat, rod, role,
+  at, cyl, glowing, group, lamp, mesh, nub, paintFlat, rod, role,
 } from '../../kit/index.js';
 import { SORTS } from '../../../src/core/coaster/sorts.js';
 import { STATION } from '../../../src/core/coaster/shape.js';
-import { friend } from './form.js';
 import { bar, station } from './station.js';
 
 const { eaves } = STATION;
@@ -85,22 +84,6 @@ const house = (dir, shape) => {
 /** The moon at the top of the track, seen from where the park is seen. */
 const moon = (awake) => () => at(group(mesh(crescent(0.72, awake)), lamp(0, 0, 0.3, 2.4)), 0, 0, 0, Math.PI / 4);
 
-/** The mole who lives in the hill: a nightcap over their own cap, and a lantern in the paw that waves. */
-function mole(wave) {
-  const paw = wave ? [0.19, 0.57, 0.03] : [0.14, 0.15, 0.11];
-  const night = mesh([
-    cyl(0.09, 0.092, 0.035, '#fff8ea', [0, 0.505, 0], 12),
-    cone(0.085, 0.17, '#5d8fd6', [-0.012, 0.6, -0.01], 12),
-    nub([-0.075, 0.665, -0.02], [0.028, 0.028, 0.028], '#fff8ea'),
-    ...both((s) => nub([0.045 * s, 0.56, 0.062], [0.012, 0.012, 0.008], '#fff3c0')),
-    rod([paw, [paw[0] + 0.02, paw[1] - 0.05, paw[2] + 0.01]], 0.007, '#5d3419', 4),
-    box(0.075, 0.016, 0.075, 0.004, '#5d3419', [paw[0] + 0.02, paw[1] - 0.055, paw[2] + 0.01]),
-    nub([paw[0] + 0.02, paw[1] - 0.105, paw[2] + 0.01], [0.038, 0.05, 0.038], glowing('#ffd76a')),
-    box(0.075, 0.014, 0.075, 0.004, '#5d3419', [paw[0] + 0.02, paw[1] - 0.158, paw[2] + 0.01]),
-  ]);
-  return () => at(group(friend(wave), night, lamp(paw[0], paw[1] - 0.08, 0.15, 0.7)), 0, 0, 0, Math.PI / 4, 1.3);
-}
-
 const fly = () => group(mesh([nub([0, 0, 0], [0.032, 0.032, 0.032], glowing('#fff58a'))]), lamp(0, 0, 0, 0.45));
 
 const set = SORTS.ferry.ride;
@@ -115,7 +98,6 @@ export default [
     shapes: { e: () => house(1, true), w: () => house(-1, true) },
   },
   { name: 'moon-ferry-gate', set, outline: false, live: true, ride: { keep: 60 }, frames: {}, shapes: { e: () => bar(GATE_LONG) } },
-  { name: 'ferry-moon', set, frames: { e: moon(false), o: moon(true) } },
-  { name: 'ferry-mole', set, outline: false, frames: { d: mole(0), w: mole(1) } },
+  { name: 'ferry-moon', set, frames: { e: moon(false), o: moon(true) }, shapes: { e: moon(false), o: moon(true) } },
   { name: 'ferry-fly', set, outline: false, frames: { e: fly } },
 ];

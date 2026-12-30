@@ -55,10 +55,10 @@ export const mole = {
     ball([0.036 * s, -0.014, 0.094], [0.022, 0.016, 0.018], '#fff8ea', { rot: [0, 0, 0.75 * s] }),
   ]),
   // thrown up: a longer arm with the whole spade at its end, claws outward
-  flung: (s) => mesh([
+  flung: (s, claws = true) => mesh([
     ball([0.006 * s, -0.06, 0.02], [0.03, 0.072, 0.03], VELVET),
     ball([0.012 * s, -0.14, 0.03], [0.038, 0.052, 0.026], HAND),
-    ball([0.014 * s, -0.19, 0.032], [0.026, 0.016, 0.018], '#fff8ea'),
+    ...(claws ? [ball([0.014 * s, -0.19, 0.032], [0.026, 0.016, 0.018], '#fff8ea')] : []),
   ]),
   tail: { at: [0, 0.026, -0.116], shape: () => [ball([0, 0.006, -0.012], [0.026, 0.024, 0.034], HAND, { rot: [0.5, 0, 0] })] },
   foot: () => mesh([ball([0, -0.002, 0.038], [0.044, 0.024, 0.056], '#e88fa2')]),

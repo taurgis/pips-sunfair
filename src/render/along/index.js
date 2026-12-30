@@ -152,7 +152,7 @@ export function createAlong(painter) {
     world.record(t, way.clock(sec, now, still !== null), calmNow);
     watching(false);
     world.keepUp();
-    const changed = gather.take();
+    const changed = gather.take(eye, now, calmNow);
     way.add(gather, sec, now);
 
     // Looking round, and slowly back again when the finger has gone.
@@ -184,7 +184,7 @@ export function createAlong(painter) {
   /** What stands where at tick `t`, for a picture of which nothing is seen; whether what stands still is new. */
   function laid(t) {
     world.record(t, window.performance.now() / 1000, false);
-    const changed = gather.take();
+    const changed = gather.take(eye, window.performance.now() / 1000, false);
     way?.add(gather, 0, 0);
     return changed;
   }

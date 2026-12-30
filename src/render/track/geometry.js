@@ -5,7 +5,8 @@
  * so that a track can be seen being laid.
  */
 import { PIECES } from '../../core/coaster/pieces.js';
-import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER } from '../../core/coaster/shape.js';
+import { STATION as LONG } from '../../core/coaster/rules.js';
+import { GAUGE, RAIL_HALF, SPINE_HALF, SPINE_UNDER, STATION } from '../../core/coaster/shape.js';
 import { createTris } from '../gl/tris.js';
 import { cornersOf, frameAt } from './frame.js';
 import { add, createBrush } from './ribbon.js';
@@ -117,9 +118,14 @@ function outerSide(track) {
   return (middle.p[0] - cx) * middle.flat[0] + (middle.p[2] - cy) * middle.flat[2] >= 0 ? 1 : -1;
 }
 
-/** No other piece of the track comes where somebody on the walk at `p` would be. */
+/** The walk begins where the platforms of the station end: over them its rail went through who works there. */
+const WALK_AFTER = 1.88;
+
+/** Somebody can walk at `at`: no platform of the station lies there, and no other piece of the track comes past. */
 function walkable(track, s, at) {
   const [x, h, y] = at;
+  const { station } = track;
+  if (Math.abs(x - station.x - LONG / 2) < WALK_AFTER && Math.abs(y - station.y - 1) < 1 && h < STATION.platform + 0.6) return false;
   for (let i = 0; i < track.n; i++) {
     const far = Math.abs(i * track.step - s);
     if (Math.min(far, track.length - far) < 3) continue;

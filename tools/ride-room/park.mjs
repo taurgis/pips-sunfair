@@ -120,8 +120,9 @@ const spot = { turn: 0, pitch: 0, roll: 0, x: 0, height: 0, y: 0 };
 
 /**
  * The corners of the triangles of a thing in the park, nine numbers a triangle: x, height, y.
- * @param {{ entry: any, x: number, h: number, y: number, turn: number, pitch: number, roll: number, low: number }} thing
- * @param {number} lod @param {(triangle: number[]) => void} take
+ * @param {{ entry: any, x: number, h: number, y: number, turn: number, pitch: number, roll: number, low: number,
+ *   matrices?: Float32Array|null }} thing with `matrices` when its pieces each have a pose of their own
+ * @param {number} lod @param {(triangle: number[], piece: number) => void} take
  */
 export function trianglesOf(thing, lod, take) {
   const { entry } = thing;
@@ -131,9 +132,11 @@ export function trianglesOf(thing, lod, take) {
   if (thing.low !== 1) for (let k = 0; k < 3; k++) pose[4 + k] *= thing.low;
   const view = new DataView(entry.data.buffer, entry.data.byteOffset);
   const places = new Float64Array(count * 3);
+  const from = thing.matrices ?? pose;
   for (let i = 0; i < count; i++) {
     const [x, h, y] = [0, 1, 2].map((k) => view.getInt16(at + i * 12 + k * 2, true) / 2000);
-    for (let r = 0; r < 3; r++) places[i * 3 + r] = pose[r * 4] * x + pose[r * 4 + 1] * h + pose[r * 4 + 2] * y + pose[r * 4 + 3];
+    const m = thing.matrices ? view.getUint8(at + i * 12 + 6) * 12 : 0;
+    for (let r = 0; r < 3; r++) places[i * 3 + r] = from[m + r * 4] * x + from[m + r * 4 + 1] * h + from[m + r * 4 + 2] * y + from[m + r * 4 + 3];
   }
   for (let t = 0; t + 2 < used; t += 3) {
     const three = [];
@@ -141,6 +144,6 @@ export function trianglesOf(thing, lod, take) {
       const i = view.getUint16(cornersAt + (t + c) * 2, true);
       three.push(places[i * 3], places[i * 3 + 1], places[i * 3 + 2]);
     }
-    take(three);
+    take(three, view.getUint8(at + view.getUint16(cornersAt + t * 2, true) * 12 + 6));
   }
 }

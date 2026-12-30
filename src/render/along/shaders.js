@@ -30,7 +30,7 @@ const SIEVE = 2;
  */
 const CORNER_OF_SHAPE = `${UNIT} layout(location=0) in vec4 aBlock; uniform usampler2D uPoints, uCorners; uniform sampler2D uPose;
 uniform float uTime;
-vec2 base;
+vec2 base; vec3 up;
 void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 about, out vec3 p){
   int t = int(aBlock.x) * ${BLOCK * 3} + gl_VertexID;
   int at = int(aBlock.z) + int(texelFetch(uCorners, ivec2(t % ${CORNERS_WIDE}, t / ${CORNERS_WIDE}), 0).r);
@@ -46,19 +46,19 @@ void corner(out vec3 w, out vec3 n, out int number, out bool lamp, out vec4 abou
   // rim, the same on both sides, and nothing of it is cut off.
   float low = ${(CAR.seat.up + 0.185).toFixed(3)};
   if (about.w > 1.5 && p.z < -0.17 && p.y > low) p.y = low + (p.y - low) * 0.08;
-  base = vec2(X.w, Z.w);
+  base = vec2(X.w, Z.w); up = vec3(X.y, Y.y, Z.y);
   w = vec3(dot(X.xyz, p) + X.w, dot(Y.xyz, p) + Y.w, dot(Z.xyz, p) + Z.w);
   n = vec3(dot(X.xyz, face), dot(Y.xyz, face), dot(Z.xyz, face));
   if ((int(about.y) & ${HOW.sways}) != 0) w.x += sin(uTime * 1.4 + Z.w * 2.0 + X.w) * 0.025 * max(0.0, p.y); }`;
 
 const SHAPE = `${CORNER_OF_SHAPE} uniform mat4 uMatrix; uniform sampler2D uShade; uniform vec2 uShift, uEyeAt;
-out vec3 vNormal; out vec3 vAt; out vec2 vTo; flat out ivec4 vWhat; flat out float vShade; flat out float vOwn; flat out float vNear;
+out vec3 vNormal; out vec3 vAt; out vec2 vTo; flat out vec3 vUp; flat out ivec4 vWhat; flat out float vShade; flat out float vOwn; flat out float vNear;
 void main(){
   vec3 w, n, p; int number; bool lamp; vec4 about; corner(w, n, number, lamp, about, p);
   vAt = p; vOwn = about.w > 2.5 ? 2.0 : about.w > 1.5 ? 1.0 : 0.0;
   int how = int(about.y);
   vNear = (how & ${AWAY_BIT}) != 0 ? clamp((${ROOM_AHEAD.toFixed(2)} - distance(base, uEyeAt)) / 0.12 + 0.5, 0.0, 1.0) : 0.0;
-  vTo = uEyeAt - w.xz; vNormal = n; vWhat = ivec4(number, int(about.x), lamp ? 1 : 0, how);
+  vTo = uEyeAt - w.xz; vNormal = n; vUp = normalize(up); vWhat = ivec4(number, int(about.x), lamp ? 1 : 0, how);
   vShade = 1.0;
   // Who stands in the shadow of something large takes it at their feet, all of them alike.
   if ((how & ${HOW.shaded}) != 0) { vec4 foot = uMatrix * vec4(w.x, 0.0, w.z, 1.0);
@@ -67,7 +67,7 @@ void main(){
 
 const shapeColour = `${TABLE} uniform sampler2D uPalette, uCode; uniform float uNight, uRoof;
 float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
-in vec3 vNormal; in vec3 vAt; in vec2 vTo; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; flat in float vNear; out vec4 o;
+in vec3 vNormal; in vec3 vAt; in vec2 vTo; flat in vec3 vUp; flat in ivec4 vWhat; flat in float vShade; flat in float vOwn; flat in float vNear; out vec4 o;
 ${SNOW}
 /** Set by a fragment that was left standing among holes. */
 bool thinned = false;
@@ -87,11 +87,13 @@ void shape(){
   vec4 wears = texelFetch(uPalette, ivec2(vWhat.x, vWhat.y), 0);
   vec3 colour = snowed(wears.rgb, wears.a, code, 0.5);
   // Who is close has round eyes of ink that is marked as a lamp (art/models/animals/eyes.js). Seen from the side and
-  // further round, one would stick out past the cheek as a dark splinter; the point of it that faces up carries its light.
+  // further round, one would stick out past the cheek as a dark splinter; the point of it that faces up, as the head is
+  // held, carries its light.
   bool eye = (how & ${CLOSE_BIT}) != 0 && vWhat.z != 0 && distance(wears.rgb, ${INK}) < 0.02;
   if (eye) {
-    if (dot(n.xz, vTo) < 0.25 * length(n.xz) * length(vTo)) discard;
-    if (vNormal.y > 0.88 * length(vNormal)) { o = vec4(0.96, 0.99, 1.0, 0.0); return; }
+    float rise = dot(vNormal, vUp); vec2 out_ = (vNormal - rise * vUp).xz;
+    if (dot(out_, vTo) < 0.25 * length(out_) * length(vTo)) discard;
+    if (rise > 0.88 * length(vNormal)) { o = vec4(0.96, 0.99, 1.0, 0.0); return; }
   }
   // One step of alpha is no light: it tells the ink that only a real edge gets a line here (inkColour).
   bool petal = (how & ${SEAM_BIT}) != 0; float none = petal ? 1.0 / 255.0 : 0.0, lamp = petal ? 129.0 / 255.0 : 0.5;

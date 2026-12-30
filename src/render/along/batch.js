@@ -8,7 +8,7 @@ import { BLOCK } from '../gl/shapes.js';
 import { HOW } from '../gl/sprite-shaders.js';
 import { seen } from './camera.js';
 import { POSE, POSE_WIDTH } from './shaders.js';
-import { TALL, VISITORS } from './who.js';
+import { FACES, TALL, VISITORS } from './who.js';
 
 const FLOATS = POSE * 4;
 /** A thing is that large on the picture, in pixels across, before it gets the fine or the middle size. */
@@ -25,6 +25,8 @@ const SPECK = 3;
 const PASSED = 2;
 /** A tree wider than this many pixels keeps its limbs. */
 const STEM = 60;
+/** Somebody wider than this many pixels keeps their legs and the roundness of their head, in which the eyes lie. */
+const FACE = 34;
 /** So far a thing reaches from its middle, in tiles, that its finest size counts for thousands of triangles. */
 const LARGE = 1.2;
 /** Triangles of shapes and shadows in a frame of the ride. */
@@ -182,7 +184,7 @@ export function createBatch(shapes) {
     if (across > FINE * fine * asked) return asked > 1 && one.entry.radius > LARGE ? 1 : 0;
     if (across > MIDDLE * fine * asked || (across > BED && BEDS.test(one.model))) return 1;
     // A tree at its coarsest is a pointed stake under a crown that floats: not for one that is large on the screen.
-    return across > STEM && TALL.has(one.model) ? 1 : 2;
+    return (across > STEM && TALL.has(one.model)) || (across > FACE && FACES.has(one.model)) ? 1 : 2;
   }
 
   function cost(asked) {

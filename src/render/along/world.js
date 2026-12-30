@@ -17,7 +17,7 @@ const ALL = 0.2;
 /** What every ride shows, whatever the park holds: brought while the park is made. */
 const STOCK = [
   'pip', 'coaster-car', 'coaster-gate', 'coaster', 'visitors', 'rabbit', 'hedgehog', 'penguin', 'mouse', 'mole', 'duck',
-  ...FINER.values(),
+  ...[...FINER.values()].flat(),
 ];
 
 /** A turn of its own, so that getting ready is not one long step. */

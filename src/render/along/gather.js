@@ -5,6 +5,7 @@
 import { HOW } from '../gl/sprite-shaders.js';
 import { ITEM } from './record.js';
 import { gait, walkOf } from './motion.js';
+import { createKeepers, KEEPER_PIECES, KEEPERS } from './keeper.js';
 import { stanceOf } from './names.js';
 import { AWAY_BIT, CLOSE_BIT, ROOF_BIT, SEAM_BIT, TALL, WARM_BIT } from './who.js';
 
@@ -62,7 +63,7 @@ function createThings() {
  * @param {{ find(model: string, name: string): any }} shapes
  * @param {(x: number, h: number, y: number, model: string) => boolean} [hidden] what is not drawn, such as who sits
  * in the front car
- * @param {(model: string, x: number, h: number, y: number) => string|undefined} [finer] the model with finer shapes
+ * @param {(model: string, x: number, h: number, y: number) => string[]|undefined} [finer] the models with finer shapes
  * for one that moves close by
  * @param {(model: string, x: number, y: number) => boolean} [basket] whether this is the basket the child sits in
  * @param {(model: string, shape: string) => number} [glance] how much further a part is turned, in turns
@@ -75,6 +76,24 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
   let walkers = 0;
   /** The shapes that were asked for and are not here yet: what stands still is made again when they come. */
   let missing = 0;
+  /** Who works the rides, where the eyes are, and when it is. */
+  const keepers = createKeepers();
+  const about = { eye: { x: 0, h: 0, y: 0 }, now: 0, calm: false };
+
+  /** The finer shape of somebody close by, or null. */
+  function fineOf(model, shape, x, h, y) {
+    for (const close of finer(model, x, h, y) ?? []) {
+      const entry = shapes.find(close, shape);
+      if (entry) return entry;
+    }
+    return null;
+  }
+
+  /** Who works a ride: a body, an arm that waves and a head that looks. */
+  function keep(made, waving) {
+    made.poses = KEEPER_PIECES;
+    made.matrices = keepers.pose(made.model, made, waving, about.eye, about.now, about.calm);
+  }
 
   /** From a picture to a thing, or null when it is not drawn or not here yet. */
   function pictured(into, data, at) {
@@ -84,8 +103,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
     // Pip is in the car beside the child: not on the paths too.
     if (model === 'pip' || model === 'pip-low') return null;
     const stance = stanceOf(model, frame, (name) => Boolean(shapes.find(model, name)));
-    const close = stance && into === moving && finer(model, data[at + 1], data[at + 2], data[at + 3]);
-    const fine = close ? shapes.find(close, stance.shape) : null;
+    const fine = stance && into === moving ? fineOf(model, stance.shape, data[at + 1], data[at + 2], data[at + 3]) : null;
     const entry = fine || (stance && shapes.find(model, stance.shape));
     if (!entry) {
       missing++;
@@ -104,13 +122,14 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
       | (model === 'coaster' || model === 'moon-ferry' ? ROOF_BIT : 0);
     made.paint = data[at + 6];
     if (stance.walk >= 0) {
-      made.gait = walkOf(model, stance.walk, (gaits[walkers] ??= gait()));
+      made.gait = walkOf(model.replace('friend-', ''), stance.walk, (gaits[walkers] ??= gait()));
       walkers++;
       made.poses = 3;
       made.h += made.gait.lift;
       made.roll = made.gait.roll;
       made.pitch = made.gait.pitch;
     }
+    if (KEEPERS[model]) keep(made, stance.up);
     return made;
   }
 
@@ -150,8 +169,7 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
         const part = call.parts[i];
         const x = call.x + part.x;
         const y = call.y + part.y;
-        const close = finer(part.model, x, part.height, y);
-        const fine = close ? shapes.find(close, part.frame) : null;
+        const fine = fineOf(part.model, part.frame, x, part.height, y);
         const entry = fine || shapes.find(part.model, part.frame);
         if (!entry || hidden(x, part.height, y, part.model)) continue;
         const made = moving.next();
@@ -176,8 +194,13 @@ export function createGather(recorder, shapes, hidden = () => false, finer = () 
   return {
     still,
     moving,
-    /** Takes what was recorded of this frame. @returns {boolean} true when what stands still is another list */
-    take() {
+    /**
+     * Takes what was recorded of this frame.
+     * @param {{ x: number, h: number, y: number }} [eye] @param {number} [now] seconds of the screen @param {boolean} [calm]
+     * @returns {boolean} true when what stands still is another list
+     */
+    take(eye = about.eye, now = 0, calm = false) {
+      Object.assign(about, { eye, now, calm });
       walkers = 0;
       moving.clear();
       const { puts } = recorder;

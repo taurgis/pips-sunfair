@@ -201,7 +201,7 @@ export function friendPart(part, lot, k, calm) {
   const n = Math.round(lot.boothTurn * 8) % 8;
   const waving = k > 0 && k < 0.2;
   const pose = waving ? (!calm && Math.floor(k * 60) % 2 ? 'v' : 'w') : 'd';
-  return place(part, 'booth-friend', `${pose}${n}`, lot.booth[0], lot.booth[1], 0.04, lot.boothTurn);
+  return place(part, 'booth-friend', `${pose}${n}`, lot.booth[0], lot.booth[1], 0, lot.boothTurn);
 }
 
 /**

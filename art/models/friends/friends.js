@@ -21,41 +21,81 @@ const PAPER = '#fff8ea';
 /** The band of the cook's hat of who works here: the hat stands out over every counter, where the apron hardly shows. */
 const BAND = role('car2', 'dark');
 
-/** The front of the body between the legs and the chin, a little further out: it fits every animal. */
-function bib(animal) {
-  const out = [];
-  const low = -0.012;
-  const high = animal.neck[1] * 0.72;
-  const [a, b, c, n] = [0, 1, 2, 3].map(() => new THREE.Vector3());
-  let front = 0;
-  for (const part of animal.torso()) {
-    const flat = part.index ? part.toNonIndexed() : part;
-    const at = flat.getAttribute('position');
-    for (let i = 0; i < at.count; i += 3) {
-      [a, b, c].forEach((v, k) => v.fromBufferAttribute(at, i + k));
-      n.subVectors(b, a).cross(c.clone().sub(a)).normalize();
-      const y = (a.y + b.y + c.y) / 3;
-      const x = (a.x + b.x + c.x) / 3;
-      if (n.z < 0.42 || y < low || y > high || Math.abs(x) > 0.078) continue;
-      for (const v of [a, b, c]) out.push(v.x + n.x * 0.012, v.y + n.y * 0.012, v.z + n.z * 0.012);
-      if (y < high * 0.55) front = Math.max(front, (a.z + b.z + c.z) / 3 + 0.012);
+/** Half as wide as the apron is, and how high over the hips its hem hangs. */
+const WIDE = 0.078;
+const HEM = -0.012;
+/** The straps go up from it to the neck: from here to here aside of the middle. */
+const STRAP = [0.044, 0.064];
+
+/** A corner between two others, `u` of the way: place and normal, three numbers each. */
+const between = (a, b, u) => a.map((v, k) => v + (b[k] - v) * u);
+
+/** A polygon cut in two where its number `axis` is `at`: what lies under it and what lies over it. */
+function cut(corners, axis, at) {
+  const under = [], over = [];
+  corners.forEach((a, i) => {
+    const b = corners[(i + 1) % corners.length];
+    const [p, q] = [a[axis] - at, b[axis] - at];
+    if (p <= 0) under.push(a);
+    if (p >= 0) over.push(a);
+    if (p * q < 0) {
+      const c = between(a, b, p / (p - q));
+      under.push(c);
+      over.push(c);
     }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
-  g.computeVertexNormals();
-  return { cloth: paintFlat(g, CLOTH), front, high };
+  });
+  return [under, over].filter((side) => side.length > 2);
+}
+
+/**
+ * The body with the apron and its straps painted on its front, between the legs and the chin: it fits every animal. It is cut out of the
+ * body itself. A cloth of its own just before it is torn by the belly as soon as either has fewer triangles, which who
+ * rides along sees from close by.
+ */
+function clothed(animal) {
+  const high = animal.neck[1] * 0.72;
+  let front = 0;
+  const [cloth, edge] = [CLOTH, EDGE].map((colour) => {
+    const dyed = paintFlat(new THREE.PlaneGeometry(1, 1), colour);
+    return { colour: [...dyed.getAttribute('color').array.slice(0, 3)], slot: dyed.getAttribute('slot').array[0] };
+  });
+  const parts = animal.torso().map((part) => {
+    const flat = part.index ? part.toNonIndexed() : part;
+    const [place, normal, colour, slots] = ['position', 'normal', 'color', 'slot'].map((name) => flat.getAttribute(name));
+    const out = { position: [], normal: [], color: [], slot: [] };
+    for (let i = 0; i < place.count; i += 3) {
+      const corner = (k) => [place.getX(k), place.getY(k), place.getZ(k), normal.getX(k), normal.getY(k), normal.getZ(k)];
+      let pieces = [[corner(i), corner(i + 1), corner(i + 2)]];
+      const lines = [[1, HEM], [1, high], ...[WIDE, ...STRAP].flatMap((x) => [[0, -x], [0, x]])];
+      for (const [axis, at] of lines) pieces = pieces.flatMap((piece) => cut(piece, axis, at));
+      for (const piece of pieces) {
+        const [x, y, z] = [0, 1, 2].map((k) => piece.reduce((sum, c) => sum + c[k], 0) / piece.length);
+        const before = z > 0.012;
+        const strap = before && y > high && Math.abs(x) > STRAP[0] && Math.abs(x) < STRAP[1];
+        const worn = strap ? edge : before && Math.abs(x) < WIDE && y > HEM && y < high ? cloth : null;
+        if (worn && y < high * 0.55) front = Math.max(front, z);
+        for (let k = 1; k + 1 < piece.length; k++) {
+          for (const c of [piece[0], piece[k], piece[k + 1]]) {
+            out.position.push(...c.slice(0, 3));
+            out.normal.push(...c.slice(3));
+            out.color.push(...(worn ? worn.colour : [colour.getX(i), colour.getY(i), colour.getZ(i)]));
+            out.slot.push(worn ? worn.slot : slots?.getX(i) ?? 0);
+          }
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    for (const [name, values] of Object.entries(out)) g.setAttribute(name, new THREE.Float32BufferAttribute(values, name === 'slot' ? 1 : 3));
+    return g;
+  });
+  return { parts, front: front + 0.004, high };
 }
 
 function apron(animal) {
-  const { cloth, front, high } = bib(animal);
-  const strap = (s) => rod([[0.048 * s, high - 0.008, front * 0.82], [0.066 * s, animal.neck[1] - 0.008, front * 0.5]], 0.009, EDGE, 4);
+  const { front, high } = clothed(animal);
   return [
-    cloth,
     box(0.07, 0.034, 0.012, 0.005, EDGE, [0, high * 0.3, front + 0.004]),
     nub([0.018, high * 0.3 + 0.016, front + 0.008], [0.008, 0.018, 0.006], PAPER),
-    strap(1),
-    strap(-1),
   ];
 }
 
@@ -66,18 +106,21 @@ const cookHat = (animal) => [
   ball([0, animal.top + 0.072, 0.02], [0.082, 0.046, 0.082], PAPER),
 ];
 
+/** The animal with something else on its head and an apron on, of which `hat` are the parts of the first. */
+export const inApron = (animal, hat) => ({
+  ...animal,
+  torso: () => clothed(animal).parts,
+  wear: { ...animal.wear, apron: () => apron(animal) },
+  tuft: () => [...(animal.tuft?.() ?? []), ...hat()],
+});
+
 /** The animal as a friend. `mouth`: open, for a yawn. */
-function asFriend(animal, mouth = false) {
+export function asFriend(animal, mouth = false) {
   const { c, r } = animal.face;
-  return {
-    ...animal,
-    wear: { ...animal.wear, apron: () => apron(animal) },
-    tuft: () => [
-      ...(animal.tuft?.() ?? []),
-      ...cookHat(animal),
-      ...(mouth ? [nub([0, c[1] - r[1] * 0.5, c[2] + r[2] * 1.08], [0.024, 0.03, 0.014], INK)] : []),
-    ],
-  };
+  return inApron(animal, () => [
+    ...cookHat(animal),
+    ...(mouth ? [nub([0, c[1] - r[1] * 0.5, c[2] + r[2] * 1.08], [0.024, 0.03, 0.014], INK)] : []),
+  ]);
 }
 
 /** A broom in the paws, its bristles on the ground to the left or the right. */
@@ -126,4 +169,7 @@ function friend(animal) {
   };
 }
 
-export default [rabbit, hedgehog, penguin, mouse, mole, duck].map(friend);
+/** Who runs a stall. */
+export const FRIENDS = [rabbit, hedgehog, penguin, mouse, mole, duck];
+
+export default FRIENDS.map(friend);

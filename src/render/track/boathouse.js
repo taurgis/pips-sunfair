@@ -83,7 +83,7 @@ const picture = (model, frame, [x, height, y]) => ({ model, frame, x, height, y 
 export function boathouseDressing(line, shape) {
   const out = [{ ...picture('ferry-moon', 'e', moonPlace(line).moon), awake: 'o', wakes: 'moon' }];
   const f = frameAt(shape.line, shape.to);
-  const mole = add(add([f.p[0], 0, f.p[2]], f.flat, -(shape.inner + 0.5)), f.along, 0.55);
+  const mole = add(add([f.p[0], 0, f.p[2]], f.flat, -(shape.inner + 0.5)), f.along, 0.75);
   out.push({ ...picture('ferry-mole', 'd', [mole[0], 0, mole[2]]), awake: 'w', wakes: 'mole' });
   for (let k = 0; k < 9; k++) {
     const s = shape.from + (shape.to - shape.from) * (0.25 + 0.7 * lump(k, 1));

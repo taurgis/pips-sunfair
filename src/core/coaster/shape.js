@@ -36,6 +36,8 @@ export const STATION = Object.freeze({
   /** The front platform ends here, the back one at minus `back`. */
   front: 0.64,
   back: 0.72,
+  /** There the back platform reaches further back, for who works the ride: its middle along x for trains to +x, half as wide. */
+  bay: Object.freeze({ x: 1.45, half: 0.25, back: 0.87 }),
   /** The middle of the walk on the front platform. */
   walk: 0.6,
   /** The stairs, in front of that platform: the middle of the treads, and of who walks on them. */

@@ -1,10 +1,10 @@
 /**
  * @file What stands round every ride (docs/rides/README.md, "Rules for every ride"): a step, a low fence with a
- * gate to get on and one to get off, and a booth with a friend of Pip in it who sees the seats. And that friend,
- * the model `booth-friend`. The places come from render/rides/form.js, so that nobody walks through a post.
+ * gate to get on and one to get off, and a booth with a friend of Pip in it who sees the seats (../friends/booth.js).
+ * The places come from render/rides/form.js, so that nobody walks through a post.
  */
 import {
-  INK, at, ball, both, box, cone, cyl, fenceRun, floor, footPoint, frontPoint, group, look, mesh, nub, postPoint, rod, role, striped, topPoint,
+  at, both, box, cone, cyl, fenceRun, floor, footPoint, frontPoint, group, mesh, nub, postPoint, rod, role, striped, topPoint,
 } from '../../kit/index.js';
 import { lotOf } from '../../../src/render/rides/form.js';
 import { FENCE_POSTS, FENCE_RAILS, LEFT_OUT } from '../../../src/shared/shape.js';
@@ -87,34 +87,3 @@ export function booth(spec) {
   );
   return at(inner, x, 0, z, boothTurn * Math.PI * 2);
 }
-
-/**
- * A friend of Pip who works a ride: a small mole with an apron, so that nobody takes them for a visitor. `wave`:
- * 0 both paws down, 1 and 2 a paw up, one way and the other.
- */
-export function friend(wave) {
-  const down = [[0.13, 0.3, 0.02], [0.17, 0.22, 0.06], [0.14, 0.16, 0.1]];
-  const up = wave ? [[0.14, 0.33, 0.02], [0.2, 0.44, 0.02], [wave === 2 ? 0.25 : 0.16, 0.56, 0.03]] : down;
-  return mesh([
-    nub([0, 0.19, 0], [0.13, 0.19, 0.11], '#5b3a22'),
-    nub([0, 0.16, 0.06], [0.095, 0.12, 0.065], '#fff8ea'),
-    nub([0, 0.4, 0.01], [0.115, 0.105, 0.105], '#5b3a22'),
-    nub([0, 0.375, 0.105], [0.06, 0.045, 0.05], '#e5aa89'),
-    nub([0, 0.39, 0.155], [0.022, 0.018, 0.018], '#ff7a9d'),
-    ...both((s) => nub([0.085 * s, 0.48, -0.01], [0.032, 0.035, 0.022], '#5b3a22')),
-    ...look(0.43, 0.095, 0.045, 0.018),
-    cyl(0.07, 0.085, 0.045, role('car2'), [0, 0.5, 0], 10),
-    box(0.11, 0.018, 0.07, 0.008, role('car2', 'dark'), [0, 0.485, 0.055]),
-    rod(up, 0.032, '#5b3a22', 8),
-    rod([[-0.13, 0.3, 0.02], [-0.17, 0.22, 0.06], [-0.14, 0.16, 0.1]], 0.032, '#5b3a22', 8),
-    ball(up[2], [0.04, 0.04, 0.035], '#e5aa89'),
-    ball([-0.14, 0.16, 0.1], [0.04, 0.04, 0.035], '#e5aa89'),
-    nub([0, 0.33, 0.085], [0.03, 0.012, 0.012], INK),
-  ]);
-}
-
-/** The friend in eight directions: `d` standing, `w` and `v` waving. */
-const frames = Object.fromEntries(['d', 'w', 'v'].flatMap((pose, wave) =>
-  Array.from({ length: 8 }, (_, i) => [`${pose}${i}`, () => at(group(friend(wave)), 0, 0, 0, (i / 8) * Math.PI * 2)])));
-
-export default { name: 'booth-friend', set: 'common', outline: false, frames };

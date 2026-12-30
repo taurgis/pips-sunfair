@@ -18,8 +18,8 @@ import { wetPose } from './coaster-wet.js';
 
 const TAU = Math.PI * 2;
 const { seat: SEAT } = CAR;
-/** The booth on the back platform: at the end where the trains go, seen along the train. */
-const BOOTH = [1.45, -0.595];
+/** Behind the counter on the back platform (art/models/rides/station.js): at the end where the trains go. */
+const BOOTH = [STATION.bay.x, -0.66];
 /** The share of a round in which the gates swing. */
 const SWING = 0.03;
 /** Arms go up where a car points this far down (of a turn), and go on until it is level again. */

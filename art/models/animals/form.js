@@ -159,7 +159,7 @@ function headOf(animal, pose, look) {
 /** The body on the hips: belly, tail, arms, what is worn, and the head. */
 function torso(animal, pose, look) {
   const body = group(mesh(animal.torso()));
-  body.add(pivot(animal.tail.at, [pose.tail.up, pose.tail.wag, 0], mesh(animal.tail.shape())));
+  if (animal.tail) body.add(pivot(animal.tail.at, [pose.tail.up, pose.tail.wag, 0], mesh(animal.tail.shape())));
   SIDE.forEach((s, i) => {
     if (pose.paws?.[i]) return;
     const [x, y, z] = animal.shoulder;

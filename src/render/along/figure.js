@@ -44,7 +44,7 @@ const high = (box, k) => (Number.isFinite(box.max[k]) ? box.max[k] : 0);
 const matrix = () => new Float32Array(12);
 
 /** `out` = `a` after `b`. */
-function after(a, b, out) {
+export function after(a, b, out) {
   for (let r = 0; r < 3; r++) {
     const [p, q, s, t] = [a[r * 4], a[r * 4 + 1], a[r * 4 + 2], a[r * 4 + 3]];
     for (let c = 0; c < 4; c++) out[r * 4 + c] = p * b[c] + q * b[4 + c] + s * b[8 + c] + (c === 3 ? t : 0);
@@ -56,7 +56,7 @@ function after(a, b, out) {
  * Turn (to the left, about the upright), then pitch (forward for what is above the joint), then roll, about a joint, and
  * moved by `move`.
  */
-function about(joint, turn, pitch, roll, out, scale = 1, move = [0, 0, 0]) {
+export function about(joint, turn, pitch, roll, out, scale = 1, move = [0, 0, 0]) {
   const ct = Math.cos(turn), st = Math.sin(turn);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
   const cr = Math.cos(roll), sr = Math.sin(roll);

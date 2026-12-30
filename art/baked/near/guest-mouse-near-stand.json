@@ -1,0 +1,12 @@
+{
+  "name": "guest-mouse-near-stand",
+  "set": "near",
+  "source": "bcdde0ba19d261ef",
+  "frames": {
+
+  },
+  "outline": [],
+  "tall": 0.63,
+  "live": true,
+  "triangles": 5756
+}

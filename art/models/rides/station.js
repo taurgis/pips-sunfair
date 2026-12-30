@@ -14,7 +14,7 @@ import { CAR_GAP } from '../../../src/core/coaster/rules.js';
 import { STATION, rowAt } from '../../../src/core/coaster/shape.js';
 import { LEFT_OUT } from '../../../src/shared/shape.js';
 
-const { platform, edge, front, back, rail, tread, up, down, steps, gate, eaves } = STATION;
+const { platform, edge, front, back, bay, rail, tread, up, down, steps, gate, eaves } = STATION;
 /** The deck ends here along the rail, to both sides. */
 const END = 1.97;
 /** The posts under the front platform and at the ends of its roof stand back from its edge: stairs and gate pass clear. */
@@ -30,14 +30,14 @@ const EAVE_Z = 0.78;
 const board = (w, thick, deep, tilt, [x, y, z], colour) =>
   paintFlat(new THREE.BoxGeometry(w, thick, deep).rotateX(tilt).translate(x, y, z), colour);
 
-/** The two platforms: what everybody stands on. */
-const boards = () => [[-back, -edge], [edge, front]].flatMap(([a, b]) => {
+/** The two platforms, what everybody stands on, and the bay at the back one. */
+const boards = (dir) => [[-back, -edge], [edge, front]].flatMap(([a, b]) => {
   const mid = (a + b) / 2;
   return [
     box(END * 2, 0.05, b - a, 0.012, role('base'), [0, platform - 0.025, mid]),
     box(END * 2, 0.06, b - a - 0.04, 0.012, role('base', 'dark'), [0, platform - 0.07, mid]),
   ];
-});
+}).concat(box(bay.half * 2, 0.05, bay.back - back + 0.02, 0.012, role('base'), [bay.x * dir, platform - 0.026, -(bay.back + back - 0.02) / 2]));
 
 /** What carries the platforms, and the beams under the track. */
 function frame() {
@@ -100,18 +100,27 @@ function gatePosts(dir, posts) {
   });
 }
 
+/** The runs of the rail along the back platform, round the bay where the friend of the booth stands. */
+function alongBack(dir) {
+  const [z, out, x] = [-back + 0.01, -bay.back + 0.01, END - 0.04];
+  const [a, b] = [bay.x * dir - bay.half + 0.01, bay.x * dir + bay.half - 0.01];
+  return [[[-x, z], [a, z]], [[a, z], [a, out]], [[a, out], [b, out]], [[b, out], [b, z]], [[b, z], [x, z]]];
+}
+
 /**
  * A rail at the back of the back platform and round both its ends, a good step short of the track: a car that swings
  * out on its way through met a post at the very edge.
  */
-function railing() {
+function railing(dir) {
   const parts = [];
   const z = -back + 0.01;
-  for (let i = 0; i <= 12; i++) {
-    const x = -END + 0.04 + ((END * 2 - 0.08) * i) / 12;
-    parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x, platform + 0.15, z], 6));
+  for (const [[x0, z0], [x1, z1]] of alongBack(dir)) {
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.32));
+    for (let i = 0; i <= n; i++) {
+      parts.push(cyl(0.014, 0.016, 0.3, role('post'), [x0 + ((x1 - x0) * i) / n, platform + 0.15, z0 + ((z1 - z0) * i) / n], 6));
+    }
+    parts.push(rod([[x0, platform + 0.3, z0], [x1, platform + 0.3, z1]], 0.016, role('trim')));
   }
-  parts.push(rod([[-END + 0.04, platform + 0.3, z], [0, platform + 0.3, z], [END - 0.04, platform + 0.3, z]], 0.016, role('trim')));
   const inner = END_IN;
   for (const x of [-END + 0.04, END - 0.04]) {
     parts.push(rod([[x, platform + 0.3, z], [x, platform + 0.3, inner]], 0.014, role('trim')));
@@ -121,10 +130,10 @@ function railing() {
 }
 
 /** The railing as a shape holds it: who rides along sees it, a picture of another side draws it as a run of fence. */
-function railingRuns() {
+function railingRuns(dir) {
   const [z, inner, x] = [-back + 0.01, END_IN, END - 0.04];
-  return group(Object.assign(group(mesh(railing())), { userData: { part: LEFT_OUT } }),
-    fenceRun([-x, z], [x, z], platform), fenceRun([-x, z], [-x, inner], platform), fenceRun([x, z], [x, inner], platform));
+  return group(Object.assign(group(mesh(railing(dir))), { userData: { part: LEFT_OUT } }),
+    ...alongBack(dir).map(([a, b]) => fenceRun(a, b, platform)), fenceRun([-x, z], [-x, inner], platform), fenceRun([x, z], [x, inner], platform));
 }
 
 /** A gabled roof along the rail, in stripes, open at both ends. */
@@ -160,11 +169,11 @@ function roof() {
 
 /** The booth of the friend: a counter with a sign, at the end where the trains go. */
 function booth(dir) {
-  const x = 1.45 * dir;
+  const x = bay.x * dir;
   return [
     box(0.42, 0.24, 0.05, 0.015, role('car1'), [x, platform + 0.12, -COUNTER]),
     box(0.46, 0.035, 0.1, 0.012, role('base'), [x, platform + 0.255, -COUNTER - 0.01]),
-    ...[-1, 1].map((s) => box(0.05, 0.24, 0.22, 0.012, role('car1', 'dark'), [x + 0.19 * s, platform + 0.12, -COUNTER - 0.11])),
+    ...[-1, 1].map((s) => box(0.05, 0.24, 0.32, 0.012, role('car1', 'dark'), [x + 0.19 * s, platform + 0.12, -COUNTER - 0.16])),
     nub([x, platform + 0.14, -COUNTER + 0.032], [0.06, 0.06, 0.015], role('trim')),
   ];
 }
@@ -174,13 +183,13 @@ function booth(dir) {
  * @param {1|-1} dir @param {boolean} [shape] as who rides along sees it @param {{ posts?: number[], more?: any[] }} [own]
  */
 export function station(dir, shape = false, { posts = POSTS, more = [] } = {}) {
-  const decking = floor(mesh([...boards(), ...flight({ from: up.ground, to: up.top }), ...flight({ from: down.ground, to: down.top })]));
+  const decking = floor(mesh([...boards(dir), ...flight({ from: up.ground, to: up.top }), ...flight({ from: down.ground, to: down.top })]));
   const built = mesh([
     ...frame(),
     ...handRail({ from: up.ground, to: up.top }),
     ...handRail({ from: down.ground, to: down.top }),
     ...gatePosts(dir, posts),
-    ...(shape ? [] : railing()),
+    ...(shape ? [] : railing(dir)),
     ...roof(),
     ...booth(dir),
     ...more,
@@ -189,7 +198,7 @@ export function station(dir, shape = false, { posts = POSTS, more = [] } = {}) {
   return group(
     decking,
     built,
-    ...(shape ? [railingRuns()] : []),
+    ...(shape ? [railingRuns(dir)] : []),
     rim(edges(EAVE_Z)),
     rim(edges(-EAVE_Z)),
     topPoint(-END - 0.08, RIDGE + 0.09, 0),

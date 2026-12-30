@@ -8,7 +8,7 @@ const PIECE = new RegExp(`^(${Object.keys(THEMES).join('|')})-(${PIECES.filter((
 /** Not drawn where the child sits. */
 export const VISITORS = new Set([...KINDS, 'guest-rabbit', 'guest-mouse', 'guest-mole']);
 
-/** Within this many tiles of the eyes somebody who sits is drawn finer: round eyes, and no facets. */
+/** Within this many tiles of the eyes somebody is drawn finer: round eyes, and no facets. */
 export const CLOSE = 2.6;
 
 /** A bit of `how` beside those of render/gl/sprite-shaders.js: drawn finer, with the light in the eyes. */
@@ -47,13 +47,19 @@ export const CROWNS = /^(tree2?|pink|(snow|stone)?pine|spruce|willow|palm)$/;
 
 /** A piece of a feast is its own finer shape: coarser, a round light of a station is a flat six-sided patch. */
 class Finer extends Map {
-  get(model) { return PIECE.test(model) ? model : super.get(model); }
+  get(model) { return PIECE.test(model) ? [model] : super.get(model); }
 }
 
+/** The friends of Pip at the stalls and in the booths of the rides. */
+const WORKERS = [...KINDS.map((kind) => `friend-${kind}`), 'booth-friend', 'ferry-mole'];
+
+/** Everybody with a face: never drawn at the coarsest size while they are large enough to look at. */
+export const FACES = new Set([...VISITORS, ...WORKERS, ...KINDS.map((kind) => `train-${kind}`)]);
+
 /**
- * For each picture of somebody, the model with the finer shapes (art/models/animals/near.js). The pieces of the feasts
+ * For each picture of somebody, the models with the finer shapes (art/models/animals/near.js). The pieces of the feasts
  * are not listed, so that no set of a feast is fetched for a park that is not dressed.
  */
 export const FINER = new Finer(
-  [...VISITORS, ...KINDS.map((kind) => `train-${kind}`)].map((model) => [model, `${model}-near`]),
+  [...FACES].map((model) => [model, VISITORS.has(model) ? [`${model}-near`, `${model}-near-stand`] : [`${model}-near`]]),
 );
