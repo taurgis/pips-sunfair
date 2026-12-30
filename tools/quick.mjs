@@ -1,17 +1,10 @@
 /**
  * The quick check (`npm run quick`, run by the pre-commit hook): lint, types, dead code and the tests that
  * belong to what changed since origin/develop. Of a long test file whose own code did not change it runs a part
- * (`LONG`). GitHub runs everything.
+ * (`LONG`). GitHub runs everything. How it chooses is the engine's (`pips-engine/check/quick.mjs`).
  */
-import { spawnSync } from 'node:child_process';
-import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filesIn, root } from '../tests/helpers/files.mjs';
-
-/** A change in one of these can break any test. */
-const EVERYTHING = /^(package(-lock)?\.json|vite\.config\.js|src\/contracts(\.js|\/)|src\/shared\/|tests\/helpers\/)/;
-/** Fast tests of the whole repository: they run every time. */
-const ALWAYS = 'tests/tooling/';
+import { quickCli } from 'pips-engine/check/quick.mjs';
 
 /**
  * The test files that take more than ten seconds, each with the starts of the paths it measures. When none of
@@ -56,60 +49,6 @@ export const LONG = [
   ['tests/tools/pack/pack.test.js', ['tools/bake/', 'tools/pack/', 'art/baked/']],
 ];
 
-/** The long test files that run only a part for these changed files. A change of the file or its helpers counts too. */
-export function partsOf(changed) {
-  const beside = (file, test) => file === test || (dirname(file) === dirname(test) && !file.endsWith('.test.js'));
-  const whole = (test, own) => changed.some((file) => beside(file, test) || own.some((start) => file.startsWith(start)));
-  return LONG.filter(([test, own]) => !whole(test, own)).map(([test]) => test);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  quickCli({ root: new URL('../', import.meta.url), base: 'origin/develop', long: LONG });
 }
-
-/** The folder of tests that belongs to a changed file, with a `/` at the end; '' for none. */
-export function testsFor(file) {
-  if (file.startsWith('tests/')) return file.endsWith('.test.js') ? file : `${dirname(file)}/`;
-  const [top, ...rest] = file.split('/');
-  if (top === 'src') return rest.length > 1 ? `tests/${dirname(rest.join('/'))}/` : 'tests/app/';
-  if (top === 'tools' || top === 'art') return rest.length > 1 ? `tests/${top}/${rest[0]}/` : `tests/${top}/`;
-  if (top === 'measure') return 'tests/measure/';
-  return '';
-}
-
-/** Which of `tests` to run for these changed files. */
-export function pick(changed, tests) {
-  if (changed.some((file) => EVERYTHING.test(file))) return tests;
-  const wanted = [ALWAYS, ...changed.map(testsFor).filter(Boolean)];
-  // A folder deeper down in src/ may have its tests higher up: tests/render/ for src/render/rides/.
-  const reaches = (test) => wanted.some((want) => test === want || (want.endsWith('/') && test.startsWith(want)));
-  return tests.filter(reaches);
-}
-
-const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout?.trim() ?? '';
-
-function changedFiles() {
-  const base = git('merge-base', 'HEAD', 'origin/develop') || 'HEAD';
-  const lines = [git('diff', '--name-only', base), git('ls-files', '--others', '--exclude-standard')];
-  return lines.join('\n').split('\n').filter(Boolean);
-}
-
-function run(label, command, args, env = {}) {
-  console.log(`quick: ${label}...`);
-  const { status } = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
-  if (status !== 0) process.exit(status ?? 1);
-}
-
-function main() {
-  const started = Date.now();
-  run('lint', 'npm', ['run', '--silent', 'lint']);
-  run('types', 'npm', ['run', '--silent', 'typecheck']);
-  run('dead code', 'npm', ['run', '--silent', 'deadcode']);
-  const all = filesIn('tests', ['.test.js']);
-  const changed = changedFiles();
-  const chosen = pick(changed, all);
-  const part = partsOf(changed).filter((test) => chosen.includes(test));
-  if (part.length) console.log(`quick: long files that run a part: ${part.length} (npm run verify runs all of them)`);
-  const register = import.meta.resolve('pips-engine/testing/register.mjs');
-  run(`${chosen.length} of ${all.length} test files`, process.execPath,
-    ['--import', register, '--test', '--test-concurrency=4', '--test-reporter=dot', ...chosen], { PIP_PART: part.join(',') });
-  console.log(`quick: OK in ${Math.round((Date.now() - started) / 1000)} s`);
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();

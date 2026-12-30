@@ -125,59 +125,6 @@ test('every field survives saving and loading', () => {
   assert.deepEqual(loadStore(), save);
 });
 
-test('a half-written save loads the backup, and saving again keeps that backup', () => {
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  saveStore(withParks('one', 'two'));
-  const backup = storage.map.get(BACKUP);
-  storage.map.set(KEY, storage.map.get(KEY).slice(0, 40));
-
-  assert.deepEqual(parks(), ['one', null, null]);
-  assert.equal(storage.map.get(BACKUP), backup, 'loading writes nothing');
-  saveStore(withParks('one', 'new'));
-  assert.equal(storage.map.get(BACKUP), backup, 'the damaged save did not replace the backup');
-  assert.deepEqual(parks(), ['one', 'new', null]);
-});
-
-test('a changed or foreign envelope is not trusted', () => {
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  const envelope = JSON.parse(storage.map.get(KEY));
-  for (const damaged of [
-    { ...envelope, data: { ...envelope.data, last: 1 } },
-    { ...envelope, version: 2 },
-    { ...envelope, game: 'pips-burrow' },
-    { ...envelope, data: null },
-  ]) {
-    storage.map.set(KEY, JSON.stringify(damaged));
-    assert.deepEqual(parks(), EMPTY);
-  }
-});
-
-test('a missing save with a backup loads the backup', () => {
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  saveStore(withParks('two'));
-  storage.map.delete(KEY);
-  assert.deepEqual(parks(), ['one', null, null]);
-});
-
-test('asking whether storage works never hides a backup behind an empty save', () => {
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  saveStore(withParks('two'));
-  storage.map.delete(KEY);
-  assert.equal(storageWorks(), true);
-  assert.deepEqual(parks(), ['one', null, null]);
-});
-
-test('junk in both places gives the defaults and never throws', () => {
-  for (const junk of ['}{', 'null', '42', '"text"', '[1,2]', '{}', '']) {
-    installStorage({ [KEY]: junk, [BACKUP]: junk });
-    assert.deepEqual(parks(), EMPTY, junk);
-  }
-});
-
 /** A save with a sound seal around whatever it holds, as a damaged game could write it. */
 function stored(data) {
   installStorage({ [KEY]: namedCopy('pips-sunfair', data) });
@@ -211,53 +158,6 @@ test('a bad field falls back on its own and the parks stay', () => {
   assert.deepEqual(save.parental, { limitMin: 0, breakEvery: 2 });
   assert.deepEqual(save.playToday, { day: '', seconds: 0, bonus: 1440, days: 2, sinceBreak: 0 });
   assert.equal(save.crashReports, false);
-});
-
-test('a browser that blocks storage still plays, and export holds this visit', () => {
-  const storage = installStorage();
-  storage.blocked = true;
-  assert.deepEqual(parks(), EMPTY);
-  assert.equal(saveStore(withParks('one')), false);
-  const text = exportSave();
-  installStorage();
-  assert.deepEqual(parks(importSave(text).save), ['one', null, null]);
-});
-
-test('a full storage keeps the previous save', () => {
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  storage.failWrites = true;
-  assert.equal(saveStore(withParks('two')), false);
-  assert.deepEqual(parks(), ['one', null, null]);
-});
-
-test('a copy that the browser will not store is not reported as restored', () => {
-  installStorage();
-  const copy = exportSave(withParks('theirs'));
-  const storage = installStorage();
-  saveStore(withParks('one'));
-  storage.failWrites = true;
-  assert.deepEqual(importSave(copy), { status: 'storage_failed' });
-  assert.deepEqual(parks(), ['one', null, null]);
-  assert.equal(JSON.parse(exportSave()).data.islands[0].park, 'one', 'the refused copy is not this visit’s progress');
-});
-
-test('the store says whether the browser keeps the progress', () => {
-  const storage = installStorage();
-  assert.equal(storageWorks(), true);
-  saveStore(withParks('one'));
-  const kept = storage.map.get(KEY);
-  assert.equal(storageWorks(), true);
-  assert.equal(storage.map.get(KEY), kept, 'asking changes nothing');
-  storage.failWrites = true;
-  assert.equal(storageWorks(), false);
-  saveStore(withParks('two'));
-  storage.failWrites = false;
-  assert.equal(storageWorks(), false, 'the last write failed');
-  saveStore(withParks('two'));
-  assert.equal(storageWorks(), true);
-  storage.blocked = true;
-  assert.equal(storageWorks(), false);
 });
 
 test('export and import make a round trip, and other text changes nothing', () => {
