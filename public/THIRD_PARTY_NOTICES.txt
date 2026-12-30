@@ -7,8 +7,8 @@ game's own code and tools. Three.js is used by those tools to make the
 pictures; none of it is part of the game.
 
 The tunes of the music themes come from tracks generated with Google Flow
-Music (AI). They were arranged for this game with software and by AI. Only the
-Moonflower's own little waltz was written by an AI (Claude) without a track.
+Music (AI). They were arranged for this game with software and by AI. The
+Moonflower's own little waltz comes from such a track too.
 We claim no rights in the tunes themselves. The game plays them with its own
 code; there are no recordings.
 

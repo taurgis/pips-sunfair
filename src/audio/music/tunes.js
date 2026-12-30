@@ -1,6 +1,6 @@
 // The tunes of Pip's Sunfair. To correct a note, change it here.
 //
-// They come from twelve tracks that the owner made with Google Flow Music (AI). Software
+// They come from tracks that the owner made with Google Flow Music (AI). Software
 // and an AI wrote down the tune, the chords, the key and the tempo of each and arranged them
 // for this game: bars that did not close a phrase were given an end, some notes went an octave
 // up or down, and all places share one tempo. There are no recordings in the game; it plays

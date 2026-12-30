@@ -72,7 +72,7 @@ The bud is the most beautiful place of the ride: deep purple above you, warm pin
 As built: you sit on the leaf with the most others, a little behind your seat and aside from your neighbour. Only an evening round has the bud; who rides by day is not made to wait for it, and sits among open petals with the park round about. Between the veins and the moth you look once at who sits beside you.
 
 ## Sound
-A short, soft waltz of her own, written as the park's tunes are: music box alone, held low note in the bud, long chords as the petals open, a flute when the moth comes, almost silence while she drinks. The park's tune steps back under it; a listener farther off hears it softly or not at all.
+A short, soft waltz of her own, from a track of the owner as the park's tunes are (since 2026-12-30): soft chords while everybody sits, the music box as the petals close, long chords in the bud, the waltz as they open, its second part climbing with the disc, a flute when the moth comes, almost silence while she drinks, and the beginning again as everything comes to rest. The park's tune steps back under it; a listener farther off hears it softly or not at all.
 
 ## How it plays
 - One on an island. A gift: it lies beside the cart on the first morning after the clouds over the flower garden have blown away, from day 4 on, and costs no place on the cart ([onboarding.md](../onboarding.md)). The child chooses the spot.

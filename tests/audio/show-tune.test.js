@@ -31,19 +31,25 @@ function run({ engine, tune }, from, seconds, near = 1) {
   }
 }
 
-test('the waltz fits in the show, keeps to F major and to instruments that exist', () => {
+test('the waltz fits in the show, comes home, keeps to F major and to instruments that exist', () => {
   const notes = SHOW_TUNES.moonflower;
   assert.ok(notes.length > 100);
   assert.ok(notes[0].at >= 0.3);
   for (const [i, note] of notes.entries()) {
     assert.ok(i === 0 || note.at >= notes[i - 1].at, 'in the order of time');
     assert.ok(note.at + note.dur <= SHOW + 0.01, `${note.at} + ${note.dur}`);
-    assert.ok([0, 2, 4, 5, 7, 9, 10].includes(note.midi % 12), `${note.midi}`);
+    // The C sharp only over the chord of A, which leads to D minor.
+    const a = notes.some(({ layer, at, midi }) => layer === 'bass' && midi === 40 && note.at >= at - 0.01 && note.at < at + 2.25);
+    assert.ok([0, 2, 4, 5, 7, 9, 10, ...(a ? [1] : [])].includes(note.midi % 12), `${note.midi}`);
+    assert.ok(!a || note.midi % 12 !== 0, `${note.midi} rubs against the C sharp`);
     assert.ok(INSTRUMENT_OF[note.voice], note.voice);
     assert.ok(note.vel > 0 && note.vel < 0.7, 'soft');
   }
-  const first = notes.filter((note) => note.layer === 'melody').slice(0, 4).map((note) => note.midi % 12);
-  assert.deepEqual(first, [9, 0, 7, 5], 'the four notes backwards');
+  const melody = notes.filter((note) => note.layer === 'melody');
+  const barOf = (at) => Math.floor((at - 0.5) / 2.25 + 1e-6);
+  const inBar = (bar) => melody.filter((note) => barOf(note.at) === bar).map((note) => note.midi);
+  assert.deepEqual([1, 2, 3].map(inBar), [17, 18, 19].map(inBar), 'she comes to rest with what she began with');
+  assert.equal(melody.at(-1).midi % 12, 5, 'home');
 });
 
 test('the nearest show that runs is heard; none while the sun is dragged or stands', () => {

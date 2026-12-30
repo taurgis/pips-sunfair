@@ -2,7 +2,7 @@
 
 Status: done. Nobody has listened to it before it went in; everything below is measured.
 
-The owner made twelve tracks with Google Flow Music (AI) and approved them for the game in advance. Their tunes, chords, keys and tempos replace the eight tunes that Claude wrote (MU). No recordings: `src/audio/music/tunes.js` holds the notes. The Moonflower's waltz stays.
+The owner made twelve tracks with Google Flow Music (AI) and approved them for the game in advance. Their tunes, chords, keys and tempos replace the eight tunes that Claude wrote (MU). No recordings: `src/audio/music/tunes.js` holds the notes. The Moonflower's waltz stayed until 2026-12-30, see below.
 
 ## The tunes
 | Theme | Key in the game (track) | Tempo (track) | What was changed |
@@ -25,6 +25,12 @@ How much of each tune stands in its track, by length, at the place it was taken 
 - **Minor.** A tune may now come home to the sixth degree (`home` in `tunes.js`); its question stays open on the third. The tests ask the same of it as of the others.
 - **Two tunes in turn** (`other`, `tunesOf` in `lines.js`): the garden's two, and in a dressed place the feast's and its own.
 - **The Sun Clock** ticks at the new tempo and strikes six notes of the new tune of the meadow.
+
+## The Moonflower's waltz (2026-12-30)
+A thirteenth track replaced the waltz that Claude wrote, a fourth higher (C to F). It is at exactly 80 beats and really in three, so the light in her petals still beats with it. Its form is that of the show: the first part twice, the second part, the first part again. A bar of the track's quiet lead-in opens it, and the C from its last bars closes it.
+- 95% of the notes, by length, stand in the track where they were taken from, against 26% for other bars of the track (at most 56%).
+- As loud as the old waltz (-26.9 LUFS with the park's evening tune under it), and it fits in the 49 seconds.
+- The track's second part has one chord outside the key, on the way to D minor. It stays: the park's tune is hardly heard under the show. The test allows its C sharp over that chord only.
 
 ## Tests that changed on purpose
 All rules for a tune are as strict as before, and now also run over every feast in every place. Changed: the tunes of garden and evening are in four, so two tests count other bars; a feast has its own tune; where another tune begins, after a breath, it may lie up to two octaves off.
