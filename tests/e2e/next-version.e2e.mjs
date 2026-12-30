@@ -49,6 +49,18 @@ async function otherForm() {
 
 const isNext = (page) => page.waitForFunction(() => document.querySelector('meta[name="next-version"]'), undefined, { timeout: 30_000 });
 
+/**
+ * The start screen has fetched what it gets ready for the first park. Chromium lets no new worker take over while the old
+ * one still brings a file, and it may then hold on to the old one for minutes.
+ */
+async function atRest(page) {
+  let last = Date.now();
+  const more = () => { last = Date.now(); };
+  page.on('request', more);
+  while (Date.now() - last < 2500) await page.waitForTimeout(100);
+  page.off('request', more);
+}
+
 async function started(browser, url, options = {}) {
   const context = await browser.newContext({ viewport: LANDSCAPE, hasTouch: true, locale: 'nl-NL', ...options });
   await context.addInitScript((save) => {
@@ -79,6 +91,7 @@ test('a page that a new version took over makes room for it before it opens a pa
     await page.reload();
     await page.waitForSelector(key('play'));
     await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await atRest(page);
     site.folder = next;
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found?.update()));
     await page.waitForSelector(key('update'), { timeout: 60_000 });
@@ -92,10 +105,11 @@ test('a page that a new version took over makes room for it before it opens a pa
         }
       });
     } else {
-      await page.evaluate(() => new Promise((done) => {
-        navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+      await page.evaluate(() => {
+        navigator.serviceWorker.addEventListener('controllerchange', () => { window['__taken'] = true; }, { once: true });
         navigator.serviceWorker.getRegistration().then((found) => found?.waiting?.postMessage({ type: 'SKIP_WAITING' }));
-      }));
+      });
+      await page.waitForFunction(() => window['__taken'], undefined, { timeout: 30_000 });
       await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => document.querySelector('meta[name="next-version"]')), null, 'no reload in plain sight');
       await page.click(key('play'));
