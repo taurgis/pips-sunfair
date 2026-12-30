@@ -4,6 +4,7 @@
  */
 
 import { createMerge, mergeCounts, same } from 'pips-engine/app/merge.js';
+import { mergeLog } from 'pips-engine/platform/play-log.js';
 
 /** An island that was not there yet: the same as `state.island()` starts one with. */
 export const NEW_ISLAND = Object.freeze({
@@ -44,5 +45,5 @@ export function mergeIsland(base, ours, theirs) {
  */
 export const mergeSaves = createMerge({
   counts: 'days',
-  fields: { islands: (base, ours, theirs) => theirs.map((island, n) => mergeIsland(base[n], ours[n], island)) },
+  fields: { islands: (base, ours, theirs) => theirs.map((island, n) => mergeIsland(base[n], ours[n], island)), playLog: mergeLog },
 });

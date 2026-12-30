@@ -9,6 +9,7 @@ import { limitReached } from '../shared/play-time.js';
 import { createBeginnings } from '../ui/beginnings/index.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
+import { progressOf } from './progress.js';
 import { createSettings } from '../ui/settings/index.js';
 import { createIslands, freeOpen } from './islands.js';
 
@@ -60,6 +61,7 @@ export function createMenus({
         return around.choose({ ...rest, freeBalloons: balloons });
       },
       newerSave,
+      progress: () => progressOf(state().save),
     },
   });
   const { tired, openSettings } = around;

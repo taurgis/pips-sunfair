@@ -270,10 +270,12 @@
  * `freeSpare`: one that stood in such a place meanwhile. Nothing in these four is ever thrown away (app/islands.js).
  * Each beginning keeps its own four beside them (`fair`, `fairSun`, `fairUnread`, `fairSpare`), left out until it
  * was changed; flat fields, so that an older version writes them back (shared/beginnings.js).
+ * `playLog`: the days before today, four weeks, for "How it is going" (pips-engine `platform/play-log.js`).
  * @typedef {{
  *   version: 1, islands: (IslandSave|null)[], last: number,
  *   muted: boolean, soundChosen: boolean, mix: Record<string, number>, locale: string, localeChosen: boolean, quality: string, calm: boolean|null,
  *   readAloud: boolean, leftHanded: boolean, balloons?: boolean, freeBalloons?: boolean, parental: object, playToday: object,
+ *   playLog: import('pips-engine/platform/play-log.js').PlayLog,
  *   crashReports: boolean, crashPromptDismissed: boolean,
  * }} Save
  */

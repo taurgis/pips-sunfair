@@ -48,7 +48,7 @@ const store = createStore({
   version: VERSION,
   sanitize,
   // The parks are gone; the grown-up's choices and today's play time stay.
-  fresh: () => ({ islands: Array(ISLANDS).fill(null), last: 0 }),
+  fresh: () => ({ islands: Array(ISLANDS).fill(null), last: 0, playLog: {} }),
   pack: packAlbums,
   unpack: unpackAlbums,
   // Only photos of parks with nothing in common get this far: the oldest go, the parks stay.

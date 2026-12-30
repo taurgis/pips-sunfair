@@ -92,6 +92,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     playToday: { day: '', seconds: 0, bonus: 0, days: 0, sinceBreak: 0 },
     crashReports: false,
     crashPromptDismissed: false,
+    playLog: {},
   });
   assert.equal(storage.map.size, 0);
 });
@@ -120,6 +121,7 @@ test('every field survives saving and loading', () => {
     playToday: { day: '2026-12-21', seconds: 90, bonus: 15, days: 4, sinceBreak: 2 },
     crashReports: true,
     crashPromptDismissed: true,
+    playLog: { '2026-12-19': [600, 1], '2026-12-20': [75, 0] },
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);

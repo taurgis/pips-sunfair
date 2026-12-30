@@ -8,6 +8,7 @@ import '../base/dialog.js';
 import '../base/gate.js';
 import '../base/icons.js';
 import './corner.css';
+import 'pips-engine/ui/settings/progress.css';
 import 'pips-engine/ui/settings/volume.css';
 import { registerMessages, t } from '../../i18n/index.js';
 import { QUALITY_CHOICES } from '../../shared/settings.js';
@@ -30,6 +31,8 @@ const LOOK = {
   switches: balloons,
   qualities: QUALITY_CHOICES.map((id) => ({ id, text: `settings.quality${id[0].toUpperCase()}${id.slice(1)}` })),
   breaks: BREAK_CHOICES,
+  // What a day of play counts here: the days in the park.
+  counts: 'days',
 };
 
 /**

@@ -4,7 +4,7 @@ import { mergeSaves } from '../../src/app/merge-saves.js';
 
 const today = (day, patch = {}) => ({ day, seconds: 0, bonus: 0, days: 0, sinceBreak: 0, ...patch });
 const island = (park, more = {}) => ({ park, yesterday: null, free: null, album: [], help: {}, guests: {}, face: 0, ...more });
-const save = (patch = {}) => ({ islands: [null, null, null], last: 0, muted: true, playToday: today('2026-12-22'), ...patch });
+const save = (patch = {}) => ({ islands: [null, null, null], last: 0, muted: true, playToday: today('2026-12-22'), playLog: {}, ...patch });
 const photos = (...ids) => ids.map((id) => ({ id }));
 
 test('nothing changed here: the other tab’s save comes over whole', () => {
@@ -61,4 +61,11 @@ test('both tabs began the same empty island: the photos of both stay', () => {
   const merged = mergeSaves(save(), ours, theirs).islands[0];
   assert.deepEqual([merged.park, merged.free], ['mine', 'f']);
   assert.deepEqual(merged.album.map((photo) => photo.id), ['2', '1']);
+});
+
+test('both tabs add to the days before today', () => {
+  const base = save({ playLog: { '2026-12-20': [300, 1] } });
+  const ours = save({ playLog: { '2026-12-20': [300, 1], '2026-12-21': [600, 2] } });
+  const theirs = save({ playLog: { '2026-12-20': [300, 1], '2026-12-19': [120, 0] } });
+  assert.deepEqual(mergeSaves(base, ours, theirs).playLog, { '2026-12-19': [120, 0], '2026-12-20': [300, 1], '2026-12-21': [600, 2] });
 });

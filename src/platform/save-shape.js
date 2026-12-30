@@ -4,6 +4,7 @@
  * is still open somewhere never throws it away (docs/architecture.md section 6).
  */
 
+import { cleanLog } from 'pips-engine/platform/play-log.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { BEGINNINGS, fieldsOf } from '../shared/beginnings.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
@@ -175,6 +176,7 @@ export function sanitize(input) {
     freeBalloons: raw.freeBalloons === true,
     parental: parental(raw.parental),
     playToday: playToday(raw.playToday),
+    playLog: cleanLog(raw.playLog),
     crashReports: raw.crashReports === true,
     crashPromptDismissed: raw.crashPromptDismissed === true,
   });
