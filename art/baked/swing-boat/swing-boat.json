@@ -1,7 +1,7 @@
 {
   "name": "swing-boat",
   "set": "swing-boat",
-  "source": "a3c6caed28285741",
+  "source": "06cfe9cce618ddac",
   "frames": {
     "e": [{"x":0,"y":0,"w":194,"h":161,"ax":99,"ay":111},{"x":194,"y":0,"w":98,"h":81,"ax":50,"ay":56},{"x":96,"y":211,"w":49,"h":39,"ax":25,"ay":27}]
   },

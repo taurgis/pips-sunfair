@@ -1,7 +1,7 @@
 {
   "name": "chair-swing",
   "set": "chair-swing",
-  "source": "c712a8c9b9a88512",
+  "source": "e55b2fe7bca69153",
   "frames": {
     "e": [{"x":0,"y":0,"w":288,"h":158,"ax":142,"ay":87},{"x":452,"y":0,"w":144,"h":80,"ax":71,"ay":44},{"x":807,"y":232,"w":71,"h":38,"ax":35,"ay":21}]
   },
