@@ -202,13 +202,13 @@ If all of that is not enough on an iPad Air 2, the owner decides whether that de
 src/contracts.js, contracts/   the types
 src/main.js                    under 200 lines: makes the parts and connects them
 src/app/                       game and one small file for each of its parts (sun, building, help, evening,
-                               follow, along, album, islands, guests, coach, around, camera), state, menus, loop
+                               follow, along, album, guide, islands, guests, coach, around, camera), state, menus, loop
 src/core/{world,park,day,coaster,wishes}/
 src/worker/                    the day in a thread of its own
 src/shared/                    facts that more than one part needs
 src/render/{gl,sky,land,crowd,rides,track,giants,pip,park,along}/
 src/input/  src/audio/  src/platform/  src/i18n/
-src/ui/{base,names,play,home,album,settings,prompts}/
+src/ui/{base,names,play,home,album,guide,settings,prompts}/
 art/models/  art/baked/        models (Three.js) and their pictures
 measure/                       the page that measures a device
 tools/                         bake, pack, clip, days, film, brand, licences, lint rules, meters

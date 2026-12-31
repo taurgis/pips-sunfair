@@ -264,8 +264,8 @@ export function createCoach(desk) {
       again.step();
       // Pip says one thing while the child is welcomed back; the park waits for the tap.
       if (back.showing) return;
-      // Pip waits for the sun: no next line and no hand until the park is where the day is.
-      if (desk.sun.rolling) {
+      // Pip waits for the sun, and while the child reads how it works: no next line and no hand meanwhile.
+      if (desk.sun.rolling || desk.showingHow) {
         wait();
         return;
       }

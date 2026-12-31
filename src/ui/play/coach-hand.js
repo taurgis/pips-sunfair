@@ -34,11 +34,15 @@ function along(points, part) {
   return points[points.length - 1];
 }
 
-/** @param {() => (HTMLElement|null)} root the play screen @param {{ calm: () => boolean }} own */
-export function createHand(root, { calm }) {
+/**
+ * @param {() => (HTMLElement|null)} root the play screen
+ * @param {{ calm: () => boolean, of?: string }} own `of`: whose hand it is, where there is more than one
+ */
+export function createHand(root, { calm, of }) {
   const ring = el('span', { class: 'coach-ring' });
   const finger = el('span', { class: 'coach-finger' }, [icon('hand', 'play')]);
   const node = el('span', { class: 'coach-hand', 'aria-hidden': 'true', hidden: '' }, [ring, finger]);
+  if (of) node.setAttribute('data-of', of);
   const trail = document.createElementNS(SVG, 'svg');
   trail.setAttribute('class', 'coach-trail');
   trail.setAttribute('aria-hidden', 'true');
@@ -48,6 +52,8 @@ export function createHand(root, { calm }) {
   let spec = null;
   let age = 0;
   let mounted = false;
+  /** The card that was last brought into its row: once, so that a finger may push the row away again. */
+  let brought = /** @type {Element|null} */ (null);
 
   function mount() {
     const parent = root();
@@ -60,7 +66,14 @@ export function createHand(root, { calm }) {
   function button(key) {
     const target = wayTo(root(), key);
     large(root(), 'hand', target);
-    const box = target?.getBoundingClientRect();
+    let box = target?.getBoundingClientRect();
+    // A card may lie past the end of its row (ui/play/dock.js).
+    const row = target !== brought ? target?.closest?.('.play-items')?.getBoundingClientRect() : null;
+    if (row && (box.left < row.left || box.right > row.right)) {
+      brought = target;
+      target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      box = target.getBoundingClientRect();
+    }
     return box ? /** @type {[number, number]} */ ([box.left + box.width / 2, box.top + box.height / 2]) : null;
   }
 
@@ -124,6 +137,7 @@ export function createHand(root, { calm }) {
       mount();
       if (!next) return hide();
       spec = next;
+      brought = null;
       age = 0;
       place();
       return undefined;

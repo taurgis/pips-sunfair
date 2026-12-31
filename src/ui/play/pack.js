@@ -1,6 +1,6 @@
 /**
  * @file The buttons under the top right corner: Pip's backpack and the camera (docs/screen.md). The backpack holds
- * what is seldom needed, with words: the album, turning the view and the settings. It opens under the finger and
+ * what is seldom needed, with words: the album, the book "How it works", turning the view and the settings. It opens under the finger and
  * closes after a choice or a tap beside it. While the view is turned the button that turns it stands outside too, so
  * that the way back is in sight. A photo flies into the backpack, so that a child sees where photos go.
  */
@@ -44,7 +44,12 @@ export function createPack(callbacks, moved) {
   const album = choice('album', 'album', picture('album'), () => callbacks.onAlbum());
   const round = choice('round', 'round', picture('round'), () => callbacks.onSide?.());
   const settings = choice('park-settings', 'settings', icon('settings', 'play'), () => callbacks.onSettings());
-  const sack = el('div', { class: 'play-sack', role: 'group', hidden: '' }, [album, round, settings]);
+  const guide = choice('guide', 'guide', picture('guide'), () => {
+    // The book gives the focus back to what had it: the backpack, not a button that is folded away.
+    pack.focus?.();
+    callbacks.onGuide?.();
+  });
+  const sack = el('div', { class: 'play-sack', role: 'group', hidden: '' }, [album, guide, round, settings]);
 
   const pack = plain('pack', 'pack', 'play-small play-pack', picture('bag'), () => set(sack.hidden));
   pack.setAttribute('aria-expanded', 'false');

@@ -17,8 +17,8 @@ const texts = (value, prefix = '') => Object.entries(value).flatMap(([key, child
 const keys = (value) => texts(value).map(([key]) => key).sort();
 const holes = (text) => [...new Set((typeof text === 'string' ? text : Object.values(text).join(' ')).match(/\{\w+\}/g) ?? [])].sort();
 
-// The play screen, the start screen and the album are Dutch and English until package TR (docs/plan.md).
-const COME_LATER = ['src/ui/play/messages.js', 'src/ui/home/messages.js', 'src/ui/album/messages.js'];
+// The play screen, the start screen, the album and the book are Dutch and English until package TR (docs/plan.md).
+const COME_LATER = ['src/ui/play/messages.js', 'src/ui/home/messages.js', 'src/ui/album/messages.js', 'src/ui/guide/messages.js'];
 
 test('every text is there in every language of its file, with nothing extra', async () => {
   assert.ok(files.length >= 5);

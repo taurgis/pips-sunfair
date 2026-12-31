@@ -81,7 +81,8 @@ test('the backpack opens with words, and a choice, Escape or a tap beside it clo
   assert.equal(sack.hidden, true);
   key('pack').click();
   assert.equal(sack.hidden, false);
-  assert.deepEqual(under(sack).filter((node) => node.className === 'play-label').map((node) => node.textContent), ['Album', 'Draaien', 'Instellingen']);
+  const words = under(sack).filter((node) => node.className === 'play-label').map((node) => node.textContent);
+  assert.deepEqual(words, ['Album', 'Zo werkt het', 'Draaien', 'Instellingen']);
   key('album').click();
   assert.equal(sack.hidden, true);
   assert.deepEqual(asked, [['onAlbum']]);

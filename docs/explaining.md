@@ -1,6 +1,6 @@
 # Explaining the game better
 
-Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Built:** EX1 ([report](progress/EX1.md)). **Not yet:** EX2 and EX3 below. [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
+Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Built:** EX1 ([report](progress/EX1.md)) and EX3 ([report](progress/EX3.md)). **Not yet:** EX2 below. [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
 
 ## 1. What is wrong now
 
@@ -161,7 +161,7 @@ The other lines of day one stay as they are.
 
 **Needs** EX1. It can go at the same time as EX2; the only file of both is `src/ui/play/pack.js`, which is of EX3.
 
-- **A fourth choice in the backpack:** "Zo werkt het" · "How it works", a book with a question mark. Four choices lie two by two on a phone. On another island and in the evening it is there as well.
+- **A fourth choice in the backpack:** "Zo werkt het" · "How it works", a book with a question mark. Four choices lie two by two on a phone. On another island it is there as well. In the evening the card covers the backpack, as before: the book is there after "Nog kijken".
 - **Tiles, not a text.** One tile for each topic, with a picture and one or two words. A tap opens its card: a small moving picture of what the finger does, one line, the speaker, and **"Laat zien" · "Show me"**.
 - **"Show me" closes the book and Pip does it in the child's own park:** the same hand as on day one, at a place where it can be done now. It only points, and never puts something down. When it cannot be done now (nothing to turn, no balloon), the button is not there and the moving picture is enough.
 - The moving picture is made of what is there: the hand, the pictures of the tray and the buttons, moved by CSS. No film, no new pictures to download. In calm motion: two still pictures beside each other, before and after.
@@ -181,19 +181,19 @@ The other lines of day one stay as they are.
 | `change` | 1 | Verzetten · Move | Tik op iets dat er staat. Je kunt het draaien, verzetten of weghalen. | Tap something that stands there. You can turn, move or remove it. | a ride or stall in sight |
 | `photo` | 1 | Foto · Photo | Maak een foto. Later ga je er weer naartoe. | Take a photo. Later you can go back to it. | the camera |
 | `cart` | 1 | De kar · The cart | Het cijfer zegt hoeveel attracties er nog zijn. Morgen komen er meer. | The number says how many rides are left. More come tomorrow. | the tab of the rides |
-| `path` | 2 | Paden · Paths | Teken een pad met je vinger. | Draw a path with your finger. | the tab, a line |
+| `path` | 2 | Pad · Path | Teken een pad met je vinger. | Draw a path with your finger. | the tab, a line |
 | `coaster` | 2 | Achtbaan · Coaster | Teken een baan. Trek aan een heuvel voor hoger. | Draw a track. Pull a hill to make it higher. | the tab, a line |
 | `clouds` | 2 | Wolken · Clouds | Blije dieren laten harten achter. Die blazen de wolken weg. | Happy animals leave hearts. Those blow the clouds away. | |
 | `bench` | 3 | Vriendjes · Friends | In elk kraampje werkt een vriendje. Is de bank leeg? Verhuis er een. | A friend works in every stall. Is the bench empty? Move one. | the bench |
 | `weather` | 5 | Het weer · Weather | Warm? Zet bomen. Regen? Zet parasols en een afdak. | Hot? Put trees. Rain? Put parasols and a shelter. | the tab, a tree |
-| `feast` | 7 | Feest · Party | Kies een feest, en het hele park wordt versierd. | Choose a party, and the whole park is dressed up. | the button |
+| `feast` | 7 | Feest · Party | Kies een feest, en tik op wat je wilt versieren. | Choose a party, and tap what you want to dress up. | the button |
 | `train` | 8 | Trein · Train | Teken een rondje. Daar rijdt de trein. | Draw a circle. The train goes there. | the tab, a round |
 | `water` | 9 | Water · Water | Teken een rondje op het gras voor een vijver. | Draw a circle on the grass for a pond. | the tab, a round |
 
-The line of `change`, of `cart` and of `bench` is longer than twelve words: two beats, or two lines on the card. Before writing: hold each line against what the game really does (the camera's day, the bench's day), and the words on tiles against the words on the buttons. The button wins.
+The lines of `change`, `cart` and `bench` are longer than twelve words: two lines on the card, and Pip says the second three seconds after the first. On the free island `cart` and `clouds` have lines of their own (the cart is never empty, there are no clouds). Before writing: hold each line against what the game really does (the camera's day, the bench's day), and the words on tiles against the words on the buttons. The button wins.
 
 ### Files
-New: `src/app/guide.js`, `src/ui/guide/` (`index.js`, `topics.js`, `pictures.js`, `guide.css`, `messages.js`). Changed: `src/ui/play/pack.js`, `pack.css`, one line each in `src/app/menus.js` and `help.js`. It opens as the album does (`openDialog`), and loads when it is opened, as the album. The hand comes from `coach-gestures.js` and `ui/play/tray-way.js`.
+New: `src/app/guide.js`, `src/ui/guide/` (`index.js`, `topics.js`, `pictures.js`, `guide.css`, `messages.js`). Also new: `src/app/guide-show.js` (what "Show me" does for each topic). It opens as the album does (`openDialog`), and loads when it is opened, as the album. The hand is the coach's (`ui/play/coach-hand.js`, `coach-gestures.js`, `ui/play/tray-way.js`); while the book or its hand is out, the coach waits.
 
 ### Done when
 - On days 1 to 9 and on the free island the book shows the topics of that day and no others. Every word on a tile is a word that stands on the screen, or the report says why not.

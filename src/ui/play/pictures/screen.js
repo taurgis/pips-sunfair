@@ -20,6 +20,14 @@ export default {
     + '<path d="M29 40l-3 6 7-1"/>',
   // The button that opens the tray: a hammer.
   build: '<path d="M27 19 11 38a4 4 0 0 0 6 5L33 25" fill="#d9a15b"/><path d="M18 11c5-5 12-6 17-3l-3 4 9 8-7 8-8-8-4 1z" fill="#a9c4cc"/>',
+  // How it works: an open book with a question mark.
+  guide: '<path d="M24 14C18 9 10 9 4 11v28c6-2 14-2 20 3 6-5 14-5 20-3V11c-6-2-14-2-20 3z" fill="#fff8ea"/><path d="M24 14v28"/>'
+    + '<path d="M30.500 21c0-6 9-6 9 0 0 4-4.500 3.500-4.500 8" stroke-width="3.400"/><circle cx="35" cy="34" r="1.400" fill="#173f45"/>',
+  // For the book: take back, move what stands, and look round.
+  undo: '<path d="M14 18h17a11 11 0 0 1 0 22H18" stroke-width="5"/><path d="M19 8 8 18l11 10" stroke-width="5"/>',
+  move: '<path d="M24 5v38M5 24h38"/><path d="M18 11l6-7 6 7zM18 37l6 7 6-7zM11 18l-7 6 7 6zM37 18l7 6-7 6z" fill="#8bd3a0"/>',
+  look: '<circle cx="12" cy="30" r="9" fill="#7fd0f0"/><circle cx="36" cy="30" r="9" fill="#7fd0f0"/>'
+    + '<path d="M21 28h6M7 23l4-13h6l3 14M41 23l-4-13h-6l-3 14"/>',
   // Pip's backpack.
   bag: '<path d="M17 13v-2a7 7 0 0 1 14 0v2"/><path d="M10 24a11 11 0 0 1 11-11h6a11 11 0 0 1 11 11v16a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#ff8f6b"/>'
     + '<path d="M16 29h16v10H16z" fill="#ffc53d"/><path d="M16 33h16M24 32v3M18 21h12"/>',

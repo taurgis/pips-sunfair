@@ -16,6 +16,8 @@ import words from './help-words.js';
 
 registerMessages('pip', words);
 
+/** The key under which an island keeps that its free island has welcomed. */
+const FREE_WELCOME = 'book-free';
 /** Round the balloon, in tiles, where a stall is tried too when nothing fits near it. */
 const ROUND = [[0, 0], [6, 0], [0, 6], [-6, 0], [0, -6], [6, 6], [-6, 6], [6, -6], [-6, -6]];
 
@@ -127,8 +129,23 @@ export function createHelp(desk, hanging) {
     });
   }
 
+  /** Words with Pip's hand on his backpack, where the book "How it works" is. @param {'lost'|'anything'} key */
+  function book(key) {
+    const line = { key: `pip.${key}` };
+    desk.hush();
+    desk.ui.say(line, { point: 'pack' });
+    desk.read(line);
+  }
+
   return {
     reset: forget,
+    /** The first visit to a free island says once that everything may, and where to look. */
+    welcomeFree() {
+      const help = desk.state().save.islands[desk.island.n]?.help ?? {};
+      if (!desk.island.free || help[FREE_WELCOME] === 9) return;
+      book('anything');
+      desk.keep({ help: { ...help, [FREE_WELCOME]: 9 } });
+    },
     /** A tap on a balloon: the sun goes back to just before it, so there is time to help. */
     balloon(balloon) {
       desk.audio.sfx('balloonTap');
@@ -142,7 +159,9 @@ export function createHelp(desk, hanging) {
       const remedy = quiet ? null : choose();
       if (!remedy) {
         forget();
-        desk.say('nice');
+        // With a balloon up there is nothing to add; without one, who tapped may be looking for something.
+        if (!quiet && desk.plan?.balloons(Infinity).some((one) => !one.help && one.first <= desk.seen)) desk.say('nice');
+        else book('lost');
         return;
       }
       const key = `${remedy.balloon.need} ${remedy.balloon.x} ${remedy.balloon.y}`;

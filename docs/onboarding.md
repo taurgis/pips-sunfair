@@ -51,7 +51,8 @@ for three seconds after a touch: it waits and comes then. A tap on the balloon o
 - **What is new belongs to the day,** in `src/shared/first-days.js`: which needs there are, what is in the tray, what Pip shows. A child that stays on day two as long as it likes meets nothing new.
 - The rules of the day know it too (`needsOn(day)`): on day one nobody is thirsty.
 - The other two guests come once the park has what their first wish needs, at least two days after each other.
-- The free island knows everything from the start. Pip shows nothing there, except when tapped.
+- The free island knows everything from the start. Pip shows nothing there, except when tapped. On the first visit he says once where to look: in his backpack.
+- **The book "Zo werkt het"** in the backpack tells each thing again when a child asks, and shows it in its own park ([explaining.md](explaining.md), section 5).
 
 ## 4. What Pip says
 
@@ -91,6 +92,8 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | It came true | Daar droomde hij van! · *That was its dream!* |
 | Something will not go there | Daar is geen plek. Hier wel! · Daar liggen nog wolken. · Dat is zee! · Er is geen vriend meer vrij. Verhuis er een? · *No room there. Here there is! · There are still clouds. · That's the sea! · No friend is free. Move one?* |
 | Cart empty | Morgen komt er een nieuwe wagen. · *A new cart comes tomorrow.* |
+| A tap on Pip, and nothing to help or suggest | Weet je iets niet? Kijk in mijn rugzak. · *Not sure about something? Look in my backpack.* |
+| The first visit to the free island | Hier mag alles! Weet je iets niet? Kijk in mijn rugzak. · *Anything goes here! Not sure? Look in my backpack.* |
 
 **When the child taps Pip,** one step each time: the largest balloon lights up · Pip points at what helps and where · Pip puts it down. Without a balloon: something nice to do that it has not done today.
 

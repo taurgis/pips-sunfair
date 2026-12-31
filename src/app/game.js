@@ -50,7 +50,7 @@ import { createVisit, left, opensAt, wake } from './visit.js';
  *   hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
  *   rideSoon?(): void,
  *   read(line: import('../contracts.js').Line): void,
- *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
+ *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>, showingHow?: boolean,
  * }} Desk
  */
 
@@ -166,6 +166,14 @@ export function createGame({
     });
   };
 
+  /** "How it works", the book in the backpack: fetched when it is first opened. @type {ReturnType<typeof import('./guide.js').createGuide>|null} */
+  let guide = null;
+  const openGuide = () => import('./guide.js').then(({ createGuide }) => {
+    if (!isOpen || along.riding || past.active) return;
+    guide ??= createGuide(desk, { follow, dressing, onLayer, speaker, onRead: (line) => onReadAsked(t(line.key, line.vars)) });
+    guide.open();
+  }, report);
+
   desk.ui = guests.dress(coach.dress(screens.createPlayUi(root, {
     onSun: (at, phase) => { desk.building.tidy(); desk.sun.drag(at, phase); },
     onRun: (on) => desk.sun.run(on),
@@ -200,6 +208,7 @@ export function createGame({
     onSide: () => round.by(1),
     onAlong: () => desk.ride(),
     onAlbum: () => photos.open(),
+    onGuide: openGuide,
     onRead: (line) => onReadAsked(t(line.key, line.vars)), speaker,
     onHome,
     onSettings,
@@ -235,7 +244,7 @@ export function createGame({
     desk.park = park;
     desk.plan = null;
     shownSun.plan = undefined;
-    along.stop(); past.end({ leaving: true }); evening.hide();
+    along.stop(); past.end({ leaving: true }); evening.hide(); guide?.close();
     follow.follow(null);
     help.reset();
     coach.reset();
@@ -287,6 +296,8 @@ export function createGame({
       const shown = wake(desk, islands, enter({ n, free, beginning }, () => islands.load(n, free, beginning)));
       desk.keep();
       coach.open({ away });
+      // After the coach, which empties the bubble.
+      help.welcomeFree();
       // With the buttons of this day there, the first view is the middle of what they leave free.
       camera.within(freeOf(desk.ui.root).box());
       return shown;
@@ -313,6 +324,7 @@ export function createGame({
       desk.sun.restart();
       desk.building.close();
       dressing.close();
+      guide?.close();
       coach.hush();
       desk.album.close();
       desk.fingers.setEnabled(false);
@@ -341,6 +353,7 @@ export function createGame({
       camera.step(dt);
       round.step(dt);
       noises.step();
+      guide?.step(dt);
       coach.step(dt);
       drawSun();
       balloons.draw(dt);

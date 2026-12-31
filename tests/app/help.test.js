@@ -83,8 +83,10 @@ test('help always gives a step that is possible, on 200 parks', () => {
     const balloons = made.plan.balloons(Infinity);
 
     help.tap();
-    if (desk.lines.at(-1) === 'play.say.nice') {
+    // Without anything to help with: nice with a balloon up, and without one the way to the book in the backpack.
+    if (['play.say.nice', 'pip.lost'].includes(desk.lines.at(-1))) {
       for (const balloon of balloons) assert.ok(!couldHelp(made.park, balloon), `park ${seed}: ${balloon.need} could be helped`);
+      assert.equal(desk.lines.at(-1) === 'pip.lost', !balloons.some((one) => !one.help && one.first <= desk.seen), `park ${seed}`);
       seen.nothing++;
       continue;
     }
