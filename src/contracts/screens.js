@@ -92,7 +92,7 @@
  *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onSpeed?(): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
  *   onOpen(area: string): void, onFollow(n: number|null): void, onAbout?(): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
- *   onHome(): void, onSettings(): void,
+ *   onGuide?(): void, onHome(): void, onSettings(): void,
  *   onRead?(line: Line): void, speaker?: Speaker,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
