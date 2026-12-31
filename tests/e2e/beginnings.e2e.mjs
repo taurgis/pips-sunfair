@@ -219,7 +219,8 @@ for (const card of BEGINNINGS) for (const { name, viewport, memory } of SCREENS)
       await settled(page);
       await page.tap(`[data-key="card-${card}"]`);
       await ready(page);
-      await page.tap('[data-key="run"]');
+      // The sun runs, so the tap waits for a frame: on a busy runner that took more than the half minute a tap is given.
+      await page.tap('[data-key="run"]', { timeout: 300_000 });
       // A runner has not the time for every park at every zoom: the fair at three, a lake as it opens (docs/progress/TP2.md).
       const zooms = /** @type {[string, number][]} */ (card === 'fair' ? [['opening', 0], ['close', -8], ['far', 16]] : [['opening', 0]]);
       for (const time of ['day', 'evening']) {

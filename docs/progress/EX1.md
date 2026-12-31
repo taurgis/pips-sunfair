@@ -38,5 +38,8 @@ Status: done. 31 December 2026.
 ## Changes needed in files of others
 - None. EX2 takes over `coach*.js`: `wait()` in `coach.js` and the counting in ticks in `coach-story.js` are new there.
 
+## After the push
+The first run on GitHub was red: in `tests/e2e/beginnings.e2e.mjs` (TP1) the tap on run, on the fair at a tablet, took more than 30 seconds on a busy runner. Before and after this package the tap takes 2 seconds here and a frame the same time. The test now gives that one tap the time it gives the park to load; what it measures did not change.
+
 ## For the other Pip games
 A button for a faster playback that goes back by itself where there is something to see, and a way back that is shown instead of jumped, suit any game that plays a solution or a move out by itself.
