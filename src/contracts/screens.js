@@ -23,13 +23,17 @@
  *   strip(tab: Tab|null, items: StripItem[], chosen: string|null, folded?: boolean): void, bench(free: number, all: number): void,
  *   undoLit?(on: boolean): void, cart?(count: number|null): void, stepped?(): void,
  *   say(line: Line|null, options?: { point?: string, stay?: boolean, offer?: { kind: string, onYes(): void } }): void,
- *   buttons(shown: string[]): void, running(on: boolean): void,
+ *   buttons(shown: string[]): void, running(on: boolean): void, speed?(times: number): void, turnedBack?(): void,
  *   evening(card: EveningCard|null): void,
  *   guest(card: {
  *     n: number, name?: string, animal?: import('../contracts.js').Animal, wears?: Line, book: string[], done: number, now: Line,
  *   } & GuestMore|null): void, about?(card: AboutCard|null, moved?: () => void): void, dispose(): void,
  *   side?(side: number, quarters?: number): void,
  * }} PlayUi
+ */
+/**
+ * `speed`: how many times as fast as by itself the day now goes, for the button beside run (`onSpeed` takes the next one).
+ * `turnedBack`: in calm motion the sun did not roll back, so its bar says for a moment that it went back.
  */
 /**
  * `side`: which side of the park is seen, 0 (the gate in front) to 3, for the button that turns it (`onSide`, docs/view.md).
@@ -85,7 +89,7 @@
  */
 /**
  * @typedef {{
- *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onBalloon(balloon: Balloon): void,
+ *   onSun(t: Tick, phase: 'start'|'move'|'end'): void, onRun(on: boolean): void, onSpeed?(): void, onBalloon(balloon: Balloon): void,
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
  *   onOpen(area: string): void, onFollow(n: number|null): void, onAbout?(): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
  *   onHome(): void, onSettings(): void,

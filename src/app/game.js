@@ -30,6 +30,7 @@ import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
 import { createLookRound } from './look-round.js';
 import { createNoises } from './noises.js';
+import { parkFingers } from './park-fingers.js';
 import { createPast } from './past.js';
 import { createPipMark } from './pip-mark.js';
 import { createSun } from './sun.js';
@@ -52,10 +53,6 @@ import { createVisit, left, opensAt, wake } from './visit.js';
  *   buttons(): void, turned: boolean, round: ReturnType<typeof createLookRound>,
  * }} Desk
  */
-
-/** Every finger call is guarded: one that fails leaves the game going. */
-const guarded = (calls) => Object.fromEntries(Object.entries(calls)
-  .map(([name, call]) => [name, (...args) => guard(() => call(...args))]));
 
 /**
  * @param {Object} deps
@@ -210,37 +207,7 @@ export function createGame({
     onLayer, onBack: () => past.end(),
     onClose: () => photos.closed(),
   });
-  desk.fingers = screens.createFingers(canvas, /** @type {any} */ (guarded(past.fingers({
-    onTap: (sx, sy) => {
-      if (follow.who !== null || !(dressing.open ? dressing : desk.building).tap(sx, sy)) {
-        const before = follow.who;
-        follow.tap(sx, sy);
-        // Who is tapped says hello in their own voice.
-        if (follow.who !== null && follow.who !== before && desk.plan) audio.sfx('animal', { animal: desk.plan.visitor(follow.who).animal });
-      }
-    },
-    onHover: (sx, sy, dragged) => desk.building.hover(sx, sy, dragged),
-    onPlace: (sx, sy, dragged) => desk.building.place(sx, sy, dragged),
-    onHold: (sx, sy) => {
-      if (follow.who !== null) follow.follow(null);
-      // With the party strip open a long press is a slow tap, not the bin.
-      if (dressing.open) dressing.tap(sx, sy);
-      else desk.building.hold(sx, sy);
-    },
-    onGrab: (sx, sy) => !dressing.open && desk.building.grab(sx, sy),
-    onCarry: () => desk.building.carry(),
-    onKey: (name) => round.key(name) || desk.building.key(name),
-    onPan: (dx, dy) => {
-      if (follow.who !== null) follow.follow(null);
-      desk.building.tidy();
-      return camera.pan(dx, dy);
-    },
-    onZoom: (factor, sx, sy) => camera.zoom(factor, sx - window.innerWidth / 2, sy - window.innerHeight / 2),
-    onTwist: (angle, sx, sy, seen) => round.twist(angle, sx - window.innerWidth / 2, sy - window.innerHeight / 2, seen),
-    onGlide: () => {},
-    onLine: (points, done) => desk.building.line(points, done),
-    onCancel: () => desk.building.cancel(),
-  }))), { calm: isCalm });
+  desk.fingers = screens.createFingers(canvas, parkFingers(desk, { follow, dressing, past }), { calm: isCalm });
   desk.fingers.setEnabled(false);
 
   /** The arc, only when something on it changed. It is asked each frame. */
