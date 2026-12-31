@@ -114,3 +114,14 @@ test('the evening shows on the arc', () => {
   update(1200, true);
   assert.ok(node.classList.contains('play-arc--night'));
 });
+
+test('in calm motion an arrow says for a moment that the sun went back', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { node, turnedBack } = arc();
+  const back = node.children.find((one) => one.className === 'play-turned-back');
+  assert.equal(back.getAttribute('hidden'), '');
+  turnedBack();
+  assert.ok(!back.hidden);
+  t.mock.timers.tick(1000);
+  assert.ok(back.hidden);
+});

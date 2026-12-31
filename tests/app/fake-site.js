@@ -60,7 +60,7 @@ export function openSite() {
     said: /** @type {{ line: any, options: any }[]} */ ([]),
     /** What Pip was asked to show over a red place, and '' where that was taken back. */
     warned: /** @type {string[]} */ ([]),
-    sun: { running: false, run(on) { this.running = on; }, hasten() {} },
+    sun: { running: false, run(on) { this.running = on; }, hasten() {}, slow() {} },
     marks: {
       shown: { cursor: /** @type {any} */ (null), bin: /** @type {any} */ (null), lot: /** @type {any} */ (null), tools: /** @type {any} */ (null) },
       lot(at, fits, bare, blocked) { this.shown.lot = at ? { at, fits, blocked } : null; },

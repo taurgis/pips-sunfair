@@ -5,6 +5,10 @@ export const FIRST_HOUR = 8;
 export const TICKS_PER_HOUR = 100;
 /** When the sun runs by itself: a day takes about twelve minutes. */
 export const TICKS_PER_SECOND = 1.7;
+/** The speeds that the child can choose, as times the sun's own: 1, then these, then 1 again. */
+export const SPEEDS = Object.freeze([1, 3, 6]);
+/** From 19:00 the day goes by itself again: no balloon asks anything any more, and the evening is there to be seen. */
+export const UNHURRIED = 1100;
 
 export const clampTick = (t) => Math.max(0, Math.min(DAY_TICKS, t));
 /** @returns {number} the hour on the clock, such as 13.5 */

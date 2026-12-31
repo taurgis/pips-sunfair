@@ -19,7 +19,7 @@ function dayOne() {
   while (!maker.step());
   const camera = { value: { x: 32, y: 50, zoom: 0.7 }, show(x, y) { Object.assign(this.value, { x, y }); }, pan() {} };
   const desk = {
-    park, camera, plan: maker.result(), t: 0, sun: { dragging: false, turn(t) { desk.t = t; } },
+    park, camera, plan: maker.result(), t: 0, sun: { dragging: false, turn(t) { desk.t = t; }, slow() {} },
     building: { holds: false, chosen: null, tidy() {} },
     view: { ghost() {} }, painter: { toScreen: (x, y) => [x, y] },
   };

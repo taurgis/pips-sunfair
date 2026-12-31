@@ -86,6 +86,8 @@ export function createHanging(desk, { quiet, inHand, pick }) {
   /** The things of the last plan, and a balloon that hops because the newest of them does nothing for it. */
   let things = /** @type {Set<number>|null} */ (null);
   const hop = { key: '', left: 0 };
+  /** Where they were drawn last, as places in the park: there they stay while the sun rolls back. */
+  let placed = /** @type {ReturnType<typeof gladness.place>} */ ([]);
 
   function all() {
     const many = most();
@@ -135,6 +137,7 @@ export function createHanging(desk, { quiet, inHand, pick }) {
     forget() {
       hung.clear();
       shown = [];
+      placed = [];
       asked = null;
       things = null;
       gladness.forget();
@@ -150,8 +153,12 @@ export function createHanging(desk, { quiet, inHand, pick }) {
     draw(dt) {
       const hidden = !wanted() || quiet();
       const kind = inHand();
-      const list = pick(hidden ? [] : now(), hidden);
-      const placed = gladness.place(kind ? list.filter((one) => one.help || helps(kind, one.need)) : list);
+      const { rolling } = desk.sun;
+      // A new balloon and another's new place wait until the picture is where the day is.
+      if (hidden || !rolling) {
+        const list = pick(hidden ? [] : now(), hidden);
+        placed = gladness.place(kind ? list.filter((one) => one.help || helps(kind, one.need)) : list);
+      }
       shown = placed.map(({ balloon }) => balloon);
       for (const balloon of shown) {
         const key = keyOf(balloon);
@@ -168,7 +175,7 @@ export function createHanging(desk, { quiet, inHand, pick }) {
         const how = look ?? (kind ? 'wanted' : hop.left > 0 && hop.key === keyOf(balloon) ? 'here' : undefined);
         return { balloon, at: off || look ? at : aside(at, rides), edge: off, ...(how ? { look: how } : {}) };
       }));
-      gladness.draw(dt, quiet());
+      gladness.draw(dt, quiet() || rolling);
     },
   };
 }

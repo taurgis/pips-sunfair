@@ -1,13 +1,19 @@
 /* The play screen on a tablet, on a phone on its side, on a very narrow phone, and for a left hand. */
 @media (min-width: 600px) and (min-height: 600px) {
   #ui-root > .play { --b: 64px; --gap: 10px; --arc: 56px; --bar: 38px; --home: 56px; --run: 48px; --sun-size: 46px; }
-  .play .play-run::after { top: -11px; bottom: -11px; }
+  .play .play-run::after, .play .play-run.play-fast::after { top: -11px; bottom: -11px; }
   .play .play-home::after { right: -7px; }
   .play-moon { width: 26px; height: 26px; top: -13px; left: -13px; }
   .play-moon .play-picture { width: 18px; height: 18px; }
-  /* The sun in the middle of the top, run at its left end. */
-  .play-arc { left: calc(50% - 174px); right: auto; width: 400px; }
-  .play .play-run { left: calc(50% - 228px); }
+  /* The sun in the middle of the top, run and faster at its left end. On a narrow one they stay right of home. */
+  .play-fast .play-picture { width: 32px; height: 32px; }
+  #ui-root > .play { --run-x: max(calc(var(--left) + var(--home) + 8px), calc(50% - 256px)); }
+  .play .play-run { left: var(--run-x); }
+  .play .play-run.play-fast { top: calc(var(--top) + (var(--arc) - var(--run)) / 2); left: calc(var(--run-x) + var(--run) + 8px); }
+  .play-arc {
+    left: calc(var(--run-x) + 2 * var(--run) + 16px); right: auto;
+    width: min(380px, calc(100% - var(--run-x) - 2 * var(--run) - 16px - var(--right) - 2 * var(--home) - 18px));
+  }
   .play-say { max-width: min(520px, calc(100% - var(--left) - var(--right))); min-height: 68px; }
   .play-say.play-say--up, .play.play--card .play-say { max-width: min(520px, calc(100% - var(--left) - var(--right))); }
   .play-say p { font-size: 19px; }
@@ -38,8 +44,14 @@
 
 /* A phone on its side: the buttons stand at the sides, so that the park keeps the middle. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .play-arc { left: calc(50% - 170px); right: auto; width: 340px; }
-  .play .play-run { left: calc(50% - 222px); }
+  #ui-root > .play { --run-x: max(calc(var(--left) + var(--home) + 8px), calc(50% - 248px)); }
+  .play .play-run { left: var(--run-x); }
+  .play .play-run.play-fast { top: calc(var(--top) + (var(--arc) - var(--run)) / 2); left: calc(var(--run-x) + var(--run) + 8px); }
+  .play .play-run::after, .play .play-run.play-fast::after { top: -13px; bottom: -13px; }
+  .play-arc {
+    left: calc(var(--run-x) + 2 * var(--run) + 16px); right: auto;
+    width: min(340px, calc(100% - var(--run-x) - 2 * var(--run) - 16px - var(--right) - var(--home) - 8px));
+  }
   .play-say { max-width: calc(100% - var(--left) - var(--right) - 170px); }
   /* At the top the words keep their own height, between the two columns of buttons. */
   .play .play-say.play-say--up {
@@ -79,4 +91,25 @@
 }
 @media (min-width: 600px) and (min-height: 600px) {
   :root.left-handed .play:not(.play--card):not(.play--strip) .play-say:not(.play-say--up) { right: calc(var(--right) + 86px); }
+}
+
+/* On a narrow phone faster stands under run: words at the top begin to the right of it. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .play .play-say.play-say--up, .play.play--card .play-say {
+    left: calc(var(--left) + var(--home) + var(--run) + 16px);
+    max-width: calc(100% - var(--left) - var(--home) - var(--run) - 16px - var(--right) - var(--b) - 8px);
+  }
+  /* For a left hand they are at the right edge, and the small buttons are under home: only the left stays free. */
+  :root.left-handed .play .play-say.play-say--up, :root.left-handed .play.play--card .play-say {
+    left: auto; max-width: calc(100% - var(--left) - var(--home) - var(--run) - 16px - var(--right));
+  }
+}
+@media (max-width: 374px) and (orientation: portrait) {
+  .play.play--strip.play--turns:not(.play--card) .play-say:not(.play-say--up) {
+    left: calc(var(--left) + var(--home) + var(--run) + 16px);
+    max-width: calc(100% - var(--left) - var(--home) - var(--run) - 16px - var(--right) - var(--b) - 8px);
+  }
+  :root.left-handed .play.play--strip.play--turns:not(.play--card) .play-say:not(.play-say--up) {
+    left: auto; max-width: calc(100% - var(--left) - var(--home) - var(--run) - 16px - var(--right));
+  }
 }

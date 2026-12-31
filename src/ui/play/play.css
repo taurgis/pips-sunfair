@@ -38,6 +38,13 @@
 .play-run .play-icon { width: 26px; height: 26px; }
 .play-pause { width: 26px; height: 26px; }
 
+/* A faster day: under run on a phone, beside it where there is room (layout.css). Pressed in and yellow while it is on. */
+.play .play-run.play-fast { top: calc(var(--top) + 54px); }
+.play .play-run::after { bottom: -7px; }
+.play .play-run.play-fast::after { top: -6px; bottom: -13px; }
+.play .play-fast[aria-pressed="true"] { background: var(--sun); box-shadow: 0 1px 0 var(--ink); transform: translateY(3px); }
+.play-fast .play-picture { width: 28px; height: 28px; }
+
 /* ----------------------------------------------------------------- the arc */
 
 .play-arc {
@@ -70,6 +77,12 @@
 .play-arc--night .play-sun { background: #f4f1d8; box-shadow: 0 0 0 5px rgba(244, 241, 216, 0.35); }
 .play-arc--night .play-sun-moon { display: block; }
 .play-arc--night .play-sun-hour { display: none; }
+.play-turned-back {
+  position: absolute; top: -16px; left: -16px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; pointer-events: none;
+}
+.play-turned-back[hidden] { display: none; }
+.play-turned-back .play-icon { width: 22px; height: 22px; }
 /* Unseen, under the arc: the keys and a screen reader work it. */
 .play-range { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 :root[data-keys] .play-arc:focus-within { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--sun); }

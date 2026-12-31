@@ -101,6 +101,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     Object.assign(desk.camera.value, session.entered ?? session.home);
     session.along?.dispose();
     window.removeEventListener('keydown', session.key);
+    // After riding along the day goes by itself again.
+    desk.sun.slow();
     if (lift) {
       session.node.classList.add('along--over');
       session.node.classList.remove('along--veiled');

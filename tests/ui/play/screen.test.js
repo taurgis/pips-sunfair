@@ -100,3 +100,17 @@ test('while the view is turned, the button that turns it stands outside the back
   ui.side(0, 0);
   assert.equal(key('turned').hidden, true);
 });
+
+test('the button for a faster day: pressed while it is on, three arrows at the fastest, and words with the speed', () => {
+  const { ui, key, asked } = screen();
+  const fast = key('fast');
+  assert.deepEqual([fast.getAttribute('aria-label'), fast.getAttribute('aria-pressed'), drawings(fast)], ['Sneller', 'false', ['fast']]);
+  fast.click();
+  assert.deepEqual(asked.at(-1), ['onSpeed']);
+  ui.speed(3);
+  assert.deepEqual([fast.getAttribute('aria-label'), fast.getAttribute('aria-pressed'), drawings(fast)], ['Sneller: 3 keer', 'true', ['fast']]);
+  ui.speed(6);
+  assert.deepEqual([fast.getAttribute('aria-label'), drawings(fast)], ['Sneller: 6 keer', ['faster']]);
+  ui.speed(1);
+  assert.deepEqual([fast.getAttribute('aria-pressed'), drawings(fast)], ['false', ['fast']]);
+});

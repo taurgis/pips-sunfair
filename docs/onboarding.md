@@ -2,7 +2,7 @@
 
 Written on 24 December 2026. The rules: [design.md](design.md). This document leads for days 1 to 7, Pip's lines and when help comes. The owner approved the order with the game plan. The minutes are our estimate. **No child has played it yet.**
 
-A better start, a faster day and a book to look things up in are designed and not built yet: [explaining.md](explaining.md).
+A faster day, and a sun that turns back in sight, are built. A better start and a book to look things up in are designed and not built yet: [explaining.md](explaining.md).
 
 ## 1. What a child should know after day one
 
@@ -21,7 +21,7 @@ A better start, a faster day and a book to look things up in are designed and no
 | --- | --- | --- | --- |
 | 0 | The sun comes up over the sea. Ten animals and Pip at the gate, looking at you. Three rides on the cart below; the carousel wiggles | Taps the carousel, then the grass. A hand shows it once | The sun stands still until the first ride is there |
 | 1 | Hammering, a cloud of dust, and there it is. A path grows to the road, the animals walk to it | Watches them get on. Puts down the other two | |
-| 3 | **One balloon** with an ice cream, above a rabbit with hanging ears | Taps it. The sun turns back to when the rabbit got hungry | Hunger is the only need on day one, and one rabbit at the gate misses its food at about 8:25, others at about 10:30 at the earliest. The first balloon comes a moment after all three rides stand, or when a minute has gone by. The view comes close to the rabbit, with a ring round it |
+| 3 | **One balloon** with an ice cream, above a rabbit with hanging ears | Taps it. The sun rolls back and everybody walks backwards, to when the rabbit got hungry | Hunger is the only need on day one, and one rabbit at the gate misses its food at about 8:25, others at about 10:30 at the earliest. The first balloon comes when the sun is 14 ticks past the third ride, or 100 past the first (a minute by itself, 20 seconds at three times): counted in ticks, so it comes at the same moment of the day at every speed. Then the day goes at its own pace again. The view comes close to the rabbit, with a ring round it |
 | 4 | Pip points at the ice cream stall, and at the place | Puts it down. The balloon over the rabbit turns pink at once, with a heart. **The same rabbit** eats an ice cream and springs on, and the balloon goes up in hearts | The ring stays on that rabbit, and the view comes close again as it gets its ice cream. After that the view goes to see a ride in use: with the rabbit when its walk there is short, else to the nearest ride with somebody on it. A finger ends it at once |
 | 6 | Nothing that must be done. The park runs | Taps an animal and walks along, takes a photo, plants flowers | Pip suggests one of these, once |
 | 6 to 9 | A ride still on the cart, and nothing built for half a minute | Taps Build and puts it down, or lets it be | Pip points at Build and offers it once, and once more in the afternoon. With a visitor's card open he waits for 20 seconds without a touch, and the hand shows the cross first. A child that put a second ride down by itself does not hear it |

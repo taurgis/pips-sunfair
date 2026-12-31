@@ -172,7 +172,7 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
       // On the first day the sun stands still until the first ride is there.
       const { day, island, rides } = desk.park.state;
       if (day === 1 && island === 'home' && !rides.length) {
-        desk.sun.turn(0);
+        desk.sun.turn(0, { jump: true });
         return;
       }
       const there = on && shown;

@@ -59,6 +59,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
       });
     },
   };
+  const canvas = browser.document.createElement('canvas');
   const screens = {
     createPlayUi: (_root, callbacks) => {
       hooks.ui = callbacks;
@@ -76,7 +77,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   const state = createState({ audio: { setMix() {}, setMuted() {} }, painter }, { onApplied() {}, onCrash() {} });
   if (readAloud !== null) state.change({ readAloud });
   const game = createGame({
-    root: browser.document.body, canvas: browser.document.createElement('canvas'), painter, view, audio, dayMaker,
+    root: browser.document.body, canvas, painter, view, audio, dayMaker,
     state: () => state,
     onLayer: () => () => {},
     onReadAloud: (words) => spoken.push(words),
@@ -88,7 +89,7 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   });
 
   return {
-    browser, game, state, dayMaker, questions, spoken, calls, hooks, drawn,
+    browser, canvas, game, state, dayMaker, questions, spoken, calls, hooks, drawn,
     get home() { return home; },
     /** The arguments of the last call of `name` on this part, or null. */
     last(part, name) {

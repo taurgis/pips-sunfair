@@ -12,7 +12,7 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 
 | Moment | Top left | Top middle | Top right | Bottom left | Bottom right |
 |---|---|---|---|---|---|
-| Watching | Home | Run, sun | Camera, backpack | Pip | **Build** |
+| Watching | Home | Run, faster, sun | Camera, backpack | Pip | **Build** |
 | Choosing a kind | same | same | same | Pip (not on an upright phone) | Tray with the kinds, and a cross |
 | Choosing a thing | same | same | same | same | Tray with the things, and a cross |
 | Something in the hand | same | same | same | Pip | What is held, with a cross; Undo beside it |
@@ -47,11 +47,13 @@ At rest 13 buttons stood round the park on day 9 and took 18% of an iPad on its 
 **The sun (built).** A slim bar with only the sun, the moon at its end and the shower on a rainy day: no marks of what was missed. It is 38 px high on a tablet and 34 on a phone, at most 400 wide on a tablet, with a sun of 46 or 40 that stands out over it. **The area that answers is 64 px high,** from the edge of the screen down, over the whole length. Run stands at its left end, away from the evening.
 - The evening comes only by dragging, or by a tap on the little moon at the end of the bar. A tap elsewhere stops at 19:30. A finger nearer to the sun than to the moon takes the sun.
 
+**Faster (built, EX1).** A round button with arrows beside run: 1, 3 or 6 times, then 1 again. At 3 and 6 it is yellow and pressed in, with three arrows at 6, so the speed is told apart in grey. From 600 px wide and high it stands between run and the sun's bar; on a phone under run. On a phone on its side it stands beside run. For a left hand it goes along with run, and where run is away, so is this. When the day goes back to 1 by itself: [explaining.md](explaining.md), section 3. A sun that is turned back by a balloon or by Pip rolls there in sight; in calm motion the park fades, and an arrow back stands on the bar for a second.
+
 **The backpack** ("Pip's backpack") holds the album, turning the view and the settings, with words. It opens under the finger and closes after a choice or a tap beside it. After a photo the picture flies into it, so that a child sees where photos go. While the view is turned, the button that turns it also stands under the backpack: the way back has to be in sight.
 
 **Riding along** is a button on the ride itself (`src/app/ride-here.js`): a round one above the station until the child has ridden once, and above the little train that was tapped. A chosen coaster, Moonflower or Sun Clock has it beside Turn, Move and Take away. It stays on the card of a visitor. From the tap on, all of the play screen goes, the button, Pip's hand and his words too: only the round cross is left, top left, where Home was. It breathes while the ride is made ready.
 
-**Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. The picture, the words and the speaker stand in one row, however short the words are. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it, and over Undo and Redo while one of them is there (below 375 px wide: at the top). Nothing important is said only in words, so nothing is lost.
+**Pip's words** come out of Pip: a balloon beside him, as wide as the words, with the speaker in it. The picture, the words and the speaker stand in one row, however short the words are. They go away by themselves after 5 seconds plus 0.3 for each word, and when the child does what they say. What must be answered (an offer) stays. After that a small dot on Pip says that a tap brings them back. On an upright phone with the tray open the words stand right above it, and over Undo and Redo while one of them is there (below 375 px wide: at the top). Words at the top of an upright phone begin to the right of the button under run. Nothing important is said only in words, so nothing is lost.
 
 **The speaker is never dead.** With sound on it reads the line, or Pip chirps it where the device has no voice for the language. With sound off it is struck through: a tap then puts a yellow "Sound on" under the line, and the next one puts the sound on and reads. With sound off and no voice there is no speaker. The speaker on the evening card and the picture of where a visitor is going do the same (`ui/play/speaker.js`).
 
@@ -81,7 +83,8 @@ What is drawn may be small; what answers may not. Give each button an unseen edg
 | Kind in the tray | 92 x 86 | 97 x 66 |
 | Thing in the tray | from 90 x 86 | from 76 x 76 |
 | Home, camera, backpack | 56, 64 or more | 48, 60 or more |
-| Run | 48, 56 x 64 | 44, 52 x 64 |
+| Run | 48, 56 x 64 | 44, 52 x 58 |
+| Faster | 48, 56 x 64 | 44, 52 x 57, under run |
 | Sun | bar 38, answers 64 high | bar 34, answers 64 high |
 | Pip | 72, 84 | 60, 68 |
 

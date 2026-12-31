@@ -12,10 +12,13 @@ import { foodStands, rides } from './coach-lessons.js';
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Balloon} Balloon */
 
-/** The balloon waits for all three rides, or this long after the first, in seconds. */
-const PATIENCE = 60;
-/** After the third ride stands, so long there is only the park to look at. */
-const SETTLE = 8;
+/**
+ * The balloon waits for all three rides, or until the sun went this many ticks on after the first. In ticks and not in
+ * seconds: in a day that goes faster it comes sooner too, never hundreds of ticks late.
+ */
+const PATIENCE = 100;
+/** After the third ride stands, so many ticks there is only the park to look at. */
+const SETTLE = 14;
 /** After the animal left the counter, Pip still says it for so many ticks. */
 const LATE = 60;
 /** So long before the counter the view comes closer again, and so long it stays after, in ticks. */
@@ -52,9 +55,11 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   /** The animal has had its ice cream, or a stall stood before there was a balloon. */
   let fed = false;
   let helped = 0;
+  /** The ticks that the sun went on since the first ride stood, and since all three did. */
   let since = 0;
-  /** The seconds that all three rides have stood. */
   let full = 0;
+  /** Where the sun stood the last time. @type {number|null} */
+  let last = null;
 
   /** The animal of the story, where it is now. */
   const animal = () => first.balloon();
@@ -203,11 +208,15 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       helped = 0;
       since = 0;
       full = 0;
+      last = null;
     },
     /** @param {number} dt seconds */
     step(dt) {
-      if (rides(desk).length) since += dt;
-      if (desk.park.state.cart === 0) full += dt;
+      // A sun that is turned back counts nothing.
+      const passed = last === null ? 0 : Math.max(0, desk.t - last);
+      last = desk.t;
+      if (rides(desk).length) since += passed;
+      if (desk.park.state.cart === 0) full += passed;
       watch(dt);
       if (fed || (learnt('balloon') && !first.shown)) return;
       first.step();
@@ -222,6 +231,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
         } else if (desk.t >= first.pick.tick && rides(desk).length && (desk.park.state.cart === 0 ? full >= SETTLE : since >= PATIENCE)
           && !first.searching) {
           first.show();
+          // The first balloon of all is never passed by in a hurry.
+          desk.sun.slow();
         }
       } else if (foodStands(desk)) eats();
     },

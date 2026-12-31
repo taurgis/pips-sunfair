@@ -6,6 +6,9 @@ const sun = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd23e
 const CLOUD = 'M12 36a9 9 0 0 1 1-18 12 12 0 0 1 23 1 8.500 8.500 0 0 1 0 17z';
 
 export default {
+  // A faster day: two arrows, and three for the fastest.
+  fast: '<path d="M8 11l15 13L8 37zM25 11l15 13-15 13z" fill="#173f45"/>',
+  faster: '<path d="M4 13l12 11L4 35zM18 13l12 11-12 11zM32 13l12 11-12 11z" fill="#173f45"/>',
   // The tabs.
   rides: '<path d="M5 19 24 6l19 13z" fill="#ff8f7d"/><path d="M24 6l-6 13h12z" fill="#fff"/><path d="M11 20v18M24 20v18M37 20v18"/>'
     + '<path d="M5 38h38v6H5z" fill="#ffe9b8"/>',

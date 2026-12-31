@@ -1,6 +1,6 @@
 # Explaining the game better
 
-Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Not built yet:** packages EX1, EX2 and EX3 below. Until they are, [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
+Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Built:** EX1 ([report](progress/EX1.md)). **Not yet:** EX2 and EX3 below. [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
 
 ## 1. What is wrong now
 
@@ -44,10 +44,11 @@ A round button with two arrows, "Sneller" · "Faster", beside run and pause. Eac
 - **Back to 1 by itself** when a balloon is tapped, when Pip or the game turns the sun, at 19:00 (tick 1100: from then on no balloon asks anything, and the evening is there to be seen), on a new day, on another island and after riding along. Not when something is put down, and not when the child drags the sun.
 - Later balloons do not slow the day down. Only the first of all does (section 4).
 - The state is not kept in the save.
+- At 3 and 6 times each sound of the park (a bell, the word of those who get on, the strike of a clock) comes once a second at most.
 
 **Where.** Tried at four sizes:
 - From 600 px wide and high: between run and the sun's bar. Run at `50% - 256px`, faster at `50% - 200px`, both 48 px, the bar from `50% - 144px`, 380 wide.
-- On a phone: **under** run (44 px, 58 px from the top). Beside it the bar would keep only 140 px at 375 wide, and less than 90 at 320.
+- On a phone: **under** run (44 px, 62 px from the top, so that each of the two answers over 52 px and more). Beside it the bar would keep only 140 px at 375 wide, and less than 90 at 320.
 - On a low phone (320x568) Pip's bubble hangs in that place. It starts to the right of the button there, at 116 px.
 - In left-handed play it goes along with run. Where run is hidden or faded, so is this.
 - It goes into both lists of what lies over the park: `OVER` in `src/ui/play/free.js` and in `tests/e2e/zones.e2e.mjs`. The limits there do not move.
@@ -99,7 +100,7 @@ A tap on a balloon, and Pip's own help, no longer jumps. The sun rolls back alon
 
 **The start (0 to 8).** The sun stands still already until there is a ride. The first tap anywhere skips all of it, and a tap on the tray also chooses. It is played once for each save, and not when a ride already stands. In calm motion the view does not travel: the three pictures fade. Pip waves as his own figure can already; the animals only do what they do now while they wait.
 
-**When the balloon comes.** Now after 60 **seconds**. In the trial the day at 6 times was at tick 476 by then. It has to be counted in **ticks: 100 after the first ride,** or 14 after the third (`PATIENCE` and `SETTLE` in `coach-story.js`). That is 60 seconds by itself, and 20 at 3 times. Before that moment the lesson of the arrows is the only thing asked. When the rabbit is about to get its balloon, the day goes back to 1.
+**When the balloon comes.** Now after 60 **seconds**. In the trial the day at 6 times was at tick 476 by then. It has to be counted in **ticks: 100 after the first ride,** or 14 after the third (`PATIENCE` and `SETTLE` in `coach-story.js`). That is 60 seconds by itself, and 20 at 3 times. Before that moment the lesson of the arrows is the only thing asked. When the rabbit is about to get its balloon, the day goes back to 1. The counting in ticks and the slowing came with EX1.
 
 **The lesson of the arrows** is learnt by a tap on them. The hand shows it for 8 seconds and comes back once, as in onboarding.md section 5. A child that puts down a second ride at once does not hear it now, but in the first quiet moment.
 

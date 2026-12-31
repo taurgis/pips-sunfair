@@ -6,12 +6,16 @@
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
 import { picture } from './pictures/index.js';
 import { createShowerMark } from './shower.js';
 
 const DAY = 1200;
 /** Room at each end of the arc, so that the sun stays on it. */
 const PAD = 24;
+/** How long the arrow back shows, in calm motion, in milliseconds; and how far beside the sun, in pixels. */
+const BACK_SHOWS = 1000;
+const BESIDE = 36;
 /** How far one press of a key goes, in ticks: a quarter of an hour, and an hour. */
 const STEPS = { ArrowRight: 25, ArrowUp: 25, ArrowLeft: -25, ArrowDown: -25, PageUp: 100, PageDown: -100 };
 /** Where a finger that only taps beside the moon stops: half past seven. */
@@ -50,7 +54,10 @@ export function createArc(callbacks) {
   const moon = el('span', { class: 'play-moon', 'aria-hidden': 'true' }, [picture('night')]);
   // The bar is slim, and answers a finger from the edge of the screen down.
   const touch = el('span', { class: 'play-arc-touch', 'aria-hidden': 'true' });
-  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [touch, curve, ...rain.nodes, moon, orb, range]);
+  // In calm motion the sun does not roll back: an arrow says for a moment that it did go back.
+  const back = el('span', { class: 'play-turned-back', 'aria-hidden': 'true', hidden: '' }, [icon('undo', 'play')]);
+  const node = el('div', { class: 'play-arc', 'data-key': 'sun', dir: 'ltr' }, [touch, curve, ...rain.nodes, moon, orb, back, range]);
+  let shows = null;
 
   let tick = 0;
   let width = 0;
@@ -79,6 +86,7 @@ export function createArc(callbacks) {
     const [x, y] = point(tick);
     rain.sun(x);
     orb.style.transform = `translate(${x}px, ${y}px)`;
+    back.style.transform = `translate(${Math.min(x + BESIDE, Math.max(0, width - PAD))}px, ${y}px)`;
     const hour = String(hourOf(tick));
     if (hourNode.textContent !== hour) hourNode.textContent = hour;
     // The slider goes in whole ticks: between two, writing it would change nothing.
@@ -182,6 +190,12 @@ export function createArc(callbacks) {
   return {
     node,
     layout,
+    turnedBack() {
+      clearTimeout(shows);
+      back.hidden = false;
+      shows = setTimeout(() => { back.hidden = true; }, BACK_SHOWS);
+      /** @type {any} */ (shows)?.unref?.();
+    },
     label() {
       range.setAttribute('aria-label', t('play.sun'));
       rain.label();

@@ -107,6 +107,16 @@ export function createCoach(desk) {
     },
   });
 
+  /** What points at something in the park is put away: the picture is on its way back and it is not there yet. */
+  function wait() {
+    hand.hide();
+    glad.hide();
+    ring.hide();
+    // Its hand comes again once the picture has arrived.
+    shows.delete(lessonKey);
+    lessonKey = '';
+  }
+
   /** What was going on is forgotten. */
   function forget() {
     back.clear();
@@ -254,6 +264,11 @@ export function createCoach(desk) {
       again.step();
       // Pip says one thing while the child is welcomed back; the park waits for the tap.
       if (back.showing) return;
+      // Pip waits for the sun: no next line and no hand until the park is where the day is.
+      if (desk.sun.rolling) {
+        wait();
+        return;
+      }
       idle += dt;
       hand.step(dt);
       glad.step(dt);
@@ -346,6 +361,8 @@ export function createCoach(desk) {
     /** A tap on a balloon; the sun has gone back already. @param {import('../contracts.js').Balloon} balloon */
     tapped(balloon) {
       mark('again-balloon');
+      // "Tap the balloon" is done: it does not stay while the sun rolls back.
+      if (desk.sun.rolling) voice.hush();
       // The sun runs again as soon as what it asks for stands.
       if (active && day === 1 && story.tap(balloon)) ran = false;
     },

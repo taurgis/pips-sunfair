@@ -1,5 +1,5 @@
 /**
- * @file The play screen: everything round the park. At the top home, the sun on its arc, and run; at the side
+ * @file The play screen: everything round the park. At the top home, the sun on its arc, run and faster; at the side
  * the small buttons; at the bottom Build with its tray, Pip, undo and the cards. It shows what it is
  * given and tells what a finger wants; app/game.js decides.
  *
@@ -53,6 +53,10 @@ export function createPlayUi(parent, callbacks) {
   let running = false;
   const home = plain('home', 'home', 'play-home', icon('home', 'play'), () => callbacks.onHome());
   const run = plain('run', 'run', 'play-run', icon('play', 'play'), () => callbacks.onRun(!running));
+  // A button like run, so that it hides and steps back with it; where it stands is layout.css.
+  let times = 1;
+  const fast = plain('fast', 'faster', 'play-run play-fast', picture('fast'), () => callbacks.onSpeed?.());
+  fast.setAttribute('aria-pressed', 'false');
   const arc = createArc(callbacks);
   const pack = createPack(callbacks, () => settle());
   // Words that went by themselves come back on the first tap; the next one asks for help.
@@ -82,7 +86,8 @@ export function createPlayUi(parent, callbacks) {
 
   // The hearts first: every button lies over them.
   root.append(
-    hearts.node, home, arc.node, run, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, about.node, ...say.nodes, help, ...dock.nodes, undo, redo,
+    hearts.node, home, arc.node, run, fast, ...balloons.nodes, ...pack.nodes, evening.node, guest.node, about.node,
+    ...say.nodes, help, ...dock.nodes, undo, redo,
   );
   parent.append(root);
 
@@ -121,7 +126,8 @@ export function createPlayUi(parent, callbacks) {
 
   function words() {
     for (const [node, label] of named) {
-      const text = t(label === 'run' && running ? 'play.stop' : `play.${label}`);
+      let text = t(label === 'run' && running ? 'play.stop' : `play.${label}`);
+      if (label === 'faster' && times > 1) text = t('play.faster-times', { n: times });
       node.setAttribute('aria-label', text);
       node.setAttribute('title', text);
     }
@@ -234,6 +240,16 @@ export function createPlayUi(parent, callbacks) {
       run.replaceChildren(on ? picture('pause', 'play-pause') : icon('play', 'play'));
       run.setAttribute('aria-pressed', String(on));
       words();
+    },
+    speed(now) {
+      times = now;
+      // Three arrows for the fastest, so that the three speeds are told apart without colour.
+      fast.replaceChildren(picture(now > 3 ? 'faster' : 'fast'));
+      fast.setAttribute('aria-pressed', String(now > 1));
+      words();
+    },
+    turnedBack() {
+      arc.turnedBack();
     },
     evening(card) {
       evening.show(card);
