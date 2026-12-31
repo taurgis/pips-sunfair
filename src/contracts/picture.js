@@ -268,6 +268,7 @@
  * `lap`: this train or coaster was just laid and does a lap of honour that changes nothing in the day; the seconds it may take.
  * `pipGo`: Pip walks and hops into a car, along these pieces of a way (render/pip/boarding.js) and stays there until told null,
  * and the ride `ride` is drawn half there meanwhile, so that its roof does not hide him; `pipOnWay` while he has not sat down.
+ * `pipGreet`: Pip waves to the child, without stopping, until told false.
  * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
  * `reach`: what a stall, bin or bench reaches (`Reach`), as colour on the paths; null for nothing.
  * `lift`: how high a bridge lies over a place, 0 where none does.
@@ -285,7 +286,7 @@
  *   lap?(id: number): number, rideAlong?(id: number): void, lift?(x: number, y: number): number,
  *   pick?(id: number|null): void, nod?(ids: number[]): void, there?(spot: { kind: string, x: number, y: number, face?: 0|1|2|3 }|null): void,
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
- *   pipOnWay?(): boolean, reach?(what: Reach|null): void,
+ *   pipOnWay?(): boolean, pipGreet?(on: boolean): void, reach?(what: Reach|null): void,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,
  *   picture(width: number, height: number, midday?: boolean, of?: number): Promise<Blob>,
  *   pose?(n: number, width: number, height: number): { facing: number, clear: number, eyes: number, file: () => Blob }|null,
