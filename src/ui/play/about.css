@@ -31,6 +31,9 @@
 .play-about--open .about-more .play-picture { transform: rotate(180deg); }
 .play .play-about .play-close { grid-area: close; width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
 
+/* The yes to the sound takes a row of its own over the whole card: in one column it would push the name flat. */
+.play .play-about .play-sound-offer { grid-column: 1 / -1; }
+
 .about-rest { grid-area: rest; display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
 .about-tiles { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .about-tile {
@@ -50,11 +53,19 @@
     grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "rest rest rest rest" "what name more close" "faces faces faces faces";
   }
   .about-faces { justify-content: center; gap: 16px; padding: 4px 6px 0; }
-  /* The rest stays low, three beside each other with the button that reads as the last: the ride has to be seen over it. */
-  .about-rest:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .about-tiles { display: contents; }
+  /* The rest stays low, three beside each other: the ride has to be seen over it. The button that reads stands beside
+     the name, so that it never takes a row of its own. */
+  .play .play-about.play-about--open {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 6px;
+    grid-template-areas: "rest rest rest rest rest" "what name read more close" "faces faces faces faces faces";
+  }
+  .about-rest:not([hidden]) { display: contents; }
+  .about-tiles {
+    grid-area: rest; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+  }
   .about-tile { min-width: 0; padding: 3px 4px; }
-  .play .about-read { justify-self: center; }
+  .play .about-read { grid-area: read; }
   /* While a child reads, the ride itself is worth more than its buttons: they are back when the card is folded. */
   .play.play--about .mark-tools { display: none; }
 }
@@ -65,6 +76,14 @@
   .about-what { width: 44px; height: 44px; }
   .about-what .play-picture { width: 38px; height: 38px; }
   .play-about h2 { font-size: 15px; }
+}
+
+/* There the opened card has three buttons beside the name: the name keeps its room. */
+@media (max-width: 350px) and (orientation: portrait) {
+  .play .play-about.play-about--open { column-gap: 3px; }
+  .play-about--open .about-what { width: 40px; height: 40px; }
+  .play-about--open .about-what .play-picture { width: 34px; height: 34px; }
+  .play .play-about .about-read { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
 
 @media (min-width: 600px) and (min-height: 600px) {
