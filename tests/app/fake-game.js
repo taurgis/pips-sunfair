@@ -48,13 +48,13 @@ export function openGame({ screenWidth = 375, rest = null, readAloud = null, onP
   const dayMaker = {
     later: false,
     ask(input, from) {
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         const answer = () => {
           const maker = planDay(input);
           maker.end();
           resolve(maker.result());
         };
-        questions.push({ input, from, answer });
+        questions.push({ input, from, answer, fail: reject });
         if (!dayMaker.later) answer();
       });
     },

@@ -1,11 +1,14 @@
 /**
  * @file The parks of the photos, written small. A photo keeps the park as it was, up to 6 KB, and there can
  * be ninety of them: written out they would take 540 KB, and the whole save has to stay under 300 KB.
- * Photos of one island hardly differ, so each park is stored as what it shares with the one before it.
+ * Photos of one island are often much alike, so each park is stored as what it shares with another one.
  *
- * In the stored text such a photo has `d` in place of `park`: ordinary characters stand for themselves,
- * `~from:length;` copies from the park before and from what was written already (both in base 36), and
- * `~;` is a `~`.
+ * In the stored text such a photo has `d` or `e` in place of `park`: ordinary characters stand for themselves,
+ * `~from:length;` copies from that other park and from what was written already (both in base 36), and
+ * `~;` is a `~`. `d` is against the park of the photo right before it. `e` is against the park of the photo
+ * `b` places back, for when that one is much more alike: the child went to and fro between parks.
+ * The game before `e` reads only `d`: it leaves an `e` photo out. So after one, `e` is written up to the next
+ * park in full, never a `d` that it would read against the wrong park.
  */
 
 import { LONGEST_PARK, isObject } from './save-shape.js';
@@ -19,12 +22,57 @@ const TRIES = 8;
 /** Enough for every photo of every island and a few more; then the memory starts again. */
 const REMEMBERED = 200;
 
-/** What was worked out already, so that a save does not do it again: park -> the park before and the result. */
-const written = new Map();
+/** When what differs from the park before is more than this part of the park, an earlier one is looked for. */
+const POOR = 1 / 4;
+/** So many pieces of so many characters say how alike two parks are. */
+const SAMPLES = 40;
+const SAMPLE = 16;
 
-function remember(park, before, d) {
+/** What was worked out already, so that a save does not do it again: park -> the other park -> the result. */
+const written = new Map();
+/** The earlier park that was found to be most alike: park -> that park. */
+const alike = new Map();
+
+function remember(park, base, d) {
   if (written.size >= REMEMBERED) written.clear();
-  written.set(park, { before, d });
+  if (!written.has(park)) written.set(park, new Map());
+  written.get(park).set(base, d);
+}
+
+/** What the park does not share with `base`. */
+function delta(park, base) {
+  if (!written.get(park)?.has(base)) remember(park, base, shrink(park, base));
+  return written.get(park).get(base);
+}
+
+/** Of these parks the one with the most of this one in it. */
+function closest(park, earlier) {
+  const step = Math.max(1, Math.floor((park.length - SAMPLE) / SAMPLES));
+  const samples = [];
+  for (let at = 0; at + SAMPLE <= park.length; at += step) samples.push(park.slice(at, at + SAMPLE));
+  let best = '';
+  let most = 0;
+  for (const other of new Set(earlier)) {
+    const found = samples.filter((sample) => other.includes(sample)).length;
+    // A later one counts when it is as good: it stays in the album longer.
+    if (found >= most) {
+      best = other;
+      most = found;
+    }
+  }
+  return best;
+}
+
+/** The park to write this one against: the one before it, or an earlier one when that one is far more alike. */
+function baseOf(park, earlier) {
+  const before = earlier[earlier.length - 1] ?? '';
+  if (delta(park, before).length <= park.length * POOR) return before;
+  if (!earlier.includes(alike.get(park))) {
+    if (alike.size >= REMEMBERED) alike.clear();
+    alike.set(park, closest(park, earlier));
+  }
+  const other = alike.get(park);
+  return delta(park, other).length < delta(park, before).length ? other : before;
 }
 
 /** How far the text at `from` and at `at` agree, without the copy reaching what it writes. */
@@ -102,16 +150,22 @@ function grow(d, before) {
   return source.length <= most ? source.slice(before.length) : null;
 }
 
-/** `change` each photo of each island, in order, with the park of the photo before it. */
+/** `change` each photo of each island, in order, with what `change` gave for the photos before it. */
 function eachPhoto(data, change) {
   if (!isObject(data) || !Array.isArray(data.islands)) return data;
   const islands = data.islands.map((island) => {
     if (!isObject(island) || !Array.isArray(island.album)) return island;
-    let before = '';
+    /** The park of each photo so far, '' when it has none. */
+    const parks = [];
+    /** Whether the game before `e` can read the photo before this one. */
+    const known = { old: true };
     const album = island.album.map((photo) => {
-      if (!isObject(photo)) return photo;
-      const [out, park] = change(photo, before);
-      before = park;
+      if (!isObject(photo)) {
+        parks.push('');
+        return photo;
+      }
+      const [out, park] = change(photo, parks, known);
+      parks.push(park);
       return out;
     });
     return { ...island, album };
@@ -121,25 +175,32 @@ function eachPhoto(data, change) {
 
 /** A save as it is stored. */
 export function packAlbums(save) {
-  return eachPhoto(save, (photo, before) => {
+  return eachPhoto(save, (photo, parks, known) => {
     const { park, ...rest } = photo;
-    let known = written.get(park);
-    if (known?.before !== before) {
-      remember(park, before, shrink(park, before));
-      known = written.get(park);
+    const base = baseOf(park, parks);
+    const d = delta(park, base);
+    // In full when that is shorter, and when there is no park to hold it against.
+    if (d.length >= park.length || (!known.old && !base)) {
+      known.old = true;
+      return [photo, park];
     }
-    return [known.d.length < park.length ? { ...rest, d: known.d } : photo, park];
+    if (known.old && base === (parks[parks.length - 1] ?? '')) return [{ ...rest, d }, park];
+    known.old = false;
+    return [{ ...rest, e: d, b: parks.length - parks.lastIndexOf(base) }, park];
   });
 }
 
 /** Stored data back to a save; `sanitize()` drops a photo whose park could not be made. */
 export function unpackAlbums(data) {
-  return eachPhoto(data, (photo, before) => {
-    if (typeof photo.d !== 'string') return [photo, typeof photo.park === 'string' ? photo.park : ''];
-    const { d, ...rest } = photo;
-    const park = grow(d, before);
+  return eachPhoto(data, (photo, parks) => {
+    const { d, e, b, ...rest } = photo;
+    const far = typeof e === 'string';
+    if (!far && typeof d !== 'string') return [photo, typeof photo.park === 'string' ? photo.park : ''];
+    // Against a park that is not there, an `e` photo would come out as nonsense: it is left out.
+    const base = far ? parks[parks.length - b] : parks[parks.length - 1] ?? '';
+    const park = typeof base === 'string' && (base || !far) ? grow(far ? e : d, base) : null;
     if (park === null) return [rest, ''];
-    remember(park, before, d);
+    remember(park, base, far ? e : d);
     return [{ ...rest, park }, park];
   });
 }

@@ -22,6 +22,8 @@ const COASTER_DAY = 2;
 function carry(list, u) {
   let changed = false;
   const carried = [];
+  /** What never was there, and what it was before. @type {Map<number, number|undefined>} */
+  const never = new Map();
   for (const stay of list) {
     if (stay.opens <= u && !(stay.until > u)) {
       carried.push(stay);
@@ -31,6 +33,13 @@ function carry(list, u) {
     const moved = { ...stay, opens: Math.min(stay.opens, u) };
     if (stay.until !== undefined) moved.until = Math.min(stay.until, u);
     if (moved.until === undefined || moved.until > moved.opens) carried.push(moved);
+    else never.set(moved.id, moved.was);
+  }
+  // Who came out of one of those came out of what that one came from.
+  for (const [i, stay] of carried.entries()) {
+    let { was } = stay;
+    while (never.has(was)) was = never.get(was);
+    if (was !== stay.was) carried[i] = { ...stay, was };
   }
   return { list: carried, changed };
 }
@@ -77,7 +86,7 @@ export function morning(state, world, kind, crowd) {
   state.counted = 0;
   // The bits of path that grew for what has gone are swept away before the gate opens.
   for (const stay of [...state.rides, ...state.things]) if (stay.until !== undefined) liftGrown(state, world, { ...stay, opens: 0 }, 0);
-  const fresh = (list) => list.filter((stay) => stay.until === undefined).map((stay) => ({ ...stay, opens: 0 }));
+  const fresh = (list) => list.filter((stay) => stay.until === undefined).map(({ was: _was, ...stay }) => ({ ...stay, opens: 0 }));
   state.rides = fresh(state.rides);
   state.things = fresh(state.things);
   if (state.trains) state.trains = fresh(state.trains);

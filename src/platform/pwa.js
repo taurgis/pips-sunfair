@@ -5,7 +5,7 @@ import { startUpdates } from 'pips-engine/platform/shell.js';
 /**
  * @param {{ onUpdateReady?: () => void, canApply?: () => boolean }} [options]
  *   `canApply` is false while a level or a dialog is open: no reload may happen then.
- * @returns {Promise<{ applyUpdate(): void }>}
+ * @returns {Promise<{ applyUpdate(): void, makeRoom?(): boolean }>}
  */
 export async function registerPwa(options = {}) {
   if (!('serviceWorker' in navigator)) return { applyUpdate() {} };

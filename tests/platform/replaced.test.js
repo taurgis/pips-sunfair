@@ -1,18 +1,22 @@
-/** A page whose service worker was replaced by that of a new version (src/platform/replaced.js). */
+/**
+ * A page whose service worker was replaced by that of a new version: the engine reloads it, and `makeRoom` does so
+ * before a park opens (main.js). Played with a browser that stands in.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { watchReplaced } from '../../src/platform/replaced.js';
+import { startUpdates } from 'pips-engine/platform/pwa-core.js';
 
-function browser({ controller = {}, canReload = true } = {}) {
+function browser({ controller = {}, canApply = true } = {}) {
   const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   const serviceWorker = Object.assign(new EventTarget(), { controller });
-  const page = { loads: 0, at: 0, canReload };
-  const watched = watchReplaced({ canReload: () => page.canReload }, {
+  const page = { loads: 0, at: 0, canApply };
+  const updates = startUpdates({ registerSW: () => async () => {}, canApply: () => page.canApply }, {
     doc, nav: { serviceWorker }, location: { reload: () => { page.loads += 1; } }, now: () => page.at,
+    setIntervalFn: () => {}, setTimeoutFn: () => {},
   });
   return {
     page,
-    watched,
+    updates,
     show(state) {
       doc.visibilityState = state;
       doc.dispatchEvent(new Event('visibilitychange'));
@@ -31,36 +35,34 @@ test('taken over while it stood still: the page that is taken up again makes roo
   assert.equal(page.loads, 1);
 });
 
-test('taken over while hidden, and only seen later', () => {
+test('taken over while hidden: it reloads there and then', () => {
   const { page, show, takeOver } = browser();
   show('hidden');
   takeOver();
-  assert.equal(page.loads, 0, 'while it is hidden the engine does it');
-  show('visible');
   assert.equal(page.loads, 1);
 });
 
 test('not in plain sight and not over a park, but before the next park opens', () => {
-  const { page, watched, show, takeOver } = browser();
+  const { page, updates, show, takeOver } = browser();
   page.at = 60_000;
   takeOver();
   assert.equal(page.loads, 0, 'somebody looks at the start screen');
-  page.canReload = false;
+  page.canApply = false;
   show('hidden');
   show('visible');
   assert.equal(page.loads, 0, 'a park is open');
-  assert.equal(watched.reload(), true);
+  assert.equal(updates.makeRoom(), true);
   assert.equal(page.loads, 1);
 });
 
-test('the first worker of all is of the same version, and a page without workers goes on', () => {
-  const { page, watched, show, takeOver } = browser({ controller: null });
+test('the first worker of all is of the same version', () => {
+  const { page, updates, show, takeOver } = browser({ controller: null });
+  page.at = 60_000;
   show('visible');
+  page.at = 120_000;
   takeOver();
-  assert.equal(watched.reload(), false);
+  assert.equal(updates.makeRoom(), false);
   assert.equal(page.loads, 0);
   takeOver();
-  assert.equal(watched.reload(), true, 'the second is not');
-  const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
-  assert.equal(watchReplaced({ canReload: () => true }, { doc, nav: {}, location: { reload: assert.fail } }).reload(), false);
+  assert.equal(updates.makeRoom(), true, 'the second is not');
 });

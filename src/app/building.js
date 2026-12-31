@@ -108,8 +108,9 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
 
   /** Does what is lit. */
   function commit() {
-    // Put down where it was picked up, by the finger or by the nearest place: nothing happens, and no hammering.
-    if (held && (!lit.ask || String(lit.middle) === String(find.middleOf(held)))) {
+    // Put down where it was picked up, the same way round: nothing happens, no hammering. A turn on the spot is a change.
+    const turned = () => face !== undefined && face !== (find.stayOf(held.id).stay.face ?? 0);
+    if (held && (!lit.ask || (String(lit.middle) === String(find.middleOf(held)) && !turned()))) {
       const it = held;
       drop();
       select(it);

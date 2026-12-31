@@ -17,8 +17,8 @@ import { KINDS, stroke } from '../../tools/coaster/strokes.mjs';
 
 const KEY = 'pip-sunfair.v1';
 
-/** Day nine, with a coaster to get on and something to eat. */
-function save() {
+/** Day nine, with a coaster to get on and something to eat; `coaster` is where its station stands. */
+function save(coaster = /** @type {{ x: number, y: number }} */ ({})) {
   const state = newState();
   Object.assign(state, { day: 9, cart: 40, open: ['meadow', 'garden'], known: ['coaster', 'icecream'] });
   const park = createPark(state);
@@ -27,6 +27,8 @@ function save() {
   }
   assert.ok(park.state.rides.some((ride) => ride.track), 'a coaster was laid');
   park.ask({ do: 'thing', kind: 'icecream', x: 28, y: 60 }, 0);
+  const { x, y } = park.state.rides.find((ride) => ride.track);
+  Object.assign(coaster, { x, y });
   return exportSave(sanitize({ locale: 'en', quality: 'low', islands: [{ park: packPark(park.state) }] }));
 }
 
@@ -145,6 +147,78 @@ test('nothing that readies a ride is drawn to the screen', { timeout: 600_000 },
     await page.tap('[data-key="along-off"]');
     await page.waitForSelector('.along', { state: 'detached', timeout: 60_000 });
     assert.equal(await page.isVisible('.play'), true, 'back in the park everything is there again');
+    assert.deepEqual(problems, []);
+  } finally {
+    await browser.close();
+    await new Promise((done) => server.httpServer.close(() => done(undefined)));
+  }
+});
+
+/** A device may take the picture of a page away, on a change of app for one, and give it back empty. */
+const takePicture = (page) => page.evaluate(() => {
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
+  window['__lose'] = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+  window['__lose'].loseContext();
+});
+
+/** How much of what is on the screen is as good as black, from 0 to 1. */
+async function black(page) {
+  const shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+    const picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const paper = new OffscreenCanvas(64, 48).getContext('2d');
+    paper.drawImage(picture, 0, 0, 64, 48);
+    const dots = paper.getImageData(0, 0, 64, 48).data;
+    let dark = 0;
+    for (let i = 0; i < dots.length; i += 4) if (dots[i] + dots[i + 1] + dots[i + 2] < 24) dark += 1;
+    return dark / (dots.length / 4);
+  }, shot);
+}
+
+test('a ride whose picture was lost ends in the park, and the next one is whole again', { timeout: 600_000 }, async () => {
+  const server = await preview({ preview: { port: 4173, strictPort: false } });
+  const station = /** @type {{ x: number, y: number }} */ ({});
+  const browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+  try {
+    const context = await browser.newContext({ viewport: { width: 560, height: 700 }, hasTouch: true, locale: 'en-GB' });
+    await context.addInitScript(([key, text]) => {
+      window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
+      if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, text);
+    }, [KEY, save(station)]);
+    const page = await context.newPage();
+    const problems = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 120_000 });
+    await page.tap('[data-key="play"]');
+    await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
+
+    const aboard = async () => {
+      await page.waitForFunction(() => document.querySelector('.along:not(.along--coming)'), undefined, { timeout: 180_000 });
+      // The eyes are in the seat and the train is on its way.
+      await page.waitForTimeout(4000);
+    };
+
+    await page.tap('[data-key="along"]');
+    await aboard();
+    await takePicture(page);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window['__lose'].restoreContext());
+    // At once, not when the round would have been over.
+    await page.waitForSelector('.along', { state: 'detached', timeout: 8000 });
+    assert.equal(await page.isVisible('.play'), true, 'back in the park everything is there again');
+    await page.waitForTimeout(3000);
+    assert.ok(await black(page) < 0.2, 'and the park is drawn');
+
+    // Once ridden, the button on the station is gone: the coaster is chosen, and its card has it.
+    const at = await page.evaluate(({ x, y }) => window['__peek']().screenOf(x + 1.5, y + 1), station);
+    await page.touchscreen.tap(at[0], at[1]);
+    await page.tap('[data-key="along-it"]');
+    await aboard();
+    assert.ok(await black(page) < 0.2, 'the next ride is drawn');
+    await page.tap('[data-key="along-off"]');
+    await page.waitForSelector('.along', { state: 'detached', timeout: 60_000 });
     assert.deepEqual(problems, []);
   } finally {
     await browser.close();

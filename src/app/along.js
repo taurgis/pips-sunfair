@@ -4,6 +4,7 @@
  * cross to get off, and dragging looks round. The sun goes to the moment that the ride leaves and goes by as long as it
  * takes. Getting off leaves the sun where the ride was, unless that was a round that had already been.
  */
+import { report } from 'pips-engine/app/guard.js';
 import './along.css';
 import { createAhead, pipWay } from './along-ahead.js';
 import { FLOW, layOver } from './along-flow.js';
@@ -141,7 +142,33 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     } else session.along.leave().then(() => reached(session, false));
   }
 
+  /**
+   * The picture was taken away and is back (app/recovery.js). What the ride had made of it is gone with it, and there is
+   * no way back through it: a veil comes over the black, and off again over the park. The sun is where the ride was.
+   */
+  function restored() {
+    ahead.drop();
+    const session = now;
+    if (!session) return;
+    if (session.phase === 'coming') {
+      end(session);
+      return;
+    }
+    session.phase = 'out';
+    session.along?.dispose();
+    session.along = null;
+    desk.audio.along(null);
+    session.node.classList.add('along--veiled');
+    wait(VEIL).then(() => reached(session, true));
+  }
+
   const canvas = () => /** @type {HTMLCanvasElement} */ (desk.painter.gl.canvas);
+
+  /** The ride cannot be made, such as when its code did not come over: the park is back, and Pip says so. */
+  function failed(session) {
+    end(session);
+    desk.say('noride');
+  }
 
   /** Right after the next picture of the park, which the canvas still holds then. */
   const parkDrawn = (session) => new Promise((done) => { session.drawn = () => done(undefined); });
@@ -184,7 +211,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
       const ready = await along.ready(found.id, { ...ahead.of(), train: found.kind === 'train' });
       if (now !== session || !ready) {
         along.dispose();
-        end(session);
+        if (now === session) failed(session);
         return;
       }
       session.node.classList.remove('along--coming');
@@ -211,8 +238,8 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
         desk.audio.sfx('bell');
       });
     } catch (error) {
-      end(session);
-      throw error;
+      report(error);
+      if (now === session) failed(session);
     }
   }
 
@@ -242,6 +269,7 @@ export function createAlongRide(desk, { onLayer = () => () => {} } = {}) {
     /** From the tap on: the park's buttons, words and hand wait until the child is back. */
     get riding() { return now !== null; },
     start,
+    restored,
     /** The park is left or another one comes. */
     stop() {
       off({ atOnce: true });

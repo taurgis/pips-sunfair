@@ -26,6 +26,8 @@ export function createAhead(desk) {
   let early = /** @type {{ park: any, plan: any, along: any, left: number }|null} */ (null);
   const of = () => ({ park: desk.park, plan: desk.plan, t: desk.t, at: { ...desk.camera.value, side: desk.painter.side ?? 0 } });
   const fits = (mine) => mine.park === desk.park && mine.plan === desk.plan;
+  /** The day for which it could not be done: not tried again every frame. A tap on the button still tries. */
+  let failed = /** @type {any} */ (null);
 
   function drop() {
     early?.along?.dispose();
@@ -42,8 +44,11 @@ export function createAhead(desk) {
   }
 
   function start() {
+    const { plan } = desk;
+    if (plan === failed) return;
     begin().catch((error) => {
       console.warn('The ride could not be made ready', error);
+      failed = plan;
       drop();
     });
   }

@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { aboutOf, readVisits, sameOnes, tellsOf } from '../../src/app/about-card.js';
 import { lookPark } from '../../src/app/look.js';
 import { planDay } from '../../src/core/day/index.js';
+import { createPark, newState, packPark, readPark } from '../../src/core/park/index.js';
+import { setShut } from '../../src/core/park/friends.js';
+import { draftOf } from '../../src/core/park/stays.js';
 import { DAY_TICKS } from '../../src/shared/clock.js';
 
 const park = lookPark();
@@ -49,14 +52,70 @@ test('before anybody came there is nothing to tell', () => {
   assert.deepEqual([card.guests, card.glad, card.faces, card.needs, card.most], [0, 0, [], [], null]);
 });
 
-test('a ride that was moved or turned today keeps its guests, and another of its kind keeps its own', () => {
-  const list = [
-    { id: 1, kind: 'carousel', opens: 0, until: 100 }, { id: 2, kind: 'carousel', opens: 0 }, { id: 3, kind: 'teacups', opens: 0, until: 100 },
-    { id: 4, kind: 'carousel', opens: 100, until: 300 }, { id: 5, kind: 'carousel', opens: 300 },
-  ];
-  assert.deepEqual(sameOnes(list, 5), [5, 4, 1]);
-  assert.deepEqual(sameOnes(list, 2), [2]);
-  assert.deepEqual(sameOnes(list, 9), []);
+/** A park of day five with two carousels. */
+function two() {
+  const state = Object.assign(newState('home'), { day: 5, cart: 6 });
+  const park = createPark(state);
+  const put = (x, y, t = 0) => {
+    const answer = park.ask({ do: 'ride', kind: 'carousel', x, y }, t);
+    assert.ok(answer.ok);
+    return answer.made[0];
+  };
+  const move = (id, x, y, t) => {
+    const answer = park.ask({ do: 'move', id, x, y }, t);
+    assert.ok(answer.ok);
+    assert.notEqual(answer.made[0], id);
+    return answer.made[0];
+  };
+  return { park, put, move, a: put(28, 52), b: put(39, 59) };
+}
+
+/** What the card of `id` counts together, in this park. */
+const joined = (park, id) => sameOnes([...park.state.rides, ...park.state.things], id);
+
+test('two of a kind moved at the same moment keep their own guests, also after saving', () => {
+  const { park, move, a, b } = two();
+  const [a2, b2] = [move(a, 30, 50, 500), move(b, 41, 57, 500)];
+
+  assert.deepEqual(joined(park, a2), [a2, a]);
+  assert.deepEqual(joined(park, b2), [b2, b]);
+  const again = createPark(readPark(packPark(park.state)));
+  assert.deepEqual(joined(again, a2), [a2, a]);
+  assert.deepEqual(joined(again, b2), [b2, b]);
+});
+
+test('one that is built the moment another goes is new, with nobody on its card', () => {
+  const { park, put, a, b } = two();
+  assert.ok(park.ask({ do: 'remove', id: a }, 500).ok);
+  const fresh = put(28, 52, 500);
+
+  assert.deepEqual(joined(park, fresh), [fresh]);
+  assert.deepEqual(joined(park, b), [b]);
+});
+
+test('the sun turned back over a move leaves no hole in what is joined, and the next morning nothing is', () => {
+  const { park, move, a } = two();
+  const a2 = move(a, 30, 50, 500);
+  const a3 = move(a2, 28, 46, 800);
+  assert.deepEqual(joined(park, a3), [a3, a2, a]);
+  // Before the second move, the one in between was never there.
+  park.turnedTo(400);
+  assert.deepEqual(joined(park, a3), [a3, a]);
+  // No day knows where a ride came from.
+  assert.ok(park.dayInput().rides.every((ride) => !('was' in ride)));
+  park.morning('plain');
+  assert.ok(park.state.rides.every((ride) => ride.was === undefined));
+});
+
+test('a stall that shuts during the day keeps its guests', () => {
+  const { park } = two();
+  assert.ok(park.ask({ do: 'thing', kind: 'icecream', x: 28, y: 60 }, 0).ok);
+  const draft = draftOf(park.state);
+  const [stall] = draft.things.filter((thing) => thing.kind === 'icecream');
+  setShut(draft, stall, true, 500);
+  const after = draft.things.find((thing) => thing.kind === 'icecream' && thing.until === undefined);
+
+  assert.deepEqual(sameOnes([...draft.rides, ...draft.things], after.id), [after.id, stall.id]);
 });
 
 test('there is a card for what somebody comes to, not for a bin, a bench or a tree', () => {

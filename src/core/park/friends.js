@@ -31,7 +31,7 @@ export function setShut(draft, thing, shut, at) {
   }
   const id = nextId(draft);
   draft.things[i] = { ...thing, until: at };
-  draft.things.push({ ...changed, id, opens: at });
+  draft.things.push({ ...changed, id, was: thing.id, opens: at });
 }
 
 /** After rides or stalls came or went: the newest stalls shut when friends are missing, the oldest open again. */

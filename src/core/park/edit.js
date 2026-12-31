@@ -117,6 +117,7 @@ export function move({ draft, world }, { id, x, y, face, exact }, at) {
   draft.paths = lifted.paths;
   if (stay.opens >= at) list[i] = moved;
   else {
+    moved.was = stay.id;
     moved.id = nextId(draft);
     moved.opens = at;
     list[i] = { ...stay, until: at };
@@ -174,6 +175,7 @@ export function* pull({ draft, world }, { id, hill, by, next }, at) {
   const moved = { ...stay, track: { ...rest, points: made.points, round, low: [...low], ...(pieces ? { pieces } : {}) } };
   if (stay.opens >= at) list[i] = moved;
   else {
+    moved.was = stay.id;
     moved.id = nextId(draft);
     moved.opens = at;
     list[i] = { ...stay, until: at };

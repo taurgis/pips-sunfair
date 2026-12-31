@@ -54,6 +54,7 @@ export function boatsAnew(draft, world, at) {
     const next = { ...ride, boats };
     if (ride.opens >= at) draft.rides[i] = next;
     else {
+      next.was = ride.id;
       next.id = nextId(draft);
       next.opens = at;
       draft.rides[i] = { ...ride, until: at };

@@ -70,6 +70,7 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | Evening | Wat een dag! Tot morgen. · *What a day! See you tomorrow.* |
 | Day 2 | Een kist vol rails! Teken een baan. · *A chest full of rails! Draw a track.* |
 | The train leaves | Rijd je mee? · *Are you coming along?* |
+| A ride that cannot be made, such as when its code did not come over | Meerijden lukt nu niet. Probeer het straks nog eens! · *No riding just now. Try later!* |
 | The cloud goes | Sst, daar wordt iemand wakker. · *Shh, somebody is waking up.* |
 | Day 3 | Van rijden krijg je dorst. · *Riding makes you thirsty.* |
 | A gift | Kijk eens, een cadeau! · *Look, a present!* |

@@ -24,6 +24,8 @@ const LONGEST_SAVE = 290_000;
 
 /** More than a photo takes: so many characters too many, so many photos go at a time. */
 const PHOTO_AT_MOST = 8000;
+/** The photos that the last writing left out: the island and the photo. */
+let left = /** @type {{ island: number, id: string }[]} */ ([]);
 
 /**
  * Takes the oldest photos, each time of the island that has the most.
@@ -36,7 +38,7 @@ function dropPhotos(save, many) {
     const [fullest] = save.islands.filter((island) => island?.album.length)
       .sort((a, b) => b.album.length - a.album.length);
     if (!fullest) break;
-    fullest.album.shift();
+    left.push({ island: save.islands.indexOf(fullest), id: fullest.album.shift().id });
     dropped = true;
   }
   return dropped;
@@ -61,8 +63,24 @@ const store = createStore({
 
 /** What the game does with its save: `pips-engine/platform/store.js` says what each does. */
 export const {
-  loadStore, readStored, watchStore, saveStore, newerSave, storageWorks, exportSave, importSave, resetProgress,
+  loadStore, readStored, watchStore, newerSave, storageWorks, exportSave, importSave, resetProgress,
 } = store;
+
+/**
+ * The engine's, and when photos had to go to make it fit, they go from the save in hand too: the album then
+ * shows what is kept, not photos that are gone at the next visit.
+ *
+ * @param {Save} save @returns {boolean} false when it was not stored
+ */
+export function saveStore(save) {
+  left = [];
+  if (!store.saveStore(save)) return false;
+  for (const { island, id } of left) {
+    const at = save.islands[island];
+    if (at) at.album = at.album.filter((photo) => photo.id !== id);
+  }
+  return true;
+}
 
 /**
  * The photos that the save or its backup still names, so that no other picture has to be kept.

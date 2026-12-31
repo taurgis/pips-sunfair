@@ -28,7 +28,7 @@ export function coachLine(event, why) {
 export const ART = Object.freeze({
   welcome: 'rides', place: 'rides', another: 'rides', onemore: 'cart', coming: 'friend', all: 'smile', balloon: 'balloon',
   hungry: 'need-hungry', stall: 'icecream',
-  follow: 'eye', sun: 'sunrise', evening: 'moon', track: 'chest', along: 'along', wake: 'cloud', thirsty: 'need-thirsty', gift: 'bow',
+  follow: 'eye', sun: 'sunrise', evening: 'moon', track: 'chest', along: 'along', noride: 'along', wake: 'cloud', thirsty: 'need-thirsty', gift: 'bow',
   paper: 'bin', letters: 'sunrise', warm: 'need-hot', rain: 'need-wet', toilet: 'need-toilet', guest: 'friend', theme: 'gift',
   pause: 'rides', rails: 'track', dream: 'heart', train: 'track', toot: 'smile', water: 'sea',
   'refuse.no-room': 'room', 'refuse.clouds': 'cloud', 'refuse.sea': 'sea', 'refuse.no-friend': 'bench', 'refuse.cart-empty': 'cart',

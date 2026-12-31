@@ -8,7 +8,7 @@ import { THINGS, RIDES } from '../shared/catalog/index.js';
 
 /** @typedef {import('../contracts.js').DayPlan} DayPlan */
 /** @typedef {import('../contracts/screens.js').AboutCard} AboutCard */
-/** @typedef {{ id: number, kind: string, opens: number, until?: number }} Stood */
+/** @typedef {{ id: number, was?: number }} Stood */
 /** @typedef {{ n: number, tick: number, mood: string|null }} Left somebody who left it, when, and what they missed then */
 
 /** So many faces stand on the card. */
@@ -30,9 +30,9 @@ export function sameOnes(stood, id) {
   const ids = [];
   let one = stood.find((other) => other.id === id);
   while (one && !ids.includes(one.id)) {
-    const { kind, opens } = one;
+    const { was } = one;
     ids.push(one.id);
-    one = opens > 0 ? stood.find((other) => other.kind === kind && other.until === opens && !ids.includes(other.id)) : undefined;
+    one = was === undefined ? undefined : stood.find((other) => other.id === was);
   }
   return ids;
 }

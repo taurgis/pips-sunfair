@@ -50,6 +50,12 @@ export function facesOf(plan, { happy, visitors }) {
 export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
   /** @type {import('../contracts.js').EveningCard|null} */
   let card = null;
+  /** The evening was reached and is not over: its card is there, or on its way. */
+  let on = false;
+  /** The card is on the screen. */
+  let shown = false;
+  /** The day that the card was counted from. @type {import('../contracts.js').DayPlan|null} */
+  let counted = null;
   /** The hearts that this evening brought and that were not heard yet. */
   let added = 0;
 
@@ -93,13 +99,45 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
     wait = 0;
     if (back && before) desk.camera.to(before.x, before.y, before.zoom);
     before = null;
-    if (!card) return;
+    if (!on) return;
+    on = false;
+    shown = false;
     card = null;
+    counted = null;
     desk.ui.evening(null);
   }
 
+  /** What the day brought is counted into the park, and written on the card. */
+  function count() {
+    const score = desk.plan.score();
+    const result = desk.park.evening(score);
+    added += result.hearts;
+    desk.keep();
+    const { state, world } = desk.park;
+    // Only an area that this version opens is named (the later ones stay under their clouds).
+    const next = world.areas.find((area) => area.name === result.opens)
+      ?? world.areas.find((area) => VERSION_AREAS.includes(area.name) && !state.open.includes(area.name) && area.hearts > state.hearts);
+    // The way to it begins where the last cloud went.
+    const start = Math.max(0, ...world.areas.filter((area) => next && area.hearts < next.hearts).map((area) => area.hearts));
+    const part = (hearts) => Math.max(0, Math.min(1, (hearts - start) / (next.hearts - start)));
+    card = {
+      happy: score.happy,
+      visitors: score.visitors,
+      faces: facesOf(desk.plan, score),
+      hearts: state.counted,
+      // On the free island nothing has to be earned, and the clouds over later areas stay.
+      next: next && !desk.island.free ? {
+        area: next.name, left: Math.max(0, next.hearts - state.hearts), from: part(state.hearts - state.counted),
+        to: result.opens ? 1 : part(state.hearts),
+      } : null,
+      opens: result.opens,
+      letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
+    };
+    counted = desk.plan;
+  }
+
   function present() {
-    wait = 0;
+    shown = true;
     desk.ui.evening(card);
     desk.say(card.letters.length > 1 ? 'letters' : 'evening');
     desk.audio.sfx('evening');
@@ -107,13 +145,27 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
     added = 0;
   }
 
+  /**
+   * The card is counted once the day of the park as it is now is there (a slow device takes a while over it), and it comes
+   * once the view is there too. A day that changes under the card counts again.
+   */
+  function ready() {
+    if (!on || desk.working?.()) return;
+    if (desk.plan !== counted) {
+      count();
+      if (shown) desk.ui.evening(card);
+    }
+    if (!shown && wait <= 0) present();
+  }
+
   return {
     /** From the moment the evening is reached, also while the view is still on its way. */
-    get showing() { return Boolean(card); },
+    get showing() { return on; },
     hide,
     /** @param {number} dt seconds */
     step(dt) {
-      if (wait > 0 && (wait -= dt) <= 0) present();
+      if (wait > 0) wait -= dt;
+      ready();
     },
     reach() {
       if (!desk.plan) return;
@@ -123,38 +175,17 @@ export function createEvening(desk, { dayDone, onLimit, onCard = () => {} }) {
         desk.sun.turn(0);
         return;
       }
-      const score = desk.plan.score();
-      const result = desk.park.evening(score);
-      added = result.hearts;
-      desk.keep();
-      const there = Boolean(card) && wait <= 0;
-      const { state, world } = desk.park;
-      // Only an area that this version opens is named (the later ones stay under their clouds).
-      const next = world.areas.find((area) => area.name === result.opens)
-        ?? world.areas.find((area) => VERSION_AREAS.includes(area.name) && !state.open.includes(area.name) && area.hearts > state.hearts);
-      // The way to it begins where the last cloud went.
-      const start = Math.max(0, ...world.areas.filter((area) => next && area.hearts < next.hearts).map((area) => area.hearts));
-      const part = (hearts) => Math.max(0, Math.min(1, (hearts - start) / (next.hearts - start)));
-      card = {
-        happy: score.happy,
-        visitors: score.visitors,
-        faces: facesOf(desk.plan, score),
-        hearts: state.counted,
-        // On the free island nothing has to be earned, and the clouds over later areas stay.
-        next: next && !desk.island.free ? {
-          area: next.name, left: Math.max(0, next.hearts - state.hearts), from: part(state.hearts - state.counted),
-          to: result.opens ? 1 : part(state.hearts),
-        } : null,
-        opens: result.opens,
-        letters: state.day >= LETTERS_FROM ? ['plain', 'warm', 'rain'] : ['plain'],
-      };
+      const there = on && shown;
+      on = true;
+      shown = false;
+      counted = null;
       desk.hush();
       onCard();
       before ??= { ...desk.camera.value };
       look();
       // The card that is there already only takes the new numbers.
-      if (there || !rides.length) present();
-      else wait = isCalm() ? FADE : GLIDE;
+      wait = there || !rides.length ? 0 : isCalm() ? FADE : GLIDE;
+      ready();
     },
     /** @param {import('../contracts.js').DayKind} kind @returns the giant who wakes this morning, if a cloud blew away */
     letter(kind) {

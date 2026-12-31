@@ -17,6 +17,7 @@ import { createAround } from './around.js';
 import { createBuilding } from './building.js';
 import { createCamera, firstView } from './camera.js';
 import { createCoach } from './coach.js';
+import { createDays } from './days.js';
 import { createDressing } from './dressing.js';
 import { createEvening } from './evening.js';
 import { createFlight } from './flight.js';
@@ -43,7 +44,7 @@ import { createVisit, left, opensAt, wake } from './visit.js';
  *   fingers: import('../contracts.js').Fingers, audio: import('../contracts.js').Audio, album: import('../contracts.js').AlbumUi,
  *   camera: ReturnType<typeof createCamera>, sun: ReturnType<typeof createSun>, building: ReturnType<typeof createBuilding>,
  *   state(): ReturnType<typeof import('./state.js').createState>,
- *   replan(later?: number): Promise<void>|void, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
+ *   replan(later?: number): Promise<void>|void, working?(): boolean, keep(extra?: Partial<import('../contracts.js').IslandSave>): void,
  *   say(event: Parameters<ReturnType<typeof createCoach>['say']>[0], why?: string): void, warn?(why?: string): void,
  *   hush(): void, ride?(one?: import('./along-where.js').Aboard): void,
  *   rideSoon?(): void,
@@ -89,7 +90,7 @@ export function createGame({
   const shownSun = { tick: -1, words: '', plan: /** @type {Desk['plan']|undefined} */ (undefined) };
   /** A park that is only looked at (`#look`) is never saved. */
   let looking = false;
-  let asked = 0; // the questions to the day maker: only the answer to the last one is taken
+  const days = createDays(() => isOpen);
 
   const islands = createIslands(state);
   const fade = () => canvas.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 400); // in calm motion, instead of a flight or a turn
@@ -155,16 +156,14 @@ export function createGame({
     'help', 'photo', 'round', 'tab-green', 'tab-path', 'tab-track', 'feast', ...(desk.park.canUndo ? ['undo'] : []), ...(desk.park.canRedo ? ['redo'] : []),
     ...(photos.any ? ['album'] : []), ...(follow.who === null ? [] : ['follow']), ...(along.possible ? ['along'] : []),
   ]);
+  desk.working = () => days.working;
   desk.replan = (later) => {
     const input = desk.park.dayInput();
     input.guests = guests.today();
-    asked += 1;
-    const mine = asked;
-    return dayMaker.ask(input, later).then((plan) => {
-      if (mine !== asked || !isOpen) return;
+    return days.ask(() => dayMaker.ask(input, later), (plan) => {
       desk.plan = plan;
       if (!past.active) view.show(plan);
-    }, report);
+    });
   };
 
   desk.ui = guests.dress(coach.dress(screens.createPlayUi(root, {
@@ -333,12 +332,12 @@ export function createGame({
       desk.sun.turn(at.tick);
     },
     /** The game is left or hidden: what a later visit needs is kept. */
-    stow,
+    stow, restored: along.restored,
     close() {
       if (!isOpen) return;
       along.stop(); round.reset(); stow(); past.end({ leaving: true });
       isOpen = false;
-      asked += 1;
+      days.drop();
       desk.sun.restart();
       desk.building.close();
       dressing.close();
