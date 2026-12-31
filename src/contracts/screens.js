@@ -93,11 +93,11 @@
  *   onTab(tab: Tab|null): void, onItem(kind: string): void, onStep(way: 'undo'|'redo'): void, onHelp(): void, onLetter(kind: DayKind): void,
  *   onOpen(area: string): void, onFollow(n: number|null): void, onAbout?(): void, onPhoto(): void, onAlong(): void, onSide?(): void, onAlbum(): void,
  *   onGuide?(): void, onHome(): void, onSettings(): void,
- *   onRead?(line: Line): void, speaker?: Speaker,
+ *   onRead?(line: Line): void, speaker?: Speaker, reading?(): boolean,
  * }} PlayCallbacks
  * `onRead`: say these words aloud again, inside the tap. Without it the words have no button for that.
  * `speaker`: what that button does where reading cannot: with sound off it offers to put it on, without a voice Pip
- * chirps. Without it the button only calls `onRead`.
+ * chirps. Without it the button only calls `onRead`. `reading`: the voice of the device is reading, so the words stay.
  */
 
 /**
