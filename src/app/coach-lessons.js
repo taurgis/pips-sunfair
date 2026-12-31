@@ -7,6 +7,7 @@ import { AFTERNOON, waterOn } from '../shared/first-days.js';
 import { isEvening } from '../shared/clock.js';
 import { trainsCome } from '../core/park/index.js';
 import { createNext } from './coach-next.js';
+import { createSuggest } from './coach-suggest.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** `phase`: which step of the lesson, so that the hand shows each step once. */
@@ -14,11 +15,19 @@ import { createNext } from './coach-next.js';
  * @typedef {{
  *   id: string, phase?: string, say?: string, hand: import('../ui/play/coach-hand.js').Gesture|null,
  *   ghost?: { kind: string, x: number, y: number, fits: boolean } | { coaster: import('../contracts.js').Track }, once?: number,
- * }} Lesson `once`: the lesson is over when the hand has shown it for so many seconds.
+ *   patience?: number,
+ * }} Lesson `once`: the lesson is over when the hand has shown it for so many seconds. `patience`: after so many seconds
+ *   it makes way for the next one, and does not come back today
  */
 
-/** From this tick on, the evening of the first day is near and the sun has never been touched: the hand drags it. */
-const SUN_LATE = 1000;
+/** The sun is explained so long after the animal of the story has eaten, in seconds. */
+const AFTER_EATING = 6;
+/** So long a lesson that nothing waits for stands before it makes way, in seconds. */
+const PATIENT = 25;
+/** The arrows are shown once somebody goes round, at the latest so long after the first ride stands, in seconds. */
+const GOING = 20;
+/** So long the hand shows the arrows, in seconds. */
+const ARROWS = 8;
 /** So long nothing has happened before Pip suggests to walk along, in seconds. */
 const QUIET = 8;
 /** How far Pip's hand pulls the handle of a hill, in pixels, and for how long: one turn of it. */
@@ -37,12 +46,22 @@ export const foodStands = (desk) => desk.park.state.things.some((thing) => thing
  *   first: ReturnType<typeof import('./coach-balloon.js').createFirstBalloon>, root: () => (HTMLElement|null),
  *   tab: () => (string|null), rail: () => string, ground: () => string, idle: () => number,
  *   tapped: () => boolean, busy: () => boolean, walking: () => boolean, started: (id: string) => boolean, mark(name: string): void,
+ *   ate: () => number, retired: (id: string) => boolean, wiggle(): void,
  * }} know `tapped`: the first balloon was tapped. `busy`: its story runs. `walking`: the card of somebody who is followed
- *   is open. `started`: a lesson that was offered today
+ *   is open. `started`: a lesson that was offered today, `retired`: one that made way. `ate`: seconds since the animal of
+ *   the story ate, or -1
  */
 export function createLessons(desk, know) {
-  const { learnt, gestures, first } = know;
+  const { learnt, gestures, first, retired } = know;
   const next = createNext(desk, know);
+  /** What day one still asks of the child once it has been offered or has learnt it. */
+  const known = (id) => learnt(id) || retired(id) || know.started(id);
+  const suggest = createSuggest(desk, {
+    learnt, mark: know.mark, idle: know.idle, walking: know.walking, root: know.root, gestures,
+    ready: () => !know.busy() && know.ate() >= 0 && known('sun') && known('follow'),
+  });
+  /** How long the first ride has stood, in seconds. */
+  let stood = 0;
 
   /** To a tab and a thing in it: the hand points at what is still to be tapped. */
   function choose(tab, kind, after) {
@@ -70,20 +89,44 @@ export function createLessons(desk, know) {
     const { lot } = first.pick;
     const at = gestures.lot(lot);
     const step = choose('stalls', 'icecream', () => ({ hand: { at }, ghost: { kind: 'icecream', x: lot.x, y: lot.y, fits: true, face: lot.face } }));
-    return { id: 'stall', say: 'hungry', ...step };
+    // "The sun went back", and then "what helps": the second comes by itself (coach-voice.js).
+    return { id: 'stall', say: 'back', ...step };
   }
 
-  /** @returns {Lesson|null} */
+  const goesRound = () => {
+    for (let n = 0; n < (desk.plan?.count ?? 0); n++) {
+      if (desk.plan.visitor(n).legs.some((leg) => leg.kind === 'ride' && leg.from <= desk.t && leg.to > desk.t)) return true;
+    }
+    return false;
+  };
+
+  /**
+   * @returns {Lesson|null} a child that has the first ride and waits for them to go round: the day can go faster. One that
+   * puts more down right away hears it in the first quiet moment.
+   */
+  function faster(day) {
+    if (day !== 1 || learnt('faster') || first.shown || isEvening(desk.t) || !rides(desk).length) return null;
+    // Found by the child itself.
+    if (desk.sun.pace > 1) {
+      know.mark('faster');
+      return null;
+    }
+    const ready = know.started('faster') || (rides(desk).length === 1 ? stood >= GOING || goesRound() : know.idle() >= QUIET);
+    return ready ? { id: 'faster', say: 'faster', hand: { key: 'fast', seconds: ARROWS } } : null;
+  }
+
+  /** @returns {Lesson|null} after the ice cream: the child may drag the sun itself */
   function sun(day) {
-    if (day !== 1 || learnt('sun') || desk.t < SUN_LATE || isEvening(desk.t) || !rides(desk).length) return null;
-    return { id: 'sun', say: 'sun', hand: gestures.sun(know.root) };
+    if (day !== 1 || learnt('sun') || retired('sun') || know.ate() < AFTER_EATING || isEvening(desk.t) || !rides(desk).length) return null;
+    return { id: 'sun', say: 'sun', patience: PATIENT, hand: gestures.sun(know.root, first.pick?.lead) };
   }
 
   /** @returns {Lesson|null} nothing that must be done: once, somebody to walk along with */
   function follow(day) {
-    if (day !== 1 || learnt('follow') || know.busy() || !rides(desk).length || !(learnt('stall') || desk.t >= AFTERNOON)) return null;
+    if (day !== 1 || learnt('follow') || retired('follow') || know.busy() || !rides(desk).length
+      || !(learnt('stall') || desk.t >= AFTERNOON)) return null;
     if (!know.started('follow') && (know.idle() < QUIET || !gestures.visitor().at())) return null;
-    return { id: 'follow', say: 'follow', hand: gestures.visitor() };
+    return { id: 'follow', say: 'follow', patience: PATIENT, hand: gestures.visitor() };
   }
 
   /** The day on which the train was taught, while the park stays open. */
@@ -163,12 +206,22 @@ export function createLessons(desk, know) {
 
   return {
     /** On every frame: how long nothing was built. @param {number} dt seconds */
-    step: (dt) => next.step(dt),
-    forget: () => next.forget(),
+    step(dt) {
+      next.step(dt);
+      suggest.step(dt);
+      if (rides(desk).length) stood += dt;
+    },
+    forget() {
+      next.forget();
+      suggest.forget();
+      stood = 0;
+    },
+    /** What was suggested is over. */
+    suggested: () => suggest.end(),
     /** @param {number} day @returns {Lesson|null} */
     now(day) {
-      const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? next.now(day) ?? follow(day);
-      return early ?? pull() ?? curl() ?? train() ?? coaster(day) ?? water() ?? weather();
+      const early = ride(day) ?? (know.tapped() ? balloon(day) : null) ?? sun(day) ?? balloon(day) ?? faster(day);
+      return early ?? next.now(day) ?? follow(day) ?? suggest.now(day) ?? pull() ?? curl() ?? train() ?? coaster(day) ?? water() ?? weather();
     },
   };
 }

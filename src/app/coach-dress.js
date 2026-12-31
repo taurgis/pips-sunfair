@@ -78,10 +78,21 @@ export function createDresser(desk, { learnt, onStrip, onGuest }) {
     wiggleOnce('build');
   }
 
+  /** The number on the cart wiggles, where it is to be seen: on Build, or on the rides in the tray. */
+  function wiggleCart() {
+    for (const key of ['build', 'tab-rides']) {
+      const node = /** @type {HTMLElement|null} */ (root()?.querySelector?.(`[data-key="${key}"] .play-count`) ?? null);
+      if (!node || node.hidden || !node.getBoundingClientRect?.().width) continue;
+      node.classList.add('coach-wiggle');
+      node.addEventListener?.('animationend', () => node.classList.remove('coach-wiggle'), { once: true });
+      return;
+    }
+  }
+
   function forget() {
     wiggled.clear();
     folded.clear();
   }
 
-  return { dress, paint, wiggleOnce, wiggleNew, forget };
+  return { dress, paint, wiggleOnce, wiggleNew, wiggleCart, forget };
 }

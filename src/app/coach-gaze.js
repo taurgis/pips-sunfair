@@ -23,8 +23,8 @@ export function createGaze(desk, ring, free) {
   let asked = false;
   /** The zoom to go back to; null when the view is the child's. @type {number|null} */
   let home = null;
-  /** The zoom that was given last: another one comes from the child's fingers. */
-  let given = 0;
+  /** The zoom that was given last: another one comes from the child's fingers. Null while a wide view is on its way. */
+  let given = /** @type {number|null} */ (0);
   let close = false;
   /** @type {Spot|null} what stays in the middle */
   let middle = null;
@@ -37,9 +37,10 @@ export function createGaze(desk, ring, free) {
   function view(nearer, to, wanted) {
     asked = wanted;
     const { zoom } = desk.camera.value;
-    if (home !== null && Math.abs(zoom - given) > 0.001) home = null;
+    if (home !== null && given !== null && Math.abs(zoom - given) > 0.001) home = null;
     home ??= zoom;
-    given = zoom;
+    // A wide view that is still on its way has no zoom of its own yet.
+    given = given === null ? null : zoom;
     close = nearer;
     middle = to;
     last = '';
@@ -49,7 +50,7 @@ export function createGaze(desk, ring, free) {
   function move(dt) {
     const { value } = desk.camera;
     if (home === null) return;
-    if (Math.abs(value.zoom - given) > 0.001) {
+    if (given !== null && Math.abs(value.zoom - given) > 0.001) {
       home = null;
       return;
     }
@@ -69,6 +70,7 @@ export function createGaze(desk, ring, free) {
       gliding = true;
     }
     last = where;
+    given ??= value.zoom;
     if (!close && !middle && value.zoom === home) home = null;
   }
 
@@ -81,9 +83,21 @@ export function createGaze(desk, ring, free) {
     back(to = null, wanted = false) {
       if (to || home !== null) view(false, to, wanted);
     },
+    /**
+     * So far out that two places are seen together, at once on its way and not asked about again: the zoom that the
+     * child had is still the one to go back to. @param {{ x: number, y: number, zoom: number }} at
+     */
+    wide({ x, y, zoom }) {
+      view(false, null, true);
+      given = null;
+      gliding = true;
+      desk.camera.to(x, y, zoom);
+    },
     /** The child touched the screen: a glide stops where it is, and what was asked for before waits like the rest. */
     touched() {
       asked = false;
+      // It was on its way to a wide view: that one is theirs now.
+      if (given === null) home = null;
       if (!gliding) return;
       desk.camera.pan(0, 0);
       gliding = false;
@@ -97,6 +111,7 @@ export function createGaze(desk, ring, free) {
     reset() {
       asked = false;
       home = null;
+      given = 0;
       middle = null;
       ringed = null;
       ring.hide();

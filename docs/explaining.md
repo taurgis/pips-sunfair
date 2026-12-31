@@ -1,6 +1,6 @@
 # Explaining the game better
 
-Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Built:** EX1 ([report](progress/EX1.md)) and EX3 ([report](progress/EX3.md)). **Not yet:** EX2 below. [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
+Written on 31 December 2026. The owner asked for a much better start and explanation, also of making the day go faster, with buttons for it beside run and pause. **Built:** EX1 ([report](progress/EX1.md)), EX2 ([report](progress/EX2.md)) and EX3 ([report](progress/EX3.md)). [onboarding.md](onboarding.md) says how it is now. Each package brings its part over to onboarding.md and [screen.md](screen.md), which lead from then on.
 
 ## 1. What is wrong now
 

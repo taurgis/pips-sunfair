@@ -111,6 +111,8 @@ function measuring(root) {
   }
 
   return {
+    /** The bar of the sun with run and faster: no hand of a balloon points over them. */
+    top: () => boxesOf(root, ['.play-arc', '.play-arc-touch', '.play-run']),
     /** A button came, went or moved: the play screen says so (index.js). */
     changed,
     /** Where the buttons are now. */

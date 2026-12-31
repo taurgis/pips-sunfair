@@ -38,7 +38,7 @@
 
 /* A narrow phone: less room between the buttons. */
 @media (max-width: 340px) {
-  .play-say p { font-size: 13px; }
+  .play-say p { font-size: 15px; }
   .play-say-art { display: none; }
 }
 

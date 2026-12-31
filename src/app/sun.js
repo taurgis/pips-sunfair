@@ -25,12 +25,12 @@ export function createSun(desk, { onEvening, onDay, calm = () => false, fade = (
   let goal = null;
   /** How many times as fast as by itself it runs: one of `SPEEDS`. */
   let pace = SPEEDS[0];
-  /** The picture on its way back: so many ticks ahead of the day when it began, over so many seconds. */
+  /** The picture on its way back: so many ticks ahead of the day when it began, over so many seconds; below 0 it waits. */
   let roll = /** @type {{ ahead: number, long: number, done: number }|null} */ (null);
 
   function shown() {
     if (!roll) return desk.t;
-    const u = Math.min(1, roll.done / roll.long);
+    const u = Math.max(0, Math.min(1, roll.done / roll.long));
     return Math.min(DAY_TICKS, desk.t + roll.ahead * (1 - u * u * (3 - 2 * u)));
   }
 
@@ -97,9 +97,11 @@ export function createSun(desk, { onEvening, onDay, calm = () => false, fade = (
     },
     /**
      * The sun goes somewhere by itself, such as to a balloon. Back, it is seen to go.
-     * @param {number} t @param {{ jump?: boolean }} [how] jump: without rolling, as at the end of a day
+     * @param {number} t
+     * @param {{ jump?: boolean, long?: number, hold?: number }} [how] jump: without rolling, as at the end of a day.
+     *   long: how long the roll takes, in seconds. hold: it starts only after so many seconds, for a view on its way
      */
-    turn(t, { jump = false } = {}) {
+    turn(t, { jump = false, long = 0, hold = 0 } = {}) {
       const from = shown();
       run(false);
       speed(SPEEDS[0]);
@@ -112,7 +114,7 @@ export function createSun(desk, { onEvening, onDay, calm = () => false, fade = (
       if (calm()) {
         fade();
         desk.ui.turnedBack?.();
-      } else roll = { ahead, long: rollSeconds(ahead), done: 0 };
+      } else roll = { ahead, long: long || rollSeconds(ahead), done: -hold };
     },
     /** What is busy ends first: the sun hastens to there, and then does what it did. @param {number} t */
     hasten(t) {
@@ -134,7 +136,7 @@ export function createSun(desk, { onEvening, onDay, calm = () => false, fade = (
       // The sun is heard going down the day, and waits until the picture is there.
       if (roll) {
         roll.done += dt;
-        desk.audio.sfx('sun', { at: clampTick(shown()) });
+        if (roll.done > 0) desk.audio.sfx('sun', { at: clampTick(shown()) });
         if (roll.done >= roll.long) roll = null;
         return;
       }

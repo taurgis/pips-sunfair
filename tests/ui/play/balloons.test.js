@@ -1,7 +1,7 @@
 /** The balloons: what is missed, whether it is helped, a hand past the edge, and never on top of another. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBalloons, handAngle } from '../../../src/ui/play/balloons.js';
+import { createBalloons, handAngle, handBox } from '../../../src/ui/play/balloons.js';
 import { classed, drawings, installPlayDom, keyed, recorder } from './dom.js';
 
 function balloons(taken = []) {
@@ -75,4 +75,33 @@ test('a balloon whose place is under a button stands beside it and points with i
   assert.ok(!covers(place(at(0)), strip, true));
   assert.ok(!at(1).classList.contains('play-balloon--edge'), 'a balloon in the open stays on its place');
   assert.deepEqual(place(at(1)), [180, 300]);
+});
+
+/** The bar of the sun with run and faster under or beside it, as they lie on the screen. */
+const TOPS = [
+  { width: 375, height: 667, boxes: [[60, 8, 104, 52], [60, 62, 104, 106], [116, 4, 311, 60]] },
+  { width: 1024, height: 768, boxes: [[256, 12, 304, 60], [312, 12, 360, 60], [368, 4, 748, 60]] },
+];
+
+test('no hand of a balloon points over the bar of the sun, run or faster, on a phone and on a tablet', () => {
+  for (const { width, height, boxes } of TOPS) {
+    installPlayDom();
+    Object.assign(window, { innerWidth: width, innerHeight: height });
+    const top = boxes.map(([left, above, right, bottom]) => ({ left, top: above, right, bottom }));
+    const { callbacks } = recorder();
+    const made = createBalloons(callbacks, () => ({ taken: () => top, top: () => top, bounds: () => ({ left: 0, top: 0, right: width, bottom: height }) }));
+    const button = () => keyed(made.nodes[0], 'balloon-0');
+    // Places past the upper edge, under the bar, and past the sides near the top.
+    for (let x = 0; x <= width; x += 8) {
+      for (const y of [0, 40, 100, 150]) {
+        made.show([entry('hungry', [x, y], y === 0 || x === 0 || x > width - 8)]);
+        if (!button().classList.contains('play-balloon--edge')) continue;
+        const hand = handBox(place(button()), width, height);
+        for (const box of top) {
+          const meets = hand.left < box.right && hand.right > box.left && hand.top < box.bottom && hand.bottom > box.top;
+          assert.ok(!meets, `${width}x${height}: a balloon for ${x},${y} puts its hand on ${Object.values(box)}`);
+        }
+      }
+    }
+  }
 });

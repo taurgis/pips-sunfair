@@ -1,7 +1,7 @@
 /**
  * @file When Pip speaks and when his hand shows something (docs/onboarding.md). The words are ui/play/coach.js, his
- * bubble coach-voice.js, what there is to learn coach-lessons.js, the first balloon coach-balloon.js. One line and one
- * hand at a time.
+ * bubble coach-voice.js, what there is to learn coach-lessons.js and coach-teach.js, the start coach-hello.js, the first
+ * balloon coach-balloon.js. One line and one hand at a time.
  *
  * What a child has learnt is kept for each island in `help`: 9 means done, and it is never shown again.
  */
@@ -14,20 +14,22 @@ import { askAgain, createAgain } from './coach-again.js';
 import { createBack } from './coach-back.js';
 import { createDresser } from './coach-dress.js';
 import { createGestures } from './coach-gestures.js';
+import { createHello, fresh } from './coach-hello.js';
 import { createLessons, rides } from './coach-lessons.js';
 import { createNotes, NEW_NEEDS } from './coach-notice.js';
 import { createQuiet } from './coach-quiet.js';
 import { createStory } from './coach-story.js';
+import { createTeach } from './coach-teach.js';
 import { createVoice } from './coach-voice.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('./coach-voice.js').Event} Event */
 
-/** Without a touch for this long, the hand comes once more; after that no more today. */
-const IDLE = 20;
 const DONE = 9;
 /** So long after the sun was dragged on day one it goes on by itself, in seconds. */
 const GOES_ON = 3;
+/** A drag of the sun of more than this many ticks teaches it. */
+const DRAGGED = 30;
 /** Said at most once a day, whoever asks. */
 const ONCE = new Set(['evening', 'letters', 'wake', 'rest']);
 
@@ -51,18 +53,11 @@ export function createCoach(desk) {
   let tab = null;
   /** What the next line draws among the rails, and on the path tab. */
   let [rail, ground] = ['coaster', 'path'];
-  /** @type {Set<string>} */
-  const offered = new Set();
-  /** How often each step of a lesson was shown today. @type {Map<string, number>} */
-  const shows = new Map();
-  let lesson = null;
-  let lessonKey = '';
-  /** How long the hand has shown the lesson that is over after that, in seconds. */
-  let shownFor = 0;
-  let lit = '';
   let ran = false;
   /** The sun was dragged and has not gone on since. */
   let dragged = false;
+  /** Where the sun stood when a finger took it. @type {number|null} */
+  let taken = null;
   let early = false;
 
   const saved = () => desk.state().save.islands[desk.island?.n]?.help ?? {};
@@ -80,9 +75,12 @@ export function createCoach(desk) {
   /** The card of somebody who is followed is open: the view is with them, and the tray is behind the card. */
   const walking = () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width);
   const story = createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, free: quiet.free, walking });
+  const hello = createHello(desk, { speak, voice, mark });
+  const teach = createTeach(desk, { hand, voice, mark, idle: () => idle, rest: () => { idle = 0; } });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle, tapped: () => story.tapped,
-    busy: () => story.running || story.touring, walking, started: (id) => offered.has(id), mark,
+    busy: () => story.running || story.touring, walking, started: teach.started, retired: teach.retired, ate: () => story.ate, mark,
+    wiggle: () => dresser.wiggleCart(),
   });
   const notes = createNotes(desk, { learnt, mark, tell, tab: () => tab });
   const back = createBack(desk, { say: (event) => {
@@ -112,22 +110,20 @@ export function createCoach(desk) {
     hand.hide();
     glad.hide();
     ring.hide();
-    // Its hand comes again once the picture has arrived.
-    shows.delete(lessonKey);
-    lessonKey = '';
+    teach.wait();
   }
 
   /** What was going on is forgotten. */
   function forget() {
     back.clear();
-    for (const set of [offered, shows]) set.clear();
+    teach.forget();
+    hello.reset();
     dresser.forget();
     voice.drop();
     lessons.forget();
-    lesson = null;
-    lessonKey = '';
     ran = false;
     dragged = false;
+    taken = null;
     idle = 0;
     story.reset();
     hand.hide();
@@ -158,42 +154,6 @@ export function createCoach(desk) {
     desk.sun.run(true);
   }
 
-  function teach() {
-    // No hand while the sun is dragged, nor while a child looks at who wakes (after day one the view only goes there).
-    const now = desk.sun.dragging || (day > 1 && story.touring) ? null : lessons.now(day) ?? again.now();
-    const key = now ? `${now.id}:${now.phase ?? ''}` : '';
-    if (key !== lessonKey) {
-      // Its hand goes with the lesson that showed it.
-      if (lessonKey) hand.hide();
-      lesson = now;
-      lessonKey = key;
-      shownFor = 0;
-      if (lit && !now?.ghost) {
-        desk.view.ghost(null);
-        lit = '';
-      }
-      if (!now) return;
-      offered.add(now.id);
-      if (now.ghost && lit !== key) {
-        desk.view.ghost(now.ghost);
-        lit = key;
-      }
-      // The words come in turn; the hand with them, or at once when they were said before.
-      const show = !shows.get(key);
-      if (show) shows.set(key, 1);
-      // Some lessons are only shown, without words.
-      if (now.say && !voice.said(now.say)) tell(/** @type {Event} */ (now.say), show && now.hand ? { hand: now.hand, still: () => lessonKey === key } : {});
-      else if (show && now.hand) hand.show(now.hand);
-      return;
-    }
-    // Nothing touched for a while: once more, and then no more today.
-    if (now?.hand && idle >= IDLE && shows.get(key) === 1 && !hand.shown) {
-      shows.set(key, 2);
-      hand.show(now.hand);
-      idle = 0;
-    }
-  }
-
   /** What is new today wiggles once; on the first morning the carousel does. */
   function wiggle() {
     for (const kind of day === 1 && !rides(desk).length ? ['carousel'] : newThingsOn(day)) dresser.wiggleNew(`item-${kind}`);
@@ -214,6 +174,8 @@ export function createCoach(desk) {
     // A tap puts the welcome away, but not one to hear it, or one on the photo, which does it itself.
     if (target && !target.closest?.('.play-say, .play-back')) back.end();
     if (!active || !target) return;
+    // A tap skips the start, and does what it does; one to hear it again does not.
+    if (!target.closest?.('.play-say') && hello.skip()) voice.hush();
     story.touched();
     if (target.closest?.('[data-key="along"], [data-key="along-it"]')) mark('along');
     if (target.closest?.('[data-key="sun"]')) dragged = true;
@@ -223,7 +185,7 @@ export function createCoach(desk) {
       if (!desk.building.chosen) story.letGo();
       // A tap on nothing brings the hand back; a finger that draws sees its own line, not the hand.
       if (tab === 'track' || tab === 'path') hand.hide();
-      else if (lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(lesson.hand);
+      else if (teach.lesson?.hand && !desk.building.chosen && !hand.shown) hand.show(teach.lesson.hand);
     }
   }
 
@@ -238,7 +200,9 @@ export function createCoach(desk) {
   window.addEventListener?.('keydown', (event) => {
     quiet.key();
     idle = 0;
-    if (/** @type {KeyboardEvent} */ (event)?.key !== 'Tab' && !/** @type {any} */ (event?.target)?.closest?.('.play-say, .play-back')) back.end();
+    if (/** @type {KeyboardEvent} */ (event)?.key === 'Tab' || /** @type {any} */ (event?.target)?.closest?.('.play-say, .play-back')) return;
+    if (hello.skip()) voice.hush();
+    back.end();
   }, true);
 
   return {
@@ -253,13 +217,18 @@ export function createCoach(desk) {
       else if (why === 'too-short' && active && tab === 'track') hand.show(rail === 'train' ? gestures.round() : gestures.track());
       // Water or a wall of rides in the way of the little train: what helps is a round.
       speak(event, why === 'no-room' && tab === 'track' && rail === 'train' ? 'train-room' : why);
+      // The first evening says what the hearts are for.
+      if (event === 'evening' && active && day === 1 && desk.park.state.counted > 0) voice.follow('clouds', { still: () => isEvening(desk.t) });
     },
     warn: voice.warn,
+    get reading() { return voice.reading; },
     /** @param {number} dt seconds */
     step(dt) {
       quiet.step(dt);
       dresser.paint();
       voice.step(dt);
+      // Pip's words are larger on the first day.
+      root()?.classList?.toggle('play--first', active && desk.park.state.day === 1);
       if (!active) return;
       again.step();
       // Pip says one thing while the child is welcomed back; the park waits for the tap.
@@ -273,14 +242,18 @@ export function createCoach(desk) {
       hand.step(dt);
       glad.step(dt);
       if (desk.park.state.day !== day) newDay();
-      if (desk.sun.dragging || dragged) {
-        mark('sun');
-        mark('again-sun');
+      if (hello.running) {
+        hand.hide();
+        // The quiet after which a hand comes again is counted from the end of the start.
+        idle = 0;
+        hello.step();
+        return;
       }
       notes.step(day);
       if (isEvening(desk.t)) {
         hand.hide();
         story.rest();
+        voice.beat();
         return;
       }
       if (day === 1) {
@@ -292,8 +265,8 @@ export function createCoach(desk) {
       run();
       // The hand waits until the park is there to point in.
       lessons.step(dt);
-      if (desk.plan) teach();
-      if (lesson?.once && hand.shown && (shownFor += dt) >= lesson.once) mark(lesson.id);
+      // No hand while the sun is dragged, nor while a child looks at who wakes (after day one the view only goes there).
+      if (desk.plan) teach.step(desk.sun.dragging || (day > 1 && story.touring) ? null : lessons.now(day) ?? again.now(), dt, lessons.suggested);
       voice.flush();
       // While a line is being drawn no hand comes; it waits until nothing happens for a while.
       if (down && (tab === 'track' || tab === 'path')) {
@@ -332,7 +305,9 @@ export function createCoach(desk) {
       if (!active) hush();
       else if (day === 1 && !count) {
         desk.building.tab('rides');
-        if (!voice.said('welcome')) speak('welcome');
+        // The very first time Pip says who he is before he asks anything.
+        if (fresh(desk)) hello.start();
+        else if (!voice.said('welcome')) speak('welcome');
       } else hush();
     },
     /** Another park is put on the screen. */
@@ -342,7 +317,7 @@ export function createCoach(desk) {
       tab = null;
       day = 0;
       notes.forget();
-      lit = '';
+      teach.reset();
       forget();
     },
     /** The balloons that hang now: on the first day exactly one, the one of the story. */
@@ -357,6 +332,31 @@ export function createCoach(desk) {
         }
       }
       return list;
+    },
+    /** The arrows were tapped: the child knows them. */
+    sped() {
+      mark('faster');
+    },
+    /**
+     * A finger or a key on the sun. @param {'start'|'move'|'end'} phase @param {number} before where the sun stood
+     */
+    dragged(phase, before) {
+      if (phase === 'start') taken = before;
+      if (taken !== null && Math.abs(desk.t - taken) > DRAGGED) {
+        mark('sun');
+        mark('again-sun');
+      }
+      if (phase === 'end') taken = null;
+    },
+    /**
+     * A tap on a balloon, before the sun goes back. The first one of all is shown by the story: it is seen to go.
+     * @param {import('../contracts.js').Balloon} balloon @returns {boolean} false when the ordinary help turns the sun
+     */
+    back(balloon) {
+      if (!active || day !== 1 || !story.isFirst(balloon)) return false;
+      desk.audio.sfx('balloonTap');
+      story.turnBack();
+      return true;
     },
     /** A tap on a balloon; the sun has gone back already. @param {import('../contracts.js').Balloon} balloon */
     tapped(balloon) {

@@ -57,13 +57,15 @@ for (const photo of [false, true]) {
 }
 
 test('a day or six later nothing welcomes, and the second visit of a day does not either', async () => {
-  for (const days of [0, 1, 6]) assert.deepEqual(said(await leftFor(days)), [], `${days} days`);
+  // Who has one ride and has not found the arrows yet may hear of them; that is a lesson, no welcome.
+  const welcomes = (park) => said(park).filter((key) => key !== 'coach.faster');
+  for (const days of [0, 1, 6]) assert.deepEqual(welcomes(await leftFor(days)), [], `${days} days`);
   const park = await leftFor(30);
   park.game.close();
   park.calls.ui.length = 0;
   await park.open();
   park.run(1);
-  assert.deepEqual(said(park), []);
+  assert.deepEqual(welcomes(park), []);
   assert.equal(park.state.save.islands[0].played, localDay());
 });
 

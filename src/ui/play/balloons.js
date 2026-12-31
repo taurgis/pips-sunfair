@@ -12,6 +12,10 @@ import { picture } from './pictures/index.js';
 const HALF = 30;
 /** At an edge the hand sticks out this far from the middle of the balloon: it stays on the screen. */
 const HAND = 66;
+/** Where the drawing of the hand lies along its way out, from and to, and half its width; a tablet's is the larger. */
+const DRAWN = { from: 16, to: 62, half: 18 };
+/** A balloon that had to keep its hand off the top stays this much further from there. */
+const OFF_TOP = 34;
 /** What a balloon covers round the point of its place, with its heart; past the edge it stands round that point. */
 const REACH = { left: HALF, right: HALF + 5, up: 74, down: 0 };
 const EDGE_REACH = { left: HALF, right: HALF + 5, up: HALF + 6, down: HALF };
@@ -26,9 +30,23 @@ export function handAngle([x, y], width, height) {
 }
 
 /**
+ * The box round the hand of a balloon at the edge, which points from the middle of the screen out past it.
+ * @param {[number, number]} at the middle of the balloon @returns {import('./free.js').Box}
+ */
+export function handBox([x, y], width, height) {
+  const turn = (handAngle([x, y], width, height) * Math.PI) / 180;
+  const [dx, dy] = [Math.sin(turn), -Math.cos(turn)];
+  const ends = [DRAWN.from, DRAWN.to].flatMap((far) => [-DRAWN.half, DRAWN.half].map((side) => [x + dx * far - dy * side, y + dy * far + dx * side]));
+  const [xs, ys] = [ends.map((end) => end[0]), ends.map((end) => end[1])];
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
+
+const meet = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+/**
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
- * @param {() => { taken(): import('./free.js').Box[], over?(): import('./free.js').Box[], bounds(): import('./free.js').Box }} free
- *   where the buttons are (free.js)
+ * @param {() => { taken(): import('./free.js').Box[], over?(): import('./free.js').Box[], top?(): import('./free.js').Box[],
+ *   bounds(): import('./free.js').Box }} free where the buttons are (free.js)
  */
 export function createBalloons(callbacks, free) {
   const node = el('div', { class: 'play-balloons' });
@@ -74,7 +92,17 @@ export function createBalloons(callbacks, free) {
       left: Math.max(bounds.left, HAND - HALF), right: Math.min(bounds.right, window.innerWidth - HAND + EDGE_REACH.right),
       top: Math.max(bounds.top, HAND - EDGE_REACH.up), bottom: Math.min(bounds.bottom, window.innerHeight - HAND + HALF),
     };
-    return { at: clearSpot(want, EDGE_REACH, inner, [...buttons, ...taken]), edge: true };
+    // The hand keeps off the bar of the sun, run and faster: a child would take it for Pip's.
+    const guarded = around.top?.() ?? [];
+    let away = [];
+    let at = clearSpot(want, EDGE_REACH, inner, [...buttons, ...taken]);
+    for (let more = OFF_TOP; more <= 3 * OFF_TOP; more += OFF_TOP) {
+      const box = handBox(at, window.innerWidth, window.innerHeight);
+      if (!guarded.some((one) => meet(box, one))) break;
+      away = guarded.map((one) => ({ left: one.left - more, right: one.right + more, top: one.top - more, bottom: one.bottom + more }));
+      at = clearSpot(want, EDGE_REACH, inner, [...buttons, ...taken, ...away]);
+    }
+    return { at, edge: true };
   }
 
   return {

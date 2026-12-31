@@ -175,15 +175,15 @@ export function createGame({
   }, report);
 
   desk.ui = guests.dress(coach.dress(screens.createPlayUi(root, {
-    onSun: (at, phase) => { desk.building.tidy(); desk.sun.drag(at, phase); },
+    onSun: (at, phase) => { const from = desk.t; desk.building.tidy(); desk.sun.drag(at, phase); coach.dragged(phase, from); },
     onRun: (on) => desk.sun.run(on),
-    onSpeed: () => desk.sun.faster(),
+    onSpeed: () => { desk.sun.faster(); coach.sped(); },
     onBalloon: (balloon) => {
       desk.sun.slow();
       // Helped already: the sun goes on, and they come.
       if (balloon.help) { desk.sun.run(true); return; }
       follow.follow(null);
-      help.balloon(balloon);
+      if (!coach.back(balloon)) help.balloon(balloon);
       balloons.ask(balloon);
       coach.tapped(balloon);
     },
@@ -209,7 +209,7 @@ export function createGame({
     onAlong: () => desk.ride(),
     onAlbum: () => photos.open(),
     onGuide: openGuide,
-    onRead: (line) => onReadAsked(t(line.key, line.vars)), speaker,
+    onRead: (line) => onReadAsked(t(line.key, line.vars)), speaker, reading: () => coach.reading,
     onHome,
     onSettings,
   })));

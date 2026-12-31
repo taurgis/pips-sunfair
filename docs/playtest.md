@@ -9,6 +9,7 @@ One grown-up, one child of about 7, one day in the park (ten to twenty minutes),
 | Watch | It landed | It did not |
 | --- | --- | --- |
 | The start | A first ride stands within a minute | Looks, taps around, waits for you |
+| The arrows | Taps them, and sees that the day hurries | Never touches them, or does not see what changed |
 | The first balloon | Taps it by itself | Does not see it, or waits for it to go |
 | The sun goes back | Notices that it is the same rabbit, and that it now gets an ice cream | Does not connect the two |
 | The balloon that turns pink | Sees that the stall helped, and who got something | Asks why it is pink, or puts down another one at once |
@@ -42,6 +43,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, één dag in het park (tien tot
 | Kijk bij | Het is geland | Het is niet geland |
 | --- | --- | --- |
 | Het begin | Binnen een minuut staat er een eerste attractie | Kijkt, tikt wat rond, wacht op jou |
+| De pijltjes | Tikt erop, en ziet dat de dag sneller gaat | Raakt ze nooit aan, of ziet niet wat er veranderde |
 | De eerste ballon | Tikt er zelf op | Ziet hem niet, of wacht tot hij weggaat |
 | De zon gaat terug | Merkt dat het hetzelfde konijn is, en dat het nu een ijsje krijgt | Legt het verband niet |
 | De ballon die roze wordt | Ziet dat de kraam hielp, en wie er iets kreeg | Vraagt waarom hij roze is, of zet er meteen nog een neer |

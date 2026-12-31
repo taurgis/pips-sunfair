@@ -18,6 +18,7 @@ const RIDE = ['src/render/rides/form', 'art/kit/', 'art/models/rides/form', 'too
 const BAKE = ['tools/bake/', 'art/kit/', 'art/models/animals/'];
 const FLOWER = [...RIDE, 'src/render/rides/moonflower', 'src/shared/catalog/rides/moonflower', 'art/models/rides/mo', 'art/baked/garden/mo'];
 export const LONG = [
+  ['tests/app/first-day.test.js', ['src/app/coach', 'src/app/sun.js']],
   ['tests/app/free-island.test.js', ['tools/clip/', 'src/core/world/']],
   ['tests/core/park/random.test.js', PARK],
   ['tests/core/park/gifts.test.js', PARK],

@@ -13,7 +13,8 @@ test('opening an island shows its park, works out the day and lets Pip say hello
   assert.equal(park.last('view', 'setPark')[0].state.island, 'home');
   assert.equal(park.questions.length, 1);
   assert.equal(park.game.peek().ready, true);
-  assert.equal(park.last('ui', 'say')[0].key, 'coach.welcome');
+  park.run(0.1);
+  assert.equal(park.last('ui', 'say')[0].key, 'coach.hello');
   assert.deepEqual(park.last('audio', 'scene'), ['park']);
   assert.deepEqual(park.last('fingers', 'setEnabled'), [true]);
   assert.equal(park.state.save.last, 1, 'the island is the last one played');
@@ -196,9 +197,11 @@ test('an answer for an older park is not shown', async () => {
 test('what Pip says is read aloud only when that is switched on', async () => {
   const quiet = openGame({ readAloud: false });
   await quiet.open();
+  quiet.run(0.1);
   assert.deepEqual(quiet.spoken, []);
   const reading = openGame({ readAloud: true });
   await reading.open();
+  reading.run(0.1);
   assert.equal(reading.spoken.length, 1);
 });
 

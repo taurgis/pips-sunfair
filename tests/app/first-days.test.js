@@ -129,7 +129,9 @@ test('a child that never touches the balloon sees one, hears nothing twice and r
   assert.equal(kid.balloons.size, 1);
   assert.equal(kid.most, 1);
   for (const key of kid.order()) assert.equal(kid.said(key), 1, key);
-  assert.deepEqual(kid.order().slice(0, 3), ['coach.welcome', 'coach.coming', 'coach.all']);
+  // It chose a ride before Pip said who they are: no start, and no welcome.
+  assert.equal(kid.said('coach.hello') + kid.said('coach.welcome'), 0);
+  assert.deepEqual(kid.order().slice(0, 3), ['coach.coming', 'coach.faster', 'coach.all']);
   assert.equal(kid.said('coach.balloon'), 1);
   assert.equal(kid.said('coach.hungry'), 0, 'not before the balloon is tapped');
   assert.equal(kid.said('coach.stall'), 0);
@@ -142,8 +144,9 @@ test('a child that taps the balloon and puts the ice cream there: the same anima
   await kid.play(900, () => kid.hanging.length === 1);
   const [{ balloon }] = kid.hanging;
   kid.park.hooks.ui.onBalloon(balloon);
-  await kid.play(5);
+  await kid.play(12);
   assert.equal(kid.park.game.peek().t, balloon.lead, 'the sun waits for the child');
+  assert.equal(kid.said('coach.back'), 1);
   assert.equal(kid.said('coach.hungry'), 1);
 
   kid.park.hooks.ui.onTab('stalls');
@@ -159,7 +162,8 @@ test('a child that taps the balloon and puts the ice cream there: the same anima
   assert.equal(kid.balloons.size, 1);
   for (const key of kid.order()) assert.equal(kid.said(key), 1, key);
   const order = kid.order();
-  assert.ok(order.indexOf('coach.balloon') < order.indexOf('coach.hungry') && order.indexOf('coach.hungry') < order.indexOf('coach.stall'));
+  const at = ['coach.balloon', 'coach.back', 'coach.hungry', 'coach.stall'].map((key) => order.indexOf(key));
+  assert.deepEqual(at, [...at].sort((a, b) => a - b), order.join(' '));
 });
 
 test('a child that drags the sun at once is back in the morning, then plays the day as any other', async () => {
@@ -203,7 +207,9 @@ test('the view comes close to the animal as it gets hungry and as it eats, and k
   assert.ok(Math.abs(look() - home) < 0.01, 'and out again');
 
   kid.park.hooks.ui.onBalloon(kid.hanging[0].balloon);
+  kid.park.browser.window.dispatch('pointerdown', { target: { id: 'scene' } });
   kid.park.hooks.fingers.onZoom(0.9, 0, 0);
+  kid.park.browser.window.dispatch('pointerup', { target: { id: 'scene' } });
   await kid.play(3);
   const pinched = look();
   assert.ok(pinched < home);

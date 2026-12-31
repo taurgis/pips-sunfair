@@ -170,14 +170,17 @@ export function createGestures(desk) {
     /** The middle of a lot, on the screen. @param {{ x: number, y: number, w: number, h: number }} lot */
     lot: (lot) => () => desk.painter.toScreen(lot.x + lot.w / 2, lot.y + lot.h / 2),
     track,
-    /** The sun, dragged back to the morning and forth again. @param {() => (HTMLElement|null)} root */
-    sun(root) {
+    /**
+     * The sun, dragged back and forth again. @param {() => (HTMLElement|null)} root
+     * @param {number} [back] the tick to go back to: over what has just happened
+     */
+    sun(root, back) {
       const way = () => {
         const arc = /** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="sun"]') ?? null);
         const box = arc?.getBoundingClientRect?.();
         if (!box?.width) return [];
         const from = desk.t;
-        const to = Math.max(0, from - 600);
+        const to = Math.max(0, back === undefined || back >= from ? from - 600 : back);
         const ticks = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8);
         return /** @type {[number, number][]} */ ([...ticks, ...ticks.slice(0, -1).reverse()].map((t) => {
           const [x, y] = pointOn(t, box.width, box.height);
@@ -190,8 +193,10 @@ export function createGestures(desk) {
     visitor() {
       let who = -1;
       const spot = /** @type {any} */ ({});
+      // Not somebody who sits on a ride: a tap there takes the ride.
+      const riding = (n) => desk.plan?.visitor(n).legs.some((leg) => leg.kind === 'ride' && leg.from <= desk.t && leg.to > desk.t);
       /** @returns {[number, number]|null} */
-      const where = (n) => (desk.plan?.where(n, desk.t, spot) ? desk.painter.toScreen(spot.x, spot.y, 0.4) : null);
+      const where = (n) => (desk.plan?.where(n, desk.t, spot) && !riding(n) ? desk.painter.toScreen(spot.x, spot.y, 0.4) : null);
       /** How far from the middle, or Infinity when that is too far to point at. */
       const far = (at) => {
         const [width, height] = [window.innerWidth, window.innerHeight];

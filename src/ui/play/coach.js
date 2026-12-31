@@ -3,6 +3,7 @@
  * meant (docs/onboarding.md). His hand is coach-hand.js; when he speaks is app/coach.js.
  */
 import { registerMessages } from '../../i18n/index.js';
+import { pipEmblem } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import words from './coach-words.js';
 import { picture } from './pictures/index.js';
@@ -24,8 +25,11 @@ export function coachLine(event, why) {
   return { key: OWN.has(event) ? `coach.${event}` : `play.say.${event}` };
 }
 
-/** The picture of each line: a name of pictures/, or one of the two drawn here. */
+/** The picture of each line: a name of pictures/, Pip's face, or one of the two drawn here. */
 export const ART = Object.freeze({
+  hello: 'pip', gate: 'pip', faster: 'faster', back: 'sunrise', photo: 'photo', flowers: 'tulip', ahead: 'faster',
+  clouds: 'cloud', trackHow: 'track', thirstyHow: 'drinks', paperHow: 'bin', lettersHow: 'sunrise', warmHow: 'tree',
+  rainHow: 'need-wet', toiletHow: 'toilet', themeHow: 'gift', trainHow: 'track', waterHow: 'sea',
   welcome: 'rides', place: 'rides', another: 'rides', onemore: 'cart', coming: 'friend', all: 'smile', balloon: 'balloon',
   hungry: 'need-hungry', stall: 'icecream',
   follow: 'eye', sun: 'sunrise', evening: 'moon', track: 'chest', along: 'along', noride: 'along', wake: 'cloud', thirsty: 'need-thirsty', gift: 'bow',
@@ -56,6 +60,7 @@ export function bubbleArt(key) {
   const name = ART[key.slice('coach.'.length)];
   if (!name) return null;
   if (name === 'chest') return chest();
+  if (name === 'pip') return el('span', { class: 'play-say-pip' }, [pipEmblem()]);
   // A balloon with an ice cream in it, as it hangs over the park.
   return name === 'balloon' ? el('span', { class: 'play-mini-balloon' }, [picture('need-hungry')]) : picture(name);
 }

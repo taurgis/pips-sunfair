@@ -46,3 +46,20 @@
   background: var(--paper); border: var(--edge); border-radius: 24px; box-shadow: 0 3px 0 var(--ink); animation: coach-glad 0.9s ease-out;
 }
 @keyframes coach-glad { from { opacity: 0; transform: translateY(18px) scale(0.6); } 60% { transform: translateY(-4px) scale(1.08); } }
+
+/* Day one: Pip's words are the whole explanation, so they are larger, and so is the picture that says the same. */
+.play-say-pip { display: flex; }
+.play-say-pip .brand-emblem { width: 43px; height: 44px; }
+.play.play--first .play-say p { font-size: 18px; }
+.play.play--first .play-say-art { align-items: center; }
+.play.play--first .play-say-art .play-picture { width: 44px; height: 44px; }
+.play.play--first .play-mini-balloon { width: 44px; height: 44px; }
+.play.play--first .play-mini-balloon .play-picture { width: 30px; height: 30px; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .play.play--first .play-say p { font-size: 22px; }
+}
+/* On the narrowest phone the gate is just above the words: they take no more room than the button in them. */
+@media (max-width: 340px) {
+  .play.play--first .play-say p { font-size: 16px; }
+  .play.play--first .play-say { padding-top: 0; padding-bottom: 0; }
+}

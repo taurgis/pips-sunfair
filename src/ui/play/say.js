@@ -111,6 +111,12 @@ export function createSay(callbacks, root, moved = () => {}) {
 
   /** By themselves: they are kept. */
   function go() {
+    // While the device's voice reads them, the words stay.
+    if (callbacks.reading?.()) {
+      going = setTimeout(go, 1000);
+      /** @type {any} */ (going)?.unref?.();
+      return;
+    }
     kept = [line, options];
     line = null;
     options = {};

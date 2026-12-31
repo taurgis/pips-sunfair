@@ -16,8 +16,10 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 /**
  * One of these: a button by its `data-key`, a point of the screen, or a way that the finger goes. `at` and `way` are
- * asked on every frame, so that the hand stays on what moves; null or an empty way hides it.
- * @typedef {{ key: string } | { at: () => ([number, number]|null) } | { way: () => [number, number][] }} Gesture
+ * asked on every frame, so that the hand stays on what moves; null or an empty way hides it. `seconds`: how long it is
+ * shown when that is not as long as usual.
+ * @typedef {({ key: string } | { at: () => ([number, number]|null) } | { way: () => [number, number][] })
+ *   & { seconds?: number }} Gesture
  */
 
 /** The point a part of the way along these points. @param {[number, number][]} points @param {number} part 0 to 1 */
@@ -148,7 +150,7 @@ export function createHand(root, { calm, of }) {
     step(dt) {
       if (!spec) return;
       age += dt;
-      if (age >= SHOW) hide();
+      if (age >= (spec.seconds ?? SHOW)) hide();
       else place();
     },
   };

@@ -89,6 +89,9 @@ test('a tap on a balloon: the day is back at once, the picture rolls back to it,
   assert.equal(peek(park).t, balloon.lead, 'the rules are back from the first frame');
   assert.equal(peek(park).pace, 1);
   assert.equal(peek(park).shown, from, 'nothing jumps on the screen');
+  // The balloon of the first day: the view goes out first, and the picture waits for it.
+  park.run(1);
+  assert.equal(peek(park).shown, from);
 
   let last = peek(park).shown;
   for (let i = 0; i < 8; i++) {

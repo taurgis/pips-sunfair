@@ -27,8 +27,11 @@ const WAIT = 20;
  *   somebody itself. `free`: the view may move now
  */
 export function createTour(desk, gaze, { animal, walking, free }) {
-  /** `board`: the tick at which the animal gets on. `wait`: seconds for a ride in use. `left`: seconds of looking. */
-  let tour = /** @type {{ board?: number, wait?: number, left?: number }|null} */ (null);
+  /**
+   * `board`: the tick at which the animal gets on, `who`: that animal when it is not the one of the story. `wait`:
+   * seconds for a ride in use. `left`: seconds of looking.
+   */
+  let tour = /** @type {{ board?: number, who?: () => (At|null), wait?: number, left?: number }|null} */ (null);
 
   /**
    * Where somebody sits on a ride, or gets on one in a moment: who is on now before who has yet to, then the nearest to
@@ -81,9 +84,23 @@ export function createTour(desk, gaze, { animal, walking, free }) {
     gaze.back();
   }
 
+  /**
+   * The first who come to the first ride: the view goes with one of them until it gets on.
+   * @param {number} n @param {number} from the tick at which it does @returns {boolean}
+   */
+  function come(n, from) {
+    if (busy()) return false;
+    const spot = /** @type {any} */ ({});
+    const who = () => (desk.plan?.where(n, desk.t, spot) ? { x: spot.x, y: spot.y } : null);
+    tour = { board: from, who };
+    gaze.look(who);
+    return true;
+  }
+
   return {
     giant,
     ride,
+    come,
     stop,
     /** A finger ends the looking, not the waiting for something to look at. */
     interrupt() {
@@ -114,7 +131,7 @@ export function createTour(desk, gaze, { animal, walking, free }) {
       } else if (tour.board !== undefined) {
         if (desk.t < tour.board) return;
         // It is on: the view rests on the ride, not on the seat that goes round.
-        const at = animal();
+        const at = (tour.who ?? animal)();
         gaze.mark(null);
         if (at) gaze.look(() => at);
         tour = { left: BOARDED };

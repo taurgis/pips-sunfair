@@ -218,6 +218,9 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
         await page.waitForFunction(() => window['__peek']().ready, undefined, { timeout: 120_000 });
         await page.waitForSelector('[data-key="item-teacups"]');
         const where = `${width}x${height} ${locale}`;
+        // A tap skips the start (docs/explaining.md section 4): the view goes back to where the first ride is chosen.
+        await page.touchscreen.tap(width / 2, 120);
+        await page.waitForTimeout(2000);
         // The gate and Pip, on the screen and under no button.
         const unseen = await page.evaluate(() => [[32.5, 63], [30.75, 58.6]].filter(([x, y]) => {
           const [sx, sy] = window['__peek']().screenOf(x, y);
