@@ -141,6 +141,15 @@ for (const { width, height, port, rest, green } of SIZES) {
   });
 }
 
+/**
+ * A device with a voice for this language, so that the button that reads is there: a test browser has none, and then the
+ * game offers none. Runs in the page, before the game.
+ */
+function standInVoice(lang) {
+  const synth = { getVoices: () => [{ name: 'Stand-in', lang, localService: true }], speak() {}, cancel() {}, addEventListener() {}, removeEventListener() {} };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+}
+
 /** The widths of the phones of docs/plan.md, and one between. */
 const PHONES = [[320, 568], [375, 667], [390, 844], [430, 932]];
 
@@ -202,6 +211,7 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
           window['__PIP_TEST__'] = { attach: (peek) => { window['__peek'] = peek; } };
           if (!window.localStorage.getItem(key)) window.localStorage.setItem(key, value);
         }, [KEY, exportSave(sanitize({ locale, localeChosen: true, quality: 'low' }))]);
+        await page.addInitScript(standInVoice, locale === 'nl' ? 'nl-BE' : 'en-GB');
         await page.goto(server.resolvedUrls.local[0]);
         await page.waitForSelector('#loading.is-done', { state: 'attached', timeout: 120_000 });
         await page.tap('[data-key="play"]');
