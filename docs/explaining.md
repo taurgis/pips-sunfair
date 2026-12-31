@@ -102,6 +102,10 @@ A tap on a balloon, and Pip's own help, no longer jumps. The sun rolls back alon
 
 **When the balloon comes.** Now after 60 **seconds**. In the trial the day at 6 times was at tick 476 by then. It has to be counted in **ticks: 100 after the first ride,** or 14 after the third (`PATIENCE` and `SETTLE` in `coach-story.js`). That is 60 seconds by itself, and 20 at 3 times. Before that moment the lesson of the arrows is the only thing asked. When the rabbit is about to get its balloon, the day goes back to 1. The counting in ticks and the slowing came with EX1.
 
+**The first time that the sun turns back** has to be seen. On the film of EX1 it takes 1.4 seconds here, the sun moves about 30 px, and the view slides and comes closer in the same moment. So for the balloon of the story it takes **2.4 seconds,** and the view **stands still until the sun is there,** wide enough that the animals are seen walking from the carousel back to the gate. Only then does it go to the rabbit. Every other time stays as EX1 made it.
+
+**A balloon that is out of sight** has a small hand that points to its place (`src/ui/play/balloons.js`). On a tablet it lay over the sun's bar for a whole day, and looked like Pip showing where to tap. It may not touch the bar, run or faster. This was so before EX1, and matters now that Pip's hand explains the sun.
+
 **The lesson of the arrows** is learnt by a tap on them. The hand shows it for 8 seconds and comes back once, as in onboarding.md section 5. A child that puts down a second ride at once does not hear it now, but in the first quiet moment.
 
 **The lesson of the sun** is no longer at tick 1000. It comes 6 seconds after the rabbit has eaten, and is learnt by one drag of more than 30 ticks. A child that dragged the sun before does not hear it. After the drag the sun runs on by itself on this day, as now.
@@ -141,11 +145,12 @@ A tap on a balloon, and Pip's own help, no longer jumps. The sun rolls back alon
 The other lines of day one stay as they are.
 
 ### Files
-`src/app/coach*.js`, `src/app/camera.js` and `flight.js` where the start needs it, `src/ui/play/say.js`, `coach-words.js`, `coach.css`, `layout.css`. A new `src/app/coach-hello.js` for the start. `docs/onboarding.md` sections 2 to 5, `docs/playtest.md`.
+`src/app/coach*.js`, `src/app/camera.js` and `flight.js` where the start needs it, `src/app/sun.js` for the longer way back, `src/ui/play/balloons.js`, `say.js`, `coach-words.js`, `coach.css`, `layout.css`. A new `src/app/coach-hello.js` for the start. `docs/onboarding.md` sections 2 to 5, `docs/playtest.md`.
 
 ### Done when
 - The five children of `first-day.e2e.mjs` still reach the evening, also with a sixth that taps the arrows whenever it can. No line comes twice, and never two at a time.
 - For the child that follows the hand: the first ride stands within 20 seconds, the balloon hangs within 60, and **until the sun was dragged there are never 30 seconds in a row** without a new line, a new hand or something it was asked to do. A test counts it.
+- On film the first turn back takes 2.4 seconds with a view that stands still. A test for both, and one that no hand of a balloon lies on the sun's bar or its buttons, at 375x667 and 1024x768.
 - In fifty parks exactly one balloon hangs on day one until it is tapped, also at 3 and at 6 times, and the sun turns back at least 40 ticks.
 - A child that taps through the start, one that puts down three rides at once and one that drags the sun first hear nothing that they did already.
 - A game saved in the middle of day one, before this package, goes on without the start and without an error.
@@ -203,5 +208,5 @@ Dutch and English come with each package. The others follow in TR and fall back 
 
 ## 7. What is not certain
 - **No child has tried any of it.** For the child test ([playtest.md](playtest.md)): does it see that the sun turned back, and does it say so? Does it use the arrows to skip what it should look at? Does it tap through the start?
-- Whether 6 times is nice to look at, or only useful. When it is not nice on film, 4 times is the highest: one number.
+- 6 times stays: on the films of EX1 the park keeps its calm look, everybody goes in small steps, and the roofs of the carousels do not turn. Those films have 8 pictures a second, so whether it is pleasant on a real screen is for the child test. When it is not, 4 times is the highest: one number.
 - The trial of the button and the rolling sun was made on 31 December in the built game, on a computer. No iPad.
