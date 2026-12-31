@@ -132,6 +132,8 @@ for (const { width, height, port } of SIZES) {
       await openBook(page);
       const ids = await page.$$eval('.guide-tile', (tiles) => tiles.map((tile) => tile.dataset.key.slice('guide-'.length)));
       assert.deepEqual(ids.sort(), [...TOPICS, ...ONLY_TOLD].sort());
+      // The first time the book is open, nothing in it is new.
+      assert.equal(await page.locator('.guide-dot').count(), 0);
       // Large enough to tap and to read.
       const sizes = await page.$$eval('.guide-tile', (tiles) => tiles.map((tile) => [
         Math.min(tile.offsetWidth, tile.offsetHeight), parseFloat(getComputedStyle(tile.querySelector('.guide-name')).fontSize),

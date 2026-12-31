@@ -5,7 +5,7 @@
  */
 import { isCalm } from '../ui/base/calm.js';
 import { createBook, lineOf, linesOf } from '../ui/guide/index.js';
-import { TOPICS, topicsOn } from '../ui/guide/topics.js';
+import { TOPICS, dotsOn, openedKey, topicsOn } from '../ui/guide/topics.js';
 import { createHand } from '../ui/play/coach-hand.js';
 import { picture } from '../ui/play/pictures/index.js';
 import { createSpeaker } from '../ui/play/speaker.js';
@@ -19,8 +19,6 @@ import { createShows } from './guide-show.js';
 /** So long after the first of two lines the second comes, in seconds. */
 const SECOND = 3;
 const DONE = 9;
-/** The key under which an island keeps that a topic was opened. */
-export const openedKey = (id) => `book-${id}`;
 
 /**
  * @param {Desk} desk
@@ -152,7 +150,9 @@ export function createGuide(desk, { follow, dressing, onLayer, speaker, onRead }
     open() {
       stop();
       const { free } = desk.island;
-      const opened = help();
+      const topics = topicsOn(desk.park.state.day, free);
+      const { fresh, keep } = dotsOn(topics, help());
+      if (keep) desk.keep({ help: keep });
       if (!book.open) ran = desk.sun.running;
       desk.sun.run(false);
       desk.hush();
@@ -160,7 +160,7 @@ export function createGuide(desk, { follow, dressing, onLayer, speaker, onRead }
       // Which of them can be shown is asked when its card opens: the park may have changed by then.
       book.show({
         free,
-        topics: topicsOn(desk.park.state.day, free).map((topic) => ({ ...topic, fresh: opened[openedKey(topic.id)] !== DONE })),
+        topics: topics.map((topic) => ({ ...topic, fresh: fresh.includes(topic.id) })),
         canShow: (id) => Boolean(showOf(id)),
       });
     },

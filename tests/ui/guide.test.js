@@ -1,8 +1,8 @@
 /** The book "How it works": which topics a day has, its words, and that every picture it names is drawn. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPICS, topicsOn } from '../../src/ui/guide/topics.js';
-import { SCENES } from '../../src/ui/guide/pictures.js';
+import { TOPICS, dotsOn, openedKey, topicsOn } from '../../src/ui/guide/topics.js';
+import { SCENES, pencil } from '../../src/ui/guide/pictures.js';
 import messages from '../../src/ui/guide/messages.js';
 import { PICTURES } from '../../src/ui/play/pictures/index.js';
 import { newThingsOn, waterOn } from '../../src/shared/first-days.js';
@@ -48,5 +48,26 @@ test('one line has at most twelve words', () => {
     for (const lines of [words.line, words.more, words.free]) {
       for (const [id, text] of Object.entries(lines)) assert.ok(text.split(/\s+/).length <= 12, `${id}: ${text}`);
     }
+  }
+});
+
+test('a dot is only for what came after the book had been open, until its card was opened', () => {
+  const first = dotsOn(topicsOn(1, false), { build: 9 });
+  assert.deepEqual(first.fresh, []);
+  assert.equal(first.keep.build, 9, 'what was kept stays');
+  const second = dotsOn(topicsOn(2, false), first.keep);
+  assert.deepEqual(second, { fresh: ['path', 'coaster', 'clouds'], keep: null });
+  assert.deepEqual(dotsOn(topicsOn(2, false), { ...first.keep, [openedKey('path')]: 9 }).fresh, ['coaster', 'clouds']);
+  assert.deepEqual(dotsOn(topicsOn(1, true), {}).fresh, [], 'the free island has all at once: nothing is new there');
+});
+
+test('a line grows at the pace of the finger: its steps are equally long', () => {
+  for (const id of ['path', 'coaster', 'train', 'water']) {
+    const points = pencil(SCENES[id]);
+    assert.equal(pencil(SCENES[id], 48).length, 49, id);
+    const steps = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+    assert.equal(steps.length, 12, id);
+    assert.ok(Math.max(...steps) - Math.min(...steps) < 1, `${id}: ${steps}`);
+    assert.ok(points.every(([x, y]) => x > 0 && x < 260 && y > 0 && y < 148), `${id} stays on the stage`);
   }
 });

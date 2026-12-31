@@ -29,3 +29,19 @@ export const TOPICS = Object.freeze([
 
 /** @param {number} day @param {boolean} free the free island @returns {Topic[]} what the book shows */
 export const topicsOn = (day, free) => TOPICS.filter((topic) => free || topic.from <= day);
+
+/** The keys under which an island keeps what was seen of the book. */
+export const openedKey = (id) => `book-${id}`;
+const SEEN = 'book';
+const DONE = 9;
+
+/**
+ * Which topics carry a dot: those that came after the book had been open, until their card is opened. The first time
+ * nothing is new: then all that is there is kept as seen (`keep`).
+ * @param {readonly Topic[]} topics of this day @param {Record<string, number>} help what the island keeps
+ * @returns {{ fresh: string[], keep: Record<string, number>|null }}
+ */
+export function dotsOn(topics, help) {
+  if (help[SEEN] === DONE) return { fresh: topics.filter(({ id }) => help[openedKey(id)] !== DONE).map(({ id }) => id), keep: null };
+  return { fresh: [], keep: { ...help, [SEEN]: DONE, ...Object.fromEntries(topics.map(({ id }) => [openedKey(id), DONE])) } };
+}

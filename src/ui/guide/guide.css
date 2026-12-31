@@ -38,8 +38,6 @@
 .guide-bit--button .play-picture, .guide-bit--pressed .play-picture { width: 30px; height: 30px; }
 .guide-bit--balloon { width: 40px; height: 40px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; }
 .guide-bit--balloon .play-picture { width: 28px; height: 28px; }
-.guide-bit--line { width: 128px; height: 12px; box-sizing: border-box; background: #e6cfa3; border: 2px dashed var(--ink); border-radius: 6px; }
-.guide-bit--ring { width: 100px; height: 66px; box-sizing: border-box; border: 4px dashed var(--ink); border-radius: 50%; }
 .guide-bit--count {
   min-width: 22px; height: 22px; padding: 0 3px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 11px;
   font-size: 15px; font-weight: 800; z-index: 1;
@@ -51,7 +49,6 @@
 .guide-finger--moves { animation: guide-move 4s ease-in-out infinite; }
 .guide-scene--before { animation: guide-before 4s linear infinite; }
 .guide-scene--after { opacity: 0; animation: guide-after 4s linear infinite; }
-.guide-stage--drag .guide-finger--moves { animation-name: guide-drag; }
 @keyframes guide-before { 0%, 54% { opacity: 1; } 62%, 92% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes guide-after { 0%, 54% { opacity: 0; } 62%, 92% { opacity: 1; } 100% { opacity: 0; } }
 /* To the place, a press there, and away. */
@@ -62,13 +59,67 @@
   57%, 90% { left: var(--x1); top: var(--y1); transform: scale(1); }
   100% { left: var(--x0); top: var(--y0); transform: scale(1); }
 }
-/* Down at the start, along the way, and up at the end. */
-@keyframes guide-drag {
-  0% { left: var(--x0); top: var(--y0); transform: scale(1); }
-  12% { left: var(--x0); top: var(--y0); transform: scale(0.75); }
-  52% { left: var(--x1); top: var(--y1); transform: scale(0.75); }
-  60%, 90% { left: var(--x1); top: var(--y1); transform: scale(1); }
-  100% { left: var(--x0); top: var(--y0); transform: scale(1); }
+
+/* ---------------------------------------------------------------- what the finger takes along */
+
+.guide-trace { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.guide-trace polyline { stroke: var(--ink); stroke-width: 5; }
+.guide-trace--line polyline:first-child { stroke-width: 14; }
+.guide-trace--line polyline:last-child { stroke: #e6cfa3; stroke-width: 9; }
+.guide-bar {
+  position: absolute; left: 8%; width: 84%; top: 40%; height: 26px; margin-top: -13px; box-sizing: border-box; border: 2px solid var(--ink);
+  border-radius: 13px; background: linear-gradient(90deg, #ffd9b0, #c2ecf9 22%, #d2f2fc 62%, #ffc98a 82%, #6f7cc0 100%);
+}
+.guide-moon {
+  position: absolute; top: 50%; right: 1px; width: 20px; height: 20px; margin-top: -10px; display: flex; align-items: center; justify-content: center;
+  background: #5d6ab0; border-radius: 50%;
+}
+.guide-moon .play-picture { width: 14px; height: 14px; }
+.guide-knob {
+  position: absolute; z-index: 1; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box; border-radius: 50%;
+  background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 0 0 4px rgb(255 207 64 / 0.6);
+}
+.guide-world { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.guide-world--pushed { transform: translateX(-44%); }
+
+/* Every one of these takes as long, so that the finger and what it takes stay together. */
+.guide-stage--moves * { animation-duration: 4.5s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.guide-stage--moves .guide-trace polyline { stroke-dasharray: var(--len) 999; animation-name: guide-ink; }
+.guide-stage--moves .guide-trace { animation-name: guide-again; }
+.guide-stage--moves .guide-done { animation-name: guide-done; }
+.guide-stage--moves .guide-finger--takes { animation-name: guide-trace, guide-press, guide-again; }
+.guide-stage--moves.guide-stage--sun .guide-finger--takes { animation-name: guide-slide, guide-hold; }
+.guide-stage--moves .guide-knob { animation-name: guide-slide; }
+.guide-stage--moves.guide-stage--park .guide-finger--takes { animation-name: guide-sweep, guide-press, guide-again; }
+.guide-stage--moves .guide-world { animation-name: guide-push, guide-again; }
+/* The line of the coaster makes place for the coaster. */
+.guide-demo[data-demo="coaster"] .guide-stage--moves .guide-trace { animation-name: guide-gone; }
+.guide-done { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+@keyframes guide-ink { 0%, 8% { stroke-dashoffset: var(--len); } 56%, 100% { stroke-dashoffset: 0; } }
+@keyframes guide-done { 0%, 58% { opacity: 0; } 64%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes guide-gone { 0%, 58% { opacity: 1; } 64%, 100% { opacity: 0; } }
+@keyframes guide-again { 0%, 90% { opacity: 1; } 94%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes guide-press { 0%, 5% { transform: scale(1); } 8%, 56% { transform: scale(0.75); } 62%, 100% { transform: scale(1); } }
+@keyframes guide-hold { 0%, 5% { transform: scale(1); } 8%, 88% { transform: scale(0.75); } 93%, 100% { transform: scale(1); } }
+/* The sun back, and ahead again. */
+@keyframes guide-slide { 0%, 8% { left: 62%; } 32%, 40% { left: 24%; } 66%, 72% { left: 80%; } 86%, 100% { left: 62%; } }
+@keyframes guide-sweep { 0%, 8% { left: 74%; } 56%, 94% { left: 30%; } 95%, 100% { left: 74%; } }
+@keyframes guide-push { 0%, 8% { transform: translateX(0); } 56%, 94% { transform: translateX(-44%); } 95%, 100% { transform: translateX(0); } }
+@keyframes guide-trace {
+  0%, 8% { left: var(--q0x); top: var(--q0y); }
+  12% { left: var(--q1x); top: var(--q1y); }
+  16% { left: var(--q2x); top: var(--q2y); }
+  20% { left: var(--q3x); top: var(--q3y); }
+  24% { left: var(--q4x); top: var(--q4y); }
+  28% { left: var(--q5x); top: var(--q5y); }
+  32% { left: var(--q6x); top: var(--q6y); }
+  36% { left: var(--q7x); top: var(--q7y); }
+  40% { left: var(--q8x); top: var(--q8y); }
+  44% { left: var(--q9x); top: var(--q9y); }
+  48% { left: var(--q10x); top: var(--q10y); }
+  52% { left: var(--q11x); top: var(--q11y); }
+  56%, 94% { left: var(--q12x); top: var(--q12y); }
+  95%, 100% { left: var(--q0x); top: var(--q0y); }
 }
 
 /* Calm: two still pictures, before with the hand where the finger goes, and after. */
