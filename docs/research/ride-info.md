@@ -32,7 +32,7 @@ So satisfaction is: did this guest leave with a heart, or missing something, and
 
 **At a glance.** Picture and name, one whole number ("39 guests today"), and the faces of the last five who left, the newest first, each with a heart or with what they miss.
 
-**After a tap anywhere on the card:** how many left with a heart, the two things that were missed most, how many stand in line now, and the animal that comes most, when one does. Each is a picture, a number and a word, and a button reads the name and the number aloud: after the tiles, and on an upright phone beside the name, so that it never takes a row of its own. On an upright phone the plate with Turn, Move and Take away is away meanwhile, so that the ride stays in sight.
+**After a tap anywhere on the card:** how many left with a heart, the two things that were missed most, how many stand in line now, and the animal that comes most, when one does. Each is a picture, a number and a word, and a button reads the name and the number aloud: after the tiles, and on an upright phone beside the name, so that it never takes a row of its own; the picture of the ride makes room there, so that no name breaks. On an upright phone the plate with Turn, Move and Take away is away meanwhile, so that the ride stays in sight.
 
 Only for what a child chose with a tap. What was only just put down has its plate and no card. Bins, benches and trees light up and have no card.
 

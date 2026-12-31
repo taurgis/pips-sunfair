@@ -54,11 +54,13 @@
   }
   .about-faces { justify-content: center; gap: 16px; padding: 4px 6px 0; }
   /* The rest stays low, three beside each other: the ride has to be seen over it. The button that reads stands beside
-     the name, so that it never takes a row of its own. */
+     the name, so that it never takes a row of its own. The picture of the ride makes room for it: with three buttons
+     beside it the longest names would break. */
   .play .play-about.play-about--open {
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 6px;
-    grid-template-areas: "rest rest rest rest rest" "what name read more close" "faces faces faces faces faces";
+    grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 6px;
+    grid-template-areas: "rest rest rest rest" "name read more close" "faces faces faces faces";
   }
+  .play-about--open .about-what { display: none; }
   .about-rest:not([hidden]) { display: contents; }
   .about-tiles {
     grid-area: rest; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px;
@@ -78,11 +80,8 @@
   .play-about h2 { font-size: 15px; }
 }
 
-/* There the opened card has three buttons beside the name: the name keeps its room. */
+/* There the button that reads is a little smaller, so that the three have room between them. */
 @media (max-width: 350px) and (orientation: portrait) {
-  .play .play-about.play-about--open { column-gap: 3px; }
-  .play-about--open .about-what { width: 40px; height: 40px; }
-  .play-about--open .about-what .play-picture { width: 34px; height: 34px; }
   .play .play-about .about-read { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
 
