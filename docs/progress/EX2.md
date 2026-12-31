@@ -29,6 +29,7 @@ Status: done. 31 December 2026.
 - The picture of the sun going back takes 1.5 seconds more before it rolls, so that the view has arrived.
 - The hand that shows somebody to follow no longer picks an animal that sits on a ride: a tap there takes the ride.
 - A suggestion that points into the tray closes a visitor's card first.
+- After the suggested flower is planted the hand points at the cross: a flower stays in the hand, and the day waits while it does.
 - The last ride on the cart is offered once as a suggestion, no longer once more in the afternoon.
 - Two lines are new beside the design's table: "Maak een foto van je park!" and "Plant ook eens bloemen!".
 - Changed beside the files that the design names: `game.js`, `contracts/screens.js` (`reading`, so that words stay while they are read), `coach-hand.js`, `ui/play/coach.js`, `free.js`, `cards.css`, `say.js` and `tools/quick.mjs`. `pack.js`, `camera.js` and `flight.js` did not change.

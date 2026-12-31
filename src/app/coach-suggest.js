@@ -45,6 +45,8 @@ export function createSuggest(desk, { learnt, mark, idle, ready, walking, root, 
    */
   function held(lesson) {
     if (!('key' in lesson.hand) || !lesson.hand.key.startsWith('item-')) return lesson;
+    // A flower stays in the hand, for more of them, and the day waits as long as it is: the cross lets go.
+    if (lesson.id === 'flowers' && flowers()) return { ...lesson, phase: 'shut', hand: { key: there('drop') ? 'drop' : 'tray-close' } };
     if (walking()) return { ...lesson, phase: 'close', hand: { key: 'follow' } };
     const { chosen } = desk.building;
     if (lesson.hand.key !== `item-${chosen}`) return lesson;
@@ -70,7 +72,7 @@ export function createSuggest(desk, { learnt, mark, idle, ready, walking, root, 
     if (learnt(id)) return true;
     if (id === 'onemore') return desk.park.state.cart === 0;
     if (id === 'photo') return photos() > 0;
-    if (id === 'flowers') return flowers();
+    if (id === 'flowers') return flowers() && desk.building.chosen !== 'tulip';
     return desk.sun.pace > 1;
   }
 
