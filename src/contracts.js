@@ -92,9 +92,10 @@
  * `paint`: the row of colours that it wears (shared/palette.js). `theme`: how it is dressed up; without it as its area
  * is, or else the park, and 'plain' is never dressed up. The child's own `paint` stays saved under a theme, and comes back after it.
  * `since`: the number of the day on which it was put down. Nothing uses it yet, but it cannot be found out afterwards.
+ * `was`: the number it had before it was moved, turned or changed today and went on as a new one. Until the next morning; no day knows of it.
  */
 /** `kept`: fields of a saved ride or thing that this version does not know, to save again unchanged. */
-/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number, kept?: string[] }} Stay */
+/** @typedef {{ id: number, opens: Tick, until?: Tick, paint?: number, theme?: ThemeName, since?: number, was?: number, kept?: string[] }} Stay */
 /**
  * The name of a theme, such as a feast. Packages TH1 and TH2 make them (docs/themes.md).
  * A theme is only something to look at: no visitor knows of it. A name that this version does not know is drawn plain and
