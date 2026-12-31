@@ -12,6 +12,9 @@
 .play-say.play-say--up, .play.play--card .play-say {
   bottom: auto; top: calc(var(--top) + var(--arc) + 12px); max-width: calc(100% - var(--left) - var(--right) - var(--b) - 8px);
 }
+@media (max-width: 599px) and (orientation: portrait) {
+  .play-say.play-say--up, .play.play--card .play-say { max-width: calc(100% - var(--left) - var(--right)); }
+}
 .play-say.play-say--up::before, .play.play--card .play-say::before { display: none; }
 /* The picture, the words and the speaker in one row, however short the words are; an offer under them. */
 .play-say p { grid-column: 2; grid-row: 1; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }

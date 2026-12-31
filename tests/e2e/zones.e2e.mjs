@@ -12,6 +12,7 @@ import { preview } from 'vite';
 import { createPark, newState, packPark } from '../../src/core/park/index.js';
 import { sanitize } from '../../src/platform/save-shape.js';
 import { exportSave } from '../../src/platform/store.js';
+import WORDS from '../../src/ui/play/coach-words.js';
 
 const KEY = 'pip-sunfair.v1';
 /** Share of the screen under buttons, at most: at rest and with the green row open. */
@@ -199,6 +200,37 @@ function oneRow(text) {
   return row ? null : { words: p.toJSON(), speaker: speaker.toJSON(), in: say.closest('.play')?.className };
 }
 
+/**
+ * Puts every line in Pip's balloon at the top of the screen, as under a hand that points downwards or over a card, and
+ * returns those that take more than four lines, or lie on a button. Runs in the page.
+ */
+function atTheTop([lines, card]) {
+  const play = /** @type {HTMLElement} */ (document.querySelector('.play'));
+  const say = /** @type {HTMLElement} */ (play.querySelector('.play-say'));
+  const words = /** @type {HTMLElement} */ (say.querySelector('p'));
+  const had = [say.classList.contains('play-say--up'), play.classList.contains('play--card'), words.textContent];
+  say.classList.toggle('play-say--up', !card);
+  play.classList.toggle('play--card', card);
+  say.hidden = false;
+  const buttons = [...play.querySelectorAll('.play-home, .play-run, .play-arc, .play-side .btn')].map((node) => node.getBoundingClientRect())
+    .filter((box) => box.width);
+  const found = [];
+  for (const text of lines) {
+    words.textContent = text;
+    const rows = Math.round(words.getBoundingClientRect().height / parseFloat(getComputedStyle(words).lineHeight));
+    const one = say.getBoundingClientRect();
+    if (rows > 4) found.push(`${rows} rows: ${text}`);
+    if (buttons.some((box) => one.left < box.right && one.right > box.left && one.top < box.bottom && one.bottom > box.top)) found.push(`on a button: ${text}`);
+  }
+  say.classList.toggle('play-say--up', had[0]);
+  play.classList.toggle('play--card', had[1]);
+  words.textContent = had[2];
+  return found;
+}
+
+/** Every line that Pip says in this language. */
+const linesOf = (locale) => Object.values(WORDS[locale]).flatMap((line) => (typeof line === 'string' ? [line] : Object.values(line)));
+
 for (const [i, locale] of ['en', 'nl'].entries()) {
   test(`day one on a phone has everything in sight: ${locale}`, { timeout: 600_000 }, async () => {
     const server = await preview({ preview: { port: 4199 - 10 - i, strictPort: false } });
@@ -250,6 +282,9 @@ for (const [i, locale] of ['en', 'nl'].entries()) {
           }, left);
           await page.evaluate(speaking);
           assert.deepEqual(await page.evaluate(crowded), [], `${where}${left ? ', left hand' : ''}: with Undo`);
+          for (const card of [false, true]) {
+            assert.deepEqual(await page.evaluate(atTheTop, [linesOf(locale), card]), [], `${where}${left ? ', left hand' : ''}: at the top`);
+          }
         }
         await page.evaluate(speaking);
         // With the card of a visitor open the words stand at the top and keep their own height, with the tray and Undo behind it.

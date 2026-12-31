@@ -36,6 +36,8 @@ Status: done. 31 December 2026.
 - The last ride on the cart is offered once as a suggestion, no longer once more in the afternoon.
 - After a first review of the films: Pip waves from the first second (`view.pipGreet`, `render/pip/`), the start is closer, the view follows
   the first animals, the arrows come sooner and the drag of the sun is longer. The design and onboarding.md say the same.
+- After a second review: a line goes as soon as the child has done what it asks, and words at the top of an upright phone stand under the
+  buttons, as wide as the screen (`layout.css`, `cards.css`; screen.md says so).
 - Two lines are new beside the design's table: "Maak een foto van je park!" and "Plant ook eens bloemen!".
 - Changed beside the files that the design names: `game.js`, `contracts/screens.js` (`reading`, so that words stay while they are read), `coach-hand.js`, `ui/play/coach.js`, `free.js`, `cards.css`, `say.js`, `render/pip/`, `render/park/index.js`, `contracts/picture.js` and `tools/quick.mjs`. `pack.js`, `camera.js` and `flight.js`
   did not change.

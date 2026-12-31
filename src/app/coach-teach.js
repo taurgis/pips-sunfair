@@ -14,10 +14,10 @@ const IDLE = 20;
  * @param {{
  *   hand: ReturnType<typeof import('../ui/play/coach-hand.js').createHand>,
  *   voice: ReturnType<typeof import('./coach-voice.js').createVoice>,
- *   mark(name: string): void, idle: () => number, rest(): void,
+ *   mark(name: string): void, learnt(name: string): boolean, idle: () => number, rest(): void,
  * }} pip `rest`: the quiet is counted from now again
  */
-export function createTeach(desk, { hand, voice, mark, idle, rest }) {
+export function createTeach(desk, { hand, voice, mark, learnt, idle, rest }) {
   /** How often each step of a lesson was shown today. @type {Map<string, number>} */
   const shows = new Map();
   /** A lesson that was offered today, and one that made way. @type {Set<string>} */
@@ -32,6 +32,8 @@ export function createTeach(desk, { hand, voice, mark, idle, rest }) {
   /** How long the hand has shown the lesson that is over after that, in seconds. */
   let shownFor = 0;
   let lit = '';
+  /** The lesson whose words ask the child to do something; not one that is over once its hand was seen. @type {Lesson|null} */
+  let asked = null;
 
   function put(now) {
     // Its hand goes with the lesson that showed it.
@@ -45,6 +47,7 @@ export function createTeach(desk, { hand, voice, mark, idle, rest }) {
     }
     if (!now) return;
     offered.add(now.id);
+    if (now.say && !now.once) asked = now;
     if (now.ghost && lit !== key) {
       desk.view.ghost(now.ghost);
       lit = key;
@@ -72,6 +75,11 @@ export function createTeach(desk, { hand, voice, mark, idle, rest }) {
      * @param {() => void} gaveUp what a suggestion does that nobody took up
      */
     step(now, dt, gaveUp) {
+      // Done: its words go at once, however the child did it, also when the lesson made way first (the sun, under the finger).
+      if (asked && learnt(asked.id)) {
+        voice.done(/** @type {string} */ (asked.say));
+        asked = null;
+      }
       if ((now ? `${now.id}:${now.phase ?? ''}` : '') !== key) {
         put(now);
         return;
@@ -101,6 +109,7 @@ export function createTeach(desk, { hand, voice, mark, idle, rest }) {
     forget() {
       for (const set of [offered, retired, shows, stood]) set.clear();
       lesson = null;
+      asked = null;
       key = '';
       shownFor = 0;
     },

@@ -76,7 +76,7 @@ export function createCoach(desk) {
   const walking = () => Boolean(/** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="follow"]'))?.getBoundingClientRect?.().width);
   const story = createStory(desk, { learnt, mark, tell, speak, hand, glad, ring, free: quiet.free, walking });
   const hello = createHello(desk, { speak, voice, mark });
-  const teach = createTeach(desk, { hand, voice, mark, idle: () => idle, rest: () => { idle = 0; } });
+  const teach = createTeach(desk, { hand, voice, mark, learnt, idle: () => idle, rest: () => { idle = 0; } });
   const lessons = createLessons(desk, {
     learnt, gestures, first: story.first, root, tab: () => tab, rail: () => rail, ground: () => ground, idle: () => idle, tapped: () => story.tapped,
     busy: () => story.running || story.touring, walking, started: teach.started, retired: teach.retired, ate: () => story.ate, mark,

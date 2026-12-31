@@ -41,6 +41,8 @@ export function createVoice(desk, hand) {
   const heard = new Map();
   /** The refusal that the bubble shows while something is held over red. */
   let warned = '';
+  /** The line in the bubble, or the one that stood there last. */
+  let last = '';
 
   const gesture = (how) => (typeof how.hand === 'function' ? how.hand() : how.hand);
 
@@ -51,6 +53,7 @@ export function createVoice(desk, hand) {
     age = 0;
     said.add(event);
     warned = '';
+    last = event;
     // Whatever came first is over; a second beat that waited belongs to it.
     next = SECOND[event] && !said.has(SECOND[event]) ? { event: /** @type {Event} */ (SECOND[event]) } : null;
     desk.ui.say(line);
@@ -70,6 +73,7 @@ export function createVoice(desk, hand) {
   function hush() {
     left = 0;
     warned = '';
+    last = '';
     next = null;
     desk.ui.say(null);
   }
@@ -113,6 +117,10 @@ export function createVoice(desk, hand) {
       next = null;
     },
     hush,
+    /** The child did what this line asks: it goes, with its second beat. @param {string} event */
+    done(event) {
+      if (last === event || (last && last === SECOND[event])) hush();
+    },
     /**
      * Why what is held cannot stand there: in the bubble at once, read out only on letting go. Nothing takes it back.
      * @param {string} [why]
@@ -125,6 +133,7 @@ export function createVoice(desk, hand) {
       left = SECONDS;
       age = 0;
       warned = why;
+      last = '';
       desk.ui.say(coachLine('refused', why));
     },
     /** The line in the bubble stays until a tap. */

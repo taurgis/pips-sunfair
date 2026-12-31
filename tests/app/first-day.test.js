@@ -132,6 +132,20 @@ test('the arrows are not asked for a day that stands still', async () => {
   assert.ok(said(park).includes('coach.faster'), said(park).join(' '));
 });
 
+test('a line goes from the balloon as soon as the child has done what it asks', async () => {
+  const park = openGame();
+  await park.open();
+  park.run(1);
+  tap(park);
+  await ride(park, 0, numbers(2));
+  const words = () => park.calls.ui.findLast(([name]) => name === 'say')[1]?.key ?? null;
+  until(park, () => words() === 'coach.faster', 30);
+  assert.equal(words(), 'coach.faster', said(park).join(' '));
+  park.hooks.ui.onSpeed();
+  park.run(0.2);
+  assert.equal(words(), null, 'the arrows were tapped: nothing is asked any more');
+});
+
 test('the sun is learnt by a long drag, not by a nudge', async () => {
   const park = openGame();
   await park.open();
