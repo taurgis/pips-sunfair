@@ -29,7 +29,9 @@ export function createPip(painter) {
   const at = /** @type {Whereabouts} */ ({});
   const soon = /** @type {Whereabouts} */ ({});
   const still = rest();
-  const now = { t: 0, seconds: 0, calm: false, moving: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), near: 0, wide: 0, beside: 0 };
+  const now = {
+    t: 0, seconds: 0, calm: false, moving: false, greet: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), near: 0, wide: 0, beside: 0,
+  };
   const under = createUnder();
   const over = /** @type {import('./under.js').Over} */ ({});
   const flag = createFlag();
@@ -88,7 +90,7 @@ export function createPip(painter) {
     get onWay() { return Boolean(boarding?.onWay); },
     /**
      * @param {import('../../contracts.js').DayPlan} plan @param {number} t
-     * @param {{ calm: boolean, seconds?: number, ghost?: { x: number, y: number }|null, lift?: (x: number, y: number) => number }} manner
+     * @param {{ calm: boolean, seconds?: number, greet?: boolean, ghost?: { x: number, y: number }|null, lift?: (x: number, y: number) => number }} manner
      * `seconds`: of the screen, so that he blinks while the sun stands. `ghost`: the place of what is being put down.
      * `lift`: how high somebody stands on a bridge.
      */
@@ -105,6 +107,7 @@ export function createPip(painter) {
       now.t = t;
       now.seconds = manner.seconds ?? t / TICKS_PER_SECOND;
       now.calm = manner.calm;
+      now.greet = Boolean(manner.greet);
       now.ghost = manner.ghost ?? null;
       now.moving = Boolean(ahead) && (Math.abs(soon.x - here.x) > 0.004 || Math.abs(soon.y - here.y) > 0.004);
       under.over(plan, t, over);

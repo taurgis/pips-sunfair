@@ -24,8 +24,12 @@ import { createSuggest } from './coach-suggest.js';
 const AFTER_EATING = 6;
 /** So long a lesson that nothing waits for stands before it makes way, in seconds. */
 const PATIENT = 25;
+/** In its lesson the hand takes the sun far, so that it is seen: on to eleven o'clock while that is far, else back. */
+const ELEVEN = 300;
+const FAR = 150;
+const farDrag = (from) => (from <= ELEVEN - FAR ? ELEVEN : from - ELEVEN);
 /** The arrows are shown once somebody goes round, at the latest so long after the first ride stands, in seconds. */
-const GOING = 20;
+const GOING = 8;
 /** So long the hand shows the arrows, in seconds. */
 const ARROWS = 8;
 /** So long nothing has happened before Pip suggests to walk along, in seconds. */
@@ -111,6 +115,8 @@ export function createLessons(desk, know) {
       know.mark('faster');
       return null;
     }
+    // "Too slow?" is no question for a day that stands still.
+    if (!desk.sun.running) return null;
     const ready = know.started('faster') || (rides(desk).length === 1 ? stood >= GOING || goesRound() : know.idle() >= QUIET);
     return ready ? { id: 'faster', say: 'faster', hand: { key: 'fast', seconds: ARROWS } } : null;
   }
@@ -118,7 +124,7 @@ export function createLessons(desk, know) {
   /** @returns {Lesson|null} after the ice cream: the child may drag the sun itself */
   function sun(day) {
     if (day !== 1 || learnt('sun') || retired('sun') || know.ate() < AFTER_EATING || isEvening(desk.t) || !rides(desk).length) return null;
-    return { id: 'sun', say: 'sun', patience: PATIENT, hand: gestures.sun(know.root, first.pick?.lead) };
+    return { id: 'sun', say: 'sun', patience: PATIENT, hand: gestures.sun(know.root, farDrag) };
   }
 
   /** @returns {Lesson|null} nothing that must be done: once, somebody to walk along with */

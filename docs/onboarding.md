@@ -21,16 +21,16 @@ Seconds are for a child that does what the hand shows; a program child of that k
 
 | Seconds | Sees and hears | Does | What makes sure it happens |
 | --- | --- | --- | --- |
-| 0 | The view comes close to Pip. "Hoi, ik ben Pip! Dit eiland wordt jouw pretpark." | | The start is played once for each save, and not when a ride stands. A tap anywhere skips all of it, and does what it does |
-| 4 | The view goes to the gate, where ten animals wait | | |
+| 0 | The view comes close to Pip, who waves: he is more than a fifth of the screen high. "Hoi, ik ben Pip! Dit eiland wordt jouw pretpark." | | The start is played once for each save, and not when a ride stands. A tap anywhere skips all of it, and does what it does |
+| 4 | The view goes close to the gate, where ten animals wait | | |
 | 8 | The view goes out: "Kies jij de eerste attractie?", the carousel wiggles | Taps it, then the grass. A hand shows it | The sun stands still until the first ride is there |
 | 13 | Hammering, dust, there it stands. The view goes along with the first animal to the ride | Watches | |
-| 25 | The hand taps the button with the arrows: "Duurt het lang? Hiermee gaat de dag sneller." | Taps it | Once; a child that puts the next ride down at once hears it in the first quiet moment. A child that found the button hears nothing |
+| 23 | The hand taps the button with the arrows: "Duurt het lang? Hiermee gaat de dag sneller." | Taps it | Once, and only while the day goes by itself; a child that puts the next ride down at once hears it in the first quiet moment. A child that found the button hears nothing |
 | 45 | **The day slows down by itself.** The view comes close to a rabbit with hanging ears, a ring round it, and **one balloon** with an ice cream | Taps the balloon | The balloon comes when the sun is 100 ticks past the first ride or 14 past the third, and at least 40 ticks past the moment of the wish, so that there is something to turn back |
 | +1 | The view goes out and stands still. **The sun rolls back,** everybody walks backwards, for 2.4 seconds. Then the view goes to the rabbit | Watches | |
 | +5 | "De zon draaide terug. Hier kreeg hij honger." Then "Wat helpt tegen honger?", with the hand at the stalls | Puts down the ice cream stall | |
 | +20 | **The same rabbit** eats an ice cream and springs on: "Dezelfde dag, maar nu met een ijsje!" The balloon goes up in hearts | | |
-| +25 | 6 seconds after it has eaten, the hand drags the sun back over what just happened: "Jij bent de baas over de zon. Sleep maar!" | Drags it | Once, gone after 25 seconds. A child that dragged the sun before does not hear it |
+| +25 | 6 seconds after it has eaten, the hand drags the sun far, on to about 11 o'clock while that is far and else back three hours, and back again, along a dotted trail: "Jij bent de baas over de zon. Sleep maar!" | Drags it | Once, gone after 25 seconds. A child that dragged the sun before does not hear it |
 | then | "Er past nog een attractie bij." The number on the cart wiggles | Puts one down, or lets it be | Once, after half a minute with nothing built |
 | then | "Tik op een dier en loop mee.", with the hand at somebody who walks | Follows one | |
 | then | One suggestion at a time, when nothing was done for 25 seconds: the last ride ("Op de kar ligt er nog een."), a photo, flowers | What it likes | Each once; with a visitor's card open the hand shows the cross first |
@@ -116,7 +116,7 @@ after the first was read aloud or stood there for 3 seconds, whichever is later.
 - After a second time without it: nothing more today. Pip never asks a third time.
 - **Never by itself:** putting something down for the child, or turning the sun.
 - On day one the sun runs on by itself a moment after a child has dragged it: it may not know the button yet.
-- The arrows, the sun and a drag are learnt by doing: a child that already found the button, or dragged the sun, is not told.
+- The arrows, the sun and a drag are learnt by doing: a child that already found the button, or dragged the sun more than 100 ticks, is not told.
 - A child that puts a stall down without the balloon has understood it. The lines for that moment are skipped.
 
 ## 6. The child test

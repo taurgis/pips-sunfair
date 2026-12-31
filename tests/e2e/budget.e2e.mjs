@@ -63,6 +63,8 @@ async function firstDay(page) {
       if (!(await page.locator(`[data-key="item-${kind}"]:visible`).count()) && await page.isVisible(way)) await page.tap(way);
     }
     await page.tap(`[data-key="item-${kind}"]`);
+    // The first tap ends the start and the view is back at once: a finger aims at what the next frame shows.
+    await page.evaluate(() => new Promise((drawn) => { window.requestAnimationFrame(() => window.requestAnimationFrame(drawn)); }));
     const [sx, sy] = await page.evaluate(([tx, ty]) => window['__peek']().screenOf(tx, ty), [x, y]);
     await page.touchscreen.tap(sx, sy);
     rides += 1;

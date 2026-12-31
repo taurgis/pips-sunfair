@@ -82,23 +82,23 @@ A tap on a balloon, and Pip's own help, no longer jumps. The sun rolls back alon
 
 | Seconds | Sees and hears | Does |
 | --- | --- | --- |
-| 0 | **Pip waves, close by.** "Hoi, ik ben Pip! Dit eiland wordt jouw pretpark." | |
-| 4 | The view goes to the gate, where ten animals wait and look round. "Zij komen spelen. Maar er staat nog niets!" | |
+| 0 | **Pip waves, close by,** more than a fifth of the screen high. "Hoi, ik ben Pip! Dit eiland wordt jouw pretpark." | |
+| 4 | The view goes close to the gate, where ten animals wait and look round. "Zij komen spelen. Maar er staat nog niets!" | |
 | 8 | The view goes out, the carousel in the tray wiggles. "Kies jij de eerste attractie?" | Taps it, and the grass |
 | 15 | Hammering, dust, and there it stands. The view goes along with the first animals until they get on. "Kijk, daar komen ze al!" | Watches |
-| 25 | They go round. The hand taps the button with the arrows. "Duurt het lang? Hiermee gaat de dag sneller." | Taps it. Everybody hurries, the sun moves in sight |
+| 23 | At the latest 10 seconds after "Kijk, daar komen ze al!", while the day goes by itself, the hand taps the button with the arrows. "Duurt het lang? Hiermee gaat de dag sneller." | Taps it. Everybody hurries, the sun moves in sight |
 | 35 to 60 | **The day slows down by itself.** The view comes close to a rabbit with hanging ears, and a balloon. "Iemand mist iets. Tik op de ballon." | Taps it |
 | +1 | **The sun rolls back,** everybody walks backwards, the rabbit walks away from its hunger | Watches |
 | +3 | "De zon draaide terug. Hier kreeg hij honger." Then: "Wat helpt tegen honger?", with the hand at the stalls | Puts down the ice cream stall |
 | +15 | The same rabbit eats and springs on. "Dezelfde dag, maar nu met een ijsje!" | |
-| +25 | The hand drags the sun to and fro over what just happened. "Jij bent de baas over de zon. Sleep maar!" | Drags it |
+| +25 | The hand drags the sun far, on to about 11 o'clock while that is far and else back three hours, and back again, with the dotted trail of "Show me". "Jij bent de baas over de zon. Sleep maar!" | Drags it |
 | +45 | "Er past nog een attractie bij." | Puts one down |
 | +75 | "Tik op een dier en loop mee." | Follows one |
 | then | One suggestion at a time, when nothing was done for 25 seconds: the last ride once more, a photo, flowers | What it likes |
 | nothing left | "Alles gedaan? Spoel maar door naar de avond.", with the hand at the arrows | Taps it, or not |
 | evening | As now, and after "Wat een dag!" a second beat: "De harten blazen de wolken weg." | |
 
-**The start (0 to 8).** The sun stands still already until there is a ride. The first tap anywhere skips all of it, and a tap on the tray also chooses. It is played once for each save, and not when a ride already stands. In calm motion the view does not travel: the three pictures fade. Pip waves as his own figure can already; the animals only do what they do now while they wait.
+**The start (0 to 8).** The sun stands still already until there is a ride. The first tap anywhere skips all of it, with the view back at once, and a tap on the tray also chooses. It is played once for each save, and not when a ride already stands. In calm motion the view does not travel: the three pictures fade. Pip waves without stopping until the view goes out for the choice, with his own waving pictures; the animals only do what they do now while they wait.
 
 **When the balloon comes.** Now after 60 **seconds**. In the trial the day at 6 times was at tick 476 by then. It has to be counted in **ticks: 100 after the first ride,** or 14 after the third (`PATIENCE` and `SETTLE` in `coach-story.js`). That is 60 seconds by itself, and 20 at 3 times. Before that moment the lesson of the arrows is the only thing asked. When the rabbit is about to get its balloon, the day goes back to 1. The counting in ticks and the slowing came with EX1.
 
@@ -108,7 +108,7 @@ A tap on a balloon, and Pip's own help, no longer jumps. The sun rolls back alon
 
 **The lesson of the arrows** is learnt by a tap on them. The hand shows it for 8 seconds and comes back once, as in onboarding.md section 5. A child that puts down a second ride at once does not hear it now, but in the first quiet moment.
 
-**The lesson of the sun** is no longer at tick 1000. It comes 6 seconds after the rabbit has eaten, and is learnt by one drag of more than 30 ticks. A child that dragged the sun before does not hear it. After the drag the sun runs on by itself on this day, as now.
+**The lesson of the sun** is no longer at tick 1000. It comes 6 seconds after the rabbit has eaten, and is learnt by one drag of more than 100 ticks: a nudge teaches nothing, and on a phone 40 ticks are 4 pixels. A child that dragged the sun before does not hear it. After the drag the sun runs on by itself on this day, as now.
 
 **Pip's bubble** is larger on this day: letters of 18 px on a phone, 16 on a low one and 22 on a tablet, where they are 15, 13 and 19 now, with Pip's face 44 px high. From day two on 16, 15 and 19. A line stays at least 3 seconds, and as long as it is read aloud.
 

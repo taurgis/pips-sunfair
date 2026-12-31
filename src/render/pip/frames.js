@@ -75,8 +75,8 @@ function towards(x, y, place) {
 /**
  * @param {{ x: number, y: number, turn: number, doing: string, far: number }} at where he is
  * @param {{ t: number, seconds: number, calm: boolean, moving: boolean, ghost: { x: number, y: number }|null,
- * near?: number, wide?: number, beside?: number }} now `t`: the moment of the day; `seconds`: of the screen. `ghost`: what is
- * being put down, at which he points. `near`, `wide`: the rails over him, `beside`: those at his sides (under.js)
+ * greet?: boolean, near?: number, wide?: number, beside?: number }} now `t`: the moment of the day; `seconds`: of the screen. `ghost`:
+ * what is being put down, at which he points. `greet`: he waves without stopping. `near`, `wide`: the rails over him, `beside`: those at his sides (under.js)
  * @param {Pose} out filled and given back
  */
 export function pose(at, now, out) {
@@ -93,7 +93,7 @@ export function pose(at, now, out) {
   } else if (ghost) {
     out.kind = 'point';
     out.way = towards(at.x, at.y, ghost);
-  } else if (at.doing === 'wave' || (t < OPENS && seconds % EVERY < WAVE)) {
+  } else if (now.greet || at.doing === 'wave' || (t < OPENS && seconds % EVERY < WAVE)) {
     out.kind = 'wave';
     out.n = calm ? 2 : SWING[Math.floor(seconds * 10) % SWING.length];
   } else {

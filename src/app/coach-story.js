@@ -5,7 +5,6 @@
  */
 import { lotOf } from '../core/park/stays.js';
 import { RIDES, THINGS } from '../shared/catalog/index.js';
-import { TICKS_PER_SECOND } from '../shared/clock.js';
 import { HEIGHT_PX } from '../shared/iso.js';
 import { createFirstBalloon } from './coach-balloon.js';
 import { frame } from './coach-frame.js';
@@ -35,8 +34,6 @@ const LEAST = 40;
 /** The first time that the sun goes back it takes this long, after the view has had so long to go out, in seconds. */
 export const FIRST_ROLL = 2.4;
 export const GOES_OUT = 1.5;
-/** Somebody who gets on within so many seconds is one that the view goes along with. */
-const SOON = 30;
 /** The gate, in tiles. */
 const GATE = /** @type {[number, number]} */ ([32.5, 62]);
 /** As close as the view is for that, at most, on a phone and on a tablet. */
@@ -71,8 +68,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   let fed = false;
   /** The seconds since then. */
   let ate = 0;
-  /** The view went along with the first who came. */
-  let came = false;
+  /** The view went along with the first who came; null until it is known whether a ride stood already. */
+  let came = /** @type {boolean|null} */ (null);
   let helped = 0;
   /** The ticks that the sun went on since the first ride stood, and since all three did. */
   let since = 0;
@@ -85,15 +82,16 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
   const there = () => desk.plan?.where(first.pick.n, desk.t, /** @type {any} */ ({})) ?? null;
 
   const tour = createTour(desk, gaze, { animal, walking, free: () => free() });
-  /** The first ride stands: the view goes along with the first who gets on it, once. */
+  /** The first ride stands: the view goes along with the first who gets on it, all the way there, once. */
   function comes() {
     if (came || !desk.plan || walking() || rides(desk).length !== 1) return;
     let soonest = null;
+    const spot = /** @type {any} */ ({});
     for (let n = 0; n < desk.plan.count; n++) {
       const leg = desk.plan.visitor(n).legs.find((one) => one.kind === 'ride' && one.from > desk.t);
-      if (leg && (!soonest || leg.from < soonest.from)) soonest = { n, from: leg.from };
+      if (leg && (!soonest || leg.from < soonest.from) && desk.plan.where(n, desk.t, spot)) soonest = { n, from: leg.from };
     }
-    if (soonest && (soonest.from - desk.t) / TICKS_PER_SECOND <= SOON) came = tour.come(soonest.n, soonest.from);
+    if (soonest) came = tour.come(soonest.n, soonest.from);
   }
 
   /** The rides, the gate and the animal where it is and where it got hungry, all in one view: it is seen to walk back. */
@@ -266,7 +264,7 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       asking = 0;
       seen = false;
       looked = false;
-      came = false;
+      came = null;
       eating = false;
       fed = false;
       ate = 0;
@@ -277,6 +275,8 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
     },
     /** @param {number} dt seconds */
     step(dt) {
+      // A park that is opened again with its ride: nobody is seen to come for the first time.
+      came ??= rides(desk).length > 0;
       // A sun that is turned back counts nothing.
       const passed = last === null ? 0 : Math.max(0, desk.t - last);
       last = desk.t;
@@ -284,11 +284,12 @@ export function createStory(desk, { learnt, mark, tell, speak, hand, glad, ring,
       if (desk.park.state.cart === 0) full += passed;
       watch(dt);
       if (fed) ate += dt;
+      // Before anything is known of the balloon: the first ones come at once.
+      else if (!first.shown) comes();
       if (fed || (learnt('balloon') && !first.shown)) return;
       first.step();
       if (!first.pick) return;
       if (!first.shown) {
-        comes();
         looks();
         // A stall that stands already: the child knew, so the lines are skipped.
         if (foodStands(desk)) {

@@ -61,7 +61,7 @@ export function createParkView(painter, { sound } = {}) {
   const extras = /** @type {any[]} */ ([giants, pip, track]);
   const stalls = createStalls(painter, sound);
   /** How the extras are asked to draw; one object for every frame. `ghost`: the tile that a finger holds something over. */
-  const manner = { how: 0, calm: false, seconds: 0, ghost: /** @type {{ x: number, y: number }|null} */ (null), lift: (x, y) => land.lift(x, y) };
+  const manner = { how: 0, calm: false, seconds: 0, greet: false, ghost: /** @type {{ x: number, y: number }|null} */ (null), lift: (x, y) => land.lift(x, y) };
   const blocks = createBlocks(painter);
   const dust = createDust();
   const reach = createReachView(painter, (x, y) => land.lift(x, y));
@@ -373,6 +373,7 @@ export function createParkView(painter, { sound } = {}) {
     pose: (n, width, height) => portraits.pose(n, width, height),
     pipGo: (way) => { pip.go(way); rides.seeThrough(way?.ride ?? -1); },
     pipOnWay: () => pip.onWay,
+    pipGreet: (on) => { manner.greet = on; },
     stir() {},
     missing: pictures.missing,
     dispose() {

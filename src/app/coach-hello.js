@@ -9,9 +9,9 @@ import { frame } from './coach-frame.js';
 
 /** Each of the first two pictures stays at least this long, and as long as its words are read, in seconds. */
 const STAYS = 4;
-/** How close the view comes to Pip, and at most to the gate, on a phone and on a tablet. */
-const CLOSE = () => (window.innerWidth < 700 ? 1.1 : 1.5);
-const GATE = () => (window.innerWidth < 700 ? 0.85 : 1.2);
+/** How close the view comes to Pip: he is more than a fifth of the screen high. And at most to the gate, on a phone and a tablet. */
+const CLOSE = () => Math.max(1.5, window.innerHeight / 260);
+const GATE = () => (window.innerWidth < 700 ? 1.5 : 2);
 
 /**
  * Nothing that only day one can tell was done on any island of this save, and nothing stands in this park.
@@ -46,6 +46,7 @@ export function createHello(desk, { speak, voice, mark }) {
   }
 
   function begin() {
+    desk.view.pipGreet?.(true);
     const pip = desk.plan.pip?.(desk.t, /** @type {any} */ ({}));
     if (pip) desk.camera.to(pip.x, pip.y, CLOSE());
     speak('hello');
@@ -63,9 +64,12 @@ export function createHello(desk, { speak, voice, mark }) {
     step = 3;
   }
 
-  function end() {
+  /** @param {boolean} [skipped] then the view is back at once: what the child taps next is where it sees it */
+  function end(skipped = false) {
     step = 0;
-    if (home) desk.camera.to(home.x, home.y, home.zoom);
+    desk.view.pipGreet?.(false);
+    if (home && skipped) desk.camera.home(window.innerWidth, window.innerHeight, home);
+    else if (home) desk.camera.to(home.x, home.y, home.zoom);
     home = null;
   }
 
@@ -80,12 +84,13 @@ export function createHello(desk, { speak, voice, mark }) {
     reset() {
       step = 0;
       home = null;
+      desk.view.pipGreet?.(false);
     },
     /** A tap or a key: all of it is skipped. @returns {boolean} whether there was something to skip */
     skip() {
       if (!step) return false;
       mark('hello');
-      end();
+      end(true);
       return true;
     },
     step() {

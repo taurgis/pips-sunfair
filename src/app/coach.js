@@ -29,7 +29,7 @@ const DONE = 9;
 /** So long after the sun was dragged on day one it goes on by itself, in seconds. */
 const GOES_ON = 3;
 /** A drag of the sun of more than this many ticks teaches it. */
-const DRAGGED = 30;
+const DRAGGED = 100;
 /** Said at most once a day, whoever asks. */
 const ONCE = new Set(['evening', 'letters', 'wake', 'rest']);
 

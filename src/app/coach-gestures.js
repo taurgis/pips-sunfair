@@ -1,6 +1,7 @@
 /** @file Where Pip's hand goes: a free spot for a ride, a line on the grass, the sun's arc, somebody who walks. */
 import { worldOf } from '../core/world/index.js';
 import { tilesAlong } from '../input/line.js';
+import { clampTick } from '../shared/clock.js';
 import { N, tileOf } from '../shared/iso.js';
 import { pointOn } from '../ui/play/arc.js';
 
@@ -171,16 +172,16 @@ export function createGestures(desk) {
     lot: (lot) => () => desk.painter.toScreen(lot.x + lot.w / 2, lot.y + lot.h / 2),
     track,
     /**
-     * The sun, dragged back and forth again. @param {() => (HTMLElement|null)} root
-     * @param {number} [back] the tick to go back to: over what has just happened
+     * The sun, taken where it stands, dragged and brought back. @param {() => (HTMLElement|null)} root
+     * @param {(from: number) => number} [end] the tick the hand goes to from there; without it back over what has happened
      */
-    sun(root, back) {
+    sun(root, end = (from) => from - 600) {
       const way = () => {
         const arc = /** @type {HTMLElement|null} */ (root()?.querySelector?.('[data-key="sun"]') ?? null);
         const box = arc?.getBoundingClientRect?.();
         if (!box?.width) return [];
         const from = desk.t;
-        const to = Math.max(0, back === undefined || back >= from ? from - 600 : back);
+        const to = clampTick(end(from));
         const ticks = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8);
         return /** @type {[number, number][]} */ ([...ticks, ...ticks.slice(0, -1).reverse()].map((t) => {
           const [x, y] = pointOn(t, box.width, box.height);

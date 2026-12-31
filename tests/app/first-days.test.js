@@ -191,9 +191,18 @@ test('on day one exactly one balloon comes, in fifty different first parks', { t
   assert.deepEqual(wrong, []);
 });
 
+/** A finger on the park, as a child's that put the rides down: what the view was doing ends, and it is the child's again. */
+async function touches(kid) {
+  const finger = { target: { id: 'scene' }, pointerId: 1, isPrimary: true };
+  kid.park.browser.window.dispatch('pointerdown', finger);
+  kid.park.browser.window.dispatch('pointerup', finger);
+  await kid.play(5);
+}
+
 test('the view comes close to the animal as it gets hungry and as it eats, and keeps the zoom of the child', async () => {
   const kid = await child();
   await kid.threeRides(numbers(11));
+  await touches(kid);
   const zoom = () => kid.park.calls.view.findLast((call) => call[0] === 'draw')?.[2].zoom;
   const look = () => {
     kid.park.game.draw(0);
@@ -279,6 +288,7 @@ test('in calm motion the view cuts to the animal, in one frame', async () => {
   const kid = await child();
   kid.park.state.change({ calm: true });
   await kid.threeRides(numbers(11));
+  await touches(kid);
   kid.park.game.draw(0);
   const zoom = () => kid.park.calls.view.findLast((call) => call[0] === 'draw')[2].zoom;
   const home = zoom();

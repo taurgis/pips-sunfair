@@ -63,11 +63,13 @@ test('the start: who Pip is, who waits, then the first choice, while the sun sta
   await park.open();
   park.run(1);
   assert.deepEqual(said(park), ['coach.hello']);
+  assert.deepEqual(park.last('view', 'pipGreet'), [true], 'Pip waves from the start');
   park.run(4);
   assert.deepEqual(said(park), ['coach.hello', 'coach.gate']);
   park.run(5);
   assert.deepEqual(said(park), ['coach.hello', 'coach.gate', 'coach.welcome']);
   assert.equal(peek(park).t, 0);
+  assert.deepEqual(park.last('view', 'pipGreet'), [false]);
   park.run(60);
   assert.equal(said(park).filter((key) => key === 'coach.welcome').length, 1);
 });
@@ -85,6 +87,67 @@ test('a tap skips all of the start, and it does not come again', async () => {
   await park.open();
   park.run(15);
   assert.ok(!said(park).includes('coach.hello') && !said(park).includes('coach.gate'), said(park).join(' '));
+});
+
+test('after the first ride the view goes along with who comes, and within ten seconds the arrows are shown', async () => {
+  const park = openGame();
+  await park.open();
+  park.run(1);
+  tap(park);
+  park.browser.window.dispatch('pointerup', { target: { id: 'scene' } });
+  // The view is back where the child had it before anything is put down.
+  park.run(5);
+  await ride(park, 0, numbers(2));
+  const view = () => {
+    park.game.draw(0);
+    return park.calls.view.findLast((call) => call[0] === 'draw')[2];
+  };
+  const { x, y } = view();
+  let coming = 0;
+  let faster = 0;
+  let went = 0;
+  for (let i = 1; i <= 300 && !faster; i++) {
+    park.run(0.1);
+    went = Math.max(went, Math.hypot(view().x - x, view().y - y));
+    if (!coming && said(park).includes('coach.coming')) coming = i / 10;
+    if (said(park).includes('coach.faster')) faster = i / 10;
+  }
+  assert.ok(coming && faster && faster - coming <= 10, `coming ${coming} s, the arrows ${faster} s`);
+  assert.ok(went > 3, `the view went ${went.toFixed(1)} tiles`);
+});
+
+test('the arrows are not asked for a day that stands still', async () => {
+  const park = openGame();
+  await park.open();
+  park.run(1);
+  tap(park);
+  await ride(park, 0, numbers(2));
+  // Pip lets the day run first; the child stops it.
+  park.run(1);
+  park.hooks.ui.onRun(false);
+  park.run(30);
+  assert.ok(!said(park).includes('coach.faster'), said(park).join(' '));
+  park.hooks.ui.onRun(true);
+  park.run(10);
+  assert.ok(said(park).includes('coach.faster'), said(park).join(' '));
+});
+
+test('the sun is learnt by a long drag, not by a nudge', async () => {
+  const park = openGame();
+  await park.open();
+  park.run(1);
+  tap(park);
+  await ride(park, 0, numbers(4));
+  const drag = (ticks) => {
+    const to = peek(park).t + ticks;
+    park.hooks.ui.onSun(to, 'start');
+    park.hooks.ui.onSun(to, 'end');
+  };
+  const learnt = () => park.state.save.islands[0]?.help.sun;
+  drag(60);
+  assert.ok(!learnt());
+  drag(120);
+  assert.ok(learnt());
 });
 
 test('a child that puts down three rides at once hears nothing of the first, the next or the last', async () => {
