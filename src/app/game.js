@@ -25,7 +25,7 @@ import { openLand } from './framing.js';
 import { createFollow } from './follow.js';
 import { createGuests } from './guests.js';
 import { createHanging } from './hanging.js';
-import { guard, report } from 'pips-engine/app/guard.js';
+import { report } from 'pips-engine/app/guard.js';
 import { createHelp } from './help.js';
 import { createIslands } from './islands.js';
 import { createLookRound } from './look-round.js';
