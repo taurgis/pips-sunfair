@@ -45,6 +45,7 @@ flowchart LR
   FO & FR & GU & RA & R & SC & MF & TN2 & EL & WE & BH & T2 & V2 & SE & TH2 --> D2[D2 The first week]
   CR & RA & VW --> LO[LO Loopings and other pieces] --> LO2[LO2 More pieces] --> PC
   D2 & BR & TH3 --> PC[PC Version 1 checked]
+  SR --> EX1[EX1 A faster day] --> EX2[EX2 Day one again] & EX3[EX3 How it works] --> PC
   D2 --> R7[R7 Swing boat] & R8[R8 Chair swing] --> R9[R9 Mine train] & SN[SN Story corners] & TY[TY Tumble house]
   T2 & TU --> PG[PG Plants to put down]
   D2 --> TP1[TP1 Four beginnings] --> TP2[TP2 Story wood, western lake]
@@ -103,7 +104,8 @@ A package can start when what it needs is done, or has made the push that is nam
 | | PG | T2, TU |
 | | TP1 | D2, FR, H1, S1. Then TP2: PG, R7, SN and WA4 (Lily boats on drawn water) |
 | 9 | WA12 | WA4, WA5 |
-| | PC | D2, BR, TH3, LO2, WA12. It waits for none of the other new rides, and counts those that are there |
+| | EX1, then EX2 and EX3 | SR, SC |
+| | PC | D2, BR, TH3, LO2, WA12, EX2, EX3. It waits for none of the other new rides, and counts those that are there |
 
 **The shortest way to something that moves:** A0, then DY, BD and AR at once, GL, PK. **To a day that can be played:** U1, FI, V1, R1, T1, LA, then ON, PP and D1. When threads are scarce these go first, with M0 beside them.
 
@@ -756,8 +758,14 @@ The owner asked, on 25 December 2026, for water that is laid as a path is, and f
 **Build.** [research/ride-info.md](research/ride-info.md) section 4. The owner said yes to the pictures of a trial.
 **Done when.** The chosen ride is told apart by day, in the evening, in grey and in calm motion. Every number on the card is counted in the day up to the sun. The card covers neither the ride nor its buttons at 320, 375, 768 and 1024 wide. All sixteen languages. [The report](progress/RI.md).
 
+### EX1 to EX3 Explaining the game better
+[explaining.md](explaining.md) leads: what is wrong now, the behaviour, the words, the files and the "Done when" of each. They come before PC.
+- **EX1** The button for a faster day, and the sun that turns back in sight. **Needs.** SR, SC.
+- **EX2** The first day told again, and the later days in two beats. **Needs.** EX1.
+- **EX3** "How it works", a book in Pip's backpack. **Needs.** EX1. Can go beside EX2.
+
 ### PC Version 1 checked
-**Needs.** D2, BR, TH3, LO2, WA12. **Files.** Everything, with small repairs.
+**Needs.** D2, BR, TH3, LO2, WA12, EX2, EX3. **Files.** Everything, with small repairs.
 **Build.** All budgets again on the real game (the points below), the measuring page now with the real game in it, and **the oldest iPad once more**. Everything by keyboard, by screen reader, in calm motion, in grey, without sound, without network. Every document held against the code. A list of what the child test and the iPad ask for.
 **Counted on 25 December,** in a browser without a graphics chip, on a tablet with double pixels: the fullest free island of version 1 holds 74 MB of pictures and has up to 125,000 triangles of live rides in view, where 45,000 is asked. In a trial with all six areas open, forty rides and 400 things it was 141 MB and 245,000: over the limit of 100, so that has to be solved before version 2 opens an area. **For whoever takes the triangles** (`src/render/gl/`): taking two of eleven rides out of a park did not lower the most in view, so look first at the padding of a shape's last block and at what rides at the edge and far out cost.
 **Done when.** Version 1 of design.md section 12 is complete, and everything that is not is named. Then the coordinator and the owner decide on version 2.

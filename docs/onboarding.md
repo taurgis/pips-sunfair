@@ -2,6 +2,8 @@
 
 Written on 24 December 2026. The rules: [design.md](design.md). This document leads for days 1 to 7, Pip's lines and when help comes. The owner approved the order with the game plan. The minutes are our estimate. **No child has played it yet.**
 
+A better start, a faster day and a book to look things up in are designed and not built yet: [explaining.md](explaining.md).
+
 ## 1. What a child should know after day one
 
 > I can put something down. I can turn the sun back. I can walk along with an animal.
