@@ -24,7 +24,7 @@
 
 .along .along-off {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  top: calc(var(--safe-top) + 12px);
   left: calc(env(safe-area-inset-left, 0px) + 12px);
   width: 64px;
   height: 64px;
