@@ -203,6 +203,8 @@
  * `water`: water on these tiles; a line that comes round is filled. `dry`: grass again where there is water (docs/water.md).
  * `face`: it looks this way and no other; without it the park takes the way that suits the paths there. A `move` to where it
  * stands with another `face` turns it. `move` is not for a train; `remove`, `paint` and `theme` are, with its `id`.
+ * `track` with `here`, as fingers ask: the coaster comes where the line is or not at all, so that none turns up across the island.
+ * A no then has `coaster`, the round of the line on empty ground, with `spot` and `blocked`: the child carries that (here.js).
  * `hill`: one of `Track.hills` of the coaster `id` (0 is the top of the lift) goes `by` tiles higher or lower, as far as the rules
  * let it. A piece grows and shrinks so, and goes when it is pulled far down. `next`: another piece comes in its place, and `by`
  * is not looked at. The line on the ground stays; the answer has `coaster`, and 'no-room' says that the hill cannot move that way.
@@ -211,15 +213,14 @@
  *   { do: 'ride', kind: RideKind, x: number, y: number, face?: Face, exact?: true } |
  *   { do: 'thing', kind: ThingKind, x: number, y: number, face?: Face, from?: number, exact?: true } |
  *   { do: 'path', tiles: Tile[] } |
- *   { do: 'track', line: [number, number][], high?: number[], sort?: 'ferry' } |
+ *   { do: 'track', line: [number, number][], high?: number[], sort?: 'ferry', here?: true } |
  *   { do: 'hill', id: number, hill: number, by: number, next?: true } |
  *   { do: 'train', line: [number, number][] } |
  *   { do: 'stop', id: number, stop: number, x: number, y: number } |
  *   { do: 'move', id: number, x: number, y: number, face?: Face, exact?: true } |
  *   { do: 'remove', id: number } |
  *   { do: 'unpath', tiles: Tile[] } |
- *   { do: 'water', tiles: Tile[] } |
- *   { do: 'dry', tiles: Tile[] } |
+ *   { do: 'water', tiles: Tile[] } | { do: 'dry', tiles: Tile[] } |
  *   { do: 'paint', id: number, paint: number } |
  *   { do: 'tale', id: number } |
  *   { do: 'theme', theme: ThemeName|null, id?: number, area?: AreaName } |
@@ -227,8 +228,7 @@
  * )} Ask
  */
 /** Why not, in words of Pip, never a buzzer. `no-water`: no water for a quay comes round. `boats`: no way left. `bridge`: no ramps. */
-/** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'
- *   |'no-water'|'boats'|'bridge'} Refusal */
+/** @typedef {'clouds'|'no-room'|'not-beside-path'|'no-friend'|'cart-empty'|'too-short'|'sea'|'last-road'|'no-water'|'boats'|'bridge'} Refusal */
 /**
  * `made`: ids that are new. `ways`: path tiles that grew by themselves. `wet`: the tiles that `water` fills, or `dry` empties.
  * `lot`: the tiles that a ride or thing takes, and the way it looks. `train`: the railway as it will lie, for the ghost
@@ -242,7 +242,7 @@
 /** @typedef {{ ok: true, made: number[], ways: Tile[], lot?: Lot,
  *   wet?: Tile[], train?: Train, coaster?: Track, missed?: 'tunnel', stands?: Thing } |
  *   { ok: false, why: Refusal, where?: [number, number, number?], instead?: [number, number][],
- *     spot?: Lot, blocked?: [number, number][] }} Answer
+ *     spot?: Lot, blocked?: [number, number][], coaster?: Track }} Answer
  */
 /** @typedef {{ rough: { way: number[], closed: boolean } }} Rough the rails of a train before its stops, for a ghost that is there at once */
 
