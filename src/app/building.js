@@ -288,6 +288,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
 
   return {
     get chosen() { return chosen ?? held?.kind ?? null; },
+    get drawing() { return drawing(); }, // the next tap lays path or rails
     /** Something is in the child's hand, or chosen by them. */
     get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
     /** On a frame: what it reaches lights up. And lets go of what was only just put down, once nothing was done for a while, or at once. */
@@ -386,8 +387,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       else if (pick.id !== null) pick.again();
       else if (!chosen) resume();
     },
-    undo: () => turnBack('undo'),
-    redo: () => turnBack('redo'),
+    undo: () => turnBack('undo'), redo: () => turnBack('redo'),
     close() {
       tab = null;
       folded = true;

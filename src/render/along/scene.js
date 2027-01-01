@@ -263,6 +263,7 @@ export function createScene(gl, shapes) {
       gl.uniform4f(u.uBrush, 0, 0, 0, 0);
       // no streaks of lamps in the water here: they hang on the screen of the park, and this eye looks another way
       gl.uniform4fv(u.uMirrors, NO_MIRRORS);
+      gl.uniform4fv(u.uTaps, NO_MIRRORS); gl.uniform1f(u.uScale, 1); // nobody taps the water of a ride
       gl.uniform1f(u.uCalm, 0);
       gl.uniform1f(u.uUnlit, 0); // here the alpha of the ground says how much the haze takes of it
       gl.bindVertexArray(empty);

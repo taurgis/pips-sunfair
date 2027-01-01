@@ -4,6 +4,7 @@
  * a path or yard, whether a puddle can grow, and the row of its colours. Water that a child drew is in it too (water.js).
  */
 import { N } from '../../shared/iso.js';
+import { RIPPLE_PARTS } from './ripple-shader.js';
 import { MIRRORS, WATER, WATER_PARTS } from './water.js';
 import { GROUNDS } from '../../shared/catalog/index.js';
 import { landRow, THEMES } from '../../shared/themes/index.js';
@@ -35,6 +36,7 @@ int kindAt(vec2 w){ return codeAt(w) & 7; }
 bool yardAt(vec2 w){ return inside(w) && (codeAt(w) & 8) != 0; }
 float wearAt(vec2 w){ return float((codeAt(w) >> 4) & 3) / 3.0; }
 ${water ? WATER_PARTS : ''}
+${RIPPLE_PARTS}
 bool shoreAt(vec2 w){ return inside(w) && kindAt(w) != ${G.sea}; }
 /** How far this spot of the sea is from the coast, in tiles, up to 1. */
 float coast(vec2 w){ float d = 1.0; vec2 c = floor(w);
@@ -70,6 +72,7 @@ void main(){
     }
     float spark = hash(floor(s0 / vec2(5.0, 1.0)));
     if (spark > 0.985) c = mix(c, c_glint, smoothstep(0.8, 1.0, sin(uTime * 0.7 + spark * 4000.0)));
+    c = ripples(c, c_foam, w);
     sh = 1.0;
   } else if (g == ${G.sand}) {
     c = d > 0.55 ? c_sand : d < 0.4 ? c_sandDark : c_sandMid; if (h > 0.985) c = c_sandSpeck;

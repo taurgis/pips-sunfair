@@ -76,7 +76,7 @@ export function createParkView(painter, { sound } = {}) {
   const seenNow = { x: 0, y: 0, zoom: 1, width: 0, height: 0 };
   const more = {
     sparks: /** @type {Float32Array|undefined} */ (undefined), glows: /** @type {Float32Array|undefined} */ (undefined),
-    mirrors: /** @type {Float32Array|undefined} */ (undefined), calm: false,
+    mirrors: /** @type {Float32Array|undefined} */ (undefined), taps: /** @type {Float32Array|undefined} */ (undefined), calm: false,
   };
   const size = { width: 0, height: 0, ratio: 0 };
   let ghost = /** @type {any} */ (null);
@@ -307,6 +307,7 @@ export function createParkView(painter, { sound } = {}) {
       more.sparks = dust.specks(seconds, calm, secrets.sparks(own.sparks));
       more.glows = both(own.glows, track.glows(trains.glows(rides.glows()), t));
       more.mirrors = own.mirrors;
+      more.taps = own.taps;
       more.calm = calm;
       const air = sky.extra(more);
       painter.frame(camera, lightOf(noon ? MIDDAY : t), seconds, air);
@@ -329,6 +330,8 @@ export function createParkView(painter, { sound } = {}) {
       secrets.poke(sx, sy);
       return hit(sx, sy);
     },
+    // Rings where nothing stands: a cloud over the sea is no obstacle, and under one on land there is no water.
+    splash: (sx, sy) => ['ground', 'cloud'].includes(hit(sx, sy).kind) && land.splash(...painter.toTile(sx, sy)),
     rideAlong: (id) => rides.rideAlong(id),
     lift,
     pick(id) {

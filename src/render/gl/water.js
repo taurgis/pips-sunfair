@@ -65,6 +65,7 @@ export const WATER = `float evening = smoothstep(0.02, 0.35, uNight) * (1.0 - 0.
         if (mod(from.y, 4.0) < 3.0 - step(0.55, k) && abs(dx) < 5.5 - 3.0 * k)
           warm = max(warm, (0.92 - 0.72 * k) * lamp.z * smoothstep(0.1, 0.45, uNight));
       }
+      c = ripples(c, c_foam, w); // where a finger tapped
       sh = max(sh, 0.72); calmer = uUnlit;
     }
   }

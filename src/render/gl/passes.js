@@ -4,6 +4,7 @@
  */
 import { HEIGHT_PX } from '../../shared/iso.js';
 import { createBinder, createTarget } from './device.js';
+import { TAPS } from '../../shared/ripples.js';
 import { PAGES } from './glsl.js';
 import { MIRRORS } from './water.js';
 
@@ -17,6 +18,7 @@ const THICK_SHADOW = [1, 1.3, 2.2];
 const HALO_GAIN = [0.34, 0.24, 0.16];
 const HALO_WIDE = [1, 0.7, 0.45];
 const SUNS = 13;
+const NO_TAPS = new Float32Array(TAPS * 4);
 
 /**
  * @param {Object} parts
@@ -268,6 +270,7 @@ export function createPasses({ gl, programs, sheets, layers, rows, lines, sparks
       const mirrors = extra?.mirrors;
       for (let i = 0; i < (mirrors?.length ?? 0) / 3 && i < MIRRORS; i++) mirrorData.set(mirrors.subarray(i * 3, i * 3 + 3), i * 4);
       gl.uniform4fv(u.uMirrors, mirrorData);
+      gl.uniform4fv(u.uTaps, extra?.taps ?? NO_TAPS);
       gl.uniform1f(u.uCalm, extra?.calm ? 1 : 0);
       gl.uniform1f(u.uUnlit, 1); // on water no round glow: a lamp shows in it as a streak
       full();

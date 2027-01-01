@@ -15,6 +15,7 @@ import { setWater } from '../sky/spray.js';
 import { CLOUD, MIST, duskOf, sendCloud, sendMist } from './mist.js';
 import { lampGlow, lampPaint, lampStep, lightAt } from '../sky/index.js';
 import { lampsInWater } from './mirrors.js';
+import { createRipples, waterUnder } from './ripples.js';
 import { BLOCKS, blocksOf, createBlocks, giantPlace, growsAt, howOf, inLot, lampsAlong, paintOf, pictureOf } from './scenery.js';
 
 /** Seconds between one tile of a new path and the next, and of water that runs in, which takes a second at most. */
@@ -52,6 +53,7 @@ export function createLand(painter) {
   const water = new Uint8Array(TILES);
   const sailed = new Uint8Array(TILES);
   const bridges = createBridges(painter);
+  const ripples = createRipples();
   const bare = (tile) => bridges.ramps[tile] === 1;
   let mirrors = /** @type {Float32Array} */ (new Float32Array(0));
   let wear = new Uint8Array(TILES);
@@ -270,6 +272,7 @@ export function createLand(painter) {
       paths.fill(0);
       yards.fill(0);
       water.fill(0);
+      ripples.clear();
       bridges.forget();
       ready = true;
       land.changed();
@@ -349,7 +352,13 @@ export function createLand(painter) {
     /** Where the posts of the path lamps stand, for who walks past with an umbrella. */
     lamps: () => lamps,
     /** The specks of this frame, the soft light beside the paths and the lamps beside water, for `painter.frame`. */
-    extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows, mirrors, calm }),
+    extra: () => ({ sparks: sparks.subarray(0, sparkCount), glows, mirrors, taps: ripples.at(now, calm), calm }),
+    /** A finger tapped at (x, y): on water, rings spread from it. @returns {boolean} whether there was water */
+    splash(x, y) {
+      const wet = ready && waterUnder(world.ground, water, paths, x, y);
+      if (wet) ripples.add(x, y, now);
+      return wet;
+    },
     /** The clouds of an area blow away. @param {string} name */
     blow(name) {
       const area = AREAS.findIndex((other) => other.name === name);
