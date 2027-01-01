@@ -362,6 +362,8 @@ test('a line too short for rails gets an example by the hand', async () => {
     park.game.update(0.5);
     const said = park.calls.ui.filter(([name, line]) => name === 'say' && line).map(([, line]) => line.key);
     assert.ok(said.includes('play.refuse.too-short') || said.includes('coach.refuse.too-short'), said.join());
+    // Pip first looks where such a line can be laid, a little on each picture.
+    for (let i = 0; i < 400 && hand()?.hidden !== false; i++) park.game.update(0.05);
     assert.equal(hand()?.hidden, false, `${kind}: the hand shows a line`);
     // The finger on the park again: the hand makes way.
     park.browser.window.dispatchEvent?.({ type: 'pointerdown', target: { id: 'scene', closest: () => null } });

@@ -323,7 +323,7 @@ export function createParkView(painter, { sound } = {}) {
       manner.ghost = what && 'kind' in what ? { x: what.x, y: what.y } : null;
       dust.line(what && 'line' in what ? what.line : null, Boolean(what && 'busy' in what && what.busy));
       trains.ghost(what && 'train' in what ? what.train : null);
-      track.ghost(what && 'coaster' in what ? what.coaster : null);
+      track.ghost(what && 'coaster' in what ? what.coaster : null, Boolean(what && 'fits' in what && what.fits === false));
       aside();
     },
     hit(sx, sy) {

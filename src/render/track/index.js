@@ -29,6 +29,8 @@ const nameOf = (id) => `coaster-${id}`;
 const fadedOf = (id) => `ghost-coaster-${id}`;
 /** The one under the finger. Not `ghost…`: the painter would draw it half away. */
 const DRAWN = 'drawn-coaster';
+/** The rails of one that does not fit where it is; the crosses on the ground say it too. */
+const WRONG = { rail: '#d8362c', railInk: '#6f110d', spine: '#ef6a5f', spineInk: '#6f110d', postInk: '#6f110d' };
 
 /** @param {import('../../contracts.js').Painter} painter */
 export function createTrack(painter) {
@@ -38,6 +40,7 @@ export function createTrack(painter) {
   let shine = NONE;
   let lit = 0;
   let drawing = null;
+  let red = false;
 
   function drop(id) {
     painter.lines(all.get(id)?.faded ? fadedOf(id) : nameOf(id), null);
@@ -128,11 +131,15 @@ export function createTrack(painter) {
   }
 
   return {
-    /** The coaster under the finger, or none. @param {import('../../contracts.js').Track|import('../../contracts.js').Track[]|null} track */
-    ghost(track) {
-      if (track === drawing) return;
-      drawing = track;
-      painter.lines(DRAWN, track && park ? layGhost(track, coloursOf(park, { id: 0 })) : null);
+    /**
+     * The coaster under the finger, or none; red where it does not fit.
+     * @param {import('../../contracts.js').Track|import('../../contracts.js').Track[]|null} track @param {boolean} [wrong]
+     */
+    ghost(track, wrong = false) {
+      if (track === drawing && wrong === red) return;
+      [drawing, red] = [track, wrong];
+      const colours = track && park ? coloursOf(park, { id: 0 }) : null;
+      painter.lines(DRAWN, colours && layGhost(track, wrong ? { ...colours, ...WRONG } : colours));
     },
     setPark(next) {
       for (const id of [...all.keys()]) drop(id);

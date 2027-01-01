@@ -1,39 +1,27 @@
 /**
  * @file The coaster under the finger (docs/rides/coaster.md), drawn and shown as the little train is (rails.js): while
  * a line is drawn, the rails that would come of it lie there at their height; letting go lays them, the view steps back
- * and the train does its first round. A line that finds no room is tried a little aside and smaller, and what does fit
- * is offered. A finger that comes down on the handle of a hill pulls that hill instead (coaster-handles.js, coaster-pull.js).
+ * and the train does its first round. A line that finds no room where it was drawn goes into the hand, red, and is
+ * carried to where it fits (coaster-carry.js). A finger that comes down on the handle of a hill pulls that hill instead
+ * (coaster-handles.js, coaster-pull.js).
  */
 import { plainWay, readTrack, standing } from '../core/coaster/index.js';
 import { thinned } from '../input/line.js';
+import { createCarry } from './coaster-carry.js';
 import { createHandles } from './coaster-handles.js';
 import { createPull } from './coaster-pull.js';
 import { showSmallPond } from './coaster-pond.js';
 import { createHonour } from './rails-honour.js';
-import { createOffer } from './rails-offer.js';
 
 /** @typedef {import('./game.js').Desk} Desk */
 /** @typedef {import('../contracts.js').Ask} Ask */
 /** @typedef {[number, number][]} Line */
 
-/** So near that a finger means the rails that are offered, in tiles. */
-const ON_RAILS = 1.5;
-/** Where else a line is tried, in tiles, and how small. */
-const ASIDE = [[5, 0], [0, 5], [-5, 0], [0, -5], [9, 0], [0, 9]];
-const SMALLER = 0.7;
 /** Rails that are shown under the finger lie so near its line, in tiles, and so much of both do: else only the line. */
 const NEAR = 2;
 const ALIKE = 0.85;
 /** A round with pieces is laid so that they come where they were drawn, and its station a little further from the line. */
 const ALIKE_PIECES = 0.75;
-/** A line that found no room only after this long, in ms, is said so at once: what fits elsewhere may take as long. */
-const SLOW = 300;
-
-/** @param {Line} spots @returns {[number, number]} */
-const middleOf = (spots) => [
-  spots.reduce((sum, [x]) => sum + x, 0) / spots.length,
-  spots.reduce((sum, [, y]) => sum + y, 0) / spots.length,
-];
 
 /** How far a point lies from a line. @param {number} x @param {number} y @param {Line} line */
 function far(x, y, line) {
@@ -63,24 +51,18 @@ export function alike(line, track) {
   return line.length > 1 && share(rails, line) >= least && share(line, rails) >= least;
 }
 
-/** The same line a little further along, and last of all smaller. @param {Line} line @returns {Line[]} */
-export function others(line) {
-  const [cx, cy] = middleOf(line);
-  return [
-    ...ASIDE.map(([a, b]) => /** @type {Line} */ (line.map(([x, y]) => [x + a, y + b]))),
-    /** @type {Line} */ (line.map(([x, y]) => [cx + (x - cx) * SMALLER, cy + (y - cy) * SMALLER])),
-  ];
-}
-
 /**
  * @param {Desk} desk
  * @param {{ steps: ReturnType<typeof import('./building-lines.js').createSteps>,
  *   ask: (what: Ask) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   close: () => void, on: () => boolean, sort?: () => 'ferry'|undefined, frame?: (call: () => void) => void }} hands
- *   `close`: puts the strip away; `on`: the coaster tool is chosen; `sort`: of the track that a new line becomes
+ *   close: () => void, on: () => boolean, marks: ReturnType<typeof import('../input/marks.js').createMarks>,
+ *   carried: () => void, sort?: () => 'ferry'|undefined, frame?: (call: () => void) => void }} hands
+ *   `close`: puts the strip away; `on`: the coaster tool is chosen; `carried`: a coaster came into the hand, or left it;
+ *   `sort`: of the track that a new line becomes
  */
 export function createCoasterLine(desk, {
-  steps, ask, pause, resume, dark, close, on, sort = () => undefined, frame = (call) => window.requestAnimationFrame(call),
+  steps, ask, pause, resume, dark, close, on, marks, carried, sort = () => undefined,
+  frame = (call) => window.requestAnimationFrame(call),
 }) {
   /** The rails under the finger, and the line that it has drawn so far. */
   let ghost = null;
@@ -107,7 +89,7 @@ export function createCoasterLine(desk, {
   const honour = createHonour(desk, { close, busy: () => drawn !== null });
   const coasters = () => desk.park.state.rides.filter((ride) => ride.track && ride.until === undefined);
 
-  /** Lays this coaster, and what was made is shown off. */
+  /** Lays this coaster, and what was made is shown off. @returns {boolean} whether it was laid */
   function put(what) {
     const before = coasters().map((ride) => ride.id);
     clear();
@@ -115,34 +97,21 @@ export function createCoasterLine(desk, {
     resume();
     const made = done && coasters().find((ride) => !before.includes(ride.id));
     // Showing it off closes the strip: in the next picture, so that laying it and that are two short steps, not one.
-    if (!made) return;
-    frame(() => {
-      const line = readTrack(made.track);
-      honour.show(made, { rails: { line }, sound: null });
-      showSmallPond(desk, line, frame);
-    });
+    if (made) {
+      frame(() => {
+        const line = readTrack(made.track);
+        honour.show(made, { rails: { line }, sound: null });
+        showSmallPond(desk, line, frame);
+      });
+    }
+    return Boolean(done);
   }
 
-  /** What a line asks for: the coaster, or the ferry that runs on the same rails. @returns {Ask} */
-  const asked = (line) => ({ do: 'track', line, ...(sort() ? { sort: sort() } : {}) });
+  /** What a line asks for: the coaster, or the ferry that runs on the same rails, there or not at all. @returns {Ask} */
+  const asked = (line) => ({ do: 'track', line, here: true, ...(sort() ? { sort: sort() } : {}) });
 
-  const offer = createOffer(desk, {
-    steps,
-    see: honour.see,
-    what: asked,
-    found: (answer) => answer.ok && answer.coaster,
-    read: (track) => ({ line: track }),
-    light(track) {
-      ghost = track;
-      drawn = null;
-      show();
-    },
-    lay(line) {
-      put(asked(line));
-    },
-  });
-
-  const handles = createHandles(desk, { shows: on, busy: () => drawn !== null, frame });
+  const carry = createCarry(desk, { steps, marks, ask: asked, lay: (line) => put(asked(line)), changed: carried });
+  const handles = createHandles(desk, { shows: on, busy: () => drawn !== null || carry.holds, frame });
   const pull = createPull(desk, { steps, ask, pause, resume, dark, frame, handles });
 
   const lightUp = (answer) => {
@@ -151,9 +120,9 @@ export function createCoasterLine(desk, {
   };
 
   return {
+    carry,
     /** A line of a finger. @param {Line} spots in tiles @param {boolean} done whether it let go */
     stroke(spots, done) {
-      offer.drop();
       if (pull.stroke(spots, done)) return;
       const line = thinned(spots);
       const what = asked(line);
@@ -167,16 +136,11 @@ export function createCoasterLine(desk, {
         return;
       }
       const park = parks;
-      const since = performance.now();
       steps.finish(what, (answer) => {
         if (park !== parks) return;
-        if (answer.ok === false && answer.why === 'no-room') {
-          resume();
-          const [first, ...more] = others(line);
-          // Pip speaks of what is offered, and when nothing can be, of what was in the way. A child who has waited for
-          // this hears that first. The other places get as much of each picture as the line itself got.
-          if (performance.now() - since > SLOW) desk.say('refused', answer.why);
-          offer.make(first, middleOf(line), (shown) => (shown ? desk.say('refused', 'train-offer') : put(what)), more, since);
+        if (answer.ok === false && answer.coaster) {
+          clear();
+          carry.open(line, answer);
           return;
         }
         // The last of the search and the laying are two steps, each in a picture of its own.
@@ -185,30 +149,27 @@ export function createCoasterLine(desk, {
         });
       });
     },
-    /** A tap on the rails that are offered is a yes. @returns {boolean} */
+    /** A tap on a handle turns it. @returns {boolean} */
     tap(sx, sy) {
       const top = handles.under(sx, sy);
-      if (top && on()) {
-        pull.turn(top, () => handles.nudge(top), () => handles.missed(top));
-        return true;
-      }
-      const [x, y] = desk.painter.toTile(sx, sy);
-      return offer.tap(({ line }) => line.x.some((u, k) => Math.hypot(u - x, line.y[k] - y) < ON_RAILS));
+      if (!top || !on()) return false;
+      pull.turn(top, () => handles.nudge(top), () => handles.missed(top));
+      return true;
     },
     /** The handles on the hills, while the coaster tool is chosen. */
     show: handles.show,
     /** Whether a handle lies here: what stands under it is not picked up by a long press. */
     holds: (sx, sy) => on() && Boolean(handles.under(sx, sy)),
-    /** Nothing is offered or held any more: the finger is busy with something else. */
+    /** Nothing is held any more: the finger is busy with something else. */
     drop() {
       pull.drop();
-      offer.drop();
+      carry.close();
     },
     /** Another park, or none. */
     reset() {
       parks++;
       pull.drop();
-      offer.drop();
+      carry.close();
       honour.reset();
       clear();
     },

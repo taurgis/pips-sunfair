@@ -6,6 +6,7 @@ import { trackOf, trackWork } from '../coaster/index.js';
 import { balance, benchOf, setShut } from './friends.js';
 import { gridOf } from './grid.js';
 import { inTheWay } from './blocked.js';
+import { lies, notHere } from './here.js';
 import { layPath } from './paths.js';
 import { hindering, rideAt, rideNear, thingNear, whyNot } from './place.js';
 import { liveRides, lotOf, nextId } from './stays.js';
@@ -91,13 +92,19 @@ function stationOf(drawn) {
  * @yields {void}
  */
 export function* drawTrack(park, what, at) {
-  const drawn = /** @type {any} */ (yield* trackWork(what.line, park.park, what.high, what.sort === 'ferry' ? SORTS.ferry : SORTS.coaster));
+  const sort = what.sort === 'ferry' ? SORTS.ferry : SORTS.coaster;
+  const drawn = /** @type {any} */ (yield* trackWork(what.line, park.park, what.high, sort));
   const answer = track(park, what, at);
-  return answer.ok ? { ...answer, coaster: drawn.track } : answer;
+  if (answer.ok) return { ...answer, coaster: drawn.track };
+  if (!what.here || !NOWHERE_TO.has(answer.why)) return answer;
+  return { ...answer, ...yield* notHere(park.park, what.line, what.high ?? [], sort) };
 }
 
+/** The reasons for which another place may do: then a child can carry the coaster there. */
+const NOWHERE_TO = new Set(['no-room', 'sea', 'clouds']);
+
 /** A coaster from a line that a finger drew. */
-export function track({ draft, world, park }, { line, high, sort: name }, at) {
+export function track({ draft, world, park }, { line, high, sort: name, here }, at) {
   const sort = name === 'ferry' ? SORTS.ferry : SORTS.coaster;
   const refused = cartSays(draft, sort.ride);
   if (refused) return refused;
@@ -108,6 +115,8 @@ export function track({ draft, world, park }, { line, high, sort: name }, at) {
     const met = line.map(([x, y]) => (inIsland(x, y) ? tileOf(x, y) : -1)).find((tile) => sailed[tile]);
     return met === undefined ? no(drawn.why) : { ...no('boats'), where: middleOf(met) };
   }
+  // asked for `here`, one that would come elsewhere does not come at all
+  if (here && !lies(line, drawn.track)) return no('no-room');
   const [x, y] = stationOf(drawn);
   const grid = gridOf(draft, world);
   const found = inIsland(x, y) ? rideAt(grid, grid.network(), sort.ride, x, y, drawn.low) : null;

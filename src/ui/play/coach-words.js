@@ -61,6 +61,7 @@ export default {
       'cart-empty': 'Morgen komt er een nieuwe wagen.',
       'train-room': 'Hier kan de trein niet door. Teken er eens omheen.',
       'train-offer': 'Dat past niet, maar zo wel!',
+      'coaster-carry': 'Daar past hij niet. Sleep hem naar een vrije plek.',
     },
   },
   en: {
@@ -121,21 +122,92 @@ export default {
       'cart-empty': 'A new cart comes tomorrow.',
       'train-room': 'The train can’t get through here. Try drawing around it.',
       'train-offer': 'That doesn’t fit, but this does!',
+      'coaster-carry': 'It won’t fit there. Drag it to a free spot.',
     },
   },
   // What comes with an offer is in every language already; package TR adds the rest.
-  id: { refuse: { 'train-offer': 'Itu tidak muat, tapi yang ini muat!' } },
-  de: { refuse: { 'train-offer': 'Das passt nicht, aber so schon!' } },
-  es: { refuse: { 'train-offer': 'Así no cabe, ¡pero así sí!' } },
-  fr: { refuse: { 'train-offer': 'Ça ne rentre pas, mais comme ça, oui !' } },
-  it: { refuse: { 'train-offer': 'Così non ci sta, ma così sì!' } },
-  pl: { refuse: { 'train-offer': 'Tak się nie zmieści, ale tak już tak!' } },
-  pt: { refuse: { 'train-offer': 'Assim não cabe, mas assim cabe!' } },
-  tr: { refuse: { 'train-offer': 'Öyle sığmaz ama böyle sığar!' } },
-  ru: { refuse: { 'train-offer': 'Так не помещается, а вот так — да!' } },
-  ar: { refuse: { 'train-offer': 'هذا لا يناسب، لكن هكذا يناسب!' } },
-  hi: { refuse: { 'train-offer': 'वह नहीं समाता, पर ऐसे समा जाता है!' } },
-  'zh-Hans': { refuse: { 'train-offer': '那样放不下，这样就可以！' } },
-  ja: { refuse: { 'train-offer': 'それは はいらないけど、こうなら はいるよ！' } },
-  ko: { refuse: { 'train-offer': '그건 안 들어가지만, 이러면 들어가요!' } },
+  id: {
+    refuse: {
+      'train-offer': 'Itu tidak muat, tapi yang ini muat!',
+      'coaster-carry': 'Di situ tidak muat. Seret ke tempat yang kosong.',
+    },
+  },
+  de: {
+    refuse: {
+      'train-offer': 'Das passt nicht, aber so schon!',
+      'coaster-carry': 'Da passt sie nicht hin. Zieh sie auf einen freien Platz.',
+    },
+  },
+  es: {
+    refuse: {
+      'train-offer': 'Así no cabe, ¡pero así sí!',
+      'coaster-carry': 'Ahí no cabe. Arrástrala a un sitio libre.',
+    },
+  },
+  fr: {
+    refuse: {
+      'train-offer': 'Ça ne rentre pas, mais comme ça, oui !',
+      'coaster-carry': 'Ça ne rentre pas là. Fais glisser vers un endroit libre.',
+    },
+  },
+  it: {
+    refuse: {
+      'train-offer': 'Così non ci sta, ma così sì!',
+      'coaster-carry': 'Lì non ci sta. Trascina fino a un posto libero.',
+    },
+  },
+  pl: {
+    refuse: {
+      'train-offer': 'Tak się nie zmieści, ale tak już tak!',
+      'coaster-carry': 'Tu się nie zmieści. Przeciągnij w wolne miejsce.',
+    },
+  },
+  pt: {
+    refuse: {
+      'train-offer': 'Assim não cabe, mas assim cabe!',
+      'coaster-carry': 'Aí não cabe. Arraste para um lugar livre.',
+    },
+  },
+  tr: {
+    refuse: {
+      'train-offer': 'Öyle sığmaz ama böyle sığar!',
+      'coaster-carry': 'Oraya sığmıyor. Boş bir yere sürükle.',
+    },
+  },
+  ru: {
+    refuse: {
+      'train-offer': 'Так не помещается, а вот так — да!',
+      'coaster-carry': 'Здесь не помещается. Перетащи на свободное место.',
+    },
+  },
+  ar: {
+    refuse: {
+      'train-offer': 'هذا لا يناسب، لكن هكذا يناسب!',
+      'coaster-carry': 'لا يتسع هنا. اسحبه إلى مكان فارغ.',
+    },
+  },
+  hi: {
+    refuse: {
+      'train-offer': 'वह नहीं समाता, पर ऐसे समा जाता है!',
+      'coaster-carry': 'यहाँ नहीं समाएगा। इसे खींचकर खाली जगह पर ले जाओ।',
+    },
+  },
+  'zh-Hans': {
+    refuse: {
+      'train-offer': '那样放不下，这样就可以！',
+      'coaster-carry': '这里放不下。把它拖到空地方吧。',
+    },
+  },
+  ja: {
+    refuse: {
+      'train-offer': 'それは はいらないけど、こうなら はいるよ！',
+      'coaster-carry': 'そこには はいらないよ。あいている ばしょに ひっぱってね。',
+    },
+  },
+  ko: {
+    refuse: {
+      'train-offer': '그건 안 들어가지만, 이러면 들어가요!',
+      'coaster-carry': '거기는 안 들어가요. 빈자리로 끌어다 놓아요.',
+    },
+  },
 };

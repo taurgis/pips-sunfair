@@ -11,12 +11,14 @@ import { RIDES, THINGS } from '../shared/catalog/index.js';
 import { createMarks } from '../input/marks.js';
 import { freeOf } from '../ui/play/free.js';
 import { createAsk } from './building-ask.js';
+import { carrying } from './building-carry.js';
 import { createFind, questionFor } from './building-find.js';
 import { createFriend } from './building-friend.js';
 import { createKeyboard } from './building-keys.js';
 import { createLight } from './building-light.js';
 import { createLines } from './building-lines.js';
 import { createPick, turnable } from './building-pick.js';
+import { createPress } from './building-press.js';
 import { createReachLight } from './building-reach.js';
 import { createScrap } from './building-scrap.js';
 import { firstCart, showTray } from './building-tray.js';
@@ -57,12 +59,12 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
   const park = createAsk(desk, draw);
   const { ask, pause } = park;
   /** A sun that ran goes on when the hands are empty. */
-  const resume = () => park.resume(Boolean(chosen || held || scrap.open || lines.trains.isOpen));
+  const resume = () => park.resume(Boolean(chosen || held || scrap.open || lines.trains.isOpen || lines.hand.holds));
 
   /* ---------------------------------------------------------------- the light */
 
   function setMode() {
-    desk.fingers.mode(chosen || held || scrap.open ? 'place' : drawing() ? 'draw' : 'look');
+    desk.fingers.mode(chosen || held || scrap.open || lines.hand.holds ? 'place' : drawing() ? 'draw' : 'look');
   }
 
   /** What is picked up, lit where it stands. */
@@ -203,51 +205,31 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     return Boolean(there) && find.covers(there.stay, tx, ty);
   }
 
-  /** A long press chooses what stands there, so that it comes along when the finger goes on. A tile of path gets the bin. */
-  function hold(sx, sy) {
-    // What is in the hand holds on to this finger: it comes along when the finger goes on, and is put down when it leaves.
-    if (chosen || held) desk.audio.sfx('pick');
-    if (chosen || held || scrap.open || lines.holds(sx, sy)) return;
-    const at = find.under(sx, sy);
-    if (at && 'body' in at) return;
-    if (at) {
-      tapped(at);
-      return;
-    }
-    const path = find.pathAt(...desk.painter.toTile(sx, sy));
-    if (!path) return;
-    pause();
-    desk.audio.sfx('pick');
-    scrap.show(path.tile);
-    setMode();
-  }
-
-  /** The key that takes away: what is chosen goes, and else what is under the marker is chosen. @param {[number, number]|null} point */
-  function away(point) {
-    if (pick.id !== null) {
-      pick.remove();
-      return;
-    }
-    if (!point) return;
-    const at = find.under(...point);
-    if (at && 'body' in at) return;
-    if (at) tapped(at);
-    else hold(...point);
-  }
-
   const scrap = createScrap(desk, marks, (tile) => {
     drop();
     ask({ do: 'unpath', tiles: [tile] }, 'remove');
   });
   const pick = createPick(desk, { find, marks, ask, drop, lift, chosen: fold });
+
+  /** A coaster came into the hand, red, or left it: the tray makes way for it. */
+  function carried() {
+    folded = lines.hand.holds;
+    if (folded) pause();
+    setMode();
+    if (!folded) resume();
+    draw();
+  }
   const lines = createLines(desk, {
     find, marks, ask: (...what) => Boolean(ask(...what)), pause, resume, dark, tab: () => tab, close: () => { tab = null; choose(null); },
+    carried,
   });
   const lay = lines.lay;
+  const press = createPress(desk, { find, pick, scrap, lines, inHand: () => Boolean(chosen || held), tapped, pause, setMode });
 
   const keyboard = createKeyboard(desk, marks, {
-    inHand: () => Boolean(chosen || held || scrap.open),
+    inHand: () => Boolean(chosen || held || scrap.open || lines.hand.holds),
     doomed: () => scrap.open,
+    start: () => lines.hand.tile,
     drawing,
     /** Enter on what stands there chooses it, and Enter once more takes it into the hand. */
     enter(sx, sy) {
@@ -256,15 +238,17 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       if ('id' in at && at.id === pick.id) pick.carry();
       else tapped(at);
     },
-    scrap: away,
+    scrap: press.away,
     remove: () => scrap.take(),
     lay,
     light(tx, ty) {
       if (scrap.open) drop();
       if (chosen || held) light(tx, ty);
+      else if (lines.hand.holds) lines.hand.light(tx, ty);
     },
     /** @returns {[number, number]|undefined} where it came, so that the marker can stand on it */
     putAt(tx, ty) {
+      if (lines.hand.holds) return void lines.hand.putAt(tx, ty);
       // Back on the spot it came from, and nothing was lit elsewhere: it is let go.
       if (held && !lit?.ask && onHeld(tx, ty)) return void drop();
       light(tx, ty);
@@ -286,11 +270,11 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
     park.step(way);
   };
 
-  return {
+  return carrying({
     get chosen() { return chosen ?? held?.kind ?? null; },
     get drawing() { return drawing(); }, // the next tap lays path or rails
     /** Something is in the child's hand, or chosen by them. */
-    get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own); },
+    get holds() { return Boolean(chosen || held || scrap.open || lines.trains.isOpen || pick.own || lines.hand.holds); },
     /** On a frame: what it reaches lights up. And lets go of what was only just put down, once nothing was done for a while, or at once. */
     tidy(dt) {
       if (pick.step(dt)) drop();
@@ -346,7 +330,7 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       } else if (free && !firstCart(desk, tab)) shut();
       return had;
     },
-    hold,
+    hold: press.hold,
     /** Whether a finger that lands here takes along what is chosen, or what is in the hand. */
     grab: (sx, sy) => pick.grab(sx, sy, held ?? lamp.left ?? undefined),
     get train() { return lines.trains.openId; },
@@ -396,5 +380,5 @@ export function createBuilding(desk, marks = createMarks(() => desk.ui.root, () 
       keyboard.hide();
       choose(null);
     },
-  };
+  }, lines.hand);
 }

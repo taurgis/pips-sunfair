@@ -46,6 +46,8 @@ Measured now on four round lines of 26 to 73 tiles: lift 31 to 49 degrees, drops
 - where that is too narrow (two paths side by side, a yard), a **portal**: two upright posts 1.3 or 1.8 tiles to each side and a beam between them under the spine
 - over a path or a road that is wider than that, the posts may be up to 5.5 tiles apart, on a heavier spine, as a bridge: the roads of the park are 3 wide, and crossing one at a slant is 5
 
+**Where it comes.** Where the line is: its middle at most 5 tiles from that of the line. With no room there it is not looked for further away: it stays on the line, red, and the child carries it to a free place ([screen.md](../screen.md), section 7).
+
 ## Size
 Station 4 x 3 with the yard: the deck, its stairs and the line all fit inside. Train of **six short cars with two seats: 12** (as `cap` is now, but drawn with three cars and six seats). Short cars follow a bend better. Car 0.55 long, 0.62 from car to car, so the train is 3.7 tiles and fits the station.
 

@@ -124,6 +124,8 @@ With empty hands a tap may slide the same 24 px before the park is pushed. A mou
 
 Red and green differ in shape too (broken edge, crosses). Where no tile is to blame, such as grass without a path beside it for a bin, one cross lies over all of it. The park still turns a stall or ride to the path by itself, at that place. Pip's own offers and hands still look for the nearest place.
 
+**A coaster with no room where it was drawn (built, 1 January 2027).** Until then the planner looked further and further, and the coaster could turn up across the island. Now it comes at most five tiles from its line, or not at all. Then the round stays where it was drawn: station and rails, the rails red, crosses on what is in the way, and Pip says to carry it (`src/app/coaster-carry.js`, `src/core/park/here.js`). It is carried as anything else: a finger on it takes it along, a tap elsewhere brings it there, the arrow keys walk it. It is green where its round fits about there; the rails may then bend a little differently, and the station may go to another side of the round, where there is room for it. Where it is green, letting go or Enter lays it; on red it stays in the hand. The bin beside it gives the drawing up. The tray is folded meanwhile.
+
 **What it reaches lights up on the paths (built, 26 December).** The owner could not see where a bin, a bench or a toilet has to go, as a city builder shows so clearly. So while a food, drink or toilet stall, a bin or a bench is in the hand, or is chosen in the park, the paths say it, without a word:
 
 | On the path | means |

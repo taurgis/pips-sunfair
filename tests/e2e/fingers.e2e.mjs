@@ -163,7 +163,9 @@ for (const size of SIZES) {
       // on the screen is asked each time, for a line drawn near the edge slides the park along.
       const grass = () => onScreen(page, 26.5, 43.5);
       const line = [at(0.2, 0.44), at(0.42, 0.6)];
-      const round = [at(0.1, 0.5), at(0.25, 0.4), at(0.45, 0.5), at(0.3, 0.64), at(0.12, 0.54)];
+      // A coaster comes where its line is or not at all: its line is drawn on grass that has room for it.
+      const round = () => Promise.all(Array.from({ length: 9 }, (_, i) => onScreen(page, 26 + 3.5 * Math.cos(i * Math.PI / 4),
+        46 + 3.5 * Math.sin(i * Math.PI / 4))));
       const keys = async (...names) => {
         for (const key of names) await page.keyboard.press(key);
       };
@@ -178,8 +180,9 @@ for (const size of SIZES) {
           return [Math.floor((dx * vy - vx * dy) / det), Math.floor((ux * dy - dx * uy) / det)];
         });
         const walk = (by, less, more) => Array(Math.abs(by)).fill(by < 0 ? less : more);
-        // A line starts two tiles up from there, where it has room to run.
-        await keys('ArrowDown', ...walk(26 - x, 'ArrowLeft', 'ArrowRight'), ...walk((row.item ? 43 : 41) - y, 'ArrowUp', 'ArrowDown'));
+        // A path starts two tiles up from there, where it has room to run; a coaster where it has room to stand.
+        const [to, down] = row.from ?? [26, row.item ? 43 : 41];
+        await keys('ArrowDown', ...walk(to - x, 'ArrowLeft', 'ArrowRight'), ...walk(down - y, 'ArrowUp', 'ArrowDown'));
       };
       const tabs = [
         { tab: 'rides', item: 'teacups', counts: 'rides', finger: async () => touch.stroke(await grass()), keys: ['Enter'] },
@@ -187,7 +190,7 @@ for (const size of SIZES) {
         { tab: 'green', item: 'tulip', counts: 'things', finger: async () => touch.stroke(await grass()), keys: ['Enter'] },
         { tab: 'path', counts: 'paths', finger: () => touch.stroke(...line), mouse: line, keys: ['Enter', ...Array(5).fill('ArrowDown'), 'Enter'] },
         {
-          tab: 'track', counts: 'rides', finger: () => touch.stroke(...round), mouse: round,
+          tab: 'track', counts: 'rides', finger: async () => touch.stroke(...await round()), mouse: round, from: [28, 46],
           keys: ['Enter', ...Array(5).fill('ArrowLeft'), ...Array(4).fill('ArrowDown'), ...Array(5).fill('ArrowRight'), 'Enter'],
         },
       ];
@@ -201,9 +204,10 @@ for (const size of SIZES) {
           await tab(row.tab, 'click');
           if (row.item) await page.click(`[data-key="item-${row.item}"]`);
           if (row.item) return page.mouse.click(...await grass());
-          await page.mouse.move(...row.mouse[0]);
+          const points = typeof row.mouse === 'function' ? await row.mouse() : row.mouse;
+          await page.mouse.move(...points[0]);
           await page.mouse.down();
-          for (const point of row.mouse.slice(1)) await page.mouse.move(...point, { steps: 8 });
+          for (const point of points.slice(1)) await page.mouse.move(...point, { steps: 8 });
           await page.mouse.up();
         },
         async keyboard(row) {

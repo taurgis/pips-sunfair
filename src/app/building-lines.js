@@ -122,9 +122,10 @@ export function createSteps(desk, {
  * @param {{ find: ReturnType<typeof import('./building-find.js').createFind>,
  *   marks: ReturnType<typeof import('../input/marks.js').createMarks>,
  *   ask: (what: Ask, sound?: any, heard?: object) => boolean, pause: () => void, resume: () => void, dark: () => void,
- *   tab: () => import('../contracts.js').Tab|null, close: () => void }} hands `close`: puts the strip away
+ *   tab: () => import('../contracts.js').Tab|null, close: () => void, carried: () => void }} hands `close`: puts the strip
+ *   away; `carried`: a coaster that found no room came into the hand, or left it
  */
-export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close }) {
+export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, close, carried }) {
   const steps = createSteps(desk);
   const trains = createRails(desk, { steps, marks, ask, pause, resume, dark, close });
   /** What a line draws among the rails: a coaster, a ferry once it is known, or a train once that has come. */
@@ -133,7 +134,7 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
   let ground = 'path';
   const water = createWaterLine(desk, { steps, marks, ask, pause, resume, dark });
   const coaster = createCoasterLine(desk, {
-    steps, ask, pause, resume, dark, close, on: () => tab() === 'track' && rail !== 'train',
+    steps, marks, ask, pause, resume, dark, close, carried, on: () => tab() === 'track' && rail !== 'train',
     sort: () => (rail === 'moon-ferry' ? 'ferry' : undefined),
   });
   // One tap goes to whichever offer is there, then to the trains.
@@ -172,6 +173,8 @@ export function createLines(desk, { find, marks, ask, pause, resume, dark, tab, 
   return {
     lay,
     trains,
+    /** A coaster that is carried to where it fits. */
+    hand: coaster.carry,
     get rail() { return rail; },
     /** The strip of paths or rails is drawn: the handles on the hills come with the coaster tool. Gives what a line draws. */
     show() {

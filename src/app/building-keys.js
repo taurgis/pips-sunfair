@@ -44,7 +44,7 @@ export function createKeyboard(desk, marks, hands) {
   }
 
   function walk(dx, dy) {
-    if (!cursor) cursor = [Math.floor(desk.camera.value.x), Math.floor(desk.camera.value.y)];
+    if (!cursor) cursor = hands.start() ?? [Math.floor(desk.camera.value.x), Math.floor(desk.camera.value.y)];
     else {
       const [across, down] = inPark(dx, dy);
       cursor = [Math.max(0, Math.min(N - 1, cursor[0] + across)), Math.max(0, Math.min(N - 1, cursor[1] + down))];
