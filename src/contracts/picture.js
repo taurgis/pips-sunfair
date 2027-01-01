@@ -148,6 +148,7 @@
  * 1 sky lanterns, 2 little ghosts). Not given in calm motion. `pool`: the colour that lamp light gives what it falls on.
  * `mirrors`: the lamps beside water that a child drew, x, y and how strong (1), at most 16: each shows in the water as a
  * broken warm streak. `calm`: the rings of rain on that water stand still.
+ * `taps`: the rings of taps on water, for each x, y, age in seconds and how strong, 4 numbers, zeroes after the last.
  * @typedef {{
  *   readonly gl: WebGL2RenderingContext,
  *   load(set: string): Promise<void>, drop(set: string): void, has(set: string): boolean,
@@ -157,7 +158,7 @@
  *   lines(name: string, triangles: Float32Array|null): void, map(ground: Uint8Array, paint?: Uint8Array): void,
  *   frame(camera: Camera, light: Light, seconds: number,
  *     extra?: { brush?: number[], rain?: number, sparks?: Float32Array, glows?: Float32Array, fall?: number[], pool?: number[],
- *       mirrors?: Float32Array, calm?: boolean }): void,
+ *       mirrors?: Float32Array, taps?: Float32Array, calm?: boolean }): void,
  *   toScreen(x: number, y: number, height?: number): [number, number], toTile(sx: number, sy: number): [number, number],
  *   live?(x: number, y: number, how: number, paint: number, parts: RidePart[], count: number, home?: { x: number, y: number }): void,
  *   colours?(row: number, colours: { palette?: string[], land?: Record<string, string>, snow?: 0|1|2 }): void,
@@ -272,6 +273,7 @@
  * `rideAlong`: somebody rides along on ride `id`, which this view then shows as `RideShow.ridden` says.
  * `reach`: what a stall, bin or bench reaches (`Reach`), as colour on the paths; null for nothing.
  * `lift`: how high a bridge lies over a place, 0 where none does.
+ * `splash`: a finger tapped there; on the sea or drawn water with nothing standing there, rings spread. True when they do.
  * `missing`: pictures of the park did not come, or are of another version of the game; they are asked for again.
  * `pick`: this ride, stall or thing is chosen and is drawn lighter, null for none.
  * `nod`: these rides wiggle once. `there`: the picture of a ride blinks for a while at the lot with this corner.
@@ -288,6 +290,7 @@
  *   pipGo?(way: { legs: { from: number[], to: number[], secs: number, arc: number }[], ride?: number }|null): void,
  *   pipOnWay?(): boolean, pipGreet?(on: boolean): void, reach?(what: Reach|null): void,
  *   blow(area: string): void, stir(seconds: number): void, dispose(): void,
+  splash?(sx: number, sy: number): boolean,
  *   picture(width: number, height: number, midday?: boolean, of?: number): Promise<Blob>,
  *   pose?(n: number, width: number, height: number): { facing: number, clear: number, eyes: number, file: () => Blob }|null,
  * }} ParkView
